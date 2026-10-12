@@ -184,7 +184,6 @@ patchedDependencies:
   '@sentry/expo-upload-sourcemaps@8.39.0': 07cac8cecee0b2275d65553b23efe98f0c3bd5d79043110208b4abda59af175e
   expo-image@58.0.18: 16e974b2deb7820b51fbc11474eb11c53607125ce4f397905b4a814f348a4f24
   expo-modules-core@58.0.30: f844ed0e43d0aab788961c8b97bbdb4d55088115246ff337957c11f38c26ae19
-  expo-notifications@58.1.8: e829b251bcbc4fa463988aaf987d84c731c026a99452220309b7a293d79b57fc
   expo-sharing@58.0.22: 3e4dd53e09663a87a89c66e311be9cdd5a3ddf78dcc123ad75dadde7ee01e8e3
   expo-updates@58.0.21: 021469e7879209d5939504c15c39a9d94eda4e82cae30457ddc11f5f820a19e8
   expo-widgets@58.0.27: 31773f257aab107205f4617193d397955e75176771c7e833c8bf6e22f2070f00
@@ -512,7 +511,7 @@ importers:
         version: 58.0.4(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       expo-notifications:
         specifier: 58.1.8
-        version: 58.1.8(patch_hash=e829b251bcbc4fa463988aaf987d84c731c026a99452220309b7a293d79b57fc)(@typescript/typescript6@6.0.2)(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+        version: 58.1.8(@typescript/typescript6@6.0.2)(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       expo-paste-input:
         specifier: ^0.2.1
         version: 0.2.1(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -15962,7 +15961,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  expo-notifications@58.1.8(patch_hash=e829b251bcbc4fa463988aaf987d84c731c026a99452220309b7a293d79b57fc)(@typescript/typescript6@6.0.2)(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1):
+  expo-notifications@58.1.8(@typescript/typescript6@6.0.2)(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1):
     dependencies:
       '@expo/image-utils': 0.12.6(@typescript/typescript6@6.0.2)(supports-color@8.1.1)
       abort-controller: 3.0.0
