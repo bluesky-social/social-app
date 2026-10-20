@@ -442,6 +442,7 @@ module.exports = function (_config) {
         './plugins/withAndroidPreparedTextLayoutPlugin.js',
         './plugins/withAndroidComposeVersion.js',
         './plugins/withIOSWindowingControlStyle.js',
+        './plugins/androidBaselineProfile/withAndroidBaselineProfile.js',
         './plugins/shareExtension/withShareExtensions.js',
         './plugins/notificationsExtension/withNotificationsExtension.js',
         [
