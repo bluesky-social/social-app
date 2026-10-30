@@ -45,6 +45,7 @@ jest.mock('#/state/session', () => ({
       return mockCall(...args)
     },
   }),
+  useIsCurrentAppviewClient: () => () => true,
 }))
 jest.mock('#/analytics', () => ({useAnalytics: () => mockAnalytics}))
 // Only used by onItemSeen, and importing it pulls in the whole feed list.
