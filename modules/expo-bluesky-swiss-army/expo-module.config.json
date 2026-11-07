@@ -9,7 +9,8 @@
       "ExpoPlatformInfoModule",
       "ExpoBlueskyNotificationSettingsModule",
       "ExpoBlueskyWidgetInfoModule",
-      "ExpoBlueskyInstagramStoryModule"
+      "ExpoBlueskyInstagramStoryModule",
+      "ExpoBlueskyClippedImageModule"
     ]
   },
   "android": {
