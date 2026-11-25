@@ -2002,6 +2002,12 @@ export type Events = {
     context: 'embed' | 'immersiveFeed'
     presentation: 'video' | 'gif'
     autoplay: boolean
+    /**
+     * Native embeds only: whether a preloaded player was waiting when the
+     * video last became active, i.e. whether feed preloading paid off. Unset
+     * if native didn't say.
+     */
+    preloaded?: boolean
   }
   /**
    * Incremental, non-overlapping wall-clock watch time. Segments are uniquely
