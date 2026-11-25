@@ -77,7 +77,12 @@ export function createVideoScopeController(
       })
     }
 
-    const queue = enabled && !state.autoplayDisabled ? state.queue : []
+    /*
+     * A disabled scope keeps its queue: native ranks it after enabled scopes,
+     * so a feed under a pushed thread keeps its parked players for the way
+     * back unless memory gets tight.
+     */
+    const queue = state.autoplayDisabled ? [] : state.queue
     const queueKey = queue.join('\n')
     if (queueKey !== sent.queue) {
       sent.queue = queueKey

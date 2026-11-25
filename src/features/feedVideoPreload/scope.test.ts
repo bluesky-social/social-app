@@ -31,7 +31,7 @@ describe('createVideoScopeController', () => {
     expect(api.setVideoPreloadQueue).not.toHaveBeenCalled()
   })
 
-  it('disables the scope and empties its queue while unfocused, backgrounded or covered', () => {
+  it('disables the scope but keeps its queue while unfocused, backgrounded or covered', () => {
     const {api, controller} = setup()
     controller.update({queue: ['a']})
 
@@ -43,11 +43,11 @@ describe('createVideoScopeController', () => {
       api.setVideoPreloadQueue.mockClear()
       controller.update(off)
       expect(api.setVideoScopeEnabled).toHaveBeenLastCalledWith('feed', false)
-      expect(api.setVideoPreloadQueue).toHaveBeenLastCalledWith('feed', [])
+      expect(api.setVideoPreloadQueue).not.toHaveBeenCalled()
 
       controller.update({isFocused: true, isForeground: true, isCovered: false})
       expect(api.setVideoScopeEnabled).toHaveBeenLastCalledWith('feed', true)
-      expect(api.setVideoPreloadQueue).toHaveBeenLastCalledWith('feed', ['a'])
+      expect(api.setVideoPreloadQueue).not.toHaveBeenCalled()
     }
   })
 
