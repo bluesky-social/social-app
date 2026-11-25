@@ -131,7 +131,9 @@ export function Pager({
         /*
          * Adjacent pages stay attached to the window, so their videos are not
          * torn down when paged away from. Re-pick the active video once the
-         * pager settles so the one on the old page stops.
+         * pager settles so the one on the old page stops. Native only watches
+         * the feed's own scroll view, which doesn't move when the pager does,
+         * so this can't go the way of the feed's per-scroll calls.
          */
         scheduleOnRN(updateActiveVideoViewAsync)
       }
