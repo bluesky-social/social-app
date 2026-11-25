@@ -46,7 +46,8 @@ import {DataUnavailableScreen} from '#/ageAssurance/components/DataUnavailableSc
 import {NoAccessScreen} from '#/ageAssurance/components/NoAccessScreen'
 import {RedirectOverlay} from '#/ageAssurance/components/RedirectOverlay'
 import {PassiveAnalytics} from '#/analytics/PassiveAnalytics'
-import {IS_ANDROID, IS_IOS, IS_LIQUID_GLASS} from '#/env'
+import {IS_ANDROID, IS_INTERNAL, IS_IOS, IS_LIQUID_GLASS} from '#/env'
+import {VideoPreloadDebugOverlay} from '#/features/feedVideoPreload/debug/VideoPreloadDebugOverlay'
 import {RoutesContainer, TabsNavigator} from '#/Navigation'
 import {Composer} from './Composer'
 import {DrawerContent} from './Drawer'
@@ -128,6 +129,8 @@ function ShellInner() {
       )}
 
       <PolicyUpdateOverlayPortalOutlet />
+
+      {IS_INTERNAL && <VideoPreloadDebugOverlay />}
     </>
   )
 }
