@@ -139,6 +139,7 @@ export function CombinedTab({
         <CombinedFeedRow
           row={item}
           position={index}
+          previous={rows[index - 1]}
           onPressSeeMoreApps={onPressSeeMoreApps}
           feedback={
             item.kind === 'recommended'
@@ -170,15 +171,27 @@ export function CombinedTab({
 function CombinedFeedRow({
   row,
   position,
+  previous,
   feedback,
   onPressSeeMoreApps,
 }: {
   row: CombinedRow
   /** 0-based, in the list. */
   position: number
+  /** The row above, if any. */
+  previous: CombinedRow | undefined
   feedback: AtmosphereFeedback | undefined
   onPressSeeMoreApps?: () => void
 }) {
+  /*
+   * A header separates itself from the row above, unless that row is a
+   * bordered band (an interstitial or a mixed-in recommendation) already.
+   */
+  const headerDivider =
+    !!previous &&
+    previous.kind !== 'interstitial' &&
+    !(previous.kind === 'recommended' && previous.eyebrow)
+
   switch (row.kind) {
     case 'activity':
       return (
@@ -199,10 +212,10 @@ function CombinedFeedRow({
         />
       )
     case 'dateHeader':
-      return <DateHeader bucket={row.bucket} first={position === 0} />
+      return <DateHeader bucket={row.bucket} divider={headerDivider} />
     case 'recommendedHeader':
       return (
-        <RecommendedHeader caughtUp={row.caughtUp} first={position === 0} />
+        <RecommendedHeader caughtUp={row.caughtUp} divider={headerDivider} />
       )
     case 'interstitial':
       switch (row.interstitial.type) {
@@ -295,10 +308,10 @@ function RecommendedRow({
 
 function DateHeader({
   bucket,
-  first,
+  divider,
 }: {
   bucket: CombinedDateBucket
-  first: boolean
+  divider: boolean
 }) {
   const {t: l} = useLingui()
   const titles: Record<CombinedDateBucket, string> = {
@@ -319,7 +332,7 @@ function DateHeader({
     <SectionHeader
       testID="combinedDateHeader"
       title={titles[bucket]}
-      first={first}
+      divider={divider}
     />
   )
 }
@@ -327,10 +340,10 @@ function DateHeader({
 /** Where activity ends and the remaining recommendations begin. */
 function RecommendedHeader({
   caughtUp,
-  first,
+  divider,
 }: {
   caughtUp: boolean
-  first: boolean
+  divider: boolean
 }) {
   const {t: l} = useLingui()
   return (
@@ -338,7 +351,7 @@ function RecommendedHeader({
       testID="combinedRecommendedHeader"
       title={l`Recommended for you`}
       subtitle={caughtUp ? l`You’re all caught up` : undefined}
-      first={first}
+      divider={divider}
     />
   )
 }
@@ -347,14 +360,17 @@ function RecommendedHeader({
 function SectionHeader({
   title,
   subtitle,
-  first,
+  divider,
   testID,
 }: {
   title: string
   /** Above the title, in smaller text. */
   subtitle?: string
-  /** Whether it's the first row, so there's no row above to separate from. */
-  first: boolean
+  /**
+   * Whether to separate it from the row above with a border. Not needed for
+   * the first row, or below a row with its own border.
+   */
+  divider: boolean
   testID?: string
 }) {
   const t = useTheme()
@@ -364,9 +380,9 @@ function SectionHeader({
       style={[
         a.gap_2xs,
         a.px_lg,
-        first
-          ? a.pt_2xl
-          : [a.mt_md, a.pt_4xl, a.border_t, t.atoms.border_contrast_low],
+        divider
+          ? [a.mt_md, a.pt_4xl, a.border_t, t.atoms.border_contrast_low]
+          : a.pt_2xl,
       ]}>
       {subtitle && (
         <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
