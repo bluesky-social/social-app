@@ -45,13 +45,12 @@ import {STORY_HEIGHT, STORY_WIDTH, type StorySky} from '../const'
 import {getQuotedPostView} from '../useCanSharePostImage'
 
 /*
- * The layout comes from the design's 1080x1920 story template (the one our ads
- * use). Its graphics (card, avatar, logo) are its sizes divided by three, since
- * the story is laid out at 360x640 and captured at 3x. Text and spacing use
- * ALF's sizes, which are close.
+ * The story is laid out at 360x640 and captured at 3x, for a 1080x1920 image.
+ * The graphics (card, avatar, logo) are sized in 1080-wide pixels divided by
+ * three. Text and spacing use ALF's sizes.
  */
 
-/** The ad's card colors, used on the day sky. */
+/** The card's colors on the day sky. */
 const DAY_CARD = {
   background: '#FFFFFF',
   text: '#232E3E',
@@ -66,7 +65,8 @@ const DAY_CARD = {
 type CardColors = typeof DAY_CARD
 
 /**
- * The card's colors: the ad's on the day sky, the app's Dim theme at night.
+ * The card's colors: fixed ones on the day sky, the app's Dim theme at
+ * night.
  * Must be called inside the card's ThemeProvider.
  */
 function useCardColors(sky: StorySky): CardColors {
@@ -85,9 +85,8 @@ function useCardColors(sky: StorySky): CardColors {
 const BLUE = '#0560FF'
 
 /*
- * Areas Instagram's story UI covers, kept clear of the card and logo. Tighter
- * than the ad's (Meta's ad zones), since a story only has the progress bar and
- * name at the top and the reply bar at the bottom.
+ * Areas Instagram's story UI covers, kept clear of the card and logo: the
+ * progress bar and name at the top and the reply bar at the bottom.
  */
 const SAFE_TOP = STORY_HEIGHT * 0.11
 const SAFE_SIDE = STORY_WIDTH * 0.06
@@ -150,7 +149,7 @@ const IMAGE_WAIT_MS = 8000
 
 /**
  * A post as a story: the post on a card over a Bluesky sky, with the Bluesky
- * logo under it, in the 9:16 story template described above. Laid out at
+ * logo under it, as a 9:16 image. Laid out at
  * `STORY_WIDTH` x `STORY_HEIGHT`; capture it at `STORY_PIXEL_RATIO` with
  * `ref`.
  */
@@ -284,9 +283,9 @@ function Sky({sky, onReady}: {sky: StorySky; onReady?: () => void}) {
       />
       {sky === 'night' && <Stars />}
       {/*
-       * Three layers of the same clouds, like the ad: a soft, distant haze,
-       * the main sky, then a bank rising from the bottom. They're pushed down
-       * so the top stays open sky.
+       * Three layers of the same clouds: a soft, distant haze, the main sky,
+       * then a bank rising from the bottom. They're pushed down so the top
+       * stays open sky.
        */}
       <View
         style={[
@@ -432,7 +431,7 @@ function StoryCard({
   const verification = useSimpleVerificationState({profile: post.author})
   const richText = new RichTextAPI({text, facets: record?.facets})
   const {media, quoted} = getStoryEmbed(post)
-  // Short posts get bigger type, like the ad
+  // Short posts get bigger type
   const textSize = text.length < 160 ? a.text_md : a.text_sm
   const showPostNumber = useHasThreadItemPostNumber(postNumbering)
 
@@ -921,8 +920,8 @@ type QuotedPost = {
 
 /**
  * Splits the post's embed into what the story draws: its media (photos,
- * video, link card), drawn by `StoryMedia`, and a quoted post as the
- * template's quote card. Anything else quoted, like a feed, counts as media.
+ * video, link card), drawn by `StoryMedia`, and a quoted post, drawn as a
+ * small quote card. Anything else quoted, like a feed, counts as media.
  */
 function getStoryEmbed(post: app.bsky.feed.defs.PostView): {
   media?: NonNullable<app.bsky.feed.defs.PostView['embed']>
@@ -1003,7 +1002,7 @@ function StoryQuote({
   )
 }
 
-/** The blue butterfly in the card's top right, as in the ad. */
+/** The blue butterfly in the card's top right. */
 function Butterfly() {
   return (
     <View style={[a.absolute, {top: 18, right: 18, zIndex: 2}]}>
