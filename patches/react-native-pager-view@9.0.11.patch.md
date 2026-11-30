@@ -97,7 +97,7 @@ unmounts and deallocates before the block runs still detaches it.
 
 Verified on iPad simulators, iOS 27.2:
 - Repro: stock crashes within a few presses; patched survives ~600 remounts.
-  Its nested-pager screen (outer page count changes, see #1098) passes, while a
+  Its nested-pager screen (outer page count changes) passes, while a
   version that also deferred re-parenting crashed there.
 - App: the lightbox repro sequence no longer crashes (iPad and iPhone SE); the
   Home feeds, profile and lightbox pagers work; and the pager hosting
