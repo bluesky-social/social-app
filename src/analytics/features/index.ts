@@ -141,6 +141,23 @@ export function getFeatureDescription(feature: Features, i18n: I18n) {
           }),
         ),
       }
+    case Features.PostEditingEnable:
+      return {
+        key: feature,
+        name: i18n._(
+          msg({
+            message: 'Edit posts',
+            comment: 'Name for a feature flag',
+          }),
+        ),
+        description: i18n._(
+          msg({
+            message:
+              'Fix a typo or add alt text in the first five minutes after posting.',
+            comment: 'Description of a feature flag (Edit posts)',
+          }),
+        ),
+      }
     case Features.WebListVirtualizationEnable:
       // Only the web List is affected; native lists are already virtualized
       if (!env.IS_WEB) return null
