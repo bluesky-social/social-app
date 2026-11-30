@@ -1,4 +1,8 @@
-import {moderatePost, type ModerationOpts} from '@bsky/sdk/moderation'
+import {
+  moderatePost,
+  moderateViewExternal,
+  type ModerationOpts,
+} from '@bsky/sdk/moderation'
 
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {IS_NATIVE} from '#/env'
@@ -31,11 +35,39 @@ function isShareable(
   if (isLoggedInOnly) return false
 
   const moderation = moderatePost(post, moderationOpts)
-  return !(
+  if (
     moderation.ui('contentList').blur ||
     moderation.ui('contentView').blur ||
     moderation.ui('contentMedia').blur
-  )
+  ) {
+    return false
+  }
+
+  /*
+   * A link card can carry labels of its own, which `moderatePost` doesn't
+   * cover. The feed blurs the card for them, but the story draws it as is.
+   */
+  const external = getExternalView(post)
+  if (external?.labels?.length) {
+    const decision = moderateViewExternal(external, moderationOpts)
+    if (decision.ui('contentView').blur || decision.ui('contentMedia').blur) {
+      return false
+    }
+  }
+  return true
+}
+
+/** The link card the post embeds, if any, alone or alongside a quote. */
+function getExternalView(
+  post: app.bsky.feed.defs.PostView,
+): app.bsky.embed.external.ViewExternal | undefined {
+  const embed = post.embed
+  const media = bsky.isType(app.bsky.embed.recordWithMedia.view, embed)
+    ? embed.media
+    : embed
+  return bsky.isType(app.bsky.embed.external.view, media)
+    ? media.external
+    : undefined
 }
 
 /**

@@ -3,27 +3,42 @@ import {Image, StyleSheet, View} from 'react-native'
 import Svg, {Defs, Ellipse, RadialGradient, Stop} from 'react-native-svg'
 import {Image as ExpoImage} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
-import {moderatePost} from '@bsky/sdk/moderation'
+import {moderatePost, type ModerationDecision} from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
-import {useLingui} from '@lingui/react/macro'
+import {Trans, useLingui} from '@lingui/react/macro'
 
 import {convertCdnPreset} from '#/lib/media/util'
 import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-display-name'
+import {
+  getEmbedPlayerMediaType,
+  getPlayerAspect,
+  parseEmbedPlayerFromUrl,
+} from '#/lib/strings/embed-player'
 import {sanitizeHandle} from '#/lib/strings/handles'
+import {toNiceDomain, toShortUrl} from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {Logomark} from '#/view/icons/Logomark'
 import {LogomarkWithType} from '#/view/icons/LogomarkWithType'
-import {atoms as a, ThemeProvider, useTheme} from '#/alf'
+import {
+  POST_NUMBER_INLINE_OFFSET,
+  ThreadItemPostNumber,
+  type ThreadItemPostNumbering,
+  useHasThreadItemPostNumber,
+} from '#/screens/PostThread/components/ThreadItemPostNumber'
+import {android, atoms as a, ThemeProvider, useTheme} from '#/alf'
+import {Fill} from '#/components/Fill'
 import {Bubble_Stroke2_Corner2_Rounded as ReplyIcon} from '#/components/icons/Bubble'
+import {Earth_Stroke2_Corner0_Rounded as GlobeIcon} from '#/components/icons/Globe'
 import {Heart2_Stroke2_Corner0_Rounded as LikeIcon} from '#/components/icons/Heart2'
 import {Repost_Stroke2_Corner2_Rounded as RepostIcon} from '#/components/icons/Repost'
+import {ConstrainedImage} from '#/components/images/AutoSizedImage'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
-import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
 import {useSimpleVerificationState} from '#/components/verification'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
+import {PlayButtonIcon} from '#/components/video/PlayButtonIcon'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {STORY_HEIGHT, STORY_WIDTH, type StorySky} from '../const'
@@ -42,6 +57,8 @@ const DAY_CARD = {
   text: '#232E3E',
   muted: '#8492A6',
   hairline: '#EBEEF2',
+  /** Links, mentions and hashtags in the post's text. */
+  link: '#0560FF',
   /** Edge around the card. The white card needs none on the blue sky. */
   outline: 'transparent',
 }
@@ -60,6 +77,7 @@ function useCardColors(sky: StorySky): CardColors {
     text: t.atoms.text.color,
     muted: t.atoms.text_contrast_medium.color,
     hairline: t.atoms.border_contrast_low.borderColor,
+    link: t.atoms.text_link.color,
     // A light edge so the dark card separates from the night sky
     outline: 'rgba(255,255,255,0.16)',
   }
@@ -132,18 +150,21 @@ const IMAGE_WAIT_MS = 8000
 
 /**
  * A post as a story: the post on a card over a Bluesky sky, with the Bluesky
- * logo under it. Matches the ad generator's 9:16 story. Laid out at
+ * logo under it, in the 9:16 story template described above. Laid out at
  * `STORY_WIDTH` x `STORY_HEIGHT`; capture it at `STORY_PIXEL_RATIO` with
  * `ref`.
  */
 export function StoryImage({
   ref,
   post,
+  postNumbering,
   sky,
   onReady,
 }: {
   ref?: React.Ref<React.ComponentRef<typeof View>>
   post: app.bsky.feed.defs.PostView
+  /** Where the post sits in its author's thread, drawn as "3/5". */
+  postNumbering?: ThreadItemPostNumbering
   sky: StorySky
   /**
    * Called once the clouds and the post's images have loaded. Until then the
@@ -227,6 +248,7 @@ export function StoryImage({
           <ThemeProvider theme={sky === 'night' ? 'dim' : 'light'}>
             <StoryCard
               post={post}
+              postNumbering={postNumbering}
               text={text}
               record={record}
               sky={sky}
@@ -379,6 +401,7 @@ function Stars() {
 
 function StoryCard({
   post,
+  postNumbering,
   text,
   record,
   sky,
@@ -386,6 +409,7 @@ function StoryCard({
   onMediaLayout,
 }: {
   post: app.bsky.feed.defs.PostView
+  postNumbering: ThreadItemPostNumbering | undefined
   text: string
   record: app.bsky.feed.post.Main | undefined
   sky: StorySky
@@ -410,6 +434,7 @@ function StoryCard({
   const {media, quoted} = getStoryEmbed(post)
   // Short posts get bigger type, like the ad
   const textSize = text.length < 160 ? a.text_md : a.text_sm
+  const showPostNumber = useHasThreadItemPostNumber(postNumbering)
 
   const stats = [
     {key: 'like', icon: LikeIcon, count: post.likeCount ?? 0},
@@ -477,25 +502,29 @@ function StoryCard({
       </View>
 
       {text.trim() ? (
-        <RichText
+        <StoryRichText
           value={richText}
-          disableLinks
+          colors={c}
           numberOfLines={media || quoted ? MAX_LINES_WITH_EMBED : undefined}
-          style={[textSize, a.leading_snug, {color: c.text}]}
+          style={[textSize, a.leading_snug]}
+          suffix={
+            showPostNumber ? (
+              <ThreadItemPostNumber value={postNumbering} />
+            ) : undefined
+          }
         />
-      ) : null}
+      ) : (
+        // As in the thread, the number gets its own line when there's no text
+        <ThreadItemPostNumber inline={false} value={postNumbering} />
+      )}
 
       {media ? (
         <View
-          style={[a.mt_sm, a.align_center]}
+          // Narrowed media sits on the left, like media in the feed
+          style={[a.mt_sm, a.align_start]}
           onLayout={e => onMediaLayout(e.nativeEvent.layout.height)}>
           <View style={{width: `${mediaScale * 100}%`}}>
-            <Embed
-              embed={forStoryImage(media)}
-              moderation={moderation}
-              viewContext={PostEmbedViewContext.Feed}
-              allowNestedQuotes={false}
-            />
+            <StoryMedia embed={media} moderation={moderation} colors={c} />
           </View>
         </View>
       ) : null}
@@ -541,11 +570,106 @@ function StoryCard({
 }
 
 /**
+ * The post's text with its links, mentions and hashtags in the link color, as
+ * in the app. They're plain text, not links, since this ends up as a picture.
+ */
+function StoryRichText({
+  value,
+  colors: c,
+  numberOfLines,
+  style,
+  suffix,
+}: {
+  value: RichTextAPI
+  colors: CardColors
+  numberOfLines?: number
+  style: React.ComponentProps<typeof Text>['style']
+  /** Drawn inline after the text, like the thread's post number. */
+  suffix?: React.ReactNode
+}) {
+  const textStyle = [style, {color: c.text}]
+  const linkStyle = [style, {color: c.link}]
+  const segments: React.ReactNode[] = []
+  let key = 0
+  for (const segment of value.segments()) {
+    const {link, mention, tag} = segment
+    if (link && bsky.matches(app.bsky.richtext.facet.link, link)) {
+      segments.push(
+        <Text key={key} emoji style={linkStyle}>
+          {toShortUrl(segment.text)}
+        </Text>,
+      )
+    } else if (
+      (mention && bsky.matches(app.bsky.richtext.facet.mention, mention)) ||
+      (tag && bsky.matches(app.bsky.richtext.facet.tag, tag))
+    ) {
+      segments.push(
+        <Text key={key} emoji style={linkStyle}>
+          {segment.text}
+        </Text>,
+      )
+    } else {
+      segments.push(segment.text)
+    }
+    key++
+  }
+  return (
+    <Text
+      emoji
+      numberOfLines={numberOfLines}
+      style={[
+        textStyle,
+        // Room for the suffix, which Android draws below the baseline
+        suffix
+          ? android({
+              paddingBottom: POST_NUMBER_INLINE_OFFSET,
+              marginBottom: -POST_NUMBER_INLINE_OFFSET,
+            })
+          : null,
+      ]}>
+      {segments}
+      {suffix ? ' ' : null}
+      {suffix}
+    </Text>
+  )
+}
+
+/**
+ * The post's photos, video, link card or embedded record. Photos and records
+ * use the app's embed. Videos, GIFs and link cards are drawn here as stills,
+ * since the app's versions are players that start, stop and change on their
+ * own, which a picture can't show.
+ */
+function StoryMedia({
+  embed,
+  moderation,
+  colors,
+}: {
+  embed: NonNullable<app.bsky.feed.defs.PostView['embed']>
+  moderation: ModerationDecision | undefined
+  colors: CardColors
+}) {
+  if (bsky.isType(app.bsky.embed.video.view, embed)) {
+    return <StoryVideo video={embed} />
+  }
+  if (bsky.isType(app.bsky.embed.external.view, embed)) {
+    return <StoryLinkCard link={embed.external} colors={colors} />
+  }
+  return (
+    <Embed
+      embed={forStoryImage(embed)}
+      moderation={moderation}
+      viewContext={PostEmbedViewContext.Feed}
+      allowNestedQuotes={false}
+    />
+  )
+}
+
+/**
  * The embed made ready for the story image: alt text cleared, so photos don't
- * show the ALT badge in the picture (the text stays on the original post),
+ * show the ALT badge in the picture (the text stays on the original post), and
  * photos swapped to their full-size versions, since the feed's smaller ones
- * look soft at 1080x1920, and videos drawn as their still thumbnail rather
- * than a live player.
+ * look soft at 1080x1920.
  */
 function forStoryImage(
   embed: NonNullable<app.bsky.feed.defs.PostView['embed']>,
@@ -556,22 +680,185 @@ function forStoryImage(
       images: embed.images.map(img => ({...img, alt: '', thumb: img.fullsize})),
     }
   }
-  if (bsky.isType(app.bsky.embed.video.view, embed)) {
-    return {
-      $type: 'app.bsky.embed.images#view' as const,
-      images: embed.thumbnail
-        ? [
-            {
-              thumb: embed.thumbnail,
-              fullsize: embed.thumbnail,
-              alt: '',
-              aspectRatio: embed.aspectRatio,
-            },
-          ]
-        : [],
-    }
-  }
   return embed
+}
+
+/** A video as its thumbnail, sized like the feed's player. */
+function StoryVideo({video}: {video: app.bsky.embed.video.View}) {
+  const dims = video.aspectRatio
+  const ratio = dims ? dims.width / dims.height : NaN
+  return (
+    <StoryStill
+      uri={video.thumbnail}
+      // At most 1:2, like the feed
+      aspectRatio={
+        Number.isFinite(ratio) && ratio > 0 ? Math.max(ratio, 1 / 2) : 1
+      }
+      minMobileAspectRatio={14 / 9}
+      isGif={video.presentation === 'gif'}
+    />
+  )
+}
+
+/**
+ * A still of a video or GIF with a play button over it, as the feed shows one
+ * that isn't playing. GIFs also get the feed's dimming and GIF badge.
+ */
+function StoryStill({
+  uri,
+  aspectRatio,
+  minMobileAspectRatio,
+  isGif = false,
+}: {
+  uri: string | undefined
+  aspectRatio: number
+  minMobileAspectRatio?: number
+  isGif?: boolean
+}) {
+  const t = useTheme()
+  return (
+    <ConstrainedImage
+      aspectRatio={aspectRatio}
+      minMobileAspectRatio={minMobileAspectRatio}>
+      {uri ? (
+        <ExpoImage
+          source={{uri}}
+          contentFit="cover"
+          accessibilityIgnoresInvertColors
+          style={[a.flex_1]}
+        />
+      ) : null}
+      {isGif && (
+        <Fill
+          style={[
+            t.name === 'light' ? t.atoms.bg_contrast_975 : t.atoms.bg,
+            {opacity: 0.2},
+          ]}
+        />
+      )}
+      <View style={[a.absolute, a.inset_0, a.align_center, a.justify_center]}>
+        <PlayButtonIcon />
+      </View>
+      {isGif && (
+        <View
+          style={[
+            a.absolute,
+            a.rounded_sm,
+            a.p_xs,
+            t.atoms.bg_contrast_25,
+            {bottom: a.p_xs.padding, right: a.p_xs.padding, opacity: 0.8},
+          ]}>
+          <Text style={[a.font_bold, {fontSize: 8}]}>
+            <Trans>GIF</Trans>
+          </Text>
+        </View>
+      )}
+    </ConstrainedImage>
+  )
+}
+
+/**
+ * A link card like the feed's: its image, title, description and site. GIF
+ * links are drawn as the GIF, and video links (YouTube and the like) get a
+ * play button on their image.
+ */
+function StoryLinkCard({
+  link,
+  colors: c,
+}: {
+  link: app.bsky.embed.external.ViewExternal
+  colors: CardColors
+}) {
+  const player = parseEmbedPlayerFromUrl(link.uri)
+  const playerKind = player ? getEmbedPlayerMediaType(player.type) : undefined
+
+  if (player && playerKind === 'gif' && link.thumb) {
+    const ratio = player.dimensions
+      ? player.dimensions.width / player.dimensions.height
+      : NaN
+    return (
+      <StoryStill
+        uri={link.thumb}
+        aspectRatio={
+          Number.isFinite(ratio) && ratio > 0 ? Math.max(ratio, 1 / 2) : 1
+        }
+        isGif
+      />
+    )
+  }
+
+  const isVideo = !!player && playerKind === 'video'
+  const imageAspect =
+    player && isVideo
+      ? (getPlayerAspect({type: player.type, hasThumb: true, width: CARD_WIDTH})
+          .aspectRatio ?? 16 / 9)
+      : a.aspect_card.aspectRatio
+  return (
+    <View
+      style={[
+        a.w_full,
+        a.rounded_md,
+        a.overflow_hidden,
+        a.border,
+        {borderColor: c.hairline},
+      ]}>
+      {link.thumb ? (
+        <View
+          style={[
+            a.border_b,
+            {aspectRatio: imageAspect, borderColor: c.hairline},
+          ]}>
+          <ExpoImage
+            source={{uri: link.thumb}}
+            contentFit="cover"
+            accessibilityIgnoresInvertColors
+            style={[a.flex_1]}
+          />
+          {isVideo && (
+            <View
+              style={[a.absolute, a.inset_0, a.align_center, a.justify_center]}>
+              <PlayButtonIcon />
+            </View>
+          )}
+        </View>
+      ) : null}
+      <View style={[a.px_sm, a.pt_sm, a.pb_xs, {gap: 3}]}>
+        <Text
+          emoji
+          numberOfLines={2}
+          style={[
+            a.text_sm,
+            a.font_semi_bold,
+            a.leading_snug,
+            {color: c.text},
+          ]}>
+          {link.title || link.uri}
+        </Text>
+        {link.description ? (
+          <Text
+            emoji
+            numberOfLines={2}
+            style={[a.text_xs, a.leading_snug, {color: c.text}]}>
+            {link.description}
+          </Text>
+        ) : null}
+      </View>
+      <View
+        style={[
+          a.flex_row,
+          a.align_center,
+          a.gap_2xs,
+          a.mx_sm,
+          a.pb_sm,
+          {paddingTop: 6, borderTopWidth: 1, borderTopColor: c.hairline},
+        ]}>
+        <GlobeIcon size="xs" fill={c.muted} />
+        <Text numberOfLines={1} style={[a.text_2xs, {color: c.muted}]}>
+          {toNiceDomain(link.uri)}
+        </Text>
+      </View>
+    </View>
+  )
 }
 
 /**
@@ -599,9 +886,9 @@ function usePrefetchedImages(post: app.bsky.feed.defs.PostView) {
 }
 
 /**
- * The URLs the story draws: avatars at the size `UserAvatar` asks for, and
- * the embed's photos, link card or video thumbnail as `forStoryImage` leaves
- * them.
+ * The URLs the story draws: avatars at the size `UserAvatar` asks for, the
+ * full-size photos `forStoryImage` swaps in, and the link card's image or the
+ * video's thumbnail.
  */
 function getImageUrls(post: app.bsky.feed.defs.PostView): string[] {
   const urls: string[] = []
@@ -634,8 +921,8 @@ type QuotedPost = {
 
 /**
  * Splits the post's embed into what the story draws: its media (photos,
- * video, link card) with the app's embed, and a quoted post as the ad's quote
- * card. Anything else quoted, like a feed, counts as media.
+ * video, link card), drawn by `StoryMedia`, and a quoted post as the
+ * template's quote card. Anything else quoted, like a feed, counts as media.
  */
 function getStoryEmbed(post: app.bsky.feed.defs.PostView): {
   media?: NonNullable<app.bsky.feed.defs.PostView['embed']>
