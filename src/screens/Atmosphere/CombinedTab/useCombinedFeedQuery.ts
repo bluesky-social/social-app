@@ -39,9 +39,13 @@ import {type CombinedInterstitial, mixCombinedPages, seededRandom} from './mix'
 
 const useCombinedFeedQueryRoot = 'useCombinedFeedQuery'
 
+/*
+ * Recommended photos (`recommendedPhotos`) is off for now; add it back here
+ * to show it.
+ */
 const INTERSTITIALS: CombinedInterstitial[] = [
   {key: 'featuredApps', type: 'featuredApps'},
-  {key: 'recommendedPhotos', type: 'recommendedPhotos'},
+  {key: 'recommendedPublications', type: 'recommendedPublications'},
 ]
 
 export type Livestream = Extract<ActivityContent, {type: 'livestream'}>

@@ -16,7 +16,7 @@ const INTERSTITIAL_EVERY = 15
  */
 export type CombinedInterstitial = {
   key: string
-  type: 'featuredApps' | 'recommendedPhotos'
+  type: 'featuredApps' | 'recommendedPhotos' | 'recommendedPublications'
 }
 
 /**
@@ -166,7 +166,12 @@ export function mixCombinedPages({
       }
       push({kind: 'activity', key: `activity:${row.key}`, row})
       activitySinceRecommendation++
-      if (activitySinceRecommendation >= recommendationGap) {
+      // Not right after an interstitial either; it waits for the next row.
+      const followsInterstitial = rows[rows.length - 1]?.kind === 'interstitial'
+      if (
+        activitySinceRecommendation >= recommendationGap &&
+        !followsInterstitial
+      ) {
         const item = takeRecommendation()
         if (item) pushRecommendation(item, true)
         activitySinceRecommendation = 0

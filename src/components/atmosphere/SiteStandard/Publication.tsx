@@ -26,6 +26,7 @@ import type * as ssTypes from '#/components/atmosphere/SiteStandard/types'
 import {isStandardSitePublicationUri} from '#/components/atmosphere/SiteStandard/utils'
 import {AvatarStack} from '#/components/AvatarStack'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {type ItemFocusProps} from '#/components/Gallery'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {InlineLinkText, Link} from '#/components/Link'
@@ -51,10 +52,13 @@ export function PublicationCard({
   onPressCallback,
   onShareCallback,
   style,
+  galleryFocus,
 }: ssTypes.PreviewProps &
   ssTypes.PublicApiProps & {
     view: PublicationView
     style?: StyleProp<ViewStyle>
+    /** In a gallery, makes the icon link the slide's focus target. */
+    galleryFocus?: ItemFocusProps
   }) {
   const ax = useAnalytics()
   const t = useTheme()
@@ -117,6 +121,9 @@ export function PublicationCard({
         <Link
           {...linkProps}
           testID="publicationIcon"
+          ref={galleryFocus?.focusRef}
+          tabIndex={galleryFocus?.tabIndex}
+          onFocus={galleryFocus?.onFocus}
           style={[a.flex_shrink_0, a.rounded_sm]}>
           <PublicationIcon view={view} size={ICON_SIZE} />
         </Link>
@@ -153,6 +160,8 @@ export function PublicationCard({
           a.px_md,
           a.pt_md,
           a.pb_md,
+          // At the bottom when stretched, as in a gallery.
+          a.mt_auto,
         ]}>
         {!preview && <SubscribeButton view={view} />}
         {!preview && (

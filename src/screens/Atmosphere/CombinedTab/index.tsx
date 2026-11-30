@@ -32,6 +32,7 @@ import {FeaturedAppsInterstitial} from './FeaturedAppsInterstitial'
 import {LiveNowRow} from './LiveNowRow'
 import {type CombinedDateBucket, type CombinedRow} from './mix'
 import {RecommendedPhotosInterstitial} from './RecommendedPhotosInterstitial'
+import {RecommendedPublicationsInterstitial} from './RecommendedPublicationsInterstitial'
 import {useCombinedFeedQuery} from './useCombinedFeedQuery'
 
 /**
@@ -212,6 +213,8 @@ function CombinedFeedRow({
           )
         case 'recommendedPhotos':
           return <RecommendedPhotosInterstitial />
+        case 'recommendedPublications':
+          return <RecommendedPublicationsInterstitial />
       }
   }
 }

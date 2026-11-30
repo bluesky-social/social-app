@@ -163,6 +163,30 @@ describe('mixCombinedPages', () => {
     ])
   })
 
+  it('never places a mixed-in recommendation right after an interstitial', () => {
+    // Gaps of 3, 3, 3 then 5 put the fourth recommendation after the 17th row.
+    const gaps = [0, 0, 0, 0.25]
+    const {pages} = mixCombinedPages({
+      activityPages: [
+        Array.from({length: 15}, (_, i) => activity(`a${i + 1}`)),
+      ],
+      recommendations: ['r1', 'r2', 'r3', 'r4', 'r5'].map(recommendation),
+      interstitials: [
+        {key: 'apps', type: 'featuredApps'},
+        {key: 'publications', type: 'recommendedPublications'},
+      ],
+      isLastPage: false,
+      random: () => gaps.shift() ?? 0,
+    })
+    const rows = describeRows(pages[0])
+    expect(rows.slice(rows.indexOf('a14'))).toEqual([
+      'a14',
+      'interstitial:publications',
+      'a15',
+      'mixed:r4',
+    ])
+  })
+
   it('starts a date section when the day changes, across pages', () => {
     // Local time, like the buckets.
     const now = new Date(2026, 10, 25, 15)
