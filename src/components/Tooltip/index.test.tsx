@@ -6,6 +6,7 @@ import * as Portal from '#/components/Portal'
 import * as Tooltip from '#/components/Tooltip/index'
 
 const mockCompletions: Array<() => void> = []
+const mockOnVisibleChange = jest.fn()
 
 jest.mock('react-native-reanimated', () => {
   const React = jest.requireActual<typeof import('react')>('react')
@@ -55,7 +56,7 @@ function Fixture({visible, maxWidth}: {visible: boolean; maxWidth?: number}) {
       <Tooltip.Outer
         visible={visible}
         maxWidth={maxWidth}
-        onVisibleChange={() => {}}>
+        onVisibleChange={mockOnVisibleChange}>
         <Tooltip.Target>
           <Text>Target</Text>
         </Tooltip.Target>
@@ -90,6 +91,20 @@ function finishAnimation() {
 beforeEach(() => {
   jest.clearAllMocks()
   mockCompletions.length = 0
+})
+
+it('requests dismissal on accessibility escape and ignores it while closing', () => {
+  const result = setup()
+  fireEvent(result.getByLabelText('Explanation'), 'accessibilityEscape')
+  expect(mockOnVisibleChange).toHaveBeenCalledTimes(1)
+  expect(mockOnVisibleChange).toHaveBeenCalledWith(false)
+
+  result.rerender(<Fixture visible={false} />)
+  fireEvent(
+    result.getByLabelText('Explanation', {includeHiddenElements: true}),
+    'accessibilityEscape',
+  )
+  expect(mockOnVisibleChange).toHaveBeenCalledTimes(1)
 })
 
 it('keeps the closing bubble mounted until its animation finishes', () => {

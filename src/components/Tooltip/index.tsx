@@ -466,6 +466,7 @@ function Bubble({
       role="alert"
       accessibilityHint=""
       accessibilityLabel={label}
+      onAccessibilityEscape={requestCloseWrapped}
       // android
       importantForAccessibility={closing ? 'no-hide-descendants' : 'yes'}
       // ios
