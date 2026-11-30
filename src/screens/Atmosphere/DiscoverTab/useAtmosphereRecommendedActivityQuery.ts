@@ -40,6 +40,7 @@ export type DiscoverItem = {
   reqId: string
   content: ActivityContent
   moderation: ModerationUI
+  feedContext?: string
 }
 
 /**
@@ -85,7 +86,7 @@ export function useAtmosphereRecommendedActivityQuery() {
       return {
         ...data,
         items: moderationOpts
-          ? data.items.flatMap(({view}): DiscoverItem[] => {
+          ? data.items.flatMap(({view, feedContext}): DiscoverItem[] => {
               const content = toViewContent(
                 mapViewProfiles(view, applyProfileShadow),
               )
@@ -98,7 +99,7 @@ export function useAtmosphereRecommendedActivityQuery() {
               if (isActivityHidden(moderation)) return []
               // Hydrated URLs can repeat even for different source records.
               seen.add(content.view.uri)
-              return [{content, moderation, reqId: data.recIdStr}]
+              return [{content, moderation, reqId: data.recIdStr, feedContext}]
             })
           : [],
       }

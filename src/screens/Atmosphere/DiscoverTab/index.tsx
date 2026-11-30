@@ -1,14 +1,21 @@
 import {useState} from 'react'
 import {View} from 'react-native'
+import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
+import {sanitizeHandle} from '#/lib/strings/handles'
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {List} from '#/view/com/util/List'
 import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider'
 import {ActivityHeader} from '#/screens/Atmosphere/ActivityTab/components/ActivityHeader'
 import {ActivityContentCard} from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
-import {type ActivityCardRow} from '#/screens/Atmosphere/ActivityTab/rows'
+import {
+  type ActivityCardRow,
+  type ActivityContent,
+} from '#/screens/Atmosphere/ActivityTab/rows'
 import {AtmosphereNux} from '#/screens/Atmosphere/components/AtmosphereNux'
 import {getAssociatedProfile} from '#/screens/Atmosphere/data/exploreData'
 import {
@@ -126,7 +133,7 @@ export function AtmosphereDiscoverTab() {
 }
 
 function DiscoverCard({
-  item: {content, moderation},
+  item: {content, moderation, feedContext},
   position,
   feedback,
 }: {
@@ -164,6 +171,7 @@ function DiscoverCard({
     <View
       testID="atmosphereDiscoverCard"
       style={[a.gap_md, a.p_lg, a.border_b, t.atoms.border_contrast_low]}>
+      <DiscoverReason feedContext={feedContext} content={content} />
       {row ? <ActivityHeader row={row} /> : null}
       <ActivityContentHider moderation={moderation}>
         <AtmosphereContentItem
@@ -176,6 +184,70 @@ function DiscoverCard({
         </AtmosphereContentItem>
       </ActivityContentHider>
     </View>
+  )
+}
+
+/**
+ * Why this item was recommended, from the source name iris sends as
+ * `feedContext`.
+ */
+function DiscoverReason({
+  feedContext,
+  content,
+}: {
+  feedContext: string | undefined
+  content: ActivityContent
+}) {
+  const t = useTheme()
+  const {t: l} = useLingui()
+  const moderationOpts = useModerationOpts()
+  if (!feedContext) return null
+
+  let reason: string | undefined
+  if (feedContext === 'atmosphere_popfriends') {
+    /* Names of followed accounts that engaged, when the appview sends them. */
+    const likers =
+      content.type === 'article' || content.type === 'gallery'
+        ? (content.view.viewer?.knownLikers ?? [])
+        : []
+    const names = moderationOpts
+      ? likers
+          .map(actor => ({
+            actor,
+            moderation: moderateProfile(actor, moderationOpts),
+          }))
+          .filter(({moderation}) => !moderation.ui('profileList').filter)
+          .slice(0, 2)
+          .map(({actor, moderation}) =>
+            sanitizeDisplayName(
+              actor.displayName || sanitizeHandle(actor.handle),
+              moderation.ui('displayName'),
+            ),
+          )
+      : []
+    if (names.length >= 2) {
+      reason = l`${names[0]} and ${names[1]} engaged with this`
+    } else if (names.length === 1) {
+      reason = l`${names[0]} engaged with this`
+    } else {
+      reason = l`People you follow engaged with this`
+    }
+  } else if (feedContext === 'atmosphere_like_neighbors') {
+    reason = l`People with similar taste engaged with this`
+  } else if (feedContext.startsWith('standard_site_topics:')) {
+    const topic = feedContext.split(':')[2]
+    if (topic) reason = l`Popular in ${topic}`
+  } else if (feedContext === 'standard_site' || feedContext === 'grain') {
+    reason = l`Popular on Atmosphere`
+  }
+  if (!reason) return null
+
+  return (
+    <Text
+      testID="atmosphereDiscoverReason"
+      style={[a.text_sm, a.font_semi_bold, t.atoms.text_contrast_medium]}>
+      {reason}
+    </Text>
   )
 }
 

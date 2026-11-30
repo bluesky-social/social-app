@@ -1,14 +1,17 @@
 import {Text} from 'react-native'
 import {createDeferrable} from '@atproto/common-web'
+import {type ModerationOpts} from '@bsky/sdk/moderation'
 import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {act, fireEvent, render} from '@testing-library/react-native'
 
 import {PROD_DEFAULT_FEED} from '#/lib/constants'
+import {DEFAULT_LOGGED_OUT_PREFERENCES} from '#/state/queries/preferences/const'
 import {
   article,
   debbie,
   gallery,
+  profile,
 } from '#/screens/Atmosphere/ActivityTab/__tests__/fixtures'
 import {type ActivityContent} from '#/screens/Atmosphere/ActivityTab/rows'
 import {DISCOVER_FEEDBACK} from '#/screens/Atmosphere/const'
@@ -60,8 +63,9 @@ jest.mock('#/screens/Atmosphere/components/AtmosphereNux', () => {
     jest.requireActual<typeof import('react-native')>('react-native')
   return {AtmosphereNux: () => <Text>nux</Text>}
 })
+let mockModerationOpts: ModerationOpts | undefined
 jest.mock('#/state/preferences/moderation-opts', () => ({
-  useModerationOpts: () => undefined,
+  useModerationOpts: () => mockModerationOpts,
 }))
 jest.mock('#/view/com/util/TimeElapsed', () => ({
   TimeElapsed: ({
@@ -165,6 +169,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   jest.useFakeTimers()
   mockHasSession = true
+  mockModerationOpts = undefined
   DISCOVER_FEEDBACK.feedUri = defaultFeedUri
   i18n.loadAndActivate({locale: 'en', messages: {}})
 })
@@ -257,6 +262,85 @@ it.each([
     expect(
       screen.queryByText(/published an article|posted a gallery/),
     ).toBeNull()
+  },
+)
+
+it.each([
+  {
+    feedContext: 'atmosphere_popfriends',
+    reason: 'People you follow engaged with this',
+  },
+  {feedContext: 'standard_site_topics:en:sports', reason: 'Popular in sports'},
+  {feedContext: 'grain', reason: 'Popular on Atmosphere'},
+])('shows a reason line for $feedContext', ({feedContext, reason}) => {
+  setQuery({
+    data: {
+      items: [
+        {
+          content: {type: 'article', view: article()},
+          moderation: {},
+          feedContext,
+        },
+      ],
+      recIdStr: '123',
+    } as never,
+  })
+  const screen = renderTab()
+  expect(screen.getByTestId('atmosphereDiscoverReason')).toHaveTextContent(
+    reason,
+  )
+})
+
+it.each([
+  {knownLikers: [debbie], reason: 'Debbie Ridpath Ohi engaged with this'},
+  {
+    knownLikers: [debbie, profile('jim.example.com', 'Jim')],
+    reason: 'Debbie Ridpath Ohi and Jim engaged with this',
+  },
+])('names known likers for popfriends: $reason', ({knownLikers, reason}) => {
+  mockModerationOpts = {
+    userDid: 'did:plc:viewer',
+    prefs: DEFAULT_LOGGED_OUT_PREFERENCES.moderationPrefs,
+    labelDefs: {},
+  }
+  setQuery({
+    data: {
+      items: [
+        {
+          content: {
+            type: 'article',
+            view: article(undefined, {viewer: {knownLikers}}),
+          },
+          moderation: {},
+          feedContext: 'atmosphere_popfriends',
+        },
+      ],
+      recIdStr: '123',
+    } as never,
+  })
+  const screen = renderTab()
+  expect(screen.getByTestId('atmosphereDiscoverReason')).toHaveTextContent(
+    reason,
+  )
+})
+
+it.each(['atmosphere_following', 'atmosphere_friends', undefined])(
+  'shows no reason line for %s',
+  feedContext => {
+    setQuery({
+      data: {
+        items: [
+          {
+            content: {type: 'article', view: article()},
+            moderation: {},
+            feedContext,
+          },
+        ],
+        recIdStr: '123',
+      } as never,
+    })
+    const screen = renderTab()
+    expect(screen.queryByTestId('atmosphereDiscoverReason')).toBeNull()
   },
 )
 

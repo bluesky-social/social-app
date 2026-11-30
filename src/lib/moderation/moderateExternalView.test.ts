@@ -52,6 +52,7 @@ it('applies muted words to gallery image alt text', () => {
   const gallery: app.bsky.embed.external.ViewGallery = {
     ...view,
     $type: 'app.bsky.embed.external#viewGallery',
+    viewer: undefined,
     associatedRefs: [
       {
         ...view.associatedRefs![0],

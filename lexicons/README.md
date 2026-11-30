@@ -15,7 +15,8 @@ This schema matches upstream `lexicons-overrides/app/bsky/embed/external.json`
 at atproto `f0653de696169e16dc003f11877b9eb0ae6533c0`, which is ahead of the
 published schema record: it adds `viewGallery.photoCount` (atproto PR 5880),
 plus `viewLivestream.lastSeenAt` and `viewArticlePublication.viewer` (atproto PR
-5893). Its manifest CID is a locally calculated content-integrity pin, not the
+5893), and `viewArticle.viewer` and `viewGallery.viewer` with `knownLikers`
+(atproto PR 5993). Its manifest CID is a locally calculated content-integrity pin, not the
 published record CID. Exclude it from scoped updates until the published schema
 includes these fields.
 
@@ -35,7 +36,7 @@ and are copied from merged upstream sources:
 - `lexicons-overrides/app/bsky/unspecced/getAtmosphereRecordViews.json` at atproto
   `3fb2578a59813b3183fb1e443120e25a43ab4aba` (from atproto PR 5860)
 - `lexicons-overrides/app/bsky/unspecced/getAtmosphereRecommendedActivity.json`
-  at atproto `156b4a4ed722d02f0f30f8ab9a00aa366c74782c` (from atproto PR 5899)
+  at atproto `4011c7b9a7f9c92df512bd67872b9d6762734a42` (from atproto PR 6087)
 
 To update one, copy the upstream JSON over the file. Don't add these schemas to
 `lexicons.json`: the installer would try to fetch them from the network, and
