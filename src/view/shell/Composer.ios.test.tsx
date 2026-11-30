@@ -19,6 +19,9 @@ jest.mock('#/view/com/composer/Composer', () => ({
   ComposePost: () => null,
   useComposerCancelRef: () => ({current: {onPressCancel: mockCancel}}),
 }))
+jest.mock('#/features/editPost/EditPostComposer', () => ({
+  EditPostComposer: () => null,
+}))
 jest.mock('#/alf', () => {
   const {createContext} = jest.requireActual<typeof import('react')>('react')
   return {
