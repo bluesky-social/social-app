@@ -139,6 +139,7 @@ export function ThreadgateBtn({
   return (
     <>
       <Tooltip.Outer
+        modal={false}
         visible={showTooltip}
         onVisibleChange={onDismissTooltip}
         position="top">
