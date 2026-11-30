@@ -128,8 +128,8 @@ export function Document({
           <MediaInsetBorder style={[a.rounded_0]} />
         </Link>
       )}
-      <View style={[a.flex_row, a.align_start, a.px_md, a.pt_md]}>
-        <View style={[a.flex_1, {gap: 6}]}>
+      <View style={[a.flex_row, a.align_start, a.gap_md, a.px_md, a.pt_md]}>
+        <View style={[a.flex_1, {gap: 6, minWidth: 0}]}>
           {!!view.title && (
             <InlineLinkText
               {...linkProps}
