@@ -9,6 +9,7 @@ import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {makeProfileLink} from '#/lib/routes/links'
 import {countLines} from '#/lib/strings/helpers'
 import {
+  getShadowedPostRecord,
   POST_TOMBSTONE,
   type Shadow,
   usePostShadow,
@@ -200,7 +201,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
   const {currentAccount} = useSession()
 
   const post = item.value.post
-  const record = item.value.post.record
+  const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
   const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const moderation = item.moderation
@@ -306,6 +307,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 author={post.author}
                 moderation={moderation}
                 timestamp={post.indexedAt}
+                editedAt={post.editedAt}
                 postHref={postHref}
                 style={[
                   a.pb_xs,
