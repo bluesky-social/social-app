@@ -29,6 +29,18 @@ export interface PostShadow {
   pinned: boolean
   optimisticReplyCount: number | undefined
   bookmarked: boolean | undefined
+  /**
+   * The post after the viewer edited it, shown until the AppView has indexed
+   * the edit.
+   */
+  edit:
+    | {
+        cid: app.bsky.feed.defs.PostView['cid']
+        record: app.bsky.feed.defs.PostView['record']
+        editedAt: NonNullable<app.bsky.feed.defs.PostView['editedAt']>
+        embed: app.bsky.feed.defs.PostView['embed']
+      }
+    | undefined
 }
 
 export const POST_TOMBSTONE = Symbol('PostTombstone')
@@ -142,9 +154,20 @@ function mergeShadow(
     }
   }
 
+  /*
+   * Only apply the edit while the post view still shows the version it was
+   * made against. Once a refetch brings the edited version, it wins.
+   */
+  const edit = shadow.edit && !post.editedAt ? shadow.edit : undefined
+
   return castAsShadow({
     ...post,
-    embed: embed || post.embed,
+    ...(edit && {
+      cid: edit.cid,
+      record: edit.record,
+      editedAt: edit.editedAt,
+    }),
+    embed: embed || edit?.embed || post.embed,
     likeCount: likeCount,
     repostCount: repostCount,
     replyCount: replyCount,
@@ -165,6 +188,21 @@ function mergeShadow(
         'bookmarked' in shadow ? shadow.bookmarked : post.viewer?.bookmarked,
     },
   })
+}
+
+/**
+ * The post record to render: the shadow's, if the viewer just edited the post,
+ * otherwise `record`. Components that take the record separately from the
+ * post view need this to show an edit before the AppView has indexed it.
+ */
+export function getShadowedPostRecord<Record extends app.bsky.feed.post.Main>(
+  post: Shadow<app.bsky.feed.defs.PostView>,
+  record: Record,
+): Record {
+  if (post.record === record || !bsky.isType(app.bsky.feed.post, post.record)) {
+    return record
+  }
+  return {...record, ...post.record}
 }
 
 export function updatePostShadow(

@@ -185,7 +185,7 @@ import {type TextInputRef} from './text-input/TextInput.types'
 import {getVideoMetadata} from './videos/metadata'
 import {clearThumbnailCache} from './videos/VideoTranscodeBackdrop'
 
-type CancelRef = {
+export type CancelRef = {
   onPressCancel: () => void
 }
 
