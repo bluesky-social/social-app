@@ -1,119 +1,109 @@
-import {act, fireEvent, render, screen} from '@testing-library/react-native'
+import {render, screen} from '@testing-library/react-native'
 
-import {type Pager} from '#/view/com/pager/Pager'
 import Storybook from '#/view/screens/Storybook/Storybook'
+import {router} from '#/routes'
 
-const mockLoadedPages: string[] = []
-const mockPagerHandlers: Pick<
-  React.ComponentProps<typeof Pager>,
-  'onTabPressed' | 'onPageSelected'
-> = {}
+const mockLoadedStories: string[] = []
+const mockIsWeb = false
 
+jest.mock('#/env', () => ({
+  get IS_WEB() {
+    return mockIsWeb
+  },
+}))
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
-  useTheme: () => ({atoms: {bg: {}}}),
-  web: () => undefined,
+  useTheme: () => ({palette: {white: '#fff'}}),
 }))
 jest.mock('#/components/Layout', () => {
+  const {View, Text} = jest.requireActual('react-native')
+  return {
+    Content: View,
+    Header: {
+      Outer: View,
+      Content: View,
+      BackButton: () => null,
+      TitleText: Text,
+      Slot: View,
+    },
+  }
+})
+jest.mock('#/components/Typography', () => {
+  const {Text} = jest.requireActual('react-native')
+  return {H2: Text, Text}
+})
+jest.mock('#/components/Link', () => {
   const {View} = jest.requireActual('react-native')
-  return {Content: View}
+  return {InlineLinkText: View}
 })
 jest.mock('#/components/Loader', () => ({Loader: () => null}))
 jest.mock('#/view/screens/Storybook/ThemeMenu', () => ({
   ThemeMenu: () => null,
 }))
-jest.mock('#/view/com/pager/TabBar', () => ({TabBar: () => null}))
-jest.mock('#/view/com/pager/Pager', () => {
+jest.mock('#/view/screens/Storybook/Buttons', () => {
   const {View} = jest.requireActual('react-native')
-  return {
-    Pager: (props: React.ComponentProps<typeof Pager>) => {
-      mockPagerHandlers.onTabPressed = props.onTabPressed
-      mockPagerHandlers.onPageSelected = props.onPageSelected
-      // Keep every page attached, like the native pager.
-      return <View>{props.children}</View>
-    },
-  }
+  mockLoadedStories.push('buttons')
+  return {Buttons: () => <View testID="buttonsStory" />}
 })
-jest.mock('#/view/screens/Storybook/FoundationsPage', () => {
+jest.mock('#/view/screens/Storybook/Forms', () => {
   const {View} = jest.requireActual('react-native')
-  mockLoadedPages.push('Foundations')
-  return {
-    __esModule: true,
-    default: () => <View testID="foundationsStory" />,
-  }
+  mockLoadedStories.push('forms')
+  return {Forms: () => <View testID="formsStory" />}
 })
-jest.mock('#/view/screens/Storybook/ComponentsPage', () => {
-  const {useState} = jest.requireActual<typeof import('react')>('react')
-  const {Pressable, Text} = jest.requireActual('react-native')
-  mockLoadedPages.push('Components')
-  return {
-    __esModule: true,
-    default: function ComponentsStory() {
-      const [count, setCount] = useState(0)
-      return (
-        <Pressable
-          testID="componentsStory"
-          accessibilityRole="button"
-          accessibilityLabel="Increment count"
-          accessibilityHint=""
-          onPress={() => setCount(value => value + 1)}>
-          <Text>Count: {count}</Text>
-        </Pressable>
-      )
-    },
-  }
-})
-jest.mock('#/view/screens/Storybook/OverlaysFeedbackPage', () => {
+jest.mock('#/screens/E2E/SharedPreferencesTesterScreen', () => {
   const {View} = jest.requireActual('react-native')
-  mockLoadedPages.push('Overlays & feedback')
-  return {__esModule: true, default: () => <View testID="feedbackStory" />}
-})
-jest.mock('#/view/screens/Storybook/ScreensPatternsPage', () => {
-  const {View} = jest.requireActual('react-native')
-  mockLoadedPages.push('Screens & patterns')
-  return {__esModule: true, default: () => <View testID="screensStory" />}
-})
-jest.mock('#/view/screens/Storybook/DeviceToolsPage', () => {
-  mockLoadedPages.push('Device & tools')
-  return {__esModule: true, default: () => null}
+  mockLoadedStories.push('shared-preferences')
+  return {SharedPreferencesTester: () => <View testID="setStringBtn" />}
 })
 
-it('loads pages on first tab press or swipe and preserves visited story state', async () => {
+it('shows grouped links without importing any stories', () => {
   render(<Storybook />)
-  await screen.findByTestId('foundationsStory')
-  expect(mockLoadedPages).toEqual(['Foundations'])
+  expect(screen.getByText('Storybook')).toBeTruthy()
+  expect(screen.getByText('Screens & patterns')).toBeTruthy()
+  expect(screen.queryByTestId('storybookSelectedStory')).toBeNull()
+  expect(mockLoadedStories).toEqual([])
+  expect(screen.getByTestId('storybookLink-native-splash').props.to).toEqual({
+    screen: 'Debug',
+    params: {story: 'native-splash'},
+  })
+})
 
-  act(() => mockPagerHandlers.onTabPressed?.(1))
-  act(() => mockPagerHandlers.onPageSelected?.(1))
-  const counter = await screen.findByTestId('componentsStory')
-  fireEvent.press(counter)
-  expect(screen.getByText('Count: 1')).toBeTruthy()
-  expect(mockLoadedPages).toEqual(['Foundations', 'Components'])
+it('loads only the story in the URL and responds to route changes', async () => {
+  const {rerender} = render(<Storybook storyId="buttons" />)
+  expect(screen.getAllByText('Buttons')).toHaveLength(1)
+  expect(screen.queryByTestId('storybookContents')).toBeNull()
+  expect(screen.getByLabelText('Loading story')).toBeTruthy()
+  await screen.findByTestId('buttonsStory')
+  expect(mockLoadedStories).toEqual(['buttons'])
+  expect(screen.queryByTestId('storybookBackToContents')).toBeNull()
+  expect(screen.queryByTestId('storybookScrollToTop')).toBeNull()
 
-  // A swipe selects a page without pressing a tab first.
-  act(() => mockPagerHandlers.onPageSelected?.(2))
-  await screen.findByTestId('feedbackStory')
-  expect(mockLoadedPages).toEqual([
-    'Foundations',
-    'Components',
-    'Overlays & feedback',
+  rerender(<Storybook storyId="forms" />)
+  expect(screen.getAllByText('Forms')).toHaveLength(1)
+  expect(screen.queryByTestId('storybookContents')).toBeNull()
+  expect(screen.getByLabelText('Loading story')).toBeTruthy()
+  await screen.findByTestId('formsStory')
+  expect(screen.queryByTestId('buttonsStory')).toBeNull()
+  expect(mockLoadedStories).toEqual(['buttons', 'forms'])
+})
+
+it.each(['unknown', 'toString'])('handles an unknown story: %s', storyId => {
+  render(<Storybook storyId={storyId} />)
+  expect(
+    screen.getByText(`Unknown story “${storyId}”. Choose a story below.`),
+  ).toBeTruthy()
+  expect(screen.queryByTestId('storybookSelectedStory')).toBeNull()
+})
+
+it('links directly to the shared preferences controls', async () => {
+  expect(router.matchPath('/sys/debug?story=shared-preferences')).toEqual([
+    'Debug',
+    {story: 'shared-preferences'},
   ])
-
-  act(() => mockPagerHandlers.onPageSelected?.(3))
-  await screen.findByTestId('screensStory')
-  expect(mockLoadedPages).toEqual([
-    'Foundations',
-    'Components',
-    'Overlays & feedback',
-    'Screens & patterns',
-  ])
-
-  act(() => mockPagerHandlers.onPageSelected?.(1))
-  expect(screen.getByText('Count: 1')).toBeTruthy()
-  expect(mockLoadedPages).toEqual([
-    'Foundations',
-    'Components',
-    'Overlays & feedback',
-    'Screens & patterns',
-  ])
+  expect(router.matchName('Debug')?.build({story: 'shared-preferences'})).toBe(
+    '/sys/debug?story=shared-preferences',
+  )
+  render(<Storybook storyId="shared-preferences" />)
+  await screen.findByTestId('setStringBtn')
+  expect(screen.queryByTestId('sharedPrefsTestOpenBtn')).toBeNull()
 })

@@ -1,104 +1,91 @@
-import {lazy, Suspense, useState} from 'react'
+import {Suspense, useLayoutEffect} from 'react'
 import {View} from 'react-native'
 
-import {Pager} from '#/view/com/pager/Pager'
-import {TabBar} from '#/view/com/pager/TabBar'
+import {findStory, STORY_GROUPS} from '#/view/screens/Storybook/stories'
 import {ThemeMenu} from '#/view/screens/Storybook/ThemeMenu'
-import {atoms as a, useTheme, web} from '#/alf'
+import {atoms as a} from '#/alf'
 import * as Layout from '#/components/Layout'
+import {InlineLinkText} from '#/components/Link'
 import {Loader} from '#/components/Loader'
-import {IS_IPAD} from '#/env'
+import {H2, Text} from '#/components/Typography'
+import {IS_WEB} from '#/env'
 
-const PAGES = [
-  {title: 'Foundations', component: lazy(() => import('./FoundationsPage'))},
-  {title: 'Components', component: lazy(() => import('./ComponentsPage'))},
-  {
-    title: 'Overlays & feedback',
-    component: lazy(() => import('./OverlaysFeedbackPage')),
-  },
-  {
-    title: 'Screens & patterns',
-    component: lazy(() => import('./ScreensPatternsPage')),
-  },
-  {title: 'Device & tools', component: lazy(() => import('./DeviceToolsPage'))},
-]
-
-export default function Storybook() {
-  const t = useTheme()
-  const [selectedPage, setSelectedPage] = useState(0)
-  const [visitedPages, setVisitedPages] = useState(() => new Set([0]))
-
-  function visitPage(index: number) {
-    setVisitedPages(current => {
-      if (current.has(index)) return current
-      return new Set([...current, index])
-    })
-  }
+export default function Storybook({storyId}: {storyId?: string}) {
+  const title = findStory(storyId)?.title ?? 'Storybook'
 
   return (
-    <Pager
-      testID="storybookPager"
-      onTabPressed={visitPage}
-      onPageSelected={index => {
-        visitPage(index)
-        setSelectedPage(index)
-      }}
-      renderTabBar={({tabBarAnchor, ...props}) => (
-        <>
-          {tabBarAnchor}
-          <Layout.Center
-            style={[a.z_10, t.atoms.bg, web([a.sticky, {top: 0}])]}>
-            <Layout.Header.Outer sticky={false}>
-              <Layout.Header.BackButton />
-              <Layout.Header.Content>
-                <Layout.Header.TitleText>Storybook</Layout.Header.TitleText>
-              </Layout.Header.Content>
-              <Layout.Header.Slot>
-                <ThemeMenu />
-              </Layout.Header.Slot>
-            </Layout.Header.Outer>
-            <TabBar
-              {...props}
-              testID="storybookTabs"
-              items={PAGES.map(page => page.title)}
-              align="left"
-            />
-          </Layout.Center>
-        </>
-      )}>
-      {PAGES.map(({title, component: Page}, index) => (
-        <View
-          key={title}
-          style={a.flex_1}
-          accessibilityElementsHidden={selectedPage !== index}
-          importantForAccessibility={
-            selectedPage === index ? 'auto' : 'no-hide-descendants'
-          }>
-          <Layout.Content
-            testID={`storybookPage-${index}`}
-            keyboardShouldPersistTaps="handled"
-            scrollsToTop={selectedPage === index && !IS_IPAD}>
-            <View style={[a.p_xl, a.gap_5xl, {paddingBottom: 100}]}>
-              {visitedPages.has(index) && (
-                <Suspense fallback={<PageLoading />}>
-                  <Page />
-                </Suspense>
-              )}
-            </View>
-          </Layout.Content>
-        </View>
-      ))}
-    </Pager>
+    <>
+      <Layout.Header.Outer>
+        <Layout.Header.BackButton />
+        <Layout.Header.Content>
+          <Layout.Header.TitleText>{title}</Layout.Header.TitleText>
+        </Layout.Header.Content>
+        <Layout.Header.Slot>
+          <ThemeMenu />
+        </Layout.Header.Slot>
+      </Layout.Header.Outer>
+      <StorybookContent key={storyId ?? 'contents'} storyId={storyId} />
+    </>
   )
 }
 
-function PageLoading() {
+function StorybookContent({storyId}: {storyId?: string}) {
+  const story = findStory(storyId)
+  const Component = story?.component
+
+  useLayoutEffect(() => {
+    if (IS_WEB) {
+      window.scrollTo({top: 0, behavior: 'instant'})
+    }
+  }, [])
+
+  return (
+    <Layout.Content
+      testID="storybookContent"
+      keyboardShouldPersistTaps="handled">
+      {story && Component ? (
+        <View
+          testID="storybookSelectedStory"
+          style={[a.p_xl, a.gap_5xl, {paddingBottom: 100}]}>
+          <Suspense key={story.id} fallback={<StoryLoading />}>
+            <Component />
+          </Suspense>
+        </View>
+      ) : (
+        <View testID="storybookContents" style={[a.p_xl, a.gap_xl]}>
+          {storyId && (
+            <Text>Unknown story “{storyId}”. Choose a story below.</Text>
+          )}
+          {STORY_GROUPS.map(group => (
+            <View key={group.title} style={a.gap_md}>
+              <H2>{group.title}</H2>
+              <View style={[a.align_start, a.gap_md]}>
+                {group.stories.map(item => (
+                  <InlineLinkText
+                    key={item.id}
+                    to={{screen: 'Debug', params: {story: item.id}}}
+                    label={item.title}
+                    testID={`storybookLink-${item.id}`}
+                    style={a.text_md}>
+                    {item.title}
+                  </InlineLinkText>
+                ))}
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+    </Layout.Content>
+  )
+}
+
+function StoryLoading() {
   return (
     <View
       style={[a.align_center, a.py_5xl]}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Loading stories"
+      accessibilityLabel="Loading story"
       accessibilityHint="">
       <Loader size="xl" />
     </View>
