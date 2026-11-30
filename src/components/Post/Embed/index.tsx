@@ -30,7 +30,6 @@ import {GalleryBleed} from '#/components/images/Gallery'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
-import {getEditedAt} from '#/components/Post/Edited'
 import {AtCard} from '#/components/Post/Embed/AtCard'
 import {getAtCardProvider} from '#/components/Post/Embed/AtCard/providers'
 import {StandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed'
@@ -352,7 +351,7 @@ export function QuoteEmbed({
   const itemHref = makeProfileLink(quote.author, 'post', itemUrip.rkey)
   const itemTitle = `Post by ${quote.author.handle}`
   const postNumbering = embed.view
-  const editedAt = getEditedAt(embed.view)
+  const editedAt = embed.view.editedAt
   /*
    * The quoting post's strongRef pins the version it quoted, so a different
    * CID means the quoted post was edited after being quoted.

@@ -81,6 +81,11 @@
             "type": "ref"
           }
         },
+        "editedAt": {
+          "type": "string",
+          "format": "datetime",
+          "description": "Present if the record has been edited. Timestamp when the current version of the record was indexed. indexedAt is unchanged by edits."
+        },
         "indexedAt": {
           "type": "string",
           "format": "datetime"
@@ -90,14 +95,6 @@
         },
         "quoteCount": {
           "type": "integer"
-        },
-        "opThreadPostIndex": {
-          "type": "integer",
-          "description": "The 1-indexed position of this post within the contiguous OP thread. Only present when this post is part of the OP thread."
-        },
-        "opThreadPostCount": {
-          "type": "integer",
-          "description": "The total number of posts in the contiguous OP thread that this post belongs to. Only present when this post is part of the OP thread."
         },
         "replyCount": {
           "type": "integer"
