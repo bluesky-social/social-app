@@ -11,9 +11,6 @@ import {app, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {withImageAltText, withViewImageAltText} from './util'
 
-/**
- * The post changed since the composer opened, so the edit would overwrite it.
- */
 export class PostChangedError extends Error {
   constructor() {
     super('Post changed since the edit started')
@@ -39,9 +36,6 @@ export type EditPostInput = {
    */
   richtext: RichText | undefined
   langs: string[]
-  /**
-   * Alt text for each image in the post, in order.
-   */
   alts: string[]
 }
 

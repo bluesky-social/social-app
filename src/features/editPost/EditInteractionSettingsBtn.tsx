@@ -13,11 +13,6 @@ import {Group3_Stroke2_Corner0_Rounded as GroupIcon} from '#/components/icons/Gr
 import {IS_NATIVE} from '#/env'
 import {type app} from '#/lexicons'
 
-/**
- * Opens the post's interaction settings, the same dialog as the post menu's
- * "Edit interaction settings". Unlike the post itself, these can be changed at
- * any time, so the dialog saves them straight away rather than with the edit.
- */
 export function EditInteractionSettingsBtn({
   post,
   record,

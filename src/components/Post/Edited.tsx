@@ -8,19 +8,10 @@ import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 
-/**
- * Link to the edit history screen of the post at `postHref`, i.e.
- * `/profile/:name/post/:rkey`.
- */
 export function makeEditHistoryLink(postHref: string) {
   return `${postHref}/edit-history`
 }
 
-/**
- * Small pencil shown after the timestamp of an edited post. Links to the edit
- * history unless `linkDisabled`, e.g. inside a quote card that is itself a
- * link.
- */
 export function EditedIcon({
   postHref,
   linkDisabled = false,
@@ -51,10 +42,6 @@ export function EditedIcon({
       style={[a.self_center, a.pl_xs]}>
       {({hovered, focused, pressed}) => {
         const active = hovered || focused || pressed
-        /*
-         * As in WhoCanReply: fades when pressed on native. There's no text to
-         * underline on web, so it turns blue like the plain variant there.
-         */
         return (
           <View style={[active && native({opacity: 0.5})]}>
             <PencilIcon
@@ -72,10 +59,6 @@ export function EditedIcon({
   )
 }
 
-/**
- * "Edited" with a pencil, for the expanded post on the thread screen. Links to
- * the edit history.
- */
 export function EditedLabel({postHref}: {postHref: string}) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -116,11 +99,8 @@ export function EditedLabel({postHref}: {postHref: string}) {
   )
 }
 
-/**
- * The blue WhoCanReply's plain variant turns on web hover. Dark mode uses the
- * lighter blue 400 swatch, which the inverted dark palette stores as
- * primary_600.
- */
+// WhoCanReply's hover blue. The dark palette is inverted, so primary_600 is
+// the lighter swatch.
 function getHoverBlue(t: ReturnType<typeof useTheme>) {
   return t.scheme === 'dark' ? t.palette.primary_600 : t.palette.primary_500
 }

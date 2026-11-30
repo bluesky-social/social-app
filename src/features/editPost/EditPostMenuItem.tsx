@@ -9,9 +9,6 @@ import {formatTimeRemaining} from './util'
 
 export {EditBig_Stroke2_Corner0_Rounded as EditPostIcon} from '#/components/icons/EditBig'
 
-/**
- * Accessibility label for the post menu's "Edit post" item.
- */
 export function useEditPostMenuItemLabel(state: EditPostState) {
   const {t: l} = useLingui()
   if (state.status === 'accountTooNew') {
@@ -24,9 +21,8 @@ export function useEditPostMenuItemLabel(state: EditPostState) {
 }
 
 /**
- * Text of the post menu's "Edit post" item: the time left to edit, or how
- * long until a new account can edit. It has to go inside a `Menu.Item` that's
- * a direct child of `Menu.Group`, which drops any other component on native.
+ * Must be rendered inside a `Menu.Item` that's a direct child of
+ * `Menu.Group`, which drops any other component on native.
  */
 export function EditPostMenuItemText({state}: {state: EditPostState}) {
   const t = useTheme()

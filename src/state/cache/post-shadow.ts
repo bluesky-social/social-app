@@ -29,10 +29,6 @@ export interface PostShadow {
   pinned: boolean
   optimisticReplyCount: number | undefined
   bookmarked: boolean | undefined
-  /**
-   * The post after the viewer edited it, shown until the AppView has indexed
-   * the edit.
-   */
   edit:
     | {
         cid: app.bsky.feed.defs.PostView['cid']

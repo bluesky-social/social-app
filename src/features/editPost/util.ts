@@ -11,9 +11,6 @@ import * as bsky from '#/types/bsky'
  */
 export const EDIT_WINDOW_MS = 5 * 60_000
 
-/**
- * Accounts younger than this can't edit their posts.
- */
 export const MIN_ACCOUNT_AGE_MS = 7 * 24 * 60 * 60_000
 
 const DAY_MS = 24 * 60 * 60_000
@@ -68,9 +65,6 @@ export function getEditableText(record: app.bsky.feed.post.Main) {
   return richTextToString(rt, false)
 }
 
-/**
- * An image whose alt text can be edited, with the URL to preview it.
- */
 export type EditableImage = {
   alt: string
   thumb: string
@@ -89,9 +83,6 @@ function hasAlt<T>(item: T): item is T & WithAlt {
   return typeof (item as {alt?: unknown}).alt === 'string'
 }
 
-/**
- * Sets the alt text of each item that has alt text, in order.
- */
 function setAlts<T>(items: T[], alts: string[]): T[] {
   let i = 0
   return items.map(item => {
@@ -101,10 +92,6 @@ function setAlts<T>(items: T[], alts: string[]): T[] {
   })
 }
 
-/**
- * The media of a record embed: the embed itself, or the media of a
- * record-with-media embed.
- */
 function getRecordMedia(embed: RecordEmbed) {
   return bsky.isType(app.bsky.embed.recordWithMedia, embed)
     ? embed.media
@@ -117,10 +104,6 @@ function getViewMedia(embed: ViewEmbed) {
     : embed
 }
 
-/**
- * The images in a post record that carry alt text: those of an images or
- * gallery embed, on its own or as the media of a record-with-media embed.
- */
 function getRecordImages(embed: RecordEmbed): WithAlt[] {
   const media = getRecordMedia(embed)
   if (bsky.isType(app.bsky.embed.images, media)) return media.images
@@ -130,9 +113,6 @@ function getRecordImages(embed: RecordEmbed): WithAlt[] {
   return []
 }
 
-/**
- * The images in a post view, in the same order as in the record.
- */
 function getViewImages(
   embed: ViewEmbed,
 ): {thumb: string; aspectRatio?: {width: number; height: number}}[] {
@@ -148,10 +128,6 @@ function getViewImages(
   return []
 }
 
-/**
- * The images of a post whose alt text can be edited, previewed from the post
- * view's thumbnails.
- */
 export function getEditableImages(
   post: app.bsky.feed.defs.PostView,
   record: app.bsky.feed.post.Main,
@@ -191,10 +167,6 @@ export function withImageAltText(
   return next
 }
 
-/**
- * Returns a copy of a post view's embed with the given alt text, so the post
- * shows the edit before the AppView has indexed it.
- */
 export function withViewImageAltText(
   embed: ViewEmbed,
   alts: string[],
