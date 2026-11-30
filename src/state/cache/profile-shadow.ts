@@ -34,10 +34,8 @@ import {findAllProfilesInQueryData as findAllProfilesInSuggestedUsersForExploreQ
 import {findAllProfilesInQueryData as findAllProfilesInSuggestedUsersForSeeMoreQueryData} from '#/state/queries/trending/useGetSuggestedUsersForSeeMoreQuery'
 import {findAllProfilesInQueryData as findAllProfilesInPostThreadV2QueryData} from '#/state/queries/usePostThread/queryCache'
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityListQueryData} from '#/screens/Atmosphere/ActivityList/useActivityListQuery'
-import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityTimelineQueryData} from '#/screens/Atmosphere/ActivityTab/useActivityTimelineQuery'
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereCombinedFeedQueryData} from '#/screens/Atmosphere/CombinedTab/useCombinedFeedQuery'
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereExploreQueryData} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
-import {findAllProfilesInQueryData as findAllProfilesInAtmosphereRecommendedActivityQueryData} from '#/screens/Atmosphere/ForYouTab/useAtmosphereRecommendedActivityQuery'
 import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 import {castAsShadow, type Shadow} from './types'
@@ -345,14 +343,9 @@ function* findProfilesInCache(
   queryClient: QueryClient,
   did: string,
 ): Generator<bsky.profile.AnyProfileView, void> {
-  yield* findAllProfilesInAtmosphereActivityTimelineQueryData(queryClient, did)
   yield* findAllProfilesInAtmosphereActivityListQueryData(queryClient, did)
   yield* findAllProfilesInAtmosphereCombinedFeedQueryData(queryClient, did)
   yield* findAllProfilesInAtmosphereExploreQueryData(queryClient, did)
-  yield* findAllProfilesInAtmosphereRecommendedActivityQueryData(
-    queryClient,
-    did,
-  )
   yield* findAllProfilesInListMembersQueryData(queryClient, did)
   yield* findAllProfilesInMyBlockedAccountsQueryData(queryClient, did)
   yield* findAllProfilesInMyMutedAccountsQueryData(queryClient, did)

@@ -17,12 +17,9 @@ import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {ActivityTab} from './ActivityTab'
 import {AtmosphereAppsTab} from './AppsTab'
 import {CombinedTab} from './CombinedTab'
 import {AboutAtmosphereDialog} from './components/AboutAtmosphereDialog'
-import {AtmosphereExploreTab} from './ExploreTab'
-import {AtmosphereForYouTab} from './ForYouTab'
 import {AtmosphereMetricsScope} from './metrics/context'
 import {type AtmosphereTab} from './metrics/types'
 import {useTabMetrics} from './metrics/useTabMetrics'
@@ -30,13 +27,7 @@ import {useTabMetrics} from './metrics/useTabMetrics'
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'Atmosphere'>
 
 /** In pager order, matching the sections below. */
-const TABS: AtmosphereTab[] = [
-  'combined',
-  'discover',
-  'following',
-  'explore',
-  'apps',
-]
+const TABS: AtmosphereTab[] = ['combined', 'apps']
 const APPS_TAB_INDEX = TABS.indexOf('apps')
 
 export function AtmosphereScreen({}: Props) {
@@ -59,22 +50,9 @@ function AtmosphereScreenInner() {
 
   const sections = [
     {
-      title: l`Combined`,
+      title: l`Activity`,
       component: (
         <CombinedTab
-          onPressSeeMoreApps={() => {
-            tabMetrics.onSeeMoreApps(APPS_TAB_INDEX)
-            pagerRef.current?.setPage(APPS_TAB_INDEX)
-          }}
-        />
-      ),
-    },
-    {title: l`For You`, component: <AtmosphereForYouTab />},
-    {title: l`Activity`, component: <ActivityTab />},
-    {
-      title: l`Explore`,
-      component: (
-        <AtmosphereExploreTab
           onPressSeeMoreApps={() => {
             tabMetrics.onSeeMoreApps(APPS_TAB_INDEX)
             pagerRef.current?.setPage(APPS_TAB_INDEX)

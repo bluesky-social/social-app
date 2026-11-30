@@ -1,6 +1,10 @@
 import {type ActivityRow} from '#/screens/Atmosphere/ActivityTab/rows'
-import {type ForYouItem} from '#/screens/Atmosphere/ForYouTab/useAtmosphereRecommendedActivityQuery'
-import {type CombinedRow, mixCombinedPages, seededRandom} from '../mix'
+import {
+  type CombinedRow,
+  type ForYouItem,
+  mixCombinedPages,
+  seededRandom,
+} from '../mix'
 
 const activity = (uri: string) =>
   ({

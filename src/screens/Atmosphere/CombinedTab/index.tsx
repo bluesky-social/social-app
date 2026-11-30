@@ -16,7 +16,6 @@ import {
   AtmosphereFeedbackProvider,
   useForYouFeedback,
 } from '#/screens/Atmosphere/feedback'
-import {type ForYouItem} from '#/screens/Atmosphere/ForYouTab/useAtmosphereRecommendedActivityQuery'
 import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
@@ -30,7 +29,7 @@ import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {FeaturedAppsInterstitial} from './FeaturedAppsInterstitial'
 import {LiveNowRow} from './LiveNowRow'
-import {type CombinedDateBucket, type CombinedRow} from './mix'
+import {type CombinedDateBucket, type CombinedRow, type ForYouItem} from './mix'
 import {RecommendedPhotosInterstitial} from './RecommendedPhotosInterstitial'
 import {RecommendedPublicationsInterstitial} from './RecommendedPublicationsInterstitial'
 import {useCombinedFeedQuery} from './useCombinedFeedQuery'

@@ -3,10 +3,9 @@
  */
 
 /**
- * The Atmosphere screen's tabs, in pager order. `'discover'` and `'following'`
- * are the For You and Activity tabs; the values are kept so event data stays
- * continuous with what was logged before the tabs were renamed. `'combined'`
- * is Activity with For You mixed in, in development.
+ * The Atmosphere screen's tabs. Only `'combined'` and `'apps'` are in the tab
+ * bar now. `'discover'` and `'following'` were the removed For You and
+ * Activity tabs, and `'explore'` is Explore, hidden from the tab bar for now.
  */
 export type AtmosphereTab =
   'discover' | 'following' | 'explore' | 'apps' | 'combined'

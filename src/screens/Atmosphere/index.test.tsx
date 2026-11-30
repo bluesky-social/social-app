@@ -53,15 +53,11 @@ jest.mock('#/view/screens/NotFound', () => {
   const {View} = jest.requireActual('react-native')
   return {NotFoundScreen: () => <View testID="notFoundScreen" />}
 })
-jest.mock('./ExploreTab', () => {
+jest.mock('./CombinedTab', () => {
   const {Pressable, Text, View} = jest.requireActual('react-native')
   return {
-    AtmosphereExploreTab: ({
-      onPressSeeMoreApps,
-    }: {
-      onPressSeeMoreApps?: () => void
-    }) => (
-      <View testID="atmosphereExploreTab">
+    CombinedTab: ({onPressSeeMoreApps}: {onPressSeeMoreApps?: () => void}) => (
+      <View testID="combinedTab">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="See more apps"
@@ -73,21 +69,9 @@ jest.mock('./ExploreTab', () => {
     ),
   }
 })
-jest.mock('./ActivityTab', () => {
-  const {View} = jest.requireActual('react-native')
-  return {ActivityTab: () => <View testID="activityTab" />}
-})
-jest.mock('./ForYouTab', () => {
-  const {View} = jest.requireActual('react-native')
-  return {AtmosphereForYouTab: () => <View testID="atmosphereForYouTab" />}
-})
 jest.mock('./AppsTab', () => {
   const {View} = jest.requireActual('react-native')
   return {AtmosphereAppsTab: () => <View testID="atmosphereAppsTab" />}
-})
-jest.mock('./CombinedTab', () => {
-  const {View} = jest.requireActual('react-native')
-  return {CombinedTab: () => <View testID="combinedTab" />}
 })
 jest.mock('#/view/com/pager/Pager', () => {
   const React = jest.requireActual<typeof import('react')>('react')
@@ -272,7 +256,7 @@ describe('AtmosphereScreen', () => {
     expect(mockMetric).not.toHaveBeenCalled()
   })
 
-  it.each(['Combined', 'For You', 'Activity', 'Explore', 'Apps'])(
+  it.each(['Activity', 'Apps'])(
     'opens, closes, and reopens the existing About dialog from %s',
     tab => {
       const screen = renderScreen()
@@ -305,35 +289,27 @@ describe('AtmosphereScreen', () => {
     },
   )
 
-  it('defaults to Combined and switches between tabs', () => {
+  it('defaults to Activity and switches between tabs', () => {
     const screen = renderScreen()
 
     expect(
       screen.getAllByRole('tab').map(tab => tab.props.accessibilityLabel),
-    ).toEqual(['Combined', 'For You', 'Activity', 'Explore', 'Apps'])
+    ).toEqual(['Activity', 'Apps'])
     expect(
-      screen.getByRole('tab', {name: 'Combined'}).props.accessibilityState,
+      screen.getByRole('tab', {name: 'Activity'}).props.accessibilityState,
     ).toEqual({selected: true})
     expect(screen.getByTestId('combinedTab')).toBeTruthy()
 
-    fireEvent.press(screen.getByRole('tab', {name: 'For You'}))
-    expect(screen.getByTestId('atmosphereForYouTab')).toBeTruthy()
-    expect(screen.queryByTestId('combinedTab')).toBeNull()
-
-    fireEvent.press(screen.getByRole('tab', {name: 'Activity'}))
-    expect(screen.getByTestId('activityTab')).toBeTruthy()
-    expect(screen.queryByTestId('atmosphereForYouTab')).toBeNull()
-
-    fireEvent.press(screen.getByRole('tab', {name: 'Explore'}))
-    expect(screen.getByTestId('atmosphereExploreTab')).toBeTruthy()
-    expect(screen.queryByTestId('activityTab')).toBeNull()
-
-    // Explore's "See more apps" jumps to the Apps tab.
+    // Combined's "View all apps" jumps to the Apps tab.
     fireEvent.press(screen.getByRole('button', {name: 'See more apps'}))
     expect(
       screen.getByRole('tab', {name: 'Apps'}).props.accessibilityState,
     ).toEqual({selected: true})
     expect(screen.getByTestId('atmosphereAppsTab')).toBeTruthy()
+    expect(screen.queryByTestId('combinedTab')).toBeNull()
+
+    fireEvent.press(screen.getByRole('tab', {name: 'Activity'}))
+    expect(screen.getByTestId('combinedTab')).toBeTruthy()
 
     expect(
       mockMetric.mock.calls
@@ -341,10 +317,8 @@ describe('AtmosphereScreen', () => {
         .map(([, payload]) => payload),
     ).toEqual([
       {tab: 'combined', reason: 'focus'},
-      {tab: 'discover', previousTab: 'combined', reason: 'tap'},
-      {tab: 'following', previousTab: 'discover', reason: 'tap'},
-      {tab: 'explore', previousTab: 'following', reason: 'tap'},
-      {tab: 'apps', previousTab: 'explore', reason: 'seeMoreApps'},
+      {tab: 'apps', previousTab: 'combined', reason: 'seeMoreApps'},
+      {tab: 'combined', previousTab: 'apps', reason: 'tap'},
     ])
   })
 })

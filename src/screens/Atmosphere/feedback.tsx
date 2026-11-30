@@ -4,8 +4,8 @@ import {type AtUriString, parseAtUriString} from '@atproto/syntax'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useSession} from '#/state/session'
 import {type ActivityContent} from '#/screens/Atmosphere/ActivityTab/rows'
+import {type ForYouItem} from '#/screens/Atmosphere/CombinedTab/mix'
 import {DISCOVER_FEEDBACK} from '#/screens/Atmosphere/const'
-import {type ForYouItem} from '#/screens/Atmosphere/ForYouTab/useAtmosphereRecommendedActivityQuery'
 import {useAtmosphereIsActive} from '#/screens/Atmosphere/metrics/context'
 import {
   type UnspeccedInteractionPayload,

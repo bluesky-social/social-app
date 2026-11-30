@@ -32,10 +32,14 @@ import {
   mapTimelinePageProfiles,
   mapViewProfiles,
 } from '#/screens/Atmosphere/data/mapProfiles'
-import {type ForYouItem} from '#/screens/Atmosphere/ForYouTab/useAtmosphereRecommendedActivityQuery'
 import {app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
-import {type CombinedInterstitial, mixCombinedPages, seededRandom} from './mix'
+import {
+  type CombinedInterstitial,
+  type ForYouItem,
+  mixCombinedPages,
+  seededRandom,
+} from './mix'
 
 const useCombinedFeedQueryRoot = 'useCombinedFeedQuery'
 

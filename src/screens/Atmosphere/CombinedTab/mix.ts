@@ -1,5 +1,17 @@
-import {type ActivityRow} from '#/screens/Atmosphere/ActivityTab/rows'
-import {type ForYouItem} from '#/screens/Atmosphere/ForYouTab/useAtmosphereRecommendedActivityQuery'
+import {type ModerationUI} from '@bsky/sdk/moderation'
+
+import {
+  type ActivityContent,
+  type ActivityRow,
+} from '#/screens/Atmosphere/ActivityTab/rows'
+
+/** One recommendation from the recommended activity endpoint. */
+export type ForYouItem = {
+  /** Kept on each row so stale visibility callbacks cannot use a new request. */
+  reqId: string
+  content: ActivityContent
+  moderation: ModerationUI
+}
 
 /** Fewest activity rows before each mixed-in recommendation. */
 const MIN_RECOMMENDATION_GAP = 3

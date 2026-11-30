@@ -9,7 +9,6 @@ import {
 import {act, render, waitFor} from '@testing-library/react-native'
 
 import {AtmosphereActivityListScreen} from '#/screens/Atmosphere/ActivityList'
-import {ActivityTab} from '#/screens/Atmosphere/ActivityTab'
 import {AtmosphereMetricsScope} from '../context'
 
 const mockMetric = jest.fn()
@@ -63,9 +62,6 @@ jest.mock('#/screens/Atmosphere/ActivityTab/components/ActivityRow', () => ({
   ActivityContentCard: () => null,
   ActivityWarning: () => null,
 }))
-jest.mock('#/screens/Atmosphere/ActivityTab/useActivityTimelineQuery', () => ({
-  useActivityTimelineQuery: () => mockUsePages(),
-}))
 jest.mock('#/screens/Atmosphere/ActivityList/useActivityListQuery', () => ({
   useActivityListQuery: () => mockUsePages(),
 }))
@@ -115,9 +111,8 @@ beforeEach(() => {
 })
 
 describe.each([
-  ['Activity', 'activityList', 'tab', 'following'],
   ['Activity list', 'atmosphereActivityList', 'activityList', undefined],
-] as const)('%s pagination', (name, testID, surface, tab) => {
+] as const)('%s pagination', (_name, testID, surface, tab) => {
   function setup() {
     const queryClient = new QueryClient({
       defaultOptions: {queries: {gcTime: Infinity}},
@@ -126,14 +121,10 @@ describe.each([
       <QueryClientProvider client={queryClient}>
         <I18nProvider i18n={i18n}>
           <AtmosphereMetricsScope tab="following" surface="tab" isActive>
-            {name === 'Activity' ? (
-              <ActivityTab />
-            ) : (
-              <AtmosphereActivityListScreen
-                route={{params: {uris: ''}} as never}
-                navigation={{} as never}
-              />
-            )}
+            <AtmosphereActivityListScreen
+              route={{params: {uris: ''}} as never}
+              navigation={{} as never}
+            />
           </AtmosphereMetricsScope>
         </I18nProvider>
       </QueryClientProvider>,
