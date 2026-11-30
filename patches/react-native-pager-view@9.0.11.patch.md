@@ -73,10 +73,18 @@ updateState`, `ShadowTree::commit(mountSynchronously=true)` and
 `RCTMountingManager` to `PagerViewProvider.setupView()` →
 `addChildViewController:`.
 
-The patch keeps adding the hosting view to the provider immediately, but every
-`addChild`/`removeFromParent` (attach, re-parent and the detach above) now runs
-on the next main queue turn, against whatever controller is right at that
-point. This replaces the detach backport's synchronous `removeFromParent`.
+The patch keeps adding the hosting view to the provider immediately. Attaching
+the hosting controller to its first view controller, and detaching it (including
+the detach above, which used to be a synchronous `removeFromParent`), now run on
+the next main queue turn, against whatever controller is right at that point.
+A hosting controller without a parent passes UIKit's hierarchy check, so its
+view renders in the meantime.
+
+Moving it from one view controller to another stays synchronous. SwiftUI can
+rebuild the page controller around a nested pager, and UIKit checks the hosting
+controller's parent as soon as its view moves to a window, so a stale parent
+would crash with `UIViewControllerHierarchyInconsistency`
+(https://github.com/callstack/react-native-pager-view/issues/1098).
 
 Upstream (pager-view 10.0.3 still does the containment synchronously):
 - Repro: https://github.com/mozzius/pager-view-statusbar-crash-repro
@@ -85,11 +93,13 @@ Upstream (pager-view 10.0.3 still does the containment synchronously):
   change against 10.0.3). Drop this part once a release contains it.
 
 The hosting controller is held strongly by the deferred block, so a pager that
-unmounts and deallocates before the block runs still detaches it. An earlier
-version captured only `self` weakly and leaked one controller onto the root per
-remount.
+unmounts and deallocates before the block runs still detaches it.
 
-Verified in the repro on an iPad (A16) simulator, iOS 27.2: stock crashes on the
-2nd press; patched survives ~600 remounts, paging works, and the root has
-exactly one `UIHostingController<PagerView>` (`appeared`, with its
-`PageChildViewController`s `appeared`).
+Verified on iPad simulators, iOS 27.2:
+- Repro: stock crashes within a few presses; patched survives ~600 remounts.
+  Its nested-pager screen (outer page count changes, see #1098) passes, while a
+  version that also deferred re-parenting crashed there.
+- App: the lightbox repro sequence no longer crashes (iPad and iPhone SE); the
+  Home feeds, profile and lightbox pagers work; and the pager hosting
+  controllers end up `appeared` after tab switches, pushes and the lightbox,
+  same as before the patch.
