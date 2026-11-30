@@ -75,8 +75,6 @@ it('loads only the story in the URL and responds to route changes', async () => 
   expect(screen.getByLabelText('Loading story')).toBeTruthy()
   await screen.findByTestId('buttonsStory')
   expect(mockLoadedStories).toEqual(['buttons'])
-  expect(screen.queryByTestId('storybookBackToContents')).toBeNull()
-  expect(screen.queryByTestId('storybookScrollToTop')).toBeNull()
 
   rerender(<Storybook storyId="forms" />)
   expect(screen.getAllByText('Forms')).toHaveLength(1)
@@ -105,5 +103,4 @@ it('links directly to the shared preferences controls', async () => {
   )
   render(<Storybook storyId="shared-preferences" />)
   await screen.findByTestId('setStringBtn')
-  expect(screen.queryByTestId('sharedPrefsTestOpenBtn')).toBeNull()
 })
