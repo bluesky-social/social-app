@@ -80,6 +80,7 @@ describe('findProfiles', () => {
         view: article(undefined, {
           ...owned,
           likers: [manton],
+          viewer: {knownLikers: [manton]},
           publisher: {...article().publisher!, ...owned},
         }),
       }),
@@ -95,12 +96,12 @@ describe('findProfiles', () => {
         view: article(undefined, owned),
       }),
     ])
-    // relatedViews once, three in the item's article, one per group.
+    // relatedViews once, four in the item's article, one per group.
     expect(
       findProfiles(manton.did, map =>
         mapTimelinePageProfiles(timelinePage, map),
       ),
-    ).toHaveLength(6)
+    ).toHaveLength(7)
   })
 
   it('finds a profile everywhere it appears in the Explore tab', () => {

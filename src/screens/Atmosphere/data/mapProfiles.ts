@@ -70,8 +70,8 @@ export function mapExploreProfiles(
 }
 
 /**
- * A view with its profiles mapped: owners, likers and subscribers, and the
- * same for an article's publisher.
+ * A view with its profiles mapped: owners, likers, known likers and
+ * subscribers, and the same for an article's publisher.
  */
 export function mapViewProfiles<V extends MappableView | undefined>(
   view: V,
@@ -104,6 +104,7 @@ type OwnedView = {
   likers?: Profile[]
   subscribers?: Profile[]
   publisher?: OwnedView
+  viewer?: {knownLikers?: Profile[]}
 }
 
 function mapOwnedView(view: OwnedView, map: ProfileMapper): OwnedView {
@@ -115,6 +116,9 @@ function mapOwnedView(view: OwnedView, map: ProfileMapper): OwnedView {
     ...(view.likers && {likers: view.likers.map(map)}),
     ...(view.subscribers && {subscribers: view.subscribers.map(map)}),
     ...(view.publisher && {publisher: mapOwnedView(view.publisher, map)}),
+    ...(view.viewer?.knownLikers && {
+      viewer: {...view.viewer, knownLikers: view.viewer.knownLikers.map(map)},
+    }),
   }
 }
 
