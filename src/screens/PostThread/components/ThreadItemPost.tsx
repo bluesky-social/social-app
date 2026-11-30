@@ -380,6 +380,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 onPressReply={onPressReply}
                 logContext="PostThreadItem"
                 threadgateRecord={threadgateRecord}
+                postNumbering={postNumbering}
               />
               <DebugFieldDisplay subject={post} />
             </View>

@@ -500,6 +500,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 onPressReply={onPressReply}
                 logContext="PostThreadItem"
                 threadgateRecord={threadgateRecord}
+                postNumbering={postNumbering}
               />
             </View>
             <DebugFieldDisplay subject={post} />

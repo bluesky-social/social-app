@@ -10,6 +10,7 @@ import {shareUrl} from '#/lib/sharing'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {type Shadow} from '#/state/cache/post-shadow'
 import {EventStopper} from '#/view/com/util/EventStopper'
+import {type ThreadItemPostNumbering} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {native, useBreakpoints} from '#/alf'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ArrowShareRightIcon} from '#/components/icons/ArrowShareRight'
 import * as Menu from '#/components/Menu'
@@ -29,6 +30,7 @@ let ShareMenuButton = ({
   richText,
   timestamp,
   threadgateRecord,
+  postNumbering,
   onShare,
   hitSlop,
   logContext,
@@ -40,6 +42,7 @@ let ShareMenuButton = ({
   richText: RichTextAPI
   timestamp: string
   threadgateRecord?: app.bsky.feed.threadgate.Main
+  postNumbering?: ThreadItemPostNumbering
   onShare: () => void
   hitSlop?: Insets
   logContext: 'FeedItem' | 'PostThreadItem' | 'Post' | 'ImmersiveVideo'
@@ -148,6 +151,7 @@ let ShareMenuButton = ({
             richText={richText}
             timestamp={timestamp}
             threadgateRecord={threadgateRecord}
+            postNumbering={postNumbering}
             onShare={onShare}
             logContext={logContext}
           />

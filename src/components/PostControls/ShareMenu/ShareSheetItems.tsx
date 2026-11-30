@@ -40,6 +40,7 @@ import {type ShareMenuItemsProps} from './ShareMenuItems.types'
  */
 export function ShareSheetItems({
   post,
+  postNumbering,
   onShare,
   logContext,
 }: ShareMenuItemsProps): React.ReactNode {
@@ -97,6 +98,8 @@ export function ShareSheetItems({
       name: postAuthor.did,
       rkey: new AtUri(postUri).rkey,
       mode,
+      opThreadPostIndex: postNumbering?.opThreadPostIndex,
+      opThreadPostCount: postNumbering?.opThreadPostCount,
     })
   }
 

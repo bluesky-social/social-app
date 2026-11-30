@@ -59,7 +59,14 @@ export type CommonNavigatorParams = {
    * Native only. `story` ends in Instagram Stories; `image` shares or saves
    * the picture itself.
    */
-  PostImage: {name: string; rkey: string; mode?: 'story' | 'image'}
+  PostImage: {
+    name: string
+    rkey: string
+    mode?: 'story' | 'image'
+    /** The post's place in its author's thread, drawn as "3/5". */
+    opThreadPostIndex?: number
+    opThreadPostCount?: number
+  }
   CustomFeed: {
     name: string
     rkey: string

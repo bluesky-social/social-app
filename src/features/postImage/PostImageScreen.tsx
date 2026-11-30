@@ -19,6 +19,7 @@ import {
 import {makeRecordUri} from '#/lib/strings/url-helpers'
 import {logger} from '#/logger'
 import {usePostQuery} from '#/state/queries/post'
+import {type ThreadItemPostNumbering} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {atoms as a, useTheme} from '#/alf'
 import {useThemeName} from '#/alf/util/useColorModeTheme'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
@@ -61,7 +62,13 @@ type Outcome = 'done' | 'notInstalled' | 'noPermission'
  * or saves it to Photos.
  */
 export function PostImageScreen({route, navigation}: Props) {
-  const {name, rkey, mode = 'image'} = route.params
+  const {
+    name,
+    rkey,
+    mode = 'image',
+    opThreadPostIndex,
+    opThreadPostCount,
+  } = route.params
   const t = useTheme()
   const {data: post, isError} = usePostQuery(
     makeRecordUri(name, 'app.bsky.feed.post', rkey),
@@ -70,7 +77,12 @@ export function PostImageScreen({route, navigation}: Props) {
   return (
     <Layout.Screen>
       {post ? (
-        <PostImage post={post} mode={mode} onBack={() => navigation.goBack()} />
+        <PostImage
+          post={post}
+          postNumbering={{opThreadPostIndex, opThreadPostCount}}
+          mode={mode}
+          onBack={() => navigation.goBack()}
+        />
       ) : (
         <>
           <Layout.Header.Outer noBottomBorder>
@@ -95,10 +107,12 @@ export function PostImageScreen({route, navigation}: Props) {
 
 function PostImage({
   post,
+  postNumbering,
   mode,
   onBack,
 }: {
   post: app.bsky.feed.defs.PostView
+  postNumbering: ThreadItemPostNumbering
   mode: PostImageMode
   onBack: () => void
 }) {
@@ -395,6 +409,7 @@ function PostImage({
                   <StoryImage
                     ref={storyRef}
                     post={post}
+                    postNumbering={postNumbering}
                     sky={sky}
                     onReady={onReady}
                   />
