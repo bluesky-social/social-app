@@ -5,9 +5,9 @@ import {type ForYouItem} from '#/screens/Atmosphere/ForYouTab/useAtmosphereRecom
 const MIN_RECOMMENDATION_GAP = 3
 /** Most activity rows before each mixed-in recommendation. */
 const MAX_RECOMMENDATION_GAP = 10
-/** Rows before the first interstitial. */
+/** Content rows before the first interstitial. Headers don't count. */
 const FIRST_INTERSTITIAL_AFTER = 2
-/** Rows between interstitials after the first. */
+/** Content rows between interstitials after the first. */
 const INTERSTITIAL_EVERY = 15
 
 /**
@@ -16,7 +16,7 @@ const INTERSTITIAL_EVERY = 15
  */
 export type CombinedInterstitial = {
   key: string
-  type: 'featuredApps'
+  type: 'featuredApps' | 'recommendedPhotos'
 }
 
 /**
@@ -96,6 +96,8 @@ export function mixCombinedPages({
   const recommendedItems: ForYouItem[] = []
   let nextRecommendation = 0
   let nextInterstitial = 0
+  /** Interstitials whose slot has come up, placed or not. */
+  let interstitialsDue = 0
   let activitySinceRecommendation = 0
   let rowCount = 0
   const nextGap = () =>
@@ -122,14 +124,19 @@ export function mixCombinedPages({
     }
 
     const rows: CombinedRow[] = []
+    /**
+     * Adds a content row, then any interstitial due after it. An interstitial
+     * never sits right under a header, which skips this, or a mixed-in
+     * recommendation; it waits for the next row instead.
+     */
     const push = (row: CombinedRow) => {
       rows.push(row)
       rowCount++
       const slot = rowCount - FIRST_INTERSTITIAL_AFTER
+      if (slot >= 0 && slot % INTERSTITIAL_EVERY === 0) interstitialsDue++
       if (
-        slot >= 0 &&
-        slot % INTERSTITIAL_EVERY === 0 &&
-        nextInterstitial < interstitials.length
+        nextInterstitial < Math.min(interstitialsDue, interstitials.length) &&
+        !(row.kind === 'recommended' && row.eyebrow)
       ) {
         const interstitial = interstitials[nextInterstitial++]
         rows.push({
@@ -155,7 +162,6 @@ export function mixCombinedPages({
       const bucket = row.kind === 'card' && getDateBucket(row.indexedAt)
       if (bucket && DATE_BUCKETS.indexOf(bucket) > dateBucketIndex) {
         dateBucketIndex = DATE_BUCKETS.indexOf(bucket)
-        // Not through `push`, so headers don't count toward interstitial slots.
         rows.push({kind: 'dateHeader', key: `dateHeader:${bucket}`, bucket})
       }
       push({kind: 'activity', key: `activity:${row.key}`, row})
@@ -171,7 +177,7 @@ export function mixCombinedPages({
     if (isLastPage && pageIndex === activityPages.length - 1) {
       let item = takeRecommendation()
       if (item) {
-        push({
+        rows.push({
           kind: 'recommendedHeader',
           key: 'recommendedHeader',
           caughtUp: rowCount > 0,

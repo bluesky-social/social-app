@@ -31,6 +31,7 @@ import {Text} from '#/components/Typography'
 import {FeaturedAppsInterstitial} from './FeaturedAppsInterstitial'
 import {LiveNowRow} from './LiveNowRow'
 import {type CombinedDateBucket, type CombinedRow} from './mix'
+import {RecommendedPhotosInterstitial} from './RecommendedPhotosInterstitial'
 import {useCombinedFeedQuery} from './useCombinedFeedQuery'
 
 /**
@@ -209,6 +210,8 @@ function CombinedFeedRow({
           return (
             <FeaturedAppsInterstitial onPressSeeMore={onPressSeeMoreApps} />
           )
+        case 'recommendedPhotos':
+          return <RecommendedPhotosInterstitial />
       }
   }
 }

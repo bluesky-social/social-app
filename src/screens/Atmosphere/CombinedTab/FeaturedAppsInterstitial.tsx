@@ -1,8 +1,7 @@
 import {View} from 'react-native'
 import {Image} from 'expo-image'
-import {Plural, Trans, useLingui} from '@lingui/react/macro'
+import {Plural, useLingui} from '@lingui/react/macro'
 
-import {HITSLOP_10} from '#/lib/constants'
 import {makeProfileLink} from '#/lib/routes/links'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useAtmosphereAppCategories} from '#/screens/Atmosphere/components/appCategories'
@@ -16,15 +15,15 @@ import {type AppMetric, getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AvatarStack} from '#/components/AvatarStack'
-import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {ButtonIcon, ButtonText} from '#/components/Button'
 import * as Gallery from '#/components/Gallery'
-import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
 import {SquareArrowTopRight_Stroke2_Corner0_Rounded as ExternalLinkIcon} from '#/components/icons/Square'
 import {Window_Stroke2_Corner2_Rounded as AppsIcon} from '#/components/icons/Window'
 import {Link} from '#/components/Link'
 import * as Skeleton from '#/components/Skeleton'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {InterstitialFrame, InterstitialHeader} from './Interstitial'
 
 const CARD_WIDTH = 320
 const LOGO_SIZE = 56
@@ -38,7 +37,7 @@ export function FeaturedAppsInterstitial({
 }: {
   onPressSeeMore?: () => void
 }) {
-  const t = useTheme()
+  const {t: l} = useLingui()
   const ax = useAnalytics()
   const metricContext = useAtmosphereMetricContext()
   const {data, isPending} = useAtmosphereExploreQuery()
@@ -59,68 +58,27 @@ export function FeaturedAppsInterstitial({
   if (!isPending && !apps.length) return null
 
   const header = (
-    <FeaturedAppsHeader onPressViewAll={onPressSeeMoreWithMetric} />
+    <InterstitialHeader
+      icon={AppsIcon}
+      title={l`Featured apps`}
+      viewAll={
+        onPressSeeMoreWithMetric && {
+          label: l`View all apps`,
+          testID: 'combinedFeaturedAppsViewAll',
+          onPress: onPressSeeMoreWithMetric,
+        }
+      }
+    />
   )
 
   return (
-    <Gallery.Bleed>
-      <View
-        testID="combinedFeaturedApps"
-        style={[
-          a.py_lg,
-          a.my_sm,
-          a.border_y,
-          t.atoms.border_contrast_low,
-          t.atoms.bg_contrast_25,
-        ]}>
-        {isPending ? (
-          <FeaturedAppsSkeleton header={header} />
-        ) : (
-          <FeaturedApps apps={apps} header={header} />
-        )}
-      </View>
-    </Gallery.Bleed>
-  )
-}
-
-function FeaturedAppsHeader({onPressViewAll}: {onPressViewAll?: () => void}) {
-  const {t: l} = useLingui()
-  const t = useTheme()
-
-  return (
-    <View style={[a.flex_row, a.align_center, a.justify_between, a.gap_md]}>
-      <View style={[a.flex_row, a.flex_1, a.align_center, a.gap_xs]}>
-        <AppsIcon size="sm" fill={t.palette.primary_500} />
-        <Text
-          accessibilityRole="header"
-          style={[a.flex_shrink, a.text_sm, a.font_semi_bold, a.leading_snug]}>
-          <Trans>Featured apps</Trans>
-        </Text>
-      </View>
-      {onPressViewAll ? (
-        <Button
-          testID="combinedFeaturedAppsViewAll"
-          label={l`View all apps`}
-          onPress={onPressViewAll}
-          hitSlop={HITSLOP_10}
-          style={[a.flex_row, a.align_center, a.gap_2xs]}>
-          {({hovered}) => (
-            <>
-              <Text
-                style={[
-                  a.text_sm,
-                  a.font_medium,
-                  {color: t.palette.primary_500},
-                  hovered && a.underline,
-                ]}>
-                <Trans>View all</Trans>
-              </Text>
-              <ArrowRightIcon size="xs" fill={t.palette.primary_500} />
-            </>
-          )}
-        </Button>
-      ) : undefined}
-    </View>
+    <InterstitialFrame testID="combinedFeaturedApps">
+      {isPending ? (
+        <FeaturedAppsSkeleton header={header} />
+      ) : (
+        <FeaturedApps apps={apps} header={header} />
+      )}
+    </InterstitialFrame>
   )
 }
 

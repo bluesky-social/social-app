@@ -41,6 +41,7 @@ const useCombinedFeedQueryRoot = 'useCombinedFeedQuery'
 
 const INTERSTITIALS: CombinedInterstitial[] = [
   {key: 'featuredApps', type: 'featuredApps'},
+  {key: 'recommendedPhotos', type: 'recommendedPhotos'},
 ]
 
 export type Livestream = Extract<ActivityContent, {type: 'livestream'}>
