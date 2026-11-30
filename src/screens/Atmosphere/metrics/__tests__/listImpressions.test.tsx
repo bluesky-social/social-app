@@ -33,6 +33,9 @@ jest.mock('@react-navigation/native', () => ({
   },
 }))
 jest.mock('#/lib/appState', () => ({useAppState: () => 'active'}))
+jest.mock('#/state/preferences/moderation-opts', () => ({
+  useModerationOpts: () => undefined,
+}))
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
   useTheme: () => ({atoms: new Proxy({}, {get: () => ({})})}),
