@@ -206,6 +206,7 @@ function PostInner({
               author={post.author}
               moderation={moderation}
               timestamp={post.indexedAt}
+              editedAt={post.editedAt}
               postHref={itemHref}
             />
             {replyAuthorDid !== '' && (
