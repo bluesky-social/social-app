@@ -1524,10 +1524,8 @@ export type Events = {
    */
   'blockedGeoOverlay:shown': {}
 
-  /** The user dismissed the Atmosphere introduction banner. */
-  'atmosphere:nux:bannerDismissed': {}
-  /** The user opened the About Atmosphere dialog from the banner. */
-  'atmosphere:nux:learnMore': {}
+  /** The user opened the About Atmosphere dialog from the header. */
+  'atmosphere:info:press': {}
   /**
    * The screen gained focus on this tab, or the pager reported a tab change.
    * Returning from the background alone does not count.

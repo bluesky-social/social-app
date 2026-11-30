@@ -9,7 +9,6 @@ import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/
 import {ActivityHeader} from '#/screens/Atmosphere/ActivityTab/components/ActivityHeader'
 import {ActivityContentCard} from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
 import {type ActivityCardRow} from '#/screens/Atmosphere/ActivityTab/rows'
-import {AtmosphereNux} from '#/screens/Atmosphere/components/AtmosphereNux'
 import {getAssociatedProfile} from '#/screens/Atmosphere/data/exploreData'
 import {
   type AtmosphereFeedback,
@@ -95,12 +94,7 @@ export function AtmosphereForYouTab() {
       onItemSeen={onItemSeen}
       refreshing={isRefreshing}
       onRefresh={() => void onRefresh()}
-      ListHeaderComponent={
-        <>
-          <AtmosphereNux style={a.pt_lg} />
-          {data && isError ? errorMessage : undefined}
-        </>
-      }
+      ListHeaderComponent={data && isError ? errorMessage : undefined}
       ListEmptyComponent={
         !data ? (
           isError ? (

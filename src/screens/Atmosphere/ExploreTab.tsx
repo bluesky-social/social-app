@@ -25,7 +25,6 @@ import * as Gallery from '#/components/Gallery'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {useAnalytics} from '#/analytics'
-import {AtmosphereNux} from './components/AtmosphereNux'
 import {FeaturedApps} from './components/FeaturedApps'
 import {FeaturedArticles} from './components/FeaturedArticles'
 import {FeaturedLivestreams} from './components/FeaturedLivestreams'
@@ -148,7 +147,6 @@ export function AtmosphereExploreTab({
               {errorMessage}
             </View>
           ) : undefined}
-          <AtmosphereNux />
           <FeaturedApps apps={apps} onPressSeeMore={onPressSeeMoreApps} />
           <FeaturedArticles articles={articles} feedback={articleFeedback} />
           <FeaturedLivestreams livestreams={livestreams} />

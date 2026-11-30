@@ -11,7 +11,6 @@ import {
   ActivityContentCard,
   ActivityRow,
 } from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
-import {AtmosphereNux} from '#/screens/Atmosphere/components/AtmosphereNux'
 import {
   type AtmosphereFeedback,
   AtmosphereFeedbackProvider,
@@ -152,12 +151,7 @@ export function CombinedTab({
       onRefresh={() => void onRefresh()}
       onEndReached={() => void onEndReached()}
       onEndReachedThreshold={4}
-      ListHeaderComponent={
-        <>
-          <LiveNowRow livestreams={data.livestreams} />
-          <AtmosphereNux style={a.pt_lg} />
-        </>
-      }
+      ListHeaderComponent={<LiveNowRow livestreams={data.livestreams} />}
       ListEmptyComponent={<EmptyState />}
       ListFooterComponent={
         <ListFooter

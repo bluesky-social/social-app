@@ -184,7 +184,7 @@ jest.mock('#/components/Layout', () => {
       BackButton: () => null,
       Content: ({children}: ChildrenProps) => <>{children}</>,
       TitleText: ({children}: ChildrenProps) => <Text>{children}</Text>,
-      Slot: () => null,
+      Slot: ({children}: ChildrenProps) => <>{children}</>,
     },
   }
 })
@@ -193,6 +193,55 @@ jest.mock('#/components/Typography', () => {
     jest.requireActual<typeof import('react-native')>('react-native')
   return {Text}
 })
+
+jest.mock('#/components/Button', () => {
+  const {Pressable, Text} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    Button: ({
+      children,
+      testID,
+      label,
+      onPress,
+    }: ChildrenProps & {label: string; onPress: () => void}) => (
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint=""
+        onPress={onPress}>
+        {children}
+      </Pressable>
+    ),
+    ButtonIcon: () => null,
+    ButtonText: Text,
+  }
+})
+jest.mock('#/components/Dialog', () => {
+  const {useState} = jest.requireActual<typeof import('react')>('react')
+  const {View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    useDialogControl: () => {
+      const [isOpen, setIsOpen] = useState(false)
+      return {
+        isOpen,
+        open: () => setIsOpen(true),
+        close: () => setIsOpen(false),
+      }
+    },
+    Outer: ({
+      control,
+      children,
+      testID,
+    }: ChildrenProps & {control: {isOpen: boolean}}) =>
+      control.isOpen ? <View testID={testID}>{children}</View> : null,
+    Handle: () => null,
+    ScrollableInner: ({children}: ChildrenProps) => <>{children}</>,
+    Close: () => null,
+  }
+})
+jest.mock('expo-image', () => ({Image: () => null}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
 
@@ -219,8 +268,42 @@ describe('AtmosphereScreen', () => {
 
     expect(screen.getByTestId('notFoundScreen')).toBeTruthy()
     expect(screen.queryByTestId('atmosphereScreen')).toBeNull()
+    expect(screen.queryByTestId('atmosphereInfoButton')).toBeNull()
     expect(mockMetric).not.toHaveBeenCalled()
   })
+
+  it.each(['Combined', 'For You', 'Activity', 'Explore', 'Apps'])(
+    'opens, closes, and reopens the existing About dialog from %s',
+    tab => {
+      const screen = renderScreen()
+      fireEvent.press(screen.getByRole('tab', {name: tab}))
+
+      expect(screen.getAllByTestId('atmosphereInfoButton')).toHaveLength(1)
+      expect(screen.queryByTestId('aboutAtmosphereDialog')).toBeNull()
+      expect(screen.queryByText('Discover the Atmosphere')).toBeNull()
+
+      const infoButton = screen.getByRole('button', {
+        name: 'About the Atmosphere',
+      })
+      fireEvent.press(infoButton)
+      expect(screen.getByTestId('aboutAtmosphereDialog')).toBeTruthy()
+      expect(screen.getByText('What is the Atmosphere?')).toBeTruthy()
+
+      fireEvent.press(screen.getByRole('button', {name: 'Got it'}))
+      expect(screen.queryByTestId('aboutAtmosphereDialog')).toBeNull()
+
+      fireEvent.press(infoButton)
+      expect(screen.getByTestId('aboutAtmosphereDialog')).toBeTruthy()
+      expect(
+        mockMetric.mock.calls.filter(
+          ([event]) => event === 'atmosphere:info:press',
+        ),
+      ).toEqual([
+        ['atmosphere:info:press', {}],
+        ['atmosphere:info:press', {}],
+      ])
+    },
+  )
 
   it('defaults to Combined and switches between tabs', () => {
     const screen = renderScreen()

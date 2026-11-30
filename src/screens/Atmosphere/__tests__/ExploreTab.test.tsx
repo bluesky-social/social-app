@@ -98,12 +98,6 @@ jest.mock('#/view/com/util/error/ErrorMessage', () => {
   }
 })
 
-jest.mock('#/screens/Atmosphere/components/AtmosphereNux', () => {
-  const {Text} =
-    jest.requireActual<typeof import('react-native')>('react-native')
-  return {AtmosphereNux: () => <Text>nux</Text>}
-})
-
 function mockSection(name: string, prop: string) {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
@@ -221,7 +215,6 @@ describe('AtmosphereExploreTab', () => {
     expect(screen.getByTestId('atmosphereExploreTab')).toBeTruthy()
     expect(screen.getByTestId('loader')).toBeTruthy()
     expect(screen.getByLabelText('Loading Atmosphere content')).toBeTruthy()
-    expect(screen.queryByText('nux')).toBeNull()
   })
 
   it('shows a retryable error without raw error details on first load failure', () => {
@@ -242,7 +235,6 @@ describe('AtmosphereExploreTab', () => {
     setQuery({data})
     render(<AtmosphereExploreTab />)
 
-    expect(screen.getByText('nux')).toBeTruthy()
     expect(screen.getByText('articles:Live article')).toBeTruthy()
     expect(screen.getByText('apps:Live app')).toBeTruthy()
     expect(screen.queryByText(/^livestreams:/)).toBeNull()
@@ -341,15 +333,15 @@ describe('AtmosphereExploreTab', () => {
     expect(screen.queryByText(/Sixth/)).toBeNull()
   })
 
-  it('renders apps after the intro banner and before articles', () => {
+  it('renders apps before articles', () => {
     setQuery({data})
     render(<AtmosphereExploreTab />)
 
     expect(
       screen
-        .getAllByText(/^(nux|apps:|articles:)/)
+        .getAllByText(/^(apps:|articles:)/)
         .map(node => node.props.children),
-    ).toEqual(['nux', 'apps:Live app', 'articles:Live article'])
+    ).toEqual(['apps:Live app', 'articles:Live article'])
   })
 
   it('hides only articles when recommendations are empty', () => {
@@ -406,7 +398,7 @@ describe('AtmosphereExploreTab', () => {
     expect(screen.getByText(/^articles:/)).toBeTruthy()
   })
 
-  it('renders the NUX only for an empty response without a banner', () => {
+  it('renders an empty response without preview content', () => {
     setQuery({
       data: {
         articles: {items: []},
@@ -418,8 +410,6 @@ describe('AtmosphereExploreTab', () => {
     })
     render(<AtmosphereExploreTab />)
 
-    expect(screen.getByText('nux')).toBeTruthy()
-    expect(screen.queryByText(/^banner:/)).toBeNull()
     expect(
       screen.queryByText(/^(articles|publications|apps|photos|livestreams):/),
     ).toBeNull()
