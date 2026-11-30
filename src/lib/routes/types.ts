@@ -71,6 +71,7 @@ export type CommonNavigatorParams = {
     opThreadPostIndex?: number
     opThreadPostCount?: number
   }
+  PostEditHistory: {name: string; rkey: string}
   CustomFeed: {
     name: string
     rkey: string

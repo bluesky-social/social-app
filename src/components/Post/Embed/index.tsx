@@ -30,6 +30,7 @@ import {GalleryBleed} from '#/components/images/Gallery'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
+import {getEditedAt} from '#/components/Post/Edited'
 import {AtCard} from '#/components/Post/Embed/AtCard'
 import {getAtCardProvider} from '#/components/Post/Embed/AtCard/providers'
 import {StandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed'
@@ -37,6 +38,7 @@ import {isStandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed/uti
 import {RichText} from '#/components/RichText'
 import {Embed as StarterPackCard} from '#/components/StarterPack/StarterPackCard'
 import {SubtleHover} from '#/components/SubtleHover'
+import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -324,6 +326,7 @@ export function QuoteEmbed({
   isWithinQuote: parentIsWithinQuote,
   allowNestedQuotes: parentAllowNestedQuotes,
   viewContext,
+  post,
 }: Omit<CommonProps, 'viewContext'> & {
   embed: EmbedType<'post'>
   viewContext?: PostEmbedViewContext
@@ -349,6 +352,13 @@ export function QuoteEmbed({
   const itemHref = makeProfileLink(quote.author, 'post', itemUrip.rkey)
   const itemTitle = `Post by ${quote.author.handle}`
   const postNumbering = embed.view
+  const editedAt = getEditedAt(embed.view)
+  /*
+   * The quoting post's strongRef pins the version it quoted, so a different
+   * CID means the quoted post was edited after being quoted.
+   */
+  const quotedCid = getQuotedCid(post?.record)
+  const isEditedSinceQuoted = !!quotedCid && quotedCid !== embed.view.cid
   const showPostNumber = useHasThreadItemPostNumber(embed.view)
 
   const richText = useMemo(() => {
@@ -383,6 +393,7 @@ export function QuoteEmbed({
         showAvatar
         postHref={itemHref}
         timestamp={quote.indexedAt}
+        editedAt={editedAt}
         linkDisabled
       />
       {moderation ? (
@@ -422,6 +433,11 @@ export function QuoteEmbed({
           // analytics to the quoted post rather than the parent.
           post={quote}
         />
+      )}
+      {isEditedSinceQuoted && (
+        <Text style={[a.pt_sm, a.text_sm, t.atoms.text_contrast_medium]}>
+          <Trans>Post was edited after being quoted</Trans>
+        </Text>
       )}
     </ReportDialogMetadataContext.Provider>
   )
@@ -468,4 +484,19 @@ export function QuoteEmbed({
       </View>
     </GalleryBleed>
   )
+}
+
+/**
+ * The CID the quoting post's record embeds, if it quotes a post.
+ */
+function getQuotedCid(record: unknown): string | undefined {
+  if (!bsky.isType(app.bsky.feed.post, record)) return undefined
+  const embed = record.embed
+  if (bsky.isType(app.bsky.embed.record, embed)) {
+    return embed.record.cid
+  }
+  if (bsky.isType(app.bsky.embed.recordWithMedia, embed)) {
+    return embed.record.record.cid
+  }
+  return undefined
 }

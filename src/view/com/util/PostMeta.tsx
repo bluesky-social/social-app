@@ -15,6 +15,7 @@ import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {unstableCacheProfileView} from '#/state/queries/profile'
 import {atoms as a, useTheme, web} from '#/alf'
 import {WebOnlyInlineLinkText} from '#/components/Link'
+import {EditedIcon} from '#/components/Post/Edited'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
@@ -29,6 +30,11 @@ interface PostMetaOpts {
   moderation: ModerationDecision | undefined
   postHref: string
   timestamp: string
+  /**
+   * Present if the post has an accepted edit. Shows a pencil after the
+   * timestamp, linking to the edit history.
+   */
+  editedAt?: string
   linkDisabled?: boolean
   showAvatar?: boolean
   avatarSize?: number
@@ -168,6 +174,12 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
             </MaybeLinkText>
           )}
         </TimeElapsed>
+        {opts.editedAt && (
+          <EditedIcon
+            postHref={opts.postHref}
+            linkDisabled={opts.linkDisabled}
+          />
+        )}
       </View>
     </View>
   )
