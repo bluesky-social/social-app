@@ -27,7 +27,7 @@ index 56ec98a3be31a328d320dfde3237cb4a058af1f6..015bebfbf0bea5a6eefc4357984e1697
  
          if scrollDelegate.originalDelegate == nil {
 diff --git a/ios/PagerViewProvider.swift b/ios/PagerViewProvider.swift
-index 87def2acf1bfb83fa79ff34a1537cac6afee3752..d58294b5cfd572f01a17393feb020cd5fcae9ad5 100644
+index 87def2acf1bfb83fa79ff34a1537cac6afee3752..d719730996a4ec3feefd762555b5a2a9ae19c268 100644
 --- a/ios/PagerViewProvider.swift
 +++ b/ios/PagerViewProvider.swift
 @@ -15,6 +15,7 @@ public func createPagerViewProvider(delegate: PagerViewProviderDelegate) -> UIVi
@@ -43,7 +43,7 @@ index 87def2acf1bfb83fa79ff34a1537cac6afee3752..d58294b5cfd572f01a17393feb020cd5
      if window != nil {
        setupView()
 +    } else {
-+      scheduleParentViewControllerSync()
++      updateParentViewController(to: nil)
      }
    }
  
@@ -51,7 +51,7 @@ index 87def2acf1bfb83fa79ff34a1537cac6afee3752..d58294b5cfd572f01a17393feb020cd5
      super.willMove(toWindow: newWindow)
      if newWindow != nil {
 -      syncParentViewController()
-+      scheduleParentViewControllerSync()
++      updateParentViewController(to: reactViewController())
      }
    }
  
@@ -59,14 +59,14 @@ index 87def2acf1bfb83fa79ff34a1537cac6afee3752..d58294b5cfd572f01a17393feb020cd5
 -    if let parentViewController = newSuperview?.reactViewController() {
 -      syncParentViewController(to: parentViewController)
 -    }
++    updateParentViewController(to: newSuperview?.reactViewController())
      super.willMove(toSuperview: newSuperview)
-+    scheduleParentViewControllerSync()
    }
  
    override func didMoveToSuperview() {
      super.didMoveToSuperview()
 -    syncParentViewController()
-+    scheduleParentViewControllerSync()
++    updateParentViewController(to: reactViewController())
    }
  
    override func layoutSubviews() {
@@ -75,7 +75,7 @@ index 87def2acf1bfb83fa79ff34a1537cac6afee3752..d58294b5cfd572f01a17393feb020cd5
    private func setupView() {
      if self.hostingController != nil {
 -      syncParentViewController()
-+      scheduleParentViewControllerSync()
++      updateParentViewController(to: reactViewController())
        return
      }
  
@@ -84,7 +84,7 @@ index 87def2acf1bfb83fa79ff34a1537cac6afee3752..d58294b5cfd572f01a17393feb020cd5
        return
      }
  
-@@ -230,29 +231,68 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
+@@ -230,29 +231,74 @@ final class PagerViewProvider: UIView, RNCPagerViewProviding {
      )
      self.hostingController = hostingController
  
@@ -96,45 +96,51 @@ index 87def2acf1bfb83fa79ff34a1537cac6afee3752..d58294b5cfd572f01a17393feb020cd5
      hostingController.view.pinEdges(to: self)
  
 -    hostingController.didMove(toParent: parentViewController)
-+    scheduleParentViewControllerSync()
++    updateParentViewController(to: reactViewController())
 +  }
 +
-+  /// The view controller the hosting controller should be a child of right
-+  /// now: the nearest one in the responder chain while in a window, else
-+  /// none. Off-window, the hosting controller must not stay a child of the
-+  /// view controller it was attached to. Otherwise an unmounted (or recycled)
-+  /// pager leaves it behind, often on the root view controller, which changes
-+  /// what UIKit and libraries that inspect `children` see (for example the
-+  /// status bar delegation in react-native-screens).
-+  private func targetParentViewController() -> UIViewController? {
-+    window != nil ? reactViewController() : nil
-+  }
-+
-+  /// Attaches, moves or detaches the hosting controller on the next main
-+  /// queue turn rather than immediately.
++  /// Makes `parentViewController` the hosting controller's parent.
 +  ///
-+  /// These view callbacks can run while UIKit is enumerating the very
-+  /// `children` array the change would mutate. For example, showing or hiding
-+  /// the status bar makes UIKit walk the view controller tree to update safe
-+  /// area insets (`_recursiveUpdateContentOverlayInsetsFromParentIfNecessary`).
++  /// Moving it from one controller to another happens right away: SwiftUI can
++  /// rebuild the page controller around a nested pager, and UIKit checks the
++  /// hosting controller's parent as soon as its view moves to a window
++  /// (#1098).
++  ///
++  /// Attaching it to its first controller and detaching it wait for the next
++  /// main queue turn. These view callbacks can run while UIKit is enumerating
++  /// the very `children` array that would change. For example, showing or
++  /// hiding the status bar makes UIKit walk the view controller tree to update
++  /// safe area insets (`_recursiveUpdateContentOverlayInsetsFromParentIfNecessary`).
 +  /// A view's `safeAreaInsetsDidChange` in that walk can commit and mount a
 +  /// React tree synchronously (an `unstable_Immediate` state update, such as
-+  /// react-native-screens' SafeAreaView), mounting this view. Calling
-+  /// `addChild`/`removeFromParent` there throws "Collection was mutated while
-+  /// being enumerated".
-+  private func scheduleParentViewControllerSync() {
++  /// react-native-screens' SafeAreaView), mounting or unmounting this view.
++  /// Calling `addChild`/`removeFromParent` there throws "Collection was mutated
++  /// while being enumerated". A hosting controller without a parent passes
++  /// UIKit's hierarchy check, so its view can render in the meantime.
++  private func updateParentViewController(to parentViewController: UIViewController?) {
 +    guard let hostingController,
-+          hostingController.parent !== targetParentViewController(),
-+          !isParentViewControllerSyncScheduled else {
++          hostingController.parent !== parentViewController else {
 +      return
 +    }
 +
++    if hostingController.parent != nil, parentViewController != nil {
++      Self.sync(hostingController, to: parentViewController)
++      return
++    }
++
++    guard !isParentViewControllerSyncScheduled else {
++      return
++    }
 +    isParentViewControllerSyncScheduled = true
 +    // Holds the hosting controller strongly: an unmounted pager can be
 +    // deallocated before this runs, and must still detach it then.
 +    DispatchQueue.main.async { [weak self] in
 +      self?.isParentViewControllerSyncScheduled = false
-+      Self.sync(hostingController, to: self?.targetParentViewController())
++      // Off-window, or inside a window-level container such as
++      // FullWindowOverlay that has no controller in its responder chain, the
++      // hosting controller stays detached.
++      let parentViewController = self?.window != nil ? self?.reactViewController() : nil
++      Self.sync(hostingController, to: parentViewController)
 +    }
    }
  
