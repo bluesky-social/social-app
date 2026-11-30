@@ -7,7 +7,6 @@ import {Pencil_Stroke2_Corner2_Rounded as PencilIcon} from '#/components/icons/P
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
-import {type app} from '#/lexicons'
 
 /**
  * Link to the edit history screen of the post at `postHref`, i.e.
@@ -15,20 +14,6 @@ import {type app} from '#/lexicons'
  */
 export function makeEditHistoryLink(postHref: string) {
   return `${postHref}/edit-history`
-}
-
-/**
- * Reads `editedAt` off an embedded post view.
- *
- * `app.bsky.embed.record#viewRecord` has `editedAt` upstream, but the
- * published schema we install is missing other fields we rely on, so it isn't
- * in our generated types yet. Read it untyped until it is.
- */
-export function getEditedAt(
-  view: app.bsky.embed.record.ViewRecord | app.bsky.feed.defs.PostView,
-): string | undefined {
-  const editedAt = (view as {editedAt?: unknown}).editedAt
-  return typeof editedAt === 'string' ? editedAt : undefined
 }
 
 /**
