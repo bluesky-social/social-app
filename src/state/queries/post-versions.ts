@@ -11,10 +11,6 @@ const postVersionsQueryKeyRoot = 'post-versions'
 export const createPostVersionsQueryKey = (args: {uri: string}) =>
   createQueryKey(postVersionsQueryKeyRoot, args)
 
-/**
- * Edit history of a post, newest version first. The current version is
- * included, so a post that was never edited returns a single version.
- */
 export function usePostVersionsQuery({uri}: {uri: string | undefined}) {
   const client = useAppviewClient()
   return useQuery({

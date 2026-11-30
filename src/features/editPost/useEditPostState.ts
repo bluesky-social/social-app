@@ -12,10 +12,6 @@ export type EditPostState =
   | {status: 'accountTooNew'; daysLeft: number}
   | {status: 'available'; timeRemaining: number}
 
-/**
- * Whether the viewer can edit this post, and how long they have left. While
- * the window is open, the time left updates every second.
- */
 export function useEditPostState(
   post: app.bsky.feed.defs.PostView,
 ): EditPostState {

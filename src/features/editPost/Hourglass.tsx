@@ -2,9 +2,6 @@ import Svg, {Defs, LinearGradient, Path, Stop} from 'react-native-svg'
 
 import {useTheme} from '#/alf'
 
-/**
- * The illustration on the dialog shown when the edit window runs out.
- */
 export function Hourglass({size = 80}: {size?: number}) {
   const t = useTheme()
   const isLight = t.name === 'light'

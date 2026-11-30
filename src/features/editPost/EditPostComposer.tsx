@@ -62,11 +62,6 @@ import {
 
 const IMAGE_GAP = 8
 
-/**
- * A stripped-down composer for editing a post that was just published. Only
- * the text, languages and image alt text can change, and it closes when the
- * edit window runs out.
- */
 export function EditPostComposer({
   post,
   cancelRef,
@@ -143,7 +138,6 @@ function Inner({
 
   useImperativeHandle(cancelRef, () => ({onPressCancel}))
 
-  // On Android, pressing Back should ask for confirmation.
   useEffect(() => {
     if (!IS_ANDROID) return
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -154,7 +148,6 @@ function Inner({
     return () => sub.remove()
   })
 
-  // Once the window closes, edits are no longer accepted, so stop editing.
   const hasHandledTimeUp = useRef(false)
   useEffect(() => {
     if (!isTimeUp || isPending || hasHandledTimeUp.current) return
@@ -246,7 +239,6 @@ function Inner({
               </ButtonText>
             </Button>
             <View style={a.flex_1} />
-            {/* The timer sits 12px from the button, closer than the rest. */}
             <View style={[a.flex_row, a.align_center, a.gap_md]}>
               <Text
                 testID="editPostTimeRemaining"
@@ -286,7 +278,6 @@ function Inner({
             style={a.flex_1}
             contentContainerStyle={a.flex_grow}
             keyboardShouldPersistTaps="always">
-            {/* Laid out like the composer's post, so media sits under the text. */}
             <View
               style={[
                 a.mx_lg,
@@ -356,7 +347,6 @@ function Inner({
               t.atoms.bg,
               t.atoms.border_contrast_medium,
             ]}>
-            {/* Media can't be added or removed in an edit. */}
             <View style={[a.flex_row, a.align_center, a.gap_xs]}>
               <SelectMediaButton
                 disabled
@@ -406,9 +396,6 @@ function Inner({
   )
 }
 
-/**
- * Milliseconds left to edit the post, updated every second.
- */
 function useTimeRemaining(post: app.bsky.feed.defs.PostView) {
   const [remaining, setRemaining] = useState(() => getEditTimeRemaining(post))
   useEffect(() => {
@@ -420,9 +407,6 @@ function useTimeRemaining(post: app.bsky.feed.defs.PostView) {
   return remaining
 }
 
-/**
- * The URI of the post this post quotes, if any.
- */
 function hasImagesEmbed(embed: app.bsky.feed.defs.PostView['embed']) {
   const media = bsky.isType(app.bsky.embed.recordWithMedia.view, embed)
     ? embed.media
@@ -433,9 +417,6 @@ function hasImagesEmbed(embed: app.bsky.feed.defs.PostView['embed']) {
   )
 }
 
-/**
- * The quoted post of a record-with-media embed, as its own embed.
- */
 function getQuoteEmbed(
   embed: app.bsky.feed.defs.PostView['embed'],
 ): app.bsky.feed.defs.PostView['embed'] {
@@ -443,10 +424,6 @@ function getQuoteEmbed(
   return {...embed.record, $type: 'app.bsky.embed.record#view'}
 }
 
-/**
- * The post's images, which can't be changed, each with an ALT button to edit
- * its alt text.
- */
 function EditableImages({
   images,
   alts,
@@ -552,9 +529,6 @@ function EditableImageItem({
   )
 }
 
-/**
- * Matches the composer, so the keyboard sits the same way in both.
- */
 function useKeyboardVerticalOffset() {
   const insets = useSafeAreaInsets()
   let offset = insets.bottom * -1

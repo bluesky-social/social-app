@@ -30,10 +30,6 @@ interface PostMetaOpts {
   moderation: ModerationDecision | undefined
   postHref: string
   timestamp: string
-  /**
-   * Present if the post has an accepted edit. Shows a pencil after the
-   * timestamp, linking to the edit history.
-   */
   editedAt?: string
   linkDisabled?: boolean
   showAvatar?: boolean

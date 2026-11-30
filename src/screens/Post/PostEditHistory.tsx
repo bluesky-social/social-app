@@ -35,10 +35,6 @@ import {type Embed as TEmbed, parseEmbed} from '#/types/bsky/post'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'PostEditHistory'>
 
-/**
- * Every accepted version of a post, newest first. Edit history is kept by the
- * AppView rather than on-protocol.
- */
 export function PostEditHistoryScreen({route}: Props) {
   const {t: l} = useLingui()
   const {name, rkey} = route.params
@@ -103,9 +99,6 @@ function PostVersion({
   labelText,
 }: {
   post: app.bsky.feed.defs.PostView
-  /**
-   * The version this one replaced, if any.
-   */
   previous?: app.bsky.feed.defs.PostView
   labelText: React.ReactNode
 }) {
@@ -126,8 +119,6 @@ function PostVersion({
     'post',
     new AtUri(post.uri).rkey,
   )
-  // Tag what this version changed. Only text, langs and alt text can change,
-  // and the text change is visible by comparing the versions.
   const altTextEdited = !!previous && !altTextsEqual(previous.embed, post.embed)
   const languageChanged = !!previous && !langsEqual(previous.record, record)
 
@@ -195,9 +186,6 @@ function PostVersion({
   )
 }
 
-/**
- * A tag for something a version changed that the post doesn't show.
- */
 function ChangeBadge({text}: {text: string}) {
   const t = useTheme()
   return (
@@ -212,9 +200,6 @@ function ChangeBadge({text}: {text: string}) {
   )
 }
 
-/**
- * Whether two versions are tagged with the same languages.
- */
 function langsEqual(before: unknown, after: unknown) {
   const langsBefore = getLangs(before)
   const langsAfter = getLangs(after)
@@ -225,9 +210,6 @@ function getLangs(record: unknown): string[] {
   return bsky.matches(app.bsky.feed.post, record) ? (record.langs ?? []) : []
 }
 
-/**
- * Read-only reply, repost and like counts for one version.
- */
 function VersionCounts({post}: {post: app.bsky.feed.defs.PostView}) {
   const t = useTheme()
   const formatCount = useFormatPostStatCount()

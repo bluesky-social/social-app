@@ -485,9 +485,6 @@ export function QuoteEmbed({
   )
 }
 
-/**
- * The CID the quoting post's record embeds, if it quotes a post.
- */
 function getQuotedCid(record: unknown): string | undefined {
   if (!bsky.isType(app.bsky.feed.post, record)) return undefined
   const embed = record.embed
