@@ -23,7 +23,7 @@ import {
   useLogContentImpression,
 } from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a} from '#/alf'
 import * as Layout from '#/components/Layout'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
@@ -154,9 +154,8 @@ function ActivityListContent({uris}: {uris: AtUriString[]}) {
 }
 
 function ActivityListItem({item, position}: {item: Item; position: number}) {
-  const t = useTheme()
   return (
-    <View style={[a.p_lg, a.border_b, t.atoms.border_contrast_low]}>
+    <View style={[a.px_lg, a.py_sm, position === 0 && a.pt_lg]}>
       {item.content ? (
         <ActivityContentHider moderation={item.moderation}>
           <AtmosphereContentItem
