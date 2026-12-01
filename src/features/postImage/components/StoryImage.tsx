@@ -15,6 +15,7 @@ import {
   parseEmbedPlayerFromUrl,
 } from '#/lib/strings/embed-player'
 import {sanitizeHandle} from '#/lib/strings/handles'
+import {isRTLText} from '#/lib/strings/text-direction'
 import {toNiceDomain, toShortUrl} from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {formatCount} from '#/view/com/util/numeric/format'
@@ -27,9 +28,18 @@ import {
   type ThreadItemPostNumbering,
   useHasThreadItemPostNumber,
 } from '#/screens/PostThread/components/ThreadItemPostNumber'
-import {android, atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
+import {
+  android,
+  atoms as a,
+  flatten,
+  ThemeProvider,
+  useTheme,
+  utils,
+} from '#/alf'
+import {isOnlyEmoji} from '#/alf/typography'
 import {Fill} from '#/components/Fill'
 import {Bubble_Stroke2_Corner2_Rounded as ReplyIcon} from '#/components/icons/Bubble'
+import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons/CircleInfo'
 import {Earth_Stroke2_Corner0_Rounded as GlobeIcon} from '#/components/icons/Globe'
 import {Heart2_Stroke2_Corner0_Rounded as LikeIcon} from '#/components/icons/Heart2'
 import {Play_Filled_Corner0_Rounded as PlayIcon} from '#/components/icons/Play'
@@ -115,6 +125,8 @@ const MIN_MEDIA_SCALE = 0.5
 const MAX_LINES_WITH_EMBED = 6
 /** Lines of a quoted post's text. */
 const MAX_QUOTE_LINES = 4
+/** How much bigger a post of only emoji draws them, as the app's RichText. */
+const EMOJI_ONLY_SCALE = 1.85
 
 const SKIES: Record<
   StorySky,
@@ -430,10 +442,11 @@ function StoryCard({
   )
   const verification = useSimpleVerificationState({profile: post.author})
   const richText = new RichTextAPI({text, facets: record?.facets})
-  const {media, quoted} = getStoryEmbed(post)
+  const {media, quoted, unavailable} = getStoryEmbed(post)
   // Short posts get bigger type
   const textSize = text.length < 160 ? a.text_md : a.text_sm
   const showPostNumber = useHasThreadItemPostNumber(postNumbering)
+  const isTextCapped = !!(media || quoted || unavailable)
 
   const stats = [
     {key: 'like', icon: LikeIcon, count: post.likeCount ?? 0},
@@ -504,18 +517,24 @@ function StoryCard({
         <StoryRichText
           value={richText}
           colors={c}
-          numberOfLines={media || quoted ? MAX_LINES_WITH_EMBED : undefined}
+          numberOfLines={isTextCapped ? MAX_LINES_WITH_EMBED : undefined}
           style={[textSize, a.leading_snug]}
           suffix={
-            showPostNumber ? (
+            showPostNumber && !isTextCapped ? (
               <ThreadItemPostNumber value={postNumbering} />
             ) : undefined
           }
         />
-      ) : (
-        // As in the thread, the number gets its own line when there's no text
-        <ThreadItemPostNumber inline={false} value={postNumbering} />
-      )}
+      ) : null}
+      {/*
+       * As in the thread, the number gets its own line when there's no text.
+       * So does capped text, which would cut off a number at its end.
+       */}
+      {showPostNumber && (!text.trim() || isTextCapped) ? (
+        <View style={[!!text.trim() && a.mt_xs]}>
+          <ThreadItemPostNumber inline={false} value={postNumbering} />
+        </View>
+      ) : null}
 
       {media ? (
         <View
@@ -528,6 +547,9 @@ function StoryCard({
         </View>
       ) : null}
       {quoted ? <StoryQuote quoted={quoted} colors={c} /> : null}
+      {unavailable ? (
+        <StoryUnavailableQuote reason={unavailable} colors={c} />
+      ) : null}
 
       <Text style={[a.mt_sm, a.text_2xs, {color: c.muted}]}>
         {i18n.date(new Date(post.indexedAt), {dateStyle: 'long'})}
@@ -586,8 +608,20 @@ function StoryRichText({
   /** Drawn inline after the text, like the thread's post number. */
   suffix?: React.ReactNode
 }) {
-  const textStyle = [style, {color: c.text}]
-  const linkStyle = [style, {color: c.link}]
+  const text = value.text
+  /*
+   * As the app's RichText: right-to-left text aligns right, and a post of
+   * only emoji draws them bigger.
+   */
+  const isEmojiOnly = !value.facets?.length && isOnlyEmoji(text)
+  const fontSize = flatten(style)?.fontSize ?? a.text_sm.fontSize
+  const baseStyle = [
+    style,
+    isRTLText(text) ? {textAlign: 'right' as const} : null,
+    isEmojiOnly ? {fontSize: fontSize * EMOJI_ONLY_SCALE} : null,
+  ]
+  const textStyle = [baseStyle, {color: c.text}]
+  const linkStyle = [baseStyle, {color: c.link}]
   const segments: React.ReactNode[] = []
   let key = 0
   for (const segment of value.segments()) {
@@ -635,9 +669,9 @@ function StoryRichText({
 
 /**
  * The post's photos, video, link card or embedded record. Photos and records
- * use the app's embed. Videos, GIFs and link cards are drawn here as stills,
- * since the app's versions are players that start, stop and change on their
- * own, which a picture can't show.
+ * use the app's own pieces. Videos, GIFs and link cards are drawn here as
+ * stills, since the app's versions are players that start, stop and change on
+ * their own, which a picture can't show.
  */
 function StoryMedia({
   embed,
@@ -648,6 +682,10 @@ function StoryMedia({
   moderation: ModerationDecision | undefined
   colors: CardColors
 }) {
+  const photos = getStoryPhotos(embed)
+  if (photos) {
+    return <StoryPhotos photos={photos} />
+  }
   if (bsky.isType(app.bsky.embed.video.view, embed)) {
     return <StoryVideo video={embed} />
   }
@@ -656,7 +694,7 @@ function StoryMedia({
   }
   return (
     <Embed
-      embed={forStoryImage(embed)}
+      embed={embed}
       moderation={moderation}
       viewContext={PostEmbedViewContext.Feed}
       allowNestedQuotes={false}
@@ -664,22 +702,114 @@ function StoryMedia({
   )
 }
 
+/** The most photos the story draws, as the feed's grid holds. */
+const MAX_PHOTOS = 4
+
 /**
- * The embed made ready for the story image: alt text cleared, so photos don't
- * show the ALT badge in the picture (the text stays on the original post), and
- * photos swapped to their full-size versions, since the feed's smaller ones
- * look soft at 1080x1920.
+ * The photos of an image or gallery embed, ready for the story: alt text
+ * cleared, so they don't show the ALT badge in the picture (the text stays on
+ * the original post), the full-size versions, since the feed's smaller ones
+ * look soft at 1080x1920, and at most `MAX_PHOTOS` of them.
  */
-function forStoryImage(
-  embed: NonNullable<app.bsky.feed.defs.PostView['embed']>,
-): NonNullable<app.bsky.feed.defs.PostView['embed']> {
+function getStoryPhotos(
+  embed: unknown,
+): app.bsky.embed.images.ViewImage[] | undefined {
+  let photos: app.bsky.embed.images.ViewImage[] | undefined
   if (bsky.isType(app.bsky.embed.images.view, embed)) {
-    return {
-      ...embed,
-      images: embed.images.map(img => ({...img, alt: '', thumb: img.fullsize})),
-    }
+    photos = embed.images
+  } else if (bsky.isType(app.bsky.embed.gallery.view, embed)) {
+    photos = embed.items
+      .filter(item => bsky.isType(app.bsky.embed.gallery.viewImage, item))
+      .map(item => ({
+        thumb: item.fullsize,
+        fullsize: item.fullsize,
+        alt: '',
+        aspectRatio: item.aspectRatio,
+      }))
   }
-  return embed
+  if (!photos?.length) return undefined
+  return photos
+    .slice(0, MAX_PHOTOS)
+    .map(img => ({...img, alt: '', thumb: img.fullsize}))
+}
+
+/**
+ * Photos as the feed lays them out: one on its own, more in a grid. Never the
+ * feed's sideways-scrolling gallery, which a picture would cut off.
+ */
+function StoryPhotos({photos}: {photos: app.bsky.embed.images.ViewImage[]}) {
+  if (photos.length === 1) {
+    const dims = photos[0].aspectRatio
+    const ratio = dims && dims.height > 0 ? dims.width / dims.height : NaN
+    return (
+      <View style={[a.mt_sm]}>
+        <ConstrainedImage
+          // At most 1:2, like the feed
+          aspectRatio={
+            Number.isFinite(ratio) && ratio > 0 ? Math.max(ratio, 1 / 2) : 1
+          }>
+          <StoryPhoto photo={photos[0]} />
+        </ConstrainedImage>
+      </View>
+    )
+  }
+
+  /*
+   * The feed's grid (`ImageLayoutGrid`) in its proportions, but drawn here:
+   * its two- and three-photo rows stretch with `flex: 1`, which comes out
+   * zero high on this card, and its photos carry the feed's tap targets.
+   */
+  const square = {flex: 1, aspectRatio: 1}
+  return (
+    <View style={[a.mt_sm, a.gap_xs, a.rounded_md, a.overflow_hidden]}>
+      {photos.length === 2 ? (
+        <View style={[a.flex_row, a.gap_xs]}>
+          <StoryPhoto photo={photos[0]} style={square} />
+          <StoryPhoto photo={photos[1]} style={square} />
+        </View>
+      ) : photos.length === 3 ? (
+        <View style={[a.flex_row, a.gap_xs]}>
+          <StoryPhoto photo={photos[0]} style={square} />
+          <View style={[square, a.gap_xs]}>
+            <StoryPhoto photo={photos[1]} style={a.flex_1} />
+            <StoryPhoto photo={photos[2]} style={a.flex_1} />
+          </View>
+        </View>
+      ) : (
+        <>
+          <View style={[a.flex_row, a.gap_xs]}>
+            <StoryPhoto photo={photos[0]} style={{flex: 1, aspectRatio: 1.5}} />
+            <StoryPhoto photo={photos[1]} style={{flex: 1, aspectRatio: 1.5}} />
+          </View>
+          <View style={[a.flex_row, a.gap_xs]}>
+            <StoryPhoto photo={photos[2]} style={{flex: 1, aspectRatio: 1.5}} />
+            <StoryPhoto photo={photos[3]} style={{flex: 1, aspectRatio: 1.5}} />
+          </View>
+        </>
+      )}
+    </View>
+  )
+}
+
+/** One photo, filling the space it's given. */
+function StoryPhoto({
+  photo,
+  style,
+}: {
+  photo: app.bsky.embed.images.ViewImage
+  style?: React.ComponentProps<typeof View>['style']
+}) {
+  const t = useTheme()
+  return (
+    <View style={[a.flex_1, t.atoms.bg_contrast_25, style]}>
+      <ExpoImage
+        source={{uri: photo.fullsize}}
+        contentFit="cover"
+        accessibilityIgnoresInvertColors
+        style={[a.flex_1]}
+      />
+    </View>
+  )
 }
 
 /** A video as its thumbnail, sized like the feed's player. */
@@ -757,10 +887,11 @@ function StoryStill({
 }
 
 /**
- * The feed's play button (`PlayButtonIcon`), redrawn for capture. That one
- * fades its circle with view opacity and casts an elevation shadow, and
- * Android leaves both views out of the captured image, so the button shows in
- * the live story but not the picture. Here the fade is in the color instead.
+ * The feed's play button (`PlayButtonIcon`), redrawn for capture. Android left
+ * that one out of the captured image, though it showed in the live story. Its
+ * circle is the only part of the story with an `elevation` shadow, and other
+ * faded views (the GIF badge) capture fine, so this one has no elevation and
+ * fades through its color.
  */
 function StoryPlayButton({size = 32}: {size?: number}) {
   const t = useTheme()
@@ -913,7 +1044,7 @@ function usePrefetchedImages(post: app.bsky.feed.defs.PostView) {
 
 /**
  * The URLs the story draws: avatars at the size `UserAvatar` asks for, the
- * full-size photos `forStoryImage` swaps in, and the link card's image or the
+ * full-size photos `getStoryPhotos` picks, and the link card's image or the
  * video's thumbnail.
  */
 function getImageUrls(post: app.bsky.feed.defs.PostView): string[] {
@@ -922,8 +1053,9 @@ function getImageUrls(post: app.bsky.feed.defs.PostView): string[] {
     if (avatar) urls.push(convertCdnPreset(avatar, 'avatar_thumbnail'))
   }
   const addMedia = (embed: unknown) => {
-    if (bsky.isType(app.bsky.embed.images.view, embed)) {
-      urls.push(...embed.images.map(img => img.fullsize))
+    const photos = getStoryPhotos(embed)
+    if (photos) {
+      urls.push(...photos.map(img => img.fullsize))
     } else if (bsky.isType(app.bsky.embed.video.view, embed)) {
       if (embed.thumbnail) urls.push(embed.thumbnail)
     } else if (bsky.isType(app.bsky.embed.external.view, embed)) {
@@ -952,12 +1084,17 @@ type QuotedPost = {
  * video, link card), drawn by `StoryMedia`, and a quoted post, drawn as a
  * small quote card. Anything else quoted, like a feed, counts as media.
  */
+/** Why a quoted post can't be shown. */
+type UnavailableQuote = 'deleted' | 'blocked' | 'removed'
+
 function getStoryEmbed(post: app.bsky.feed.defs.PostView): {
   media?: NonNullable<app.bsky.feed.defs.PostView['embed']>
   quoted?: QuotedPost
+  unavailable?: UnavailableQuote
 } {
   const embed = post.embed
   if (!embed) return {}
+  const unavailable = getUnavailableQuote(embed)
   const record = getQuotedRecord(post)
   const view = getQuotedPostView(post)
   const value = bsky.isType(app.bsky.feed.post, view?.record)
@@ -979,12 +1116,63 @@ function getStoryEmbed(post: app.bsky.feed.defs.PostView): {
         }
       : undefined
   if (bsky.isType(app.bsky.embed.recordWithMedia.view, embed)) {
-    return {media: embed.media, quoted}
+    return {media: embed.media, quoted, unavailable}
   }
   if (bsky.isType(app.bsky.embed.record.view, embed)) {
-    return quoted ? {quoted} : {media: embed}
+    if (quoted) return {quoted}
+    if (unavailable) return {unavailable}
+    return {media: embed}
   }
   return {media: embed}
+}
+
+function getUnavailableQuote(embed: unknown): UnavailableQuote | undefined {
+  const record = bsky.isType(app.bsky.embed.record.view, embed)
+    ? embed.record
+    : bsky.isType(app.bsky.embed.recordWithMedia.view, embed)
+      ? embed.record.record
+      : undefined
+  if (bsky.isType(app.bsky.embed.record.viewNotFound, record)) return 'deleted'
+  if (bsky.isType(app.bsky.embed.record.viewBlocked, record)) return 'blocked'
+  if (bsky.isType(app.bsky.embed.record.viewDetached, record)) return 'removed'
+  return undefined
+}
+
+/**
+ * In place of a quoted post that's gone, as the feed shows it, but in the
+ * card's colors. The feed's version takes the app's own theme, which can be
+ * the opposite of the card's.
+ */
+function StoryUnavailableQuote({
+  reason,
+  colors: c,
+}: {
+  reason: UnavailableQuote
+  colors: CardColors
+}) {
+  return (
+    <View
+      style={[
+        a.mt_sm,
+        a.flex_row,
+        a.align_center,
+        a.gap_xs,
+        a.p_md,
+        a.rounded_sm,
+        {borderWidth: 1, borderColor: c.hairline},
+      ]}>
+      <InfoIcon size="sm" fill={c.muted} />
+      <Text style={[a.text_sm, {color: c.muted}]}>
+        {reason === 'deleted' ? (
+          <Trans>Deleted</Trans>
+        ) : reason === 'blocked' ? (
+          <Trans>Blocked</Trans>
+        ) : (
+          <Trans>Removed by author</Trans>
+        )}
+      </Text>
+    </View>
+  )
 }
 
 function StoryQuote({
@@ -1043,15 +1231,14 @@ function StoryQuote({
           colors={c}
           numberOfLines={MAX_QUOTE_LINES}
           style={[a.text_sm, a.leading_snug]}
-          suffix={
-            showPostNumber ? (
-              <ThreadItemPostNumber value={quoted.numbering} />
-            ) : undefined
-          }
         />
-      ) : (
-        <ThreadItemPostNumber inline={false} value={quoted.numbering} />
-      )}
+      ) : null}
+      {/* On its own line, since the capped text would cut it off */}
+      {showPostNumber ? (
+        <View style={[!!quoted.richText.text.trim() && a.mt_xs]}>
+          <ThreadItemPostNumber inline={false} value={quoted.numbering} />
+        </View>
+      ) : null}
     </View>
   )
 }

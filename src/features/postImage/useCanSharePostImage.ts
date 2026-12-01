@@ -17,7 +17,14 @@ import * as bsky from '#/types/bsky'
 export function useCanSharePostImage(post: app.bsky.feed.defs.PostView) {
   const moderationOpts = useModerationOpts()
   if (!IS_NATIVE || !moderationOpts) return false
+  return canSharePostImage(post, moderationOpts)
+}
 
+/** `useCanSharePostImage` for a given set of moderation options. */
+export function canSharePostImage(
+  post: app.bsky.feed.defs.PostView,
+  moderationOpts: ModerationOpts,
+) {
   const quoted = getQuotedPostView(post)
   return (
     isShareable(post, moderationOpts) &&
