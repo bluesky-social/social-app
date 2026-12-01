@@ -78,6 +78,20 @@ function getExternalView(
 export function getQuotedPostView(
   post: app.bsky.feed.defs.PostView,
 ): app.bsky.feed.defs.PostView | undefined {
+  const record = getQuotedRecord(post)
+  if (!record) return
+  return {
+    ...record,
+    $type: 'app.bsky.feed.defs#postView',
+    record: record.value,
+    embed: record.embeds?.[0],
+  }
+}
+
+/** The post this one quotes, as the embed carries it. */
+export function getQuotedRecord(
+  post: app.bsky.feed.defs.PostView,
+): app.bsky.embed.record.ViewRecord | undefined {
   const embed = post.embed
   const record = bsky.isType(app.bsky.embed.record.view, embed)
     ? embed.record
@@ -85,10 +99,5 @@ export function getQuotedPostView(
       ? embed.record.record
       : undefined
   if (!record || !bsky.isType(app.bsky.embed.record.viewRecord, record)) return
-  return {
-    ...record,
-    $type: 'app.bsky.feed.defs#postView',
-    record: record.value,
-    embed: record.embeds?.[0],
-  }
+  return record
 }

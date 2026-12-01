@@ -27,22 +27,22 @@ import {
   type ThreadItemPostNumbering,
   useHasThreadItemPostNumber,
 } from '#/screens/PostThread/components/ThreadItemPostNumber'
-import {android, atoms as a, ThemeProvider, useTheme} from '#/alf'
+import {android, atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
 import {Fill} from '#/components/Fill'
 import {Bubble_Stroke2_Corner2_Rounded as ReplyIcon} from '#/components/icons/Bubble'
 import {Earth_Stroke2_Corner0_Rounded as GlobeIcon} from '#/components/icons/Globe'
 import {Heart2_Stroke2_Corner0_Rounded as LikeIcon} from '#/components/icons/Heart2'
+import {Play_Filled_Corner0_Rounded as PlayIcon} from '#/components/icons/Play'
 import {Repost_Stroke2_Corner2_Rounded as RepostIcon} from '#/components/icons/Repost'
 import {ConstrainedImage} from '#/components/images/AutoSizedImage'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
 import {Text} from '#/components/Typography'
 import {useSimpleVerificationState} from '#/components/verification'
 import {VerificationCheck} from '#/components/verification/VerificationCheck'
-import {PlayButtonIcon} from '#/components/video/PlayButtonIcon'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {STORY_HEIGHT, STORY_WIDTH, type StorySky} from '../const'
-import {getQuotedPostView} from '../useCanSharePostImage'
+import {getQuotedPostView, getQuotedRecord} from '../useCanSharePostImage'
 
 /*
  * The story is laid out at 360x640 and captured at 3x, for a 1080x1920 image.
@@ -736,7 +736,7 @@ function StoryStill({
         />
       )}
       <View style={[a.absolute, a.inset_0, a.align_center, a.justify_center]}>
-        <PlayButtonIcon />
+        <StoryPlayButton />
       </View>
       {isGif && (
         <View
@@ -753,6 +753,33 @@ function StoryStill({
         </View>
       )}
     </ConstrainedImage>
+  )
+}
+
+/**
+ * The feed's play button (`PlayButtonIcon`), redrawn for capture. That one
+ * fades its circle with view opacity and casts an elevation shadow, and
+ * Android leaves both views out of the captured image, so the button shows in
+ * the live story but not the picture. Here the fade is in the color instead.
+ */
+function StoryPlayButton({size = 32}: {size?: number}) {
+  const t = useTheme()
+  const bg = t.name === 'light' ? t.palette.contrast_25 : t.palette.contrast_975
+  const fg = t.name === 'light' ? t.palette.contrast_975 : t.palette.contrast_25
+  return (
+    <View
+      style={[
+        a.rounded_full,
+        a.align_center,
+        a.justify_center,
+        {
+          width: size + size / 1.5,
+          height: size + size / 1.5,
+          backgroundColor: utils.alpha(bg, 0.7),
+        },
+      ]}>
+      <PlayIcon width={size} fill={fg} />
+    </View>
   )
 }
 
@@ -816,7 +843,7 @@ function StoryLinkCard({
           {isVideo && (
             <View
               style={[a.absolute, a.inset_0, a.align_center, a.justify_center]}>
-              <PlayButtonIcon />
+              <StoryPlayButton />
             </View>
           )}
         </View>
@@ -913,7 +940,9 @@ function getImageUrls(post: app.bsky.feed.defs.PostView): string[] {
 
 type QuotedPost = {
   author: app.bsky.actor.defs.ProfileViewBasic
-  text: string
+  richText: RichTextAPI
+  /** Where the quote sits in its author's thread, drawn as "3/5". */
+  numbering: ThreadItemPostNumbering
   /** The quote as a post view, to moderate its author's avatar and name. */
   view: app.bsky.feed.defs.PostView
 }
@@ -929,11 +958,26 @@ function getStoryEmbed(post: app.bsky.feed.defs.PostView): {
 } {
   const embed = post.embed
   if (!embed) return {}
+  const record = getQuotedRecord(post)
   const view = getQuotedPostView(post)
-  const value = view?.record as {text?: string} | undefined
-  const quoted = view
-    ? {author: view.author, text: value?.text ?? '', view}
+  const value = bsky.isType(app.bsky.feed.post, view?.record)
+    ? view.record
     : undefined
+  const quoted =
+    record && view
+      ? {
+          author: view.author,
+          richText: new RichTextAPI({
+            text: value?.text ?? '',
+            facets: value?.facets,
+          }),
+          numbering: {
+            opThreadPostIndex: record.opThreadPostIndex,
+            opThreadPostCount: record.opThreadPostCount,
+          },
+          view,
+        }
+      : undefined
   if (bsky.isType(app.bsky.embed.recordWithMedia.view, embed)) {
     return {media: embed.media, quoted}
   }
@@ -960,6 +1004,7 @@ function StoryQuote({
     false,
     moderation?.ui('displayName'),
   )
+  const showPostNumber = useHasThreadItemPostNumber(quoted.numbering)
   return (
     <View
       style={[
@@ -992,12 +1037,21 @@ function StoryQuote({
           {sanitizeHandle(quoted.author.handle, '@')}
         </Text>
       </View>
-      <Text
-        emoji
-        numberOfLines={MAX_QUOTE_LINES}
-        style={[a.text_sm, a.leading_snug, {color: c.text}]}>
-        {quoted.text}
-      </Text>
+      {quoted.richText.text.trim() ? (
+        <StoryRichText
+          value={quoted.richText}
+          colors={c}
+          numberOfLines={MAX_QUOTE_LINES}
+          style={[a.text_sm, a.leading_snug]}
+          suffix={
+            showPostNumber ? (
+              <ThreadItemPostNumber value={quoted.numbering} />
+            ) : undefined
+          }
+        />
+      ) : (
+        <ThreadItemPostNumber inline={false} value={quoted.numbering} />
+      )}
     </View>
   )
 }
