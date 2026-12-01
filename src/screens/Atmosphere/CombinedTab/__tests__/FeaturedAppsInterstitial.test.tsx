@@ -40,7 +40,7 @@ jest.mock('#/alf', () => ({
   ),
   useTheme: () => ({
     atoms: new Proxy({}, {get: () => ({})}),
-    palette: {primary_25: '#eef6ff', primary_500: '#0085ff'},
+    palette: {primary_500: '#0085ff'},
   }),
 }))
 jest.mock('#/components/Gallery', () => {
@@ -185,9 +185,6 @@ it.each([false, true])(
 
     expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
     expect(screen.getByRole('header')).toHaveStyle({fontSize: 14})
-    expect(screen.getByTestId('combinedFeaturedApps')).toHaveStyle({
-      backgroundColor: '#eef6ff',
-    })
     expect(screen.getByText('View all')).toBeTruthy()
     expect(screen.queryByText('See more')).toBeNull()
 

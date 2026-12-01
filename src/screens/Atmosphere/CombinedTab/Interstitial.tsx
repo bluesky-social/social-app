@@ -25,10 +25,11 @@ export function InterstitialFrame({
         testID={testID}
         style={[
           a.py_lg,
+          a.pt_xl,
           a.my_sm,
           a.border_y,
           t.atoms.border_contrast_low,
-          {backgroundColor: t.palette.primary_25},
+          t.atoms.bg_contrast_50,
         ]}>
         {children}
       </View>
