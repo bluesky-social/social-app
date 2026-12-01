@@ -15,6 +15,10 @@ import {Document} from '#/components/atmosphere/SiteStandard/Document'
 import {PublicationCard} from '#/components/atmosphere/SiteStandard/Publication'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
+import {
+  type StatefulControl,
+  useGlobalDialogsControlContext,
+} from '#/components/dialogs/Context'
 import {Text} from '#/components/Typography'
 import {IS_DEV, IS_WEB} from '#/env'
 import {type app} from '#/lexicons'
@@ -28,24 +32,33 @@ const OPEN_DELAY_MS = 500
  */
 const shownTo = new Set<string>()
 
+export type AtmosphereFirstActionWelcomeControl =
+  StatefulControl<AtmosphereFirstActionSubject>
+
 /**
  * Welcomes the viewer the first time they create a record for Atmosphere
  * content (a recommend, a favorite, etc.). Call `onCreate` when the viewer
- * creates one, and render `AtmosphereFirstActionWelcomeDialog` with `control`.
+ * creates one.
  *
- * Each caller renders its own dialog, rather than one global dialog, so it
- * can open on top of a dialog the action lives in, like the photo dialog.
+ * Opens the global dialog, so cards in a feed don't each mount one. An action
+ * inside a dialog, like the photo dialog, passes `control` and renders its own
+ * `AtmosphereFirstActionWelcomeDialog` instead, since a native sheet can only
+ * open on top of the sheet it's rendered in.
  */
-export function useAtmosphereFirstActionWelcome() {
+export function useAtmosphereFirstActionWelcome(
+  control?: AtmosphereFirstActionWelcomeControl,
+) {
   const {currentAccount} = useSession()
   const {nux, status} = useNux(Nux.AtmosphereFirstActionWelcomeDialog)
   const {mutate: saveNux} = useSaveNux()
-  const control = Dialog.useDialogControl()
+  const {atmosphereFirstActionWelcomeDialogControl: globalControl} =
+    useGlobalDialogsControlContext()
+  const welcome = control ?? globalControl
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => () => clearTimeout(timeout.current), [])
 
-  const onCreate = () => {
+  const onCreate = (subject: AtmosphereFirstActionSubject) => {
     const did = currentAccount?.did
     if (
       !did ||
@@ -66,11 +79,11 @@ export function useAtmosphereFirstActionWelcome() {
         completed: true,
         data: undefined,
       })
-      control.open()
+      welcome.open(subject)
     }, OPEN_DELAY_MS)
   }
 
-  return {control, onCreate}
+  return {onCreate}
 }
 
 /**
@@ -82,7 +95,32 @@ export type AtmosphereFirstActionSubject =
   | {kind: 'favorite'; view: app.bsky.embed.external.ViewGallery}
   | {kind: 'subscribe'; view: app.bsky.embed.external.ViewArticlePublication}
 
+/** The dialog `useAtmosphereFirstActionWelcome` opens by default. */
+export function GlobalAtmosphereFirstActionWelcomeDialog() {
+  const {control, value} =
+    useGlobalDialogsControlContext().atmosphereFirstActionWelcomeDialogControl
+  return (
+    <AtmosphereFirstActionWelcomeDialog control={control} subject={value} />
+  )
+}
+
 export function AtmosphereFirstActionWelcomeDialog({
+  control,
+  subject,
+}: {
+  control: Dialog.DialogControlProps
+  /** Only unset before the global dialog first opens. */
+  subject: AtmosphereFirstActionSubject | undefined
+}) {
+  return (
+    <Dialog.Outer control={control} testID="atmosphereFirstActionWelcomeDialog">
+      <Dialog.Handle />
+      {subject && <WelcomeContent control={control} subject={subject} />}
+    </Dialog.Outer>
+  )
+}
+
+function WelcomeContent({
   control,
   subject,
 }: {
@@ -106,58 +144,55 @@ export function AtmosphereFirstActionWelcomeDialog({
   }
 
   return (
-    <Dialog.Outer control={control} testID="atmosphereFirstActionWelcomeDialog">
-      <Dialog.Handle />
-      <Dialog.ScrollableInner
-        label={l`Welcome to the Atmosphere!`}
-        style={[a.overflow_hidden, web({maxWidth: 500})]}
-        contentContainerStyle={[a.px_0, a.pt_0, a.pb_sm]}>
-        <View
-          style={[a.px_2xl, a.pb_xl, a.gap_md, {paddingTop: IS_WEB ? 60 : 40}]}>
-          <AtmosphereGlowBackground />
-          <Text
-            role="heading"
-            style={[a.text_3xl, a.font_bold, a.leading_tight, a.pt_sm]}>
-            <Trans>Welcome to the Atmosphere!</Trans>
-          </Text>
-          <Text style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
-            <Trans>
-              You just interacted with content made outside the Bluesky app,
-              without leaving Bluesky. How neat is that?
-            </Trans>
-          </Text>
-        </View>
-        <View style={[a.px_2xl, a.pb_xl, a.gap_md]}>
-          <Preview subject={subject} />
-          <Text style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
-            {savedText}
-          </Text>
-        </View>
-        <View style={[a.px_2xl, a.gap_md, a.pb_xl]}>
-          <Button
-            label={l`Got it`}
-            color="primary"
-            size="large"
-            testID="atmosphereFirstActionWelcomeDialogOkay"
-            onPress={() => control.close()}>
-            <ButtonText>
-              <Trans>That's pretty neat</Trans>
-            </ButtonText>
-          </Button>
-          <Text
-            emoji
-            style={[
-              a.text_sm,
-              a.text_center,
-              a.leading_snug,
-              t.atoms.text_contrast_medium,
-            ]}>
-            <Trans>The Atmosphere is just getting started 😀</Trans>
-          </Text>
-        </View>
-        <Dialog.Close />
-      </Dialog.ScrollableInner>
-    </Dialog.Outer>
+    <Dialog.ScrollableInner
+      label={l`Welcome to the Atmosphere!`}
+      style={[a.overflow_hidden, web({maxWidth: 500})]}
+      contentContainerStyle={[a.px_0, a.pt_0, a.pb_sm]}>
+      <View
+        style={[a.px_2xl, a.pb_xl, a.gap_md, {paddingTop: IS_WEB ? 60 : 40}]}>
+        <AtmosphereGlowBackground />
+        <Text
+          role="heading"
+          style={[a.text_3xl, a.font_bold, a.leading_tight, a.pt_sm]}>
+          <Trans>Welcome to the Atmosphere!</Trans>
+        </Text>
+        <Text style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
+          <Trans>
+            You just interacted with content made outside the Bluesky app,
+            without leaving Bluesky. How neat is that?
+          </Trans>
+        </Text>
+      </View>
+      <View style={[a.px_2xl, a.pb_xl, a.gap_md]}>
+        <Preview subject={subject} />
+        <Text style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
+          {savedText}
+        </Text>
+      </View>
+      <View style={[a.px_2xl, a.gap_md, a.pb_xl]}>
+        <Button
+          label={l`Got it`}
+          color="primary"
+          size="large"
+          testID="atmosphereFirstActionWelcomeDialogOkay"
+          onPress={() => control.close()}>
+          <ButtonText>
+            <Trans>That's pretty neat</Trans>
+          </ButtonText>
+        </Button>
+        <Text
+          emoji
+          style={[
+            a.text_sm,
+            a.text_center,
+            a.leading_snug,
+            t.atoms.text_contrast_medium,
+          ]}>
+          <Trans>The Atmosphere is just getting started 😀</Trans>
+        </Text>
+      </View>
+      <Dialog.Close />
+    </Dialog.ScrollableInner>
   )
 }
 

@@ -16,7 +16,11 @@ import {logger} from '#/logger'
 import {usePdsClient, useRequireAuth, useSession} from '#/state/session'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useLogContentAction} from '#/screens/Atmosphere/metrics/context'
-import {useAtmosphereFirstActionWelcome} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
+import {
+  type AtmosphereFirstActionSubject,
+  type AtmosphereFirstActionWelcomeControl,
+  useAtmosphereFirstActionWelcome,
+} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
 import * as Toast from '#/components/Toast'
 import {type app, type com, site, social} from '#/lexicons'
 
@@ -182,15 +186,20 @@ export function useAtmosphereLiked(
 /**
  * Likes and unlikes a record from any of its views. Toggles queue, so rapid
  * presses settle on the last one, and every view of the record updates
- * optimistically. The first like welcomes the viewer to the Atmosphere, so
- * callers must render `AtmosphereFirstActionWelcomeDialog` with
- * `firstActionWelcomeDialogControl`.
+ * optimistically. The first like welcomes the viewer to the Atmosphere (see
+ * `useAtmosphereFirstActionWelcome`).
  */
 export function useAtmosphereLike(
   view: LikeableView,
   kind: AtmosphereLikeKind,
   /** Where the button is, for metrics. */
   source: 'card' | 'cardMenu' | 'photoDialog',
+  welcome: {
+    /** What the welcome dialog previews. Without it, no welcome. */
+    subject: AtmosphereFirstActionSubject | undefined
+    /** A dialog the caller renders, instead of the global one. */
+    control?: AtmosphereFirstActionWelcomeControl
+  },
 ) {
   const {t: l} = useLingui()
   const pdsClient = usePdsClient()
@@ -198,7 +207,7 @@ export function useAtmosphereLike(
   const requireAuth = useRequireAuth()
   const sendFeedback = useAtmosphereFeedback()
   const logAction = useLogContentAction()
-  const firstActionWelcome = useAtmosphereFirstActionWelcome()
+  const firstActionWelcome = useAtmosphereFirstActionWelcome(welcome.control)
   const {did, subjectUri, key, likeUri, likeCount} = useLikeState(view, kind)
 
   const queueToggle = useToggleMutationQueue<AtUriString | undefined>({
@@ -231,7 +240,7 @@ export function useAtmosphereLike(
           await queueToggle(false)
         } else {
           if (key) updateShadow(key, 'pending', view)
-          firstActionWelcome.onCreate()
+          if (welcome.subject) firstActionWelcome.onCreate(welcome.subject)
           await queueToggle(true)
           sendFeedback?.('app.bsky.feed.defs#interactionLike')
         }
@@ -277,6 +286,5 @@ export function useAtmosphereLike(
     isLiked,
     likeCount,
     toggle,
-    firstActionWelcomeDialogControl: firstActionWelcome.control,
   }
 }

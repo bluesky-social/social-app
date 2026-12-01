@@ -5,10 +5,7 @@ import {useLingui} from '@lingui/react/macro'
 
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme, web} from '#/alf'
-import {
-  type AtmosphereFirstActionSubject,
-  AtmosphereFirstActionWelcomeDialog,
-} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
+import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
 import {useAtmosphereLike} from '#/components/atmosphere/likes'
 import {Button} from '#/components/Button'
 import {HoverTooltip} from '#/components/HoverTooltip'
@@ -91,8 +88,12 @@ export function LikeButton({
 }: LikeButtonSubject & {testID?: string}) {
   const {t: l, i18n} = useLingui()
   const {kind, view} = subject
-  const {canLike, isLiked, likeCount, toggle, firstActionWelcomeDialogControl} =
-    useAtmosphereLike(view, kind, 'card')
+  const {canLike, isLiked, likeCount, toggle} = useAtmosphereLike(
+    view,
+    kind,
+    'card',
+    {subject},
+  )
 
   const count = formatCount(i18n, likeCount)
   const shownCount = likeCount > 0 ? count : undefined
@@ -164,33 +165,27 @@ export function LikeButton({
   }
 
   return (
-    <>
-      <HoverTooltip label={tooltip} color="primary">
-        <Button
-          testID={testID}
-          label={l({
-            message: `${action}, ${countLabel}`,
-            comment:
-              'Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.',
-          })}
-          hitSlop={4}
-          style={[a.rounded_full, {marginLeft: -PILL_INSET}]}
-          onPress={toggle}>
-          {({hovered, focused, pressed}) => (
-            <LikePill
-              kind={kind}
-              liked={isLiked}
-              count={shownCount}
-              hovered={hovered || focused || pressed}
-            />
-          )}
-        </Button>
-      </HoverTooltip>
-      <AtmosphereFirstActionWelcomeDialog
-        control={firstActionWelcomeDialogControl}
-        subject={subject}
-      />
-    </>
+    <HoverTooltip label={tooltip} color="primary">
+      <Button
+        testID={testID}
+        label={l({
+          message: `${action}, ${countLabel}`,
+          comment:
+            'Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.',
+        })}
+        hitSlop={4}
+        style={[a.rounded_full, {marginLeft: -PILL_INSET}]}
+        onPress={toggle}>
+        {({hovered, focused, pressed}) => (
+          <LikePill
+            kind={kind}
+            liked={isLiked}
+            count={shownCount}
+            hovered={hovered || focused || pressed}
+          />
+        )}
+      </Button>
+    </HoverTooltip>
   )
 }
 

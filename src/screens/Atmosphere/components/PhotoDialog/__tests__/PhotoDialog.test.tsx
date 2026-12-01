@@ -40,6 +40,9 @@ jest.mock('#/components/atmosphere/likes', () => ({
 jest.mock('#/components/atmosphere/AtmosphereFirstActionWelcomeDialog', () => ({
   AtmosphereFirstActionWelcomeDialog: () => null,
 }))
+jest.mock('#/components/dialogs/Context', () => ({
+  useStatefulDialogControl: () => ({}),
+}))
 
 jest.mock('@lingui/react', () => {
   const fill = (message: string, values: Record<string, unknown> = {}) =>

@@ -19,10 +19,14 @@ import {
   useAtmosphereMetricsSnapshot,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme, web} from '#/alf'
-import {AtmosphereFirstActionWelcomeDialog} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
+import {
+  type AtmosphereFirstActionSubject,
+  AtmosphereFirstActionWelcomeDialog,
+} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
 import {useAtmosphereLike} from '#/components/atmosphere/likes'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
+import {useStatefulDialogControl} from '#/components/dialogs/Context'
 import * as Gallery from '#/components/Gallery'
 import {Clock_Stroke2_Corner0_Rounded as ClockIcon} from '#/components/icons/Clock'
 import {GrainFull, GrainMark} from '#/components/icons/community/Grain'
@@ -106,13 +110,18 @@ function PhotoDialogInner({
 
   const createdAt = photo.createdAt
   const hasDate = !!createdAt && !Number.isNaN(Date.parse(createdAt))
+  // A global dialog couldn't open on top of this one.
+  const welcomeControl =
+    useStatefulDialogControl<AtmosphereFirstActionSubject>()
   const {
     canLike: canFavorite,
     isLiked: isFavorited,
     likeCount,
     toggle: toggleFavorite,
-    firstActionWelcomeDialogControl,
-  } = useAtmosphereLike(photo, 'favorite', 'photoDialog')
+  } = useAtmosphereLike(photo, 'favorite', 'photoDialog', {
+    subject: {kind: 'favorite', view: photo},
+    control: welcomeControl,
+  })
   const photoCount = photo.photoCount ?? getGalleryImages(photo).length
   const favorites = formatCount(i18n, likeCount)
   const photos = formatCount(i18n, photoCount)
@@ -286,8 +295,8 @@ function PhotoDialogInner({
         </Button>
       )}
       <AtmosphereFirstActionWelcomeDialog
-        control={firstActionWelcomeDialogControl}
-        subject={{kind: 'favorite', view: photo}}
+        control={welcomeControl.control}
+        subject={welcomeControl.value}
       />
     </View>
   )

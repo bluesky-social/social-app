@@ -24,12 +24,13 @@ jest.mock('#/screens/Atmosphere/metrics/context', () => ({
   useLogContentAction: () => () => {},
 }))
 jest.mock('#/components/atmosphere/AtmosphereFirstActionWelcomeDialog', () => ({
-  useAtmosphereFirstActionWelcome: () => ({onCreate: () => {}, control: {}}),
+  useAtmosphereFirstActionWelcome: () => ({onCreate: () => {}}),
 }))
 jest.mock('#/components/Toast', () => ({show: () => {}}))
 jest.mock('#/logger', () => ({logger: {error: () => {}}}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
+const noWelcome = {subject: undefined}
 const wrapper = ({children}: {children: React.ReactNode}) => (
   <I18nProvider i18n={i18n}>{children}</I18nProvider>
 )
@@ -48,12 +49,18 @@ const view = (likeCount: number) => ({
  */
 test('shares an optimistic like across views with different counts', async () => {
   mockCreate.mockResolvedValue({uri: 'at://did:plc:viewer/recommend/1'})
-  const a = renderHook(() => useAtmosphereLike(view(5), 'recommend', 'card'), {
-    wrapper,
-  })
-  const b = renderHook(() => useAtmosphereLike(view(9), 'recommend', 'card'), {
-    wrapper,
-  })
+  const a = renderHook(
+    () => useAtmosphereLike(view(5), 'recommend', 'card', noWelcome),
+    {
+      wrapper,
+    },
+  )
+  const b = renderHook(
+    () => useAtmosphereLike(view(9), 'recommend', 'card', noWelcome),
+    {
+      wrapper,
+    },
+  )
 
   await act(() => {
     a.result.current.toggle()
@@ -82,7 +89,12 @@ test('subscribes only when the viewer’s subscription is known', async () => {
   } satisfies app.bsky.embed.external.ViewArticlePublication
   const unknown = renderHook(
     () =>
-      useAtmosphereLike(toSubscribableView(publication), 'subscribe', 'card'),
+      useAtmosphereLike(
+        toSubscribableView(publication),
+        'subscribe',
+        'card',
+        noWelcome,
+      ),
     {wrapper},
   )
   expect(unknown.result.current.canLike).toBe(false)
@@ -93,6 +105,7 @@ test('subscribes only when the viewer’s subscription is known', async () => {
         toSubscribableView({...publication, viewer: {}}),
         'subscribe',
         'card',
+        noWelcome,
       ),
     {wrapper},
   )

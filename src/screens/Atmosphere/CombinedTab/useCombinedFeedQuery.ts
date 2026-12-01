@@ -1,3 +1,5 @@
+import {useCallback, useMemo} from 'react'
+import {type ModerationOpts} from '@bsky/sdk/moderation'
 import {
   type InfiniteData,
   type QueryClient,
@@ -23,6 +25,7 @@ import {
 } from '#/screens/Atmosphere/ActivityTab/moderation'
 import {
   type ActivityContent,
+  type ActivityRow,
   toActivityRows,
   toViewContent,
 } from '#/screens/Atmosphere/ActivityTab/rows'
@@ -31,7 +34,9 @@ import {
   findProfiles,
   mapTimelinePageProfiles,
   mapViewProfiles,
+  type ProfileMapper,
 } from '#/screens/Atmosphere/data/mapProfiles'
+import {usePageCache} from '#/screens/Atmosphere/data/pageCache'
 import {app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 import {
@@ -60,13 +65,22 @@ export type Livestream = Extract<ActivityContent, {type: 'livestream'}>
 /** How many recommendations to fetch; the endpoint has no further pages. */
 const RECOMMENDATION_LIMIT = 50
 
+type Recommendations =
+  app.bsky.unspecced.getAtmosphereRecommendedActivity.$OutputBody
+
 type CombinedFeedPage = {
   timeline: app.bsky.unspecced.getAtmosphereTimelineV2.$OutputBody
   /**
    * Only on the first page. Unset if the request failed, so activity still
    * loads.
    */
-  recommendations?: app.bsky.unspecced.getAtmosphereRecommendedActivity.$OutputBody
+  recommendations?: Recommendations
+}
+
+/** Everything `select` reads, besides the query data. See `usePageCache`. */
+type SelectArgs = {
+  moderationOpts: ModerationOpts
+  applyProfileShadow: ProfileMapper
 }
 
 /**
@@ -85,6 +99,18 @@ export function useCombinedFeedQuery() {
   const userInterests = aggregateUserInterests(preferences)
   const moderationOpts = useModerationOpts()
   const applyProfileShadow = useApplyProfileShadow()
+  const cachedActivityRows = usePageCache(toPageActivityRows)
+  const cachedRecommendedItems = usePageCache(toRecommendedItems)
+  const cachedLivestreams = usePageCache(getLivestreams)
+
+  /*
+   * Memoized explicitly, despite the React Compiler: their identities decide
+   * when `select` reruns and when cached pages are derived again.
+   */
+  const selectArgs = useMemo<SelectArgs | undefined>(
+    () => moderationOpts && {moderationOpts, applyProfileShadow},
+    [moderationOpts, applyProfileShadow],
+  )
 
   const fetchRecommendations = (signal: AbortSignal) =>
     client.call(
@@ -127,89 +153,121 @@ export function useCombinedFeedQuery() {
     initialPageParam: undefined as string | undefined,
     getNextPageParam: page => page.timeline.cursor,
     staleTime: STALE.SECONDS.FIFTEEN,
-    select: data => {
-      if (!moderationOpts) {
-        return {
-          pages: [],
-          pageParams: [],
-          recommendedItems: [],
-          livestreams: [],
+    select: useCallback(
+      (data: InfiniteData<CombinedFeedPage, string | undefined>) => {
+        if (!selectArgs) {
+          return {
+            pages: [],
+            pageParams: [],
+            recommendedItems: [],
+            livestreams: [],
+          }
         }
-      }
-      const recommendations = data.pages[0]?.recommendations
-      const seen = new Set<string>()
-      const recommendedItems = (recommendations?.items ?? []).flatMap(
-        ({view, feedContext}): ForYouItem[] => {
-          const content = toViewContent(
-            mapViewProfiles(view, applyProfileShadow),
-          )
-          if (!content || seen.has(content.view.uri)) return []
-          const moderation = moderateActivity(
-            content,
-            getAssociatedProfile(content.view.associatedProfiles),
-            moderationOpts,
-          )
-          if (isActivityHidden(moderation)) return []
-          // Hydrated URLs can repeat even for different source records.
-          seen.add(content.view.uri)
-          return [
-            {
-              content,
-              moderation,
-              reqId: recommendations?.recIdStr ?? '',
-              feedContext,
-            },
-          ]
-        },
-      )
-      const activityPages = data.pages.map((page, pageIndex) =>
-        toActivityRows(
-          mapTimelinePageProfiles(page.timeline, applyProfileShadow),
-          pageIndex,
-          moderationOpts,
-        ),
-      )
-      /*
-       * Livestreams show in a row above the feed instead of in it, and only
-       * live ones from the first page, so the row doesn't change as the feed
-       * scrolls.
-       */
-      const livestreams: Livestream[] = []
-      for (const row of activityPages[0] ?? []) {
-        if (
-          row.kind === 'card' &&
-          row.content.type === 'livestream' &&
-          !row.moderation.blur &&
-          isLive(row.content.view) &&
-          !livestreams.some(({view}) => view.uri === row.content.view.uri)
-        ) {
-          livestreams.push(row.content)
-        }
-      }
-      const mixed = mixCombinedPages({
-        interstitials: INTERSTITIALS,
-        dateHeaders: DATE_HEADERS,
-        activityPages: activityPages.map(rows =>
-          rows.filter(
-            row => row.kind !== 'card' || row.content.type !== 'livestream',
+        const recommendations = data.pages[0]?.recommendations
+        const recommendedItems = recommendations
+          ? cachedRecommendedItems(recommendations, selectArgs)
+          : []
+        const activityPages = data.pages.map((page, pageIndex) =>
+          cachedActivityRows(page, selectArgs, pageIndex),
+        )
+        const firstPage = activityPages[0]
+        const livestreams = firstPage
+          ? cachedLivestreams(firstPage, selectArgs)
+          : []
+        const mixed = mixCombinedPages({
+          interstitials: INTERSTITIALS,
+          dateHeaders: DATE_HEADERS,
+          activityPages: activityPages.map(rows =>
+            rows.filter(
+              row => row.kind !== 'card' || row.content.type !== 'livestream',
+            ),
           ),
-        ),
-        recommendations: recommendedItems,
-        isLastPage: !data.pages.at(-1)?.timeline.cursor,
-        // New spacing per recommendation batch, stable within it.
-        random: seededRandom(recommendations?.recIdStr ?? ''),
-      })
-      return {
-        pages: mixed.pages,
-        pageParams: data.pageParams,
-        /** The recommendations shown, in feed order, for feed feedback. */
-        recommendedItems: mixed.recommendedItems,
-        recIdStr: recommendations?.recIdStr,
-        /** Live now, from the first page, in timeline order. */
-        livestreams,
-      }
-    },
+          recommendations: recommendedItems,
+          isLastPage: !data.pages.at(-1)?.timeline.cursor,
+          // New spacing per recommendation batch, stable within it.
+          random: seededRandom(recommendations?.recIdStr ?? ''),
+        })
+        return {
+          pages: mixed.pages,
+          pageParams: data.pageParams,
+          /** The recommendations shown, in feed order, for feed feedback. */
+          recommendedItems: mixed.recommendedItems,
+          recIdStr: recommendations?.recIdStr,
+          /** Live now, from the first page, in timeline order. */
+          livestreams,
+        }
+      },
+      [
+        selectArgs,
+        cachedActivityRows,
+        cachedRecommendedItems,
+        cachedLivestreams,
+      ],
+    ),
   })
+}
+
+function toPageActivityRows(
+  page: CombinedFeedPage,
+  {moderationOpts, applyProfileShadow}: SelectArgs,
+  pageIndex: number,
+) {
+  return toActivityRows(
+    mapTimelinePageProfiles(page.timeline, applyProfileShadow),
+    pageIndex,
+    moderationOpts,
+  )
+}
+
+function toRecommendedItems(
+  recommendations: Recommendations,
+  {moderationOpts, applyProfileShadow}: SelectArgs,
+) {
+  const seen = new Set<string>()
+  return recommendations.items.flatMap(({view, feedContext}): ForYouItem[] => {
+    const content = toViewContent(mapViewProfiles(view, applyProfileShadow))
+    if (!content || seen.has(content.view.uri)) return []
+    const moderation = moderateActivity(
+      content,
+      getAssociatedProfile(content.view.associatedProfiles),
+      moderationOpts,
+    )
+    if (isActivityHidden(moderation)) return []
+    // Hydrated URLs can repeat even for different source records.
+    seen.add(content.view.uri)
+    return [
+      {
+        content,
+        moderation,
+        reqId: recommendations.recIdStr ?? '',
+        feedContext,
+      },
+    ]
+  })
+}
+
+/**
+ * Livestreams show in a row above the feed instead of in it, and only live
+ * ones from the first page, so the row doesn't change as the feed scrolls.
+ *
+ * `isLive` depends on the current time, but this is cached with the first
+ * page's rows, so a stream that ends stays in the row until the first page is
+ * fetched again.
+ */
+function getLivestreams(rows: ActivityRow[]) {
+  const livestreams: Livestream[] = []
+  for (const row of rows) {
+    if (
+      row.kind === 'card' &&
+      row.content.type === 'livestream' &&
+      !row.moderation.blur &&
+      isLive(row.content.view) &&
+      !livestreams.some(({view}) => view.uri === row.content.view.uri)
+    ) {
+      livestreams.push(row.content)
+    }
+  }
+  return livestreams
 }
 
 export function* findAllProfilesInQueryData(

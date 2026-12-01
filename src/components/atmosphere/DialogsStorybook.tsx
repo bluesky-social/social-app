@@ -4,16 +4,14 @@ import {type AtUriString} from '@atproto/syntax'
 import {base as gallery} from '#/screens/Atmosphere/ActivityTab/components/GalleryCardStorybook'
 import {AboutAtmosphereDialog} from '#/screens/Atmosphere/components/AboutAtmosphereDialog'
 import {atoms as a} from '#/alf'
-import {
-  type AtmosphereFirstActionSubject,
-  AtmosphereFirstActionWelcomeDialog,
-} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
+import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
 import {
   document,
   publication,
 } from '#/components/atmosphere/SiteStandard/Storybook'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
+import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
 import {H2, Text} from '#/components/Typography'
 
 const likeUri = 'at://did:plc:storybook/storybook/storybook' as AtUriString
@@ -93,17 +91,15 @@ function WelcomeButton({
   title: string
   subject: AtmosphereFirstActionSubject
 }) {
-  const control = Dialog.useDialogControl()
+  const {atmosphereFirstActionWelcomeDialogControl: control} =
+    useGlobalDialogsControlContext()
   return (
-    <>
-      <Button
-        label={title}
-        color="secondary"
-        size="small"
-        onPress={() => control.open()}>
-        <ButtonText>{title}</ButtonText>
-      </Button>
-      <AtmosphereFirstActionWelcomeDialog control={control} subject={subject} />
-    </>
+    <Button
+      label={title}
+      color="secondary"
+      size="small"
+      onPress={() => control.open(subject)}>
+      <ButtonText>{title}</ButtonText>
+    </Button>
   )
 }

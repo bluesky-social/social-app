@@ -14,7 +14,6 @@ import {AppName} from '#/screens/Atmosphere/ActivityTab/components/ActivityHeade
 import {isActorHidden} from '#/screens/Atmosphere/ActivityTab/moderation'
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
 import {atoms as a, useTheme} from '#/alf'
-import {AtmosphereFirstActionWelcomeDialog} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
 import {
   toSubscribableView,
   useAtmosphereLike,
@@ -306,46 +305,41 @@ function SubscribeButton({view}: {view: PublicationView}) {
     canLike,
     isLiked: isSubscribed,
     toggle,
-    firstActionWelcomeDialogControl,
-  } = useAtmosphereLike(toSubscribableView(view), 'subscribe', 'card')
+  } = useAtmosphereLike(toSubscribableView(view), 'subscribe', 'card', {
+    subject: {kind: 'subscribe', view},
+  })
 
   if (!canLike) return null
 
   return (
-    <>
-      <Button
-        testID="publicationSubscribe"
-        label={
-          isSubscribed
-            ? l({
-                message: 'Unsubscribe',
-                comment: 'Button that unsubscribes from a publication',
-              })
-            : l({
-                message: 'Subscribe',
-                comment: 'Button that subscribes to a publication',
-              })
-        }
-        size="small"
-        color={isSubscribed ? 'primary_subtle' : 'secondary'}
-        onPress={toggle}>
-        <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
-        <ButtonText>
-          {isSubscribed ? (
-            <Trans comment="On a button, once the viewer has subscribed to a publication">
-              Subscribed
-            </Trans>
-          ) : (
-            <Trans comment="Button that subscribes to a publication">
-              Subscribe
-            </Trans>
-          )}
-        </ButtonText>
-      </Button>
-      <AtmosphereFirstActionWelcomeDialog
-        control={firstActionWelcomeDialogControl}
-        subject={{kind: 'subscribe', view}}
-      />
-    </>
+    <Button
+      testID="publicationSubscribe"
+      label={
+        isSubscribed
+          ? l({
+              message: 'Unsubscribe',
+              comment: 'Button that unsubscribes from a publication',
+            })
+          : l({
+              message: 'Subscribe',
+              comment: 'Button that subscribes to a publication',
+            })
+      }
+      size="small"
+      color={isSubscribed ? 'primary_subtle' : 'secondary'}
+      onPress={toggle}>
+      <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
+      <ButtonText>
+        {isSubscribed ? (
+          <Trans comment="On a button, once the viewer has subscribed to a publication">
+            Subscribed
+          </Trans>
+        ) : (
+          <Trans comment="Button that subscribes to a publication">
+            Subscribe
+          </Trans>
+        )}
+      </ButtonText>
+    </Button>
   )
 }

@@ -11,7 +11,6 @@ import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
 import {getAssociatedProfile} from '#/screens/Atmosphere/data/exploreData'
 import {atoms as a, useTheme} from '#/alf'
-import {AtmosphereFirstActionWelcomeDialog} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
 import {KnownLikers} from '#/components/atmosphere/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {
@@ -230,12 +229,12 @@ function DocumentMenu({
 }) {
   const {t: l} = useLingui()
   const publication = view.publisher
-  const {canLike, isLiked, toggle, firstActionWelcomeDialogControl} =
-    useAtmosphereLike(
-      publication ? toSubscribableView(publication) : {},
-      'subscribe',
-      'cardMenu',
-    )
+  const {canLike, isLiked, toggle} = useAtmosphereLike(
+    publication ? toSubscribableView(publication) : {},
+    'subscribe',
+    'cardMenu',
+    {subject: publication && {kind: 'subscribe', view: publication}},
+  )
   const title = publication?.title.trim()
 
   let subscribeLabel: string
@@ -258,30 +257,22 @@ function DocumentMenu({
   }
 
   return (
-    <>
-      <AtmosphereCardMenu
-        inline
-        type="article"
-        item={view}
-        reportableTypes={[site.standard.document.$type]}
-        author={author}>
-        {publication && canLike && (
-          <Menu.Item
-            testID="documentSubscribe"
-            label={subscribeLabel}
-            onPress={toggle}>
-            <Menu.ItemText>{subscribeLabel}</Menu.ItemText>
-            <Menu.ItemIcon icon={isLiked ? XIcon : PlusIcon} position="right" />
-          </Menu.Item>
-        )}
-      </AtmosphereCardMenu>
-      {publication && (
-        <AtmosphereFirstActionWelcomeDialog
-          control={firstActionWelcomeDialogControl}
-          subject={{kind: 'subscribe', view: publication}}
-        />
+    <AtmosphereCardMenu
+      inline
+      type="article"
+      item={view}
+      reportableTypes={[site.standard.document.$type]}
+      author={author}>
+      {publication && canLike && (
+        <Menu.Item
+          testID="documentSubscribe"
+          label={subscribeLabel}
+          onPress={toggle}>
+          <Menu.ItemText>{subscribeLabel}</Menu.ItemText>
+          <Menu.ItemIcon icon={isLiked ? XIcon : PlusIcon} position="right" />
+        </Menu.Item>
       )}
-    </>
+    </AtmosphereCardMenu>
   )
 }
 

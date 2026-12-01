@@ -95,7 +95,7 @@ jest.mock('#/ageAssurance', () => ({
   useAgeAssurance: () => ({Access: {Full: 'full'}, state: {access: 'full'}}),
 }))
 jest.mock('#/components/atmosphere/AtmosphereFirstActionWelcomeDialog', () => ({
-  useAtmosphereFirstActionWelcome: () => ({control: {}, onCreate: () => {}}),
+  useAtmosphereFirstActionWelcome: () => ({onCreate: () => {}}),
   AtmosphereFirstActionWelcomeDialog: () => null,
 }))
 jest.mock('#/components/Dialog', () => ({

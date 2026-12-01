@@ -149,6 +149,8 @@ function ActivityListContent({uris}: {uris: AtUriString[]}) {
         />
       }
       sideBorders={false}
+      // The default of 21 keeps about 10 screens of heavy cards mounted each way.
+      windowSize={9}
     />
   )
 }
