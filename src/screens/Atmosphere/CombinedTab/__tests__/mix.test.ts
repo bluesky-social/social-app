@@ -218,7 +218,7 @@ describe('mixCombinedPages', () => {
       now,
     })
     expect(pages.map(describeRows)).toEqual([
-      ['date:today', 'a1', 'a2', 'date:yesterday', 'a3', 'mixed:r1'],
+      ['a1', 'a2', 'date:yesterday', 'a3', 'mixed:r1'],
       [
         'a4',
         'date:pastWeek',

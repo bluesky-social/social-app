@@ -310,12 +310,11 @@ function DateHeader({
   bucket,
   divider,
 }: {
-  bucket: CombinedDateBucket
+  bucket: Exclude<CombinedDateBucket, 'today'>
   divider: boolean
 }) {
   const {t: l} = useLingui()
-  const titles: Record<CombinedDateBucket, string> = {
-    today: l({message: 'Today', context: 'Feed section header'}),
+  const titles: Record<typeof bucket, string> = {
     yesterday: l({message: 'Yesterday', context: 'Feed section header'}),
     pastWeek: l({
       message: 'Past week',
@@ -380,6 +379,7 @@ function SectionHeader({
       style={[
         a.gap_2xs,
         a.px_lg,
+        a.pb_xs,
         divider
           ? [a.mt_md, a.pt_4xl, a.border_t, t.atoms.border_contrast_low]
           : a.pt_2xl,
