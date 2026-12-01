@@ -70,7 +70,7 @@ const knownLikers = [
  * heart can't write to the signed-in account. The heart and count render
  * read-only here, styled the same as the button.
  */
-const base = {
+export const base = {
   uri: 'https://grain.social/profile/riley.example.com/gallery/storybook',
   providerId: 'grain.social',
   title: 'Weekend wander',

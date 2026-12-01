@@ -287,6 +287,7 @@ function PhotoDialogInner({
       )}
       <AtmosphereFirstActionWelcomeDialog
         control={firstActionWelcomeDialogControl}
+        subject={{kind: 'favorite', view: photo}}
       />
     </View>
   )

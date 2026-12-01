@@ -7,6 +7,7 @@ import {useSetThemePrefs} from '#/state/shell'
 import {ListContained} from '#/view/screens/Storybook/ListContained'
 import {GalleryCardStorybook} from '#/screens/Atmosphere/ActivityTab/components/GalleryCardStorybook'
 import {atoms as a, ThemeProvider} from '#/alf'
+import {FirstActionWelcomeStorybook} from '#/components/atmosphere/FirstActionWelcomeStorybook'
 import {SiteStandardStorybook} from '#/components/atmosphere/SiteStandard/Storybook'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
@@ -88,6 +89,7 @@ export default function Storybook() {
               </Button>
             </View>
 
+            <FirstActionWelcomeStorybook />
             <GalleryCardStorybook />
             <SiteStandardStorybook />
 

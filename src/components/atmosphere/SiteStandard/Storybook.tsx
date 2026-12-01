@@ -35,7 +35,7 @@ const likers = [
   },
 ] satisfies app.bsky.actor.defs.ProfileViewBasic[]
 
-const publication = {
+export const publication = {
   uri: 'https://example.com/field-notes',
   title: 'Field Notes',
   description: 'Small observations about nature, design, and everyday life.',
@@ -49,7 +49,7 @@ const publication = {
   associatedProfiles: [author],
 } satisfies app.bsky.embed.external.ViewArticlePublication
 
-const document = {
+export const document = {
   uri: 'https://example.com/field-notes/looking-closely',
   title: 'The art of looking closely',
   description:

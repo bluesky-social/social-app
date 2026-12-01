@@ -344,6 +344,7 @@ function SubscribeButton({view}: {view: PublicationView}) {
       </Button>
       <AtmosphereFirstActionWelcomeDialog
         control={firstActionWelcomeDialogControl}
+        subject={{kind: 'subscribe', view}}
       />
     </>
   )

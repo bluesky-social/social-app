@@ -1,17 +1,8 @@
 import {View} from 'react-native'
-import Svg, {
-  Circle,
-  Defs,
-  LinearGradient,
-  Mask,
-  Pattern,
-  RadialGradient,
-  Rect,
-  Stop,
-} from 'react-native-svg'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme, web} from '#/alf'
+import {AtmosphereDialogHeaderBackground} from '#/components/atmosphere/AtmosphereDialogHeaderBackground'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
@@ -50,7 +41,7 @@ export function AboutAtmosphereDialog({
             a.gap_sm,
             {paddingTop: IS_WEB ? 60 : 40},
           ]}>
-          <HeaderBackground />
+          <AtmosphereDialogHeaderBackground />
           <Text
             role="heading"
             style={[a.text_3xl, a.font_bold, a.leading_tight, a.pt_sm]}>
@@ -110,79 +101,6 @@ export function AboutAtmosphereDialog({
         <Dialog.Close />
       </Dialog.ScrollableInner>
     </Dialog.Outer>
-  )
-}
-
-/**
- * Blue and purple glows from the top corners over a dot grid, all fading into
- * the dialog's background. Drawn rather than an image so it fits any width
- * and theme.
- */
-function HeaderBackground() {
-  const t = useTheme()
-  const isLight = t.name === 'light'
-  const blueOpacity = isLight ? 0.3 : 0.5
-  const purpleOpacity = isLight ? 0.3 : 0.45
-  const dotColor = isLight ? t.palette.contrast_300 : t.palette.contrast_200
-
-  return (
-    <View
-      style={[a.absolute, a.inset_0, a.pointer_events_none]}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants">
-      <Svg width="100%" height="100%">
-        <Defs>
-          <RadialGradient
-            id="aboutAtmosphereBlue"
-            cx="0%"
-            cy="0%"
-            rx="90%"
-            ry="90%">
-            <Stop
-              offset="0"
-              stopColor={t.palette.primary_500}
-              stopOpacity={blueOpacity}
-            />
-            <Stop
-              offset="1"
-              stopColor={t.palette.primary_500}
-              stopOpacity={0}
-            />
-          </RadialGradient>
-          <RadialGradient
-            id="aboutAtmospherePurple"
-            cx="100%"
-            cy="0%"
-            rx="70%"
-            ry="80%">
-            <Stop offset="0" stopColor={PURPLE} stopOpacity={purpleOpacity} />
-            <Stop offset="1" stopColor={PURPLE} stopOpacity={0} />
-          </RadialGradient>
-          <LinearGradient id="aboutAtmosphereFade" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#fff" stopOpacity={1} />
-            <Stop offset="1" stopColor="#fff" stopOpacity={0} />
-          </LinearGradient>
-          <Mask id="aboutAtmosphereMask">
-            <Rect width="100%" height="100%" fill="url(#aboutAtmosphereFade)" />
-          </Mask>
-          <Pattern
-            id="aboutAtmosphereDots"
-            patternUnits="userSpaceOnUse"
-            width={16}
-            height={16}>
-            <Circle cx={8} cy={8} r={1} fill={dotColor} />
-          </Pattern>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#aboutAtmosphereBlue)" />
-        <Rect width="100%" height="100%" fill="url(#aboutAtmospherePurple)" />
-        <Rect
-          width="100%"
-          height="100%"
-          fill="url(#aboutAtmosphereDots)"
-          mask="url(#aboutAtmosphereMask)"
-        />
-      </Svg>
-    </View>
   )
 }
 

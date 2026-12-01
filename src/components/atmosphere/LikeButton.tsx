@@ -5,12 +5,11 @@ import {useLingui} from '@lingui/react/macro'
 
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme, web} from '#/alf'
-import {AtmosphereFirstActionWelcomeDialog} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
 import {
-  type AtmosphereLikeKind,
-  type LikeableView,
-  useAtmosphereLike,
-} from '#/components/atmosphere/likes'
+  type AtmosphereFirstActionSubject,
+  AtmosphereFirstActionWelcomeDialog,
+} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
+import {useAtmosphereLike} from '#/components/atmosphere/likes'
 import {Button} from '#/components/Button'
 import {HoverTooltip} from '#/components/HoverTooltip'
 import {type Props as SVGIconProps} from '#/components/icons/common'
@@ -33,7 +32,11 @@ const NATURAL_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)'
 type Icon = React.ComponentType<SVGIconProps>
 
 /** Subscribing has its own button, on publication cards. */
-type LikeButtonKind = Exclude<AtmosphereLikeKind, 'subscribe'>
+type LikeButtonSubject = Exclude<
+  AtmosphereFirstActionSubject,
+  {kind: 'subscribe'}
+>
+type LikeButtonKind = LikeButtonSubject['kind']
 
 const KINDS: Record<
   LikeButtonKind,
@@ -83,15 +86,11 @@ const KINDS: Record<
  * it. Read-only when the view has no record to like.
  */
 export function LikeButton({
-  view,
-  kind,
   testID,
-}: {
-  view: LikeableView
-  kind: LikeButtonKind
-  testID?: string
-}) {
+  ...subject
+}: LikeButtonSubject & {testID?: string}) {
   const {t: l, i18n} = useLingui()
+  const {kind, view} = subject
   const {canLike, isLiked, likeCount, toggle, firstActionWelcomeDialogControl} =
     useAtmosphereLike(view, kind, 'card')
 
@@ -189,6 +188,7 @@ export function LikeButton({
       </HoverTooltip>
       <AtmosphereFirstActionWelcomeDialog
         control={firstActionWelcomeDialogControl}
+        subject={subject}
       />
     </>
   )
