@@ -2,7 +2,7 @@ import {View} from 'react-native'
 import {Asset} from 'expo-asset'
 
 import {atoms as a} from '#/alf'
-import {H1, H2, Text} from '#/components/Typography'
+import {H2, Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {type app} from '#/lexicons'
 import {GalleryCard} from './GalleryCard'
@@ -11,16 +11,16 @@ import {GalleryCard} from './GalleryCard'
  * The card validates photo URLs, which must be absolute. Web serves assets
  * from a relative path.
  */
-function asUri(value: string) {
+export function asUri(value: string) {
   const uri =
     IS_WEB && value.startsWith('/') ? window.location.origin + value : value
   return uri as `${string}:${string}`
 }
 
-const kawaii = asUri(
+export const kawaii = asUri(
   Asset.fromModule(require('../../../../../assets/kawaii.png')).uri,
 )
-const welcome = asUri(
+export const welcome = asUri(
   Asset.fromModule(require('../../../../../assets/images/welcome-modal-bg.jpg'))
     .uri,
 )
@@ -140,11 +140,10 @@ const examples: [string, app.bsky.embed.external.ViewGallery][] = [
   ],
 ]
 
-/** Activity tab gallery cards with mocked views, for manual QA. */
+/** Grain gallery cards with mocked views, for manual QA. */
 export function GalleryCardStorybook() {
   return (
     <View testID="galleryCardStorybook" style={[a.gap_lg]}>
-      <H1>Photo cards</H1>
       <Text>
         Mocked views have no associatedRefs, so Favorite is read-only and never
         writes a record.
@@ -153,6 +152,12 @@ export function GalleryCardStorybook() {
         <View key={title} style={[a.gap_md]}>
           <H2>{title}</H2>
           <GalleryCard content={{type: 'gallery', view}} />
+        </View>
+      ))}
+      {examples.slice(0, 2).map(([title, view]) => (
+        <View key={title} style={[a.gap_md]}>
+          <H2>{`Compact, ${title}`}</H2>
+          <GalleryCard content={{type: 'gallery', view}} variant="compact" />
         </View>
       ))}
     </View>

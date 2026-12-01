@@ -104,7 +104,7 @@ function FeaturedAppsSkeleton({header}: {header: React.ReactNode}) {
   )
 }
 
-function AppCardSkeleton() {
+export function AppCardSkeleton() {
   const t = useTheme()
 
   return (
@@ -190,7 +190,7 @@ function FeaturedApps({
 }
 
 /** Featured app card. Only its links are interactive. */
-function FeaturedAppCard({
+export function FeaturedAppCard({
   app,
   metric,
   galleryFocus,

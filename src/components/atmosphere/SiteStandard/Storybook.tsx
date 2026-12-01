@@ -3,7 +3,7 @@ import {View} from 'react-native'
 import {atoms as a} from '#/alf'
 import {Document} from '#/components/atmosphere/SiteStandard/Document'
 import {PublicationCard} from '#/components/atmosphere/SiteStandard/Publication'
-import {H1, H2} from '#/components/Typography'
+import {H2} from '#/components/Typography'
 import {type app, site} from '#/lexicons'
 
 const IMAGE =
@@ -124,11 +124,10 @@ const subscribedLeafletPublication = {
   },
 } satisfies app.bsky.embed.external.ViewArticlePublication
 
-export function SiteStandardStorybook() {
+/** Article cards with mocked views, for manual QA. */
+export function DocumentStorybook() {
   return (
-    <View testID="siteStandardStorybook" style={[a.gap_lg]}>
-      <H1>SiteStandard v2</H1>
-
+    <View testID="documentStorybook" style={[a.gap_lg]}>
       <View style={[a.gap_md]}>
         <H2>Document</H2>
         <Document view={document} />
@@ -187,7 +186,14 @@ export function SiteStandardStorybook() {
           view={{...noLikersDocument, readingTime: undefined}}
         />
       </View>
+    </View>
+  )
+}
 
+/** Publication cards with mocked views, for manual QA. */
+export function PublicationStorybook() {
+  return (
+    <View testID="publicationStorybook" style={[a.gap_lg]}>
       <View style={[a.gap_md]}>
         <H2>Publication, Leaflet, known subscribers</H2>
         <PublicationCard view={subscribedLeafletPublication} />

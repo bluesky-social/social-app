@@ -12,12 +12,10 @@ appId: xyz.blueskyweb.app
     visible:
       id: "viewHeaderHomeFeedPrefsBtn"
 
-- assertVisible:
-    id: "storybookBtn"
-- tapOn:
-    id: "storybookBtn"
-- tapOn:
-    id: "sharedPrefsTestOpenBtn"
+- openLink: "bluesky://sys/debug?story=shared-preferences"
+- extendedWaitUntil:
+    visible:
+      id: "setStringBtn"
 - tapOn:
     id: "setStringBtn"
 - assertVisible: "Hello"
