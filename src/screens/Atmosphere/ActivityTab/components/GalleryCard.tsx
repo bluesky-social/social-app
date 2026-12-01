@@ -5,6 +5,7 @@ import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
+import {GalleryCountPills} from '#/screens/Atmosphere/components/GalleryCountPills'
 import {
   getAssociatedProfile,
   getGalleryImages,
@@ -35,6 +36,8 @@ const MIN_CAROUSEL_ASPECT_RATIO = 1 / 2
  * peeks in.
  */
 const MAX_CAROUSEL_WIDTH = 0.85
+/** The compact card's cover photo, cropped to a fixed shape. */
+const COMPACT_ASPECT_RATIO = 2
 
 const OVERLAY_COLOR = 'rgba(0, 0, 0, 0.6)'
 
@@ -47,8 +50,14 @@ type GalleryImage = ReturnType<typeof getGalleryImages>[number]
  */
 export function GalleryCard({
   content: {view},
+  variant = 'default',
 }: {
   content: Extract<ActivityContent, {type: 'gallery'}>
+  /**
+   * `default` shows every photo; `compact` shows a shorter cover photo with
+   * the photo count, and leaves out the date.
+   */
+  variant?: 'default' | 'compact'
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -82,7 +91,13 @@ export function GalleryCard({
         t.atoms.bg,
         t.atoms.border_contrast_low,
       ]}>
-      {images.length === 1 ? (
+      {variant === 'compact' ? (
+        <CoverPhoto
+          image={images[0]}
+          photoCount={view.photoCount ?? images.length}
+          linkProps={linkProps}
+        />
+      ) : images.length === 1 ? (
         <SinglePhoto image={images[0]} linkProps={linkProps} />
       ) : (
         <PhotoCarousel images={images} linkProps={linkProps} />
@@ -122,12 +137,12 @@ export function GalleryCard({
         {!!view.description.trim() && (
           <Text
             emoji
-            numberOfLines={3}
+            numberOfLines={variant === 'compact' ? 2 : 3}
             style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
             {view.description}
           </Text>
         )}
-        <MetaLine date={view.createdAt} />
+        {variant === 'default' && <MetaLine date={view.createdAt} />}
       </View>
     </View>
   )
@@ -184,6 +199,45 @@ function SinglePhoto({
         accessibilityIgnoresInvertColors
         style={[a.w_full, a.h_full]}
       />
+    </Link>
+  )
+}
+
+/**
+ * The first photo, cropped to a fixed shape, with how many photos there are
+ * when there's more than one.
+ */
+function CoverPhoto({
+  image,
+  photoCount,
+  linkProps,
+}: {
+  image: GalleryImage
+  photoCount: number
+  linkProps: GalleryLinkProps
+}) {
+  const t = useTheme()
+  const getLabel = usePhotoLabel(photoCount)
+
+  return (
+    <Link
+      {...linkProps}
+      label={getLabel(image, 0)}
+      style={[
+        a.w_full,
+        t.atoms.bg_contrast_25,
+        {aspectRatio: COMPACT_ASPECT_RATIO},
+      ]}>
+      <Image
+        source={{uri: image.thumbnail}}
+        contentFit="cover"
+        accessibilityIgnoresInvertColors
+        style={[a.w_full, a.h_full]}
+      />
+      {/* The favorite count is already below the photo. */}
+      {photoCount > 1 && (
+        <GalleryCountPills favoriteCount={0} photoCount={photoCount} />
+      )}
     </Link>
   )
 }

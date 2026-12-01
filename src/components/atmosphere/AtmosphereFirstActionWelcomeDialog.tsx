@@ -16,7 +16,7 @@ import {PublicationCard} from '#/components/atmosphere/SiteStandard/Publication'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {Text} from '#/components/Typography'
-import {IS_WEB} from '#/env'
+import {IS_DEV, IS_WEB} from '#/env'
 import {type app} from '#/lexicons'
 
 /** Lets the pressed button's state change register before the dialog opens. */
@@ -50,7 +50,7 @@ export function useAtmosphereFirstActionWelcome() {
     if (
       !did ||
       status !== 'ready' ||
-      (nux?.completed && !__DEV__) ||
+      (nux?.completed && !IS_DEV) ||
       shownTo.has(did) ||
       timeout.current
     ) {
@@ -189,7 +189,7 @@ function Preview({subject}: {subject: AtmosphereFirstActionSubject}) {
       ) {
         return null
       }
-      card = <GalleryCard content={{type: 'gallery', view}} />
+      card = <GalleryCard content={{type: 'gallery', view}} variant="compact" />
       label = l({
         message: `Gallery: ${view.title}`,
         comment:
