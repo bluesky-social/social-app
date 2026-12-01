@@ -23,13 +23,13 @@ import {
 } from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {atoms as a, useTheme} from '#/alf'
-import {Sparkle_Stroke2_Corner0_Rounded as SparkleIcon} from '#/components/icons/Sparkle'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {FeaturedAppsInterstitial} from './FeaturedAppsInterstitial'
 import {LiveNowRow} from './LiveNowRow'
 import {type CombinedDateBucket, type CombinedRow, type ForYouItem} from './mix'
+import {RecommendedEyebrow} from './RecommendedEyebrow'
 import {RecommendedPhotosInterstitial} from './RecommendedPhotosInterstitial'
 import {RecommendedPublicationsInterstitial} from './RecommendedPublicationsInterstitial'
 import {useCombinedFeedQuery} from './useCombinedFeedQuery'
@@ -231,40 +231,8 @@ function CombinedFeedRow({
   }
 }
 
-/** Labels a recommended row in place of the activity header. */
-function RecommendedEyebrow() {
-  const t = useTheme()
-  return (
-    <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-      <SparkleIcon size="sm" style={{color: t.palette.primary_500}} />
-      <Text
-        style={[
-          a.flex_1,
-          a.text_sm,
-          a.leading_snug,
-          t.atoms.text_contrast_medium,
-        ]}>
-        <Text
-          style={[
-            a.text_sm,
-            a.font_semi_bold,
-            a.leading_snug,
-            {color: t.palette.primary_500},
-          ]}>
-          <Trans>Recommended for you</Trans>
-        </Text>
-        {' \u00b7 '}
-        {/* TODO: Use the reason the server gives, once it gives one. */}
-        <Trans comment="Why an item is recommended, after “Recommended for you”">
-          Popular with people you follow
-        </Trans>
-      </Text>
-    </View>
-  )
-}
-
 function RecommendedRow({
-  item: {content, moderation},
+  item: {content, moderation, feedContext},
   eyebrow,
   position,
   feedback,
@@ -291,7 +259,7 @@ function RecommendedRow({
           {backgroundColor: t.palette.primary_25},
         ],
       ]}>
-      {eyebrow && <RecommendedEyebrow />}
+      {eyebrow && <RecommendedEyebrow feedContext={feedContext} />}
       <ActivityContentHider moderation={moderation}>
         <AtmosphereContentItem
           item={getContentMetricContextProps(content.type, content.view, {

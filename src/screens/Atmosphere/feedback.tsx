@@ -66,6 +66,7 @@ export function useForYouFeedback(
         item: uri,
         event,
         reqId: item.reqId,
+        feedContext: item.feedContext,
         ...(payload ? {payload} : {}),
       })
   }

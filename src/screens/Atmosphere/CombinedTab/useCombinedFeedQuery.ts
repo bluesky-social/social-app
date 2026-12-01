@@ -136,7 +136,7 @@ export function useCombinedFeedQuery() {
       const recommendations = data.pages[0]?.recommendations
       const seen = new Set<string>()
       const recommendedItems = (recommendations?.items ?? []).flatMap(
-        ({view}): ForYouItem[] => {
+        ({view, feedContext}): ForYouItem[] => {
           const content = toViewContent(
             mapViewProfiles(view, applyProfileShadow),
           )
@@ -149,7 +149,14 @@ export function useCombinedFeedQuery() {
           if (isActivityHidden(moderation)) return []
           // Hydrated URLs can repeat even for different source records.
           seen.add(content.view.uri)
-          return [{content, moderation, reqId: recommendations?.recIdStr ?? ''}]
+          return [
+            {
+              content,
+              moderation,
+              reqId: recommendations?.recIdStr ?? '',
+              feedContext,
+            },
+          ]
         },
       )
       const activityPages = data.pages.map((page, pageIndex) =>

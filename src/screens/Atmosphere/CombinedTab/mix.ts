@@ -9,6 +9,8 @@ import {
 export type ForYouItem = {
   /** Kept on each row so stale visibility callbacks cannot use a new request. */
   reqId: string
+  /** Opaque recommendation source, echoed back with feedback. */
+  feedContext?: string
   content: ActivityContent
   moderation: ModerationUI
 }

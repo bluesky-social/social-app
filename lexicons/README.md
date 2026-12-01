@@ -32,6 +32,10 @@ bluesky-social/bsky `main` at `d92c6fe74100d33b5250f076b767e6bb8cea9026`. Only
 the schemas the app calls are copied; `getAtmosphereTimeline` (v1) is
 intentionally omitted in favor of `getAtmosphereTimelineV2`.
 
+`getAtmosphereRecommendedActivity` also includes the optional per-item
+`feedContext` field from [atproto PR 6087](https://github.com/bluesky-social/atproto/pull/6087),
+merged at `1537f6b529a86a6596eb6bacd646fdb971277e6f`.
+
 Other `app.bsky.unspecced` schemas are not synced from bsky `main`: some there
 lack fields the app uses (such as `recIdStr`) that atproto still adds through
 `lexicons-overrides`.

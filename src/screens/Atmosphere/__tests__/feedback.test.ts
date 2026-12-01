@@ -1,3 +1,5 @@
+import {act, renderHook} from '@testing-library/react-native'
+
 import {
   article,
   gallery,
@@ -5,11 +7,24 @@ import {
   publication,
 } from '#/screens/Atmosphere/ActivityTab/__tests__/fixtures'
 import {type ActivityContent} from '#/screens/Atmosphere/ActivityTab/rows'
-import {getAtmosphereFeedbackUri} from '#/screens/Atmosphere/feedback'
+import {type ForYouItem} from '#/screens/Atmosphere/CombinedTab/mix'
+import {
+  getAtmosphereFeedbackUri,
+  useForYouFeedback,
+} from '#/screens/Atmosphere/feedback'
 
-jest.mock('#/features/feedFeedback', () => ({useFeedFeedbackCore: jest.fn()}))
+const mockSendInteraction = jest.fn()
+jest.mock('#/features/feedFeedback', () => ({
+  useFeedFeedbackCore: () => ({
+    enabled: true,
+    sendInteraction: mockSendInteraction,
+  }),
+}))
 jest.mock('#/state/session', () => ({
-  useSession: () => ({hasSession: false}),
+  useSession: () => ({hasSession: true}),
+}))
+jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+  useAtmosphereIsActive: () => true,
 }))
 jest.mock('#/alf', () => ({atoms: {p_lg: {padding: 16}}}))
 
@@ -75,5 +90,55 @@ it.each(
         view: article(undefined, {associatedRefs: uris.map(ref)}),
       }),
     ).toBeUndefined()
+  },
+)
+
+it.each([
+  undefined,
+  'standard_site_topics:de:photography',
+  'future:opaque:value',
+])(
+  "echoes each item's unmodified feedContext with feedback: %s",
+  feedContext => {
+    mockSendInteraction.mockClear()
+    const item: ForYouItem = {
+      reqId: 'recommendation-request',
+      feedContext,
+      content: {
+        type: 'article',
+        view: article(undefined, {associatedRefs: [ref(DOCUMENT)]}),
+      },
+      moderation: {blur: false} as ForYouItem['moderation'],
+    }
+    const {result} = renderHook(() =>
+      useForYouFeedback({items: [item], recIdStr: item.reqId}),
+    )
+
+    act(() => {
+      result.current.onItemSeen(item, 0)
+      const send = result.current.forItem(item)
+      send?.('app.bsky.feed.defs#clickthroughItem')
+      send?.('app.bsky.feed.defs#interactionLike')
+      send?.('app.bsky.feed.defs#interactionUnspecced', {type: 'save'})
+    })
+
+    expect(
+      mockSendInteraction.mock.calls.map(([interaction]) => interaction),
+    ).toEqual(
+      [
+        'app.bsky.feed.defs#interactionSeen',
+        'app.bsky.feed.defs#clickthroughItem',
+        'app.bsky.feed.defs#interactionLike',
+        'app.bsky.feed.defs#interactionUnspecced',
+      ].map(event => ({
+        item: DOCUMENT,
+        event,
+        reqId: item.reqId,
+        feedContext,
+        ...(event === 'app.bsky.feed.defs#interactionUnspecced'
+          ? {payload: {type: 'save'}}
+          : {}),
+      })),
+    )
   },
 )
