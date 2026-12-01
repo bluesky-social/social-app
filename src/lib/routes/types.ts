@@ -74,7 +74,7 @@ export type CommonNavigatorParams = {
   }
   CustomFeedLikedBy: {name: string; rkey: string}
   ProfileLabelerLikedBy: {name: string}
-  Debug: undefined
+  Debug: {story?: string} | undefined
   DebugMod: undefined
   SharedPreferencesTester: undefined
   Log: undefined
