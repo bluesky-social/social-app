@@ -155,7 +155,7 @@ function AppDialogInner({
             testID="appDialogVisit"
             to={url}
             label={l`Visit the ${app.title} website`}
-            color="secondary"
+            color="primary"
             size="large"
             style={[a.justify_center]}
             onPress={e => {
@@ -170,8 +170,8 @@ function AppDialogInner({
           <Link
             testID="appDialogProfile"
             to={makeProfileLink(profile)}
-            label={l`View profile`}
-            color="primary"
+            label={l`View Bluesky profile`}
+            color="secondary"
             size="large"
             style={[a.justify_center]}
             onPress={e => {
@@ -180,7 +180,7 @@ function AppDialogInner({
                 navigation.navigate('Profile', {name: profile.did}),
               )
             }}>
-            <ButtonText>{l`View profile`}</ButtonText>
+            <ButtonText>{l`View Bluesky profile`}</ButtonText>
           </Link>
         ) : undefined}
       </View>
