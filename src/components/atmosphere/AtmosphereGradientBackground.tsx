@@ -18,10 +18,12 @@ const PURPLE = '#7C5CFF'
 
 /**
  * Blue and purple glows from the top corners over a dot grid, all fading into
- * the dialog's background. Drawn rather than an image so it fits any width
- * and theme. Fills its parent, which should be the dialog's header.
+ * the background below. The Atmosphere's signature treatment, used behind
+ * dialog headers and feed section headers. Drawn rather than an image so it
+ * fits any size and theme. Fills its parent, which needs room at the top for
+ * the glows to show.
  */
-export function AtmosphereDialogHeaderBackground({
+export function AtmosphereGradientBackground({
   fadeDots = true,
 }: {
   fadeDots?: boolean

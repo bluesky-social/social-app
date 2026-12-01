@@ -23,6 +23,7 @@ import {
 } from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {atoms as a, useTheme} from '#/alf'
+import {AtmosphereGradientBackground} from '#/components/atmosphere/AtmosphereGradientBackground'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
@@ -278,11 +279,12 @@ function DateHeader({
   bucket,
   divider,
 }: {
-  bucket: Exclude<CombinedDateBucket, 'today'>
+  bucket: CombinedDateBucket
   divider: boolean
 }) {
   const {t: l} = useLingui()
-  const titles: Record<typeof bucket, string> = {
+  const titles: Record<CombinedDateBucket, string> = {
+    today: l({message: 'Today', context: 'Feed section header'}),
     yesterday: l({message: 'Yesterday', context: 'Feed section header'}),
     pastWeek: l({
       message: 'Past week',
@@ -323,7 +325,10 @@ function RecommendedHeader({
   )
 }
 
-/** Titles the rows below it, which bring their own dividers. */
+/**
+ * Titles the rows below it, which bring their own dividers, over the
+ * Atmosphere's glow and dots.
+ */
 function SectionHeader({
   title,
   subtitle,
@@ -352,6 +357,7 @@ function SectionHeader({
           ? [a.mt_md, a.pt_4xl, a.border_t, t.atoms.border_contrast_low]
           : a.pt_2xl,
       ]}>
+      <AtmosphereGradientBackground />
       {subtitle && (
         <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
           {subtitle}

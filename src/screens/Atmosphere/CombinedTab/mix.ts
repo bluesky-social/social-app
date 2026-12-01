@@ -48,12 +48,7 @@ const DATE_BUCKETS: CombinedDateBucket[] = [
 
 export type CombinedRow =
   | {kind: 'activity'; key: string; row: ActivityRow}
-  | {
-      kind: 'dateHeader'
-      key: string
-      /** Today has no header, since it's always at the top. */
-      bucket: Exclude<CombinedDateBucket, 'today'>
-    }
+  | {kind: 'dateHeader'; key: string; bucket: CombinedDateBucket}
   | {
       kind: 'recommended'
       key: string
@@ -181,9 +176,7 @@ export function mixCombinedPages({
       const bucket = row.kind === 'card' && getDateBucket(row.indexedAt)
       if (bucket && DATE_BUCKETS.indexOf(bucket) > dateBucketIndex) {
         dateBucketIndex = DATE_BUCKETS.indexOf(bucket)
-        if (bucket !== 'today') {
-          rows.push({kind: 'dateHeader', key: `dateHeader:${bucket}`, bucket})
-        }
+        rows.push({kind: 'dateHeader', key: `dateHeader:${bucket}`, bucket})
       }
       push({kind: 'activity', key: `activity:${row.key}`, row})
       activitySinceRecommendation++

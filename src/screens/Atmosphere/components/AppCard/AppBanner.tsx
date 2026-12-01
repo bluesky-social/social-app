@@ -3,7 +3,7 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 
 import {atoms as a, useTheme} from '#/alf'
-import {AtmosphereDialogHeaderBackground} from '#/components/atmosphere/AtmosphereDialogHeaderBackground'
+import {AtmosphereGradientBackground} from '#/components/atmosphere/AtmosphereGradientBackground'
 
 /** Keeps the banner's space and artwork until its image is ready. */
 export function AppBanner({source}: {source?: string}) {
@@ -26,7 +26,7 @@ function BannerImage({source}: {source?: string}) {
       ]}
       accessible={false}
       importantForAccessibility="no-hide-descendants">
-      {!loaded && <AtmosphereDialogHeaderBackground fadeDots={false} />}
+      {!loaded && <AtmosphereGradientBackground fadeDots={false} />}
       {source ? (
         <Image
           source={source}
