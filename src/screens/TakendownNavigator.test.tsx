@@ -24,6 +24,10 @@ jest.mock('#/view/com/auth/LoggedOut', () => ({
     const {Portal} = jest.requireActual<typeof import('#/components/Portal')>(
       '#/components/Portal',
     )
+    const {useNavigation} = jest.requireActual<
+      typeof import('@react-navigation/native')
+    >('@react-navigation/native')
+    useNavigation()
     const [open, setOpen] = useState(false)
     return (
       <>

@@ -10,6 +10,7 @@ import {
 const mockSwitchAccount = jest.fn()
 const mockClose = jest.fn()
 const mockSetShowLoggedOut = jest.fn()
+const mockDispatch = jest.fn()
 let mockPendingDid: string | null = null
 let mockResponseListener: (response: Notifications.NotificationResponse) => void
 const mockAccounts = [
@@ -36,7 +37,9 @@ jest.mock('expo-notifications', () => ({
   clearLastNotificationResponse: jest.fn(),
 }))
 jest.mock('@lingui/react', () => ({useLingui: () => ({_: jest.fn()})}))
-jest.mock('@react-navigation/native', () => ({useNavigation: () => ({})}))
+jest.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({dispatch: mockDispatch}),
+}))
 jest.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({invalidateQueries: jest.fn()}),
 }))
@@ -76,7 +79,14 @@ const payload = {
   reportId: '42',
 }
 
-function tapPush(data: typeof payload, date: number) {
+const chatPayload = {
+  reason: 'chat-message' as const,
+  recipientDid: mockAccounts[1].did,
+  convoId: 'conversation',
+  messageId: 'message',
+}
+
+function tapPush(data: typeof payload | typeof chatPayload, date: number) {
   act(() => {
     mockResponseListener({
       actionIdentifier: Notifications.DEFAULT_ACTION_IDENTIFIER,
@@ -129,4 +139,30 @@ it('updates the destination for another tap on the account being switched to', (
 
   expect(mockSwitchAccount).not.toHaveBeenCalled()
   expect(takeStoredModerationPush(payload.recipientDid)).toEqual(next)
+})
+
+it('switches accounts for a chat push after an abandoned moderation push', () => {
+  storePayloadForAccountSwitch(payload)
+  renderHook(() => useNotificationsHandler())
+
+  tapPush(chatPayload, 104)
+
+  expect(mockSwitchAccount).toHaveBeenCalledWith(
+    mockAccounts[1],
+    'Notification',
+  )
+  expect(mockDispatch).not.toHaveBeenCalled()
+  expect(takeStoredModerationPush(payload.recipientDid)).toBeUndefined()
+})
+
+it('keeps an ongoing moderation account switch when another account gets a chat push', () => {
+  mockPendingDid = payload.recipientDid
+  storePayloadForAccountSwitch(payload)
+  renderHook(() => useNotificationsHandler())
+
+  tapPush(chatPayload, 105)
+
+  expect(mockSwitchAccount).not.toHaveBeenCalled()
+  expect(mockDispatch).not.toHaveBeenCalled()
+  expect(takeStoredModerationPush(payload.recipientDid)).toEqual(payload)
 })

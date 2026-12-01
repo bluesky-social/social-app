@@ -46,36 +46,31 @@ function TakendownHome() {
 export function TakendownNavigator() {
   const {showLoggedOut} = useLoggedOutView()
   const {setShowLoggedOut} = useLoggedOutViewControls()
-  if (showLoggedOut) {
-    return (
-      <>
-        <LoggedOut onDismiss={() => setShowLoggedOut(false)} />
-        <PortalOutlet />
-        <BottomSheetOutlet />
-      </>
-    )
-  }
   return (
     <RoutesContainer restricted>
-      <Stack.Navigator screenOptions={{headerShown: false}}>
-        <Stack.Screen name="Takendown" component={TakendownHome} />
-        <Stack.Screen
-          name="ModerationInbox"
-          component={ModerationInboxScreen}
-        />
-        <Stack.Screen
-          name="ModerationInboxNoticeDetails"
-          component={ModerationInboxNoticeDetailsScreen}
-        />
-        <Stack.Screen
-          name="ModerationInboxReportDetails"
-          component={ModerationInboxReportDetailsScreen}
-        />
-        <Stack.Screen
-          name="ModerationInboxSettings"
-          component={ModerationInboxSettingsScreen}
-        />
-      </Stack.Navigator>
+      {showLoggedOut ? (
+        <LoggedOut onDismiss={() => setShowLoggedOut(false)} />
+      ) : (
+        <Stack.Navigator screenOptions={{headerShown: false}}>
+          <Stack.Screen name="Takendown" component={TakendownHome} />
+          <Stack.Screen
+            name="ModerationInbox"
+            component={ModerationInboxScreen}
+          />
+          <Stack.Screen
+            name="ModerationInboxNoticeDetails"
+            component={ModerationInboxNoticeDetailsScreen}
+          />
+          <Stack.Screen
+            name="ModerationInboxReportDetails"
+            component={ModerationInboxReportDetailsScreen}
+          />
+          <Stack.Screen
+            name="ModerationInboxSettings"
+            component={ModerationInboxSettingsScreen}
+          />
+        </Stack.Navigator>
+      )}
       <PortalOutlet />
       <BottomSheetOutlet />
     </RoutesContainer>

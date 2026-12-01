@@ -278,11 +278,10 @@ export function useNotificationsHandler() {
           payload,
         })
 
-        if (
-          payload.recipientDid !== currentAccount?.did &&
-          !storedAccountSwitchPayload
-        ) {
+        if (payload.recipientDid !== currentAccount?.did) {
+          if (pendingDid && pendingDid !== payload.recipientDid) return
           storePayloadForAccountSwitch(payload)
+          if (pendingDid) return
           closeAllActiveElements()
 
           const account = accounts.find(a => a.did === payload.recipientDid)
