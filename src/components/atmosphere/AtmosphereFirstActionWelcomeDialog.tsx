@@ -40,7 +40,7 @@ export function useAtmosphereFirstActionWelcome() {
     if (
       !did ||
       status !== 'ready' ||
-      nux?.completed ||
+      (nux?.completed && !__DEV__) ||
       shownTo.has(did) ||
       timeout.current
     ) {
