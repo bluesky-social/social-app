@@ -185,6 +185,15 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         ),
       },
       {
+        id: 'post-image',
+        title: 'Post image',
+        component: lazy(() =>
+          import('#/features/postImage/Storybook').then(module => ({
+            default: module.PostImageStorybook,
+          })),
+        ),
+      },
+      {
         id: 'settings',
         title: 'Settings',
         component: lazy(() =>
