@@ -16,6 +16,7 @@ import {
   type AtmosphereProvider,
   getAtmosphereProvider,
 } from '#/components/atmosphere/providers'
+import {AvatarStack} from '#/components/AvatarStack'
 import {sizes} from '#/components/icons/common'
 import {InlineLinkText} from '#/components/Link'
 import {Text} from '#/components/Typography'
@@ -26,51 +27,38 @@ import {ActivitySentence} from './ActivitySentence'
 
 export function ActivityHeader({row}: {row: ActivityCardRow}) {
   const t = useTheme()
-  const ax = useAnalytics()
-  const metricContext = useAtmosphereMetricContext()
   const moderationOpts = useModerationOpts()
-  const {actor} = row
+  const logProfilePress = useLogProfilePress()
+  const {actor, actors} = row
+  const secondActor = actors[1]
   const app = getActivityApp(row)
   const appName = app?.name
-  const moderation = moderationOpts
-    ? moderateProfile(actor, moderationOpts)
-    : undefined
-  const name = sanitizeDisplayName(
-    actor.displayName || sanitizeHandle(actor.handle),
-    moderation?.ui('displayName'),
-  )
-  const logProfilePress = () => {
-    if (!metricContext) return
-    ax.metric('atmosphere:profile:press', {
-      ...metricContext,
-      profileDid: actor.did,
-      source: 'activityHeader',
-    })
-  }
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_md]}>
-      <PreviewableUserAvatar
-        type="user"
-        size={32}
-        profile={actor}
-        moderation={moderation?.ui('avatar')}
-        onBeforePress={logProfilePress}
-      />
+      {actors.length > 1 ? (
+        /* The names link to each profile, so the stack is just decoration. */
+        <AvatarStack profiles={actors} size={32} />
+      ) : (
+        <PreviewableUserAvatar
+          type="user"
+          size={32}
+          profile={actor}
+          moderation={
+            moderationOpts
+              ? moderateProfile(actor, moderationOpts).ui('avatar')
+              : undefined
+          }
+          onBeforePress={() => logProfilePress(actor)}
+        />
+      )}
       <View style={[a.flex_1]}>
         <Text emoji style={[a.text_sm, a.leading_snug, t.atoms.text]}>
           <ActivitySentence
             row={row}
-            actor={
-              <InlineLinkText
-                to={makeProfileLink(actor)}
-                label={name}
-                onPress={logProfilePress}
-                emoji
-                disableUnderline
-                style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
-                {name}
-              </InlineLinkText>
+            actor={<ActorName actor={actor} />}
+            secondActor={
+              secondActor ? <ActorName actor={secondActor} /> : undefined
             }
           />
         </Text>
@@ -89,6 +77,44 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
         </TimeElapsed>
       </View>
     </View>
+  )
+}
+
+function useLogProfilePress() {
+  const ax = useAnalytics()
+  const metricContext = useAtmosphereMetricContext()
+  return (actor: ActivityCardRow['actor']) => {
+    if (!metricContext) return
+    ax.metric('atmosphere:profile:press', {
+      ...metricContext,
+      profileDid: actor.did,
+      source: 'activityHeader',
+    })
+  }
+}
+
+/** An actor's name in the header sentence, linked to their profile. */
+function ActorName({actor}: {actor: ActivityCardRow['actor']}) {
+  const t = useTheme()
+  const moderationOpts = useModerationOpts()
+  const logProfilePress = useLogProfilePress()
+  const name = sanitizeDisplayName(
+    actor.displayName || sanitizeHandle(actor.handle),
+    moderationOpts
+      ? moderateProfile(actor, moderationOpts).ui('displayName')
+      : undefined,
+  )
+
+  return (
+    <InlineLinkText
+      to={makeProfileLink(actor)}
+      label={name}
+      onPress={() => logProfilePress(actor)}
+      emoji
+      disableUnderline
+      style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
+      {name}
+    </InlineLinkText>
   )
 }
 

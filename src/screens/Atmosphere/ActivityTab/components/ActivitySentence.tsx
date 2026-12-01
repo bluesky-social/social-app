@@ -19,13 +19,17 @@ import {isLive} from './LivestreamCard'
 export function ActivitySentence({
   row,
   actor,
+  secondActor,
 }: {
   row: ActivityCardRow
   /** The rendered actor name, linked to their profile. */
   actor: React.ReactNode
+  /** A second actor to name in a subject group, rendered like `actor`. */
+  secondActor?: React.ReactNode
 }) {
   const count = row.activityCount
-  const others = row.otherActorCount
+  /** Actors counted rather than named. */
+  const others = row.otherActorCount - (secondActor ? 1 : 0)
 
   switch (row.collection) {
     case site.standard.document.$type:
@@ -41,6 +45,21 @@ export function ActivitySentence({
       )
 
     case site.standard.graph.recommend.$type:
+      if (secondActor) {
+        return others > 0 ? (
+          <Trans comment='Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.'>
+            {actor}, {secondActor}, and{' '}
+            <Strong>
+              <Plural value={others} one="# other" other="# others" />
+            </Strong>{' '}
+            recommended an article
+          </Trans>
+        ) : (
+          <Trans comment='Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.'>
+            {actor} and {secondActor} recommended an article
+          </Trans>
+        )
+      }
       if (others > 0) {
         return (
           <Trans>
@@ -64,6 +83,21 @@ export function ActivitySentence({
       )
 
     case site.standard.graph.subscription.$type:
+      if (secondActor) {
+        return others > 0 ? (
+          <Trans comment='Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.'>
+            {actor}, {secondActor}, and{' '}
+            <Strong>
+              <Plural value={others} one="# other" other="# others" />
+            </Strong>{' '}
+            subscribed to a publication
+          </Trans>
+        ) : (
+          <Trans comment='Two people subscribed to a publication, e.g. "Eric and Dan subscribed to a publication". {actor} and {secondActor} are names.'>
+            {actor} and {secondActor} subscribed to a publication
+          </Trans>
+        )
+      }
       if (others > 0) {
         return (
           <Trans>

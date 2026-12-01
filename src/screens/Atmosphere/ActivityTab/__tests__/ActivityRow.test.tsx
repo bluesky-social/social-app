@@ -285,26 +285,39 @@ describe('ActivityRow', () => {
     expect(screen.queryByTestId('activityGroupLink')).toBeNull()
   })
 
-  it.each([
+  const mutedCaelin = {...caelin, viewer: {muted: true}}
+  describe.each([
     [NSID.recommend, article('caelin.pckt.blog'), 'recommended an article'],
     [NSID.subscription, publication(), 'subscribed to a publication'],
-  ])(
-    'keeps the people count noninteractive for %s',
-    (collection, view, verb) => {
-      renderEntry(
-        subjectGroup({
-          actors: [danielle, caelin, paul],
-          collection,
-          view,
-        }),
+  ])('a %s subject group', (collection, view, verb) => {
+    it.each([
+      [[danielle, caelin], 'Danielle Yuhan and caelin', 2],
+      [[danielle, caelin, paul], 'Danielle Yuhan, caelin, and 1 other', 2],
+      [
+        [danielle, caelin, paul, eric],
+        'Danielle Yuhan, caelin, and 2 others',
+        2,
+      ],
+      // With one nameable actor left, the rest are counted.
+      [[danielle, mutedCaelin, paul], 'Danielle Yuhan, Paul, and 1 other', 2],
+      [[danielle, mutedCaelin], 'Danielle Yuhan and 1 other', 1],
+    ])('names up to two actors: %#', (actors, names, linkCount) => {
+      renderRow(
+        toActivityRows(
+          // The group's own profiles, so a muted one replaces the plain one.
+          page([subjectGroup({actors, collection, view})], actors),
+          0,
+          moderationOpts,
+        )[0],
       )
-      expectHeader(`Danielle Yuhan and 2 others ${verb}`)
+      expectHeader(`${names} ${verb}`)
+      // The people count isn't a link; only the names are.
       expect(screen.queryByTestId('activityGroupLink')).toBeNull()
       expect(ArrowRightIcon).not.toHaveBeenCalled()
-      expect(screen.getAllByRole('link')).toHaveLength(1)
+      expect(screen.getAllByRole('link')).toHaveLength(linkCount)
       expect(screen.getByRole('link', {name: 'Danielle Yuhan'})).toBeTruthy()
-    },
-  )
+    })
+  })
 
   it('links the recommended article count to the articles, not recommends', () => {
     const row = rowOf(

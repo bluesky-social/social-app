@@ -61,7 +61,13 @@ export type ActivityCardRow = {
   collection: ActivityCollection
   /** The lead actor, shown as the avatar and first name in the sentence. */
   actor: Profile
-  /** Distinct actors besides `actor` ("and 2 others"). */
+  /**
+   * Actors to show in the header, newest first and starting with `actor`. A
+   * subject group lists every actor the viewer can see that the timeline
+   * returned a profile for (at most three); other rows list just `actor`.
+   */
+  actors: Profile[]
+  /** Distinct actors besides `actor`, including hidden ones ("and 2 others"). */
   otherActorCount: number
   /** Activities in this row; more than one means an actor group. */
   activityCount: number
@@ -160,22 +166,23 @@ function toActivityRow(
     })
   }
   if (bsky.isType(timeline.activitySubjectGroup, entry)) {
-    const actors = distinct(entry.activities.map(a => a.actor))
+    const actorDids = distinct(entry.activities.map(a => a.actor))
+    const visibleActors = actorDids.flatMap(did => {
+      const actor = profiles.get(did)
+      return actor && !isActorHidden(actor, moderationOpts) ? [actor] : []
+    })
     /*
      * Lead with the newest actor the viewer can see, so one muted actor
      * doesn't hide the group. If none is visible, the newest one leads and
      * moderation drops the card.
      */
-    const lead =
-      actors
-        .map(did => profiles.get(did))
-        .find(actor => actor && !isActorHidden(actor, moderationOpts)) ??
-      profiles.get(actors[0])
+    const lead = visibleActors[0] ?? profiles.get(actorDids[0])
     return toCardRow(moderationOpts, {
       key: entry.activities[0].ref.uri,
       collection: entry.collection,
       actor: lead,
-      otherActorCount: actors.length - 1,
+      actors: visibleActors.length ? visibleActors : undefined,
+      otherActorCount: actorDids.length - 1,
       activityCount: 1,
       grouping: 'subjectGroup',
       indexedAt: entry.indexedAt,
@@ -192,14 +199,17 @@ function toCardRow(
     key,
     collection,
     actor,
+    actors,
     subject,
     ...rest
   }: Omit<
     ActivityCardRow,
-    'kind' | 'collection' | 'actor' | 'content' | 'moderation'
+    'kind' | 'collection' | 'actor' | 'actors' | 'content' | 'moderation'
   > & {
     collection: string
     actor: Profile | undefined
+    /** Defaults to just `actor`. */
+    actors?: Profile[]
     subject: Subject
   },
 ): ActivityRow | undefined {
@@ -214,7 +224,16 @@ function toCardRow(
   const {content, imagePost} = withPostImage(viewContent, subject)
   const moderation = moderateActivity(content, actor, moderationOpts, imagePost)
   if (isActivityHidden(moderation)) return undefined
-  return {kind: 'card', key, collection, actor, content, moderation, ...rest}
+  return {
+    kind: 'card',
+    key,
+    collection,
+    actor,
+    actors: actors ?? [actor],
+    content,
+    moderation,
+    ...rest,
+  }
 }
 
 /**

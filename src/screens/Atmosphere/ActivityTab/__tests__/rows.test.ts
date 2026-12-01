@@ -92,6 +92,7 @@ describe('toActivityRows', () => {
     expect(row).toMatchObject({
       collection: NSID.recommend,
       actor: eric,
+      actors: [eric],
       otherActorCount: 0,
       activityCount: 16,
       content: {type: 'article'},
@@ -101,7 +102,7 @@ describe('toActivityRows', () => {
     expect(row.subjectUris?.[0]).toBe(recordUri(paul, NSID.document, '0'))
   })
 
-  it('maps a subject group to its newest actor and the other actor count', () => {
+  it('maps a subject group to its distinct actors, newest first', () => {
     const row = cardOf(
       subjectGroup({
         actors: [danielle, caelin, danielle, paul],
@@ -111,8 +112,33 @@ describe('toActivityRows', () => {
     )
     expect(row).toMatchObject({
       actor: danielle,
+      actors: [danielle, caelin, paul],
       otherActorCount: 2,
       activityCount: 1,
+    })
+  })
+
+  it('counts subject group actors the timeline returned no profile for', () => {
+    const actors = [danielle, caelin, paul, eric]
+    const [row] = toActivityRows(
+      page(
+        [
+          subjectGroup({
+            actors,
+            collection: NSID.recommend,
+            view: article('caelin.pckt.blog'),
+          }),
+        ],
+        // Like the appview, only the newest three actors' profiles.
+        actors.slice(0, 3),
+      ),
+      0,
+      moderationOpts,
+    )
+    expect(row).toMatchObject({
+      actor: danielle,
+      actors: [danielle, caelin, paul],
+      otherActorCount: 3,
     })
   })
 
@@ -247,8 +273,12 @@ describe('toActivityRows moderation', () => {
         moderationOpts,
       )
 
+    // Hidden actors are left out of the names but still counted.
     expect(groupOf([muted, caelin, paul])).toMatchObject([
-      {kind: 'card', actor: caelin, otherActorCount: 2},
+      {kind: 'card', actor: caelin, actors: [caelin, paul], otherActorCount: 2},
+    ])
+    expect(groupOf([caelin, muted])).toMatchObject([
+      {kind: 'card', actor: caelin, actors: [caelin], otherActorCount: 1},
     ])
     // With nobody visible to lead, the group is dropped.
     expect(groupOf([muted, {...paul, viewer: {muted: true}}])).toEqual([])
