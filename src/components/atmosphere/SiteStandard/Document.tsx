@@ -391,11 +391,24 @@ function SubscribedPill({
         a.flex_shrink_0,
         a.align_center,
         a.gap_2xs,
-        a.rounded_xs,
-        {paddingHorizontal: 6, paddingVertical: 2},
-        {backgroundColor: t.palette.primary_100},
+        {paddingHorizontal: 6},
       ]}>
-      <CheckIcon size="2xs" fill={t.palette.primary_700} />
+      {/*
+       * The background extends past the text vertically without taking up
+       * space, so the pill doesn't push the byline down.
+       */}
+      <View
+        style={[
+          a.absolute,
+          a.rounded_xs,
+          {top: -2, bottom: -2, left: 0, right: 0},
+          {backgroundColor: t.palette.primary_100},
+        ]}
+      />
+      {/* A View, unlike a bare icon, paints above the background on web. */}
+      <View>
+        <CheckIcon size="2xs" fill={t.palette.primary_700} />
+      </View>
       <Text
         style={[
           a.text_2xs,
