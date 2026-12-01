@@ -217,13 +217,14 @@ function DiscoverReason({
             moderation: moderateProfile(actor, moderationOpts),
           }))
           .filter(({moderation}) => !moderation.ui('profileList').filter)
-          .slice(0, 2)
           .map(({actor, moderation}) =>
             sanitizeDisplayName(
               actor.displayName || sanitizeHandle(actor.handle),
               moderation.ui('displayName'),
             ),
           )
+          .filter(Boolean)
+          .slice(0, 2)
       : []
     if (names.length >= 2) {
       reason = l`${names[0]} and ${names[1]} engaged with this`
@@ -245,6 +246,7 @@ function DiscoverReason({
   return (
     <Text
       testID="atmosphereDiscoverReason"
+      emoji
       style={[a.text_sm, a.font_semi_bold, t.atoms.text_contrast_medium]}>
       {reason}
     </Text>
