@@ -45,16 +45,14 @@ export function AtmosphereGlowBackground({
         opacity={isLight ? 0.3 : 0.5}
         cx="0%"
         cy="0%"
-        rx="90%"
-        ry="90%"
+        r="50%"
       />
       <Glow
         color={PURPLE}
         opacity={isLight ? 0.3 : 0.45}
         cx="100%"
         cy="0%"
-        rx="70%"
-        ry="80%"
+        r="50%"
       />
       <Dots fade={fadeDots ? 'down' : undefined} />
     </BackgroundSvg>
@@ -64,8 +62,8 @@ export function AtmosphereGlowBackground({
 /**
  * `AtmosphereGlowBackground` turned on its side, for highlighting a container:
  * a single blue glow from the left edge over the dot grid, both fading out
- * toward the right. The `full` variant moves the glow a third of the way in
- * and spreads it across the whole container.
+ * toward the right. The `full` variant centers a bigger glow a third of the
+ * way in, spilling past the container's edges.
  */
 export function AtmosphereSideGlowBackground({
   variant = 'default',
@@ -73,17 +71,51 @@ export function AtmosphereSideGlowBackground({
   variant?: 'default' | 'full'
 }) {
   const t = useTheme()
-  const full = variant === 'full'
+  const glow = (
+    <Glow
+      color={t.palette.primary_500}
+      opacity={t.name === 'light' ? 0.3 : 0.5}
+      cx={variant === 'full' ? '50%' : '0%'}
+      cy="50%"
+      r="50%"
+    />
+  )
+
+  if (variant === 'full') {
+    /*
+     * The glow gets its own oversized box, clipped by the container, rather
+     * than a bigger radius: native and web disagree on how a radius bigger
+     * than the shape's bounds is drawn.
+     */
+    return (
+      <View
+        style={[
+          a.absolute,
+          a.inset_0,
+          a.overflow_hidden,
+          a.pointer_events_none,
+        ]}
+        accessible={false}
+        importantForAccessibility="no-hide-descendants">
+        <View
+          style={[
+            a.absolute,
+            {left: '-37%', top: '-30%', width: '140%', height: '160%'},
+          ]}>
+          <Svg width="100%" height="100%">
+            {glow}
+          </Svg>
+        </View>
+        <Svg width="100%" height="100%">
+          <Dots fade="right" />
+        </Svg>
+      </View>
+    )
+  }
 
   return (
     <BackgroundSvg>
-      <Glow
-        color={t.palette.primary_500}
-        opacity={t.name === 'light' ? 0.3 : 0.5}
-        cx={full ? '33%' : '0%'}
-        cy="50%"
-        {...(full ? {r: '64%'} : {rx: '90%', ry: '90%'})}
-      />
+      {glow}
       <Dots fade="right" />
     </BackgroundSvg>
   )
@@ -104,8 +136,8 @@ function BackgroundSvg({children}: {children: React.ReactNode}) {
 
 /**
  * A radial glow of `color`, fading from `opacity` at its center to nothing.
- * Web ignores `rx` and `ry` and only reads `r`, which native also falls back
- * to, so `r` is the radius both platforms agree on.
+ * Takes only `r`: web ignores react-native-svg's `rx` and `ry`, so using them
+ * would make native and web draw different sizes.
  */
 function Glow({
   color,
@@ -113,23 +145,19 @@ function Glow({
   cx,
   cy,
   r,
-  rx,
-  ry,
 }: {
   color: string
   opacity: number
   cx: string
   cy: string
-  r?: string
-  rx?: string
-  ry?: string
+  r: string
 }) {
   const id = useId()
 
   return (
     <>
       <Defs>
-        <RadialGradient id={id} cx={cx} cy={cy} r={r} rx={rx} ry={ry}>
+        <RadialGradient id={id} cx={cx} cy={cy} r={r}>
           <Stop offset="0" stopColor={color} stopOpacity={opacity} />
           <Stop offset="1" stopColor={color} stopOpacity={0} />
         </RadialGradient>
