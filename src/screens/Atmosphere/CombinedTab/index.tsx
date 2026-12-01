@@ -23,7 +23,10 @@ import {
 } from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {atoms as a, useTheme} from '#/alf'
-import {AtmosphereGradientBackground} from '#/components/atmosphere/AtmosphereGradientBackground'
+import {
+  AtmosphereGlowBackground,
+  AtmosphereSideGlowBackground,
+} from '#/components/atmosphere/AtmosphereBackground'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
@@ -200,7 +203,8 @@ function CombinedFeedRow({
           row={row.row}
           position={position}
           divider={false}
-          style={a.py_md}
+          // Matches the gap between rows, which is both rows' padding.
+          style={[a.py_md, position === 0 && a.pt_2xl]}
         />
       )
     case 'recommended':
@@ -252,15 +256,14 @@ function RecommendedRow({
         a.px_lg,
         a.py_md,
         // Mixed into activity, so set apart from it.
-        eyebrow && [
-          a.py_lg,
-          a.my_sm,
-          a.border_y,
-          t.atoms.border_contrast_low,
-          {backgroundColor: t.palette.primary_25},
-        ],
+        eyebrow && [a.py_lg, a.my_sm, a.border_y, t.atoms.border_contrast_low],
       ]}>
-      {eyebrow && <RecommendedEyebrow feedContext={feedContext} />}
+      {eyebrow && (
+        <>
+          <AtmosphereSideGlowBackground />
+          <RecommendedEyebrow feedContext={feedContext} />
+        </>
+      )}
       <ActivityContentHider moderation={moderation}>
         <AtmosphereContentItem
           item={getContentMetricContextProps(content.type, content.view, {
@@ -357,7 +360,7 @@ function SectionHeader({
           ? [a.mt_md, a.pt_4xl, a.border_t, t.atoms.border_contrast_low]
           : a.pt_2xl,
       ]}>
-      <AtmosphereGradientBackground />
+      <AtmosphereGlowBackground />
       {subtitle && (
         <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
           {subtitle}

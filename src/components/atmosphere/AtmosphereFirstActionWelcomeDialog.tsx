@@ -10,7 +10,7 @@ import {
   getGalleryImages,
 } from '#/screens/Atmosphere/data/exploreData'
 import {atoms as a, useTheme, web} from '#/alf'
-import {AtmosphereGradientBackground} from '#/components/atmosphere/AtmosphereGradientBackground'
+import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 import {Document} from '#/components/atmosphere/SiteStandard/Document'
 import {PublicationCard} from '#/components/atmosphere/SiteStandard/Publication'
 import {Button, ButtonText} from '#/components/Button'
@@ -114,7 +114,7 @@ export function AtmosphereFirstActionWelcomeDialog({
         contentContainerStyle={[a.px_0, a.pt_0, a.pb_sm]}>
         <View
           style={[a.px_2xl, a.pb_xl, a.gap_md, {paddingTop: IS_WEB ? 60 : 40}]}>
-          <AtmosphereGradientBackground />
+          <AtmosphereGlowBackground />
           <Text
             role="heading"
             style={[a.text_3xl, a.font_bold, a.leading_tight, a.pt_sm]}>

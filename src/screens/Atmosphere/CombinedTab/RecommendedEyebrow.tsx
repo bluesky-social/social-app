@@ -14,7 +14,8 @@ export function RecommendedEyebrow({feedContext}: {feedContext?: string}) {
   return (
     <View
       testID="recommendedEyebrow"
-      style={[a.flex_row, a.align_center, a.gap_xs]}>
+      // The icon is about one line tall, so it sits on the first line if the text wraps.
+      style={[a.flex_row, a.align_start, a.gap_xs]}>
       <SparkleIcon size="sm" style={{color: t.palette.primary_500}} />
       <Text
         style={[

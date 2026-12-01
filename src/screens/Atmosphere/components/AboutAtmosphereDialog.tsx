@@ -2,7 +2,7 @@ import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme, web} from '#/alf'
-import {AtmosphereGradientBackground} from '#/components/atmosphere/AtmosphereGradientBackground'
+import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
@@ -41,7 +41,7 @@ export function AboutAtmosphereDialog({
             a.gap_sm,
             {paddingTop: IS_WEB ? 60 : 40},
           ]}>
-          <AtmosphereGradientBackground />
+          <AtmosphereGlowBackground />
           <Text
             role="heading"
             style={[a.text_3xl, a.font_bold, a.leading_tight, a.pt_sm]}>

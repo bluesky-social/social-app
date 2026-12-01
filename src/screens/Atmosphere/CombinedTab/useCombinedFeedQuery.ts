@@ -52,6 +52,9 @@ const INTERSTITIALS: CombinedInterstitial[] = [
   {key: 'recommendedPublications', type: 'recommendedPublications'},
 ]
 
+/** Date section headers (Today, Yesterday...) are off for now. */
+const DATE_HEADERS = false
+
 export type Livestream = Extract<ActivityContent, {type: 'livestream'}>
 
 /** How many recommendations to fetch; the endpoint has no further pages. */
@@ -185,6 +188,7 @@ export function useCombinedFeedQuery() {
       }
       const mixed = mixCombinedPages({
         interstitials: INTERSTITIALS,
+        dateHeaders: DATE_HEADERS,
         activityPages: activityPages.map(rows =>
           rows.filter(
             row => row.kind !== 'card' || row.content.type !== 'livestream',

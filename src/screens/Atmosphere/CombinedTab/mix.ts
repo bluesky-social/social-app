@@ -88,6 +88,7 @@ export function mixCombinedPages({
   isLastPage,
   random,
   now = new Date(),
+  dateHeaders = true,
 }: {
   /** Each timeline page's rows, in order. */
   activityPages: ActivityRow[][]
@@ -104,6 +105,8 @@ export function mixCombinedPages({
   random: () => number
   /** Where the date sections start from. */
   now?: Date
+  /** Whether to split activity into date sections. */
+  dateHeaders?: boolean
 }): {pages: CombinedRow[][]; recommendedItems: ForYouItem[]} {
   /** Content already shown as activity, which a recommendation would repeat. */
   const shownUris = new Set<string>()
@@ -173,7 +176,8 @@ export function mixCombinedPages({
 
     for (const row of activityRows) {
       // Warnings have no date, so they stay in the current section.
-      const bucket = row.kind === 'card' && getDateBucket(row.indexedAt)
+      const bucket =
+        dateHeaders && row.kind === 'card' && getDateBucket(row.indexedAt)
       if (bucket && DATE_BUCKETS.indexOf(bucket) > dateBucketIndex) {
         dateBucketIndex = DATE_BUCKETS.indexOf(bucket)
         rows.push({kind: 'dateHeader', key: `dateHeader:${bucket}`, bucket})
