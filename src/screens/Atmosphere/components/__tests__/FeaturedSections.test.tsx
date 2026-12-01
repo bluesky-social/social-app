@@ -63,10 +63,10 @@ function mockCard(prefix: string, prop: string) {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return ({
-    galleryFocus,
+    focusProps,
     ...rest
   }: Record<string, unknown> & {
-    galleryFocus?: ItemFocusProps
+    focusProps?: ItemFocusProps
   }) => {
     const item = rest[prop] as {uri: string; title: string}
     const sendFeedback = useAtmosphereFeedback()
@@ -76,9 +76,9 @@ function mockCard(prefix: string, prop: string) {
         accessibilityRole="link"
         accessibilityLabel={item.title}
         accessibilityHint=""
-        ref={galleryFocus?.focusRef}
-        tabIndex={galleryFocus?.tabIndex}
-        onFocus={galleryFocus?.onFocus}
+        ref={focusProps?.focusRef}
+        tabIndex={focusProps?.tabIndex}
+        onFocus={focusProps?.onFocus}
         onPress={() => sendFeedback?.('app.bsky.feed.defs#requestMore')}
         onLongPress={() => sendFeedback?.('app.bsky.feed.defs#requestLess')}
       />

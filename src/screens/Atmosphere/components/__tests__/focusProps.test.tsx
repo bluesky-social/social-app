@@ -289,14 +289,14 @@ type CardCase = [
 const cards: CardCase[] = [
   [
     'LivestreamCard',
-    focus => <LivestreamCard livestream={livestream} galleryFocus={focus} />,
+    focus => <LivestreamCard livestream={livestream} focusProps={focus} />,
     'link',
     /^Open/,
     mockOpenLink,
   ],
   [
     'PhotoCard',
-    focus => <PhotoCard photo={photo} galleryFocus={focus} />,
+    focus => <PhotoCard photo={photo} focusProps={focus} />,
     'atmospherePhotoCard',
     /^View photos in/,
     mockOpenPhotoDialog,
@@ -311,19 +311,19 @@ describe.each(cards)(
   '%s gallery focus',
   (_name, renderCard, primary, label) => {
     it('attaches the focus props to its single primary control', () => {
-      const galleryFocus = {
+      const focusProps = {
         focusRef: jest.fn(),
         tabIndex: 0 as const,
         onFocus: jest.fn(),
       }
-      render(renderCard(galleryFocus))
+      render(renderCard(focusProps))
 
       const link = screen.getByTestId(primary)
-      expect(galleryFocus.focusRef).toHaveBeenCalledWith(expect.anything())
+      expect(focusProps.focusRef).toHaveBeenCalledWith(expect.anything())
       expect(link.props.tabIndex).toBe(0)
 
       fireEvent(link, 'focus')
-      expect(galleryFocus.onFocus).toHaveBeenCalledTimes(1)
+      expect(focusProps.onFocus).toHaveBeenCalledTimes(1)
     })
 
     it('passes a roving tabIndex of -1 through', () => {
@@ -416,18 +416,18 @@ describe.each(cards)(
     const getTrigger = () => screen.getByTestId('atmosphereCardMenuTrigger')
 
     it('mirrors the roving tabIndex but not the focus ref', () => {
-      const galleryFocus = {
+      const focusProps = {
         focusRef: jest.fn(),
         tabIndex: 0 as const,
         onFocus: jest.fn(),
       }
-      const {rerender} = render(renderCard(galleryFocus))
+      const {rerender} = render(renderCard(focusProps))
 
       expect(getTrigger().props.tabIndex).toBe(0)
-      expect(galleryFocus.focusRef).toHaveBeenCalledTimes(1)
+      expect(focusProps.focusRef).toHaveBeenCalledTimes(1)
       expect(screen.getByTestId(primary).props.tabIndex).toBe(0)
 
-      rerender(renderCard({...galleryFocus, tabIndex: -1}))
+      rerender(renderCard({...focusProps, tabIndex: -1}))
       expect(getTrigger().props.tabIndex).toBe(-1)
 
       rerender(renderCard())
@@ -436,16 +436,16 @@ describe.each(cards)(
 
     it('calls both the menu and gallery focus callbacks', () => {
       mockTriggerOnFocus.mockClear()
-      const galleryFocus = {
+      const focusProps = {
         focusRef: jest.fn(),
         tabIndex: 0 as const,
         onFocus: jest.fn(),
       }
-      render(renderCard(galleryFocus))
+      render(renderCard(focusProps))
 
       fireEvent(getTrigger(), 'focus')
       expect(mockTriggerOnFocus).toHaveBeenCalledTimes(1)
-      expect(galleryFocus.onFocus).toHaveBeenCalledTimes(1)
+      expect(focusProps.onFocus).toHaveBeenCalledTimes(1)
     })
 
     it('does not throw on focus without gallery focus props', () => {

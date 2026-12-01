@@ -30,6 +30,9 @@ jest.mock('#/screens/Atmosphere/metrics/apps', () => ({
   }),
 }))
 jest.mock('expo-image', () => ({Image: () => null}))
+jest.mock('#/screens/Atmosphere/components/AppCard/AppBanner', () => ({
+  AppBanner: () => null,
+}))
 jest.mock('#/components/AvatarStack', () => ({
   AvatarStack: jest.fn(() => null),
 }))
@@ -69,6 +72,9 @@ jest.mock('#/components/Skeleton', () => {
 })
 jest.mock('#/components/icons/Arrow', () => ({
   ArrowRight_Stroke2_Corner0_Rounded: () => null,
+}))
+jest.mock('#/components/icons/ChainLink', () => ({
+  ChainLink_Stroke2_Corner0_Rounded: () => null,
 }))
 jest.mock('#/components/icons/Square', () => ({
   SquareArrowTopRight_Stroke2_Corner0_Rounded: () => null,

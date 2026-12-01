@@ -20,11 +20,11 @@ import {AtmosphereCardMenu} from './AtmosphereCardMenu'
 export function LivestreamCard({
   livestream,
   width,
-  galleryFocus,
+  focusProps,
 }: {
   livestream: app.bsky.embed.external.ViewLivestream
   width?: number
-  galleryFocus?: ItemFocusProps
+  focusProps?: ItemFocusProps
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -61,9 +61,9 @@ export function LivestreamCard({
           }
           accessibilityHint=""
           onPress={() => logPress('external')}
-          ref={galleryFocus?.focusRef}
-          tabIndex={galleryFocus?.tabIndex}
-          onFocus={galleryFocus?.onFocus}
+          ref={focusProps?.focusRef}
+          tabIndex={focusProps?.tabIndex}
+          onFocus={focusProps?.onFocus}
           style={[a.flex_col, a.flex_1, a.w_full, a.align_start]}>
           <View
             style={[
@@ -170,7 +170,7 @@ export function LivestreamCard({
         item={livestream}
         reportableTypes={[place.stream.livestream.$type]}
         author={authorProfile}
-        galleryFocus={galleryFocus}
+        focusProps={focusProps}
         offsetY={a.p_sm.padding}
         offsetX={a.p_sm.padding}
       />

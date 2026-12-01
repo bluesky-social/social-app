@@ -7,8 +7,8 @@ import {shouldShowKnownFollowers} from '#/components/KnownFollowers'
 import {Text} from '#/components/Typography'
 import {type app} from '#/lexicons'
 
-/** Avatar plus its 1px border, matching a 16px avatar. */
-const AVATAR_STACK_SIZE = 18
+/** Avatar plus its 1px border, matching an 18px avatar. */
+const AVATAR_STACK_SIZE = 20
 
 /**
  * Compact “N followers you know” row for app cards. Renders nothing when none
@@ -31,16 +31,17 @@ export function AppKnownFollowers({
         a.flex_shrink,
         a.align_center,
         // Aligns the first avatar's visible edge, not its border, with content above
-        {marginLeft: -1, gap: 5},
+        {marginLeft: -1, gap: 8},
       ]}>
       <AvatarStack
         profiles={knownFollowers.followers.slice(0, 3)}
         size={AVATAR_STACK_SIZE}
+        backgroundColor={t.atoms.bg_contrast_25.backgroundColor}
       />
       <Text
         style={[
           a.flex_shrink,
-          a.text_xs,
+          a.text_sm,
           a.leading_snug,
           t.atoms.text_contrast_medium,
         ]}

@@ -52,13 +52,13 @@ export function PublicationCard({
   onPressCallback,
   onShareCallback,
   style,
-  galleryFocus,
+  focusProps,
 }: ssTypes.PreviewProps &
   ssTypes.PublicApiProps & {
     view: PublicationView
     style?: StyleProp<ViewStyle>
     /** In a gallery, makes the icon link the slide's focus target. */
-    galleryFocus?: ItemFocusProps
+    focusProps?: ItemFocusProps
   }) {
   const ax = useAnalytics()
   const t = useTheme()
@@ -121,9 +121,9 @@ export function PublicationCard({
         <Link
           {...linkProps}
           testID="publicationIcon"
-          ref={galleryFocus?.focusRef}
-          tabIndex={galleryFocus?.tabIndex}
-          onFocus={galleryFocus?.onFocus}
+          ref={focusProps?.focusRef}
+          tabIndex={focusProps?.tabIndex}
+          onFocus={focusProps?.onFocus}
           style={[a.flex_shrink_0, a.rounded_sm]}>
           <PublicationIcon view={view} size={ICON_SIZE} />
         </Link>

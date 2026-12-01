@@ -26,10 +26,10 @@ import {PhotoDialog} from './PhotoDialog'
 
 export function PhotoCard({
   photo,
-  galleryFocus,
+  focusProps,
 }: {
   photo: app.bsky.embed.external.ViewGallery
-  galleryFocus?: ItemFocusProps
+  focusProps?: ItemFocusProps
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -76,8 +76,8 @@ export function PhotoCard({
           comment:
             'Accessibility hint for a card that opens a photo gallery in a dialog (a popup window) rather than navigating away.',
         })}
-        ref={galleryFocus?.focusRef}
-        tabIndex={galleryFocus?.tabIndex}
+        ref={focusProps?.focusRef}
+        tabIndex={focusProps?.tabIndex}
         onPress={() => {
           logPress('photoDialog')
           sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
@@ -87,7 +87,7 @@ export function PhotoCard({
         onHoverOut={onInteractOut}
         onFocus={() => {
           onInteract()
-          galleryFocus?.onFocus()
+          focusProps?.onFocus()
         }}
         onBlur={onInteractOut}
         style={[a.w_full, a.flex_col, a.align_start, a.gap_sm]}>
@@ -147,7 +147,7 @@ export function PhotoCard({
         item={photo}
         reportableTypes={[social.grain.gallery.$type]}
         author={authorProfile}
-        galleryFocus={galleryFocus}
+        focusProps={focusProps}
         offsetY={a.p_md.padding}
         offsetX={a.p_md.padding}
       />

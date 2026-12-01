@@ -1,3 +1,4 @@
+import {useId} from 'react'
 import {View} from 'react-native'
 import Svg, {
   Circle,
@@ -20,12 +21,21 @@ const PURPLE = '#7C5CFF'
  * the dialog's background. Drawn rather than an image so it fits any width
  * and theme. Fills its parent, which should be the dialog's header.
  */
-export function AtmosphereDialogHeaderBackground() {
+export function AtmosphereDialogHeaderBackground({
+  fadeDots = true,
+}: {
+  fadeDots?: boolean
+}) {
   const t = useTheme()
+  const id = useId()
   const isLight = t.name === 'light'
   const blueOpacity = isLight ? 0.3 : 0.5
   const purpleOpacity = isLight ? 0.3 : 0.45
-  const dotColor = isLight ? t.palette.contrast_300 : t.palette.contrast_200
+  const dotColor = isLight
+    ? t.palette.contrast_300
+    : fadeDots
+      ? t.palette.contrast_200
+      : t.palette.contrast_400
 
   return (
     <View
@@ -34,12 +44,7 @@ export function AtmosphereDialogHeaderBackground() {
       importantForAccessibility="no-hide-descendants">
       <Svg width="100%" height="100%">
         <Defs>
-          <RadialGradient
-            id="aboutAtmosphereBlue"
-            cx="0%"
-            cy="0%"
-            rx="90%"
-            ry="90%">
+          <RadialGradient id={`${id}-blue`} cx="0%" cy="0%" rx="90%" ry="90%">
             <Stop
               offset="0"
               stopColor={t.palette.primary_500}
@@ -52,7 +57,7 @@ export function AtmosphereDialogHeaderBackground() {
             />
           </RadialGradient>
           <RadialGradient
-            id="aboutAtmospherePurple"
+            id={`${id}-purple`}
             cx="100%"
             cy="0%"
             rx="70%"
@@ -60,28 +65,28 @@ export function AtmosphereDialogHeaderBackground() {
             <Stop offset="0" stopColor={PURPLE} stopOpacity={purpleOpacity} />
             <Stop offset="1" stopColor={PURPLE} stopOpacity={0} />
           </RadialGradient>
-          <LinearGradient id="aboutAtmosphereFade" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor="#fff" stopOpacity={1} />
             <Stop offset="1" stopColor="#fff" stopOpacity={0} />
           </LinearGradient>
-          <Mask id="aboutAtmosphereMask">
-            <Rect width="100%" height="100%" fill="url(#aboutAtmosphereFade)" />
+          <Mask id={`${id}-mask`}>
+            <Rect width="100%" height="100%" fill={`url(#${id}-fade)`} />
           </Mask>
           <Pattern
-            id="aboutAtmosphereDots"
+            id={`${id}-dots`}
             patternUnits="userSpaceOnUse"
             width={16}
             height={16}>
             <Circle cx={8} cy={8} r={1} fill={dotColor} />
           </Pattern>
         </Defs>
-        <Rect width="100%" height="100%" fill="url(#aboutAtmosphereBlue)" />
-        <Rect width="100%" height="100%" fill="url(#aboutAtmospherePurple)" />
+        <Rect width="100%" height="100%" fill={`url(#${id}-blue)`} />
+        <Rect width="100%" height="100%" fill={`url(#${id}-purple)`} />
         <Rect
           width="100%"
           height="100%"
-          fill="url(#aboutAtmosphereDots)"
-          mask="url(#aboutAtmosphereMask)"
+          fill={`url(#${id}-dots)`}
+          mask={fadeDots ? `url(#${id}-mask)` : undefined}
         />
       </Svg>
     </View>

@@ -24,8 +24,13 @@ jest.mock('#/lib/hooks/useOpenLink', () => ({
   useOpenLink: () => mockOpenLink,
 }))
 jest.mock('expo-image', () => ({Image: () => null}))
+jest.mock('../AppBanner', () => ({AppBanner: () => null}))
+jest.mock('#/components/AvatarStack', () => ({AvatarStack: () => null}))
 jest.mock('#/components/MediaInsetBorder', () => ({
   MediaInsetBorder: () => null,
+}))
+jest.mock('#/components/icons/ChainLink', () => ({
+  ChainLink_Stroke2_Corner0_Rounded: () => null,
 }))
 jest.mock('#/components/icons/Square', () => ({
   SquareArrowTopRight_Stroke2_Corner0_Rounded: () => null,

@@ -30,7 +30,7 @@ export function FeaturedLivestreams({
         testID="atmosphereLivestreamsGallery">
         {livestreams.map((livestream, index) => (
           <Gallery.Item key={livestream.uri} label={livestream.title}>
-            {galleryFocus => (
+            {focusProps => (
               <View style={[a.flex_grow]}>
                 <AtmosphereContentItem
                   item={getContentMetricContextProps('livestream', livestream, {
@@ -40,7 +40,7 @@ export function FeaturedLivestreams({
                   <LivestreamCard
                     livestream={livestream}
                     width={CARD_WIDTH}
-                    galleryFocus={galleryFocus}
+                    focusProps={focusProps}
                   />
                 </AtmosphereContentItem>
               </View>

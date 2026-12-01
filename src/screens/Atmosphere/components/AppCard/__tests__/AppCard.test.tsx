@@ -2,17 +2,21 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {render as renderComponent, screen} from '@testing-library/react-native'
 
-import {type FeaturedApp} from '#/screens/Atmosphere/data/exploreData'
+import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {ThemeProvider} from '#/alf'
 import {AvatarStack} from '#/components/AvatarStack'
-import {FeaturedAppCard} from '../FeaturedAppCard'
+import {type app as lexApp} from '#/lexicons'
 
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: jest.fn()}),
 }))
 jest.mock('expo-image', () => ({Image: () => null}))
+jest.mock('../AppBanner', () => ({AppBanner: () => null}))
 jest.mock('#/components/AvatarStack', () => ({
   AvatarStack: jest.fn(() => null),
+}))
+jest.mock('#/components/icons/ChainLink', () => ({
+  ChainLink_Stroke2_Corner0_Rounded: () => null,
 }))
 jest.mock('#/components/icons/Square', () => ({
   SquareArrowTopRight_Stroke2_Corner0_Rounded: () => null,
@@ -81,12 +85,12 @@ function render(ui: React.ReactElement) {
   return renderComponent(<I18nProvider i18n={i18n}>{ui}</I18nProvider>)
 }
 
-const app: FeaturedApp = {
+const app: lexApp.bsky.unspecced.getAtmosphereApps.AppCard = {
   id: 'app',
   title: 'Test app',
   description: 'An app description',
   url: 'https://example.com/app',
-  backgroundImage: 'https://example.com/bg.jpg',
+  banner: 'https://example.com/bg.jpg',
   profile: {did: 'did:plc:6ayddqghxhciedbaofoxkcbs', handle: 'app.test'},
 }
 
@@ -96,7 +100,7 @@ beforeEach(() => {
   jest.clearAllMocks()
 })
 
-describe('FeaturedAppCard', () => {
+describe('AppCard', () => {
   it.each([
     ['light', '#111111'],
     ['dark', '#eeeeee'],
@@ -104,7 +108,7 @@ describe('FeaturedAppCard', () => {
   ] as const)('uses the current %s theme', (theme, color) => {
     render(
       <ThemeProvider theme={theme}>
-        <FeaturedAppCard metric={metric} app={app} />
+        <AppCard metric={metric} app={app} />
       </ThemeProvider>,
     )
 
@@ -117,7 +121,7 @@ describe('FeaturedAppCard', () => {
     [42, '42 followers on Bluesky'],
   ])('shows the total follower count: %s', (followersCount, label) => {
     render(
-      <FeaturedAppCard
+      <AppCard
         metric={metric}
         app={{
           ...app,
@@ -143,7 +147,7 @@ describe('FeaturedAppCard', () => {
         handle: `follower${index}.test` as const,
       }))
       render(
-        <FeaturedAppCard
+        <AppCard
           metric={metric}
           app={{
             ...app,
@@ -169,13 +173,13 @@ describe('FeaturedAppCard', () => {
   )
 
   it('hides the follower count when it is unavailable', () => {
-    render(<FeaturedAppCard metric={metric} app={app} />)
+    render(<AppCard metric={metric} app={app} />)
 
     expect(screen.queryByText(/followers? on Bluesky/)).toBeNull()
   })
 
   it('links Website to the app url', () => {
-    render(<FeaturedAppCard metric={metric} app={app} />)
+    render(<AppCard metric={metric} app={app} />)
 
     expect(
       screen.getByTestId('featuredAppVisit').props.accessibilityValue,
@@ -183,7 +187,7 @@ describe('FeaturedAppCard', () => {
   })
 
   it('links View profile to the profile', () => {
-    render(<FeaturedAppCard metric={metric} app={app} />)
+    render(<AppCard metric={metric} app={app} />)
 
     expect(
       screen.getByTestId('featuredAppProfile').props.accessibilityValue,
@@ -191,16 +195,14 @@ describe('FeaturedAppCard', () => {
   })
 
   it('hides Website without a url', () => {
-    render(<FeaturedAppCard metric={metric} app={{...app, url: undefined}} />)
+    render(<AppCard metric={metric} app={{...app, url: undefined}} />)
 
     expect(screen.queryByTestId('featuredAppVisit')).toBeNull()
     expect(screen.getByTestId('featuredAppProfile')).toBeTruthy()
   })
 
   it('hides View profile without a profile', () => {
-    render(
-      <FeaturedAppCard metric={metric} app={{...app, profile: undefined}} />,
-    )
+    render(<AppCard metric={metric} app={{...app, profile: undefined}} />)
 
     expect(screen.getByTestId('featuredAppVisit')).toBeTruthy()
     expect(screen.queryByTestId('featuredAppProfile')).toBeNull()

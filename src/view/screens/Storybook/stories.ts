@@ -138,11 +138,20 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         ),
       },
       {
-        id: 'atmosphere-featured-app-cards',
-        title: 'Featured app cards',
+        id: 'atmosphere-app-listing',
+        title: 'App listing',
         component: lazy(() =>
-          import('#/screens/Atmosphere/CombinedTab/FeaturedAppCardStorybook').then(
-            module => ({default: module.FeaturedAppCardStorybook}),
+          import('#/screens/Atmosphere/components/AppCard/Storybook').then(
+            module => ({default: module.AppListingStorybook}),
+          ),
+        ),
+      },
+      {
+        id: 'atmosphere-featured-app-cards',
+        title: 'App cards',
+        component: lazy(() =>
+          import('#/screens/Atmosphere/components/AppCard/Storybook').then(
+            module => ({default: module.AppCardStorybook}),
           ),
         ),
       },

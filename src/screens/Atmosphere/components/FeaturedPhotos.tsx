@@ -55,7 +55,7 @@ export function PhotoGallery({
     <Gallery.Root stretch label={label} testID="atmospherePhotosGallery">
       {photos.map((photo, index) => (
         <Gallery.Item key={photo.uri} label={photo.title}>
-          {galleryFocus => (
+          {focusProps => (
             <View style={[a.flex_grow]}>
               <AtmosphereContentItem
                 item={getContentMetricContextProps('gallery', photo, {
@@ -65,7 +65,7 @@ export function PhotoGallery({
                 <View style={[a.flex_grow, {width: PHOTO_CARD_WIDTH}]}>
                   <AtmosphereFeedbackProvider
                     value={feedback?.({type: 'gallery', view: photo})}>
-                    <PhotoCard photo={photo} galleryFocus={galleryFocus} />
+                    <PhotoCard photo={photo} focusProps={focusProps} />
                   </AtmosphereFeedbackProvider>
                 </View>
               </AtmosphereContentItem>

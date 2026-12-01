@@ -71,7 +71,7 @@ export function AtmosphereCardMenu({
   item,
   reportableTypes,
   author,
-  galleryFocus,
+  focusProps,
   inline = false,
   offsetY = 0,
   offsetX = 0,
@@ -91,7 +91,7 @@ export function AtmosphereCardMenu({
    * then left out.
    */
   author?: app.bsky.actor.defs.ProfileViewBasic
-  galleryFocus?: ItemFocusProps
+  focusProps?: ItemFocusProps
   /**
    * Renders in the parent's layout, e.g. a card's footer row, instead of
    * pinned to the card's top-right corner. The offsets are then ignored.
@@ -248,10 +248,10 @@ export function AtmosphereCardMenu({
               color="secondary"
               variant="ghost"
               hitSlop={8}
-              tabIndex={galleryFocus?.tabIndex}
+              tabIndex={focusProps?.tabIndex}
               onFocus={() => {
                 props.onFocus()
-                galleryFocus?.onFocus()
+                focusProps?.onFocus()
               }}>
               <ButtonIcon icon={EllipsisIcon} size="sm" />
             </Button>

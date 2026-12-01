@@ -1,13 +1,13 @@
 import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
+import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {EXPLORE_SECTION_PADDING} from '#/screens/Atmosphere/const'
 import {type FeaturedApp} from '#/screens/Atmosphere/data/exploreData'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a} from '#/alf'
 import * as Gallery from '#/components/Gallery'
 import {ExploreSectionHeader} from './ExploreSectionHeader'
-import {FeaturedAppCard} from './FeaturedAppCard'
 
 const CARD_WIDTH = 320
 
@@ -47,13 +47,17 @@ export function FeaturedApps({
           }
           return (
             <Gallery.Item key={app.id} label={app.title}>
-              {galleryFocus => (
+              {focusProps => (
                 <View style={[a.flex_grow]}>
                   <View style={[a.flex_grow, {width: CARD_WIDTH}]}>
-                    <FeaturedAppCard
-                      app={app}
+                    <AppCard
+                      app={{
+                        ...app,
+                        $type: undefined,
+                        banner: app.backgroundImage,
+                      }}
                       metric={metric}
-                      galleryFocus={galleryFocus}
+                      focusProps={focusProps}
                     />
                   </View>
                 </View>

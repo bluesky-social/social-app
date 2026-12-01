@@ -51,7 +51,7 @@ export function LiveNowRow({livestreams}: {livestreams: Livestream[]}) {
               <Gallery.Item
                 key={livestream.view.uri}
                 label={livestream.view.title}>
-                {galleryFocus => (
+                {focusProps => (
                   <View
                     style={[
                       a.justify_center,
@@ -62,7 +62,7 @@ export function LiveNowRow({livestreams}: {livestreams: Livestream[]}) {
                     <LiveNowItem
                       livestream={livestream}
                       position={index}
-                      galleryFocus={galleryFocus}
+                      focusProps={focusProps}
                     />
                   </View>
                 )}
@@ -83,27 +83,27 @@ export function LiveNowRow({livestreams}: {livestreams: Livestream[]}) {
 function LiveNowItem({
   livestream: {view},
   position,
-  galleryFocus,
+  focusProps,
 }: {
   livestream: Livestream
   /** 0-based, in the row. */
   position: number
-  galleryFocus?: Gallery.ItemFocusProps
+  focusProps?: Gallery.ItemFocusProps
 }) {
   return (
     <AtmosphereContentItem
       item={getContentMetricContextProps('livestream', view, {position})}>
-      <LiveNowItemInner view={view} galleryFocus={galleryFocus} />
+      <LiveNowItemInner view={view} focusProps={focusProps} />
     </AtmosphereContentItem>
   )
 }
 
 function LiveNowItemInner({
   view,
-  galleryFocus,
+  focusProps,
 }: {
   view: Livestream['view']
-  galleryFocus?: Gallery.ItemFocusProps
+  focusProps?: Gallery.ItemFocusProps
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -120,9 +120,9 @@ function LiveNowItemInner({
         label={l`Open livestream: ${title}, live`}
         accessibilityHint=""
         onPress={() => logPress('external')}
-        ref={galleryFocus?.focusRef}
-        tabIndex={galleryFocus?.tabIndex}
-        onFocus={galleryFocus?.onFocus}
+        ref={focusProps?.focusRef}
+        tabIndex={focusProps?.tabIndex}
+        onFocus={focusProps?.onFocus}
         style={[
           a.overflow_hidden,
           a.rounded_md,

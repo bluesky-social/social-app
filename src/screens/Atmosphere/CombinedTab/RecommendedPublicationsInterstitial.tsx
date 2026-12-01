@@ -46,12 +46,12 @@ export function RecommendedPublicationsInterstitial() {
             testID="combinedPublicationsGallery">
             {publications.map((publication, index) => (
               <Gallery.Item key={publication.uri} label={publication.title}>
-                {galleryFocus => (
+                {focusProps => (
                   <View style={[a.flex_grow, {width: CARD_WIDTH}]}>
                     <FeaturedPublication
                       publication={publication}
                       position={index}
-                      galleryFocus={galleryFocus}
+                      focusProps={focusProps}
                       style={a.flex_grow}
                     />
                   </View>

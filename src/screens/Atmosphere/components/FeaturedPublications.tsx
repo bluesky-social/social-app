@@ -40,12 +40,12 @@ export function FeaturedPublications({
 export function FeaturedPublication({
   publication,
   position,
-  galleryFocus,
+  focusProps,
   style,
 }: {
   publication: app.bsky.embed.external.ViewArticlePublication
   position: number
-  galleryFocus?: ItemFocusProps
+  focusProps?: ItemFocusProps
   style?: StyleProp<ViewStyle>
 }) {
   return (
@@ -54,22 +54,18 @@ export function FeaturedPublication({
         section: 'publications',
         position,
       })}>
-      <Card
-        publication={publication}
-        galleryFocus={galleryFocus}
-        style={style}
-      />
+      <Card publication={publication} focusProps={focusProps} style={style} />
     </AtmosphereContentItem>
   )
 }
 
 function Card({
   publication,
-  galleryFocus,
+  focusProps,
   style,
 }: {
   publication: app.bsky.embed.external.ViewArticlePublication
-  galleryFocus?: ItemFocusProps
+  focusProps?: ItemFocusProps
   style?: StyleProp<ViewStyle>
 }) {
   const logPress = useLogContentPress()
@@ -77,7 +73,7 @@ function Card({
     <PublicationCard
       view={publication}
       onPressCallback={source => logPress('external', source)}
-      galleryFocus={galleryFocus}
+      focusProps={focusProps}
       style={style}
     />
   )
