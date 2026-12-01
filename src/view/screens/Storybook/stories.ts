@@ -1,0 +1,248 @@
+import {lazy} from 'react'
+
+export type Story = {
+  id: string
+  title: string
+  component: React.LazyExoticComponent<React.ComponentType>
+}
+
+export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
+  {
+    title: 'Foundations',
+    stories: [
+      {
+        id: 'theming',
+        title: 'Theming',
+        component: lazy(() => import('./ThemingStory')),
+      },
+      {
+        id: 'typography',
+        title: 'Typography',
+        component: lazy(() =>
+          import('./Typography').then(module => ({default: module.Typography})),
+        ),
+      },
+      {
+        id: 'spacing',
+        title: 'Spacing',
+        component: lazy(() =>
+          import('./Spacing').then(module => ({default: module.Spacing})),
+        ),
+      },
+      {
+        id: 'shadows',
+        title: 'Shadows',
+        component: lazy(() =>
+          import('./Shadows').then(module => ({default: module.Shadows})),
+        ),
+      },
+      {
+        id: 'icons',
+        title: 'Icons',
+        component: lazy(() =>
+          import('./Icons').then(module => ({default: module.Icons})),
+        ),
+      },
+      {
+        id: 'breakpoints',
+        title: 'Breakpoints',
+        component: lazy(() =>
+          import('./Breakpoints').then(module => ({
+            default: module.Breakpoints,
+          })),
+        ),
+      },
+    ],
+  },
+  {
+    title: 'Components',
+    stories: [
+      {
+        id: 'buttons',
+        title: 'Buttons',
+        component: lazy(() =>
+          import('./Buttons').then(module => ({default: module.Buttons})),
+        ),
+      },
+      {
+        id: 'forms',
+        title: 'Forms',
+        component: lazy(() =>
+          import('./Forms').then(module => ({default: module.Forms})),
+        ),
+      },
+      {
+        id: 'links',
+        title: 'Links',
+        component: lazy(() =>
+          import('./Links').then(module => ({default: module.Links})),
+        ),
+      },
+      {
+        id: 'profile-badges',
+        title: 'Profile badges',
+        component: lazy(() =>
+          import('./ProfileBadges').then(module => ({
+            default: module.ProfileBadges,
+          })),
+        ),
+      },
+      {
+        id: 'gallery',
+        title: 'Gallery',
+        component: lazy(() =>
+          import('#/components/Gallery/Storybook').then(module => ({
+            default: module.GalleryStorybook,
+          })),
+        ),
+      },
+      {
+        id: 'site-standard',
+        title: 'SiteStandard v2',
+        component: lazy(() =>
+          import('#/components/atmosphere/SiteStandard/Storybook').then(
+            module => ({
+              default: module.SiteStandardStorybook,
+            }),
+          ),
+        ),
+      },
+    ],
+  },
+  {
+    title: 'Overlays & feedback',
+    stories: [
+      {
+        id: 'new-posts-pill',
+        title: 'New posts pill',
+        component: lazy(() =>
+          import('./NewPostsPill').then(module => ({
+            default: module.NewPostsPill,
+          })),
+        ),
+      },
+      {
+        id: 'toasts',
+        title: 'Toasts',
+        component: lazy(() =>
+          import('./Toasts').then(module => ({default: module.Toasts})),
+        ),
+      },
+      {
+        id: 'tooltips',
+        title: 'Tooltips',
+        component: lazy(() =>
+          import('./Tooltips').then(module => ({default: module.Tooltips})),
+        ),
+      },
+      {
+        id: 'dialogs',
+        title: 'Dialogs',
+        component: lazy(() =>
+          import('./Dialogs').then(module => ({default: module.Dialogs})),
+        ),
+      },
+      {
+        id: 'menus',
+        title: 'Menus',
+        component: lazy(() =>
+          import('./Menus').then(module => ({default: module.Menus})),
+        ),
+      },
+      {
+        id: 'admonitions',
+        title: 'Admonitions',
+        component: lazy(() =>
+          import('./Admonitions').then(module => ({
+            default: module.Admonitions,
+          })),
+        ),
+      },
+      {
+        id: 'invite-friends',
+        title: 'Invite friends',
+        component: lazy(() => import('./InviteFriendsStory')),
+      },
+    ],
+  },
+  {
+    title: 'Screens & patterns',
+    stories: [
+      {
+        id: 'native-splash',
+        title: 'Native splash',
+        component: lazy(() =>
+          import('./Splash').then(module => ({default: module.Splash})),
+        ),
+      },
+      {
+        id: 'notifications',
+        title: 'Notifications',
+        component: lazy(() =>
+          import('./Notifications').then(module => ({
+            default: module.Notifications,
+          })),
+        ),
+      },
+      {
+        id: 'settings',
+        title: 'Settings',
+        component: lazy(() =>
+          import('./Settings').then(module => ({default: module.Settings})),
+        ),
+      },
+    ],
+  },
+  {
+    title: 'Device & tools',
+    stories: [
+      {
+        id: 'haptics',
+        title: 'Haptics',
+        component: lazy(() =>
+          import('./Haptics').then(module => ({default: module.Haptics})),
+        ),
+      },
+      {
+        id: 'share-platforms',
+        title: 'Share platforms',
+        component: lazy(() =>
+          import('./SharePlatforms').then(module => ({
+            default: module.SharePlatforms,
+          })),
+        ),
+      },
+      {
+        id: 'shared-preferences',
+        title: 'Shared preferences',
+        component: lazy(() =>
+          import('#/screens/E2E/SharedPreferencesTesterScreen').then(
+            module => ({
+              default: module.SharedPreferencesTester,
+            }),
+          ),
+        ),
+      },
+      {
+        id: 'gps-location',
+        title: 'GPS location',
+        component: lazy(() => import('./LocationStory')),
+      },
+      {
+        id: 'contained-list',
+        title: 'Contained list',
+        component: lazy(() =>
+          import('./ListContained').then(module => ({
+            default: module.ListContained,
+          })),
+        ),
+      },
+    ],
+  },
+]
+
+export function findStory(storyId: string | undefined) {
+  return STORY_GROUPS.flatMap(group => group.stories).find(
+    story => story.id === storyId,
+  )
+}
