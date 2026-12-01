@@ -14,6 +14,7 @@ import {ModerationInboxNoticeDetailsScreen} from '#/screens/ModerationInbox/Noti
 import {ModerationInboxReportDetailsScreen} from '#/screens/ModerationInbox/Report'
 import {ModerationInboxSettingsScreen} from '#/screens/ModerationInbox/Settings'
 import {Takendown} from '#/screens/Takendown'
+import {InAppBrowserConsentDialog} from '#/components/dialogs/InAppBrowserConsent'
 import {Outlet as PortalOutlet} from '#/components/Portal'
 import {IS_NATIVE} from '#/env'
 import {RoutesContainer} from '#/Navigation'
@@ -71,6 +72,7 @@ export function TakendownNavigator() {
           />
         </Stack.Navigator>
       )}
+      <InAppBrowserConsentDialog />
       <PortalOutlet />
       <BottomSheetOutlet />
     </RoutesContainer>
