@@ -1,9 +1,15 @@
 import {useState} from 'react'
 import {View} from 'react-native'
 import {Image} from 'expo-image'
+import {moderateProfile} from '@bsky/sdk/moderation'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
+import {makeProfileLink} from '#/lib/routes/links'
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
+import {sanitizeHandle} from '#/lib/strings/handles'
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
 import {GalleryCountPills} from '#/screens/Atmosphere/components/GalleryCountPills'
 import {
@@ -15,7 +21,6 @@ import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import {KnownLikers} from '#/components/atmosphere/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
-import {MetaLine} from '#/components/atmosphere/MetaLine'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as Gallery from '#/components/Gallery'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
@@ -23,7 +28,7 @@ import {getAspectRatio} from '#/components/images/Gallery/utils'
 import {InlineLinkText, Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
-import {social} from '#/lexicons'
+import {type app, social} from '#/lexicons'
 import {type ActivityContent} from '../rows'
 
 /** Keeps a lone photo between square and 16:9. */
@@ -45,7 +50,7 @@ type GalleryImage = ReturnType<typeof getGalleryImages>[number]
 
 /**
  * A Grain gallery: its photos, a favorite button with known favoriters, and
- * its title, description and date. The photos and title open the gallery on
+ * its title, description and author. The photos and title open the gallery on
  * Grain, in the app when it's installed.
  */
 export function GalleryCard({
@@ -55,7 +60,7 @@ export function GalleryCard({
   content: Extract<ActivityContent, {type: 'gallery'}>
   /**
    * `default` shows every photo; `compact` shows a shorter cover photo with
-   * the photo count, and leaves out the date.
+   * the photo count.
    */
   variant?: 'default' | 'compact'
 }) {
@@ -102,7 +107,7 @@ export function GalleryCard({
       ) : (
         <PhotoCarousel images={images} linkProps={linkProps} />
       )}
-      <View style={[a.flex_row, a.align_center, a.gap_md, a.px_md, a.pt_sm]}>
+      <View style={[a.flex_row, a.align_center, a.gap_sm, a.px_md, a.pt_sm]}>
         <LikeButton
           view={view}
           kind="favorite"
@@ -118,7 +123,7 @@ export function GalleryCard({
           author={author}
         />
       </View>
-      <View style={[a.px_md, a.pb_md, {paddingTop: 2, gap: 6}]}>
+      <View style={[a.px_md, a.pb_md, {paddingTop: 4, gap: 6}]}>
         {!!view.title && (
           <InlineLinkText
             {...linkProps}
@@ -142,9 +147,53 @@ export function GalleryCard({
             {view.description}
           </Text>
         )}
-        {variant === 'default' && <MetaLine date={view.createdAt} />}
+        <Author profile={author} />
       </View>
     </View>
+  )
+}
+
+/**
+ * The gallery's author: avatar, name and handle, which open their Bluesky
+ * profile.
+ */
+function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
+  const {t: l} = useLingui()
+  const t = useTheme()
+  const moderationOpts = useModerationOpts()
+  const moderation = moderationOpts
+    ? moderateProfile(profile, moderationOpts)
+    : undefined
+  const handle = sanitizeHandle(profile.handle, '@')
+  const name = sanitizeDisplayName(
+    profile.displayName || sanitizeHandle(profile.handle),
+    moderation?.ui('displayName'),
+  )
+
+  return (
+    <Link
+      testID="activityGalleryCardAuthor"
+      to={makeProfileLink(profile)}
+      label={l`View profile of ${handle}`}
+      accessibilityHint=""
+      style={[a.flex_row, a.align_center, a.gap_xs, a.self_start, a.mt_xs]}>
+      <UserAvatar
+        type="user"
+        size={20}
+        avatar={profile.avatar}
+        moderation={moderation?.ui('avatar')}
+      />
+      <Text emoji numberOfLines={1} style={[a.flex_shrink, a.text_sm]}>
+        <Text emoji style={[a.text_sm, a.font_semi_bold]}>
+          {name}
+        </Text>
+        {profile.displayName && (
+          <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+            {` ${handle}`}
+          </Text>
+        )}
+      </Text>
+    </Link>
   )
 }
 

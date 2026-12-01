@@ -76,7 +76,7 @@ export const base = {
   title: 'Weekend wander',
   description:
     'Golden hour in the field, a coffee stop in Richmond, and a first look at next year’s venue.',
-  createdAt: `${new Date().getFullYear()}-11-21T12:00:00.000Z`,
+  createdAt: '2026-11-21T12:00:00.000Z',
   likeCount: 7,
   associatedProfiles: [author],
   viewer: {knownLikers},
@@ -91,11 +91,10 @@ export const base = {
 const examples: [string, app.bsky.embed.external.ViewGallery][] = [
   ['4 photos, mixed aspect ratios', base],
   [
-    '1 photo, last year',
+    '1 photo',
     {
       ...base,
       items: [photo(welcome, 3, 2)],
-      createdAt: `${new Date().getFullYear() - 1}-06-02T12:00:00.000Z`,
     },
   ],
   [
