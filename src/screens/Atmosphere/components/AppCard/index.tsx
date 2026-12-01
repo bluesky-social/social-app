@@ -48,7 +48,9 @@ export function AppCard({
         a.p_md,
         a.gap_md,
         a.overflow_hidden,
+        a.border,
         t.atoms.bg,
+        t.atoms.border_contrast_low,
         {borderRadius: 24},
       ]}>
       <AppBanner source={app.banner} />

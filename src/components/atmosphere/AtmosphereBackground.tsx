@@ -64,31 +64,27 @@ export function AtmosphereGlowBackground({
 /**
  * `AtmosphereGlowBackground` turned on its side, for highlighting a container:
  * a single blue glow from the left edge over the dot grid, both fading out
- * toward the right.
+ * toward the right. The `full` variant moves the glow a third of the way in
+ * and spreads it across the whole container.
  */
-export function AtmosphereSideGlowBackground() {
+export function AtmosphereSideGlowBackground({
+  variant = 'default',
+}: {
+  variant?: 'default' | 'full'
+}) {
   const t = useTheme()
+  const full = variant === 'full'
 
   return (
     <BackgroundSvg>
       <Glow
         color={t.palette.primary_500}
         opacity={t.name === 'light' ? 0.3 : 0.5}
-        cx="0%"
+        cx={full ? '33%' : '0%'}
         cy="50%"
-        rx="90%"
-        ry="90%"
+        {...(full ? {r: '64%'} : {rx: '90%', ry: '90%'})}
       />
       <Dots fade="right" />
-    </BackgroundSvg>
-  )
-}
-
-/** Just the dot grid, evenly across its parent with no glows or fade. */
-export function AtmosphereDotsBackground() {
-  return (
-    <BackgroundSvg>
-      <Dots />
     </BackgroundSvg>
   )
 }
@@ -106,12 +102,17 @@ function BackgroundSvg({children}: {children: React.ReactNode}) {
   )
 }
 
-/** A radial glow of `color`, fading from `opacity` at its center to nothing. */
+/**
+ * A radial glow of `color`, fading from `opacity` at its center to nothing.
+ * Web ignores `rx` and `ry` and only reads `r`, which native also falls back
+ * to, so `r` is the radius both platforms agree on.
+ */
 function Glow({
   color,
   opacity,
   cx,
   cy,
+  r,
   rx,
   ry,
 }: {
@@ -119,15 +120,16 @@ function Glow({
   opacity: number
   cx: string
   cy: string
-  rx: string
-  ry: string
+  r?: string
+  rx?: string
+  ry?: string
 }) {
   const id = useId()
 
   return (
     <>
       <Defs>
-        <RadialGradient id={id} cx={cx} cy={cy} rx={rx} ry={ry}>
+        <RadialGradient id={id} cx={cx} cy={cy} r={r} rx={rx} ry={ry}>
           <Stop offset="0" stopColor={color} stopOpacity={opacity} />
           <Stop offset="1" stopColor={color} stopOpacity={0} />
         </RadialGradient>

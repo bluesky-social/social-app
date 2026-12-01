@@ -24,13 +24,7 @@ export function RecommendedEyebrow({feedContext}: {feedContext?: string}) {
           a.leading_snug,
           t.atoms.text_contrast_medium,
         ]}>
-        <Text
-          style={[
-            a.text_sm,
-            a.font_semi_bold,
-            a.leading_snug,
-            {color: t.palette.primary_500},
-          ]}>
+        <Text style={[a.text_sm, a.font_semi_bold, a.leading_snug]}>
           <Trans comment="Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.">
             Recommended for you
           </Trans>
