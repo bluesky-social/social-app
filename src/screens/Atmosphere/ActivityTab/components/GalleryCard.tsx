@@ -9,7 +9,7 @@ import {makeProfileLink} from '#/lib/routes/links'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {UserAvatar} from '#/view/com/util/UserAvatar'
+import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
 import {GalleryCountPills} from '#/screens/Atmosphere/components/GalleryCountPills'
 import {
@@ -155,7 +155,7 @@ export function GalleryCard({
 
 /**
  * The gallery's author: avatar, name and handle, which open their Bluesky
- * profile.
+ * profile. The avatar shows their profile hover card on web.
  */
 function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
   const {t: l} = useLingui()
@@ -171,19 +171,21 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
   )
 
   return (
-    <Link
-      testID="activityGalleryCardAuthor"
-      to={makeProfileLink(profile)}
-      label={l`View profile of ${handle}`}
-      accessibilityHint=""
-      style={[a.flex_row, a.align_center, a.gap_xs, a.self_start, a.mt_xs]}>
-      <UserAvatar
+    <View style={[a.flex_row, a.align_center, a.gap_xs, a.self_start, a.mt_xs]}>
+      <PreviewableUserAvatar
         type="user"
         size={20}
-        avatar={profile.avatar}
+        profile={profile}
         moderation={moderation?.ui('avatar')}
       />
-      <Text emoji numberOfLines={1} style={[a.flex_shrink, a.text_sm]}>
+      <InlineLinkText
+        testID="activityGalleryCardAuthor"
+        to={makeProfileLink(profile)}
+        label={l`View profile of ${handle}`}
+        accessibilityHint=""
+        emoji
+        numberOfLines={1}
+        style={[a.flex_shrink, a.text_sm, t.atoms.text]}>
         <Text emoji style={[a.text_sm, a.font_semi_bold]}>
           {name}
         </Text>
@@ -192,8 +194,8 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
             {` ${handle}`}
           </Text>
         )}
-      </Text>
-    </Link>
+      </InlineLinkText>
+    </View>
   )
 }
 
