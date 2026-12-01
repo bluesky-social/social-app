@@ -13,9 +13,14 @@ import {getAssociatedProfile} from '#/screens/Atmosphere/data/exploreData'
 import {atoms as a, useTheme} from '#/alf'
 import {KnownLikers} from '#/components/atmosphere/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
+import {
+  toSubscribableView,
+  useAtmosphereLiked,
+} from '#/components/atmosphere/likes'
 import {MetaLine} from '#/components/atmosphere/MetaLine'
 import {PublicationIcon} from '#/components/atmosphere/SiteStandard/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/SiteStandard/types'
+import {CheckThick_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {InlineLinkText, Link} from '#/components/Link'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
@@ -253,17 +258,26 @@ function PublicationHeader({
         <PublicationIcon view={publication} size={32} />
       </Link>
       <View style={[a.flex_1, a.gap_2xs]}>
-        <InlineLinkText
-          testID="documentPublication"
-          to={publication.uri}
-          shouldProxy
-          disableMismatchWarning
-          label={publicationLabel}
-          emoji
-          numberOfLines={1}
-          style={[a.text_xs, a.font_bold, a.leading_tight, t.atoms.text]}>
-          {publication.title}
-        </InlineLinkText>
+        <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+          <InlineLinkText
+            testID="documentPublication"
+            to={publication.uri}
+            shouldProxy
+            disableMismatchWarning
+            label={publicationLabel}
+            emoji
+            numberOfLines={1}
+            style={[
+              a.flex_shrink,
+              a.text_xs,
+              a.font_bold,
+              a.leading_tight,
+              t.atoms.text,
+            ]}>
+            {publication.title}
+          </InlineLinkText>
+          <SubscribedPill publication={publication} />
+        </View>
         {author && handle && (
           <Text
             numberOfLines={1}
@@ -285,6 +299,47 @@ function PublicationHeader({
           </Text>
         )}
       </View>
+    </View>
+  )
+}
+
+/** Marks a publication the viewer subscribes to, including optimistically. */
+function SubscribedPill({
+  publication,
+}: {
+  publication: app.bsky.embed.external.ViewArticlePublication
+}) {
+  const t = useTheme()
+  const isSubscribed = useAtmosphereLiked(
+    toSubscribableView(publication),
+    'subscribe',
+  )
+  if (!isSubscribed) return null
+
+  return (
+    <View
+      testID="documentSubscribedPill"
+      style={[
+        a.flex_row,
+        a.flex_shrink_0,
+        a.align_center,
+        a.gap_2xs,
+        a.rounded_xs,
+        {paddingHorizontal: 6, paddingVertical: 2},
+        {backgroundColor: t.palette.primary_50},
+      ]}>
+      <CheckIcon size="2xs" fill={t.palette.primary_500} />
+      <Text
+        style={[
+          a.text_2xs,
+          a.font_semi_bold,
+          a.leading_tight,
+          {color: t.palette.primary_500},
+        ]}>
+        <Trans comment="Next to the name of a publication the viewer subscribes to">
+          Subscribed
+        </Trans>
+      </Text>
     </View>
   )
 }

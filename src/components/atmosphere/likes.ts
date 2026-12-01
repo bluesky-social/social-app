@@ -169,6 +169,17 @@ export function useAtmosphereLikeCount(
 }
 
 /**
+ * Whether the viewer has liked a record, including an optimistic like. False
+ * when the viewer state is unknown.
+ */
+export function useAtmosphereLiked(
+  view: LikeableView,
+  kind: AtmosphereLikeKind,
+) {
+  return !!useLikeState(view, kind).likeUri
+}
+
+/**
  * Likes and unlikes a record from any of its views. Toggles queue, so rapid
  * presses settle on the last one, and every view of the record updates
  * optimistically. The first like welcomes the viewer to the Atmosphere, so

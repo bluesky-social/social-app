@@ -42,6 +42,10 @@ jest.mock('#/components/Typography', () => ({Text: () => null}))
 jest.mock('#/components/atmosphere/LikeButton', () => ({
   LikeButton: () => null,
 }))
+jest.mock('#/components/atmosphere/likes', () => ({
+  toSubscribableView: () => ({}),
+  useAtmosphereLiked: () => false,
+}))
 jest.mock('#/components/atmosphere/KnownLikers', () => ({
   KnownLikers: () => null,
 }))

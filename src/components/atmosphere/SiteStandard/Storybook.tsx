@@ -124,6 +124,21 @@ const subscribedLeafletPublication = {
   },
 } satisfies app.bsky.embed.external.ViewArticlePublication
 
+const subscribedDocument = {
+  ...document,
+  publisher: {
+    ...publication,
+    viewer: {
+      subscription: `at://${author.did}/${site.standard.graph.subscription.$type}/storybook`,
+    },
+  },
+} satisfies app.bsky.embed.external.ViewArticle
+
+const notSubscribedDocument = {
+  ...document,
+  publisher: {...publication, viewer: {}},
+} satisfies app.bsky.embed.external.ViewArticle
+
 /** Article cards with mocked views, for manual QA. */
 export function DocumentStorybook() {
   return (
@@ -136,6 +151,21 @@ export function DocumentStorybook() {
       <View style={[a.gap_md]}>
         <H2>Document, Leaflet publication</H2>
         <Document view={leafletDocument} />
+      </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Document, subscribed</H2>
+        <Document view={subscribedDocument} />
+      </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Document, no image, subscribed</H2>
+        <Document view={{...subscribedDocument, image: undefined}} />
+      </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Document, not subscribed</H2>
+        <Document view={notSubscribedDocument} />
       </View>
 
       <View style={[a.gap_md]}>
