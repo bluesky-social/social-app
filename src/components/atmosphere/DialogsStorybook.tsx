@@ -1,14 +1,14 @@
 import {View} from 'react-native'
 import {type AtUriString} from '@atproto/syntax'
 
-import {base as gallery} from '#/screens/Atmosphere/ActivityTab/components/GalleryCardStorybook'
-import {AboutAtmosphereDialog} from '#/screens/Atmosphere/components/AboutAtmosphereDialog'
 import {atoms as a} from '#/alf'
+import {AboutAtmosphereDialog} from '#/components/atmosphere/AboutAtmosphereDialog'
 import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
+import {base as gallery} from '#/components/atmosphere/GalleryCardStorybook'
 import {
   document,
   publication,
-} from '#/components/atmosphere/SiteStandard/Storybook'
+} from '#/components/atmosphere/StandardSite/Storybook'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'

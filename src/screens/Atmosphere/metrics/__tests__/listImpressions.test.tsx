@@ -66,15 +66,15 @@ jest.mock('#/screens/Atmosphere/metrics/useLoadMetrics', () => ({
   }),
 }))
 jest.mock(
-  '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider',
+  '#/screens/Atmosphere/activity/components/ActivityContentHider',
   () => ({
     ActivityContentHider: () => null,
   }),
 )
-jest.mock('#/screens/Atmosphere/ActivityTab/components/ActivityHeader', () => ({
+jest.mock('#/screens/Atmosphere/activity/components/ActivityHeader', () => ({
   ActivityHeader: () => null,
 }))
-jest.mock('#/screens/Atmosphere/ActivityTab/components/ActivityRow', () => ({
+jest.mock('#/screens/Atmosphere/activity/components/ActivityRow', () => ({
   ActivityRow: () => null,
   ActivityContentCard: () => null,
   ActivityWarning: () => null,

@@ -36,7 +36,7 @@ describe('useLogContentImpression', () => {
     let isActive = false
     const items = [ITEM, SECOND, THIRD]
     const wrapper = ({children}: {children: React.ReactNode}) => (
-      <AtmosphereMetricsScope tab="following" surface="tab" isActive={isActive}>
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive={isActive}>
         {children}
       </AtmosphereMetricsScope>
     )
@@ -55,7 +55,7 @@ describe('useLogContentImpression', () => {
     expect(mockMetric.mock.calls).toEqual([
       [
         'atmosphere:content:impression',
-        {tab: 'following', surface: 'tab', ...ITEM, position: 0},
+        {tab: 'combined', surface: 'tab', ...ITEM, position: 0},
       ],
     ])
 
@@ -70,7 +70,7 @@ describe('useLogContentImpression', () => {
     callback(SECOND, 1)
     expect(mockMetric).toHaveBeenLastCalledWith(
       'atmosphere:content:impression',
-      {tab: 'following', surface: 'tab', ...SECOND, position: 1},
+      {tab: 'combined', surface: 'tab', ...SECOND, position: 1},
     )
     unmount()
     callback(THIRD, 2)
@@ -81,7 +81,7 @@ describe('useLogContentImpression', () => {
     let isActive = false
     let items: Row[] = [ITEM, SECOND, THIRD]
     const wrapper = ({children}: {children: React.ReactNode}) => (
-      <AtmosphereMetricsScope tab="discover" surface="tab" isActive={isActive}>
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive={isActive}>
         {children}
       </AtmosphereMetricsScope>
     )
@@ -99,7 +99,7 @@ describe('useLogContentImpression', () => {
     expect(mockMetric.mock.calls).toEqual([
       [
         'atmosphere:content:impression',
-        {tab: 'discover', surface: 'tab', ...ITEM, position: 1},
+        {tab: 'combined', surface: 'tab', ...ITEM, position: 1},
       ],
     ])
 
@@ -117,7 +117,7 @@ describe('useLogContentImpression', () => {
   it('rejects missing and stale positions without attributing the wrong row', () => {
     let items = [ITEM, SECOND]
     const wrapper = ({children}: {children: React.ReactNode}) => (
-      <AtmosphereMetricsScope tab="following" surface="tab" isActive>
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
         {children}
       </AtmosphereMetricsScope>
     )
@@ -138,7 +138,7 @@ describe('useLogContentImpression', () => {
     result.current(ITEM, 1)
     expect(mockMetric).toHaveBeenLastCalledWith(
       'atmosphere:content:impression',
-      {tab: 'following', surface: 'tab', ...ITEM, position: 1},
+      {tab: 'combined', surface: 'tab', ...ITEM, position: 1},
     )
     expect(mockMetric).toHaveBeenCalledTimes(1)
   })
@@ -166,7 +166,7 @@ describe('content attribution', () => {
       )
     }
     render(
-      <AtmosphereMetricsScope tab="following" surface="tab" isActive>
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
         <AtmosphereContentItem item={ITEM}>
           <Dialog />
         </AtmosphereContentItem>
@@ -174,7 +174,7 @@ describe('content attribution', () => {
     )
     logPress?.('photoDialog')
     expect(mockMetric).toHaveBeenCalledWith('atmosphere:content:press', {
-      tab: 'following',
+      tab: 'combined',
       surface: 'photoDialog',
       ...ITEM,
       destination: 'photoDialog',

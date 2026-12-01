@@ -4,15 +4,15 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {Nux, useNux, useSaveNux} from '#/state/queries/nuxs'
 import {useSession} from '#/state/session'
-import {GalleryCard} from '#/screens/Atmosphere/ActivityTab/components/GalleryCard'
+import {atoms as a, useTheme, web} from '#/alf'
+import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 import {
   getAssociatedProfile,
   getGalleryImages,
-} from '#/screens/Atmosphere/data/exploreData'
-import {atoms as a, useTheme, web} from '#/alf'
-import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
-import {Document} from '#/components/atmosphere/SiteStandard/Document'
-import {PublicationCard} from '#/components/atmosphere/SiteStandard/Publication'
+} from '#/components/atmosphere/content'
+import {GalleryCard} from '#/components/atmosphere/GalleryCard'
+import {Document} from '#/components/atmosphere/StandardSite/Document'
+import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {

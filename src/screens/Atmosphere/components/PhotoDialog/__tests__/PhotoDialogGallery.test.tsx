@@ -169,7 +169,7 @@ const card = {
 function renderInCard(items: unknown[]) {
   render(
     <AtmosphereMetricsScope
-      tab="following"
+      tab="combined"
       surface="photoDialog"
       isActive={false}>
       <AtmosphereContentItem item={card}>
@@ -262,7 +262,7 @@ it('renders nothing without any usable image', () => {
 })
 
 describe('metrics', () => {
-  const context = {tab: 'following', surface: 'photoDialog', ...card}
+  const context = {tab: 'combined', surface: 'photoDialog', ...card}
 
   beforeEach(() => {
     mockMetric.mockClear()

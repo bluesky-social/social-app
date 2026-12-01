@@ -7,7 +7,6 @@ import {formatTimeAgo} from '#/lib/hooks/useTimeAgo'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
-import {getGalleryImages} from '#/screens/Atmosphere/data/exploreData'
 import {
   AtmosphereFeedbackProvider,
   useAtmosphereFeedback,
@@ -23,6 +22,7 @@ import {
   type AtmosphereFirstActionSubject,
   AtmosphereFirstActionWelcomeDialog,
 } from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
+import {getGalleryImages} from '#/components/atmosphere/content'
 import {useAtmosphereLike} from '#/components/atmosphere/likes'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'

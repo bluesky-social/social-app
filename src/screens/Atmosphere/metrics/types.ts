@@ -3,12 +3,10 @@
  */
 
 /**
- * The Atmosphere screen's tabs. Only `'combined'` and `'apps'` are in the tab
- * bar now. `'discover'` and `'following'` were the removed For You and
- * Activity tabs, and `'explore'` is Explore, hidden from the tab bar for now.
+ * The Atmosphere screen's tabs. `'combined'` is the Activity tab, named after
+ * the feed it replaced; the value is kept so analytics stay comparable.
  */
-export type AtmosphereTab =
-  'discover' | 'following' | 'explore' | 'apps' | 'combined'
+export type AtmosphereTab = 'combined' | 'apps'
 
 /**
  * Where in Atmosphere an event happened:
@@ -30,7 +28,7 @@ export type AtmosphereMetricContext = {
 }
 
 /**
- * Details for Explore's featured apps and the Apps directory. App cards do
+ * Details for the featured apps interstitial and the Apps directory. App cards do
  * not log impressions; these events count actions, not people who saw the card.
  */
 export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
@@ -40,7 +38,7 @@ export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
   appUrl?: string
   /** The app's own category key, e.g. `writing`, if any. */
   appCategory?: string
-  /** 0-based, in Explore's featured apps or the Apps tab's filtered list. */
+  /** 0-based, in the featured apps or the Apps tab's filtered list. */
   position: number
   /**
    * Whether the card shows social proof: the app's follower count and/or
@@ -51,9 +49,8 @@ export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
   selectedCategory?: string
 }
 
-/** Explore's sections of featured apps and content. */
-export type AtmosphereExploreTabSection =
-  'apps' | 'articles' | 'livestreams' | 'photos' | 'publications'
+/** The featured sections the Activity feed's interstitials show. */
+type AtmosphereSection = 'apps' | 'photos' | 'publications'
 
 /** One content card, as reported by Atmosphere's content events. */
 export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
@@ -68,12 +65,12 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
   /** The DID in `uri`: whoever owns the content. */
   authorDid: string
   /**
-   * 0-based, in its list or, on Explore, its section. Can differ between events
-   * for the same content.
+   * 0-based, in its list or its section. Can differ between events for the
+   * same content.
    */
   position: number
-  /** Explore's section the card is in. */
-  section?: Exclude<AtmosphereExploreTabSection, 'apps'>
+  /** The featured section the card is in. */
+  section?: Exclude<AtmosphereSection, 'apps'>
   /**
    * Activity only: the collection (record NSID) of the activity that got the
    * content shown, e.g. a recommend, which can differ from `collection`.

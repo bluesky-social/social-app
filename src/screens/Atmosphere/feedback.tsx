@@ -1,12 +1,8 @@
-import {createContext, useContext, useEffect, useRef} from 'react'
+import {createContext, useContext} from 'react'
 import {type AtUriString, parseAtUriString} from '@atproto/syntax'
 
-import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useSession} from '#/state/session'
-import {type ActivityContent} from '#/screens/Atmosphere/ActivityTab/rows'
-import {type ForYouItem} from '#/screens/Atmosphere/CombinedTab/mix'
-import {DISCOVER_FEEDBACK} from '#/screens/Atmosphere/const'
-import {useAtmosphereIsActive} from '#/screens/Atmosphere/metrics/context'
+import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {
   type UnspeccedInteractionPayload,
   useFeedFeedbackCore,
@@ -19,7 +15,7 @@ export type AtmosphereFeedback = (
 ) => void
 
 export type AtmosphereFeedbackForContent = (
-  content: ActivityContent,
+  content: AtmosphereContent,
 ) => AtmosphereFeedback | undefined
 
 const Context = createContext<AtmosphereFeedback | undefined>(undefined)
@@ -30,82 +26,6 @@ export const AtmosphereFeedbackProvider = Context.Provider
 /** Undefined outside a recommended card, including ordinary post embeds. */
 export function useAtmosphereFeedback() {
   return useContext(Context)
-}
-
-/**
- * Adapts For You's non-post rows to the shared feedback sender, which has no
- * knowledge of list visibility or moderation. Unlike content analytics, feed
- * impressions are deduplicated per record and recommendation request. Stale
- * or blurred rows are ignored, and inactive impressions wait for activation.
- */
-export function useForYouFeedback(
-  data: {items: ForYouItem[]; recIdStr: string} | undefined,
-) {
-  const {hasSession} = useSession()
-  const isActive = useAtmosphereIsActive()
-  const {enabled, sendInteraction} = useFeedFeedbackCore({
-    ...DISCOVER_FEEDBACK,
-    enabled: hasSession && !!data?.recIdStr,
-    viewContext: 'feed',
-  })
-  const seen = useRef(new Set<string>())
-  const pending = useRef(new Map<ForYouItem, number>())
-  const mounted = useRef(false)
-  useEffect(() => {
-    mounted.current = true
-    return () => {
-      mounted.current = false
-    }
-  }, [])
-
-  const forItem = (item: ForYouItem): AtmosphereFeedback | undefined => {
-    const uri = getAtmosphereFeedbackUri(item.content)
-    if (!enabled || !item.reqId || !uri) return
-    return (event, payload) =>
-      sendInteraction({
-        item: uri,
-        event,
-        reqId: item.reqId,
-        feedContext: item.feedContext,
-        ...(payload ? {payload} : {}),
-      })
-  }
-
-  const onItemSeen = useNonReactiveCallback(
-    (item: ForYouItem, position: number | undefined) => {
-      if (
-        !mounted.current ||
-        position == null ||
-        data?.items[position] !== item ||
-        item.moderation.blur
-      ) {
-        return
-      }
-      const send = forItem(item)
-      const uri = getAtmosphereFeedbackUri(item.content)
-      if (!send || !uri) return
-      const key = `${item.reqId}:${uri}`
-      if (seen.current.has(key)) return
-      if (!isActive) {
-        pending.current.set(item, position)
-        return
-      }
-      seen.current.add(key)
-      send('app.bsky.feed.defs#interactionSeen')
-    },
-  )
-  useEffect(() => {
-    for (const [item, position] of pending.current) {
-      if (data?.items[position] !== item) {
-        pending.current.delete(item)
-      } else if (isActive && enabled) {
-        onItemSeen(item, position)
-        pending.current.delete(item)
-      }
-    }
-  }, [isActive, enabled, data, onItemSeen])
-
-  return {forItem, onItemSeen}
 }
 
 /** Curated sections omit a recommendation ID and do not accept feedback. */
@@ -134,7 +54,7 @@ export function useExploreFeedback(
 }
 
 /** External URLs are presentation identities, not feedback record identities. */
-export function getAtmosphereFeedbackUri({type, view}: ActivityContent) {
+export function getAtmosphereFeedbackUri({type, view}: AtmosphereContent) {
   const collection = {
     article: site.standard.document.$type,
     publication: site.standard.publication.$type,

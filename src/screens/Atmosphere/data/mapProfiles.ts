@@ -1,7 +1,7 @@
 import {
   type TimelineEntry,
   type TimelinePage,
-} from '#/screens/Atmosphere/ActivityTab/rows'
+} from '#/screens/Atmosphere/activity/rows'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
@@ -13,8 +13,8 @@ import * as bsky from '#/types/bsky'
  */
 
 type Profile = bsky.profile.AnyProfileView
-type ExploreTab = app.bsky.unspecced.getAtmosphereExploreTab.$OutputBody
-type ExploreSection = ExploreTab[
+type ExploreData = app.bsky.unspecced.getAtmosphereExploreTab.$OutputBody
+type ExploreSection = ExploreData[
   'articles' | 'publications' | 'photos' | 'livestreams']
 
 /** Every lexicon view `mapViewProfiles` accepts. */
@@ -44,11 +44,11 @@ export function mapTimelinePageProfiles<Page extends TimelinePage>(
   }
 }
 
-/** The Explore tab's data with every profile in its views mapped. */
+/** The Explore endpoint's data with every profile in its views mapped. */
 export function mapExploreProfiles(
-  data: ExploreTab,
+  data: ExploreData,
   map: ProfileMapper,
-): ExploreTab {
+): ExploreData {
   function mapSection<S extends {items: {view: MappableView}[]}>(
     section: S,
   ): S {

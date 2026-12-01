@@ -1,16 +1,16 @@
 import {useState} from 'react'
 import {ScrollView, View} from 'react-native'
 
-import {
-  asUri,
-  kawaii,
-  welcome,
-} from '#/screens/Atmosphere/ActivityTab/components/GalleryCardStorybook'
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {AppCardCompact} from '#/screens/Atmosphere/components/AppCard/AppCardCompact'
 import {AppDialog} from '#/screens/Atmosphere/components/AppCard/AppDialog'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, useTheme} from '#/alf'
+import {
+  asUri,
+  kawaii,
+  welcome,
+} from '#/components/atmosphere/GalleryCardStorybook'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {H2, Text} from '#/components/Typography'

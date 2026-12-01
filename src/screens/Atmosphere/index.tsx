@@ -11,15 +11,15 @@ import {Pager, type PagerRef} from '#/view/com/pager/Pager'
 import {TabBar} from '#/view/com/pager/TabBar'
 import {NotFoundScreen} from '#/view/screens/NotFound'
 import {atoms as a, useTheme, web} from '#/alf'
+import {AboutAtmosphereDialog} from '#/components/atmosphere/AboutAtmosphereDialog'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons/CircleInfo'
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {ActivityTab} from './ActivityTab'
 import {AtmosphereAppsTab} from './AppsTab'
-import {CombinedTab} from './CombinedTab'
-import {AboutAtmosphereDialog} from './components/AboutAtmosphereDialog'
 import {AtmosphereMetricsScope} from './metrics/context'
 import {type AtmosphereTab} from './metrics/types'
 import {useTabMetrics} from './metrics/useTabMetrics'
@@ -52,7 +52,7 @@ function AtmosphereScreenInner() {
     {
       title: l`Activity`,
       component: (
-        <CombinedTab
+        <ActivityTab
           onPressSeeMoreApps={() => {
             tabMetrics.onSeeMoreApps(APPS_TAB_INDEX)
             pagerRef.current?.setPage(APPS_TAB_INDEX)

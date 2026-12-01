@@ -2,10 +2,10 @@ import {Image} from 'expo-image'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
-import {getGalleryImages} from '#/screens/Atmosphere/data/exploreData'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useBreakpoints, useTheme} from '#/alf'
+import {getGalleryImages} from '#/components/atmosphere/content'
 import * as Gallery from '#/components/Gallery'
 import {ConstrainedImage} from '#/components/images/AutoSizedImage'
 import {

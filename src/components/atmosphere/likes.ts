@@ -31,10 +31,10 @@ import {type app, type com, site, social} from '#/lexicons'
  * viewer's record for the first two as `viewer.like`, and for a publication as
  * `viewer.subscription` (see `toSubscribableView`).
  */
-export type AtmosphereLikeKind = 'recommend' | 'favorite' | 'subscribe'
+type AtmosphereLikeKind = 'recommend' | 'favorite' | 'subscribe'
 
 /** The parts of an article or gallery view a like needs. */
-export type LikeableView = {
+type LikeableView = {
   likeCount?: number
   viewer?: {like?: AtUriString}
   associatedRefs?: com.atproto.repo.strongRef.Main[]

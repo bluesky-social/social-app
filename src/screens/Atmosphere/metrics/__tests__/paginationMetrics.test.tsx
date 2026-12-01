@@ -54,10 +54,10 @@ jest.mock('#/view/com/util/List', () => ({
   List: jest.requireActual<typeof import('react-native')>('react-native').View,
 }))
 jest.mock(
-  '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider',
+  '#/screens/Atmosphere/activity/components/ActivityContentHider',
   () => ({ActivityContentHider: () => null}),
 )
-jest.mock('#/screens/Atmosphere/ActivityTab/components/ActivityRow', () => ({
+jest.mock('#/screens/Atmosphere/activity/components/ActivityRow', () => ({
   ActivityRow: () => null,
   ActivityContentCard: () => null,
   ActivityWarning: () => null,
@@ -120,7 +120,7 @@ describe.each([
     const screen = render(
       <QueryClientProvider client={queryClient}>
         <I18nProvider i18n={i18n}>
-          <AtmosphereMetricsScope tab="following" surface="tab" isActive>
+          <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
             <AtmosphereActivityListScreen
               route={{params: {uris: ''}} as never}
               navigation={{} as never}

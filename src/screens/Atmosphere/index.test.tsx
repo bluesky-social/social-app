@@ -53,11 +53,11 @@ jest.mock('#/view/screens/NotFound', () => {
   const {View} = jest.requireActual('react-native')
   return {NotFoundScreen: () => <View testID="notFoundScreen" />}
 })
-jest.mock('./CombinedTab', () => {
+jest.mock('./ActivityTab', () => {
   const {Pressable, Text, View} = jest.requireActual('react-native')
   return {
-    CombinedTab: ({onPressSeeMoreApps}: {onPressSeeMoreApps?: () => void}) => (
-      <View testID="combinedTab">
+    ActivityTab: ({onPressSeeMoreApps}: {onPressSeeMoreApps?: () => void}) => (
+      <View testID="activityFeedTab">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="See more apps"
@@ -298,18 +298,18 @@ describe('AtmosphereScreen', () => {
     expect(
       screen.getByRole('tab', {name: 'Activity'}).props.accessibilityState,
     ).toEqual({selected: true})
-    expect(screen.getByTestId('combinedTab')).toBeTruthy()
+    expect(screen.getByTestId('activityFeedTab')).toBeTruthy()
 
-    // Combined's "View all apps" jumps to the Apps tab.
+    // Activity's "View all apps" jumps to the Apps tab.
     fireEvent.press(screen.getByRole('button', {name: 'See more apps'}))
     expect(
       screen.getByRole('tab', {name: 'Apps'}).props.accessibilityState,
     ).toEqual({selected: true})
     expect(screen.getByTestId('atmosphereAppsTab')).toBeTruthy()
-    expect(screen.queryByTestId('combinedTab')).toBeNull()
+    expect(screen.queryByTestId('activityFeedTab')).toBeNull()
 
     fireEvent.press(screen.getByRole('tab', {name: 'Activity'}))
-    expect(screen.getByTestId('combinedTab')).toBeTruthy()
+    expect(screen.getByTestId('activityFeedTab')).toBeTruthy()
 
     expect(
       mockMetric.mock.calls

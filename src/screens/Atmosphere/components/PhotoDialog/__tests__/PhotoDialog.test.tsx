@@ -441,7 +441,7 @@ it('logs presses as the photo dialog of the card it was opened from', () => {
     position: 4,
   } as const
   render(
-    <AtmosphereMetricsScope tab="explore" surface="tab" isActive={false}>
+    <AtmosphereMetricsScope tab="combined" surface="tab" isActive={false}>
       <AtmosphereContentItem item={{...card, section: 'photos'}}>
         <PhotoDialog
           control={{close: mockClose} as never}
@@ -455,7 +455,7 @@ it('logs presses as the photo dialog of the card it was opened from', () => {
   fireEvent.press(screen.getByRole('link', {name: 'Author profile'}))
   fireEvent.press(screen.getByRole('button', {name: 'View on Grain'}))
   const context = {
-    tab: 'explore',
+    tab: 'combined',
     surface: 'photoDialog',
     ...card,
     section: 'photos',
@@ -464,7 +464,7 @@ it('logs presses as the photo dialog of the card it was opened from', () => {
     [
       'atmosphere:profile:press',
       {
-        tab: 'explore',
+        tab: 'combined',
         surface: 'photoDialog',
         profileDid: author.did,
         source: 'photoDialog',

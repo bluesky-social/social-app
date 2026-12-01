@@ -87,7 +87,7 @@ export function useLogContentAction() {
  * portal on web, outside those providers, so they take this from where
  * they're opened and pass it to `AtmosphereMetricsRestore`.
  */
-export type AtmosphereMetricsSnapshot = {
+type AtmosphereMetricsSnapshot = {
   scope: Scope | null
   item: Item | null
 }

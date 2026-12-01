@@ -13,20 +13,16 @@ import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
-import {
-  isActivityHidden,
-  moderateActivity,
-} from '#/screens/Atmosphere/ActivityTab/moderation'
-import {
-  type ActivityContent,
-  toViewContent,
-} from '#/screens/Atmosphere/ActivityTab/rows'
+import {moderateActivity} from '#/screens/Atmosphere/activity/moderation'
+import {toViewContent} from '#/screens/Atmosphere/activity/rows'
 import {
   findProfiles,
   mapViewProfiles,
   type ProfileMapper,
 } from '#/screens/Atmosphere/data/mapProfiles'
 import {usePageCache} from '#/screens/Atmosphere/data/pageCache'
+import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {isModerationHidden} from '#/components/atmosphere/moderation'
 import {app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 
@@ -68,7 +64,7 @@ export async function fetchActivityListPage(
 
 /** A card to render, or a warning when the record has no usable view. */
 export type ActivityListItem =
-  | {uri: AtUriString; content: ActivityContent; moderation: ModerationUI}
+  | {uri: AtUriString; content: AtmosphereContent; moderation: ModerationUI}
   | {uri: AtUriString; content: undefined}
 
 /** Everything `select` reads, besides the query data. See `usePageCache`. */
@@ -85,7 +81,7 @@ function toItems(
     const content = toViewContent(mapViewProfiles(view, applyProfileShadow))
     if (!content) return [{uri, content}]
     const moderation = moderateActivity(content, undefined, moderationOpts)
-    return isActivityHidden(moderation) ? [] : [{uri, content, moderation}]
+    return isModerationHidden(moderation) ? [] : [{uri, content, moderation}]
   })
 }
 

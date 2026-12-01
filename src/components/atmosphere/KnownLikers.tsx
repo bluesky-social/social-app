@@ -2,7 +2,7 @@ import {View} from 'react-native'
 
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSession} from '#/state/session'
-import {isActorHidden} from '#/screens/Atmosphere/ActivityTab/moderation'
+import {isActorHidden} from '#/components/atmosphere/moderation'
 import {AvatarStack} from '#/components/AvatarStack'
 import {type app} from '#/lexicons'
 

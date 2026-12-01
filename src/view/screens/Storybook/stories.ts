@@ -105,7 +105,7 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-document',
         title: 'Document',
         component: lazy(() =>
-          import('#/components/atmosphere/SiteStandard/Storybook').then(
+          import('#/components/atmosphere/StandardSite/Storybook').then(
             module => ({default: module.DocumentStorybook}),
           ),
         ),
@@ -114,7 +114,7 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-publication',
         title: 'Publication',
         component: lazy(() =>
-          import('#/components/atmosphere/SiteStandard/Storybook').then(
+          import('#/components/atmosphere/StandardSite/Storybook').then(
             module => ({default: module.PublicationStorybook}),
           ),
         ),
@@ -123,7 +123,7 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-gallery',
         title: 'Gallery',
         component: lazy(() =>
-          import('#/screens/Atmosphere/ActivityTab/components/GalleryCardStorybook').then(
+          import('#/components/atmosphere/GalleryCardStorybook').then(
             module => ({default: module.GalleryCardStorybook}),
           ),
         ),
