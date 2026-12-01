@@ -18,8 +18,8 @@ export type TimelinePage = Pick<
   'feed' | 'relatedViews'
 >
 export type TimelineEntry = TimelinePage['feed'][number]
-type SubjectView =
-  app.bsky.unspecced.getAtmosphereTimelineV2.ActivitySubject['view']
+type Subject = app.bsky.unspecced.getAtmosphereTimelineV2.ActivitySubject
+type SubjectView = Subject['view']
 
 /** Activity collections (record NSIDs) this tab knows how to render. */
 const ACTIVITY_COLLECTIONS = [
@@ -136,7 +136,7 @@ function toActivityRow(
       activityCount: 1,
       grouping: 'single',
       indexedAt: entry.indexedAt,
-      view: entry.subject.view,
+      subject: entry.subject,
       related: toRelatedActivity(
         entry.relatedActivity,
         profiles,
@@ -155,7 +155,7 @@ function toActivityRow(
       subjectUris: distinct(entry.activities.map(a => a.subject)),
       indexedAt: entry.indexedAt,
       // Only the newest subject is hydrated.
-      view: entry.subjects[0].view,
+      subject: entry.subjects[0],
       related: [],
     })
   }
@@ -179,7 +179,7 @@ function toActivityRow(
       activityCount: 1,
       grouping: 'subjectGroup',
       indexedAt: entry.indexedAt,
-      view: entry.subject.view,
+      subject: entry.subject,
       related: [],
     })
   }
@@ -192,7 +192,7 @@ function toCardRow(
     key,
     collection,
     actor,
-    view,
+    subject,
     ...rest
   }: Omit<
     ActivityCardRow,
@@ -200,18 +200,43 @@ function toCardRow(
   > & {
     collection: string
     actor: Profile | undefined
-    view: SubjectView
+    subject: Subject
   },
 ): ActivityRow | undefined {
   if (!isActivityCollection(collection)) {
     return {kind: 'warning', key, reason: 'unsupported-entry'}
   }
   if (!actor) return {kind: 'warning', key, reason: 'missing-actor'}
-  const content = toContent(collection, view)
-  if (!content) return {kind: 'warning', key, reason: 'unexpected-content'}
-  const moderation = moderateActivity(content, actor, moderationOpts)
+  const viewContent = toContent(collection, subject.view)
+  if (!viewContent) {
+    return {kind: 'warning', key, reason: 'unexpected-content'}
+  }
+  const {content, imagePost} = withPostImage(viewContent, subject)
+  const moderation = moderateActivity(content, actor, moderationOpts, imagePost)
   if (isActivityHidden(moderation)) return undefined
   return {kind: 'card', key, collection, actor, content, moderation, ...rest}
+}
+
+/**
+ * Articles without a cover image borrow the link card image from their linked
+ * Bluesky post, if that card points at this document. The post is returned so
+ * its media moderation applies to the borrowed image.
+ */
+function withPostImage(
+  content: ActivityContent,
+  {ref, bskyPostView}: Subject,
+): {content: ActivityContent; imagePost?: app.bsky.feed.defs.PostView} {
+  if (content.type !== 'article' || content.view.image) return {content}
+  const embed = bskyPostView?.embed
+  if (!bsky.isType(app.bsky.embed.external.view, embed)) return {content}
+  const {thumb, associatedRefs} = embed.external
+  if (!thumb || !associatedRefs?.some(({uri}) => uri === ref.uri)) {
+    return {content}
+  }
+  return {
+    content: {...content, view: {...content.view, image: thumb}},
+    imagePost: bskyPostView,
+  }
 }
 
 /** The content each collection's activities target. */

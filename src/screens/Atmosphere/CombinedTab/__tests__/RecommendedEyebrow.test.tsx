@@ -32,8 +32,8 @@ function setup(feedContext?: string) {
 }
 
 it.each([
-  ['atmosphere_following', 'From people you follow'],
-  ['atmosphere_friends', 'From people you interact with'],
+  ['atmosphere_following', 'Based on people you follow'],
+  ['atmosphere_friends', 'Based on people you interact with'],
   ['atmosphere_popfriends', 'Popular with people you interact with'],
   ['atmosphere_like_neighbors', 'Popular with people who like what you like'],
   ['standard_site:en', 'Popular in the Atmosphere'],

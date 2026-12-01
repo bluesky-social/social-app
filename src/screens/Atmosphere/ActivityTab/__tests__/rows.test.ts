@@ -1,3 +1,4 @@
+import {type app} from '#/lexicons'
 import {type ActivityCardRow, type TimelineEntry, toActivityRows} from '../rows'
 import {
   actorGroup,
@@ -257,5 +258,108 @@ describe('toActivityRows moderation', () => {
     const view = article()
     view.publisher = {...view.publisher!, labels: [label('!hide')]}
     expect(rowsOf(documentBy(debbie, view))).toEqual([])
+  })
+})
+
+describe('toActivityRows post images', () => {
+  const DOCUMENT = recordUri(paul, NSID.document)
+  const THUMB = 'https://cdn.example.com/link-card.jpg'
+
+  function linkPost({
+    refs = [DOCUMENT],
+    labels = [],
+    embed,
+  }: {
+    refs?: string[]
+    labels?: string[]
+    embed?: app.bsky.feed.defs.PostView['embed']
+  } = {}): app.bsky.feed.defs.PostView {
+    const uri = recordUri(paul, 'app.bsky.feed.post')
+    return {
+      $type: 'app.bsky.feed.defs#postView',
+      uri,
+      cid: 'bafycid',
+      author: paul,
+      record: {},
+      indexedAt: '2026-11-11T12:00:00.000Z',
+      labels: labels.map(val => label(val, uri)),
+      embed: embed ?? {
+        $type: 'app.bsky.embed.external#view',
+        external: {
+          uri: 'https://debbie.leaflet.pub/post',
+          title: '',
+          description: '',
+          thumb: THUMB,
+          associatedRefs: refs.map(ref => ({uri: ref, cid: 'bafycid'})),
+        },
+      },
+    } as app.bsky.feed.defs.PostView
+  }
+
+  function cardWithPost(
+    post: app.bsky.feed.defs.PostView,
+    view = article(),
+    opts = moderationOpts,
+  ): ActivityCardRow {
+    const entry = item({actor: debbie, collection: NSID.document, view})
+    if (!('subject' in entry)) throw new Error('expected an activity item')
+    const [row] = toActivityRows(
+      page([{...entry, subject: {...entry.subject, bskyPostView: post}}]),
+      0,
+      opts,
+    )
+    if (row?.kind !== 'card') throw new Error('expected a card')
+    return row
+  }
+
+  it('uses the linked post card image for an article without one', () => {
+    const row = cardWithPost(linkPost())
+    expect(row.content.view).toMatchObject({image: THUMB})
+    expect(row.moderation.blur).toBe(false)
+  })
+
+  it('keeps the article image and ignores the post moderation', () => {
+    const row = cardWithPost(
+      linkPost({labels: ['graphic-media']}),
+      article(undefined, {image: 'https://cdn.example.com/cover.jpg'}),
+    )
+    expect(row.content.view).toMatchObject({
+      image: 'https://cdn.example.com/cover.jpg',
+    })
+    expect(row.moderation.blur).toBe(false)
+  })
+
+  it.each([
+    [
+      'links another document',
+      linkPost({refs: [recordUri(paul, NSID.document, '2')]}),
+    ],
+    ['has no associated refs', linkPost({refs: []})],
+    [
+      'has no link card',
+      linkPost({
+        embed: {$type: 'app.bsky.embed.images#view', images: []},
+      }),
+    ],
+  ])('ignores a post that %s', (_, post) => {
+    expect(cardWithPost(post).content.view).not.toHaveProperty('image')
+  })
+
+  it('applies only the post media moderation to a borrowed image', () => {
+    const opts = {
+      ...moderationOpts,
+      prefs: {
+        ...moderationOpts.prefs,
+        adultContentEnabled: true,
+        labels: {'graphic-media': 'warn' as const},
+      },
+    }
+    const rowOf = (post: app.bsky.feed.defs.PostView) =>
+      cardWithPost(post, article(), opts)
+
+    expect(rowOf(linkPost({labels: ['graphic-media']})).moderation.blur).toBe(
+      true,
+    )
+    expect(rowOf(linkPost({labels: ['!warn']})).moderation.blur).toBe(false)
   })
 })
