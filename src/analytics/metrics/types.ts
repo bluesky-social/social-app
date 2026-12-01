@@ -1589,14 +1589,14 @@ export type Events = {
     source: 'card' | 'cta'
   }
   /**
-   * The signed-in user recommended or favorited content, or undid it. Logged
-   * per accepted press; rapid presses can cancel each other's writes, so this
-   * counts intent, not records written.
+   * The signed-in user recommended, favorited or subscribed to content, or
+   * undid it. Logged per accepted press; rapid presses can cancel each other's
+   * writes, so this counts intent, not records written.
    */
   'atmosphere:content:action': AtmosphereContentMetricContext & {
     kind: 'recommend' | 'favorite' | 'subscribe'
     action: 'add' | 'remove'
-    source: 'card' | 'photoDialog'
+    source: 'card' | 'cardMenu' | 'photoDialog'
   }
   /** The user pressed a link to someone's profile. */
   'atmosphere:profile:press': AtmosphereMetricContext & {

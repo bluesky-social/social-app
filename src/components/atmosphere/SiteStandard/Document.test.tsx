@@ -44,8 +44,13 @@ jest.mock('#/components/atmosphere/LikeButton', () => ({
 }))
 jest.mock('#/components/atmosphere/likes', () => ({
   toSubscribableView: () => ({}),
+  useAtmosphereLike: () => ({canLike: false}),
   useAtmosphereLiked: () => false,
 }))
+jest.mock('#/components/atmosphere/AtmosphereFirstActionWelcomeDialog', () => ({
+  AtmosphereFirstActionWelcomeDialog: () => null,
+}))
+jest.mock('#/components/Menu', () => ({}))
 jest.mock('#/components/atmosphere/KnownLikers', () => ({
   KnownLikers: () => null,
 }))

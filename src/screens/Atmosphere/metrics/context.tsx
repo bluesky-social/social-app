@@ -76,7 +76,7 @@ export function useLogContentAction() {
   return (action: {
     kind: 'recommend' | 'favorite' | 'subscribe'
     action: 'add' | 'remove'
-    source: 'card' | 'photoDialog'
+    source: 'card' | 'cardMenu' | 'photoDialog'
   }) => {
     if (content) ax.metric('atmosphere:content:action', {...content, ...action})
   }

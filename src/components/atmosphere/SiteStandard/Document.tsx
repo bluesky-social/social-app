@@ -11,18 +11,23 @@ import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {AtmosphereCardMenu} from '#/screens/Atmosphere/components/AtmosphereCardMenu'
 import {getAssociatedProfile} from '#/screens/Atmosphere/data/exploreData'
 import {atoms as a, useTheme} from '#/alf'
+import {AtmosphereFirstActionWelcomeDialog} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
 import {KnownLikers} from '#/components/atmosphere/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {
   toSubscribableView,
+  useAtmosphereLike,
   useAtmosphereLiked,
 } from '#/components/atmosphere/likes'
 import {MetaLine} from '#/components/atmosphere/MetaLine'
 import {PublicationIcon} from '#/components/atmosphere/SiteStandard/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/SiteStandard/types'
 import {CheckThick_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
+import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
+import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {InlineLinkText, Link} from '#/components/Link'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
+import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
@@ -206,15 +211,77 @@ export function Document({
             />
           )}
         </View>
-        <AtmosphereCardMenu
-          inline
-          type="article"
-          item={view}
-          reportableTypes={[site.standard.document.$type]}
-          author={author}
-        />
+        <DocumentMenu view={view} author={author} />
       </View>
     </View>
+  )
+}
+
+/**
+ * The card menu, plus subscribing to and unsubscribing from the article's
+ * publication when the viewer's subscription state is known.
+ */
+function DocumentMenu({
+  view,
+  author,
+}: {
+  view: app.bsky.embed.external.ViewArticle
+  author?: app.bsky.actor.defs.ProfileViewBasic
+}) {
+  const {t: l} = useLingui()
+  const publication = view.publisher
+  const {canLike, isLiked, toggle, firstActionWelcomeDialogControl} =
+    useAtmosphereLike(
+      publication ? toSubscribableView(publication) : {},
+      'subscribe',
+      'cardMenu',
+    )
+  const title = publication?.title.trim()
+
+  let subscribeLabel: string
+  if (isLiked) {
+    subscribeLabel = title
+      ? l({
+          message: `Unsubscribe from ${title}`,
+          comment:
+            'Menu item on an article. {title} is the name of the publication it was published in.',
+        })
+      : l`Unsubscribe from publication`
+  } else {
+    subscribeLabel = title
+      ? l({
+          message: `Subscribe to ${title}`,
+          comment:
+            'Menu item on an article. {title} is the name of the publication it was published in.',
+        })
+      : l`Subscribe to publication`
+  }
+
+  return (
+    <>
+      <AtmosphereCardMenu
+        inline
+        type="article"
+        item={view}
+        reportableTypes={[site.standard.document.$type]}
+        author={author}>
+        {publication && canLike && (
+          <Menu.Item
+            testID="documentSubscribe"
+            label={subscribeLabel}
+            onPress={toggle}>
+            <Menu.ItemText>{subscribeLabel}</Menu.ItemText>
+            <Menu.ItemIcon icon={isLiked ? XIcon : PlusIcon} position="right" />
+          </Menu.Item>
+        )}
+      </AtmosphereCardMenu>
+      {publication && (
+        <AtmosphereFirstActionWelcomeDialog
+          control={firstActionWelcomeDialogControl}
+          subject={{kind: 'subscribe', view: publication}}
+        />
+      )}
+    </>
   )
 }
 
@@ -326,15 +393,15 @@ function SubscribedPill({
         a.gap_2xs,
         a.rounded_xs,
         {paddingHorizontal: 6, paddingVertical: 2},
-        {backgroundColor: t.palette.primary_50},
+        {backgroundColor: t.palette.primary_100},
       ]}>
-      <CheckIcon size="2xs" fill={t.palette.primary_500} />
+      <CheckIcon size="2xs" fill={t.palette.primary_700} />
       <Text
         style={[
           a.text_2xs,
           a.font_semi_bold,
           a.leading_tight,
-          {color: t.palette.primary_500},
+          {color: t.palette.primary_700},
         ]}>
         <Trans comment="Next to the name of a publication the viewer subscribes to">
           Subscribed

@@ -190,7 +190,7 @@ export function useAtmosphereLike(
   view: LikeableView,
   kind: AtmosphereLikeKind,
   /** Where the button is, for metrics. */
-  source: 'card' | 'photoDialog',
+  source: 'card' | 'cardMenu' | 'photoDialog',
 ) {
   const {t: l} = useLingui()
   const pdsClient = usePdsClient()
