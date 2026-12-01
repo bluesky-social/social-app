@@ -1199,21 +1199,21 @@ msgstr ""
 #. Quote count display, the <0> tags enclose the number of quotes in bold (will never be 0)
 #. placeholder {0}: formatPostStatCount(post.quoteCount)
 #. placeholder {1}: post.quoteCount
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:450
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:452
 msgid "<0>{0}</0> {1, plural, one {quote} other {quotes}}"
 msgstr ""
 
 #. Repost count display, the <0> tags enclose the number of reposts in bold (will never be 0)
 #. placeholder {0}: formatPostStatCount(post.repostCount)
 #. placeholder {1}: post.repostCount
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:429
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:431
 msgid "<0>{0}</0> {1, plural, one {repost} other {reposts}}"
 msgstr ""
 
 #. Save count display, the <0> tags enclose the number of saves in bold (will never be 0)
 #. placeholder {0}: formatPostStatCount(post.bookmarkCount)
 #. placeholder {1}: post.bookmarkCount
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:469
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:471
 msgid "<0>{0}</0> {1, plural, one {save} other {saves}}"
 msgstr ""
 
@@ -1663,7 +1663,7 @@ msgstr ""
 #: src/view/com/composer/photos/Gallery.tsx:203
 #: src/view/com/composer/photos/Gallery.tsx:238
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:86
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:94
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:92
 msgid "Add alt text"
 msgstr ""
 
@@ -2060,7 +2060,7 @@ msgstr ""
 
 #: src/screens/Settings/AccessibilitySettings.tsx:55
 #: src/view/com/composer/GifAltText.tsx:177
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:119
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:117
 #: src/view/com/composer/videos/SubtitleDialog.tsx:41
 #: src/view/com/composer/videos/SubtitleDialog.tsx:59
 #: src/view/com/composer/videos/SubtitleDialog.tsx:110
@@ -2079,7 +2079,7 @@ msgstr ""
 
 #. placeholder {0}: i18n.number(MAX_ALT_TEXT)
 #: src/view/com/composer/GifAltText.tsx:205
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:141
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:139
 msgid "Alt text will be truncated. {MAX_ALT_TEXT, plural, other {Limit: {0} characters.}}"
 msgstr ""
 
@@ -2439,12 +2439,12 @@ msgid "Apps"
 msgstr "Apps"
 
 #. placeholder {0}: niceDate(i18n, createdAt, 'medium')
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:655
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:658
 msgid "Archived from {0}"
 msgstr ""
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:626
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:664
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:629
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:667
 msgid "Archived post"
 msgstr ""
 
@@ -2910,7 +2910,7 @@ msgstr "bloomscrolling booksky"
 msgid "Bluesky"
 msgstr ""
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:680
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:683
 msgid "Bluesky cannot confirm the authenticity of the claimed date."
 msgstr ""
 
@@ -4822,7 +4822,7 @@ msgid "Description: “{description}”"
 msgstr "Description: “{description}”"
 
 #: src/view/com/composer/GifAltText.tsx:173
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:115
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:113
 msgid "Descriptive alt text"
 msgstr ""
 
@@ -9974,7 +9974,7 @@ msgstr ""
 #: src/components/dms/InitiateChatFlow.tsx:838
 #: src/components/dms/MessageItem.tsx:758
 #: src/screens/Login/PasswordUpdatedForm.tsx:35
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:686
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:689
 msgid "Okay"
 msgstr ""
 
@@ -10339,7 +10339,7 @@ msgstr ""
 msgid "Opens a dialog to change the hosting provider you sign in to"
 msgstr "Opens a dialog to change the hosting provider you sign in to"
 
-#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:152
+#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:153
 msgid "Opens a dialog to choose who can interact with this post"
 msgstr ""
 
@@ -11378,8 +11378,8 @@ msgstr ""
 msgid "Pronouns"
 msgstr "Pronouns"
 
-#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:161
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:162
+#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:163
 msgid "Psst! You can edit who can interact with this post."
 msgstr ""
 
@@ -11480,7 +11480,7 @@ msgstr ""
 msgid "Quotes"
 msgstr ""
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:446
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:448
 msgid "Quotes of this post"
 msgstr ""
 
@@ -12285,7 +12285,7 @@ msgstr ""
 msgid "Reposts Hidden"
 msgstr "Reposts Hidden"
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:425
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:427
 msgid "Reposts of this post"
 msgstr ""
 
@@ -12563,8 +12563,8 @@ msgstr "Sad GIFs"
 #: src/view/com/composer/GifAltText.tsx:228
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:63
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:76
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:155
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:165
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:153
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:163
 msgid "Save"
 msgstr ""
 
@@ -13614,7 +13614,7 @@ msgstr "Shows {0} notifications"
 msgid "Shows how view counts work"
 msgstr "Shows how view counts work"
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:627
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:630
 msgid "Shows information about when this post was created"
 msgstr ""
 
@@ -15205,7 +15205,7 @@ msgstr "This person is blocking you"
 
 #. placeholder {0}: niceDate(i18n, createdAt)
 #. placeholder {1}: niceDate(i18n, indexedAt)
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:667
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:670
 msgid "This post claims to have been created on <0>{0}</0>, but was first seen by Bluesky on <1>{1}</1>."
 msgstr ""
 
