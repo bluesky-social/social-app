@@ -305,9 +305,9 @@ function ViewportObserver({
   const [isFullscreen] = useFullscreen()
 
   /*
-   * Observe the embed itself and grow the root with rootMargin, rather than
-   * observing an oversized sentinel: ancestors (like the feed row's
-   * overflow: hidden) clip the observed element, but never the root margin.
+   * The look-ahead comes from rootMargin, not from the observed element:
+   * ancestors with overflow: hidden (like the feed row) clip the target but
+   * never the root.
    *
    * Paused while any video is fullscreen. Fullscreen resizes the window, so
    * the page behind the video can reflow into another layout (e.g. mobile to
