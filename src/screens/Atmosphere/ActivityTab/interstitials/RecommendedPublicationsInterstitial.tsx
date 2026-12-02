@@ -2,13 +2,19 @@ import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {FeaturedPublication} from '#/screens/Atmosphere/ActivityTab/interstitials/FeaturedPublication'
 import {getAtmospherePublications} from '#/screens/Atmosphere/data/exploreData'
 import {useAtmosphereExploreQuery} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
+import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
+import {
+  AtmosphereContentItem,
+  useLogContentPress,
+} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
+import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import * as Gallery from '#/components/Gallery'
 import {Newspaper_Stroke2_Corner2_Rounded as PublicationIcon} from '#/components/icons/Newspaper'
 import * as Skeleton from '#/components/Skeleton'
+import {type app} from '#/lexicons'
 import {InterstitialFrame, InterstitialHeader} from './Interstitial'
 
 const CARD_WIDTH = 320
@@ -47,12 +53,17 @@ export function RecommendedPublicationsInterstitial() {
               <Gallery.Item key={publication.uri} label={publication.title}>
                 {focusProps => (
                   <View style={[a.flex_grow, {width: CARD_WIDTH}]}>
-                    <FeaturedPublication
-                      publication={publication}
-                      position={index}
-                      focusProps={focusProps}
-                      style={a.flex_grow}
-                    />
+                    <AtmosphereContentItem
+                      item={getContentMetricContextProps(
+                        'publication',
+                        publication,
+                        {section: 'publications', position: index},
+                      )}>
+                      <RecommendedPublication
+                        publication={publication}
+                        focusProps={focusProps}
+                      />
+                    </AtmosphereContentItem>
                   </View>
                 )}
               </Gallery.Item>
@@ -61,6 +72,28 @@ export function RecommendedPublicationsInterstitial() {
         )}
       </View>
     </InterstitialFrame>
+  )
+}
+
+/**
+ * A publication card that logs presses. Rendered inside its
+ * `AtmosphereContentItem`, which `useLogContentPress` reads.
+ */
+function RecommendedPublication({
+  publication,
+  focusProps,
+}: {
+  publication: app.bsky.embed.external.ViewArticlePublication
+  focusProps: Gallery.ItemFocusProps
+}) {
+  const logPress = useLogContentPress()
+  return (
+    <PublicationCard
+      view={publication}
+      onPressCallback={() => logPress()}
+      focusProps={focusProps}
+      style={a.flex_grow}
+    />
   )
 }
 
