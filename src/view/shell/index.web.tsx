@@ -15,6 +15,7 @@ import {Deactivated} from '#/screens/Deactivated'
 import {TakendownNavigator} from '#/screens/TakendownNavigator'
 import {atoms as a, select, useBreakpoints, useTheme} from '#/alf'
 import {AgeAssuranceRedirectDialog} from '#/components/ageAssurance/AgeAssuranceRedirectDialog'
+import {GlobalAtmosphereFirstActionWelcomeDialog} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
 import {EmailDialog} from '#/components/dialogs/EmailDialog'
 import {LinkWarningDialog} from '#/components/dialogs/LinkWarning'
 import {MutedWordsDialog} from '#/components/dialogs/MutedWords'
@@ -73,6 +74,7 @@ function ShellInner() {
       <Lightbox />
       <NuxDialogs />
       <GlobalReportDialog />
+      <GlobalAtmosphereFirstActionWelcomeDialog />
 
       {welcomeModalControl.isOpen && (
         <WelcomeModal control={welcomeModalControl} />

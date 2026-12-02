@@ -9,7 +9,6 @@ import {
 import {act, render, waitFor} from '@testing-library/react-native'
 
 import {AtmosphereActivityListScreen} from '#/screens/Atmosphere/ActivityList'
-import {ActivityTab} from '#/screens/Atmosphere/ActivityTab'
 import {AtmosphereMetricsScope} from '../context'
 
 const mockMetric = jest.fn()
@@ -33,9 +32,6 @@ jest.mock('#/components/Typography', () => ({
 }))
 jest.mock('#/components/Loader', () => ({Loader: () => null}))
 jest.mock('#/components/Lists', () => ({ListFooter: () => null}))
-jest.mock('#/screens/Atmosphere/components/AtmosphereNux', () => ({
-  AtmosphereNux: () => null,
-}))
 jest.mock('#/components/Layout', () => {
   const {View, Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
@@ -58,16 +54,13 @@ jest.mock('#/view/com/util/List', () => ({
   List: jest.requireActual<typeof import('react-native')>('react-native').View,
 }))
 jest.mock(
-  '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider',
+  '#/screens/Atmosphere/activity/components/ActivityContentHider',
   () => ({ActivityContentHider: () => null}),
 )
-jest.mock('#/screens/Atmosphere/ActivityTab/components/ActivityRow', () => ({
+jest.mock('#/screens/Atmosphere/activity/components/ActivityRow', () => ({
   ActivityRow: () => null,
   ActivityContentCard: () => null,
   ActivityWarning: () => null,
-}))
-jest.mock('#/screens/Atmosphere/ActivityTab/useActivityTimelineQuery', () => ({
-  useActivityTimelineQuery: () => mockUsePages(),
 }))
 jest.mock('#/screens/Atmosphere/ActivityList/useActivityListQuery', () => ({
   useActivityListQuery: () => mockUsePages(),
@@ -118,9 +111,8 @@ beforeEach(() => {
 })
 
 describe.each([
-  ['Following', 'activityList', 'tab', 'following'],
   ['Activity list', 'atmosphereActivityList', 'activityList', undefined],
-] as const)('%s pagination', (name, testID, surface, tab) => {
+] as const)('%s pagination', (_name, testID, surface, tab) => {
   function setup() {
     const queryClient = new QueryClient({
       defaultOptions: {queries: {gcTime: Infinity}},
@@ -128,15 +120,11 @@ describe.each([
     const screen = render(
       <QueryClientProvider client={queryClient}>
         <I18nProvider i18n={i18n}>
-          <AtmosphereMetricsScope tab="following" surface="tab" isActive>
-            {name === 'Following' ? (
-              <ActivityTab />
-            ) : (
-              <AtmosphereActivityListScreen
-                route={{params: {uris: ''}} as never}
-                navigation={{} as never}
-              />
-            )}
+          <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
+            <AtmosphereActivityListScreen
+              route={{params: {uris: ''}} as never}
+              navigation={{} as never}
+            />
           </AtmosphereMetricsScope>
         </I18nProvider>
       </QueryClientProvider>,

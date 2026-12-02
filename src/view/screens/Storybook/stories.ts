@@ -96,14 +96,62 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
           })),
         ),
       },
+    ],
+  },
+  {
+    title: 'Atmosphere',
+    stories: [
       {
-        id: 'site-standard',
-        title: 'SiteStandard v2',
+        id: 'atmosphere-document',
+        title: 'Document',
         component: lazy(() =>
-          import('#/components/atmosphere/SiteStandard/Storybook').then(
-            module => ({
-              default: module.SiteStandardStorybook,
-            }),
+          import('#/components/atmosphere/StandardSite/Storybook').then(
+            module => ({default: module.DocumentStorybook}),
+          ),
+        ),
+      },
+      {
+        id: 'atmosphere-publication',
+        title: 'Publication',
+        component: lazy(() =>
+          import('#/components/atmosphere/StandardSite/Storybook').then(
+            module => ({default: module.PublicationStorybook}),
+          ),
+        ),
+      },
+      {
+        id: 'atmosphere-gallery',
+        title: 'Gallery',
+        component: lazy(() =>
+          import('#/components/atmosphere/Gallery/Storybook').then(module => ({
+            default: module.GalleryCardStorybook,
+          })),
+        ),
+      },
+      {
+        id: 'atmosphere-dialogs',
+        title: 'Dialogs',
+        component: lazy(() =>
+          import('#/components/atmosphere/Dialogs/Storybook').then(module => ({
+            default: module.AtmosphereDialogsStorybook,
+          })),
+        ),
+      },
+      {
+        id: 'atmosphere-app-listing',
+        title: 'App listing',
+        component: lazy(() =>
+          import('#/screens/Atmosphere/components/AppCard/Storybook').then(
+            module => ({default: module.AppListingStorybook}),
+          ),
+        ),
+      },
+      {
+        id: 'atmosphere-featured-app-cards',
+        title: 'App cards',
+        component: lazy(() =>
+          import('#/screens/Atmosphere/components/AppCard/Storybook').then(
+            module => ({default: module.AppCardStorybook}),
           ),
         ),
       },
