@@ -1,15 +1,12 @@
 import {useEffect, useEffectEvent, useRef, useState} from 'react'
 import {
   createHlsPlayer,
-  getBandwidthEstimate,
   type HlsError,
   type HlsPlayer,
   HlsUnsupportedError,
-  setBandwidthEstimate,
   VideoNotFoundError as HlsVideoNotFoundError,
 } from '@bsky.app/hls'
 
-import * as BandwidthEstimate from './bandwidth-estimate'
 import {
   HLSFatalError,
   HLSUnsupportedError,
@@ -67,12 +64,6 @@ export function useBskyHls({
     const video = videoRef.current
     if (!enabled || !video) return
 
-    // Carry over an estimate from an earlier hls.js player on this page.
-    const carried = BandwidthEstimate.get()
-    if (getBandwidthEstimate() === undefined && carried !== undefined) {
-      setBandwidthEstimate(carried)
-    }
-
     const player = createHlsPlayer(video, {
       src: playlist,
       loop: true,
@@ -86,10 +77,6 @@ export function useBskyHls({
     player.on('audio', setHasAudio)
     player.on('subtitles', renditions => {
       setHasSubtitleTrack(renditions.length > 0)
-    })
-    player.on('segment', () => {
-      const estimate = getBandwidthEstimate()
-      if (estimate !== undefined) BandwidthEstimate.set(estimate)
     })
     player.on('error', error => {
       if (error instanceof HlsVideoNotFoundError) {

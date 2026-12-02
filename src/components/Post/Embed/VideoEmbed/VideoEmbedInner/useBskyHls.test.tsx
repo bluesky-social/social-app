@@ -1,6 +1,5 @@
 import {act, renderHook} from '@testing-library/react-native'
 
-import * as BandwidthEstimate from './bandwidth-estimate'
 import {useBskyHls} from './useBskyHls'
 import {
   HLSFatalError,
@@ -18,7 +17,6 @@ type MockPlayer = {
 }
 
 const mockPlayers: MockPlayer[] = []
-let mockEstimate: number | undefined
 
 class MockHlsError extends Error {
   detail: string
@@ -41,15 +39,10 @@ class MockHlsUnsupportedError extends MockHlsError {
   }
 }
 
-jest.mock('./bandwidth-estimate', () => ({get: jest.fn(), set: jest.fn()}))
 jest.mock('@bsky.app/hls', () => ({
   HlsError: MockHlsError,
   VideoNotFoundError: MockVideoNotFoundError,
   HlsUnsupportedError: MockHlsUnsupportedError,
-  getBandwidthEstimate: () => mockEstimate,
-  setBandwidthEstimate: (value: number) => {
-    mockEstimate = value
-  },
   createHlsPlayer: (_video: unknown, options: Record<string, unknown>) => {
     const listeners = new Map<string, Listener>()
     const player: MockPlayer = {
@@ -122,9 +115,6 @@ beforeAll(() => {
 
 beforeEach(() => {
   mockPlayers.length = 0
-  mockEstimate = undefined
-  jest.mocked(BandwidthEstimate.get).mockReset()
-  jest.mocked(BandwidthEstimate.set).mockReset()
 })
 
 it('does nothing when disabled', () => {
@@ -144,15 +134,6 @@ it('creates a looping player that resumes from the start time', () => {
   expect(hook.result.current.loop).toBe(true)
   hook.unmount()
   expect(player().destroy).toHaveBeenCalledTimes(1)
-})
-
-it('carries over the bandwidth estimate in both directions', () => {
-  jest.mocked(BandwidthEstimate.get).mockReturnValue(2e6)
-  setup()
-  expect(mockEstimate).toBe(2e6)
-  mockEstimate = 3e6
-  emit('segment')
-  expect(BandwidthEstimate.set).toHaveBeenCalledWith(3e6)
 })
 
 it('reports whether there is an audio track', () => {
