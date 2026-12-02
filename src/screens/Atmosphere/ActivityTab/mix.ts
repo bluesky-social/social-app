@@ -1,6 +1,7 @@
 import {type ModerationUI} from '@bsky/sdk/moderation'
 
 import {type ActivityRow} from '#/screens/Atmosphere/activity/rows'
+import {type AtmosphereInterstitial} from '#/screens/Atmosphere/metrics/types'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 
 /** One recommendation from the recommended activity endpoint. */
@@ -28,7 +29,7 @@ const INTERSTITIAL_EVERY = 15
  */
 export type ActivityFeedInterstitial = {
   key: string
-  type: 'featuredApps' | 'recommendedPhotos' | 'recommendedPublications'
+  type: AtmosphereInterstitial
 }
 
 export type ActivityFeedRow =

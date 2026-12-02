@@ -19,6 +19,7 @@ import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content
 import {
   AtmosphereContentItem,
   useLogContentImpression,
+  useLogInterstitialSeen,
 } from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {atoms as a, useTheme} from '#/alf'
@@ -79,16 +80,19 @@ export function ActivityTab({
       )
     }
     if (row.kind === 'recommended') {
-      const {content, moderation} = row.item
-      if (moderation.blur) return
-      return getContentMetricContextProps(content.type, content.view, {
-        position,
-      })
+      if (row.item.moderation.blur) return
+      return getRecommendedMetricContext(row.item, row.eyebrow, position)
     }
   })
+  const logInterstitialSeen = useLogInterstitialSeen(rows, row =>
+    row.kind === 'interstitial'
+      ? {key: row.key, interstitial: row.interstitial.type}
+      : undefined,
+  )
   const onItemSeen = useNonReactiveCallback(
     (row: ActivityFeedRow, position: number | undefined) => {
       logImpression(row, position)
+      logInterstitialSeen(row, position)
       if (row.kind === 'recommended') {
         feedback.onItemSeen(row.item, row.recommendationPosition)
       }
@@ -235,8 +239,24 @@ function ActivityFeedItem({
   }
 }
 
+/**
+ * A recommendation's metric context, marked with where it sits and the source
+ * that picked it. `eyebrow` is set on recommendations mixed into activity.
+ */
+function getRecommendedMetricContext(
+  {content, feedContext}: RecommendedItem,
+  eyebrow: boolean,
+  position: number,
+) {
+  return getContentMetricContextProps(content.type, content.view, {
+    position,
+    recommendationPlacement: eyebrow ? 'mixed' : 'tail',
+    recommendationSource: feedContext?.split(':')[0] || undefined,
+  })
+}
+
 function RecommendedRow({
-  item: {content, moderation, feedContext},
+  item,
   eyebrow,
   position,
   feedback,
@@ -246,6 +266,7 @@ function RecommendedRow({
   position: number
   feedback: AtmosphereFeedback | undefined
 }) {
+  const {content, moderation, feedContext} = item
   const t = useTheme()
   return (
     <View
@@ -265,9 +286,7 @@ function RecommendedRow({
       )}
       <ActivityContentHider moderation={moderation}>
         <AtmosphereContentItem
-          item={getContentMetricContextProps(content.type, content.view, {
-            position,
-          })}>
+          item={getRecommendedMetricContext(item, eyebrow, position)}>
           <AtmosphereFeedbackProvider value={feedback}>
             <ActivityContentCard content={content} />
           </AtmosphereFeedbackProvider>

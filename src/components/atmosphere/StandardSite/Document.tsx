@@ -28,7 +28,6 @@ import {InlineLinkText, Link} from '#/components/Link'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
-import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
 
@@ -73,7 +72,6 @@ export function Document({
   onShareCallback,
   style,
 }: DocumentProps) {
-  const ax = useAnalytics()
   const {t: l} = useLingui()
   const t = useTheme()
   const haptics = useHaptics()
@@ -89,14 +87,12 @@ export function Document({
     onPress: () => {
       haptics.tap()
       onPressCallback?.('card')
-      ax.metric('embed:standardSite:article:press', {url: view.uri})
     },
     onLongPress: IS_NATIVE
       ? () => {
           haptics.longPress()
           onShareCallback?.()
           void shareUrl(view.uri)
-          ax.metric('embed:standardSite:article:longPress', {url: view.uri})
         }
       : undefined,
   }

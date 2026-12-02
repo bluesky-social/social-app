@@ -12,6 +12,7 @@ import {type FeedDescriptor} from '#/state/queries/post-feed'
 import {
   type AtmosphereAppMetricContext,
   type AtmosphereContentMetricContext,
+  type AtmosphereInterstitial,
   type AtmosphereMetricContext,
   type AtmosphereTab,
 } from '#/screens/Atmosphere/metrics/types'
@@ -1539,7 +1540,8 @@ export type Events = {
      * - `tap`: the user pressed the tab.
      * - `swipe`: the user swiped the pager to the tab, which only native
      *   does.
-     * - `seeMoreApps`: Explore's "See more" on featured apps opened Apps.
+     * - `seeMoreApps`: the featured apps interstitial's "View all apps"
+     *   opened Apps.
      */
     reason: 'focus' | 'tap' | 'swipe' | 'seeMoreApps'
   }
@@ -1561,9 +1563,10 @@ export type Events = {
     endReason: 'switched' | 'blurred' | 'backgrounded'
   }
   /**
-   * For You, Activity and the activity list only. Each uri
-   * counts once until its list is unmounted, regardless of position or
-   * activity group. Switching tabs does not reset the count.
+   * Activity feed rows and the activity list only, not content inside
+   * interstitials or the live now row. Each uri counts once until its list is
+   * unmounted, regardless of position or activity group. Switching tabs does
+   * not reset the count.
    *
    * List waits 500 ms. Native needs 40% of the row visible; web needs any part
    * visible above the bottom 200px of the browser viewport. The platforms use
@@ -1578,8 +1581,8 @@ export type Events = {
    * The user pressed a content card. Repeated presses count again. `external`
    * does not confirm that its site or app opened, or that the content was read.
    *
-   * Presses can occur without an impression, including Explore and revealed
-   * blurred cards. Dividing presses by impressions does not give the share of
+   * Presses can occur without an impression, including content in
+   * interstitials and the live now row, and revealed blurred cards. Dividing presses by impressions does not give the share of
    * shown cards that were pressed. Opening an article from an iOS link preview
    * is not counted (bluesky-social/toolbox#95; not tested on-device).
    */
@@ -1687,6 +1690,18 @@ export type Events = {
       | 'report'
     /** `report` only: the collection of the record being reported. */
     reportCollection?: string
+  }
+  /**
+   * An interstitial's slot in the Activity feed was seen, once per slot until
+   * the feed is unmounted, with the same visibility rules and inactive-tab
+   * handling as `atmosphere:content:impression`. It counts the slot, even
+   * while it's still loading. An interstitial with nothing to show renders
+   * nothing, which never counts on native but may on web.
+   */
+  'atmosphere:interstitial:seen': AtmosphereMetricContext & {
+    interstitial: AtmosphereInterstitial
+    /** 0-based, in the feed's rows. */
+    position: number
   }
   /** The user opened an activity group's full list via its content count. */
   'atmosphere:activity:viewAll': AtmosphereMetricContext & {

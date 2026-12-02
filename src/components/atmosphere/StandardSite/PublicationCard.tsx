@@ -30,7 +30,6 @@ import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Che
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {InlineLinkText, Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
-import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
 
@@ -59,7 +58,6 @@ export function PublicationCard({
     /** In a gallery, makes the icon link the slide's focus target. */
     focusProps?: ItemFocusProps
   }) {
-  const ax = useAnalytics()
   const t = useTheme()
   const {t: l} = useLingui()
   const haptics = useHaptics()
@@ -82,16 +80,12 @@ export function PublicationCard({
     onPress: () => {
       haptics.tap()
       onPressCallback?.('card')
-      ax.metric('embed:standardSite:publication:press', {url: view.uri})
     },
     onLongPress: IS_NATIVE
       ? () => {
           haptics.longPress()
           onShareCallback?.()
           void shareUrl(view.uri)
-          ax.metric('embed:standardSite:publication:longPress', {
-            url: view.uri,
-          })
         }
       : undefined,
   }

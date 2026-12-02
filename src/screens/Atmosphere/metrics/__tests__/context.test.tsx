@@ -7,6 +7,7 @@ import {
   useAtmosphereMetricsSnapshot,
   useLogContentImpression,
   useLogContentPress,
+  useLogInterstitialSeen,
 } from '../context'
 
 const mockMetric = jest.fn()
@@ -147,6 +148,47 @@ describe('useLogContentImpression', () => {
     const {result} = renderHook(() => useLogContentImpression([ITEM], getItem))
     result.current(ITEM, 0)
     expect(mockMetric).not.toHaveBeenCalled()
+  })
+})
+
+describe('useLogInterstitialSeen', () => {
+  it('logs each interstitial slot once, ignoring other rows', () => {
+    type FeedRow =
+      | {kind: 'activity'; key: string}
+      | {kind: 'interstitial'; key: string; type: 'featuredApps'}
+    const rows: FeedRow[] = [
+      {kind: 'activity', key: 'a1'},
+      {kind: 'interstitial', key: 'apps', type: 'featuredApps'},
+    ]
+    const wrapper = ({children}: {children: React.ReactNode}) => (
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
+        {children}
+      </AtmosphereMetricsScope>
+    )
+    const {result} = renderHook(
+      () =>
+        useLogInterstitialSeen(rows, row =>
+          row.kind === 'interstitial'
+            ? {key: row.key, interstitial: row.type}
+            : undefined,
+        ),
+      {wrapper},
+    )
+
+    result.current(rows[0], 0)
+    result.current(rows[1], 1)
+    result.current(rows[1], 1)
+    expect(mockMetric.mock.calls).toEqual([
+      [
+        'atmosphere:interstitial:seen',
+        {
+          tab: 'combined',
+          surface: 'tab',
+          interstitial: 'featuredApps',
+          position: 1,
+        },
+      ],
+    ])
   })
 })
 

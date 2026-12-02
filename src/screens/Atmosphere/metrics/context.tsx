@@ -4,6 +4,7 @@ import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useAnalytics} from '#/analytics'
 import {
   type AtmosphereContentMetricContext,
+  type AtmosphereInterstitial,
   type AtmosphereMetricContext,
   type AtmosphereSurface,
 } from './types'
@@ -137,6 +138,56 @@ export function useLogContentImpression<T>(
   getItem: (item: T, position: number) => Item | undefined,
 ) {
   const ax = useAnalytics()
+  return useLogSeen(
+    items,
+    getItem,
+    item => item.uri,
+    (scope, item) =>
+      ax.metric('atmosphere:content:impression', {
+        tab: scope.tab,
+        surface: scope.surface,
+        ...item,
+      }),
+  )
+}
+
+/** Logs each interstitial slot in a list once, like content impressions. */
+export function useLogInterstitialSeen<T>(
+  items: readonly T[],
+  getSlot: (
+    item: T,
+    position: number,
+  ) => {key: string; interstitial: AtmosphereInterstitial} | undefined,
+) {
+  const ax = useAnalytics()
+  return useLogSeen(
+    items,
+    (item: T, position: number) => {
+      const slot = getSlot(item, position)
+      return slot && {...slot, position}
+    },
+    slot => slot.key,
+    (scope, {interstitial, position}) =>
+      ax.metric('atmosphere:interstitial:seen', {
+        tab: scope.tab,
+        surface: scope.surface,
+        interstitial,
+        position,
+      }),
+  )
+}
+
+/**
+ * Calls `emit` once per key while the list is mounted, using List's
+ * onItemSeen. Notifications while the scope is inactive wait until it's
+ * active, then only count entries still in the current data.
+ */
+function useLogSeen<T, E>(
+  items: readonly T[],
+  getEntry: (item: T, position: number) => E | undefined,
+  getKey: (entry: E) => string,
+  emit: (scope: Scope, entry: E) => void,
+) {
   const scope = useContext(ScopeContext)
   const seen = useRef(new Set<string>())
   const pending = useRef(new Set<string>())
@@ -148,42 +199,37 @@ export function useLogContentImpression<T>(
     }
   }, [])
 
-  const log = useNonReactiveCallback((item: Item) => {
+  const log = useNonReactiveCallback((entry: E) => {
     if (!mounted.current || !scope?.isActive) return
-    const key = impressionKey(item)
+    const key = getKey(entry)
     pending.current.delete(key)
     if (seen.current.has(key)) return
     seen.current.add(key)
-    ax.metric('atmosphere:content:impression', {
-      tab: scope.tab,
-      surface: scope.surface,
-      ...item,
-    })
+    emit(scope, entry)
   })
+  const isPending = useNonReactiveCallback((entry: E) =>
+    pending.current.has(getKey(entry)),
+  )
 
   useEffect(() => {
     if (!scope?.isActive || !pending.current.size) return
     for (const [position, row] of items.entries()) {
-      const item = getItem(row, position)
-      if (item && pending.current.has(impressionKey(item))) log(item)
+      const entry = getEntry(row, position)
+      if (entry && isPending(entry)) log(entry)
     }
     pending.current.clear()
-  }, [scope?.isActive, items, getItem, log])
+  }, [scope?.isActive, items, getEntry, isPending, log])
 
   return useNonReactiveCallback((row: T, position: number | undefined) => {
     // List callbacks can still arrive after unmount or a data replacement.
     if (!mounted.current || !scope) return
     if (position == null || items[position] !== row) return
-    const item = getItem(row, position)
-    if (!item) return
+    const entry = getEntry(row, position)
+    if (!entry) return
     if (scope.isActive) {
-      log(item)
-    } else if (!seen.current.has(impressionKey(item))) {
-      pending.current.add(impressionKey(item))
+      log(entry)
+    } else if (!seen.current.has(getKey(entry))) {
+      pending.current.add(getKey(entry))
     }
   })
-}
-
-function impressionKey(item: Item) {
-  return item.uri
 }

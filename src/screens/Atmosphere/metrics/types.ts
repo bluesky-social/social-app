@@ -82,4 +82,21 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
    * (`subjectGroup`).
    */
   activityReferrerGrouping?: 'single' | 'actorGroup' | 'subjectGroup'
+  /**
+   * Activity tab recommendations only, so it's unset on activity: `mixed`
+   * when mixed into activity, or `tail` when filling the feed after activity
+   * runs out.
+   */
+  recommendationPlacement?: 'mixed' | 'tail'
+  /**
+   * Activity tab recommendations only: the source that picked it, e.g.
+   * `atmosphere_friends`. This is the server's `feedContext` up to its first
+   * colon, which leaves out details such as topic and language. Unset when
+   * the server didn't say.
+   */
+  recommendationSource?: string
 }
+
+/** The Activity feed's interstitials, which show featured content between rows. */
+export type AtmosphereInterstitial =
+  'featuredApps' | 'recommendedPublications' | 'recommendedPhotos'
