@@ -19,6 +19,26 @@ const workletsDir = path.join(
   '.worklets',
 )
 
+type CachedTransform = {dependencies?: readonly {name: string}[]}
+
+/**
+ * Expo wraps the cache stores in `VaryingCacheStore`, which can store a
+ * registry record holding the base transform under `value` instead of the
+ * transform itself.
+ */
+type VaryRegistry = {expoVaryHead: number; value: CachedTransform}
+
+function hasMissingWorkletFile(cached: CachedTransform | VaryRegistry) {
+  const transform = 'expoVaryHead' in cached ? cached.value : cached
+  return !!transform.dependencies?.some(
+    dep =>
+      dep.name.startsWith(WORKLET_FILE_PREFIX) &&
+      !existsSync(
+        path.join(workletsDir, dep.name.slice(WORKLET_FILE_PREFIX.length)),
+      ),
+  )
+}
+
 /**
  * In bundle mode the worklets Babel plugin writes each worklet to
  * `node_modules/react-native-worklets/.worklets/<hash>.js` as a side effect
@@ -30,25 +50,14 @@ const workletsDir = path.join(
  * such hits as misses so the file gets transformed, and its worklets written,
  * again.
  */
-function withWorkletFileCheck<
-  T extends {dependencies: readonly {name: string}[]},
->(stores: readonly CacheStore<T>[]): CacheStore<T>[] {
+function withWorkletFileCheck<T extends CachedTransform>(
+  stores: readonly CacheStore<T>[],
+): CacheStore<T>[] {
   return stores.map(store => ({
     name: store.name,
     async get(key) {
       const result = await store.get(key)
-      if (
-        result?.dependencies.some(
-          dep =>
-            dep.name.startsWith(WORKLET_FILE_PREFIX) &&
-            !existsSync(
-              path.join(
-                workletsDir,
-                dep.name.slice(WORKLET_FILE_PREFIX.length),
-              ),
-            ),
-        )
-      ) {
+      if (result != null && hasMissingWorkletFile(result)) {
         return null
       }
       return result
