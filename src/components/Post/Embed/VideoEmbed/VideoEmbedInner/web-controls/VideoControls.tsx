@@ -38,7 +38,9 @@ import {VolumeControl} from './VolumeControl'
 
 export function Controls({
   videoRef,
-  hlsRef,
+  setBufferAhead,
+  setSubtitles,
+  hasAudio,
   active,
   setActive,
   focused,
@@ -129,26 +131,14 @@ export function Controls({
     }
   }, [onScreen, pause, active, play, autoplayDisabled, isGif])
 
-  // use minimal quality when not focused
+  // buffer less when not focused
   useEffect(() => {
-    if (!hlsRef.current) return
-    if (focused) {
-      // allow 30s of buffering
-      hlsRef.current.config.maxMaxBufferLength = 30
-    } else {
-      // back to what we initially set
-      hlsRef.current.config.maxMaxBufferLength = 10
-    }
-  }, [hlsRef, focused])
+    setBufferAhead(focused ? 30 : 10)
+  }, [setBufferAhead, focused])
 
   useEffect(() => {
-    if (!hlsRef.current) return
-    if (hasSubtitleTrack && subtitlesEnabled && canPlay) {
-      hlsRef.current.subtitleTrack = 0
-    } else {
-      hlsRef.current.subtitleTrack = -1
-    }
-  }, [hasSubtitleTrack, subtitlesEnabled, hlsRef, canPlay])
+    setSubtitles(hasSubtitleTrack && subtitlesEnabled && canPlay)
+  }, [hasSubtitleTrack, subtitlesEnabled, setSubtitles, canPlay])
 
   // clicking on any button should focus the player, if it's not already focused
   const drawFocus = useCallback(() => {
@@ -407,14 +397,16 @@ export function Controls({
               onPress={onPressSubtitles}
             />
           )}
-          <VolumeControl
-            muted={muted}
-            changeMuted={changeMuted}
-            hovered={volumeHovered}
-            onHover={onVolumeHover}
-            onEndHover={onVolumeEndHover}
-            drawFocus={drawFocus}
-          />
+          {hasAudio !== false && (
+            <VolumeControl
+              muted={muted}
+              changeMuted={changeMuted}
+              hovered={volumeHovered}
+              onHover={onVolumeHover}
+              onEndHover={onVolumeEndHover}
+              drawFocus={drawFocus}
+            />
+          )}
           {!IS_WEB_MOBILE_IOS && (
             <ControlButton
               active={isFullscreen}

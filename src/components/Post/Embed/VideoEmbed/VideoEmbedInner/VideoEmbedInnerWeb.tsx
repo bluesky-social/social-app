@@ -16,8 +16,10 @@ import {atoms as a} from '#/alf'
 import {AltBadgeWithDialog} from '#/components/AltBadgeWithDialog'
 import {useFullscreen} from '#/components/hooks/useFullscreen'
 import {useReportDialogMetadataContext} from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
+import {useAnalytics} from '#/analytics'
 import * as BandwidthEstimate from './bandwidth-estimate'
 import {loadHls} from './loadHls'
+import {useBskyHls} from './useBskyHls'
 import {
   HLSFatalError,
   HLSUnsupportedError,
@@ -25,6 +27,7 @@ import {
   VideoNotFoundError,
 } from './VideoEmbedInnerWeb.shared'
 import {Controls} from './web-controls/VideoControls'
+import {type WebPlayer} from './webPlayer'
 
 export {
   HLSFatalError,
@@ -54,6 +57,11 @@ export function VideoEmbedInnerWeb({
   const isGif = embed.presentation === 'gif'
   const reportDialogMetadata = useReportDialogMetadataContext()
   const playbackStartTrackedRef = useRef(false)
+  const ax = useAnalytics()
+  // Fixed for the life of the player, so the two hooks below never swap roles.
+  const [bskyHls] = useState(() =>
+    ax.features.enabled(ax.features.WebVideoBskyHlsEnable),
+  )
 
   // send error up to error boundary
   const [error, setError] = useState<Error | null>(null)
@@ -61,19 +69,35 @@ export function VideoEmbedInnerWeb({
     throw error
   }
 
-  const {hlsRef, loop, updateCuePositions} = useHLS({
+  const updateCuePositions = useCuePositions(videoRef)
+  const hlsJs = useHLS({
+    enabled: !bskyHls,
     playlist: embed.playlist,
     setHasSubtitleTrack,
     setError,
     videoRef,
     setHlsLoading,
+    updateCuePositions,
   })
+  const bsky = useBskyHls({
+    enabled: bskyHls,
+    playlist: embed.playlist,
+    videoRef,
+    startTime: lastKnownTime.current,
+    setError,
+    setHasSubtitleTrack,
+    setLoading: setHlsLoading,
+    updateCuePositions,
+  })
+  const player = bskyHls ? bsky : hlsJs
 
   useEffect(() => {
+    // @bsky.app/hls takes the start time as an option instead
+    if (bskyHls) return
     if (lastKnownTime.current && videoRef.current) {
       videoRef.current.currentTime = lastKnownTime.current
     }
-  }, [lastKnownTime])
+  }, [lastKnownTime, bskyHls])
 
   return (
     <View
@@ -119,7 +143,7 @@ export function VideoEmbedInnerWeb({
               }
             }}
             onEnded={onPlaybackEnd}
-            loop={loop}
+            loop={player.loop}
           />
           {embed.alt && (
             <figcaption id={figId} style={a.sr_only}>
@@ -132,7 +156,9 @@ export function VideoEmbedInnerWeb({
         )}
         <Controls
           videoRef={videoRef}
-          hlsRef={hlsRef}
+          setBufferAhead={player.setBufferAhead}
+          setSubtitles={player.setSubtitles}
+          hasAudio={player.hasAudio}
           active={active}
           setActive={setActive}
           focused={focused}
@@ -178,45 +204,7 @@ function canPlayBskyVideoCodecs(): boolean {
   )
 }
 
-function useHLS({
-  playlist,
-  setHasSubtitleTrack,
-  setError,
-  videoRef,
-  setHlsLoading,
-}: {
-  playlist: string
-  setHasSubtitleTrack: (v: boolean) => void
-  setError: (v: Error | null) => void
-  videoRef: React.RefObject<HTMLVideoElement | null>
-  setHlsLoading: (v: boolean) => void
-}) {
-  const [Hls, setHls] = useState<typeof HlsTypes.default | undefined>(undefined)
-  useEffect(() => {
-    let cancelled = false
-    setHlsLoading(true)
-    void loadHls().then(
-      loadedHls => {
-        if (cancelled) return
-        setHls(() => loadedHls)
-        setHlsLoading(false)
-      },
-      error => {
-        if (cancelled) return
-        setHlsLoading(false)
-        setError(
-          error instanceof Error
-            ? error
-            : new Error('Failed to load video player', {cause: error}),
-        )
-      },
-    )
-    return () => {
-      cancelled = true
-    }
-  }, [setError, setHlsLoading])
-
-  const hlsRef = useRef<HlsTypes.default | undefined>(undefined)
+function useCuePositions(videoRef: React.RefObject<HTMLVideoElement | null>) {
   const controlsVisibleRef = useRef(false)
 
   /**
@@ -226,13 +214,14 @@ function useHLS({
    * are visible to avoid occlusion by the scrub bar.
    *
    * Called from two sites:
-   * - SUBTITLE_FRAG_PROCESSED: applies positioning to newly loaded cues
+   * - when cues load (hls.js SUBTITLE_FRAG_PROCESSED, or the <track> load
+   *   event with @bsky.app/hls): applies positioning to the new cues
    * - VideoControls effect: updates positioning when controls show/hide
    */
   const updateCuePositions = useCallback(
     (controlsVisible?: boolean) => {
       if (controlsVisible != null) {
-        // save controlsVisible state so that when it's called from SUBTITLE_FRAG_PROCESSED,
+        // save controlsVisible state so that when it's called as cues load,
         // the most recent value is used (as we won't know the control state there)
         controlsVisibleRef.current = controlsVisible
       }
@@ -258,6 +247,54 @@ function useHLS({
     },
     [videoRef],
   )
+  return updateCuePositions
+}
+
+function useHLS({
+  enabled,
+  playlist,
+  setHasSubtitleTrack,
+  setError,
+  videoRef,
+  setHlsLoading,
+  updateCuePositions,
+}: {
+  enabled: boolean
+  playlist: string
+  setHasSubtitleTrack: (v: boolean) => void
+  setError: (v: Error | null) => void
+  videoRef: React.RefObject<HTMLVideoElement | null>
+  setHlsLoading: (v: boolean) => void
+  updateCuePositions: () => void
+}): WebPlayer {
+  const [Hls, setHls] = useState<typeof HlsTypes.default | undefined>(undefined)
+  useEffect(() => {
+    if (!enabled) return
+    let cancelled = false
+    setHlsLoading(true)
+    void loadHls().then(
+      loadedHls => {
+        if (cancelled) return
+        setHls(() => loadedHls)
+        setHlsLoading(false)
+      },
+      error => {
+        if (cancelled) return
+        setHlsLoading(false)
+        setError(
+          error instanceof Error
+            ? error
+            : new Error('Failed to load video player', {cause: error}),
+        )
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [enabled, setError, setHlsLoading])
+
+  const hlsRef = useRef<HlsTypes.default | undefined>(undefined)
+
   const [lowQualityFragments, setLowQualityFragments] = useState<
     HlsTypes.Fragment[]
   >([])
@@ -489,8 +526,13 @@ function useHLS({
   }, [videoRef, flushOnLoop, hasLowQualityFragmentAtStart])
 
   return {
-    hlsRef,
     loop: !hasLowQualityFragmentAtStart,
-    updateCuePositions,
+    hasAudio: undefined,
+    setBufferAhead: seconds => {
+      if (hlsRef.current) hlsRef.current.config.maxMaxBufferLength = seconds
+    },
+    setSubtitles: shown => {
+      if (hlsRef.current) hlsRef.current.subtitleTrack = shown ? 0 : -1
+    },
   }
 }

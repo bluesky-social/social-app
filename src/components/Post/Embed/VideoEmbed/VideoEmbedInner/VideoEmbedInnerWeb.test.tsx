@@ -10,6 +10,19 @@ jest.mock('./VideoEmbedInnerWeb', () =>
 )
 jest.mock('./loadHls', () => ({loadHls: jest.fn()}))
 jest.mock('./bandwidth-estimate', () => ({get: jest.fn(), set: jest.fn()}))
+jest.mock('./useBskyHls', () => ({
+  useBskyHls: () => ({
+    loop: true,
+    hasAudio: undefined,
+    setBufferAhead: () => {},
+    setSubtitles: () => {},
+  }),
+}))
+jest.mock('#/analytics', () => ({
+  useAnalytics: () => ({
+    features: {enabled: () => false, WebVideoBskyHlsEnable: 'test'},
+  }),
+}))
 jest.mock('#/alf', () => ({atoms: {}}))
 jest.mock('#/components/AltBadgeWithDialog', () => ({
   AltBadgeWithDialog: () => null,
