@@ -139,7 +139,7 @@ export function ReportSubjectPreview({
             <Text style={[a.text_md]}>
               <Trans>Content unavailable</Trans>
             </Text>
-            {to ? (
+            {to && currentAccount?.status !== 'takendown' ? (
               <View style={[a.align_start]}>
                 <Link
                   testID="moderationInboxOpenContent"
