@@ -321,7 +321,20 @@ let PostFeed = ({
   }, [lastFetchedAt])
 
   const checkForNew = useNonReactiveCallback(async () => {
-    if (!data?.pages[0] || isFetching || !onHasNew || !enabled || disablePoll) {
+    /*
+     * An empty feed with a cursor is still being topped up by
+     * `useAutoPagination`. Refetching it from the top here would cancel that
+     * top-up and throw its pages away, and the empty result would trigger
+     * another check, looping forever.
+     */
+    if (
+      !data?.pages[0] ||
+      isFetching ||
+      (isEmpty && hasNextPage) ||
+      !onHasNew ||
+      !enabled ||
+      disablePoll
+    ) {
       return
     }
 
