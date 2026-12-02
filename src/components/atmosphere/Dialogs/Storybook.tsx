@@ -2,9 +2,9 @@ import {View} from 'react-native'
 import {type AtUriString} from '@atproto/syntax'
 
 import {atoms as a} from '#/alf'
-import {AboutAtmosphereDialog} from '#/components/atmosphere/AboutAtmosphereDialog'
-import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
-import {base as gallery} from '#/components/atmosphere/GalleryCardStorybook'
+import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
+import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
+import {base as gallery} from '#/components/atmosphere/Grain/Storybook'
 import {
   document,
   publication,

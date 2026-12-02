@@ -12,13 +12,13 @@ import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
-import {KnownLikers} from '#/components/atmosphere/KnownLikers'
-import {LikeButton} from '#/components/atmosphere/LikeButton'
+import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
+import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {
   toSubscribableView,
   useAtmosphereLike,
   useAtmosphereLiked,
-} from '#/components/atmosphere/likes'
+} from '#/components/atmosphere/Likes/useAtmosphereLike'
 import {MetaLine} from '#/components/atmosphere/StandardSite/MetaLine'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'

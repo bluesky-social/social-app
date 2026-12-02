@@ -123,16 +123,16 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-gallery',
         title: 'Gallery',
         component: lazy(() =>
-          import('#/components/atmosphere/GalleryCardStorybook').then(
-            module => ({default: module.GalleryCardStorybook}),
-          ),
+          import('#/components/atmosphere/Grain/Storybook').then(module => ({
+            default: module.GalleryCardStorybook,
+          })),
         ),
       },
       {
         id: 'atmosphere-dialogs',
         title: 'Dialogs',
         component: lazy(() =>
-          import('#/components/atmosphere/DialogsStorybook').then(module => ({
+          import('#/components/atmosphere/Dialogs/Storybook').then(module => ({
             default: module.AtmosphereDialogsStorybook,
           })),
         ),

@@ -4,7 +4,7 @@ import {render as baseRender, screen} from '@testing-library/react-native'
 
 import {shareUrl} from '#/lib/sharing'
 import {type app} from '#/lexicons'
-import {PublicationCard} from './PublicationCard'
+import {PublicationCard} from '../PublicationCard'
 
 let mockIsNative = false
 const mockLongPresses: (() => void)[] = []
@@ -33,7 +33,7 @@ jest.mock('#/state/session', () => ({
 jest.mock('#/components/atmosphere/moderation', () => ({
   isActorHidden: () => false,
 }))
-jest.mock('#/components/atmosphere/likes', () => ({
+jest.mock('#/components/atmosphere/Likes/useAtmosphereLike', () => ({
   toSubscribableView: (view: {subscriptionCount?: number}) => ({
     likeCount: view.subscriptionCount,
   }),
@@ -68,9 +68,12 @@ jest.mock('#/components/Button', () => ({
   ButtonIcon: () => null,
   ButtonText: () => null,
 }))
-jest.mock('#/components/atmosphere/AtmosphereFirstActionWelcomeDialog', () => ({
-  AtmosphereFirstActionWelcomeDialog: () => null,
-}))
+jest.mock(
+  '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
+  () => ({
+    AtmosphereFirstActionWelcomeDialog: () => null,
+  }),
+)
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
 }))

@@ -93,10 +93,13 @@ jest.mock('#/state/session', () => ({
 jest.mock('#/ageAssurance', () => ({
   useAgeAssurance: () => ({Access: {Full: 'full'}, state: {access: 'full'}}),
 }))
-jest.mock('#/components/atmosphere/AtmosphereFirstActionWelcomeDialog', () => ({
-  useAtmosphereFirstActionWelcome: () => ({onCreate: () => {}}),
-  AtmosphereFirstActionWelcomeDialog: () => null,
-}))
+jest.mock(
+  '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
+  () => ({
+    useAtmosphereFirstActionWelcome: () => ({onCreate: () => {}}),
+    AtmosphereFirstActionWelcomeDialog: () => null,
+  }),
+)
 jest.mock('#/components/Dialog', () => ({
   useDialogControl: () => ({open: mockOpenPhotoDialog}),
 }))

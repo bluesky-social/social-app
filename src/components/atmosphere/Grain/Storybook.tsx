@@ -18,10 +18,11 @@ export function asUri(value: string) {
 }
 
 export const kawaii = asUri(
-  Asset.fromModule(require('../../../assets/kawaii.png')).uri,
+  Asset.fromModule(require('../../../../assets/kawaii.png')).uri,
 )
 export const welcome = asUri(
-  Asset.fromModule(require('../../../assets/images/welcome-modal-bg.jpg')).uri,
+  Asset.fromModule(require('../../../../assets/images/welcome-modal-bg.jpg'))
+    .uri,
 )
 
 /*

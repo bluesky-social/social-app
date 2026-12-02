@@ -20,7 +20,7 @@ import {
   type AtmosphereFirstActionSubject,
   type AtmosphereFirstActionWelcomeControl,
   useAtmosphereFirstActionWelcome,
-} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
+} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
 import * as Toast from '#/components/Toast'
 import {type app, type com, site, social} from '#/lexicons'
 

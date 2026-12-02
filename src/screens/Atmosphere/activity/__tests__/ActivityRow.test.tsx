@@ -187,7 +187,7 @@ jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => ({
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: () => null,
 }))
-jest.mock('#/components/atmosphere/GalleryCard', () => ({
+jest.mock('#/components/atmosphere/Grain/GalleryCard', () => ({
   GalleryCard: () => null,
 }))
 jest.mock('../components/LivestreamCard', () => ({

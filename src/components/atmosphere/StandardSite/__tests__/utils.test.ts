@@ -4,7 +4,7 @@ import {
   isStandardSiteDocumentUri,
   isStandardSiteEmbed,
   isStandardSitePublicationUri,
-} from './utils'
+} from '../utils'
 
 const CID = 'bafyreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti'
 

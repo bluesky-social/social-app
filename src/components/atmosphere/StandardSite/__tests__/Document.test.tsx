@@ -2,7 +2,7 @@ import {render} from '@testing-library/react-native'
 
 import {shareUrl} from '#/lib/sharing'
 import {type app} from '#/lexicons'
-import {Document} from './Document'
+import {Document} from '../Document'
 
 let mockIsNative = false
 const mockLongPresses: (() => void)[] = []
@@ -39,19 +39,22 @@ jest.mock('#/components/Link', () => {
   return {Link: MockLink, InlineLinkText: MockLink}
 })
 jest.mock('#/components/Typography', () => ({Text: () => null}))
-jest.mock('#/components/atmosphere/LikeButton', () => ({
+jest.mock('#/components/atmosphere/Likes/LikeButton', () => ({
   LikeButton: () => null,
 }))
-jest.mock('#/components/atmosphere/likes', () => ({
+jest.mock('#/components/atmosphere/Likes/useAtmosphereLike', () => ({
   toSubscribableView: () => ({}),
   useAtmosphereLike: () => ({canLike: false}),
   useAtmosphereLiked: () => false,
 }))
-jest.mock('#/components/atmosphere/AtmosphereFirstActionWelcomeDialog', () => ({
-  AtmosphereFirstActionWelcomeDialog: () => null,
-}))
+jest.mock(
+  '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
+  () => ({
+    AtmosphereFirstActionWelcomeDialog: () => null,
+  }),
+)
 jest.mock('#/components/Menu', () => ({}))
-jest.mock('#/components/atmosphere/KnownLikers', () => ({
+jest.mock('#/components/atmosphere/Likes/KnownLikers', () => ({
   KnownLikers: () => null,
 }))
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({

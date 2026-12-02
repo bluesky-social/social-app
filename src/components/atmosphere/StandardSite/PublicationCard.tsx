@@ -17,7 +17,7 @@ import {
   toSubscribableView,
   useAtmosphereLike,
   useAtmosphereLikeCount,
-} from '#/components/atmosphere/likes'
+} from '#/components/atmosphere/Likes/useAtmosphereLike'
 import {isActorHidden} from '#/components/atmosphere/moderation'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'

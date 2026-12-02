@@ -18,12 +18,12 @@ import {
   useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme, web} from '#/alf'
+import {getGalleryImages} from '#/components/atmosphere/content'
 import {
   type AtmosphereFirstActionSubject,
   AtmosphereFirstActionWelcomeDialog,
-} from '#/components/atmosphere/AtmosphereFirstActionWelcomeDialog'
-import {getGalleryImages} from '#/components/atmosphere/content'
-import {useAtmosphereLike} from '#/components/atmosphere/likes'
+} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
+import {useAtmosphereLike} from '#/components/atmosphere/Likes/useAtmosphereLike'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {useStatefulDialogControl} from '#/components/dialogs/Context'

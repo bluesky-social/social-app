@@ -29,7 +29,7 @@ jest.mock('#/env', () =>
   ),
 )
 jest.mock('#/lib/hooks/useOpenLink', () => ({useOpenLink: () => mockOpenLink}))
-jest.mock('#/components/atmosphere/likes', () => ({
+jest.mock('#/components/atmosphere/Likes/useAtmosphereLike', () => ({
   useAtmosphereLike: (view: {likeCount?: number}) => ({
     canLike: false,
     isLiked: false,
@@ -37,9 +37,12 @@ jest.mock('#/components/atmosphere/likes', () => ({
     toggle: () => {},
   }),
 }))
-jest.mock('#/components/atmosphere/AtmosphereFirstActionWelcomeDialog', () => ({
-  AtmosphereFirstActionWelcomeDialog: () => null,
-}))
+jest.mock(
+  '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
+  () => ({
+    AtmosphereFirstActionWelcomeDialog: () => null,
+  }),
+)
 jest.mock('#/components/dialogs/Context', () => ({
   useStatefulDialogControl: () => ({}),
 }))

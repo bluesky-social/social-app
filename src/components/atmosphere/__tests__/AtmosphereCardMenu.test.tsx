@@ -7,7 +7,7 @@ import {
 } from '#/screens/Atmosphere/metrics/context'
 import * as Menu from '#/components/Menu'
 import {type app, place, site, social} from '#/lexicons'
-import {AtmosphereCardMenu} from './AtmosphereCardMenu'
+import {AtmosphereCardMenu} from '../AtmosphereCardMenu'
 
 const mockOpenLink = jest.fn()
 const mockUseOpenLink = jest.fn(

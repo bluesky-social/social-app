@@ -19,9 +19,9 @@ import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
-import {GalleryCountPills} from '#/components/atmosphere/GalleryCountPills'
-import {KnownLikers} from '#/components/atmosphere/KnownLikers'
-import {LikeButton} from '#/components/atmosphere/LikeButton'
+import {GalleryCountPills} from '#/components/atmosphere/Grain/GalleryCountPills'
+import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
+import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as Gallery from '#/components/Gallery'

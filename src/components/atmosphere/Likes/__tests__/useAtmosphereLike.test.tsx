@@ -6,7 +6,7 @@ import {act, renderHook} from '@testing-library/react-native'
 import {
   toSubscribableView,
   useAtmosphereLike,
-} from '#/components/atmosphere/likes'
+} from '#/components/atmosphere/Likes/useAtmosphereLike'
 import {type app, site} from '#/lexicons'
 
 const mockCreate = jest.fn()
@@ -23,9 +23,12 @@ jest.mock('#/screens/Atmosphere/feedback', () => ({
 jest.mock('#/screens/Atmosphere/metrics/context', () => ({
   useLogContentAction: () => () => {},
 }))
-jest.mock('#/components/atmosphere/AtmosphereFirstActionWelcomeDialog', () => ({
-  useAtmosphereFirstActionWelcome: () => ({onCreate: () => {}}),
-}))
+jest.mock(
+  '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
+  () => ({
+    useAtmosphereFirstActionWelcome: () => ({onCreate: () => {}}),
+  }),
+)
 jest.mock('#/components/Toast', () => ({show: () => {}}))
 jest.mock('#/logger', () => ({logger: {error: () => {}}}))
 
