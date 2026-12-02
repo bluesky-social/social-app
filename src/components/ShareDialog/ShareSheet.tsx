@@ -25,27 +25,23 @@ import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAgeAssurance} from '#/ageAssurance'
 import {useAnalytics} from '#/analytics'
-import {IS_IOS, IS_NATIVE} from '#/env'
+import {IS_IOS} from '#/env'
 import {account} from '#/storage'
 import {SHEET_GUTTER} from './const'
 import {RecentChats, useRecentChats} from './RecentChats'
-import {type ShareAction, ShareRow} from './ShareRow'
+import {type ShareAction, type ShareAppTile, ShareRow} from './ShareRow'
 import {type ShareSubject} from './types'
 import {useInstalledSharePlatforms} from './useInstalledSharePlatforms'
-
-/**
- * Whether to open the share sheet. It's native only, and behind
- * `share_destinations:enable`. Where it's off, keep the old share action.
- */
-export function useShareSheetEnabled() {
-  const ax = useAnalytics()
-  return IS_NATIVE && ax.features.enabled(ax.features.ShareDestinationsEnable)
-}
 
 type ShareSheetProps = {
   subject: ShareSubject
   /** Extra actions after "Copy link", e.g. a post's Save toggle. */
   actions?: ShareAction[]
+  /**
+   * Brand tiles before the installed apps, e.g. a post's Instagram Story.
+   * Hidden with the apps for logged-in-only subjects.
+   */
+  appTiles?: ShareAppTile[]
   /**
    * Runs when it's shared to an app, copied or sent to the system share
    * sheet. Not run for chats.
@@ -59,7 +55,7 @@ type ShareSheetProps = {
 
 /**
  * The share sheet, for opening with `control` from a button or another menu.
- * Only render it where `useShareSheetEnabled` is true.
+ * Native only.
  */
 export function ShareSheet({
   control,
@@ -80,6 +76,7 @@ export function ShareSheet({
 export function ShareSheetOuter({
   subject,
   actions = [],
+  appTiles = [],
   onShare = () => {},
   onBeforeSendToChat,
   children,
@@ -200,6 +197,7 @@ export function ShareSheetOuter({
         onOpenDmSearch={onOpenDmSearch}
         onSelectRecentChat={onSelectRecentChat}
         actions={allActions}
+        appTiles={appTiles}
         subject={subject}
         onShare={onShare}>
         {children}
@@ -223,6 +221,7 @@ function ShareSheetBody({
   onOpenDmSearch,
   onSelectRecentChat,
   actions,
+  appTiles,
   subject,
   onShare,
   children,
@@ -232,6 +231,8 @@ function ShareSheetBody({
   onOpenDmSearch: () => void
   onSelectRecentChat: (conversation: string, position: number) => void
   actions: ShareAction[]
+  /** Hidden with the apps for logged-in-only subjects. */
+  appTiles: ShareAppTile[]
   subject: ShareSubject
   onShare: () => void
   children?: React.ReactNode
@@ -279,6 +280,7 @@ function ShareSheetBody({
           // Logged-out viewers can't open it, so only link options show
           showApps={!subject.loggedInOnlyNotice}
           actions={actions}
+          appTiles={subject.loggedInOnlyNotice ? [] : appTiles}
           subject={subject}
           onShare={onShare}
           overChats={showChatGrid}

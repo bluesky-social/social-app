@@ -83,10 +83,7 @@ let ShareMenuItems = ({
    * has one (e.g. Safari, and Chrome on Mac and Windows; not desktop Firefox).
    */
   const canShareVia =
-    IS_WEB &&
-    gtMobile &&
-    typeof navigator?.share === 'function' &&
-    ax.features.enabled(ax.features.ShareDestinationsEnable)
+    IS_WEB && gtMobile && typeof navigator?.share === 'function'
 
   const onShareVia = () => {
     ax.metric('share:press:nativeShare', {
