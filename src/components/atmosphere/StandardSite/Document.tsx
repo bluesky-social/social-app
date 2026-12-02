@@ -8,6 +8,7 @@ import {makeProfileLink} from '#/lib/routes/links'
 import {shareUrl} from '#/lib/sharing'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
+import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
@@ -21,6 +22,7 @@ import {
 import {MetaLine} from '#/components/atmosphere/StandardSite/MetaLine'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
+import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {CheckThick_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
@@ -285,6 +287,8 @@ function PublicationHeader({
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
+  const logPress = useLogContentPress()
+  const onAuthorPress = useCardAuthorPress()
   const handle = author && sanitizeHandle(author.handle, '@')
   const publicationLabel = l({
     message: `Open publication: ${publication.title}`,
@@ -306,6 +310,7 @@ function PublicationHeader({
         testID="documentPublicationIcon"
         to={publication.uri}
         shouldProxy
+        onPress={() => logPress('external', 'publication')}
         label={publicationLabel}
         accessibilityHint=""
         style={[a.rounded_sm]}>
@@ -317,6 +322,7 @@ function PublicationHeader({
             testID="documentPublication"
             to={publication.uri}
             shouldProxy
+            onPress={() => logPress('external', 'publication')}
             disableMismatchWarning
             label={publicationLabel}
             emoji
@@ -341,6 +347,7 @@ function PublicationHeader({
               <InlineLinkText
                 testID="documentAuthor"
                 to={makeProfileLink(author)}
+                onPress={() => onAuthorPress(author.did)}
                 label={l`View profile of ${handle}`}
                 style={[
                   a.text_xs,

@@ -23,6 +23,7 @@ import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {isStandardSitePublicationUri} from '#/components/atmosphere/StandardSite/utils'
+import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {AvatarStack} from '#/components/AvatarStack'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {type ItemFocusProps} from '#/components/Gallery'
@@ -180,6 +181,7 @@ export function PublicationCard({
 function Byline({view, author}: {view: PublicationView; author?: Profile}) {
   const {t: l} = useLingui()
   const t = useTheme()
+  const onAuthorPress = useCardAuthorPress()
   const provider = getAtmosphereProvider(view.providerId)
   const handle = author && sanitizeHandle(author.handle, '@')
 
@@ -200,6 +202,7 @@ function Byline({view, author}: {view: PublicationView; author?: Profile}) {
     <InlineLinkText
       testID="publicationAuthor"
       to={makeProfileLink(author)}
+      onPress={() => onAuthorPress(author.did)}
       label={l`View profile of ${handle}`}
       style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
       {handle}

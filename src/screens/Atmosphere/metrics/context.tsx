@@ -6,6 +6,7 @@ import {
   type AtmosphereContentMetricContext,
   type AtmosphereInterstitial,
   type AtmosphereMetricContext,
+  type AtmosphereProfilePressSource,
   type AtmosphereSurface,
 } from './types'
 
@@ -63,10 +64,21 @@ export function useLogContentPress() {
   const content = useAtmosphereContentContext()
   return (
     destination: 'external' | 'photoDialog',
-    source: 'card' | 'cta' = 'card',
+    source: 'card' | 'cta' | 'publication' = 'card',
   ) => {
     if (content)
       ax.metric('atmosphere:content:press', {...content, destination, source})
+  }
+}
+
+/** Logs a press on a link to someone's profile, if in Atmosphere. */
+export function useLogProfilePress(source: AtmosphereProfilePressSource) {
+  const ax = useAnalytics()
+  const context = useAtmosphereMetricContext()
+  return (profileDid: string) => {
+    if (context) {
+      ax.metric('atmosphere:profile:press', {...context, profileDid, source})
+    }
   }
 }
 

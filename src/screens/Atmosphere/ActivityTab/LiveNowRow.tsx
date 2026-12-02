@@ -1,3 +1,4 @@
+import {useEffect, useRef} from 'react'
 import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
@@ -7,8 +8,10 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
+  useAtmosphereIsActive,
   useAtmosphereMetricContext,
   useLogContentPress,
+  useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
@@ -35,6 +38,7 @@ const STREAMPLACE_GO_LIVE_URL = 'https://stream.place/live'
 export function LiveNowRow({livestreams}: {livestreams: Livestream[]}) {
   const {t: l} = useLingui()
   const t = useTheme()
+  useLogLiveNowSeen(livestreams.length)
 
   if (!livestreams.length) return null
 
@@ -80,6 +84,22 @@ export function LiveNowRow({livestreams}: {livestreams: Livestream[]}) {
   )
 }
 
+/**
+ * Logs the row once per mount, the first time it shows streams while the tab
+ * is in view. It sits at the top of the feed, so showing it counts as seen.
+ */
+function useLogLiveNowSeen(streamCount: number) {
+  const ax = useAnalytics()
+  const context = useAtmosphereMetricContext()
+  const isActive = useAtmosphereIsActive()
+  const logged = useRef(false)
+  useEffect(() => {
+    if (logged.current || !context || !isActive || !streamCount) return
+    logged.current = true
+    ax.metric('atmosphere:liveNow:seen', {...context, streamCount})
+  }, [ax, context, isActive, streamCount])
+}
+
 function LiveNowItem({
   livestream: {view},
   position,
@@ -92,7 +112,10 @@ function LiveNowItem({
 }) {
   return (
     <AtmosphereContentItem
-      item={getContentMetricContextProps('livestream', view, {position})}>
+      item={getContentMetricContextProps('livestream', view, {
+        position,
+        section: 'liveNow',
+      })}>
       <LiveNowItemInner view={view} focusProps={focusProps} />
     </AtmosphereContentItem>
   )
@@ -107,8 +130,7 @@ function LiveNowItemInner({
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
-  const ax = useAnalytics()
-  const metricContext = useAtmosphereMetricContext()
+  const logProfilePress = useLogProfilePress('liveNowRow')
   const logPress = useLogContentPress()
   const author = getAssociatedProfile(view.associatedProfiles)
   const title = view.title.trim()
@@ -155,14 +177,7 @@ function LiveNowItemInner({
             <InlineLinkText
               to={makeProfileLink(author)}
               label={sanitizeHandle(author.handle, '@')}
-              onPress={() => {
-                if (!metricContext) return
-                ax.metric('atmosphere:profile:press', {
-                  ...metricContext,
-                  profileDid: author.did,
-                  source: 'liveNowRow',
-                })
-              }}
+              onPress={() => logProfilePress(author.did)}
               numberOfLines={1}
               style={[
                 a.flex_shrink,
@@ -199,6 +214,8 @@ function LiveNowItemInner({
 function LiveNowEnd() {
   const {t: l} = useLingui()
   const t = useTheme()
+  const ax = useAnalytics()
+  const context = useAtmosphereMetricContext()
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_md]}>
@@ -235,6 +252,9 @@ function LiveNowEnd() {
         <InlineLinkText
           to={STREAMPLACE_GO_LIVE_URL}
           label={l`Go live on Streamplace`}
+          onPress={() => {
+            if (context) ax.metric('atmosphere:liveNow:goLivePressed', context)
+          }}
           disableMismatchWarning
           disableUnderline
           style={[a.text_sm, a.leading_snug]}>

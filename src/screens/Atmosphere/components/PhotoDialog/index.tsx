@@ -14,8 +14,8 @@ import {
 import {
   AtmosphereMetricsRestore,
   useAtmosphereContentContext,
-  useAtmosphereMetricContext,
   useAtmosphereMetricsSnapshot,
+  useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme, web} from '#/alf'
 import {
@@ -104,7 +104,7 @@ function PhotoDialogInner({
   const openLink = useOpenLink({preferNativeApp: true})
   const moderationOpts = useModerationOpts()
   const ax = useAnalytics()
-  const metricContext = useAtmosphereMetricContext()
+  const logProfilePress = useLogProfilePress('photoDialog')
   const content = useAtmosphereContentContext()
   const sendFeedback = useAtmosphereFeedback()
 
@@ -142,13 +142,7 @@ function PhotoDialogInner({
       <ProfileCard.Link
         profile={author}
         onPress={() => {
-          if (metricContext) {
-            ax.metric('atmosphere:profile:press', {
-              ...metricContext,
-              profileDid: author.did,
-              source: 'photoDialog',
-            })
-          }
+          logProfilePress(author.did)
           control.close()
         }}
         style={[a.flex_row, a.align_center, a.gap_md, a.py_sm, a.pb_xs]}>

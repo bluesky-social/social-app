@@ -22,6 +22,7 @@ import {
 import {GalleryCountPills} from '#/components/atmosphere/GalleryCountPills'
 import {KnownLikers} from '#/components/atmosphere/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
+import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as Gallery from '#/components/Gallery'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
@@ -164,6 +165,7 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
   const moderation = moderationOpts
     ? moderateProfile(profile, moderationOpts)
     : undefined
+  const onAuthorPress = useCardAuthorPress()
   const handle = sanitizeHandle(profile.handle, '@')
   const name = sanitizeDisplayName(
     profile.displayName || sanitizeHandle(profile.handle),
@@ -177,10 +179,12 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
         size={20}
         profile={profile}
         moderation={moderation?.ui('avatar')}
+        onBeforePress={() => onAuthorPress(profile.did)}
       />
       <InlineLinkText
         testID="activityGalleryCardAuthor"
         to={makeProfileLink(profile)}
+        onPress={() => onAuthorPress(profile.did)}
         label={l`View profile of ${handle}`}
         accessibilityHint=""
         emoji

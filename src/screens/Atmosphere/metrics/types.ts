@@ -49,8 +49,11 @@ export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
   selectedCategory?: string
 }
 
-/** The featured sections the Activity feed's interstitials show. */
-type AtmosphereSection = 'apps' | 'photos' | 'publications'
+/**
+ * Groups of content outside the feed's own rows: the featured sections the
+ * Activity feed's interstitials show, and the live now row above the feed.
+ */
+type AtmosphereSection = 'apps' | 'photos' | 'publications' | 'liveNow'
 
 /** One content card, as reported by Atmosphere's content events. */
 export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
@@ -69,7 +72,7 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
    * same content.
    */
   position: number
-  /** The featured section the card is in. */
+  /** The featured section or row the card is in. */
   section?: Exclude<AtmosphereSection, 'apps'>
   /**
    * Activity only: the collection (record NSID) of the activity that got the
@@ -96,6 +99,18 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
    */
   recommendationSource?: string
 }
+
+/**
+ * Where a profile link was pressed:
+ * - `activityHeader`: an actor named above activity.
+ * - `cardAuthor`: a content card's author, e.g. a gallery's author or an
+ *   article's byline.
+ * - `cardMenu`: a card menu's "View author profile".
+ * - `photoDialog`: the photo dialog's author.
+ * - `liveNowRow`: a livestream's handle in the live now row.
+ */
+export type AtmosphereProfilePressSource =
+  'activityHeader' | 'cardAuthor' | 'cardMenu' | 'photoDialog' | 'liveNowRow'
 
 /** The Activity feed's interstitials, which show featured content between rows. */
 export type AtmosphereInterstitial =

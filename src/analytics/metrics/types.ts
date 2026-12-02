@@ -14,6 +14,7 @@ import {
   type AtmosphereContentMetricContext,
   type AtmosphereInterstitial,
   type AtmosphereMetricContext,
+  type AtmosphereProfilePressSource,
   type AtmosphereTab,
 } from '#/screens/Atmosphere/metrics/types'
 import {type SharePlatformId} from '#/components/ShareDialog/catalog'
@@ -1588,8 +1589,13 @@ export type Events = {
    */
   'atmosphere:content:press': AtmosphereContentMetricContext & {
     destination: 'external' | 'photoDialog'
-    /** The card itself, or its call-to-action button, e.g. "Read". */
-    source: 'card' | 'cta'
+    /**
+     * - `card`: the card itself.
+     * - `cta`: its call-to-action button, e.g. "Read".
+     * - `publication`: an article card's publication name or icon, which
+     *   opens the publication rather than the article.
+     */
+    source: 'card' | 'cta' | 'publication'
   }
   /**
    * The signed-in user recommended, favorited or subscribed to content, or
@@ -1604,7 +1610,7 @@ export type Events = {
   /** The user pressed a link to someone's profile. */
   'atmosphere:profile:press': AtmosphereMetricContext & {
     profileDid: string
-    source: 'activityHeader' | 'cardMenu' | 'photoDialog' | 'liveNowRow'
+    source: AtmosphereProfilePressSource
   }
   /** The user pressed a section's "See more", which switches tabs. */
   'atmosphere:section:seeMore': AtmosphereMetricContext & {
@@ -1703,6 +1709,20 @@ export type Events = {
     /** 0-based, in the feed's rows. */
     position: number
   }
+  /**
+   * The live now row above the Activity feed showed streams while the tab was
+   * in view, once per mount. It's at the top of the feed, so this assumes it
+   * was seen. Streams inside it don't log impressions.
+   */
+  'atmosphere:liveNow:seen': AtmosphereMetricContext & {
+    /** Streams in the row when it was first shown. */
+    streamCount: number
+  }
+  /**
+   * The user pressed the live now row's "Go live on Streamplace". Does not
+   * confirm Streamplace opened.
+   */
+  'atmosphere:liveNow:goLivePressed': AtmosphereMetricContext
   /** The user opened an activity group's full list via its content count. */
   'atmosphere:activity:viewAll': AtmosphereMetricContext & {
     subjectCount: number

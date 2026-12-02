@@ -12,7 +12,7 @@ import {useRequireAuth, useSession} from '#/state/session'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {
   useAtmosphereContentContext,
-  useAtmosphereMetricContext,
+  useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
@@ -120,7 +120,7 @@ export function AtmosphereCardMenu({
   const {openComposer} = useOpenComposer()
   const sendViaChatControl = useDialogControl()
   const ax = useAnalytics()
-  const metricContext = useAtmosphereMetricContext()
+  const logProfilePress = useLogProfilePress('cardMenu')
   const content = useAtmosphereContentContext()
   const sendFeedback = useAtmosphereFeedback()
   const logAction = (
@@ -353,13 +353,7 @@ export function AtmosphereCardMenu({
                 onPress={() => {
                   logAction('viewProfile')
                   sendFeedback?.('app.bsky.feed.defs#clickthroughAuthor')
-                  if (metricContext) {
-                    ax.metric('atmosphere:profile:press', {
-                      ...metricContext,
-                      profileDid: author.did,
-                      source: 'cardMenu',
-                    })
-                  }
+                  logProfilePress(author.did)
                   navigation.navigate('Profile', {name: author.did})
                 }}>
                 <Menu.ItemText>{l`View author profile`}</Menu.ItemText>

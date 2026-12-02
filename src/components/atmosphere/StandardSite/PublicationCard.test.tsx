@@ -77,6 +77,9 @@ jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
 jest.mock('#/components/atmosphere/AppName', () => ({
   AppName: ({children}: {children: React.ReactNode}) => children,
 }))
+jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
+  useCardAuthorPress: () => () => {},
+}))
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: (props: {author?: object}) => {
     mockMenu(props)
