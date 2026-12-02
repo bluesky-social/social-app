@@ -16,6 +16,7 @@ const Context = createContext<{
   activeViewId: string | null
   setActiveView: (viewId: string) => void
   sendViewPosition: (viewId: string, y: number) => void
+  releaseView: (viewId: string) => void
 } | null>(null)
 Context.displayName = 'ActiveVideoWebContext'
 
@@ -38,6 +39,7 @@ export function Provider({children}: {children: React.ReactNode}) {
   const setActiveView = useCallback(
     (viewId: string) => {
       setActiveViewId(viewId)
+      activeViewIdRef.current = viewId
       manuallySetRef.current = true
       // we don't know the exact position, but it's definitely on screen
       // so just guess that it's in the middle. Any value is fine
@@ -67,6 +69,7 @@ export function Provider({children}: {children: React.ReactNode}) {
           }
 
           setActiveViewId(viewId)
+          activeViewIdRef.current = viewId
           activeViewLocationRef.current = y
           manuallySetRef.current = false
         }
@@ -83,13 +86,27 @@ export function Provider({children}: {children: React.ReactNode}) {
     [windowHeight],
   )
 
+  /*
+   * An unmounting view can't report that it left the screen, e.g. when the web
+   * List virtualizes its row away during a jump scroll. Without this, its last
+   * position would keep winning against every other view.
+   */
+  const releaseView = useCallback((viewId: string) => {
+    if (viewId !== activeViewIdRef.current) return
+    activeViewIdRef.current = null
+    activeViewLocationRef.current = Infinity
+    manuallySetRef.current = false
+    setActiveViewId(null)
+  }, [])
+
   const value = useMemo(
     () => ({
       activeViewId,
       setActiveView,
       sendViewPosition,
+      releaseView,
     }),
-    [activeViewId, setActiveView, sendViewPosition],
+    [activeViewId, setActiveView, sendViewPosition, releaseView],
   )
 
   return <Context.Provider value={value}>{children}</Context.Provider>
@@ -103,8 +120,12 @@ export function useActiveVideoWeb() {
     )
   }
 
-  const {activeViewId, setActiveView, sendViewPosition} = context
+  const {activeViewId, setActiveView, sendViewPosition, releaseView} = context
   const id = useId()
+
+  useEffect(() => {
+    return () => releaseView(id)
+  }, [releaseView, id])
 
   return {
     active: activeViewId === id,
