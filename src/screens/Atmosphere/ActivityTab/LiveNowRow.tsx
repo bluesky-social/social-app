@@ -141,7 +141,7 @@ function LiveNowItemInner({
         to={view.uri}
         label={l`Open livestream: ${title}, live`}
         accessibilityHint=""
-        onPress={() => logPress('external')}
+        onPress={() => logPress()}
         ref={focusProps?.focusRef}
         tabIndex={focusProps?.tabIndex}
         onFocus={focusProps?.onFocus}
@@ -165,7 +165,7 @@ function LiveNowItemInner({
         <InlineLinkText
           to={view.uri}
           label={l`Open livestream: ${title}, live`}
-          onPress={() => logPress('external')}
+          onPress={() => logPress()}
           disableMismatchWarning
           emoji
           numberOfLines={2}

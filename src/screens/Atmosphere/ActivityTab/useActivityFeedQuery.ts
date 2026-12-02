@@ -48,10 +48,6 @@ import {
 
 const useActivityFeedQueryRoot = 'useActivityFeedQuery'
 
-/*
- * Recommended photos (`recommendedPhotos`) is off for now; add it back here
- * to show it.
- */
 const INTERSTITIALS: ActivityFeedInterstitial[] = [
   {key: 'featuredApps', type: 'featuredApps'},
   {key: 'recommendedPublications', type: 'recommendedPublications'},

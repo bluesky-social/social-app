@@ -62,12 +62,14 @@ export function useAtmosphereContentContext() {
 export function useLogContentPress() {
   const ax = useAnalytics()
   const content = useAtmosphereContentContext()
-  return (
-    destination: 'external' | 'photoDialog',
-    source: 'card' | 'publication' = 'card',
-  ) => {
-    if (content)
-      ax.metric('atmosphere:content:press', {...content, destination, source})
+  return (source: 'card' | 'publication' = 'card') => {
+    if (content) {
+      ax.metric('atmosphere:content:press', {
+        ...content,
+        destination: 'external',
+        source,
+      })
+    }
   }
 }
 
@@ -89,7 +91,7 @@ export function useLogContentAction() {
   return (action: {
     kind: 'recommend' | 'favorite' | 'subscribe'
     action: 'add' | 'remove'
-    source: 'card' | 'cardMenu' | 'photoDialog'
+    source: 'card' | 'cardMenu'
   }) => {
     if (content) ax.metric('atmosphere:content:action', {...content, ...action})
   }

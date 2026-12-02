@@ -148,7 +148,7 @@ describe('mixActivityFeed', () => {
       recommendations: ['r1', 'r2', 'r3', 'r4', 'r5'].map(recommendation),
       interstitials: [
         {key: 'apps', type: 'featuredApps'},
-        {key: 'photos', type: 'recommendedPhotos'},
+        {key: 'publications', type: 'recommendedPublications'},
       ],
       isLastPage: false,
       random: () => gaps.shift() ?? 0,
@@ -157,7 +157,7 @@ describe('mixActivityFeed', () => {
     expect(rows.slice(rows.indexOf('mixed:r4'))).toEqual([
       'mixed:r4',
       'a14',
-      'interstitial:photos',
+      'interstitial:publications',
       'a15',
     ])
   })

@@ -31,7 +31,6 @@ import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {FeaturedAppsInterstitial} from './interstitials/FeaturedAppsInterstitial'
-import {RecommendedPhotosInterstitial} from './interstitials/RecommendedPhotosInterstitial'
 import {RecommendedPublicationsInterstitial} from './interstitials/RecommendedPublicationsInterstitial'
 import {LiveNowRow} from './LiveNowRow'
 import {type ActivityFeedRow, type RecommendedItem} from './mix'
@@ -231,8 +230,6 @@ function ActivityFeedItem({
           return (
             <FeaturedAppsInterstitial onPressSeeMore={onPressSeeMoreApps} />
           )
-        case 'recommendedPhotos':
-          return <RecommendedPhotosInterstitial />
         case 'recommendedPublications':
           return <RecommendedPublicationsInterstitial />
       }

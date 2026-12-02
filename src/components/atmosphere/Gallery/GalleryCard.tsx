@@ -81,7 +81,7 @@ export function GalleryCard({
     disableMismatchWarning: true,
     accessibilityHint: '',
     onPress: () => {
-      logPress('external')
+      logPress()
       sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
     },
   }

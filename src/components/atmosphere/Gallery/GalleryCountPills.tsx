@@ -83,12 +83,12 @@ export function GalleryCountPills({
       pointerEvents="none"
       style={[a.absolute, a.flex_row, a.gap_xs, {top: 8, left: 8}]}>
       {favoriteCount > 0 ? (
-        <View testID="atmospherePhotoCardLikes" style={pillStyle}>
+        <View testID="atmosphereGalleryLikeCount" style={pillStyle}>
           <Heart size="xs" fill={t.atoms.text.color} />
           <Text style={textStyle}>{formatCount(i18n, favoriteCount)}</Text>
         </View>
       ) : undefined}
-      <View testID="atmospherePhotoCardPhotos" style={pillStyle}>
+      <View testID="atmosphereGalleryPhotoCount" style={pillStyle}>
         <ImageIcon size="xs" fill={t.atoms.text.color} />
         <Text style={textStyle}>{formatCount(i18n, photoCount)}</Text>
       </View>

@@ -310,7 +310,7 @@ function PublicationHeader({
         testID="documentPublicationIcon"
         to={publication.uri}
         shouldProxy
-        onPress={() => logPress('external', 'publication')}
+        onPress={() => logPress('publication')}
         label={publicationLabel}
         accessibilityHint=""
         style={[a.rounded_sm]}>
@@ -322,7 +322,7 @@ function PublicationHeader({
             testID="documentPublication"
             to={publication.uri}
             shouldProxy
-            onPress={() => logPress('external', 'publication')}
+            onPress={() => logPress('publication')}
             disableMismatchWarning
             label={publicationLabel}
             emoji

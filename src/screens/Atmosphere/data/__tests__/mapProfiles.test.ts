@@ -23,7 +23,7 @@ import {
   toActivityRows,
 } from '#/screens/Atmosphere/activity/rows'
 import {type app} from '#/lexicons'
-import {getAtmospherePhotos} from '../exploreData'
+import {getAtmospherePublications} from '../exploreData'
 import {
   findProfiles,
   mapExploreProfiles,
@@ -122,22 +122,23 @@ describe('findProfiles', () => {
 })
 
 describe('mapExploreProfiles', () => {
-  it('drops a gallery whose author was blocked elsewhere', () => {
+  it('drops a publication whose author was blocked elsewhere', () => {
     const data = explore({
-      photos: [
+      publications: [
         {
-          ...gallery(manton),
+          ...publication(),
+          associatedProfiles: [manton],
           // Moderation takes the owner from the first backing record.
           associatedRefs: [
-            {uri: recordUri(manton, NSID.gallery), cid: 'bafycid'},
+            {uri: recordUri(manton, NSID.publication), cid: 'bafycid'},
           ],
         },
       ],
     })
-    const photosWith = (map: ProfileMapper) =>
-      getAtmospherePhotos(mapExploreProfiles(data, map), moderationOpts)
-    expect(photosWith(shadowing({}))).toHaveLength(1)
-    expect(photosWith(shadowing({[manton.did]: blocked}))).toEqual([])
+    const publicationsWith = (map: ProfileMapper) =>
+      getAtmospherePublications(mapExploreProfiles(data, map), moderationOpts)
+    expect(publicationsWith(shadowing({}))).toHaveLength(1)
+    expect(publicationsWith(shadowing({[manton.did]: blocked}))).toEqual([])
   })
 })
 

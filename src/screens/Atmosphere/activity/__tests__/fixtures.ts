@@ -14,6 +14,7 @@ export const NSID = {
   document: 'site.standard.document',
   recommend: 'site.standard.graph.recommend',
   subscription: 'site.standard.graph.subscription',
+  publication: 'site.standard.publication',
   gallery: 'social.grain.gallery',
   livestream: 'place.stream.livestream',
 } as const

@@ -202,7 +202,7 @@ describe('content attribution', () => {
     function Dialog() {
       const snapshot = useAtmosphereMetricsSnapshot()
       return (
-        <AtmosphereMetricsRestore snapshot={snapshot} surface="photoDialog">
+        <AtmosphereMetricsRestore snapshot={snapshot} surface="appDialog">
           <Card />
         </AtmosphereMetricsRestore>
       )
@@ -214,12 +214,12 @@ describe('content attribution', () => {
         </AtmosphereContentItem>
       </AtmosphereMetricsScope>,
     )
-    logPress?.('photoDialog')
+    logPress?.()
     expect(mockMetric).toHaveBeenCalledWith('atmosphere:content:press', {
       tab: 'combined',
-      surface: 'photoDialog',
+      surface: 'appDialog',
       ...ITEM,
-      destination: 'photoDialog',
+      destination: 'external',
       source: 'card',
     })
   })

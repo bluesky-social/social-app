@@ -12,11 +12,9 @@ export type AtmosphereTab = 'combined' | 'apps'
  * Where in Atmosphere an event happened:
  * - `tab`: one of the Atmosphere screen's tabs.
  * - `activityList`: the activity list opened from a grouped content count.
- * - `photoDialog`: the photo dialog opened from a gallery card.
  * - `appDialog`: the details dialog opened from an Apps tab card.
  */
-export type AtmosphereSurface =
-  'tab' | 'activityList' | 'photoDialog' | 'appDialog'
+export type AtmosphereSurface = 'tab' | 'activityList' | 'appDialog'
 
 export type AtmosphereMetricContext = {
   /**
@@ -53,7 +51,7 @@ export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
  * Groups of content outside the feed's own rows: the featured sections the
  * Activity feed's interstitials show, and the live now row above the feed.
  */
-type AtmosphereSection = 'apps' | 'photos' | 'publications' | 'liveNow'
+type AtmosphereSection = 'apps' | 'publications' | 'liveNow'
 
 /** One content card, as reported by Atmosphere's content events. */
 export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
@@ -106,12 +104,10 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
  * - `cardAuthor`: a content card's author, e.g. a gallery's author or an
  *   article's byline.
  * - `cardMenu`: a card menu's "View author profile".
- * - `photoDialog`: the photo dialog's author.
  * - `liveNowRow`: a livestream's handle in the live now row.
  */
 export type AtmosphereProfilePressSource =
-  'activityHeader' | 'cardAuthor' | 'cardMenu' | 'photoDialog' | 'liveNowRow'
+  'activityHeader' | 'cardAuthor' | 'cardMenu' | 'liveNowRow'
 
 /** The Activity feed's interstitials, which show featured content between rows. */
-export type AtmosphereInterstitial =
-  'featuredApps' | 'recommendedPublications' | 'recommendedPhotos'
+export type AtmosphereInterstitial = 'featuredApps' | 'recommendedPublications'

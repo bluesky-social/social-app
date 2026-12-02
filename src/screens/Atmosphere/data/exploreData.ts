@@ -6,10 +6,6 @@ import {
 } from '@bsky/sdk/moderation'
 
 import {moderateExternalView} from '#/lib/moderation/moderateExternalView'
-import {
-  getAssociatedProfile,
-  getGalleryImage,
-} from '#/components/atmosphere/content'
 import {type app} from '#/lexicons'
 
 /** Keeps the first item for each key, preserving order. */
@@ -100,23 +96,5 @@ export function getAtmosphereExploreApps(
         ),
     ),
     app => app.id,
-  )
-}
-
-export function getAtmospherePhotos(
-  data: app.bsky.unspecced.getAtmosphereExploreTab.$OutputBody,
-  moderationOpts: ModerationOpts | undefined,
-): app.bsky.embed.external.ViewGallery[] {
-  if (!moderationOpts) return []
-  return dedupeBy(
-    data.photos.items
-      .map(({view}) => view)
-      .filter(
-        photo =>
-          getGalleryImage(photo) &&
-          getAssociatedProfile(photo.associatedProfiles) &&
-          isExternalViewVisible(photo, moderationOpts),
-      ),
-    photo => photo.uri,
   )
 }

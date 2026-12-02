@@ -24,7 +24,7 @@ export function getAssociatedProfile(
     : undefined
 }
 
-/** The most images the photo dialog shows from one gallery. */
+/** The most images a gallery card shows from one gallery. */
 const MAX_GALLERY_IMAGES = 10
 
 /**

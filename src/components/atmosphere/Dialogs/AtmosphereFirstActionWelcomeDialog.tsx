@@ -15,10 +15,7 @@ import {Document} from '#/components/atmosphere/StandardSite/Document'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
-import {
-  type StatefulControl,
-  useGlobalDialogsControlContext,
-} from '#/components/dialogs/Context'
+import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
 import {Text} from '#/components/Typography'
 import {IS_DEV, IS_WEB} from '#/env'
 import {type app} from '#/lexicons'
@@ -32,28 +29,19 @@ const OPEN_DELAY_MS = 500
  */
 const shownTo = new Set<string>()
 
-export type AtmosphereFirstActionWelcomeControl =
-  StatefulControl<AtmosphereFirstActionSubject>
-
 /**
  * Welcomes the viewer the first time they create a record for Atmosphere
  * content (a recommend, a favorite, etc.). Call `onCreate` when the viewer
  * creates one.
  *
- * Opens the global dialog, so cards in a feed don't each mount one. An action
- * inside a dialog, like the photo dialog, passes `control` and renders its own
- * `AtmosphereFirstActionWelcomeDialog` instead, since a native sheet can only
- * open on top of the sheet it's rendered in.
+ * Opens the global dialog, so cards in a feed don't each mount one.
  */
-export function useAtmosphereFirstActionWelcome(
-  control?: AtmosphereFirstActionWelcomeControl,
-) {
+export function useAtmosphereFirstActionWelcome() {
   const {currentAccount} = useSession()
   const {nux, status} = useNux(Nux.AtmosphereFirstActionWelcomeDialog)
   const {mutate: saveNux} = useSaveNux()
-  const {atmosphereFirstActionWelcomeDialogControl: globalControl} =
+  const {atmosphereFirstActionWelcomeDialogControl: welcome} =
     useGlobalDialogsControlContext()
-  const welcome = control ?? globalControl
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => () => clearTimeout(timeout.current), [])
@@ -95,7 +83,7 @@ export type AtmosphereFirstActionSubject =
   | {kind: 'favorite'; view: app.bsky.embed.external.ViewGallery}
   | {kind: 'subscribe'; view: app.bsky.embed.external.ViewArticlePublication}
 
-/** The dialog `useAtmosphereFirstActionWelcome` opens by default. */
+/** The dialog `useAtmosphereFirstActionWelcome` opens. */
 export function GlobalAtmosphereFirstActionWelcomeDialog() {
   const {control, value} =
     useGlobalDialogsControlContext().atmosphereFirstActionWelcomeDialogControl

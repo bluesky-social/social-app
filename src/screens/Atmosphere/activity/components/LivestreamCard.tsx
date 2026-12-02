@@ -40,7 +40,7 @@ export function LivestreamCard({
         to={view.uri}
         label={l`Open livestream: ${view.title}`}
         onPress={() => {
-          logPress('external')
+          logPress()
           sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
         }}
         onHoverIn={onIn}

@@ -6,12 +6,8 @@ type FeedbackDestination = {
   feedDid: string
 }
 
-/** Feedback-only feeds for Atmosphere's recommendation surfaces. */
+/** The feedback-only feed for the Activity feed's recommendations. */
 export const RECOMMENDATIONS_FEEDBACK: FeedbackDestination = {
   feedUri: PROD_DEFAULT_FEED('atmosphere-activity'),
-  feedDid: 'did:web:discover.bsky.app',
-}
-export const EXPLORE_PHOTOS_FEEDBACK: FeedbackDestination = {
-  feedUri: PROD_DEFAULT_FEED('atmosphere-galleries'),
   feedDid: 'did:web:discover.bsky.app',
 }

@@ -18,7 +18,6 @@ import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useLogContentAction} from '#/screens/Atmosphere/metrics/context'
 import {
   type AtmosphereFirstActionSubject,
-  type AtmosphereFirstActionWelcomeControl,
   useAtmosphereFirstActionWelcome,
 } from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
 import * as Toast from '#/components/Toast'
@@ -193,12 +192,10 @@ export function useAtmosphereLike(
   view: LikeableView,
   kind: AtmosphereLikeKind,
   /** Where the button is, for metrics. */
-  source: 'card' | 'cardMenu' | 'photoDialog',
+  source: 'card' | 'cardMenu',
   welcome: {
     /** What the welcome dialog previews. Without it, no welcome. */
     subject: AtmosphereFirstActionSubject | undefined
-    /** A dialog the caller renders, instead of the global one. */
-    control?: AtmosphereFirstActionWelcomeControl
   },
 ) {
   const {t: l} = useLingui()
@@ -207,7 +204,7 @@ export function useAtmosphereLike(
   const requireAuth = useRequireAuth()
   const sendFeedback = useAtmosphereFeedback()
   const logAction = useLogContentAction()
-  const firstActionWelcome = useAtmosphereFirstActionWelcome(welcome.control)
+  const firstActionWelcome = useAtmosphereFirstActionWelcome()
   const {did, subjectUri, key, likeUri, likeCount} = useLikeState(view, kind)
 
   const queueToggle = useToggleMutationQueue<AtUriString | undefined>({

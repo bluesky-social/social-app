@@ -34,5 +34,5 @@ it('hands the card its original view and logs presses', () => {
   const props = mockCard.mock.calls[0][0]
   expect(props.view).toBe(publication)
   props.onPressCallback?.()
-  expect(mockLogPress).toHaveBeenCalledWith('external')
+  expect(mockLogPress).toHaveBeenCalledWith()
 })

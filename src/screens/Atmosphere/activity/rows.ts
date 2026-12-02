@@ -287,7 +287,7 @@ export function toViewContent(
     return {type: 'publication', view}
   }
   if (bsky.isType(external.viewGallery, view)) {
-    // The card needs a photo to show and an author for the photo dialog.
+    // The card needs a photo to show and an author for its byline.
     return getGalleryImage(view) &&
       getAssociatedProfile(view.associatedProfiles)
       ? {type: 'gallery', view}

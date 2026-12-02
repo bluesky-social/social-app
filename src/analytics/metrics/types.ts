@@ -1588,7 +1588,8 @@ export type Events = {
    * is not counted (bluesky-social/toolbox#95; not tested on-device).
    */
   'atmosphere:content:press': AtmosphereContentMetricContext & {
-    destination: 'external' | 'photoDialog'
+    /** Always `external`, kept so existing queries keep working. */
+    destination: 'external'
     /**
      * - `card`: the card itself.
      * - `publication`: an article card's publication name or icon, which
@@ -1604,7 +1605,7 @@ export type Events = {
   'atmosphere:content:action': AtmosphereContentMetricContext & {
     kind: 'recommend' | 'favorite' | 'subscribe'
     action: 'add' | 'remove'
-    source: 'card' | 'cardMenu' | 'photoDialog'
+    source: 'card' | 'cardMenu'
   }
   /** The user pressed a link to someone's profile. */
   'atmosphere:profile:press': AtmosphereMetricContext & {
@@ -1633,25 +1634,6 @@ export type Events = {
     previousCategory: string
     /** Apps shown in the new category. */
     resultCount: number
-  }
-  /**
-   * The photo dialog reported another image as the leading one. A long swipe
-   * can log several changes. Use as a sign of photo browsing, not an exact
-   * count of gestures or every image viewed.
-   */
-  'atmosphere:photo:imageChanged': AtmosphereContentMetricContext & {
-    fromIndex: number
-    toIndex: number
-    imageCount: number
-  }
-  /**
-   * The user pressed an image, or the dialog's call-to-action button (`cta`,
-   * e.g. "View on Grain"), to open the gallery in its photo app. imageIndex
-   * identifies the pressed image. Does not confirm the gallery opened.
-   */
-  'atmosphere:photo:externalPressed': AtmosphereContentMetricContext & {
-    source: 'image' | 'cta'
-    imageIndex?: number
   }
   /**
    * How a tab's or activity list's first load went for the user, logged once
