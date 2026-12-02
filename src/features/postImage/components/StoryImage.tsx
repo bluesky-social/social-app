@@ -1079,14 +1079,15 @@ type QuotedPost = {
   view: app.bsky.feed.defs.PostView
 }
 
-/**
- * Splits the post's embed into what the story draws: its media (photos,
- * video, link card), drawn by `StoryMedia`, and a quoted post, drawn as a
- * small quote card. Anything else quoted, like a feed, counts as media.
- */
 /** Why a quoted post can't be shown. */
 type UnavailableQuote = 'deleted' | 'blocked' | 'removed'
 
+/**
+ * Splits the post's embed into what the story draws: its media (photos,
+ * video, link card), drawn by `StoryMedia`, and a quoted post, drawn as a
+ * small quote card, or a note if it can't be shown. Anything else quoted,
+ * like a feed, counts as media.
+ */
 function getStoryEmbed(post: app.bsky.feed.defs.PostView): {
   media?: NonNullable<app.bsky.feed.defs.PostView['embed']>
   quoted?: QuotedPost
