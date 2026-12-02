@@ -253,7 +253,7 @@ export function InitiateChatFlow({
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const accountTooNewPromptControl = Dialog.useDialogControl()
 
-  const {data: convos} = useListConvosQuery({
+  const {data: convos, isError: isConvosError} = useListConvosQuery({
     enabled: showRecentConvos,
     status: 'accepted',
     lockStatus: 'unlocked',
@@ -384,12 +384,9 @@ export function InitiateChatFlow({
         )
       }
     } else {
-      if (
-        chatState === ChatState.NEW_CHAT &&
-        showRecentConvos &&
-        convos &&
-        follows
-      ) {
+      const showsRecentConvos =
+        chatState === ChatState.NEW_CHAT && showRecentConvos
+      if (showsRecentConvos && convos && follows) {
         const usedDids = new Set()
 
         for (const page of convos.pages) {
@@ -434,7 +431,12 @@ export function InitiateChatFlow({
         }
 
         _items.push(...followsItems)
-      } else if (follows) {
+      } else if (follows && (!showsRecentConvos || isConvosError)) {
+        /*
+         * Where recent chats show, they go first, so wait for them rather
+         * than showing follows that the chats would then push down. If they
+         * fail to load, show the follows alone.
+         */
         for (const page of follows.pages) {
           for (const profile of page.follows) {
             if (!checker(profile)) continue
@@ -492,6 +494,7 @@ export function InitiateChatFlow({
     follows,
     aa.flags.groupChatDisabled,
     showRecentConvos,
+    isConvosError,
     sortByMessageDeclaration,
     matchingGroups,
     isSearchPending,
