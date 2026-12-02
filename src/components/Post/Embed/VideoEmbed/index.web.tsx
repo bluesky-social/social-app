@@ -306,14 +306,14 @@ function createVideoEmbedState() {
  */
 function useVideoEmbedState(playlist: string) {
   const rowStore = useListRowStore()
-  const [state] = useState(() => {
-    const key = `VideoEmbed:${playlist}`
-    const existing = rowStore?.get(key) as VideoEmbedState | undefined
-    if (existing) return existing
-    const created = createVideoEmbedState()
-    rowStore?.set(key, created)
-    return created
-  })
+  const [localState] = useState(createVideoEmbedState)
+  if (!rowStore) return localState
+  const key = `VideoEmbed:${playlist}`
+  let state = rowStore.get(key) as VideoEmbedState | undefined
+  if (!state) {
+    state = createVideoEmbedState()
+    rowStore.set(key, state)
+  }
   return state
 }
 
