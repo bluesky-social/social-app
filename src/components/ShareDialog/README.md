@@ -1,13 +1,12 @@
 # Share sheet
 
-The native share sheet for posts, profiles, feeds and lists, behind
-`share_destinations:enable`. It shows recent chats, the installed apps, and
+The native share sheet for posts, profiles, feeds and lists. It shows recent chats, the installed apps, and
 actions like Copy link and the system share sheet.
 
 - `ShareSheet.tsx` is the sheet. `ShareSheet` opens with a dialog control, from
   a button or another menu. `ShareSheetOuter` renders inside an existing
-  `Menu.Root`, which is how a post's share button uses it. Check
-  `useShareSheetEnabled` before rendering either: the sheet is native only.
+  `Menu.Root`, which is how a post's share button uses it. Both are native
+  only; web keeps its own share menu.
 - `types.ts` has `ShareSubject`, which describes what's shared: its link, its
   prefilled title, who it belongs to for metrics, and whether to warn that
   people who aren't signed in can't see it.
