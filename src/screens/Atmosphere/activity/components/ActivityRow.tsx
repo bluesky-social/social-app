@@ -109,8 +109,8 @@ export function ActivityContentCard({
 }) {
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
-  const onPress = (source: 'card' | 'cta') => {
-    logPress('external', source)
+  const onPress = () => {
+    logPress('external')
     sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
   }
   const onShare = () => sendFeedback?.('app.bsky.feed.defs#interactionShare')

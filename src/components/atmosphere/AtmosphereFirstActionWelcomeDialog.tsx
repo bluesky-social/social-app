@@ -171,7 +171,7 @@ function WelcomeContent({
       </View>
       <View style={[a.px_2xl, a.gap_md, a.pb_xl]}>
         <Button
-          label={l`Got it`}
+          label={l`That's pretty neat`}
           color="primary"
           size="large"
           testID="atmosphereFirstActionWelcomeDialogOkay"

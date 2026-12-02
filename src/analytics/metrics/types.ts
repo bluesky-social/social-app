@@ -1591,11 +1591,10 @@ export type Events = {
     destination: 'external' | 'photoDialog'
     /**
      * - `card`: the card itself.
-     * - `cta`: its call-to-action button, e.g. "Read".
      * - `publication`: an article card's publication name or icon, which
      *   opens the publication rather than the article.
      */
-    source: 'card' | 'cta' | 'publication'
+    source: 'card' | 'publication'
   }
   /**
    * The signed-in user recommended, favorited or subscribed to content, or

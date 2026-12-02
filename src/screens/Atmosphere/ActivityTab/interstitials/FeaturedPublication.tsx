@@ -45,7 +45,7 @@ function Card({
   return (
     <PublicationCard
       view={publication}
-      onPressCallback={source => logPress('external', source)}
+      onPressCallback={() => logPress('external')}
       focusProps={focusProps}
       style={style}
     />

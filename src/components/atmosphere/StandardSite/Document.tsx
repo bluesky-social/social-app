@@ -88,7 +88,7 @@ export function Document({
     accessibilityHint: '',
     onPress: () => {
       haptics.tap()
-      onPressCallback?.('card')
+      onPressCallback?.()
     },
     onLongPress: IS_NATIVE
       ? () => {

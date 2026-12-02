@@ -64,7 +64,7 @@ export function useLogContentPress() {
   const content = useAtmosphereContentContext()
   return (
     destination: 'external' | 'photoDialog',
-    source: 'card' | 'cta' | 'publication' = 'card',
+    source: 'card' | 'publication' = 'card',
   ) => {
     if (content)
       ax.metric('atmosphere:content:press', {...content, destination, source})

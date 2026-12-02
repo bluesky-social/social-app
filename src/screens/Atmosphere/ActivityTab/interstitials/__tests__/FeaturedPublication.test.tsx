@@ -8,7 +8,7 @@ const mockCard = jest.fn<
   [
     {
       view: app.bsky.embed.external.ViewArticlePublication
-      onPressCallback?: (source: 'card' | 'cta') => void
+      onPressCallback?: () => void
     },
   ]
 >(() => null)
@@ -33,6 +33,6 @@ it('hands the card its original view and logs presses', () => {
 
   const props = mockCard.mock.calls[0][0]
   expect(props.view).toBe(publication)
-  props.onPressCallback?.('card')
-  expect(mockLogPress).toHaveBeenCalledWith('external', 'card')
+  props.onPressCallback?.()
+  expect(mockLogPress).toHaveBeenCalledWith('external')
 })
