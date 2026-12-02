@@ -22,8 +22,8 @@ export enum Features {
   FollowingV2Enable = 'following_v2:enable',
   OnboardingInterestsRequiredEnable = 'onboarding:interests:required:enable',
   AtmosphereScreenEnable = 'atmosphere_screen:enable',
-  ShareDestinationsEnable = 'share_destinations:enable',
   PostViewCountsEnable = 'post_view_counts:enable',
+  PostImageEnable = 'post_image:enable',
   WebListVirtualizationEnable = 'web_list:virtualization:enable',
 
   // values

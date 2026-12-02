@@ -35,8 +35,7 @@ import {usePostBookmark} from '../BookmarkButton'
 import {type ShareMenuItemsProps} from './ShareMenuItems.types'
 
 /**
- * The redesigned share sheet (APP-3670) for a post, behind
- * `share_destinations:enable`. Adds Save to the shared sheet.
+ * The share sheet for a post. Adds Save to the shared sheet.
  */
 export function ShareSheetItems({
   post,

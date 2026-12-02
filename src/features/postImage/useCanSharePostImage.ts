@@ -5,6 +5,7 @@ import {
 } from '@bsky/sdk/moderation'
 
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -12,11 +13,14 @@ import * as bsky from '#/types/bsky'
 /**
  * Whether a post can be shared as an image. Not for posts that would be
  * blurred, or from authors who've asked not to be shown to logged-out people:
- * an image outlives both. The same goes for a post it quotes.
+ * an image outlives both. The same goes for a post it quotes. Behind
+ * `post_image:enable`.
  */
 export function useCanSharePostImage(post: app.bsky.feed.defs.PostView) {
+  const ax = useAnalytics()
   const moderationOpts = useModerationOpts()
   if (!IS_NATIVE || !moderationOpts) return false
+  if (!ax.features.enabled(ax.features.PostImageEnable)) return false
   return canSharePostImage(post, moderationOpts)
 }
 

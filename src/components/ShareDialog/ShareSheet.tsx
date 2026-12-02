@@ -25,22 +25,13 @@ import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAgeAssurance} from '#/ageAssurance'
 import {useAnalytics} from '#/analytics'
-import {IS_IOS, IS_NATIVE} from '#/env'
+import {IS_IOS} from '#/env'
 import {account} from '#/storage'
 import {SHEET_GUTTER} from './const'
 import {RecentChats, useRecentChats} from './RecentChats'
 import {type ShareAction, type ShareAppTile, ShareRow} from './ShareRow'
 import {type ShareSubject} from './types'
 import {useInstalledSharePlatforms} from './useInstalledSharePlatforms'
-
-/**
- * Whether to open the share sheet. It's native only, and behind
- * `share_destinations:enable`. Where it's off, keep the old share action.
- */
-export function useShareSheetEnabled() {
-  const ax = useAnalytics()
-  return IS_NATIVE && ax.features.enabled(ax.features.ShareDestinationsEnable)
-}
 
 type ShareSheetProps = {
   subject: ShareSubject
@@ -64,7 +55,7 @@ type ShareSheetProps = {
 
 /**
  * The share sheet, for opening with `control` from a button or another menu.
- * Only render it where `useShareSheetEnabled` is true.
+ * Native only.
  */
 export function ShareSheet({
   control,
