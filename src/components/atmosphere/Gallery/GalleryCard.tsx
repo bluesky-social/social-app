@@ -19,7 +19,7 @@ import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
-import {GalleryCountPills} from '#/components/atmosphere/Grain/GalleryCountPills'
+import {GalleryCountPills} from '#/components/atmosphere/Gallery/GalleryCountPills'
 import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'

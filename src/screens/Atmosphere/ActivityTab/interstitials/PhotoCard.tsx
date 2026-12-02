@@ -19,7 +19,7 @@ import {
 import {
   GalleryCountPills,
   useGalleryCounts,
-} from '#/components/atmosphere/Grain/GalleryCountPills'
+} from '#/components/atmosphere/Gallery/GalleryCountPills'
 import {Button} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import {type ItemFocusProps} from '#/components/Gallery'

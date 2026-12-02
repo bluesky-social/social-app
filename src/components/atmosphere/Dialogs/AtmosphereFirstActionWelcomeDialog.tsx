@@ -10,7 +10,7 @@ import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
-import {GalleryCard} from '#/components/atmosphere/Grain/GalleryCard'
+import {GalleryCard} from '#/components/atmosphere/Gallery/GalleryCard'
 import {Document} from '#/components/atmosphere/StandardSite/Document'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {Button, ButtonText} from '#/components/Button'

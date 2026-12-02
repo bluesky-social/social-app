@@ -10,7 +10,7 @@ import {
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
-import {GalleryCard} from '#/components/atmosphere/Grain/GalleryCard'
+import {GalleryCard} from '#/components/atmosphere/Gallery/GalleryCard'
 import {
   Document,
   type DocumentRecommenders,

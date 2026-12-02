@@ -123,7 +123,7 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-gallery',
         title: 'Gallery',
         component: lazy(() =>
-          import('#/components/atmosphere/Grain/Storybook').then(module => ({
+          import('#/components/atmosphere/Gallery/Storybook').then(module => ({
             default: module.GalleryCardStorybook,
           })),
         ),
