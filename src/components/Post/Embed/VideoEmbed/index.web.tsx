@@ -13,6 +13,7 @@ import {useLingui} from '@lingui/react'
 import {getCurrentState, useOnAppStateChange} from '#/lib/appState'
 import {createPlaybackDurationTracker} from '#/lib/media/video/analytics'
 import {ErrorBoundary} from '#/view/com/util/ErrorBoundary'
+import {useListRowStore} from '#/view/com/util/ListRowStore'
 import {atoms as a, useTheme} from '#/alf'
 import {useIsWithinMessage} from '#/components/dms/MessageContext'
 import {useFullscreen} from '#/components/hooks/useFullscreen'
@@ -56,9 +57,8 @@ export function VideoEmbed({
   const [onScreen, setOnScreen] = useState(false)
   const [meaningfullyVisible, setMeaningfullyVisible] = useState(false)
   const [isFullscreen] = useFullscreen()
-  const lastKnownTime = useRef<number | undefined>(undefined)
-  const impressionTrackedRef = useRef(false)
-  const playbackStartTrackedRef = useRef(false)
+  const embedState = useVideoEmbedState(embed.playlist)
+  const lastKnownTime = embedState.lastKnownTime
   const ax = useAnalytics()
 
   const isGif = embed.presentation === 'gif'
@@ -94,15 +94,14 @@ export function VideoEmbed({
   }, [durationTracker])
 
   useEffect(() => {
-    if (!meaningfullyVisible || impressionTrackedRef.current) return
-    impressionTrackedRef.current = true
+    if (!meaningfullyVisible || !embedState.claimImpression()) return
     ax.metric('video:impression', {
       postUri: post?.uri,
       postAuthorDid: post?.author.did,
       context: 'embed',
       presentation: isGif ? 'gif' : 'video',
     })
-  }, [ax, isGif, meaningfullyVisible, post?.author.did, post?.uri])
+  }, [ax, embedState, isGif, meaningfullyVisible, post?.author.did, post?.uri])
 
   useEffect(() => {
     if (!ref.current) return
@@ -234,8 +233,7 @@ export function VideoEmbed({
             onScreen={onScreen}
             lastKnownTime={lastKnownTime}
             onPlaybackStart={autoplay => {
-              if (playbackStartTrackedRef.current) return
-              playbackStartTrackedRef.current = true
+              if (!embedState.claimPlaybackStart()) return
               ax.metric('video:playback:start', {
                 postUri: post?.uri,
                 postAuthorDid: post?.author.did,
@@ -277,6 +275,46 @@ export function VideoEmbed({
       </ViewportObserver>
     </View>
   )
+}
+
+type VideoEmbedState = ReturnType<typeof createVideoEmbedState>
+
+function createVideoEmbedState() {
+  let impressionTracked = false
+  let playbackStartTracked = false
+  return {
+    lastKnownTime: {current: undefined as number | undefined},
+    /** True the first time it's called. */
+    claimImpression() {
+      if (impressionTracked) return false
+      impressionTracked = true
+      return true
+    },
+    /** True the first time it's called. */
+    claimPlaybackStart() {
+      if (playbackStartTracked) return false
+      playbackStartTracked = true
+      return true
+    },
+  }
+}
+
+/*
+ * Kept in the list row rather than the component, so a video that the web
+ * List virtualizes away and back resumes where it was and doesn't count a
+ * second impression or playback start.
+ */
+function useVideoEmbedState(playlist: string) {
+  const rowStore = useListRowStore()
+  const [state] = useState(() => {
+    const key = `VideoEmbed:${playlist}`
+    const existing = rowStore?.get(key) as VideoEmbedState | undefined
+    if (existing) return existing
+    const created = createVideoEmbedState()
+    rowStore?.set(key, created)
+    return created
+  })
+  return state
 }
 
 const NearScreenContext = createContext(false)
