@@ -37,6 +37,7 @@ import {isStandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed/uti
 import {RichText} from '#/components/RichText'
 import {Embed as StarterPackCard} from '#/components/StarterPack/StarterPackCard'
 import {SubtleHover} from '#/components/SubtleHover'
+import {useAnalytics} from '#/analytics'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -44,6 +45,7 @@ import {
   type EmbedType,
   parseEmbed,
 } from '#/types/bsky/post'
+import {AtmosphereEmbed, getAtmosphereEmbedContent} from './AtmosphereEmbed'
 import {ChatInviteEmbed} from './ChatInviteEmbed'
 import {ExternalEmbed} from './ExternalEmbed'
 import {ModeratedFeedEmbed} from './FeedEmbed'
@@ -99,6 +101,7 @@ function MediaEmbed({
 }: CommonProps & {
   embed: TEmbed
 }) {
+  const ax = useAnalytics()
   switch (embed.type) {
     case 'images':
     case 'gallery': {
@@ -111,6 +114,18 @@ function MediaEmbed({
       )
     }
     case 'link': {
+      if (ax.features.enabled(ax.features.PostAtmosphereEmbedEnable)) {
+        const content = getAtmosphereEmbedContent(embed.view.data)
+        if (content) {
+          return (
+            <AtmosphereEmbed
+              {...rest}
+              content={content}
+              external={embed.view.external}
+            />
+          )
+        }
+      }
       const atProvider = getAtCardProvider(embed.view.external.uri)
       if (atProvider || isStandardSiteEmbed(embed.view.external)) {
         return (

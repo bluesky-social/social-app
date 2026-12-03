@@ -133,15 +133,18 @@ it.each([
 )
 
 it('keeps profile actions separate from gallery clicks', () => {
-  render(<PhotoCard view={view} />)
+  const onPress = jest.fn()
+  render(<PhotoCard view={view} onPressCallback={onPress} />)
 
   fireEvent.press(screen.getByTestId('photoCardAuthor'))
   expect(mockAuthorPress).toHaveBeenCalledWith(author.did)
   expect(mockLogPress).not.toHaveBeenCalled()
   expect(mockFeedback).not.toHaveBeenCalled()
+  expect(onPress).not.toHaveBeenCalled()
 
   fireEvent.press(screen.getByTestId('photoCardCover'))
   expect(mockLogPress).toHaveBeenCalledTimes(1)
+  expect(onPress).toHaveBeenCalledTimes(1)
   expect(mockFeedback).toHaveBeenCalledTimes(1)
   expect(mockFeedback).toHaveBeenCalledWith(
     'app.bsky.feed.defs#clickthroughItem',
