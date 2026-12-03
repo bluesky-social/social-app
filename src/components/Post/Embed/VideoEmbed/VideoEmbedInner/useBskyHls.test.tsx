@@ -75,7 +75,7 @@ function emit(event: string, ...args: unknown[]) {
   act(() => listener(...args))
 }
 
-function setup(enabled = true) {
+function setup() {
   const video = {
     addEventListener: jest.fn(),
     removeEventListener: jest.fn(),
@@ -92,7 +92,6 @@ function setup(enabled = true) {
   const setLoading = jest.fn<void, [boolean]>()
   const hook = renderHook(() =>
     useBskyHls({
-      enabled,
       playlist: 'https://video.example/playlist.m3u8',
       videoRef: {current: video as unknown as HTMLVideoElement},
       startTime: 3,
@@ -117,11 +116,6 @@ beforeEach(() => {
   mockPlayers.length = 0
 })
 
-it('does nothing when disabled', () => {
-  setup(false)
-  expect(mockPlayers).toHaveLength(0)
-})
-
 it('creates a looping player that resumes from the start time', () => {
   const {hook} = setup()
   expect(player().options).toMatchObject({
@@ -131,7 +125,6 @@ it('creates a looping player that resumes from the start time', () => {
     bufferAhead: 10,
     subtitles: false,
   })
-  expect(hook.result.current.loop).toBe(true)
   hook.unmount()
   expect(player().destroy).toHaveBeenCalledTimes(1)
 })

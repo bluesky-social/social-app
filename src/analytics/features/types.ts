@@ -25,7 +25,6 @@ export enum Features {
   PostViewCountsEnable = 'post_view_counts:enable',
   PostImageEnable = 'post_image:enable',
   WebListVirtualizationEnable = 'web_list:virtualization:enable',
-  WebVideoBskyHlsEnable = 'web_video:bsky_hls:enable',
 
   // values
   StarterPacksConfig = 'starter_packs:config',

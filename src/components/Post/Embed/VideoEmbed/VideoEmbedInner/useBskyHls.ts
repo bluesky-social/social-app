@@ -12,9 +12,8 @@ import {
   HLSUnsupportedError,
   VideoNotFoundError,
 } from './VideoEmbedInnerWeb.shared'
-import {type WebPlayer} from './webPlayer'
 
-/** Buckets details the way hls.js's error `type` does, for dashboards. */
+/** Buckets details into the `type` values hls.js used, so dashboards carry on. */
 function errorType(error: HlsError) {
   switch (error.detail) {
     case 'manifestLoadError':
@@ -29,12 +28,8 @@ function errorType(error: HlsError) {
   }
 }
 
-/**
- * Drives the video element with `@bsky.app/hls`. Does nothing unless
- * `enabled`, so it can be called alongside the hls.js hook.
- */
+/** Drives the video element with `@bsky.app/hls`. */
 export function useBskyHls({
-  enabled,
   playlist,
   videoRef,
   startTime,
@@ -43,7 +38,6 @@ export function useBskyHls({
   setLoading,
   updateCuePositions,
 }: {
-  enabled: boolean
   playlist: string
   videoRef: React.RefObject<HTMLVideoElement | null>
   startTime: number | undefined
@@ -51,7 +45,7 @@ export function useBskyHls({
   setHasSubtitleTrack: (has: boolean) => void
   setLoading: (loading: boolean) => void
   updateCuePositions: () => void
-}): WebPlayer {
+}) {
   const playerRef = useRef<HlsPlayer | undefined>(undefined)
   // Controls set these before the player exists; apply them on creation.
   const settings = useRef({bufferAhead: 10, subtitles: false})
@@ -62,7 +56,7 @@ export function useBskyHls({
 
   useEffect(() => {
     const video = videoRef.current
-    if (!enabled || !video) return
+    if (!video) return
 
     const player = createHlsPlayer(video, {
       src: playlist,
@@ -129,16 +123,15 @@ export function useBskyHls({
       playerRef.current = undefined
       player.destroy()
     }
-  }, [enabled, playlist, videoRef, setError, setHasSubtitleTrack, setLoading])
+  }, [playlist, videoRef, setError, setHasSubtitleTrack, setLoading])
 
   return {
-    loop: true,
     hasAudio,
-    setBufferAhead: seconds => {
+    setBufferAhead: (seconds: number) => {
       settings.current.bufferAhead = seconds
       playerRef.current?.setBufferAhead(seconds)
     },
-    setSubtitles: shown => {
+    setSubtitles: (shown: boolean) => {
       settings.current.subtitles = shown
       playerRef.current?.setSubtitles(shown)
     },

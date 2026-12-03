@@ -2052,8 +2052,8 @@ export type Events = {
     presentation: 'video' | 'gif'
     /**
      * Coarse failure bucket: VideoNotFoundError, HLSUnsupportedError, an
-     * hls.js error details code (e.g. bufferAppendError), or PlayerError on
-     * native.
+     * `@bsky.app/hls` error detail (e.g. bufferAppendError), or PlayerError
+     * on native.
      */
     errorClass: string
     /** Truncated to 256 chars */

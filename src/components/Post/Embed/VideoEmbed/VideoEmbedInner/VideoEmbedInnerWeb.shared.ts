@@ -25,9 +25,8 @@ export class VideoNotFoundError extends Error {
 }
 
 /**
- * Fatal hls.js playback error. `detail` is the hls.js error details code
- * (e.g. bufferAppendError), which buckets failures more usefully than the
- * error message.
+ * Fatal playback error. `detail` is the `@bsky.app/hls` error detail (e.g.
+ * bufferAppendError), which buckets failures more usefully than the message.
  */
 export class HLSFatalError extends Error {
   detail: string
