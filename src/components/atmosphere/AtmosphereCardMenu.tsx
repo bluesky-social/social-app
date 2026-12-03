@@ -4,32 +4,26 @@ import {parseAtUriString} from '@atproto/syntax'
 import {useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
-import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {type NavigationProp} from '#/lib/routes/types'
-import {shareUrl} from '#/lib/sharing'
-import {useRequireAuth, useSession} from '#/state/session'
+import {useSession} from '#/state/session'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {
   useAtmosphereContentContext,
   useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
+import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
+import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
 import {Button, ButtonIcon} from '#/components/Button'
-import {useDialogControl} from '#/components/Dialog'
-import {SendViaChatDialog} from '#/components/dms/dialogs/ShareViaChatDialog'
 import {type ItemFocusProps} from '#/components/Gallery'
-import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ArrowOutOfBoxIcon} from '#/components/icons/ArrowOutOfBox'
-import {Mark as BlueskyIcon} from '#/components/icons/brands/Mark'
-import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
 import {Clipboard_Stroke2_Corner2_Rounded as ClipboardIcon} from '#/components/icons/Clipboard'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as EllipsisIcon} from '#/components/icons/DotGrid'
 import {
   EmojiSad_Stroke2_Corner0_Rounded as EmojiSad,
   EmojiSmile_Stroke2_Corner0_Rounded as EmojiSmile,
 } from '#/components/icons/Emoji'
-import {PaperPlane_Stroke2_Corner0_Rounded as PaperPlaneIcon} from '#/components/icons/PaperPlane'
 import {Person_Stroke2_Corner0_Rounded as PersonIcon} from '#/components/icons/Person'
 import {SquareArrowTopRight_Stroke2_Corner0_Rounded as ExternalLinkIcon} from '#/components/icons/Square'
 import {Warning_Stroke2_Corner0_Rounded as WarningIcon} from '#/components/icons/Warning'
@@ -40,10 +34,8 @@ import {
   useGlobalReportDialogControl,
 } from '#/components/moderation/ReportDialog'
 import * as Toast from '#/components/Toast'
-import {useAgeAssurance} from '#/ageAssurance'
 import {useAnalytics} from '#/analytics'
 import {type Metrics} from '#/analytics/metrics'
-import {IS_WEB} from '#/env'
 import {type app, place, site, social} from '#/lexicons'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 
@@ -73,6 +65,8 @@ export function AtmosphereCardMenu({
   author,
   focusProps,
   inline = false,
+  transparent = false,
+  includeSharing = type === 'publication' || type === 'livestream',
   offsetY = 0,
   offsetX = 0,
   children,
@@ -97,6 +91,13 @@ export function AtmosphereCardMenu({
    * pinned to the card's top-right corner. The offsets are then ignored.
    */
   inline?: boolean
+  /** Only shows the dots at rest, with a background on hover or press. */
+  transparent?: boolean
+  /**
+   * Starts the menu with the share actions. Defaults to on for cards without
+   * their own share button: publications and livestreams.
+   */
+  includeSharing?: boolean
   /**
    * Distance from the card's top edge.
    */
@@ -115,10 +116,6 @@ export function AtmosphereCardMenu({
   const navigation = useNavigation<NavigationProp>()
   const openLink = useOpenLink({preferNativeApp: type === 'photo'})
   const {hasSession} = useSession()
-  const aa = useAgeAssurance()
-  const requireAuth = useRequireAuth()
-  const {openComposer} = useOpenComposer()
-  const sendViaChatControl = useDialogControl()
   const ax = useAnalytics()
   const logProfilePress = useLogProfilePress('cardMenu')
   const content = useAtmosphereContentContext()
@@ -142,6 +139,7 @@ export function AtmosphereCardMenu({
   const reportDialogControl = useGlobalReportDialogControl()
   const getReportCopy = useGetCopyForSubject()
   const [devModeEnabled] = useDevMode()
+  const sharing = useAtmosphereShareMenu(item)
   let labels: {trigger: string; view: string; report: string}
   switch (type) {
     case 'article': {
@@ -203,9 +201,6 @@ export function AtmosphereCardMenu({
     }
   }
 
-  const canSendViaChat = hasSession && aa.state.access === aa.Access.Full
-  const shareLabel = IS_WEB ? l`Copy link` : l`Share`
-
   const reportTargets = getAssociatedReportSubjects(item.associatedRefs).filter(
     ({parsedSubject}) =>
       'nsid' in parsedSubject && reportableTypes.includes(parsedSubject.nsid),
@@ -247,6 +242,7 @@ export function AtmosphereCardMenu({
               shape="round"
               color="secondary"
               variant="ghost"
+              style={transparent && a.bg_transparent}
               hitSlop={8}
               tabIndex={focusProps?.tabIndex}
               onFocus={() => {
@@ -257,199 +253,157 @@ export function AtmosphereCardMenu({
             </Button>
           )}
         </Menu.Trigger>
-        <Menu.Outer>
-          <Menu.Group>
-            <Menu.Item
-              testID="atmosphereCardShare"
-              label={shareLabel}
-              onPress={() => {
-                logAction(IS_WEB ? 'copyLink' : 'share')
-                sendFeedback?.('app.bsky.feed.defs#interactionShare')
-                void shareUrl(item.uri)
-              }}>
-              <Menu.ItemText>{shareLabel}</Menu.ItemText>
-              <Menu.ItemIcon
-                icon={IS_WEB ? ChainLinkIcon : ArrowOutOfBoxIcon}
-                position="right"
-              />
-            </Menu.Item>
-            <Menu.Item
-              testID="atmosphereCardCreatePost"
-              label={l`Create post`}
-              onPress={() => {
-                logAction('createPost')
-                requireAuth(() =>
-                  openComposer({text: item.uri, logContext: 'Other'}),
-                )
-              }}>
-              <Menu.ItemText>{l`Post to Bluesky`}</Menu.ItemText>
-              <Menu.ItemIcon icon={BlueskyIcon} position="right" />
-            </Menu.Item>
-            {canSendViaChat && (
-              <Menu.Item
-                testID="atmosphereCardSendViaChat"
-                label={l`Send via chat`}
-                onPress={() => {
-                  logAction('sendViaChat')
-                  sendViaChatControl.open()
-                }}>
-                <Menu.ItemText>{l`Send via chat`}</Menu.ItemText>
-                <Menu.ItemIcon icon={PaperPlaneIcon} position="right" />
-              </Menu.Item>
+        {/* Cards can force a theme, but their menus follow the app's. */}
+        <AppThemeProvider>
+          <Menu.Outer>
+            {includeSharing && (
+              <>
+                {sharing.items}
+                <Menu.Divider />
+              </>
             )}
-          </Menu.Group>
-          <Menu.Divider />
-          {sendFeedback && hasSession && (
-            <>
-              <Menu.Group>
-                <Menu.Item
-                  testID="atmosphereCardShowMore"
-                  label={l`Show more like this`}
-                  onPress={() => {
-                    sendFeedback('app.bsky.feed.defs#requestMore')
-                    Toast.show(
-                      l({
-                        message: 'Feedback sent to feed operator',
-                        context: 'toast',
-                      }),
-                    )
-                  }}>
-                  <Menu.ItemText>{l`Show more like this`}</Menu.ItemText>
-                  <Menu.ItemIcon icon={EmojiSmile} position="right" />
-                </Menu.Item>
-                <Menu.Item
-                  testID="atmosphereCardShowLess"
-                  label={l`Show less like this`}
-                  onPress={() => {
-                    sendFeedback('app.bsky.feed.defs#requestLess')
-                    Toast.show(
-                      l({
-                        message: 'Feedback sent to feed operator',
-                        context: 'toast',
-                      }),
-                    )
-                  }}>
-                  <Menu.ItemText>{l`Show less like this`}</Menu.ItemText>
-                  <Menu.ItemIcon icon={EmojiSad} position="right" />
-                </Menu.Item>
-              </Menu.Group>
-              <Menu.Divider />
-            </>
-          )}
-          <Menu.Group>
-            <Menu.Item
-              label={labels.view}
-              onPress={() => {
-                logAction('viewExternal')
-                sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
-                openLink(item.uri)
-              }}>
-              <Menu.ItemText>{labels.view}</Menu.ItemText>
-              <Menu.ItemIcon icon={ExternalLinkIcon} position="right" />
-            </Menu.Item>
-            {author && (
-              <Menu.Item
-                label={l`View author profile`}
-                onPress={() => {
-                  logAction('viewProfile')
-                  sendFeedback?.('app.bsky.feed.defs#clickthroughAuthor')
-                  logProfilePress(author.did)
-                  navigation.navigate('Profile', {name: author.did})
-                }}>
-                <Menu.ItemText>{l`View author profile`}</Menu.ItemText>
-                <Menu.ItemIcon icon={PersonIcon} position="right" />
-              </Menu.Item>
-            )}
-            {children}
-          </Menu.Group>
-          <Menu.Divider />
-          <Menu.Group>
-            {reportTargets.length ? (
-              reportTargets.map(({subject, parsedSubject}) => {
-                /*
-                 * Titled like the report dialog it opens, so the menu and
-                 * dialog always agree. Rendered inline because the native
-                 * Menu.Group only renders direct Menu.Item children.
-                 */
-                const {title} = getReportCopy(parsedSubject)
-                return (
+            {sendFeedback && hasSession && (
+              <>
+                <Menu.Group>
                   <Menu.Item
-                    key={subject.uri}
-                    label={title}
+                    testID="atmosphereCardShowMore"
+                    label={l`Show more like this`}
                     onPress={() => {
-                      logAction(
-                        'report',
-                        'nsid' in parsedSubject
-                          ? parsedSubject.nsid
-                          : undefined,
+                      sendFeedback('app.bsky.feed.defs#requestMore')
+                      Toast.show(
+                        l({
+                          message: 'Feedback sent to feed operator',
+                          context: 'toast',
+                        }),
                       )
-                      reportDialogControl.open({
-                        subject,
-                        ...(sendFeedback
-                          ? {
-                              onAfterSubmit: ({
-                                reason,
-                              }: {
-                                reason: string | undefined
-                              }) =>
-                                sendFeedback(
-                                  'app.bsky.feed.defs#interactionUnspecced',
-                                  {
-                                    type: 'report',
-                                    reason,
-                                  },
-                                ),
-                            }
-                          : {}),
-                      })
                     }}>
-                    <Menu.ItemText>{title}</Menu.ItemText>
-                    <Menu.ItemIcon icon={WarningIcon} position="right" />
+                    <Menu.ItemText>{l`Show more like this`}</Menu.ItemText>
+                    <Menu.ItemIcon icon={EmojiSmile} position="right" />
                   </Menu.Item>
-                )
-              })
-            ) : (
-              <Menu.Item label={labels.report} disabled onPress={() => {}}>
-                <Menu.ItemText>{labels.report}</Menu.ItemText>
-                <Menu.ItemIcon icon={WarningIcon} position="right" />
-              </Menu.Item>
+                  <Menu.Item
+                    testID="atmosphereCardShowLess"
+                    label={l`Show less like this`}
+                    onPress={() => {
+                      sendFeedback('app.bsky.feed.defs#requestLess')
+                      Toast.show(
+                        l({
+                          message: 'Feedback sent to feed operator',
+                          context: 'toast',
+                        }),
+                      )
+                    }}>
+                    <Menu.ItemText>{l`Show less like this`}</Menu.ItemText>
+                    <Menu.ItemIcon icon={EmojiSad} position="right" />
+                  </Menu.Item>
+                </Menu.Group>
+                <Menu.Divider />
+              </>
             )}
-          </Menu.Group>
-          {devRecords.length > 0 && (
-            <>
-              <Menu.Divider />
-              <Menu.Group>
-                {devRecords.map(({uri, collection}) => {
-                  const copyLabel = getCopyUriLabel(collection)
+            <Menu.Group>
+              <Menu.Item
+                label={labels.view}
+                onPress={() => {
+                  logAction('viewExternal')
+                  sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
+                  openLink(item.uri)
+                }}>
+                <Menu.ItemText>{labels.view}</Menu.ItemText>
+                <Menu.ItemIcon icon={ExternalLinkIcon} position="right" />
+              </Menu.Item>
+              {author && (
+                <Menu.Item
+                  label={l`View author profile`}
+                  onPress={() => {
+                    logAction('viewProfile')
+                    sendFeedback?.('app.bsky.feed.defs#clickthroughAuthor')
+                    logProfilePress(author.did)
+                    navigation.navigate('Profile', {name: author.did})
+                  }}>
+                  <Menu.ItemText>{l`View author profile`}</Menu.ItemText>
+                  <Menu.ItemIcon icon={PersonIcon} position="right" />
+                </Menu.Item>
+              )}
+              {children}
+            </Menu.Group>
+            <Menu.Divider />
+            <Menu.Group>
+              {reportTargets.length ? (
+                reportTargets.map(({subject, parsedSubject}) => {
+                  /*
+                   * Titled like the report dialog it opens, so the menu and
+                   * dialog always agree. Rendered inline because the native
+                   * Menu.Group only renders direct Menu.Item children.
+                   */
+                  const {title} = getReportCopy(parsedSubject)
                   return (
                     <Menu.Item
-                      key={uri}
-                      testID="atmosphereCardCopyUri"
-                      label={copyLabel}
+                      key={subject.uri}
+                      label={title}
                       onPress={() => {
-                        void Clipboard.setStringAsync(uri)
-                        Toast.show(l`Copied to clipboard`, {type: 'success'})
+                        logAction(
+                          'report',
+                          'nsid' in parsedSubject
+                            ? parsedSubject.nsid
+                            : undefined,
+                        )
+                        reportDialogControl.open({
+                          subject,
+                          ...(sendFeedback
+                            ? {
+                                onAfterSubmit: ({
+                                  reason,
+                                }: {
+                                  reason: string | undefined
+                                }) =>
+                                  sendFeedback(
+                                    'app.bsky.feed.defs#interactionUnspecced',
+                                    {
+                                      type: 'report',
+                                      reason,
+                                    },
+                                  ),
+                              }
+                            : {}),
+                        })
                       }}>
-                      <Menu.ItemText>{copyLabel}</Menu.ItemText>
-                      <Menu.ItemIcon icon={ClipboardIcon} position="right" />
+                      <Menu.ItemText>{title}</Menu.ItemText>
+                      <Menu.ItemIcon icon={WarningIcon} position="right" />
                     </Menu.Item>
                   )
-                })}
-              </Menu.Group>
-            </>
-          )}
-        </Menu.Outer>
-        {/* Outside Menu.Outer so it stays mounted after the menu closes. */}
-        <SendViaChatDialog
-          control={sendViaChatControl}
-          onSelectChat={conversation => {
-            sendFeedback?.('app.bsky.feed.defs#interactionShare')
-            navigation.navigate('MessagesConversation', {
-              conversation,
-              text: item.uri,
-            })
-          }}
-        />
+                })
+              ) : (
+                <Menu.Item label={labels.report} disabled onPress={() => {}}>
+                  <Menu.ItemText>{labels.report}</Menu.ItemText>
+                  <Menu.ItemIcon icon={WarningIcon} position="right" />
+                </Menu.Item>
+              )}
+            </Menu.Group>
+            {devRecords.length > 0 && (
+              <>
+                <Menu.Divider />
+                <Menu.Group>
+                  {devRecords.map(({uri, collection}) => {
+                    const copyLabel = getCopyUriLabel(collection)
+                    return (
+                      <Menu.Item
+                        key={uri}
+                        testID="atmosphereCardCopyUri"
+                        label={copyLabel}
+                        onPress={() => {
+                          void Clipboard.setStringAsync(uri)
+                          Toast.show(l`Copied to clipboard`, {type: 'success'})
+                        }}>
+                        <Menu.ItemText>{copyLabel}</Menu.ItemText>
+                        <Menu.ItemIcon icon={ClipboardIcon} position="right" />
+                      </Menu.Item>
+                    )
+                  })}
+                </Menu.Group>
+              </>
+            )}
+          </Menu.Outer>
+          {includeSharing && sharing.dialog}
+        </AppThemeProvider>
       </Menu.Root>
     </View>
   )

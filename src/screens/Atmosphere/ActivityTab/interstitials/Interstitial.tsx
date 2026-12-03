@@ -1,87 +1,167 @@
 import {View} from 'react-native'
-import {Trans} from '@lingui/react/macro'
 
-import {HITSLOP_10} from '#/lib/constants'
 import {atoms as a, useTheme} from '#/alf'
-import {AtmosphereSideGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 import {Button} from '#/components/Button'
 import * as Gallery from '#/components/Gallery'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {Text} from '#/components/Typography'
 
-/** The full-bleed band an interstitial sits in, between feed rows. */
+const PILL_HEIGHT = 32
+
+/**
+ * The full-bleed band an interstitial sits in, between feed rows. Its title
+ * sits in a pill centered on the band's top border.
+ */
 export function InterstitialFrame({
   testID,
+  icon: Icon,
+  title,
   children,
 }: {
   testID: string
+  icon: React.ComponentType<SVGIconProps>
+  title: string
   children: React.ReactNode
 }) {
   const t = useTheme()
 
   return (
     <Gallery.Bleed>
-      <View
-        testID={testID}
-        style={[
-          a.py_lg,
-          a.pt_xl,
-          a.my_sm,
-          a.border_y,
-          t.atoms.border_contrast_low,
-        ]}>
-        <AtmosphereSideGlowBackground variant="full" />
-        {children}
+      <View testID={testID} style={[a.my_sm, a.mt_md]}>
+        {/*
+         * The band starts halfway down the pill rather than the pill
+         * overflowing above it, since Android may clip overflowing children.
+         */}
+        <View
+          style={[
+            a.absolute,
+            a.left_0,
+            a.right_0,
+            a.bottom_0,
+            a.border_y,
+            t.atoms.bg_contrast_25,
+            t.atoms.border_contrast_low,
+            {top: PILL_HEIGHT / 2},
+          ]}
+        />
+        <View style={[a.align_start, a.px_lg]}>
+          <View
+            style={[
+              a.flex_row,
+              a.align_center,
+              a.gap_xs,
+              a.px_md,
+              a.rounded_full,
+              a.border,
+              t.atoms.bg,
+              t.atoms.border_contrast_low,
+              {height: PILL_HEIGHT, maxWidth: '100%'},
+            ]}>
+            <Icon size="sm" fill={t.palette.primary_500} />
+            <Text
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={[
+                a.flex_shrink,
+                a.text_sm,
+                a.font_semi_bold,
+                a.leading_snug,
+              ]}>
+              {title}
+            </Text>
+          </View>
+        </View>
+        <View style={[a.pt_md, a.pb_lg]}>{children}</View>
       </View>
     </Gallery.Bleed>
   )
 }
 
-export function InterstitialHeader({
-  icon: Icon,
+/**
+ * The last card in an interstitial's carousel, linking to everything in that
+ * section. `preview` sits above the title, e.g. a grid of logos.
+ */
+export function InterstitialViewMoreCard({
+  testID,
+  label,
   title,
-  viewAll,
+  description,
+  preview,
+  onPress,
+  focusProps,
 }: {
-  icon: React.ComponentType<SVGIconProps>
+  testID: string
+  label: string
   title: string
-  viewAll?: {label: string; testID: string; onPress: () => void}
+  description?: string
+  preview?: React.ReactNode
+  onPress: () => void
+  focusProps: Gallery.ItemFocusProps
 }) {
   const t = useTheme()
 
   return (
-    <View style={[a.flex_row, a.align_center, a.justify_between, a.gap_md]}>
-      <View style={[a.flex_row, a.flex_1, a.align_center, a.gap_xs]}>
-        <Icon size="sm" fill={t.palette.primary_500} />
-        <Text
-          accessibilityRole="header"
-          style={[a.flex_shrink, a.text_sm, a.font_semi_bold, a.leading_snug]}>
-          {title}
-        </Text>
-      </View>
-      {viewAll ? (
-        <Button
-          testID={viewAll.testID}
-          label={viewAll.label}
-          onPress={viewAll.onPress}
-          hitSlop={HITSLOP_10}
-          style={[a.flex_row, a.align_center, a.gap_2xs]}>
-          {({hovered}) => (
-            <>
+    <Button
+      testID={testID}
+      label={label}
+      onPress={onPress}
+      ref={focusProps.focusRef}
+      tabIndex={focusProps.tabIndex}
+      onFocus={focusProps.onFocus}
+      // Stretch, overriding the Button's centering, to fill the slide height.
+      style={[a.flex_grow, a.w_full, a.align_stretch]}>
+      {({hovered}) => (
+        <View
+          style={[
+            a.flex_grow,
+            a.w_full,
+            a.align_center,
+            a.justify_center,
+            a.gap_md,
+            a.p_lg,
+            a.border,
+            t.atoms.bg,
+            hovered
+              ? t.atoms.border_contrast_medium
+              : t.atoms.border_contrast_low,
+            {borderRadius: 24},
+          ]}>
+          {preview}
+          <View style={[a.align_center, a.gap_xs]}>
+            <Text
+              style={[a.text_lg, a.font_bold, a.leading_snug, a.text_center]}>
+              {title}
+            </Text>
+            {description ? (
               <Text
                 style={[
                   a.text_sm,
-                  a.font_medium,
-                  {color: t.palette.primary_500},
-                  hovered && a.underline,
+                  a.leading_snug,
+                  a.text_center,
+                  t.atoms.text_contrast_medium,
                 ]}>
-                <Trans>View all</Trans>
+                {description}
               </Text>
-              <ArrowRightIcon size="xs" fill={t.palette.primary_500} />
-            </>
-          )}
-        </Button>
-      ) : undefined}
-    </View>
+            ) : undefined}
+          </View>
+          <View
+            style={[
+              a.align_center,
+              a.justify_center,
+              a.rounded_full,
+              {
+                width: 44,
+                height: 44,
+                backgroundColor: hovered
+                  ? t.palette.primary_600
+                  : t.palette.primary_500,
+              },
+            ]}>
+            <ArrowRightIcon size="md" fill={t.palette.white} />
+          </View>
+        </View>
+      )}
+    </Button>
   )
 }

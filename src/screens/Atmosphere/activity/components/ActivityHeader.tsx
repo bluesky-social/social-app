@@ -35,8 +35,13 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
   return (
     <View style={[a.flex_row, a.align_center, a.gap_md]}>
       {actors.length > 1 ? (
-        /* The names link to each profile, so the stack is just decoration. */
-        <AvatarStack profiles={actors} size={32} />
+        /*
+         * The names link to each profile, so the stack is just decoration.
+         * Top-aligned, since several names can wrap the sentence.
+         */
+        <View style={a.self_start}>
+          <AvatarStack profiles={actors} size={32} />
+        </View>
       ) : (
         <PreviewableUserAvatar
           type="user"

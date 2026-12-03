@@ -15,7 +15,7 @@ import * as Gallery from '#/components/Gallery'
 import {Newspaper_Stroke2_Corner2_Rounded as PublicationIcon} from '#/components/icons/Newspaper'
 import * as Skeleton from '#/components/Skeleton'
 import {type app} from '#/lexicons'
-import {InterstitialFrame, InterstitialHeader} from './Interstitial'
+import {InterstitialFrame} from './Interstitial'
 
 const CARD_WIDTH = 320
 
@@ -36,12 +36,11 @@ export function RecommendedPublicationsInterstitial() {
   if (!isLoading && !publications.length) return null
 
   return (
-    <InterstitialFrame testID="activityFeedRecommendedPublications">
-      <View style={[a.gap_md, a.px_lg]}>
-        <InterstitialHeader
-          icon={PublicationIcon}
-          title={l`Recommended publications`}
-        />
+    <InterstitialFrame
+      testID="activityFeedRecommendedPublications"
+      icon={PublicationIcon}
+      title={l`Recommended publications`}>
+      <View style={a.px_lg}>
         {isLoading ? (
           <RecommendedPublicationsSkeleton />
         ) : (

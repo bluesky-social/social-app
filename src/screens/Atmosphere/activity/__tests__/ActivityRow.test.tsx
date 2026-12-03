@@ -8,6 +8,7 @@ import {
   AtmosphereFeedbackProvider,
 } from '#/screens/Atmosphere/feedback'
 import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
+import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
 import {InlineLinkText} from '#/components/Link'
 import {ActivityRow} from '../components/ActivityRow'
@@ -187,8 +188,11 @@ jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => ({
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: () => null,
 }))
-jest.mock('#/components/atmosphere/Gallery/GalleryCard', () => ({
-  GalleryCard: () => null,
+jest.mock('#/components/atmosphere/PhotoCard', () => ({
+  PhotoCard: jest.fn(() => null),
+}))
+jest.mock('../components/ActivityGroupList', () => ({
+  ActivityGroupList: () => null,
 }))
 jest.mock('../components/LivestreamCard', () => ({
   ...jest.requireActual('../components/LivestreamCard'),
@@ -511,11 +515,11 @@ describe('ActivityRow', () => {
     expectHeader('Eric subscribed to a publication')
   })
 
-  it('renders a posted gallery', () => {
-    renderEntry(
-      item({actor: manton, collection: NSID.gallery, view: gallery()}),
-    )
+  it('renders a posted gallery with PhotoCard', () => {
+    const view = gallery()
+    renderEntry(item({actor: manton, collection: NSID.gallery, view}))
     expectHeader('Manton Reece posted a gallery', 'Grain')
+    expect(jest.mocked(PhotoCard).mock.calls[0]?.[0].view).toBe(view)
   })
 
   it('renders a warning for unrenderable entries', () => {

@@ -1,4 +1,4 @@
-import {type StyleProp, View, type ViewStyle} from 'react-native'
+import {View} from 'react-native'
 import {Trans} from '@lingui/react/macro'
 
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
@@ -10,7 +10,7 @@ import {
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
-import {GalleryCard} from '#/components/atmosphere/Gallery/GalleryCard'
+import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {
   Document,
   type DocumentRecommenders,
@@ -22,6 +22,7 @@ import {
   type ActivityRow as ActivityRowModel,
 } from '../rows'
 import {ActivityContentHider} from './ActivityContentHider'
+import {ActivityGroupList} from './ActivityGroupList'
 import {ActivityHeader} from './ActivityHeader'
 import {LivestreamCard} from './LivestreamCard'
 
@@ -29,14 +30,12 @@ export function ActivityRow({
   row,
   position,
   divider = true,
-  style,
 }: {
   row: ActivityRowModel
-  /** 0-based, in the list. */
+  /** 0-based, in the list. The first row gets extra room above. */
   position: number
   /** Whether to draw a border below the row. */
   divider?: boolean
-  style?: StyleProp<ViewStyle>
 }) {
   const t = useTheme()
   return (
@@ -44,9 +43,14 @@ export function ActivityRow({
       testID={row.kind === 'card' ? 'activityRow' : 'activityWarningRow'}
       style={[
         a.gap_md,
-        a.p_lg,
+        a.px_lg,
+        // Rows' padding together makes the gap between them.
+        a.py_md,
+        position === 0 && a.pt_2xl,
+        // A little more room after a group's list, which has no bottom edge.
+        row.kind === 'card' &&
+          row.groupItems && {paddingBottom: a.pb_md.paddingBottom + 8},
         divider && [a.border_b, t.atoms.border_contrast_low],
-        style,
       ]}>
       {row.kind === 'card' ? (
         <ActivityCard row={row} position={position} />
@@ -87,6 +91,13 @@ function ActivityCard({
           />
         </AtmosphereContentItem>
       </ActivityContentHider>
+      {row.groupItems && (
+        <ActivityGroupList
+          row={row}
+          groupItems={row.groupItems}
+          position={position}
+        />
+      )}
     </>
   )
 }
@@ -128,7 +139,6 @@ export function ActivityContentCard({
           }
           view={content.view}
           recommenders={recommenders}
-          hideMeta
           onPressCallback={onPress}
           onShareCallback={onShare}
         />
@@ -142,7 +152,7 @@ export function ActivityContentCard({
         />
       )
     case 'gallery':
-      return <GalleryCard content={content} />
+      return <PhotoCard view={content.view} />
     case 'livestream':
       return <LivestreamCard content={content} />
   }

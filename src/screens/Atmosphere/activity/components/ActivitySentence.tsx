@@ -158,7 +158,10 @@ export function ActivitySentence({
   }
 }
 
-/** Opens the content in an actor group, not the people in a subject group. */
+/**
+ * Opens the content in an actor group, not the people in a subject group. A
+ * group shown as a list has its own link below it instead.
+ */
 function ContentCount({
   row,
   children,
@@ -172,7 +175,7 @@ function ContentCount({
   const metricContext = useAtmosphereMetricContext()
   const {subjectUris} = row
 
-  if (row.grouping !== 'actorGroup' || !subjectUris?.length) {
+  if (row.grouping !== 'actorGroup' || !subjectUris?.length || row.groupItems) {
     return <Strong>{children}</Strong>
   }
 

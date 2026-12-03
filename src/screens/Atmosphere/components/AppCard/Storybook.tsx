@@ -6,7 +6,11 @@ import {AppCardCompact} from '#/screens/Atmosphere/components/AppCard/AppCardCom
 import {AppDialog} from '#/screens/Atmosphere/components/AppCard/AppDialog'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, useTheme} from '#/alf'
-import {asUri, kawaii, welcome} from '#/components/atmosphere/Gallery/Storybook'
+import {
+  asUri,
+  kawaii,
+  welcome,
+} from '#/components/atmosphere/PhotoCard/fixtures'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {H2, Text} from '#/components/Typography'

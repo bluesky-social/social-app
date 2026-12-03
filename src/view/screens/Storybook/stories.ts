@@ -120,12 +120,14 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         ),
       },
       {
-        id: 'atmosphere-gallery',
-        title: 'Gallery',
+        id: 'atmosphere-photo-card',
+        title: 'Photo card',
         component: lazy(() =>
-          import('#/components/atmosphere/Gallery/Storybook').then(module => ({
-            default: module.GalleryCardStorybook,
-          })),
+          import('#/components/atmosphere/PhotoCard/Storybook').then(
+            module => ({
+              default: module.PhotoCardStorybook,
+            }),
+          ),
         ),
       },
       {

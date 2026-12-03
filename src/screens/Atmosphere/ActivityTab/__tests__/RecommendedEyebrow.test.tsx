@@ -13,7 +13,7 @@ jest.mock('#/alf', () => ({
   }),
 }))
 jest.mock('#/components/icons/Sparkle', () => ({
-  Sparkle_Stroke2_Corner0_Rounded: () => null,
+  Sparkle_Stroke2_Corner0_Rounded_Filled: () => null,
 }))
 jest.mock('#/components/Typography', () => {
   const {Text} =
@@ -21,11 +21,14 @@ jest.mock('#/components/Typography', () => {
   return {Text}
 })
 
-function setup(feedContext?: string) {
+function setup(
+  feedContext?: string,
+  contentType: 'article' | 'gallery' = 'article',
+) {
   const i18n = setupI18n({locale: 'en', messages: {en: {}}})
   render(
     <I18nProvider i18n={i18n}>
-      <RecommendedEyebrow feedContext={feedContext} />
+      <RecommendedEyebrow contentType={contentType} feedContext={feedContext} />
     </I18nProvider>,
   )
   return i18n
@@ -53,7 +56,7 @@ it.each([
 ])('renders the reason for %s', (feedContext, reason) => {
   setup(feedContext)
   expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(
-    `Recommended for you · ${reason}`,
+    `Recommended article · ${reason}`,
   )
 })
 
@@ -65,14 +68,26 @@ it.each([
 ])('omits the reason and separator for %s', feedContext => {
   setup(feedContext)
   expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(
-    /^Recommended for you$/,
+    /^Recommended article$/,
   )
+})
+
+it.each([
+  {feedContext: undefined, label: 'Recommended gallery'},
+  {
+    feedContext: 'grain:en',
+    label: 'Recommended gallery · Popular in the Atmosphere',
+  },
+])('labels a gallery with context $feedContext', ({feedContext, label}) => {
+  setup(feedContext, 'gallery')
+
+  expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(label)
 })
 
 it('updates the translated topic with the viewer language, not the content language', () => {
   const i18n = setup('standard_site_topics:de:photography')
   expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(
-    'Recommended for you · Based on your interest in Photography',
+    'Recommended article · Based on your interest in Photography',
   )
 
   act(() => {
@@ -83,6 +98,6 @@ it('updates the translated topic with the viewer language, not the content langu
   })
 
   expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(
-    'Recommended for you · Based on your interest in Fotografía',
+    'Recommended article · Based on your interest in Fotografía',
   )
 })

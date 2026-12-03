@@ -102,6 +102,38 @@ describe('toActivityRows', () => {
     expect(row.subjectUris?.[0]).toBe(recordUri(paul, NSID.document, '0'))
   })
 
+  it('lists an actor group’s visible hydrated subjects', () => {
+    const hidden = article('hidden.pckt.blog', {labels: [label('!hide')]})
+    const row = cardOf(
+      actorGroup({
+        actor: eric,
+        collection: NSID.document,
+        view: hidden,
+        moreViews: [article('a.pckt.blog'), hidden, article('b.pckt.blog')],
+        count: 5,
+      }),
+    )
+    // The hidden newest subject doesn't hide the group; the next one leads.
+    expect(row.content.view.uri).toBe('https://a.pckt.blog/post')
+    expect(row.groupItems?.map(item => item.uri)).toEqual([
+      recordUri(eric, NSID.document, '1'),
+      recordUri(eric, NSID.document, '3'),
+    ])
+    expect(row.subjectUris).toHaveLength(5)
+
+    // One visible card is a plain row, not a list.
+    const single = cardOf(
+      actorGroup({
+        actor: eric,
+        collection: NSID.document,
+        view: article(),
+        moreViews: [hidden],
+        count: 2,
+      }),
+    )
+    expect(single.groupItems).toBeUndefined()
+  })
+
   it('maps a subject group to its distinct actors, newest first', () => {
     const row = cardOf(
       subjectGroup({

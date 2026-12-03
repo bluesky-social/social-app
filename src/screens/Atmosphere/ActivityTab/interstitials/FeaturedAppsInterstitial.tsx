@@ -1,27 +1,36 @@
 import {View} from 'react-native'
+import {Image} from 'expo-image'
+import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {
   type FeaturedApp,
+  getAtmosphereApps,
   getAtmosphereExploreApps,
 } from '#/screens/Atmosphere/data/exploreData'
+import {useAtmosphereAppsQuery} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {useAtmosphereExploreQuery} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import * as Gallery from '#/components/Gallery'
 import {Window_Stroke2_Corner2_Rounded as AppsIcon} from '#/components/icons/Window'
+import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import * as Skeleton from '#/components/Skeleton'
 import {useAnalytics} from '#/analytics'
-import {InterstitialFrame, InterstitialHeader} from './Interstitial'
+import {InterstitialFrame, InterstitialViewMoreCard} from './Interstitial'
 
 const CARD_WIDTH = 320
+const VIEW_MORE_CARD_WIDTH = 240
 const LOGO_SIZE = 56
+const PREVIEW_LOGO_SIZE = 48
+const PREVIEW_LOGO_COUNT = 6
 
 /**
  * Featured apps, with a skeleton while they load. Uses the Explore query for
- * now, shared with the other interstitials.
+ * now, shared with the other interstitials. With `onPressSeeMore`, the
+ * carousel ends with a card linking to the full catalog.
  */
 export function FeaturedAppsInterstitial({
   onPressSeeMore,
@@ -48,33 +57,22 @@ export function FeaturedAppsInterstitial({
 
   if (!isPending && !apps.length) return null
 
-  const header = (
-    <InterstitialHeader
-      icon={AppsIcon}
-      title={l`Featured apps`}
-      viewAll={
-        onPressSeeMoreWithMetric && {
-          label: l`View all apps`,
-          testID: 'activityFeedFeaturedAppsViewAll',
-          onPress: onPressSeeMoreWithMetric,
-        }
-      }
-    />
-  )
-
   return (
-    <InterstitialFrame testID="activityFeedFeaturedApps">
+    <InterstitialFrame
+      testID="activityFeedFeaturedApps"
+      icon={AppsIcon}
+      title={l`Featured apps`}>
       {isPending ? (
-        <FeaturedAppsSkeleton header={header} />
+        <FeaturedAppsSkeleton />
       ) : (
-        <FeaturedApps apps={apps} header={header} />
+        <FeaturedApps apps={apps} onPressSeeMore={onPressSeeMoreWithMetric} />
       )}
     </InterstitialFrame>
   )
 }
 
 /** Lays out like the loaded carousel, so nothing jumps when it loads. */
-function FeaturedAppsSkeleton({header}: {header: React.ReactNode}) {
+function FeaturedAppsSkeleton() {
   const {t: l} = useLingui()
 
   return (
@@ -83,14 +81,9 @@ function FeaturedAppsSkeleton({header}: {header: React.ReactNode}) {
       accessibilityRole="progressbar"
       accessibilityLabel={l`Loading featured apps`}
       accessibilityHint=""
-      style={a.overflow_hidden}>
-      <View style={[a.gap_md, a.px_lg]}>
-        {header}
-        <View style={[a.flex_row, a.gap_sm]}>
-          <AppCardSkeleton />
-          <AppCardSkeleton />
-        </View>
-      </View>
+      style={[a.flex_row, a.gap_sm, a.px_lg, a.overflow_hidden]}>
+      <AppCardSkeleton />
+      <AppCardSkeleton />
     </View>
   )
 }
@@ -135,18 +128,17 @@ function AppCardSkeleton() {
 
 function FeaturedApps({
   apps,
-  header,
+  onPressSeeMore,
 }: {
   apps: FeaturedApp[]
-  header: React.ReactNode
+  onPressSeeMore?: () => void
 }) {
   const {t: l} = useLingui()
 
   if (!apps.length) return null
 
   return (
-    <View style={[a.gap_md, a.px_lg]}>
-      {header}
+    <View style={a.px_lg}>
       <Gallery.Root
         snapToItems
         stretch
@@ -179,7 +171,131 @@ function FeaturedApps({
             </Gallery.Item>
           )
         })}
+        {onPressSeeMore ? (
+          <Gallery.Item key="viewMore">
+            {focusProps => (
+              <View style={[a.flex_grow, {width: VIEW_MORE_CARD_WIDTH}]}>
+                <ViewMoreApps
+                  featuredIds={apps.map(app => app.id)}
+                  onPress={onPressSeeMore}
+                  focusProps={focusProps}
+                />
+              </View>
+            )}
+          </Gallery.Item>
+        ) : undefined}
       </Gallery.Root>
+    </View>
+  )
+}
+
+/**
+ * Previews the full catalog with a grid of logos, favoring apps that aren't
+ * already in the carousel, and how many apps there are. Shows placeholder
+ * logos while the catalog loads, and just the title if it fails.
+ */
+function ViewMoreApps({
+  featuredIds,
+  onPress,
+  focusProps,
+}: {
+  featuredIds: string[]
+  onPress: () => void
+  focusProps: Gallery.ItemFocusProps
+}) {
+  const {t: l} = useLingui()
+  const {data, isPending} = useAtmosphereAppsQuery()
+  const catalog = data ? getAtmosphereApps(data) : []
+  const withLogos = catalog.flatMap(app =>
+    app.id && app.logo ? [{id: app.id, uri: app.logo}] : [],
+  )
+  const logos = [
+    ...withLogos.filter(logo => !featuredIds.includes(logo.id)),
+    ...withLogos.filter(logo => featuredIds.includes(logo.id)),
+  ].slice(0, PREVIEW_LOGO_COUNT)
+  const count = catalog.length
+  // Rounds down to the nearest 10 once there are enough to sound like a lot.
+  const description = !count
+    ? undefined
+    : count < 10
+      ? l({
+          message: plural(count, {
+            one: '# app in the Atmosphere',
+            other: '# apps in the Atmosphere',
+          }),
+          comment: 'How many apps are in the Atmosphere apps catalog.',
+        })
+      : l({
+          message: plural(Math.floor(count / 10) * 10, {
+            one: '#+ app in the Atmosphere',
+            other: '#+ apps in the Atmosphere',
+          }),
+          comment:
+            'At least this many apps are in the Atmosphere apps catalog, rounded down to a multiple of 10, e.g. "90+ apps in the Atmosphere".',
+        })
+
+  return (
+    <InterstitialViewMoreCard
+      testID="activityFeedFeaturedAppsViewMore"
+      label={l`View all apps`}
+      title={l`View more apps`}
+      description={description}
+      preview={
+        isPending ? (
+          <LogoGrid />
+        ) : logos.length ? (
+          <LogoGrid logos={logos} />
+        ) : undefined
+      }
+      onPress={onPress}
+      focusProps={focusProps}
+    />
+  )
+}
+
+/** Up to two rows of three logos. Placeholder tiles without `logos`. */
+function LogoGrid({logos}: {logos?: {id: string; uri: string}[]}) {
+  const tiles = logos ?? Array.from({length: PREVIEW_LOGO_COUNT}, () => null)
+
+  return (
+    <View
+      style={[
+        a.flex_row,
+        a.flex_wrap,
+        a.justify_center,
+        a.gap_sm,
+        // Three logos and the two `gap_sm` (8) gaps between them.
+        {maxWidth: PREVIEW_LOGO_SIZE * 3 + 8 * 2},
+      ]}>
+      {tiles.map((logo, index) =>
+        logo ? (
+          <View
+            key={logo.id}
+            style={[
+              a.relative,
+              {width: PREVIEW_LOGO_SIZE, height: PREVIEW_LOGO_SIZE},
+            ]}>
+            <Image
+              source={logo.uri}
+              contentFit="cover"
+              accessible={false}
+              style={[
+                a.rounded_md,
+                {width: PREVIEW_LOGO_SIZE, height: PREVIEW_LOGO_SIZE},
+              ]}
+            />
+            <MediaInsetBorder style={a.rounded_md} />
+          </View>
+        ) : (
+          <Skeleton.Block
+            key={index}
+            style={[
+              a.rounded_md,
+              {width: PREVIEW_LOGO_SIZE, height: PREVIEW_LOGO_SIZE},
+            ]}
+          />
+        ),
+      )}
     </View>
   )
 }

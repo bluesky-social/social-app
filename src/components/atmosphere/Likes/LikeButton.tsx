@@ -20,8 +20,8 @@ import {
 } from '#/components/icons/Sparkle'
 import {Text} from '#/components/Typography'
 
-/** Space between the pill's edge and its icon. */
-const PILL_INSET = 8
+/** Padding for the absolutely positioned button bg */
+const BUTTON_BG_PADDING = 6
 
 /** Eases in gently and settles softly, like something with a little weight. */
 const NATURAL_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)'
@@ -152,13 +152,8 @@ export function LikeButton({
   }
 
   if (!canLike) {
-    if (likeCount === 0 && !isLiked) return null
     return (
-      <View
-        accessible
-        accessibilityLabel={countLabel}
-        accessibilityHint=""
-        style={{marginLeft: -PILL_INSET}}>
+      <View accessible accessibilityLabel={countLabel} accessibilityHint="">
         <LikePill kind={kind} liked={isLiked} count={shownCount} />
       </View>
     )
@@ -173,8 +168,7 @@ export function LikeButton({
           comment:
             'Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.',
         })}
-        hitSlop={4}
-        style={[a.rounded_full, {marginLeft: -PILL_INSET}]}
+        hitSlop={BUTTON_BG_PADDING}
         onPress={toggle}>
         {({hovered, focused, pressed}) => (
           <LikePill
@@ -217,24 +211,26 @@ function LikePill({
     : t.atoms.text_contrast_medium.color
 
   return (
-    <View
-      style={[
-        a.flex_row,
-        a.align_center,
-        a.gap_xs,
-        a.rounded_full,
-        {
-          paddingVertical: 4,
-          // The icon's built-in ~2px makes 8 read like the count side's 10.
-          paddingLeft: PILL_INSET,
-          paddingRight: 10,
-        },
-        hovered && {
-          backgroundColor: liked ? t.palette.primary_100 : t.palette.primary_50,
-        },
-        !reducedMotion &&
-          web([a.transition_color, a.transition_timing_default]),
-      ]}>
+    <View style={[a.relative, a.flex_row, a.align_center, a.gap_xs]}>
+      <View
+        style={[
+          a.absolute,
+          a.rounded_full,
+          {
+            top: -BUTTON_BG_PADDING,
+            bottom: -BUTTON_BG_PADDING,
+            left: -BUTTON_BG_PADDING,
+            right: count ? -(BUTTON_BG_PADDING + 4) : -BUTTON_BG_PADDING,
+          },
+          !reducedMotion &&
+            web([a.transition_color, a.transition_timing_default]),
+          hovered && {
+            backgroundColor: liked
+              ? t.palette.primary_100
+              : t.palette.primary_50,
+          },
+        ]}
+      />
       <View
         style={[
           !reducedMotion &&

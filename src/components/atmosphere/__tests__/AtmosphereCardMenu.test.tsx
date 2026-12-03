@@ -8,6 +8,7 @@ import {
 import * as Menu from '#/components/Menu'
 import {type app, place, site, social} from '#/lexicons'
 import {AtmosphereCardMenu} from '../AtmosphereCardMenu'
+import {AtmosphereShareMenu} from '../AtmosphereShareMenu'
 
 const mockOpenLink = jest.fn()
 const mockUseOpenLink = jest.fn(
@@ -31,6 +32,9 @@ let mockIsWeb = false
 /* Report availability relies on real CID validation, which the repo mocks. */
 jest.unmock('multiformats/cid')
 jest.mock('#/features/feedFeedback', () => ({useFeedFeedbackCore: jest.fn()}))
+jest.mock('#/components/HoverTooltip', () => ({
+  HoverTooltip: ({children}: {children: React.ReactNode}) => children,
+}))
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: mockMetric}),
 }))
@@ -41,6 +45,9 @@ jest.mock('@lingui/react', () => ({
   }),
 }))
 jest.mock('#/alf', () => ({atoms: new Proxy({}, {get: () => ({})})}))
+jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
+  AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
+}))
 jest.mock('#/env', () => ({
   get IS_WEB() {
     return mockIsWeb
@@ -300,6 +307,16 @@ function renderMenu(
   )
 }
 
+function renderSharingMenu(type: MenuType) {
+  if (type === 'publication' || type === 'livestream') return renderMenu(type)
+  return render(
+    <AtmosphereFeedbackProvider
+      value={mockFeedbackEnabled ? mockSendFeedback : undefined}>
+      <AtmosphereShareMenu item={view} />
+    </AtmosphereFeedbackProvider>,
+  )
+}
+
 beforeEach(() => {
   jest.clearAllMocks()
   mockHasSession = true
@@ -349,11 +366,17 @@ describe.each([
       screen.getAllByRole('menuitem').map(i => i.props.accessibilityLabel)
 
     const allowedCollection = defaultReportableTypes[type]
+    const overflowSharingLabels =
+      type === 'publication' || type === 'livestream' ? sharingLabels : []
 
     it('omits the profile action without an author', () => {
       renderMenu(type, {}, undefined, undefined, false)
 
-      expect(labels()).toEqual([...sharingLabels, viewLabel, reportLabel])
+      expect(labels()).toEqual([
+        ...overflowSharingLabels,
+        viewLabel,
+        reportLabel,
+      ])
     })
 
     it('lists only the record types allowed by the callsite', () => {
@@ -364,7 +387,7 @@ describe.each([
           .accessibilityLabel,
       ).toBe(trigger)
       expect(labels()).toEqual([
-        ...sharingLabels,
+        ...overflowSharingLabels,
         viewLabel,
         'View author profile',
         reportLabel,
@@ -372,14 +395,14 @@ describe.each([
     })
 
     it('shares the external uri', () => {
-      renderMenu(type)
+      renderSharingMenu(type)
 
       fireEvent.press(screen.getByLabelText('Share'))
       expect(mockShareUrl).toHaveBeenCalledWith(view.uri)
     })
 
     it('opens the composer with the external uri after the auth check', () => {
-      renderMenu(type)
+      renderSharingMenu(type)
 
       fireEvent.press(screen.getByLabelText('Create post'))
       expect(mockRequireAuth).toHaveBeenCalledTimes(1)
@@ -390,7 +413,7 @@ describe.each([
     })
 
     it('stages the external uri as chat text, not as an embed', () => {
-      renderMenu(type)
+      renderSharingMenu(type)
 
       fireEvent.press(screen.getByLabelText('Send via chat'))
       expect(mockOpenSendViaChat).toHaveBeenCalledTimes(1)
@@ -442,7 +465,7 @@ describe.each([
         renderMenu(type, {associatedRefs: [unlisted, unlisted]})
 
         expect(labels()).toEqual([
-          ...sharingLabels,
+          ...overflowSharingLabels,
           viewLabel,
           'View author profile',
           fallback,
@@ -466,6 +489,20 @@ describe.each([
   },
 )
 
+it.each(['article', 'photo'] as const)(
+  'shows only sharing actions in the dedicated %s menu',
+  type => {
+    renderSharingMenu(type)
+    expect(screen.getByTestId('atmosphereShareMenuTrigger')).toBeTruthy()
+    expect(
+      screen
+        .getAllByRole('menuitem')
+        .map(item => item.props.accessibilityLabel),
+    ).toEqual(sharingLabels)
+    expect(screen.queryByTestId('atmosphereCardMenuTrigger')).toBeNull()
+  },
+)
+
 it('places extra children after the profile item and before Report', () => {
   renderMenu(
     'article',
@@ -478,7 +515,6 @@ it('places extra children after the profile item and before Report', () => {
   expect(
     screen.getAllByRole('menuitem').map(i => i.props.accessibilityLabel),
   ).toEqual([
-    ...sharingLabels,
     'View article',
     'View author profile',
     'Extra',
@@ -488,7 +524,7 @@ it('places extra children after the profile item and before Report', () => {
 
 it('labels the first sharing action Copy link on web', () => {
   mockIsWeb = true
-  renderMenu('article')
+  renderSharingMenu('article')
 
   expect(screen.queryByLabelText('Share')).toBeNull()
   fireEvent.press(screen.getByLabelText('Copy link'))
@@ -498,7 +534,7 @@ it('labels the first sharing action Copy link on web', () => {
 it('hides chat when logged out and gates Create post on auth', () => {
   mockHasSession = false
   mockRequireAuth.mockImplementationOnce(() => {})
-  renderMenu('article')
+  renderSharingMenu('article')
 
   expect(screen.queryByLabelText('Send via chat')).toBeNull()
   fireEvent.press(screen.getByLabelText('Create post'))
@@ -508,7 +544,7 @@ it('hides chat when logged out and gates Create post on auth', () => {
 
 it('hides chat without full age assurance access', () => {
   mockHasFullAccess = false
-  renderMenu('article')
+  renderSharingMenu('article')
 
   expect(screen.queryByLabelText('Send via chat')).toBeNull()
   expect(screen.getByLabelText('Share')).toBeTruthy()
@@ -573,8 +609,9 @@ describe('AtmosphereCardMenu recommendation feedback', () => {
   })
 
   it('sends existing share and clickthrough signals while actions retain the external URL', () => {
-    renderMenu('article')
+    renderSharingMenu('article')
     fireEvent.press(screen.getByRole('menuitem', {name: 'Share'}))
+    renderMenu('article')
     fireEvent.press(screen.getByRole('menuitem', {name: 'View article'}))
     fireEvent.press(screen.getByRole('menuitem', {name: 'View author profile'}))
     expect(mockSendFeedback.mock.calls).toEqual([
@@ -643,16 +680,19 @@ describe('AtmosphereCardMenu metrics', () => {
   } as const
   const context = {tab: 'combined', surface: 'tab', ...card}
 
-  function renderInCard() {
+  function renderInCard(shareOnly = false) {
     render(
       <AtmosphereMetricsScope tab="combined" surface="tab" isActive={false}>
         <AtmosphereContentItem item={card}>
-          <AtmosphereCardMenu
-            type="photo"
-            item={items.photo as never}
-            reportableTypes={[social.grain.gallery.$type]}
-            author={author}
-          />
+          <AtmosphereShareMenu item={view} />
+          {!shareOnly && (
+            <AtmosphereCardMenu
+              type="photo"
+              item={items.photo as never}
+              reportableTypes={[social.grain.gallery.$type]}
+              author={author}
+            />
+          )}
         </AtmosphereContentItem>
       </AtmosphereMetricsScope>,
     )
@@ -701,8 +741,21 @@ describe('AtmosphereCardMenu metrics', () => {
     ])
   })
 
+  it('retains the card context when sharing from the dedicated menu', () => {
+    renderInCard(true)
+    mockMenuControl?.open()
+    fireEvent.press(screen.getByRole('menuitem', {name: 'Share'}))
+    expect(mockMetric.mock.calls).toEqual([
+      ['atmosphere:menu:opened', context],
+      [
+        'atmosphere:menu:action',
+        {...context, action: 'share', reportCollection: undefined},
+      ],
+    ])
+  })
+
   it('logs nothing outside an Atmosphere card', () => {
-    renderMenu('photo')
+    renderSharingMenu('photo')
 
     mockMenuControl?.open()
     fireEvent.press(screen.getByLabelText('Share'))

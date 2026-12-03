@@ -1,4 +1,5 @@
 import {View} from 'react-native'
+import {Asset} from 'expo-asset'
 
 import {atoms as a} from '#/alf'
 import {Document} from '#/components/atmosphere/StandardSite/Document'
@@ -51,10 +52,12 @@ export const publication = {
 
 export const document = {
   uri: 'https://example.com/field-notes/looking-closely',
-  title: 'The art of looking closely',
+  title: 'The art of looking closely: a whole world hiding in plain sight',
   description:
     'A walk around the neighborhood reveals a whole world hiding in plain sight.',
-  image: IMAGE,
+  image: Asset.fromModule(
+    require('../../../../assets/images/welcome-modal-bg.jpg'),
+  ).uri as `${string}:${string}`,
   createdAt: '2026-01-15T12:00:00.000Z',
   readingTime: 5,
   viewer: {knownLikers: likers, knownLikerCount: 5},
@@ -134,6 +137,14 @@ const subscribedDocument = {
   },
 } satisfies app.bsky.embed.external.ViewArticle
 
+const themedSubscribedDocument = {
+  ...leafletDocument,
+  publisher: {
+    ...leafletPublication,
+    viewer: subscribedDocument.publisher.viewer,
+  },
+} satisfies app.bsky.embed.external.ViewArticle
+
 const notSubscribedDocument = {
   ...document,
   publisher: {...publication, viewer: {}},
@@ -144,8 +155,31 @@ export function DocumentStorybook() {
   return (
     <View testID="documentStorybook" style={[a.gap_lg]}>
       <View style={[a.gap_md]}>
-        <H2>Document</H2>
+        <H2>Document, image and publication bar</H2>
         <Document view={document} />
+      </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Document, generated header, no recommendations</H2>
+        <Document
+          view={{
+            ...noLikersDocument,
+            image: undefined,
+            publisher: leafletPublication,
+          }}
+        />
+      </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Document, generated header, no description</H2>
+        <Document
+          view={{
+            ...leafletDocument,
+            image: undefined,
+            description: '',
+            likeCount: 3,
+          }}
+        />
       </View>
 
       <View style={[a.gap_md]}>
@@ -155,12 +189,25 @@ export function DocumentStorybook() {
 
       <View style={[a.gap_md]}>
         <H2>Document, subscribed</H2>
-        <Document view={subscribedDocument} />
+        <Document view={themedSubscribedDocument} />
       </View>
 
       <View style={[a.gap_md]}>
         <H2>Document, no image, subscribed</H2>
-        <Document view={{...subscribedDocument, image: undefined}} />
+        <Document view={{...themedSubscribedDocument, image: undefined}} />
+      </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Document, long publication name and subscribed pill</H2>
+        <Document
+          view={{
+            ...subscribedDocument,
+            publisher: {
+              ...subscribedDocument.publisher,
+              title: 'Field Notes on Nature, Design, and Everyday Life',
+            },
+          }}
+        />
       </View>
 
       <View style={[a.gap_md]}>
@@ -200,17 +247,30 @@ export function DocumentStorybook() {
       </View>
 
       <View style={[a.gap_md]}>
+        <H2>Document, unreadable publication colors fall back to neutral</H2>
+        <Document
+          view={{
+            ...noImageDocument,
+            publisher: {
+              ...publication,
+              theme: {accent: '#eeeeee', accentForeground: '#ffffff'},
+            },
+          }}
+        />
+      </View>
+
+      <View style={[a.gap_md]}>
         <H2>Document compact</H2>
         <Document variant="compact" view={document} />
       </View>
 
       <View style={[a.gap_md]}>
-        <H2>Document compact, hidden meta</H2>
-        <Document variant="compact" view={document} hideMeta />
+        <H2>Document compact, publication colors and subscribed pill</H2>
+        <Document variant="compact" view={themedSubscribedDocument} />
       </View>
 
       <View style={[a.gap_md]}>
-        <H2>Document compact, no reading time or recommenders</H2>
+        <H2>Document compact, no recommendations</H2>
         <Document
           variant="compact"
           view={{...noLikersDocument, readingTime: undefined}}

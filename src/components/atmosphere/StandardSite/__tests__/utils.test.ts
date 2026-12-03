@@ -1,5 +1,6 @@
 import {type app, type com, site} from '#/lexicons'
 import {
+  getLegiblePublicationTheme,
   getPublicationTheme,
   isStandardSiteDocumentUri,
   isStandardSiteEmbed,
@@ -106,4 +107,17 @@ describe('getPublicationTheme', () => {
   ])('keeps ALF defaults for an absent or invalid pair: %j', theme => {
     expect(getPublicationTheme(publication(theme))).toBeUndefined()
   })
+
+  it.each([
+    {accent: '#4a7318', legible: true},
+    {accent: '#eeeeee', legible: false},
+  ])(
+    'only keeps a legible pair for publication headers: $accent',
+    ({accent, legible}) => {
+      const theme = {accent, accentForeground: '#ffffff'}
+      expect(getLegiblePublicationTheme(publication(theme))).toEqual(
+        legible ? theme : undefined,
+      )
+    },
+  )
 })

@@ -4,7 +4,7 @@ import {type AtUriString} from '@atproto/syntax'
 import {atoms as a} from '#/alf'
 import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
 import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
-import {base as gallery} from '#/components/atmosphere/Gallery/Storybook'
+import {base as gallery} from '#/components/atmosphere/PhotoCard/fixtures'
 import {
   document,
   publication,

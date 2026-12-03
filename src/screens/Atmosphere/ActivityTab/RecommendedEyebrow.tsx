@@ -3,11 +3,18 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useInterestsDisplayNames} from '#/lib/interests'
 import {atoms as a, useTheme} from '#/alf'
-import {Sparkle_Stroke2_Corner0_Rounded as SparkleIcon} from '#/components/icons/Sparkle'
+import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {Sparkle_Stroke2_Corner0_Rounded_Filled as SparkleIcon} from '#/components/icons/Sparkle'
 import {Text} from '#/components/Typography'
 
 /** Labels a mixed-in recommendation, without exposing unknown server values. */
-export function RecommendedEyebrow({feedContext}: {feedContext?: string}) {
+export function RecommendedEyebrow({
+  contentType,
+  feedContext,
+}: {
+  contentType: AtmosphereContent['type']
+  feedContext?: string
+}) {
   const t = useTheme()
   const reason = useRecommendationReason(feedContext)
 
@@ -25,9 +32,19 @@ export function RecommendedEyebrow({feedContext}: {feedContext?: string}) {
           t.atoms.text_contrast_medium,
         ]}>
         <Text style={[a.text_sm, a.font_semi_bold, a.leading_snug]}>
-          <Trans comment="Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.">
-            Recommended for you
-          </Trans>
+          {contentType === 'article' ? (
+            <Trans comment="Eyebrow introducing an individual article recommendation in the Activity feed, optionally followed by a reason.">
+              Recommended article
+            </Trans>
+          ) : contentType === 'gallery' ? (
+            <Trans comment="Eyebrow introducing an individual photo gallery recommendation in the Activity feed, optionally followed by a reason.">
+              Recommended gallery
+            </Trans>
+          ) : (
+            <Trans comment="Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.">
+              Recommended for you
+            </Trans>
+          )}
         </Text>
         {reason && (
           <>
@@ -51,25 +68,25 @@ function useRecommendationReason(feedContext: string | undefined) {
       return l({
         message: 'Based on people you follow',
         comment:
-          'Reason after "Recommended for you" in the Activity feed: the content was posted by someone the viewer follows.',
+          'Recommendation reason in the Activity feed: the content was posted by someone the viewer follows.',
       })
     case 'atmosphere_friends':
       return l({
         message: 'Based on people you interact with',
         comment:
-          'Reason after "Recommended for you": the content was posted by someone the viewer interacts with, not necessarily someone they follow.',
+          'Recommendation reason: the content was posted by someone the viewer interacts with, not necessarily someone they follow.',
       })
     case 'atmosphere_popfriends':
       return l({
         message: 'Popular with people you interact with',
         comment:
-          'Reason after "Recommended for you": people the viewer interacts with engaged with this content.',
+          'Recommendation reason: people the viewer interacts with engaged with this content.',
       })
     case 'atmosphere_like_neighbors':
       return l({
         message: 'Popular with people who like what you like',
         comment:
-          'Reason after "Recommended for you": people with similar tastes to the viewer engaged with this content.',
+          'Recommendation reason: people with similar tastes to the viewer engaged with this content.',
       })
     case 'standard_site_topics': {
       const topic =
@@ -80,12 +97,12 @@ function useRecommendationReason(feedContext: string | undefined) {
         ? l({
             message: `Based on your interest in ${topic}`,
             comment:
-              'Reason after "Recommended for you". The topic is an already translated interest name, such as Photography or Video Games.',
+              'Recommendation reason. The topic is an already translated interest name, such as Photography or Video Games.',
           })
         : l({
             message: 'Based on your interests',
             comment:
-              'Reason after "Recommended for you" for a topic-based recommendation when its topic has no known translated label.',
+              'Recommendation reason for a topic-based recommendation when its topic has no known translated label.',
           })
     }
     case 'standard_site':
@@ -93,7 +110,7 @@ function useRecommendationReason(feedContext: string | undefined) {
       return l({
         message: 'Popular in the Atmosphere',
         comment:
-          'Reason after "Recommended for you": this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.',
+          'Recommendation reason: this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.',
       })
     default:
       return undefined

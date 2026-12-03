@@ -186,11 +186,14 @@ export function actorGroup({
   actor,
   collection,
   view,
+  moreViews = [],
   count,
 }: {
   actor: Profile
   collection: string
   view: View
+  /** Further hydrated subjects, after `view`. */
+  moreViews?: View[]
   count: number
 }): TimelineEntry {
   const activities = Array.from({length: count}, (_, i) => {
@@ -211,7 +214,9 @@ export function actorGroup({
     collection,
     indexedAt: INDEXED_AT,
     actor: actor.did,
-    subjects: [subject(view, activities[0].subject)],
+    subjects: [view, ...moreViews].map((v, i) =>
+      subject(v, activities[i].subject),
+    ),
     activities,
   } as TimelineEntry
 }
