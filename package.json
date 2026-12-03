@@ -132,7 +132,7 @@
     "@bsky.app/expo-image-crop-tool": "^0.5.1",
     "@bsky.app/expo-scroll-edge-effect": "^0.1.10",
     "@bsky.app/expo-translate-text": "^0.2.9",
-    "@bsky.app/hls": "^0.2.0",
+    "@bsky.app/hls": "^0.2.1",
     "@bsky.app/peek-menu": "^0.3.2",
     "@bsky.app/react-native-scroll-forwarder": "link:./modules/react-native-scroll-forwarder",
     "@bsky.app/react-native-uitextview": "^2.7.3",
