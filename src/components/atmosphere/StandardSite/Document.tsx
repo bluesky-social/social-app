@@ -176,7 +176,7 @@ export function Document({
             <Text
               emoji
               numberOfLines={3}
-              style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
+              style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
               {view.description}
             </Text>
           )}
