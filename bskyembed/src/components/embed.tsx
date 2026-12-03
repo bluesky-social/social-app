@@ -1,8 +1,7 @@
 import {canPlayHls} from '@bsky.app/hls'
 import {app} from '@bsky/sdk/lexicons'
 import {ComponentChildren, h} from 'preact'
-import {lazy, Suspense} from 'preact/compat'
-import {useMemo} from 'preact/hooks'
+import {useEffect, useMemo, useState} from 'preact/hooks'
 
 import {Link} from '#/components/link'
 import {VerificationCheck} from '#/components/verification-check'
@@ -14,8 +13,6 @@ import {getVerificationState} from '#/util/verification-state'
 import infoIcon from '../../assets/circleInfo_stroke2_corner0_rounded.svg'
 import playIcon from '../../assets/play_filled_corner0_rounded.svg'
 import starterPackIcon from '../../assets/starterPack.svg'
-
-const VideoPlayer = lazy(() => import('#/components/video-player'))
 
 export function Embed({
   content,
@@ -458,19 +455,21 @@ function VideoEmbed({content}: {content: app.bsky.embed.video.View}) {
     return video.canPlayType('application/vnd.apple.mpegurl') !== ''
   }, [])
 
-  const thumbnail = (
-    <VideoThumbnail content={content} aspectRatio={aspectRatio} />
-  )
-
-  if (supportsHls) {
-    return (
-      <Suspense fallback={thumbnail}>
-        <VideoPlayer content={content} aspectRatio={aspectRatio} />
-      </Suspense>
+  // Not preact/compat's lazy(), which adds ~2 KB to every embed.
+  const [VideoPlayer, setVideoPlayer] =
+    useState<typeof import('#/components/video-player').default>()
+  useEffect(() => {
+    if (!supportsHls) return
+    void import('#/components/video-player').then(m =>
+      setVideoPlayer(() => m.default),
     )
+  }, [supportsHls])
+
+  if (VideoPlayer) {
+    return <VideoPlayer content={content} aspectRatio={aspectRatio} />
   }
 
-  return thumbnail
+  return <VideoThumbnail content={content} aspectRatio={aspectRatio} />
 }
 
 function VideoThumbnail({
