@@ -63,11 +63,11 @@ export default function VideoPlayer({
           onClick={evt => {
             evt.stopPropagation()
             setStarted(true)
-            void ref.current?.play().catch(() => {})
+            void ref.current?.play().catch(() => setStarted(false))
           }}
           className="absolute inset-0 flex items-center justify-center rounded-xl">
           <div className="size-24 rounded-full bg-black/50 flex items-center justify-center">
-            <img src={playIcon} className="object-cover size-3/5" />
+            <img src={playIcon} alt="" className="object-cover size-3/5" />
           </div>
         </button>
       )}
