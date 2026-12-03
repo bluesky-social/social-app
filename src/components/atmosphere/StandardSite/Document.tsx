@@ -9,6 +9,7 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
+import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
@@ -19,6 +20,7 @@ import {
   useAtmosphereLike,
   useAtmosphereLiked,
 } from '#/components/atmosphere/Likes/useAtmosphereLike'
+import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {getLegiblePublicationTheme} from '#/components/atmosphere/StandardSite/utils'
@@ -270,8 +272,8 @@ function DocumentMenu({
 }
 
 /**
- * The publication's icon and name, which opens the publication, and the
- * author's handle, which opens their profile.
+ * The publication's icon and name, which opens the publication, and a byline
+ * with the author's linked handle and the publication's app when known.
  */
 function PublicationHeader({
   publication,
@@ -288,6 +290,27 @@ function PublicationHeader({
   const logPress = useLogContentPress()
   const onAuthorPress = useCardAuthorPress()
   const handle = author && sanitizeHandle(author.handle, '@')
+  const provider = getAtmosphereProvider(publication.providerId)
+  const authorLink = author && handle && (
+    <InlineLinkText
+      testID="documentAuthor"
+      to={makeProfileLink(author)}
+      onPress={() => onAuthorPress(author.did)}
+      label={l`View profile of ${handle}`}
+      style={[
+        a.text_xs,
+        a.leading_tight,
+        t.atoms.text_contrast_medium,
+        color && {color},
+      ]}>
+      {handle}
+    </InlineLinkText>
+  )
+  const appName = provider && (
+    <AppName app={provider} color={color} size="xs">
+      {provider.name}
+    </AppName>
+  )
   const publicationLabel = l({
     message: `Open publication: ${publication.title}`,
     comment:
@@ -341,7 +364,7 @@ function PublicationHeader({
           </Text>
           <SubscribedPill publication={publication} />
         </View>
-        {author && handle && (
+        {(authorLink || appName) && (
           <Text
             numberOfLines={1}
             style={[
@@ -350,22 +373,19 @@ function PublicationHeader({
               t.atoms.text_contrast_medium,
               color && {color},
             ]}>
-            <Trans comment="Under the name of the publication an article was published in. The handle links to the author's profile.">
-              by{' '}
-              <InlineLinkText
-                testID="documentAuthor"
-                to={makeProfileLink(author)}
-                onPress={() => onAuthorPress(author.did)}
-                label={l`View profile of ${handle}`}
-                style={[
-                  a.text_xs,
-                  a.leading_tight,
-                  t.atoms.text_contrast_medium,
-                  color && {color},
-                ]}>
-                {handle}
-              </InlineLinkText>
-            </Trans>
+            {authorLink && appName ? (
+              <Trans comment="Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.">
+                by {authorLink} on {appName}
+              </Trans>
+            ) : authorLink ? (
+              <Trans comment="Under the name of the publication an article was published in. The handle links to the author's profile.">
+                by {authorLink}
+              </Trans>
+            ) : (
+              <Trans comment="The app a publication is on, e.g. on Leaflet. The app name includes its icon.">
+                on {appName}
+              </Trans>
+            )}
           </Text>
         )}
       </View>

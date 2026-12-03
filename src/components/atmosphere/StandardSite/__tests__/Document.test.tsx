@@ -1,4 +1,6 @@
-import {render} from '@testing-library/react-native'
+import {i18n} from '@lingui/core'
+import {I18nProvider} from '@lingui/react'
+import {render as baseRender, screen} from '@testing-library/react-native'
 
 import {shareUrl} from '#/lib/sharing'
 import {type app} from '#/lexicons'
@@ -7,9 +9,6 @@ import {Document} from '../Document'
 let mockIsNative = false
 const mockLongPresses: (() => void)[] = []
 
-jest.mock('@lingui/react', () => ({
-  useLingui: () => ({_: (value: {message: string}) => value.message}),
-}))
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
   useTheme: () => ({atoms: new Proxy({}, {get: () => ({})})}),
@@ -43,7 +42,14 @@ jest.mock('#/components/Link', () => {
   }
   return {Link: MockLink, InlineLinkText: MockLink}
 })
-jest.mock('#/components/Typography', () => ({Text: () => null}))
+jest.mock('#/components/Typography', () => {
+  const {Text} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {Text}
+})
+jest.mock('#/components/atmosphere/AppName', () => ({
+  AppName: ({children}: {children: React.ReactNode}) => children,
+}))
 jest.mock('#/components/atmosphere/Likes/LikeButton', () => ({
   LikeButton: () => null,
 }))
@@ -77,6 +83,10 @@ jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
 jest.mock('#/components/atmosphere/AtmosphereShareMenu', () => ({
   AtmosphereShareMenu: () => null,
 }))
+
+i18n.loadAndActivate({locale: 'en', messages: {}})
+const render = (ui: React.ReactElement) =>
+  baseRender(<I18nProvider i18n={i18n}>{ui}</I18nProvider>)
 
 const view = {
   uri: 'https://example.com/post',
@@ -149,6 +159,64 @@ it.each([
     expect(!!queryByTestId('documentGeneratedHeader')).toBe(!hasImage)
   },
 )
+
+describe('publication byline', () => {
+  const author = {
+    did: 'did:plc:author',
+    handle: 'riley.test',
+  } satisfies app.bsky.actor.defs.ProfileViewBasic
+
+  it.each(['default', 'compact'] as const)(
+    'includes the known publication platform in the %s layout',
+    variant => {
+      render(
+        <Document
+          variant={variant}
+          view={{
+            ...view,
+            associatedProfiles: [author],
+            publisher: {...publisher, providerId: 'leaflet.pub'},
+          }}
+        />,
+      )
+
+      expect(
+        screen.getByText(/^by \W*@riley\.test\W* on Leaflet$/),
+      ).toBeTruthy()
+      expect(screen.getByTestId('documentAuthor')).toBeTruthy()
+    },
+  )
+
+  it.each([undefined, 'unknown.example'])(
+    'omits a missing or unknown publication platform: %s',
+    providerId => {
+      render(
+        <Document
+          view={{
+            ...view,
+            providerId: 'leaflet.pub',
+            associatedProfiles: [author],
+            publisher: {...publisher, providerId},
+          }}
+        />,
+      )
+
+      expect(screen.getByText(/^by \W*@riley\.test\W*$/)).toBeTruthy()
+      expect(screen.queryByText(/Leaflet|unknown\.example/)).toBeNull()
+    },
+  )
+
+  it('shows the platform without an author when one is not available', () => {
+    render(
+      <Document
+        view={{...view, publisher: {...publisher, providerId: 'leaflet.pub'}}}
+      />,
+    )
+
+    expect(screen.getByText('on Leaflet')).toBeTruthy()
+    expect(screen.queryByTestId('documentAuthor')).toBeNull()
+  })
+})
 
 it.each([
   {accent: '#4a7318', foreground: '#ffffff', applied: true},
