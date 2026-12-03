@@ -32,6 +32,7 @@ import {
 } from '#/features/postImage'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 import {usePostBookmark} from '../BookmarkButton'
+import {isPostLoggedInOnly} from '../util'
 import {type ShareMenuItemsProps} from './ShareMenuItems.types'
 
 /**
@@ -63,11 +64,7 @@ export function ShareSheetItems({
     return makeProfileLink(postAuthor, 'post', urip.rkey)
   }, [postUri, postAuthor])
 
-  const hideInPWI = useMemo(() => {
-    return !!postAuthor.labels?.find(
-      label => label.val === '!no-unauthenticated',
-    )
-  }, [postAuthor])
+  const hideInPWI = isPostLoggedInOnly(post)
 
   const subject: ShareSubject = {
     type: 'post',
