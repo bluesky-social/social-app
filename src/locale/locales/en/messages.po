@@ -25,14 +25,14 @@ msgstr "“{0}”"
 #. Prefilled subject line when sharing a feed to email or Reddit
 #. placeholder {0}: info.displayName
 #. placeholder {1}: info.creatorHandle
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:434
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:430
 msgid "“{0}” feed by @{1} on Bluesky"
 msgstr "“{0}” feed by @{1} on Bluesky"
 
 #. Prefilled subject line when sharing a list to email or Reddit
 #. placeholder {0}: list.name
 #. placeholder {1}: list.creator.handle
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:392
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:388
 msgid "“{0}” list by @{1} on Bluesky"
 msgstr "“{0}” list by @{1} on Bluesky"
 
@@ -102,14 +102,6 @@ msgstr "(no text)"
 msgid "(quoted post)"
 msgstr "(quoted post)"
 
-#. Number of people subscribed to a publication.
-#. placeholder {0}: view.subscriptionCount
-#. placeholder {1}: formatCount(i18n, view.subscriptionCount)
-#. placeholder {2}: formatCount(i18n, view.subscriptionCount)
-#: src/components/atmosphere/SiteStandard/Publication.tsx:200
-msgid "{0, plural, one {{1} subscriber} other {{2} subscribers}}"
-msgstr "{0, plural, one {{1} subscriber} other {{2} subscribers}}"
-
 #. placeholder {0}: labels.length
 #: src/components/moderation/LabelsOnMe.tsx:57
 msgid "{0, plural, one {# account label} other {# account labels}}"
@@ -120,8 +112,13 @@ msgstr "{0, plural, one {# account label} other {# account labels}}"
 msgid "{0, plural, one {# day} other {# days}}"
 msgstr ""
 
+#. placeholder {0}: profile.followersCount
+#: src/screens/Atmosphere/components/AppCard/AppCardParts.tsx:114
+msgid "{0, plural, one {# follower on Bluesky} other {# followers on Bluesky}}"
+msgstr "{0, plural, one {# follower on Bluesky} other {# followers on Bluesky}}"
+
 #. placeholder {0}: knownFollowers.count
-#: src/screens/Atmosphere/components/AppKnownFollowers.tsx:48
+#: src/screens/Atmosphere/components/AppCard/AppKnownFollowers.tsx:49
 msgid "{0, plural, one {# follower you know} other {# followers you know}}"
 msgstr "{0, plural, one {# follower you know} other {# followers you know}}"
 
@@ -161,10 +158,16 @@ msgid "{0, plural, one {# like} other {# likes}}"
 msgstr ""
 
 #. placeholder {0}: convo.details.memberCount
-#: src/components/dialogs/SearchablePeopleList.tsx:551
-#: src/components/dms/InitiateChatFlow.tsx:1038
+#: src/components/dialogs/SearchablePeopleList.tsx:580
+#: src/components/dms/InitiateChatFlow.tsx:1071
 msgid "{0, plural, one {# member} other {# members}}"
 msgstr "{0, plural, one {# member} other {# members}}"
+
+#. How long it takes to read an article, in minutes, e.g. “5 min read”.
+#. placeholder {0}: view.readingTime
+#: src/components/atmosphere/StandardSite/Document.tsx:199
+msgid "{0, plural, one {# min read} other {# min read}}"
+msgstr "{0, plural, one {# min read} other {# min read}}"
 
 #. placeholder {0}: diff.value
 #: src/lib/hooks/useTimeAgo.ts:149
@@ -186,6 +189,12 @@ msgstr "{0, plural, one {# new join request} other {# new join requests}}"
 #: src/components/dms/MessageItem.tsx:383
 msgid "{0, plural, one {# person} other {# people}} reacted – {1}"
 msgstr "{0, plural, one {# person} other {# people}} reacted – {1}"
+
+#. Accessibility label for a scrollable row of photos. The number is how many photos are in it.
+#. placeholder {0}: images.length
+#: src/components/atmosphere/Gallery/GalleryCard.tsx:327
+msgid "{0, plural, one {# photo} other {# photos}}"
+msgstr "{0, plural, one {# photo} other {# photos}}"
 
 #. placeholder {0}: post.quoteCount ?? 0
 #: src/screens/Post/PostQuotes.tsx:37
@@ -211,9 +220,7 @@ msgid "{0, plural, one {# unread item} other {# unread items}}"
 msgstr ""
 
 #. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
-#. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
 #. placeholder {0}: view.readingTime
-#: src/components/atmosphere/SiteStandard/DocumentStats.tsx:45
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:250
 msgid "{0, plural, one {#m} other {#m}}"
 msgstr "{0, plural, one {#m} other {#m}}"
@@ -313,7 +320,7 @@ msgid "{0} and {1} added to chat"
 msgstr "{0} and {1} added to chat"
 
 #. placeholder {0}: app.title
-#: src/screens/Atmosphere/components/AppDialog.tsx:45
+#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:40
 msgid "{0} details"
 msgstr "{0} details"
 
@@ -543,57 +550,86 @@ msgstr "{accountCount, plural, one {# account} other {# accounts}}"
 msgid "{accountCount, plural, one {# account} other {# accounts}}, {feedCount, plural, one {# feed} other {# feeds}}"
 msgstr "{accountCount, plural, one {# account} other {# accounts}}, {feedCount, plural, one {# feed} other {# feeds}}"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:41
+#. Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.
+#: src/components/atmosphere/Likes/LikeButton.tsx:171
+msgid "{action}, {countLabel}"
+msgstr "{action}, {countLabel}"
+
+#. Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:58
+msgid "{actor} and {secondActor} recommended an article"
+msgstr "{actor} and {secondActor} recommended an article"
+
+#. Two people subscribed to a publication, e.g. "Eric and Dan subscribed to a publication". {actor} and {secondActor} are names.
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:96
+msgid "{actor} and {secondActor} subscribed to a publication"
+msgstr "{actor} and {secondActor} subscribed to a publication"
+
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:65
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
 msgstr "{actor} and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:64
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:103
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
 msgstr "{actor} and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:98
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:145
 msgid "{actor} is live"
 msgstr "{actor} is live"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:86
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:138
+msgid "{actor} is live · <0>{count, plural, one {# livestream} other {# livestreams}}</0>"
+msgstr "{actor} is live · <0>{count, plural, one {# livestream} other {# livestreams}}</0>"
+
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:125
 msgid "{actor} posted <0>{count, plural, one {# gallery} other {# galleries}}</0>"
 msgstr "{actor} posted <0>{count, plural, one {# gallery} other {# galleries}}</0>"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:93
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:132
 msgid "{actor} posted a gallery"
 msgstr "{actor} posted a gallery"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:28
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:37
 msgid "{actor} published <0>{count, plural, one {# article} other {# articles}}</0>"
 msgstr "{actor} published <0>{count, plural, one {# article} other {# articles}}</0>"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:35
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:44
 msgid "{actor} published an article"
 msgstr "{actor} published an article"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:51
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:75
 msgid "{actor} recommended <0>{count, plural, one {# article} other {# articles}}</0>"
 msgstr "{actor} recommended <0>{count, plural, one {# article} other {# articles}}</0>"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:58
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:82
 msgid "{actor} recommended an article"
 msgstr "{actor} recommended an article"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:74
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:113
 msgid "{actor} subscribed to <0>{count, plural, one {# publication} other {# publications}}</0>"
 msgstr "{actor} subscribed to <0>{count, plural, one {# publication} other {# publications}}</0>"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:81
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:120
 msgid "{actor} subscribed to a publication"
 msgstr "{actor} subscribed to a publication"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:108
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:156
 msgid "{actor} was live"
 msgstr "{actor} was live"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:101
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:149
 msgid "{actor} was live <0>{count, plural, one {# time} other {# times}}</0>"
 msgstr "{actor} was live <0>{count, plural, one {# time} other {# times}}</0>"
+
+#. Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:50
+msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
+msgstr "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
+
+#. Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:88
+msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
+msgstr "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
 
 #: src/screens/Moderation/index.tsx:178
 msgid "{badge, plural, one {# update} other {# updates}}"
@@ -602,6 +638,13 @@ msgstr "{badge, plural, one {# update} other {# updates}}"
 #: src/screens/Messages/JoinRequests.tsx:437
 msgid "{count, plural, =0 {No requests to join} one {# request to join} other {# requests to join}}"
 msgstr "{count, plural, =0 {No requests to join} one {# request to join} other {# requests to join}}"
+
+#. Number of people subscribed to a publication.
+#. placeholder {0}: formatCount(i18n, count)
+#. placeholder {1}: formatCount(i18n, count)
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:255
+msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
+msgstr "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:58
 msgid "{count, plural, one {# account} other {# accounts}}"
@@ -675,6 +718,16 @@ msgstr ""
 msgid "{estimatedTimeMins, plural, one {minute} other {minutes}}"
 msgstr ""
 
+#. Number of people who favorited (liked) a photo gallery, read out by screen readers.
+#: src/components/atmosphere/Gallery/GalleryCountPills.tsx:34
+msgid "{favoriteCount, plural, one {{favoriteCountText} favorite} other {{favoriteCountText} favorites}}"
+msgstr "{favoriteCount, plural, one {{favoriteCountText} favorite} other {{favoriteCountText} favorites}}"
+
+#. Screen reader summary of a photo gallery, e.g. “3 favorites, 12 photos”. Both counts are already translated.
+#: src/components/atmosphere/Gallery/GalleryCountPills.tsx:44
+msgid "{favorites}, {photos}"
+msgstr "{favorites}, {photos}"
+
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:83
 msgid "{feedCount, plural, one {# feed} other {# feeds}}"
 msgstr "{feedCount, plural, one {# feed} other {# feeds}}"
@@ -700,15 +753,15 @@ msgid "{formattedPostCount} {postCount, plural, one {post} other {posts}}"
 msgstr "{formattedPostCount} {postCount, plural, one {post} other {posts}}"
 
 #: src/components/dms/components/GroupChatProfileCard.tsx:35
-#: src/components/dms/InitiateChatFlow.tsx:1146
+#: src/components/dms/InitiateChatFlow.tsx:1179
 msgid "{handle} can’t be added"
 msgstr "{handle} can’t be added"
 
-#: src/components/dialogs/SearchablePeopleList.tsx:455
+#: src/components/dialogs/SearchablePeopleList.tsx:484
 msgid "{handle} can't be messaged"
 msgstr ""
 
-#: src/components/dms/InitiateChatFlow.tsx:1119
+#: src/components/dms/InitiateChatFlow.tsx:1152
 msgid "{handle} can’t be messaged"
 msgstr "{handle} can’t be messaged"
 
@@ -751,6 +804,13 @@ msgstr "{JOIN_REQUESTS_THRESHOLD}+ new join requests"
 msgid "{joinedAllTimeCount, plural, other {# users have}} joined!"
 msgstr ""
 
+#. How many of a publication’s subscribers the viewer follows, after the number of subscribers, e.g. “31 subscribers · 2 you follow”.
+#. placeholder {0}: formatCount(i18n, knownCount)
+#. placeholder {1}: formatCount(i18n, knownCount)
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:263
+msgid "{knownCount, plural, one {{0} you follow} other {{1} you follow}}"
+msgstr "{knownCount, plural, one {{0} you follow} other {{1} you follow}}"
+
 #: src/view/shell/desktop/LeftNav.tsx:454
 #: src/view/shell/Drawer.tsx:794
 msgid "{label}, Beta"
@@ -769,13 +829,18 @@ msgstr "{label}. {description}"
 msgid "{length} out of {MAX_PRONOUNS} characters"
 msgstr "{length} out of {MAX_PRONOUNS} characters"
 
-#. Number of likes on a photo gallery. {likes} is already abbreviated and formatted, e.g. "1.2K".
-#: src/screens/Atmosphere/components/PhotoDialog/index.tsx:165
-msgid "{likeCount, plural, one {{likes} like} other {{likes} likes}}"
-msgstr "{likeCount, plural, one {{likes} like} other {{likes} likes}}"
+#. Number of people who favorited (liked) a photo gallery, read out by screen readers. {count} is already formatted.
+#: src/components/atmosphere/Likes/LikeButton.tsx:111
+msgid "{likeCount, plural, one {{count} favorite} other {{count} favorites}}"
+msgstr "{likeCount, plural, one {{count} favorite} other {{count} favorites}}"
+
+#. Number of people who recommended (liked) an article, read out by screen readers. {count} is already formatted.
+#: src/components/atmosphere/Likes/LikeButton.tsx:137
+msgid "{likeCount, plural, one {{count} recommendation} other {{count} recommendations}}"
+msgstr "{likeCount, plural, one {{count} recommendation} other {{count} recommendations}}"
 
 #. Accessibility label for a like count on a card.
-#: src/screens/Atmosphere/ActivityTab/components/CardStats.tsx:31
+#: src/screens/Atmosphere/activity/components/CardStats.tsx:31
 msgid "{likeCount, plural, one {# like} other {# likes}}"
 msgstr "{likeCount, plural, one {# like} other {# likes}}"
 
@@ -934,13 +999,13 @@ msgstr ""
 msgid "{numMatches, plural, one {# contact found} other {# contacts found}}"
 msgstr ""
 
-#. Number of photos in a gallery. {photos} is already formatted.
-#: src/screens/Atmosphere/components/PhotoDialog/index.tsx:178
-msgid "{photoCount, plural, one {{photos} photo} other {{photos} photos}}"
-msgstr "{photoCount, plural, one {{photos} photo} other {{photos} photos}}"
+#. Number of photos in a gallery, read out by screen readers.
+#: src/components/atmosphere/Gallery/GalleryCountPills.tsx:27
+msgid "{photoCount, plural, one {{photoCountText} photo} other {{photoCountText} photos}}"
+msgstr "{photoCount, plural, one {{photoCountText} photo} other {{photoCountText} photos}}"
 
 #. Accessibility label for the number of photos in a gallery.
-#: src/screens/Atmosphere/ActivityTab/components/CardStats.tsx:44
+#: src/screens/Atmosphere/activity/components/CardStats.tsx:44
 msgid "{photoCount, plural, one {# photo} other {# photos}}"
 msgstr "{photoCount, plural, one {# photo} other {# photos}}"
 
@@ -951,6 +1016,11 @@ msgstr "{policyLabel} – {duration}"
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:91
 msgid "{policyLabel} – {duration}, now expired"
 msgstr "{policyLabel} – {duration}, now expired"
+
+#. Position counter over a row of photos, e.g. “2/5”. {position} is the 1-based number of the first photo in view and {total} is how many photos there are.
+#: src/components/atmosphere/Gallery/GalleryCard.tsx:425
+msgid "{position}/{total}"
+msgstr "{position}/{total}"
 
 #: src/components/dialogs/NewskieDialog/utils.ts:49
 msgid "{profileName} joined Bluesky {timeAgoString} ago"
@@ -1010,18 +1080,13 @@ msgid "{serviceName} removed your content for violating our <0>Community Guideli
 msgstr "{serviceName} removed your content for violating our <0>Community Guidelines</0>."
 
 #. When and on which app the activity happened, e.g. "6h ago on pckt". {timeElapsed} is already translated. The app name includes its icon. You can reorder the time and app name, e.g. "<0>{appName}</0>で{timeElapsed}".
-#: src/screens/Atmosphere/ActivityTab/components/ActivityHeader.tsx:84
+#: src/screens/Atmosphere/activity/components/ActivityHeader.tsx:67
 msgid "{timeElapsed} on <0>{appName}</0>"
 msgstr "{timeElapsed} on <0>{appName}</0>"
 
 #: src/screens/SavedFeeds.tsx:759
 msgid "{title}. {description}"
 msgstr "{title}. {description}"
-
-#. Accessibility label for a scrollable row of photos. The number is how many photos are in it.
-#: src/screens/Atmosphere/components/PhotoDialog/PhotoDialogGallery.tsx:93
-msgid "{total, plural, one {# photo} other {# photos}}"
-msgstr "{total, plural, one {# photo} other {# photos}}"
 
 #: src/screens/Settings/Settings.tsx:205
 #: src/view/shell/Drawer.tsx:771
@@ -1043,7 +1108,7 @@ msgstr ""
 
 #. Prefilled subject line when sharing a profile to email or Reddit
 #. placeholder {0}: profile.handle
-#: src/view/com/profile/ProfileMenu.tsx:617
+#: src/view/com/profile/ProfileMenu.tsx:613
 msgid "@{0} on Bluesky"
 msgstr "@{0} on Bluesky"
 
@@ -1407,12 +1472,16 @@ msgstr "A selected recipient is not followed by the sender."
 msgid "A small kawaii scene with no ratio on record"
 msgstr "A small kawaii scene with no ratio on record"
 
-#: src/Navigation.tsx:539
+#: src/Navigation.tsx:555
 #: src/screens/Settings/AboutSettings.tsx:86
 #: src/screens/Settings/Settings.tsx:285
 #: src/screens/Settings/Settings.tsx:288
 msgid "About"
 msgstr ""
+
+#: src/screens/Atmosphere/index.tsx:106
+msgid "About the Atmosphere"
+msgstr "About the Atmosphere"
 
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:98
 msgid "Abusive or discriminatory behavior"
@@ -1456,11 +1525,11 @@ msgstr "Access requested! The group owner will review your request."
 msgid "Accessibility"
 msgstr ""
 
-#: src/Navigation.tsx:446
+#: src/Navigation.tsx:462
 msgid "Accessibility Settings"
 msgstr ""
 
-#: src/Navigation.tsx:462
+#: src/Navigation.tsx:478
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:22
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:23
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/AccountSubjectPreview.tsx:74
@@ -1477,7 +1546,7 @@ msgstr "Account {authorName}"
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:422
 #: src/screens/Messages/components/RequestButtons.tsx:104
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:122
-#: src/view/com/profile/ProfileMenu.tsx:223
+#: src/view/com/profile/ProfileMenu.tsx:219
 msgctxt "toast"
 msgid "Account blocked"
 msgstr ""
@@ -1490,7 +1559,7 @@ msgstr "Account deactivated"
 msgid "Account deleted"
 msgstr "Account deleted"
 
-#: src/view/com/profile/ProfileMenu.tsx:239
+#: src/view/com/profile/ProfileMenu.tsx:235
 msgctxt "toast"
 msgid "Account followed"
 msgstr ""
@@ -1509,7 +1578,7 @@ msgid "Account labeling notifications"
 msgstr "Account labeling notifications"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:465
-#: src/view/com/profile/ProfileMenu.tsx:159
+#: src/view/com/profile/ProfileMenu.tsx:155
 msgctxt "toast"
 msgid "Account muted"
 msgstr ""
@@ -1562,12 +1631,12 @@ msgstr "Account unavailable"
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:109
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:88
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:316
-#: src/view/com/profile/ProfileMenu.tsx:210
+#: src/view/com/profile/ProfileMenu.tsx:206
 msgctxt "toast"
 msgid "Account unblocked"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:254
+#: src/view/com/profile/ProfileMenu.tsx:250
 msgctxt "toast"
 msgid "Account unfollowed"
 msgstr ""
@@ -1577,7 +1646,7 @@ msgid "Account unknown"
 msgstr "Account unknown"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:445
-#: src/view/com/profile/ProfileMenu.tsx:146
+#: src/view/com/profile/ProfileMenu.tsx:142
 msgctxt "toast"
 msgid "Account unmuted"
 msgstr ""
@@ -1602,8 +1671,9 @@ msgstr "Action taken"
 msgid "Active index {0} (from {1}), {2} user navigation events"
 msgstr "Active index {0} (from {1}), {2} user navigation events"
 
-#: src/Navigation.tsx:205
+#: src/Navigation.tsx:206
 #: src/screens/Atmosphere/ActivityList/index.tsx:55
+#: src/screens/Atmosphere/index.tsx:53
 msgid "Activity"
 msgstr "Activity"
 
@@ -1613,7 +1683,7 @@ msgstr "Activity"
 msgid "Activity from others"
 msgstr ""
 
-#: src/Navigation.tsx:515
+#: src/Navigation.tsx:531
 msgid "Activity notifications"
 msgstr "Activity notifications"
 
@@ -1805,20 +1875,20 @@ msgstr ""
 msgid "Add this feed to your feeds"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:392
-#: src/view/com/profile/ProfileMenu.tsx:395
+#: src/view/com/profile/ProfileMenu.tsx:388
+#: src/view/com/profile/ProfileMenu.tsx:391
 msgid "Add to lists"
 msgstr ""
 
 #: src/components/PostControls/BookmarkButton.tsx:48
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:162
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:89
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:153
 msgid "Add to saved posts"
 msgstr ""
 
 #: src/components/dialogs/StarterPackDialog.tsx:178
-#: src/view/com/profile/ProfileMenu.tsx:383
-#: src/view/com/profile/ProfileMenu.tsx:386
+#: src/view/com/profile/ProfileMenu.tsx:379
+#: src/view/com/profile/ProfileMenu.tsx:382
 msgid "Add to Starter Packs"
 msgstr "Add to Starter Packs"
 
@@ -1985,6 +2055,10 @@ msgstr ""
 msgid "Allow access to your direct messages"
 msgstr ""
 
+#: src/features/postImage/PostImageScreen.tsx:273
+msgid "Allow access to your photos to save the image"
+msgstr "Allow access to your photos to save the image"
+
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:453
 msgid "Allow anyone to reply"
 msgstr ""
@@ -2133,7 +2207,7 @@ msgstr ""
 msgid "An error occurred while loading the video. Please try again later."
 msgstr ""
 
-#: src/components/Post/Embed/VideoEmbed/index.web.tsx:400
+#: src/components/Post/Embed/VideoEmbed/index.web.tsx:420
 msgid "An error occurred while loading the video. Please try again."
 msgstr ""
 
@@ -2216,6 +2290,10 @@ msgstr ""
 msgid "An mockup of a iPhone showing the Bluesky app open to the profile of a verified user with a blue checkmark next to their display name."
 msgstr ""
 
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:51
+msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it!"
+msgstr "An open network of connected apps. Bluesky is one of them, so you’re already part of it!"
+
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
 msgid "an unknown labeler"
@@ -2290,7 +2368,7 @@ msgstr ""
 msgid "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 msgstr "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 
-#: src/Navigation.tsx:547
+#: src/Navigation.tsx:563
 #: src/screens/Settings/AppIconSettings/index.tsx:65
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:19
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:24
@@ -2328,7 +2406,7 @@ msgstr ""
 msgid "App passwords"
 msgstr ""
 
-#: src/Navigation.tsx:414
+#: src/Navigation.tsx:430
 #: src/screens/Settings/AppPasswords.tsx:52
 msgid "App Passwords"
 msgstr ""
@@ -2409,7 +2487,7 @@ msgstr "Appeal this label"
 msgid "Appeal under review"
 msgstr "Appeal under review"
 
-#: src/Navigation.tsx:454
+#: src/Navigation.tsx:470
 #: src/screens/Settings/AppearanceSettings.tsx:71
 #: src/screens/Settings/Settings.tsx:247
 #: src/screens/Settings/Settings.tsx:250
@@ -2434,17 +2512,17 @@ msgstr ""
 msgid "Apply update from this channel"
 msgstr "Apply update from this channel"
 
-#: src/screens/Atmosphere/index.tsx:60
+#: src/screens/Atmosphere/index.tsx:63
 msgid "Apps"
 msgstr "Apps"
 
 #. placeholder {0}: niceDate(i18n, createdAt, 'medium')
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:658
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:659
 msgid "Archived from {0}"
 msgstr ""
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:629
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:667
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:630
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:668
 msgid "Archived post"
 msgstr ""
 
@@ -2538,9 +2616,15 @@ msgstr "Article"
 msgid "Article by {authorName}"
 msgstr "Article by {authorName}"
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:142
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:150
 msgid "Article options"
 msgstr "Article options"
+
+#. Accessibility label for a preview of the article the viewer just recommended. {title} is its title, written by its author.
+#. placeholder {0}: subject.view.title
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:200
+msgid "Article: {0}"
+msgstr "Article: {0}"
 
 #: src/view/com/composer/labels/LabelsBtn.tsx:163
 msgid "Artistic or non-erotic nudity."
@@ -2569,14 +2653,14 @@ msgstr ""
 msgid "AT Protocol FAQ"
 msgstr "AT Protocol FAQ"
 
-#: src/Navigation.tsx:200
-#: src/screens/Atmosphere/index.tsx:78
+#: src/Navigation.tsx:201
+#: src/screens/Atmosphere/index.tsx:81
 #: src/view/shell/desktop/LeftNav.tsx:774
 #: src/view/shell/Drawer.tsx:649
 msgid "Atmosphere"
 msgstr "Atmosphere"
 
-#: src/screens/Atmosphere/components/appCategories.ts:16
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:16
 msgid "Audio"
 msgstr "Audio"
 
@@ -2605,7 +2689,7 @@ msgstr "Automatic"
 msgid "Automation label"
 msgstr "Automation label"
 
-#: src/Navigation.tsx:478
+#: src/Navigation.tsx:494
 #: src/screens/Settings/AutomationLabelSettings.tsx:104
 msgid "Automation Label"
 msgstr "Automation Label"
@@ -2633,9 +2717,9 @@ msgstr "Awaiting review"
 #: src/components/dms/AddMembersFlow.tsx:359
 #: src/components/dms/AddMembersFlow.tsx:527
 #: src/components/dms/AddMembersFlow.tsx:533
-#: src/components/dms/InitiateChatFlow.tsx:645
-#: src/components/dms/InitiateChatFlow.tsx:863
-#: src/components/dms/InitiateChatFlow.tsx:870
+#: src/components/dms/InitiateChatFlow.tsx:677
+#: src/components/dms/InitiateChatFlow.tsx:895
+#: src/components/dms/InitiateChatFlow.tsx:902
 #: src/components/moderation/AppealForm.tsx:157
 #: src/components/moderation/AppealForm.tsx:158
 #: src/screens/Login/ChooseAccountForm.tsx:95
@@ -2665,6 +2749,10 @@ msgstr ""
 msgid "Back to Chats"
 msgstr ""
 
+#: src/features/postImage/PostImageScreen.tsx:444
+msgid "Background"
+msgstr "Background"
+
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:215
 msgid "Banned activities or security violations"
 msgstr ""
@@ -2673,6 +2761,16 @@ msgstr ""
 msgid "Banned user returning"
 msgstr ""
 
+#. Reason after "Recommended for you" in the Activity feed: the content was posted by someone the viewer follows.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:51
+msgid "Based on people you follow"
+msgstr "Based on people you follow"
+
+#. Reason after "Recommended for you": the content was posted by someone the viewer interacts with, not necessarily someone they follow.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:57
+msgid "Based on people you interact with"
+msgstr "Based on people you interact with"
+
 #: src/ageAssurance/components/NoAccessScreen.tsx:187
 msgid "Based on your device's location, we think you're in <0>{geolocationString}</0>."
 msgstr "Based on your device's location, we think you're in <0>{geolocationString}</0>."
@@ -2680,6 +2778,16 @@ msgstr "Based on your device's location, we think you're in <0>{geolocationStrin
 #: src/components/ageAssurance/AgeAssuranceAccountCard.tsx:237
 msgid "Based on your device's location, we think you're in <0>{region}</0>."
 msgstr "Based on your device's location, we think you're in <0>{region}</0>."
+
+#. Reason after "Recommended for you". The topic is an already translated interest name, such as Photography or Video Games.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:80
+msgid "Based on your interest in {topic}"
+msgstr "Based on your interest in {topic}"
+
+#. Reason after "Recommended for you" for a topic-based recommendation when its topic has no known translated label.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:85
+msgid "Based on your interests"
+msgstr "Based on your interests"
 
 #: src/ageAssurance/components/NoAccessScreen.tsx:197
 msgid "Based on your network, we think you're in <0>{geolocationString}</0>. This estimate may be inaccurate if you're using a VPN."
@@ -2738,7 +2846,7 @@ msgid "Begin the age assurance process by completing the fields below."
 msgstr ""
 
 #: src/components/BetaTag.tsx:23
-#: src/screens/Atmosphere/index.tsx:95
+#: src/screens/Atmosphere/index.tsx:98
 msgid "Beta"
 msgstr "Beta"
 
@@ -2746,7 +2854,7 @@ msgstr "Beta"
 msgid "Beta Feature"
 msgstr ""
 
-#: src/Navigation.tsx:470
+#: src/Navigation.tsx:486
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
 #: src/screens/Settings/Settings.tsx:269
 #: src/screens/Settings/Settings.tsx:272
@@ -2800,8 +2908,8 @@ msgstr "Block {displayName}"
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:772
 #: src/screens/Messages/components/RequestButtons.tsx:154
 #: src/screens/Messages/components/RequestButtons.tsx:156
-#: src/view/com/profile/ProfileMenu.tsx:510
-#: src/view/com/profile/ProfileMenu.tsx:517
+#: src/view/com/profile/ProfileMenu.tsx:506
+#: src/view/com/profile/ProfileMenu.tsx:513
 msgid "Block account"
 msgstr ""
 
@@ -2859,6 +2967,7 @@ msgid "Block user and/or leave this conversation"
 msgstr "Block user and/or leave this conversation"
 
 #: src/components/Post/Embed/index.tsx:266
+#: src/features/postImage/components/StoryImage.tsx:1170
 msgid "Blocked"
 msgstr ""
 
@@ -2866,7 +2975,7 @@ msgstr ""
 msgid "Blocked accounts"
 msgstr ""
 
-#: src/Navigation.tsx:250
+#: src/Navigation.tsx:251
 #: src/view/screens/ModerationBlockedAccounts.tsx:94
 msgid "Blocked Accounts"
 msgstr ""
@@ -2895,7 +3004,7 @@ msgstr ""
 msgid "Blog"
 msgstr ""
 
-#: src/screens/Atmosphere/components/appCategories.ts:9
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:9
 msgid "Blogging"
 msgstr "Blogging"
 
@@ -2906,11 +3015,11 @@ msgstr "bloomscrolling booksky"
 
 #: src/components/dialogs/ServerInput.tsx:144
 #: src/components/dialogs/ServerInput.tsx:146
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:557
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:553
 msgid "Bluesky"
 msgstr ""
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:683
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:684
 msgid "Bluesky cannot confirm the authenticity of the claimed date."
 msgstr ""
 
@@ -2947,10 +3056,6 @@ msgstr ""
 #: src/components/contacts/screens/ViewMatches.tsx:323
 msgid "Bluesky is more fun with friends. Do you want to invite some of yours? <0/>"
 msgstr ""
-
-#: src/screens/Atmosphere/components/AtmosphereNux.tsx:106
-msgid "Bluesky is part of an open ecosystem of hundreds of apps and integrations. Your account unlocks them all."
-msgstr "Bluesky is part of an open ecosystem of hundreds of apps and integrations. Your account unlocks them all."
 
 #: src/screens/ModerationInbox/Notice.tsx:94
 #: src/screens/ModerationInbox/Report.tsx:73
@@ -3058,6 +3163,10 @@ msgstr ""
 msgid "Browse topic {displayName}"
 msgstr ""
 
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:69
+msgid "Built on the AT Protocol, so your identity, connections and posts aren’t locked inside one platform."
+msgstr "Built on the AT Protocol, so your identity, connections and posts aren’t locked inside one platform."
+
 #: src/view/com/auth/SplashScreen.web.tsx:169
 msgid "Business"
 msgstr ""
@@ -3086,13 +3195,24 @@ msgstr ""
 msgid "By {authorName}"
 msgstr "By {authorName}"
 
+#. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:221
+msgid "by {handleLink}"
+msgstr "by {handleLink}"
+
+#. Under the name of a publication: who writes it and the app it is on, e.g. "by @alice.com on Leaflet". The handle links to their profile, and the app name includes its icon.
+#. placeholder {0}: provider.name
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:217
+msgid "by {handleLink} on <0>{0}</0>"
+msgstr "by {handleLink} on <0>{0}</0>"
+
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:54
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:61
 msgid "By {name}"
 msgstr "By {name}"
 
 #. placeholder {0}: authorProfile.handle
-#: src/components/atmosphere/SiteStandard/StandardSiteMetaRow.tsx:61
+#: src/components/atmosphere/StandardSite/StandardSiteMetaRow.tsx:58
 #: src/components/Post/Embed/StandardSiteEmbed/StandardSiteMetaRow.tsx:77
 msgid "by @{0}"
 msgstr "by @{0}"
@@ -3101,9 +3221,14 @@ msgstr "by @{0}"
 #. placeholder {0}: createSanitizedDisplayName( joinLinkPreview.owner, true, moderateProfile(joinLinkPreview.owner, moderationOpts).ui( 'displayName', ), )
 #. placeholder {0}: info.creatorHandle === TRENDING_HANDLE ? l`Bluesky` : sanitizeHandle(info.creatorHandle, '@')
 #: src/components/intents/GroupChatJoinDialog.tsx:384
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:545
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:541
 msgid "By <0>{0}</0>"
 msgstr ""
+
+#. Under the name of the publication an article was published in. The handle links to the author's profile.
+#: src/components/atmosphere/StandardSite/Document.tsx:345
+msgid "by <0>{handle}</0>"
+msgstr "by <0>{handle}</0>"
 
 #. The group chat creator, in the format 'By {displayName}'.
 #: src/components/dms/ChatInvite/Card.tsx:86
@@ -3226,9 +3351,9 @@ msgstr ""
 msgid "Cancels signing in so you can check your username"
 msgstr "Cancels signing in so you can check your username"
 
-#: src/components/PostControls/index.tsx:98
-#: src/components/PostControls/index.tsx:124
-#: src/components/PostControls/index.tsx:148
+#: src/components/PostControls/index.tsx:102
+#: src/components/PostControls/index.tsx:128
+#: src/components/PostControls/index.tsx:152
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:69
 #: src/state/shell/composer/index.tsx:134
 #: src/view/com/composer/Composer.tsx:408
@@ -3278,7 +3403,7 @@ msgstr "Cards that bleed to the container edges"
 msgid "Cards that change"
 msgstr "Cards that change"
 
-#: src/components/Gallery/index.tsx:446
+#: src/components/Gallery/index.tsx:458
 msgid "carousel"
 msgstr "carousel"
 
@@ -3384,7 +3509,7 @@ msgid "Channel"
 msgstr "Channel"
 
 #: src/lib/hooks/useNotificationHandler.ts:157
-#: src/Navigation.tsx:565
+#: src/Navigation.tsx:581
 #: src/view/shell/bottom-bar/BottomBar.tsx:246
 #: src/view/shell/desktop/LeftNav.tsx:761
 #: src/view/shell/Drawer.tsx:593
@@ -3444,7 +3569,7 @@ msgstr "Chat owners cannot leave a group chat."
 msgid "Chat recipient is not followed by the sender."
 msgstr "Chat recipient is not followed by the sender."
 
-#: src/Navigation.tsx:585
+#: src/Navigation.tsx:601
 msgid "Chat request inbox"
 msgstr ""
 
@@ -3454,7 +3579,7 @@ msgid "Chat requests"
 msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:88
-#: src/Navigation.tsx:580
+#: src/Navigation.tsx:596
 #: src/screens/Messages/ChatList.tsx:97
 #: src/screens/Messages/ChatList.tsx:101
 #: src/screens/Messages/ChatList.tsx:671
@@ -3721,7 +3846,7 @@ msgstr ""
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:188
 #: src/components/dialogs/nuxs/LiveNowBetaDialog.tsx:192
 #: src/components/dialogs/nuxs/LiveNowBetaDialog.tsx:200
-#: src/components/dialogs/SearchablePeopleList.tsx:336
+#: src/components/dialogs/SearchablePeopleList.tsx:365
 #: src/components/dialogs/StarterPackDialog.tsx:181
 #: src/components/dms/AddMembersFlow.tsx:384
 #: src/components/dms/AfterReportConversationDialog.tsx:91
@@ -3733,7 +3858,7 @@ msgstr ""
 #: src/components/dms/AfterReportDialog.tsx:216
 #: src/components/dms/AfterReportDialog.tsx:221
 #: src/components/dms/EmojiPopup.android.tsx:59
-#: src/components/dms/InitiateChatFlow.tsx:670
+#: src/components/dms/InitiateChatFlow.tsx:702
 #: src/components/intents/GroupChatJoinDialog.tsx:251
 #: src/components/intents/GroupChatJoinDialog.tsx:286
 #: src/components/moderation/BlockDialog.tsx:328
@@ -3748,8 +3873,6 @@ msgstr ""
 #: src/features/gifPicker/components/GifPickerErrorBoundary.tsx:45
 #: src/features/liveNow/components/EditLiveDialog.tsx:212
 #: src/features/liveNow/components/EditLiveDialog.tsx:218
-#: src/screens/Atmosphere/components/PhotoDialog/index.tsx:232
-#: src/screens/Atmosphere/components/PhotoDialog/index.tsx:238
 #: src/screens/Messages/components/InviteLinkDialog.tsx:522
 #: src/screens/Messages/components/InviteLinkDialog.tsx:527
 #: src/screens/Profile/Header/PronounsDialog.tsx:104
@@ -3785,7 +3908,7 @@ msgstr "Close banner"
 msgid "Close dialog"
 msgstr ""
 
-#: src/view/shell/index.web.tsx:128
+#: src/view/shell/index.web.tsx:130
 msgid "Close drawer menu"
 msgstr ""
 
@@ -3868,7 +3991,7 @@ msgid "Communication sent"
 msgstr "Communication sent"
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:46
-#: src/Navigation.tsx:404
+#: src/Navigation.tsx:420
 #: src/view/screens/CommunityGuidelines.tsx:28
 msgid "Community Guidelines"
 msgstr ""
@@ -3995,7 +4118,7 @@ msgstr ""
 msgid "Content and media"
 msgstr ""
 
-#: src/Navigation.tsx:523
+#: src/Navigation.tsx:539
 msgid "Content and Media"
 msgstr ""
 
@@ -4089,7 +4212,7 @@ msgid "Continue thread..."
 msgstr ""
 
 #: src/components/dms/AddMembersFlow.tsx:324
-#: src/components/dms/InitiateChatFlow.tsx:598
+#: src/components/dms/InitiateChatFlow.tsx:630
 msgid "Continue to group name"
 msgstr "Continue to group name"
 
@@ -4140,15 +4263,14 @@ msgstr ""
 msgid "Copied link to clipboard"
 msgstr "Copied link to clipboard"
 
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:431
 #: src/components/dms/ChatInvite/Root.tsx:100
 #: src/components/dms/MessageContextMenu.tsx:96
 #: src/components/PostControls/DiscoverDebug.tsx:36
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:276
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:104
-#: src/components/ShareDialog/ShareSheet.tsx:127
+#: src/components/ShareDialog/ShareSheet.tsx:123
 #: src/lib/sharing.ts:42
 #: src/lib/sharing.ts:74
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:410
 msgid "Copied to clipboard"
 msgstr ""
 
@@ -4175,17 +4297,17 @@ msgstr ""
 msgid "Copy App Password"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:173
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:196
 msgid "Copy article AT URI"
 msgstr "Copy article AT URI"
 
-#: src/view/com/profile/ProfileMenu.tsx:560
-#: src/view/com/profile/ProfileMenu.tsx:563
+#: src/view/com/profile/ProfileMenu.tsx:556
+#: src/view/com/profile/ProfileMenu.tsx:559
 msgid "Copy at:// URI"
 msgstr ""
 
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:212
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:215
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:218
 msgid "Copy author DID"
 msgstr ""
 
@@ -4195,12 +4317,12 @@ msgid "Copy code"
 msgstr ""
 
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:504
-#: src/view/com/profile/ProfileMenu.tsx:569
-#: src/view/com/profile/ProfileMenu.tsx:572
+#: src/view/com/profile/ProfileMenu.tsx:565
+#: src/view/com/profile/ProfileMenu.tsx:568
 msgid "Copy DID"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:177
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:200
 msgid "Copy gallery AT URI"
 msgstr "Copy gallery AT URI"
 
@@ -4212,12 +4334,12 @@ msgstr ""
 msgid "Copy invite link"
 msgstr "Copy invite link"
 
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:207
 #: src/components/dms/ChatInvite/Root.tsx:92
 #: src/components/ShareDialog/ShareSheet.tsx:175
 #: src/components/StarterPack/ShareDialog.tsx:116
 #: src/features/profileLinks/components/LinkPreviewSheet.tsx:96
 #: src/features/profileLinks/components/LinkPreviewSheet.tsx:102
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:184
 #: src/screens/StarterPack/StarterPackScreen.tsx:659
 msgid "Copy link"
 msgstr ""
@@ -4226,21 +4348,19 @@ msgstr ""
 msgid "Copy Link"
 msgstr ""
 
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:195
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:199
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:203
 msgid "Copy link to list"
 msgstr ""
 
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:159
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:188
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:191
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:131
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:134
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:137
 msgid "Copy link to post"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:317
-#: src/view/com/profile/ProfileMenu.tsx:330
+#: src/view/com/profile/ProfileMenu.tsx:313
+#: src/view/com/profile/ProfileMenu.tsx:326
 msgid "Copy link to profile"
 msgstr ""
 
@@ -4248,7 +4368,7 @@ msgstr ""
 msgid "Copy link to Starter Pack"
 msgstr "Copy link to Starter Pack"
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:179
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:202
 msgid "Copy livestream AT URI"
 msgstr "Copy livestream AT URI"
 
@@ -4257,8 +4377,8 @@ msgstr "Copy livestream AT URI"
 msgid "Copy message text"
 msgstr ""
 
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:203
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:206
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:209
 msgid "Copy post at:// URI"
 msgstr ""
 
@@ -4267,7 +4387,7 @@ msgstr ""
 msgid "Copy post text"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:175
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:198
 msgid "Copy publication AT URI"
 msgstr "Copy publication AT URI"
 
@@ -4281,7 +4401,7 @@ msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:41
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:108
-#: src/Navigation.tsx:409
+#: src/Navigation.tsx:425
 #: src/view/screens/CopyrightPolicy.tsx:25
 msgid "Copyright Policy"
 msgstr ""
@@ -4336,12 +4456,11 @@ msgid "Could not leave chat."
 msgstr "Could not leave chat."
 
 #: src/screens/Atmosphere/ActivityList/index.tsx:118
-#: src/screens/Atmosphere/ActivityTab/index.tsx:63
+#: src/screens/Atmosphere/ActivityTab/index.tsx:125
 msgid "Could not load activity. Please try again."
 msgstr "Could not load activity. Please try again."
 
 #: src/screens/Atmosphere/AppsTab.tsx:81
-#: src/screens/Atmosphere/ExploreTab.tsx:107
 msgid "Could not load Atmosphere content. Please try again."
 msgstr "Could not load Atmosphere content. Please try again."
 
@@ -4363,10 +4482,6 @@ msgstr ""
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:166
 msgid "Could not load profile"
 msgstr "Could not load profile"
-
-#: src/screens/Atmosphere/DiscoverTab/index.tsx:74
-msgid "Could not load recommendations. Please try again."
-msgstr "Could not load recommendations. Please try again."
 
 #: src/components/dms/ConvoMenu.tsx:212
 msgid "Could not mute chat"
@@ -4421,9 +4536,40 @@ msgstr "Couldn’t load more posts. Try again"
 msgid "Couldn’t load the post to quote"
 msgstr "Couldn’t load the post to quote"
 
-#: src/components/ShareDialog/ShareRow.tsx:127
+#: src/features/postImage/PostImageScreen.tsx:96
+msgid "Couldn’t load this post."
+msgstr "Couldn’t load this post."
+
+#: src/components/ShareDialog/ShareRow.tsx:151
 msgid "Couldn’t open {label}"
 msgstr "Couldn’t open {label}"
+
+#: src/features/postImage/PostImageScreen.tsx:250
+msgid "Couldn’t open Instagram"
+msgstr "Couldn’t open Instagram"
+
+#: src/features/postImage/PostImageScreen.tsx:288
+msgid "Couldn’t save the image"
+msgstr "Couldn’t save the image"
+
+#: src/features/postImage/PostImageScreen.tsx:263
+msgid "Couldn’t share the image"
+msgstr "Couldn’t share the image"
+
+#: src/components/atmosphere/Likes/useAtmosphereLike.ts:261
+msgctxt "toast"
+msgid "Couldn’t update your favorite"
+msgstr "Couldn’t update your favorite"
+
+#: src/components/atmosphere/Likes/useAtmosphereLike.ts:255
+msgctxt "toast"
+msgid "Couldn’t update your recommendation"
+msgstr "Couldn’t update your recommendation"
+
+#: src/components/atmosphere/Likes/useAtmosphereLike.ts:267
+msgctxt "toast"
+msgid "Couldn’t update your subscription"
+msgstr "Couldn’t update your subscription"
 
 #: src/components/Gallery/Storybook.tsx:469
 msgid "Counter"
@@ -4446,7 +4592,7 @@ msgstr "cows pigs"
 #. Text on button to create a new Starter Pack
 #: src/components/dialogs/StarterPackDialog.tsx:107
 #: src/components/dialogs/StarterPackDialog.tsx:204
-#: src/components/dms/InitiateChatFlow.tsx:607
+#: src/components/dms/InitiateChatFlow.tsx:639
 #: src/components/StarterPack/ProfileStarterPacks.tsx:328
 msgid "Create"
 msgstr ""
@@ -4466,7 +4612,7 @@ msgstr "Create a QR code for a Starter Pack"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:206
 #: src/components/StarterPack/ProfileStarterPacks.tsx:315
-#: src/Navigation.tsx:616
+#: src/Navigation.tsx:632
 #: src/view/screens/Profile.tsx:629
 #: src/view/screens/Profile.tsx:630
 msgid "Create a Starter Pack"
@@ -4511,7 +4657,7 @@ msgstr ""
 msgid "Create another"
 msgstr ""
 
-#: src/components/dms/InitiateChatFlow.tsx:606
+#: src/components/dms/InitiateChatFlow.tsx:638
 msgid "Create group chat"
 msgstr "Create group chat"
 
@@ -4543,7 +4689,7 @@ msgstr ""
 msgid "Create or modify an invite link for this group chat"
 msgstr "Create or modify an invite link for this group chat"
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:251
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:278
 msgid "Create post"
 msgstr "Create post"
 
@@ -4655,7 +4801,11 @@ msgstr ""
 msgid "Dawn"
 msgstr "Dawn"
 
+#. Story background option: a daytime blue sky
+#. Story background option: a daytime blue sky
 #: src/features/inviteFriends/components/ThemePicker.tsx:30
+#: src/features/postImage/PostImageScreen.tsx:451
+#: src/features/postImage/PostImageScreen.tsx:457
 msgid "Day"
 msgstr "Day"
 
@@ -4687,7 +4837,7 @@ msgstr ""
 
 #: src/components/dms/MessageOverlays.tsx:184
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:826
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:335
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:331
 #: src/screens/Settings/AppPasswords.tsx:214
 #: src/screens/StarterPack/StarterPackScreen.tsx:632
 #: src/screens/StarterPack/StarterPackScreen.tsx:746
@@ -4739,8 +4889,8 @@ msgstr ""
 msgid "Delete for me"
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:238
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:241
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:234
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:237
 msgid "Delete list"
 msgstr ""
 
@@ -4771,7 +4921,7 @@ msgstr "Delete Starter Pack"
 msgid "Delete Starter Pack?"
 msgstr "Delete Starter Pack?"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:332
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:328
 msgid "Delete this list?"
 msgstr ""
 
@@ -4780,6 +4930,7 @@ msgid "Delete this post?"
 msgstr ""
 
 #: src/components/Post/Embed/index.tsx:259
+#: src/features/postImage/components/StoryImage.tsx:1168
 msgid "Deleted"
 msgstr ""
 
@@ -4835,7 +4986,7 @@ msgstr ""
 msgid "Detach quote post?"
 msgstr ""
 
-#: src/screens/Atmosphere/components/appCategories.ts:15
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:15
 msgid "Dev"
 msgstr "Dev"
 
@@ -4960,14 +5111,14 @@ msgstr ""
 msgid "Disconnect Germ DM"
 msgstr ""
 
-#: src/screens/Atmosphere/index.tsx:47
-msgid "Discover"
-msgstr "Discover"
-
 #: src/lib/strings/feed-names.ts:16
 msgctxt "feed-name"
 msgid "Discover"
 msgstr "Discover"
+
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:75
+msgid "Discover apps, see what people are making, and keep up with people you follow."
+msgstr "Discover apps, see what people are making, and keep up with people you follow."
 
 #: src/screens/Search/Explore.tsx:457
 msgid "Discover feeds"
@@ -4983,10 +5134,6 @@ msgstr ""
 #: src/view/screens/Feeds.tsx:727
 msgid "Discover New Feeds"
 msgstr ""
-
-#: src/screens/Atmosphere/components/AtmosphereNux.tsx:94
-msgid "Discover the Atmosphere"
-msgstr "Discover the Atmosphere"
 
 #: src/components/Dialog/index.tsx:606
 #: src/features/inviteFriends/components/FollowersPromoBanner.tsx:86
@@ -5004,10 +5151,6 @@ msgstr ""
 #: src/components/ProgressGuide/List.tsx:80
 msgid "Dismiss getting started guide"
 msgstr ""
-
-#: src/screens/Atmosphere/components/AtmosphereNux.tsx:129
-msgid "Dismiss info banner"
-msgstr "Dismiss info banner"
 
 #: src/screens/Search/modules/ExploreInterestsCard.tsx:42
 msgid "Dismiss interests"
@@ -5304,13 +5447,13 @@ msgstr "Edit link"
 msgid "Edit link settings"
 msgstr "Edit link settings"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:230
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:233
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:226
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:229
 msgid "Edit list details"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:406
-#: src/view/com/profile/ProfileMenu.tsx:420
+#: src/view/com/profile/ProfileMenu.tsx:402
+#: src/view/com/profile/ProfileMenu.tsx:416
 msgid "Edit live status"
 msgstr ""
 
@@ -5318,7 +5461,7 @@ msgstr ""
 msgid "Edit moderation list"
 msgstr ""
 
-#: src/Navigation.tsx:419
+#: src/Navigation.tsx:435
 #: src/view/screens/Feeds.tsx:512
 msgid "Edit My Feeds"
 msgstr ""
@@ -5379,7 +5522,7 @@ msgstr ""
 msgid "Edit who can reply"
 msgstr ""
 
-#: src/Navigation.tsx:621
+#: src/Navigation.tsx:637
 msgid "Edit your Starter Pack"
 msgstr "Edit your Starter Pack"
 
@@ -5392,7 +5535,7 @@ msgid "Either the creator of this list has blocked you or you have blocked the c
 msgstr ""
 
 #. Share target that opens the email app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:183
+#: src/components/ShareDialog/SharePlatformIcon.tsx:194
 #: src/screens/Settings/AccountSettings.tsx:69
 #: src/screens/Signup/StepInfo/index.tsx:237
 msgid "Email"
@@ -5437,8 +5580,8 @@ msgstr ""
 
 #: src/components/dialogs/Embed.tsx:106
 #: src/components/dialogs/Embed.tsx:110
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:169
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:174
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:166
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:171
 msgid "Embed post"
 msgstr ""
 
@@ -5540,7 +5683,7 @@ msgid "End of feed"
 msgstr ""
 
 #. Badge on a livestream thumbnail after the stream has ended. Keep it very short.
-#: src/screens/Atmosphere/ActivityTab/components/LivestreamCard.tsx:168
+#: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:170
 msgid "ENDED"
 msgstr "ENDED"
 
@@ -5659,7 +5802,7 @@ msgstr ""
 msgid "Error: {error}"
 msgstr ""
 
-#: src/screens/Atmosphere/components/appCategories.ts:17
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:17
 msgid "Events"
 msgstr "Events"
 
@@ -5782,8 +5925,7 @@ msgstr ""
 msgid "Explicit sexual images."
 msgstr ""
 
-#: src/Navigation.tsx:939
-#: src/screens/Atmosphere/index.tsx:50
+#: src/Navigation.tsx:956
 #: src/screens/Search/Shell.tsx:573
 #: src/view/shell/desktop/LeftNav.tsx:741
 #: src/view/shell/Drawer.tsx:541
@@ -5825,7 +5967,7 @@ msgstr ""
 msgid "External media may allow websites to collect information about you and your device. No information is sent or requested until you press the \"play\" button."
 msgstr ""
 
-#: src/Navigation.tsx:438
+#: src/Navigation.tsx:454
 #: src/screens/Settings/ExternalMediaPreferences.tsx:35
 msgid "External Media Preferences"
 msgstr ""
@@ -5991,7 +6133,7 @@ msgstr ""
 msgid "Failed to load preference."
 msgstr ""
 
-#: src/components/dialogs/SearchablePeopleList.tsx:288
+#: src/components/dialogs/SearchablePeopleList.tsx:317
 msgid "Failed to load profiles"
 msgstr "Failed to load profiles"
 
@@ -6134,7 +6276,7 @@ msgstr ""
 msgid "Failed to unlock group chat"
 msgstr "Failed to unlock group chat"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:150
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:146
 msgid "Failed to unpin list"
 msgstr ""
 
@@ -6163,7 +6305,7 @@ msgstr ""
 msgid "Failed to update settings"
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:96
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:92
 #: src/screens/StarterPack/StarterPackScreen.tsx:572
 msgid "Failed to update Starter Pack opt-out"
 msgstr "Failed to update Starter Pack opt-out"
@@ -6184,30 +6326,23 @@ msgstr ""
 msgid "False information about elections"
 msgstr ""
 
-#: src/screens/Atmosphere/components/FeaturedApps.tsx:28
-#: src/screens/Atmosphere/components/FeaturedApps.tsx:38
+#. Button that favorites (likes) a photo gallery
+#: src/components/atmosphere/Likes/LikeButton.tsx:125
+msgid "Favorite"
+msgstr "Favorite"
+
+#. Tooltip shown when hovering the heart button on a photo gallery. Favoriting is like liking a post. Keep it short; it names the action, not its state.
+#: src/components/atmosphere/Likes/LikeButton.tsx:105
+msgctxt "tooltip"
+msgid "Favorite"
+msgstr "Favorite"
+
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:54
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:153
 msgid "Featured apps"
 msgstr "Featured apps"
 
-#: src/screens/Atmosphere/components/FeaturedArticles.tsx:36
-msgid "Featured articles"
-msgstr "Featured articles"
-
-#: src/screens/Atmosphere/components/FeaturedLivestreams.tsx:26
-#: src/screens/Atmosphere/components/FeaturedLivestreams.tsx:29
-msgid "Featured livestreams"
-msgstr "Featured livestreams"
-
-#: src/screens/Atmosphere/components/FeaturedPhotos.tsx:33
-#: src/screens/Atmosphere/components/FeaturedPhotos.tsx:36
-msgid "Featured photos"
-msgstr "Featured photos"
-
-#: src/screens/Atmosphere/components/FeaturedPublications.tsx:26
-msgid "Featured publications"
-msgstr "Featured publications"
-
-#: src/Navigation.tsx:349
+#: src/Navigation.tsx:365
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:51
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:86
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:52
@@ -6246,7 +6381,7 @@ msgstr ""
 msgid "Feed identifier"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:409
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:405
 msgid "Feed menu"
 msgstr ""
 
@@ -6270,16 +6405,16 @@ msgstr ""
 msgid "Feedback"
 msgstr ""
 
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:311
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:326
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:307
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:325
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:284
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:299
 msgctxt "toast"
 msgid "Feedback sent to feed operator"
 msgstr ""
 
-#: src/Navigation.tsx:601
-#: src/screens/Atmosphere/components/appCategories.ts:13
+#: src/Navigation.tsx:617
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:13
 #: src/screens/SavedFeeds.tsx:116
 #: src/screens/SavedFeeds.tsx:314
 #: src/screens/Search/SearchResults.tsx:108
@@ -6392,8 +6527,8 @@ msgstr ""
 msgid "Find and invite friends"
 msgstr "Find and invite friends"
 
-#: src/Navigation.tsx:502
-#: src/Navigation.tsx:643
+#: src/Navigation.tsx:518
+#: src/Navigation.tsx:659
 msgid "Find Contacts"
 msgstr ""
 
@@ -6520,8 +6655,8 @@ msgstr ""
 msgid "Follow 7 accounts"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:360
-#: src/view/com/profile/ProfileMenu.tsx:371
+#: src/view/com/profile/ProfileMenu.tsx:356
+#: src/view/com/profile/ProfileMenu.tsx:367
 msgid "Follow account"
 msgstr ""
 
@@ -6593,7 +6728,7 @@ msgid "Followers can join"
 msgstr "Followers can join"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:303
+#: src/Navigation.tsx:304
 msgid "Followers of @{0} that you know"
 msgstr ""
 
@@ -6607,7 +6742,6 @@ msgstr ""
 #: src/components/ProfileCard.tsx:542
 #: src/components/ProfileHoverCard/index.web.tsx:528
 #: src/components/ProfileHoverCard/index.web.tsx:539
-#: src/screens/Atmosphere/index.tsx:48
 #: src/screens/Notifications/components/NotificationItem/Item/profile.tsx:224
 #: src/screens/PostThread/components/ThreadItemAnchorFollowButton.tsx:173
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:426
@@ -6646,7 +6780,7 @@ msgstr "Following {name}"
 msgid "Following feed preferences"
 msgstr ""
 
-#: src/Navigation.tsx:425
+#: src/Navigation.tsx:441
 #: src/screens/Settings/FollowingFeedPreferences.tsx:57
 msgid "Following Feed Preferences"
 msgstr ""
@@ -6773,7 +6907,13 @@ msgstr "Gallery text field"
 msgid "Gallery with one item"
 msgstr "Gallery with one item"
 
-#: src/screens/Atmosphere/components/appCategories.ts:12
+#. Accessibility label for a preview of the photo gallery the viewer just favorited. {title} is its title, written by its author.
+#. placeholder {0}: view.title
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:216
+msgid "Gallery: {0}"
+msgstr "Gallery: {0}"
+
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:12
 msgid "Games"
 msgstr "Games"
 
@@ -6914,6 +7054,7 @@ msgstr ""
 
 #: src/components/MediaPreview.tsx:188
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
+#: src/features/postImage/components/StoryImage.tsx:881
 msgid "GIF"
 msgstr ""
 
@@ -6934,6 +7075,7 @@ msgstr ""
 #: src/components/Layout/Header/index.tsx:146
 #: src/components/moderation/ScreenHider.tsx:158
 #: src/components/moderation/ScreenHider.tsx:169
+#: src/features/postImage/PostImageScreen.tsx:297
 #: src/screens/Login/components/AuthLayout/Header/index.tsx:113
 #: src/screens/Login/components/ConfirmHostingProviderDialog.tsx:160
 #: src/screens/Login/components/ConfirmHostingProviderDialog.tsx:163
@@ -6972,8 +7114,8 @@ msgstr ""
 msgid "Go home"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:407
-#: src/view/com/profile/ProfileMenu.tsx:422
+#: src/view/com/profile/ProfileMenu.tsx:403
+#: src/view/com/profile/ProfileMenu.tsx:418
 msgid "Go live"
 msgstr ""
 
@@ -6984,14 +7126,24 @@ msgstr ""
 msgid "Go Live"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:404
-#: src/view/com/profile/ProfileMenu.tsx:418
+#: src/view/com/profile/ProfileMenu.tsx:400
+#: src/view/com/profile/ProfileMenu.tsx:414
 msgid "Go live (disabled)"
 msgstr ""
 
 #: src/features/liveNow/components/GoLiveDialog.tsx:185
 msgid "Go live for"
 msgstr ""
+
+#. Link to start a livestream, e.g. "Go live on Streamplace". The app name includes its icon.
+#. placeholder {0}: STREAMPLACE.name
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:261
+msgid "Go live on <0>{0}</0>"
+msgstr "Go live on <0>{0}</0>"
+
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:254
+msgid "Go live on Streamplace"
+msgstr "Go live on Streamplace"
 
 #. placeholder {0}: name.displayName
 #: src/components/Post/KnownLikers.tsx:75
@@ -7048,10 +7200,10 @@ msgstr "Go to user’s profile"
 msgid "Going live is currently disabled for your account"
 msgstr ""
 
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:80
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:86
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:115
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:120
-#: src/screens/Atmosphere/components/AboutAtmosphereDialog.tsx:67
-#: src/screens/Atmosphere/components/AboutAtmosphereDialog.tsx:73
 #: src/screens/Profile/components/GermButton.tsx:293
 #: src/screens/Profile/components/GermButton.tsx:298
 msgid "Got it"
@@ -7102,7 +7254,7 @@ msgctxt "toast"
 msgid "Group chat name updated"
 msgstr "Group chat name updated"
 
-#: src/Navigation.tsx:570
+#: src/Navigation.tsx:586
 #: src/screens/Messages/ConversationSettings/index.tsx:111
 msgid "Group chat settings"
 msgstr "Group chat settings"
@@ -7131,18 +7283,18 @@ msgstr "Group chats are only available to users 18 and over."
 msgid "Group chats can only have a maximum of {0, plural, other {# people}}."
 msgstr "Group chats can only have a maximum of {0, plural, other {# people}}."
 
-#: src/components/dialogs/SearchablePeopleList.tsx:561
-#: src/components/dms/InitiateChatFlow.tsx:1048
+#: src/components/dialogs/SearchablePeopleList.tsx:590
+#: src/components/dms/InitiateChatFlow.tsx:1081
 msgid "Group is locked"
 msgstr "Group is locked"
 
-#: src/components/dms/InitiateChatFlow.tsx:292
-#: src/components/dms/InitiateChatFlow.tsx:705
+#: src/components/dms/InitiateChatFlow.tsx:310
+#: src/components/dms/InitiateChatFlow.tsx:737
 #: src/screens/Messages/ConversationSettings/prompts.tsx:42
 msgid "Group name"
 msgstr "Group name"
 
-#: src/components/dms/InitiateChatFlow.tsx:730
+#: src/components/dms/InitiateChatFlow.tsx:762
 #: src/screens/Messages/ConversationSettings/prompts.tsx:61
 msgid "Group name is too long. {MAX_GROUP_NAME_GRAPHEME_LENGTH, plural, other {The maximum number of characters is #.}}"
 msgstr "Group name is too long. {MAX_GROUP_NAME_GRAPHEME_LENGTH, plural, other {The maximum number of characters is #.}}"
@@ -7204,7 +7356,7 @@ msgstr ""
 msgid "Harming or endangering minors"
 msgstr ""
 
-#: src/Navigation.tsx:554
+#: src/Navigation.tsx:570
 msgid "Hashtag"
 msgstr ""
 
@@ -7328,8 +7480,8 @@ msgstr ""
 msgid "Hide reply for me"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:462
-#: src/view/com/profile/ProfileMenu.tsx:469
+#: src/view/com/profile/ProfileMenu.tsx:458
+#: src/view/com/profile/ProfileMenu.tsx:465
 msgid "Hide reposts in feeds"
 msgstr "Hide reposts in feeds"
 
@@ -7375,10 +7527,6 @@ msgstr ""
 msgid "Hides the invite friends promo banner"
 msgstr "Hides the invite friends promo banner"
 
-#: src/screens/Atmosphere/components/AtmosphereNux.tsx:130
-msgid "Hides this banner permanently"
-msgstr "Hides this banner permanently"
-
 #: src/components/dialogs/BirthDateSettings.tsx:76
 msgid "Hmm, it looks like you're signed in with an <0>App Password</0>. To set your birthdate, you'll need to sign in with your main account password, or ask whomever controls this account to do so."
 msgstr ""
@@ -7423,8 +7571,8 @@ msgstr ""
 msgid "Hold up! We’re gradually giving access to video, and you’re still waiting in line. Check back soon!"
 msgstr ""
 
-#: src/Navigation.tsx:934
-#: src/Navigation.tsx:955
+#: src/Navigation.tsx:951
+#: src/Navigation.tsx:972
 #: src/view/shell/bottom-bar/BottomBar.tsx:200
 #: src/view/shell/desktop/LeftNav.tsx:729
 #: src/view/shell/Drawer.tsx:567
@@ -7511,7 +7659,7 @@ msgstr ""
 msgid "If you believe your birthdate is incorrect, you can update it by <0>clicking here</0>."
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:333
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:329
 msgid "If you delete this list, you won't be able to recover it."
 msgstr ""
 
@@ -7548,8 +7696,10 @@ msgstr ""
 msgid "If you're trying to change your handle or email, do so before you deactivate."
 msgstr ""
 
+#. Share menu item that turns the post into a picture to share or save
 #: src/components/Gallery/Storybook.tsx:339
 #: src/components/images/ImageLayoutGridItem.tsx:94
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:125
 msgid "Image"
 msgstr ""
 
@@ -7610,6 +7760,10 @@ msgstr "Image options"
 #: src/lib/media/save-image.ts:34
 msgid "Image saved"
 msgstr ""
+
+#: src/features/postImage/PostImageScreen.tsx:285
+msgid "Image saved to your photos"
+msgstr "Image saved to your photos"
 
 #: src/components/Lightbox/Lightbox.web.tsx:84
 msgid "Image viewer"
@@ -7753,6 +7907,15 @@ msgstr "Increment counter"
 #: src/screens/Login/SetNewPasswordForm.tsx:128
 msgid "Input new password"
 msgstr ""
+
+#: src/features/postImage/PostImageScreen.tsx:236
+msgid "Instagram isn’t installed"
+msgstr "Instagram isn’t installed"
+
+#. Title of the screen that shares a post to Instagram Stories
+#: src/features/postImage/PostImageScreen.tsx:311
+msgid "Instagram Story"
+msgstr "Instagram Story"
 
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:137
 msgid "Interaction limited"
@@ -8063,7 +8226,7 @@ msgstr "Landscape frame"
 msgid "Language"
 msgstr "Language"
 
-#: src/Navigation.tsx:276
+#: src/Navigation.tsx:277
 msgid "Language Settings"
 msgstr ""
 
@@ -8093,11 +8256,6 @@ msgstr ""
 #: src/screens/Topic.tsx:66
 msgid "Latest"
 msgstr ""
-
-#: src/screens/Atmosphere/components/AtmosphereNux.tsx:112
-#: src/screens/Atmosphere/components/AtmosphereNux.tsx:124
-msgid "Learn more"
-msgstr "Learn more"
 
 #: src/components/verification/VerificationsDialog.tsx:169
 #: src/components/verification/VerifierDialog.tsx:137
@@ -8271,13 +8429,13 @@ msgctxt "Name of app icon variant"
 msgid "Light"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:607
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:603
 msgid "Like"
 msgstr ""
 
 #. Accessibility label for the like button when the post has not been liked, verb form followed by number of likes and noun form
 #. placeholder {0}: post.likeCount || 0
-#: src/components/PostControls/index.tsx:256
+#: src/components/PostControls/index.tsx:260
 msgid "Like ({0, plural, one {# like} other {# likes}})"
 msgstr ""
 
@@ -8290,7 +8448,7 @@ msgstr ""
 msgid "Like 10 posts to train the Discover feed"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:595
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:591
 msgid "Like this feed"
 msgstr ""
 
@@ -8298,8 +8456,8 @@ msgstr ""
 msgid "Like this labeler"
 msgstr ""
 
-#: src/Navigation.tsx:354
-#: src/Navigation.tsx:359
+#: src/Navigation.tsx:370
+#: src/Navigation.tsx:375
 msgid "Liked by"
 msgstr ""
 
@@ -8335,7 +8493,7 @@ msgid "Liked by {0} and {1}"
 msgstr "Liked by {0} and {1}"
 
 #: src/components/LabelingServiceCard/index.tsx:96
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:583
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:579
 #: src/screens/Profile/Header/ProfileHeaderLabeler.tsx:188
 #: src/screens/Profile/Header/ProfileHeaderLabeler.tsx:202
 msgid "Liked by {likeCount, plural, one {# user} other {# users}}"
@@ -8376,7 +8534,7 @@ msgstr "Link"
 msgid "Link copied"
 msgstr "Link copied"
 
-#: src/components/ShareDialog/ShareRow.tsx:130
+#: src/components/ShareDialog/ShareRow.tsx:154
 msgid "Link copied – paste it in {label}"
 msgstr "Link copied – paste it in {label}"
 
@@ -8404,7 +8562,7 @@ msgstr "Links show as buttons under your bio. Links to support sites like Ko-fi 
 msgid "Links to these sites show as a green support button."
 msgstr "Links to these sites show as a green support button."
 
-#: src/Navigation.tsx:309
+#: src/Navigation.tsx:310
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:50
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:91
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:50
@@ -8454,7 +8612,7 @@ msgstr ""
 msgid "List creator"
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:134
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:130
 msgctxt "toast"
 msgid "List deleted"
 msgstr ""
@@ -8497,18 +8655,18 @@ msgid "List unavailable"
 msgstr "List unavailable"
 
 #: src/screens/ProfileList/components/Header.tsx:120
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:171
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:167
 msgctxt "toast"
 msgid "List unblocked"
 msgstr ""
 
 #: src/screens/ProfileList/components/Header.tsx:106
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:159
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:155
 msgctxt "toast"
 msgid "List unmuted"
 msgstr ""
 
-#: src/Navigation.tsx:210
+#: src/Navigation.tsx:211
 #: src/view/screens/Lists.tsx:60
 #: src/view/screens/Profile.tsx:268
 #: src/view/screens/Profile.tsx:276
@@ -8525,14 +8683,15 @@ msgstr ""
 msgid "Lists blocking this user:"
 msgstr ""
 
-#: src/screens/Atmosphere/components/LivestreamCard.tsx:144
+#. Badge on a livestream thumbnail while it is streaming. Keep it very short.
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:303
 msgid "Live"
 msgstr "Live"
 
 #. Badge on a livestream thumbnail while it is streaming. Keep it very short.
 #. Live status indicator on avatar. Should be extremely short, not much space for more than 4 characters
 #: src/features/liveNow/components/LiveIndicator.tsx:46
-#: src/screens/Atmosphere/ActivityTab/components/LivestreamCard.tsx:164
+#: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:166
 msgid "LIVE"
 msgstr ""
 
@@ -8568,6 +8727,10 @@ msgstr ""
 msgid "Live link: “{0}”"
 msgstr "Live link: “{0}”"
 
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:53
+msgid "Live now"
+msgstr "Live now"
+
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/BskyRecordSnapshotPreview.tsx:51
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StatusSubjectPreview.tsx:58
 msgid "Live status"
@@ -8581,7 +8744,7 @@ msgstr "Livestream"
 msgid "Livestream by {authorName}"
 msgstr "Livestream by {authorName}"
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:163
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:186
 msgid "Livestream options"
 msgstr "Livestream options"
 
@@ -8619,7 +8782,6 @@ msgid "Load older actions"
 msgstr "Load older actions"
 
 #: src/screens/Atmosphere/AppsTab.tsx:100
-#: src/screens/Atmosphere/ExploreTab.tsx:126
 msgid "Loading Atmosphere content"
 msgstr "Loading Atmosphere content"
 
@@ -8627,6 +8789,10 @@ msgstr "Loading Atmosphere content"
 msgctxt "placeholder"
 msgid "Loading chat…"
 msgstr "Loading chat…"
+
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:84
+msgid "Loading featured apps"
+msgstr "Loading featured apps"
 
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:577
 msgid "Loading lists..."
@@ -8644,9 +8810,9 @@ msgstr "Loading notification settings"
 msgid "Loading post interaction settings..."
 msgstr ""
 
-#: src/screens/Atmosphere/DiscoverTab/index.tsx:113
-msgid "Loading recommendations"
-msgstr "Loading recommendations"
+#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:108
+msgid "Loading recommended publications"
+msgstr "Loading recommended publications"
 
 #: src/view/com/composer/text-input/mobile/Autocomplete.tsx:60
 msgid "Loading..."
@@ -8680,7 +8846,7 @@ msgstr "Lock this group chat"
 msgid "Locked"
 msgstr "Locked"
 
-#: src/Navigation.tsx:384
+#: src/Navigation.tsx:400
 msgid "Log"
 msgstr ""
 
@@ -8957,8 +9123,8 @@ msgid "Message options"
 msgstr ""
 
 #. Share target that opens the iPhone’s Messages app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:173
-#: src/Navigation.tsx:949
+#: src/components/ShareDialog/SharePlatformIcon.tsx:184
+#: src/Navigation.tsx:966
 msgid "Messages"
 msgstr ""
 
@@ -8991,11 +9157,11 @@ msgstr ""
 msgid "Mixed content and sizes"
 msgstr "Mixed content and sizes"
 
-#: src/Navigation.tsx:225
+#: src/Navigation.tsx:226
 msgid "Mod inbox settings"
 msgstr "Mod inbox settings"
 
-#: src/Navigation.tsx:215
+#: src/Navigation.tsx:216
 #: src/screens/Moderation/index.tsx:102
 msgid "Moderation"
 msgstr ""
@@ -9004,7 +9170,7 @@ msgstr ""
 msgid "Moderation details"
 msgstr ""
 
-#: src/Navigation.tsx:220
+#: src/Navigation.tsx:221
 #: src/screens/Moderation/index.tsx:291
 #: src/screens/ModerationInbox/index.tsx:98
 msgid "Moderation inbox"
@@ -9045,7 +9211,7 @@ msgstr ""
 msgid "Moderation lists"
 msgstr ""
 
-#: src/Navigation.tsx:240
+#: src/Navigation.tsx:241
 #: src/view/screens/ModerationModlists.tsx:60
 msgid "Moderation Lists"
 msgstr ""
@@ -9059,7 +9225,7 @@ msgstr "Moderation notice"
 msgid "moderation settings"
 msgstr ""
 
-#: src/Navigation.tsx:369
+#: src/Navigation.tsx:385
 msgid "Moderation states"
 msgstr ""
 
@@ -9093,10 +9259,10 @@ msgstr ""
 msgid "More languages..."
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:183
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:179
 #: src/view/com/composer/drafts/DraftItem.tsx:191
-#: src/view/com/profile/ProfileMenu.tsx:292
-#: src/view/com/profile/ProfileMenu.tsx:298
+#: src/view/com/profile/ProfileMenu.tsx:288
+#: src/view/com/profile/ProfileMenu.tsx:294
 msgid "More options"
 msgstr ""
 
@@ -9146,8 +9312,8 @@ msgstr "Mute {0}"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:753
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:759
-#: src/view/com/profile/ProfileMenu.tsx:486
-#: src/view/com/profile/ProfileMenu.tsx:493
+#: src/view/com/profile/ProfileMenu.tsx:482
+#: src/view/com/profile/ProfileMenu.tsx:489
 msgid "Mute account"
 msgstr ""
 
@@ -9223,7 +9389,7 @@ msgstr "Muted"
 msgid "Muted accounts"
 msgstr ""
 
-#: src/Navigation.tsx:245
+#: src/Navigation.tsx:246
 #: src/view/screens/ModerationMutedAccounts.tsx:107
 msgid "Muted Accounts"
 msgstr ""
@@ -9377,20 +9543,20 @@ msgstr ""
 msgid "New followers"
 msgstr ""
 
-#: src/components/dms/InitiateChatFlow.tsx:277
-#: src/components/dms/InitiateChatFlow.tsx:291
+#: src/components/dms/InitiateChatFlow.tsx:278
+#: src/components/dms/InitiateChatFlow.tsx:309
 msgid "New group chat"
 msgstr "New group chat"
 
 #. Button used to create a new group chat.
 #. Button used to create a new group chat.
-#: src/components/dms/InitiateChatFlow.tsx:905
-#: src/components/dms/InitiateChatFlow.tsx:939
+#: src/components/dms/InitiateChatFlow.tsx:937
+#: src/components/dms/InitiateChatFlow.tsx:971
 msgctxt "action"
 msgid "New group chat"
 msgstr "New group chat"
 
-#: src/components/dms/InitiateChatFlow.tsx:332
+#: src/components/dms/InitiateChatFlow.tsx:356
 msgid "New group chat with:"
 msgstr "New group chat with:"
 
@@ -9498,7 +9664,7 @@ msgstr ""
 #: src/components/contacts/screens/ViewMatches.tsx:403
 #: src/components/contacts/screens/ViewMatches.tsx:418
 #: src/components/dms/AddMembersFlow.tsx:325
-#: src/components/dms/InitiateChatFlow.tsx:599
+#: src/components/dms/InitiateChatFlow.tsx:631
 #: src/screens/Login/ForgotPasswordForm.tsx:147
 #: src/screens/Login/ForgotPasswordForm.tsx:154
 #: src/screens/Login/SetNewPasswordForm.tsx:150
@@ -9519,7 +9685,15 @@ msgstr ""
 msgid "Next image"
 msgstr ""
 
+#: src/components/atmosphere/Gallery/GalleryCard.tsx:443
+msgid "Next photo"
+msgstr "Next photo"
+
+#. Story background option: a starry night sky
+#. Story background option: a starry night sky
 #: src/features/inviteFriends/components/ThemePicker.tsx:33
+#: src/features/postImage/PostImageScreen.tsx:464
+#: src/features/postImage/PostImageScreen.tsx:470
 msgid "Night"
 msgstr "Night"
 
@@ -9536,10 +9710,6 @@ msgstr "No actions against you"
 #: src/screens/ModerationInbox/index.tsx:372
 msgid "No actions match this filter"
 msgstr "No actions match this filter"
-
-#: src/screens/Atmosphere/ActivityTab/index.tsx:110
-msgid "No activity yet."
-msgstr "No activity yet."
 
 #: src/screens/Onboarding/StepFinished/ValuePropositionPager.shared.tsx:42
 msgid "No ads, no invasive tracking, no engagement traps. Bluesky respects your time and attention."
@@ -9561,10 +9731,6 @@ msgstr "No author filter"
 #: src/screens/Settings/BetaFeaturesSettings.tsx:187
 msgid "No beta features at the moment."
 msgstr "No beta features at the moment."
-
-#: src/components/ShareDialog/RecentChats.tsx:330
-msgid "No chats yet"
-msgstr "No chats yet"
 
 #: src/components/contacts/screens/ViewMatches.tsx:689
 msgid "No contacts found"
@@ -9740,10 +9906,6 @@ msgstr ""
 msgid "No recent GIFs yet. Pick one to see it here."
 msgstr "No recent GIFs yet. Pick one to see it here."
 
-#: src/screens/Atmosphere/DiscoverTab/index.tsx:189
-msgid "No recommendations right now. Check back soon."
-msgstr "No recommendations right now. Check back soon."
-
 #: src/screens/Notifications/components/PageList.tsx:631
 msgid "No replies to show yet"
 msgstr "No replies to show yet"
@@ -9765,9 +9927,9 @@ msgstr ""
 msgid "No result"
 msgstr ""
 
-#: src/components/dialogs/SearchablePeopleList.tsx:246
+#: src/components/dialogs/SearchablePeopleList.tsx:275
 #: src/components/dms/AddMembersFlow.tsx:257
-#: src/components/dms/InitiateChatFlow.tsx:469
+#: src/components/dms/InitiateChatFlow.tsx:501
 #: src/components/ProgressGuide/FollowDialog.tsx:220
 msgid "No results"
 msgstr ""
@@ -9878,7 +10040,7 @@ msgstr ""
 msgid "Not followed by anyone you’re following"
 msgstr "Not followed by anyone you’re following"
 
-#: src/Navigation.tsx:195
+#: src/Navigation.tsx:196
 #: src/view/screens/Profile.tsx:154
 msgid "Not Found"
 msgstr ""
@@ -9887,7 +10049,7 @@ msgstr ""
 msgid "Not ready to hit post? Keep your best ideas in Drafts until the timing is just right."
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:630
+#: src/view/com/profile/ProfileMenu.tsx:626
 msgid "Note about sharing"
 msgstr ""
 
@@ -9895,22 +10057,26 @@ msgstr ""
 msgid "Note: Bluesky is part of the Atmosphere, an open public network. These settings ask other apps and websites to limit your visibility, but they can choose not to. Your public content may still appear elsewhere."
 msgstr "Note: Bluesky is part of the Atmosphere, an open public network. These settings ask other apps and websites to limit your visibility, but they can choose not to. Your public content may still appear elsewhere."
 
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:196
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:193
 msgid "Note: This post is only visible to logged-in users."
 msgstr ""
+
+#: src/screens/Atmosphere/ActivityTab/index.tsx:344
+msgid "Nothing here yet. Check back soon."
+msgstr "Nothing here yet. Check back soon."
 
 #: src/screens/Bookmarks.tsx:294
 msgid "Nothing saved yet"
 msgstr ""
 
-#: src/Navigation.tsx:235
+#: src/Navigation.tsx:236
 #: src/screens/ModerationInbox/Notice.tsx:130
 msgid "Notice"
 msgstr "Notice"
 
 #: src/components/dialogs/NotificationSettingsDialog.tsx:72
-#: src/Navigation.tsx:509
-#: src/Navigation.tsx:596
+#: src/Navigation.tsx:525
+#: src/Navigation.tsx:612
 #: src/screens/Notifications/index.tsx:662
 msgid "Notification settings"
 msgstr ""
@@ -9924,8 +10090,8 @@ msgstr "Notification Settings"
 msgid "Notification sounds"
 msgstr ""
 
-#: src/Navigation.tsx:591
-#: src/Navigation.tsx:944
+#: src/Navigation.tsx:607
+#: src/Navigation.tsx:961
 #: src/screens/Messages/Settings.tsx:255
 #: src/screens/Notifications/ActivityList.tsx:29
 #: src/screens/Notifications/index.tsx:656
@@ -9975,10 +10141,10 @@ msgstr ""
 
 #: src/components/BotAccountAlert.tsx:52
 #: src/components/BotAccountAlert.tsx:57
-#: src/components/dms/InitiateChatFlow.tsx:838
+#: src/components/dms/InitiateChatFlow.tsx:870
 #: src/components/dms/MessageItem.tsx:758
 #: src/screens/Login/PasswordUpdatedForm.tsx:35
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:689
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:690
 msgid "Okay"
 msgstr ""
 
@@ -9993,13 +10159,18 @@ msgstr ""
 msgid "On"
 msgstr "On"
 
+#. The app a livestream is on, e.g. "on Streamplace". The app name includes its icon.
+#. The app a publication is on, e.g. "on Leaflet". The app name includes its icon.
+#. placeholder {0}: STREAMPLACE.name
+#. placeholder {0}: provider.name
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:194
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:200
+msgid "on <0>{0}</0>"
+msgstr "on <0>{0}</0>"
+
 #: src/screens/Settings/components/AlgoVisibilityOptOut.tsx:43
 msgid "On Bluesky, this means your posts will only appear in the Discover feed to people who follow you. Other apps can choose to use this preference in their own algorithmic recommendations."
 msgstr "On Bluesky, this means your posts will only appear in the Discover feed to people who follow you. Other apps can choose to use this preference in their own algorithmic recommendations."
-
-#: src/screens/Atmosphere/components/AboutAtmosphereDialog.tsx:58
-msgid "On this screen, you can discover apps, explore what people are making, and keep up with people you follow."
-msgstr "On this screen, you can discover apps, explore what people are making, and keep up with people you follow."
 
 #: src/components/StarterPack/QrCode.tsx:78
 msgid "on<0><1/><2><3/></2></0>"
@@ -10012,6 +10183,10 @@ msgstr ""
 #: src/components/Gallery/Storybook.tsx:720
 msgid "One"
 msgstr "One"
+
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:62
+msgid "One account, many apps"
+msgstr "One account, many apps"
 
 #: src/components/dms/dialogs/NewChatDialog.tsx:108
 #: src/components/dms/dialogs/ShareViaChatDialog.tsx:124
@@ -10199,19 +10374,25 @@ msgstr ""
 msgid "Open feed"
 msgstr "Open feed"
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:220
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:234
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:216
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:230
 msgid "Open feed info screen"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:344
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:349
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:340
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:345
 msgid "Open feed options menu"
 msgstr ""
 
 #: src/components/dms/EmojiPopup.android.tsx:28
 msgid "Open full emoji list"
 msgstr ""
+
+#. Accessibility label for a link that opens a photo gallery. {title} is the gallery title, written by its author.
+#. placeholder {0}: view.title
+#: src/components/atmosphere/Gallery/GalleryCard.tsx:132
+msgid "Open gallery: {0}"
+msgstr "Open gallery: {0}"
 
 #: src/screens/Profile/components/GermButton.tsx:76
 msgid "Open Germ DM"
@@ -10236,8 +10417,11 @@ msgstr "Open in Google Translate"
 msgid "Open link"
 msgstr "Open link"
 
-#: src/components/atmosphere/SiteStandard/Document.tsx:89
-#: src/components/atmosphere/SiteStandard/DocumentCompact.tsx:106
+#. placeholder {0}: toNiceDomain(view.uri)
+#: src/components/atmosphere/StandardSite/Document.tsx:81
+msgid "Open link to {0}"
+msgstr "Open link to {0}"
+
 #: src/components/Post/Embed/ExternalEmbed/index.tsx:90
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:146
 msgid "Open link to {niceUrl}"
@@ -10248,15 +10432,12 @@ msgid "Open list"
 msgstr "Open list"
 
 #. placeholder {0}: view.title
-#: src/screens/Atmosphere/ActivityTab/components/LivestreamCard.tsx:39
+#: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:41
 msgid "Open livestream: {0}"
 msgstr "Open livestream: {0}"
 
-#: src/screens/Atmosphere/components/LivestreamCard.tsx:60
-msgid "Open livestream: {title}"
-msgstr "Open livestream: {title}"
-
-#: src/screens/Atmosphere/components/LivestreamCard.tsx:59
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:142
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:167
 msgid "Open livestream: {title}, live"
 msgstr "Open livestream: {title}, live"
 
@@ -10291,6 +10472,12 @@ msgstr ""
 msgid "Open profile"
 msgstr ""
 
+#. Accessibility label for a link to the publication an article was published in. {title} is its name, written by its author.
+#. placeholder {0}: publication.title
+#: src/components/atmosphere/StandardSite/Document.tsx:293
+msgid "Open publication: {0}"
+msgstr "Open publication: {0}"
+
 #: src/features/inviteFriends/components/ActionButtons.tsx:39
 msgid "Open QR code scanner"
 msgstr "Open QR code scanner"
@@ -10300,7 +10487,7 @@ msgstr "Open QR code scanner"
 msgid "Open settings"
 msgstr "Open settings"
 
-#: src/components/PostControls/ShareMenu/index.tsx:127
+#: src/components/PostControls/ShareMenu/index.tsx:110
 msgid "Open share menu"
 msgstr ""
 
@@ -10347,7 +10534,7 @@ msgstr "Opens a dialog to change the hosting provider you sign in to"
 msgid "Opens a dialog to choose who can interact with this post"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereNux.tsx:113
+#: src/screens/Atmosphere/index.tsx:107
 msgid "Opens a dialog with more information about the Atmosphere"
 msgstr "Opens a dialog with more information about the Atmosphere"
 
@@ -10355,7 +10542,7 @@ msgstr "Opens a dialog with more information about the Atmosphere"
 msgid "Opens a list of color themes for the QR card"
 msgstr "Opens a list of color themes for the QR card"
 
-#: src/components/ShareDialog/ShareSheet.tsx:346
+#: src/components/ShareDialog/ShareSheet.tsx:439
 msgid "Opens a list of people and chats to send it to"
 msgstr "Opens a list of people and chats to send it to"
 
@@ -10446,12 +10633,6 @@ msgstr "Opens the GIF picker dialog"
 msgid "Opens the invite friends sheet to share your profile"
 msgstr "Opens the invite friends sheet to share your profile"
 
-#. Accessibility hint for a card that opens a photo gallery in a dialog (a popup window) rather than navigating away.
-#: src/screens/Atmosphere/ActivityTab/components/GalleryCard.tsx:63
-#: src/screens/Atmosphere/components/PhotoCard.tsx:82
-msgid "Opens the photos in a dialog"
-msgstr "Opens the photos in a dialog"
-
 #: src/view/com/feeds/ComposerPrompt.tsx:162
 msgid "Opens the post composer"
 msgstr ""
@@ -10468,21 +10649,21 @@ msgstr ""
 msgid "Opt out"
 msgstr "Opt out"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:266
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:274
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:365
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:262
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:270
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:361
 #: src/screens/StarterPack/StarterPackScreen.tsx:684
 #: src/screens/StarterPack/StarterPackScreen.tsx:692
 #: src/screens/StarterPack/StarterPackScreen.tsx:783
 msgid "Opt out of Starter Pack"
 msgstr "Opt out of Starter Pack"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:344
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:340
 #: src/screens/StarterPack/StarterPackScreen.tsx:759
 msgid "Opt out of this Starter Pack?"
 msgstr "Opt out of this Starter Pack?"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:89
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:85
 #: src/screens/StarterPack/StarterPackScreen.tsx:565
 msgid "Opt-out undone"
 msgstr "Opt-out undone"
@@ -10491,7 +10672,7 @@ msgstr "Opt-out undone"
 msgid "Opted out"
 msgstr "Opted out"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:88
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:84
 #: src/screens/StarterPack/StarterPackScreen.tsx:564
 msgid "Opted out of Starter Pack"
 msgstr "Opted out of Starter Pack"
@@ -10662,12 +10843,12 @@ msgid "People {ownerName} follows can request to join"
 msgstr "People {ownerName} follows can request to join"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:296
+#: src/Navigation.tsx:297
 msgid "People followed by @{0}"
 msgstr ""
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:289
+#: src/Navigation.tsx:290
 msgid "People following @{0}"
 msgstr ""
 
@@ -10739,27 +10920,23 @@ msgstr ""
 msgid "Phone number verified"
 msgstr ""
 
-#: src/screens/Atmosphere/components/appCategories.ts:10
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:10
 msgid "Photo"
 msgstr "Photo"
 
 #. Accessibility label for a photo that has no description. {position} is its 1-based number in the gallery and {total} is how many photos the gallery has.
-#: src/screens/Atmosphere/components/PhotoDialog/PhotoDialogGallery.tsx:57
+#: src/components/atmosphere/Gallery/GalleryCard.tsx:222
 msgid "Photo {position} of {total}"
 msgstr "Photo {position} of {total}"
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:149
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:165
 msgid "Photo options"
 msgstr "Photo options"
 
 #: src/lib/interests.ts:69
+#: src/screens/Atmosphere/ActivityTab/__tests__/RecommendedEyebrow.test.tsx:81
 msgid "Photography"
 msgstr ""
-
-#. Accessibility label for a dialog (a popup window) showing a photo gallery. {title} is the gallery title, written by its author.
-#: src/screens/Atmosphere/components/PhotoDialog/index.tsx:57
-msgid "Photos: {title}"
-msgstr "Photos: {title}"
 
 #: src/features/inviteFriends/components/ThemePicker.tsx:39
 msgid "Pick a color theme"
@@ -10770,8 +10947,8 @@ msgid "Pictures meant for adults."
 msgstr ""
 
 #: src/components/FeedCard.tsx:392
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:612
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:621
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:608
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:617
 #: src/screens/SavedFeeds.tsx:598
 msgid "Pin feed"
 msgstr ""
@@ -10781,7 +10958,7 @@ msgstr ""
 msgid "Pin to home"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:391
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:387
 msgid "Pin to Home"
 msgstr ""
 
@@ -10795,8 +10972,8 @@ msgid "Pinned"
 msgstr ""
 
 #. placeholder {0}: info.displayName
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:172
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:186
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:168
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:182
 msgid "Pinned {0} to Home"
 msgstr ""
 
@@ -11022,6 +11199,21 @@ msgstr ""
 msgid "Politics"
 msgstr ""
 
+#. Reason after "Recommended for you": this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:93
+msgid "Popular in the Atmosphere"
+msgstr "Popular in the Atmosphere"
+
+#. Reason after "Recommended for you": people with similar tastes to the viewer engaged with this content.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:69
+msgid "Popular with people who like what you like"
+msgstr "Popular with people who like what you like"
+
+#. Reason after "Recommended for you": people the viewer interacts with engaged with this content.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:63
+msgid "Popular with people you interact with"
+msgstr "Popular with people you interact with"
+
 #: src/view/com/composer/labels/LabelsBtn.tsx:145
 msgid "Porn"
 msgstr ""
@@ -11090,16 +11282,16 @@ msgstr "Post by {authorName}"
 #. placeholder {0}: author.handle
 #. placeholder {0}: route.params.name
 #: src/lib/hooks/useSetPostTitle.ts:15
-#: src/Navigation.tsx:322
-#: src/Navigation.tsx:329
-#: src/Navigation.tsx:336
-#: src/Navigation.tsx:343
+#: src/Navigation.tsx:323
+#: src/Navigation.tsx:345
+#: src/Navigation.tsx:352
+#: src/Navigation.tsx:359
 msgid "Post by @{0}"
 msgstr ""
 
 #. Prefilled subject line when sharing a post to email or Reddit
 #. placeholder {0}: postAuthor.handle
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:63
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:77
 msgid "Post by @{0} on Bluesky"
 msgstr "Post by @{0} on Bluesky"
 
@@ -11133,7 +11325,7 @@ msgstr ""
 msgid "Post interaction settings"
 msgstr ""
 
-#: src/Navigation.tsx:256
+#: src/Navigation.tsx:257
 #: src/screens/ModerationInteractionSettings/index.tsx:36
 msgid "Post Interaction Settings"
 msgstr ""
@@ -11162,7 +11354,7 @@ msgctxt "toast"
 msgid "Post pinned"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:258
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:285
 msgid "Post to Bluesky"
 msgstr "Post to Bluesky"
 
@@ -11231,16 +11423,6 @@ msgstr ""
 msgid "Potentially misleading link warning"
 msgstr ""
 
-#. Shown right before the Grain logo, as in "Powered by Grain". Grain is a photo-sharing app built on the AT Protocol.
-#: src/screens/Atmosphere/components/PhotoDialog/index.tsx:113
-msgid "Powered by"
-msgstr "Powered by"
-
-#. placeholder {0}: articlePublisher.name
-#: src/components/atmosphere/SiteStandard/Publication.tsx:214
-msgid "Powered by {0}"
-msgstr "Powered by {0}"
-
 #: src/components/ageAssurance/AgeAssuranceInitDialog.tsx:301
 msgid "Preferred language"
 msgstr ""
@@ -11300,8 +11482,8 @@ msgstr ""
 msgid "Privacy and security"
 msgstr ""
 
-#: src/Navigation.tsx:486
-#: src/Navigation.tsx:494
+#: src/Navigation.tsx:502
+#: src/Navigation.tsx:510
 #: src/screens/Settings/ActivityPrivacySettings.tsx:41
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:47
 msgid "Privacy and Security"
@@ -11314,7 +11496,7 @@ msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:36
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:103
-#: src/Navigation.tsx:394
+#: src/Navigation.tsx:410
 #: src/screens/Settings/AboutSettings.tsx:103
 #: src/screens/Settings/AboutSettings.tsx:106
 #: src/view/screens/PrivacyPolicy.tsx:25
@@ -11399,9 +11581,15 @@ msgstr "Publication"
 msgid "Publication by {authorName}"
 msgstr "Publication by {authorName}"
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:156
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:179
 msgid "Publication options"
 msgstr "Publication options"
+
+#. Accessibility label for a preview of the publication the viewer just subscribed to. {title} is its name, written by its author.
+#. placeholder {0}: subject.view.title
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:225
+msgid "Publication: {0}"
+msgstr "Publication: {0}"
 
 #. Accessibility label for button to publish a single post
 #: src/view/com/composer/Composer.tsx:1957
@@ -11549,6 +11737,12 @@ msgstr ""
 msgid "Read more replies"
 msgstr ""
 
+#. Menu item that opens an article on the platform it was published with, e.g. “Read on Leaflet”
+#. placeholder {0}: provider.name
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:152
+msgid "Read on {0}"
+msgstr "Read on {0}"
+
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:113
 msgid "Read our blog post"
 msgstr ""
@@ -11623,13 +11817,27 @@ msgstr "Recent searches"
 msgid "Recently used"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/components/RelatedActivityPill.tsx:62
-msgid "Recommended by <0>{name}</0>"
-msgstr "Recommended by <0>{name}</0>"
+#. Button that recommends (likes) an article
+#: src/components/atmosphere/Likes/LikeButton.tsx:147
+msgid "Recommend"
+msgstr "Recommend"
 
-#: src/screens/Atmosphere/ActivityTab/components/RelatedActivityPill.tsx:54
-msgid "Recommended by <0>{name}</0> +{others}"
-msgstr "Recommended by <0>{name}</0> +{others}"
+#. Tooltip shown when hovering the sparkle button on an article. Recommending is like liking a post. Keep it short; it names the action, not its state.
+#: src/components/atmosphere/Likes/LikeButton.tsx:131
+msgctxt "tooltip"
+msgid "Recommend"
+msgstr "Recommend"
+
+#. Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.
+#: src/screens/Atmosphere/ActivityTab/index.tsx:331
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:28
+msgid "Recommended for you"
+msgstr "Recommended for you"
+
+#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:43
+#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:50
+msgid "Recommended publications"
+msgstr "Recommended publications"
 
 #: src/screens/Messages/components/MessageListError.tsx:19
 msgid "Reconnect"
@@ -11770,10 +11978,10 @@ msgstr "Remove first card"
 msgid "Remove from chat"
 msgstr "Remove from chat"
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:374
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:379
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:215
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:218
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:370
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:375
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:211
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:214
 #: src/screens/SavedFeeds.tsx:491
 #: src/screens/SavedFeeds.tsx:587
 msgid "Remove from my feeds"
@@ -11790,7 +11998,7 @@ msgstr ""
 
 #: src/components/PostControls/BookmarkButton.tsx:48
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:161
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:88
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:152
 #: src/screens/Bookmarks.tsx:254
 msgid "Remove from saved posts"
 msgstr ""
@@ -11871,16 +12079,26 @@ msgstr "Remove user from Starter Pack"
 
 #: src/components/verification/VerificationRemovePrompt.tsx:48
 #: src/components/verification/VerificationsDialog.tsx:251
-#: src/view/com/profile/ProfileMenu.tsx:433
-#: src/view/com/profile/ProfileMenu.tsx:436
+#: src/view/com/profile/ProfileMenu.tsx:429
+#: src/view/com/profile/ProfileMenu.tsx:432
 msgid "Remove verification"
 msgstr ""
+
+#. Accessibility label for a button that unfavorites (unlikes) a photo gallery
+#: src/components/atmosphere/Likes/LikeButton.tsx:120
+msgid "Remove your favorite"
+msgstr "Remove your favorite"
+
+#: src/components/atmosphere/Likes/LikeButton.tsx:146
+msgid "Remove your recommendation"
+msgstr "Remove your recommendation"
 
 #: src/components/verification/VerificationRemovePrompt.tsx:46
 msgid "Remove your verification for this account?"
 msgstr ""
 
 #: src/components/Post/Embed/index.tsx:294
+#: src/features/postImage/components/StoryImage.tsx:1172
 msgid "Removed by author"
 msgstr ""
 
@@ -11907,8 +12125,8 @@ msgstr ""
 msgid "Removed from Starter Pack"
 msgstr "Removed from Starter Pack"
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:134
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:118
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:130
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:114
 #: src/view/com/posts/FeedShutdownMsg.tsx:45
 msgid "Removed from your feeds"
 msgstr ""
@@ -12034,7 +12252,7 @@ msgstr ""
 
 #. Accessibility label for the reply button, verb form followed by number of replies and noun form
 #. placeholder {0}: post.replyCount || 0
-#: src/components/PostControls/index.tsx:212
+#: src/components/PostControls/index.tsx:216
 msgid "Reply ({0, plural, one {# reply} other {# replies}})"
 msgstr ""
 
@@ -12085,17 +12303,17 @@ msgstr "Report {label}"
 
 #: src/features/profileLinks/components/ReportLinkDialog.tsx:95
 #: src/features/profileLinks/components/ReportLinkDialog.tsx:98
-#: src/view/com/profile/ProfileMenu.tsx:541
-#: src/view/com/profile/ProfileMenu.tsx:544
+#: src/view/com/profile/ProfileMenu.tsx:537
+#: src/view/com/profile/ProfileMenu.tsx:540
 msgid "Report a link"
 msgstr "Report a link"
 
-#: src/view/com/profile/ProfileMenu.tsx:531
-#: src/view/com/profile/ProfileMenu.tsx:534
+#: src/view/com/profile/ProfileMenu.tsx:527
+#: src/view/com/profile/ProfileMenu.tsx:530
 msgid "Report account"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:144
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:158
 msgid "Report article"
 msgstr "Report article"
 
@@ -12111,8 +12329,8 @@ msgstr ""
 msgid "Report dialog"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:639
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:645
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:635
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:641
 msgid "Report feed"
 msgstr ""
 
@@ -12121,12 +12339,12 @@ msgstr ""
 msgid "Report link"
 msgstr "Report link"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:250
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:253
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:246
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:249
 msgid "Report list"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:165
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:188
 msgid "Report livestream"
 msgstr "Report livestream"
 
@@ -12134,7 +12352,7 @@ msgstr "Report livestream"
 msgid "Report message"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:151
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:173
 msgid "Report photo"
 msgstr "Report photo"
 
@@ -12143,7 +12361,7 @@ msgstr "Report photo"
 msgid "Report post"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:158
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:181
 msgid "Report publication"
 msgstr "Report publication"
 
@@ -12299,12 +12517,12 @@ msgstr ""
 msgid "Reposts of your reposts"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:192
+#: src/view/com/profile/ProfileMenu.tsx:188
 msgctxt "toast"
 msgid "Reposts will be hidden in feeds"
 msgstr "Reposts will be hidden in feeds"
 
-#: src/view/com/profile/ProfileMenu.tsx:177
+#: src/view/com/profile/ProfileMenu.tsx:173
 msgctxt "toast"
 msgid "Reposts will be shown in feeds"
 msgstr "Reposts will be shown in feeds"
@@ -12340,7 +12558,7 @@ msgstr "Requested"
 msgid "Requests"
 msgstr "Requests"
 
-#: src/Navigation.tsx:575
+#: src/Navigation.tsx:591
 #: src/screens/Messages/JoinRequests.tsx:57
 #: src/screens/Messages/JoinRequests.tsx:429
 msgid "Requests to join"
@@ -12553,7 +12771,7 @@ msgstr "Sad GIFs"
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:334
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:670
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:675
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:83
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:147
 #: src/components/StarterPack/QrCodeDialog.tsx:204
 #: src/features/liveNow/components/EditLiveDialog.tsx:199
 #: src/features/liveNow/components/EditLiveDialog.tsx:206
@@ -12625,13 +12843,17 @@ msgstr ""
 msgid "Save QR code"
 msgstr ""
 
+#: src/features/postImage/PostImageScreen.tsx:323
+msgid "Save the image to your photos"
+msgstr "Save the image to your photos"
+
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:651
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:657
 msgid "Save these options for next time"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:374
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:380
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:370
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:376
 msgid "Save to my feeds"
 msgstr ""
 
@@ -12641,7 +12863,7 @@ msgid "Save your position in the Following feed between sessions. New posts wait
 msgstr "Save your position in the Following feed between sessions. New posts wait above you until you’re ready to view them."
 
 #. Share menu toggle label once the post is in saved posts; tapping again removes it
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:78
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:142
 msgid "Saved"
 msgstr "Saved"
 
@@ -12657,12 +12879,12 @@ msgid "Saved Feeds"
 msgstr ""
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:145
-#: src/Navigation.tsx:635
+#: src/Navigation.tsx:651
 #: src/screens/Bookmarks.tsx:61
 msgid "Saved Posts"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:144
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:140
 #: src/screens/ProfileList/components/Header.tsx:93
 msgid "Saved to your feeds"
 msgstr ""
@@ -12692,7 +12914,7 @@ msgstr "Scan"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:86
 #: src/features/inviteFriends/InviteScannerScreen.web.tsx:23
-#: src/Navigation.tsx:374
+#: src/Navigation.tsx:390
 msgid "Scan QR code"
 msgstr "Scan QR code"
 
@@ -12724,7 +12946,7 @@ msgstr "Scroll to the message this is replying to"
 msgid "Scroll to top"
 msgstr ""
 
-#: src/components/dialogs/SearchablePeopleList.tsx:663
+#: src/components/dialogs/SearchablePeopleList.tsx:692
 #: src/components/forms/SearchInput.tsx:57
 #: src/components/forms/SearchInput.tsx:59
 #: src/screens/Search/components/AdvancedSearchDialog/index.tsx:218
@@ -12738,7 +12960,7 @@ msgstr ""
 
 #. placeholder {0}: profile.handle
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:315
+#: src/Navigation.tsx:316
 #: src/screens/Profile/ProfileSearch.tsx:37
 msgid "Search @{0}'s posts"
 msgstr ""
@@ -12747,8 +12969,8 @@ msgstr ""
 msgid "Search by name or interest"
 msgstr ""
 
-#: src/components/ShareDialog/ShareSheet.tsx:345
-#: src/components/ShareDialog/ShareSheet.tsx:364
+#: src/components/ShareDialog/ShareSheet.tsx:438
+#: src/components/ShareDialog/ShareSheet.tsx:457
 msgid "Search chats"
 msgstr "Search chats"
 
@@ -12818,12 +13040,12 @@ msgstr ""
 msgid "Search my posts"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:341
-#: src/view/com/profile/ProfileMenu.tsx:344
+#: src/view/com/profile/ProfileMenu.tsx:337
+#: src/view/com/profile/ProfileMenu.tsx:340
 msgid "Search posts"
 msgstr ""
 
-#: src/components/dialogs/SearchablePeopleList.tsx:683
+#: src/components/dialogs/SearchablePeopleList.tsx:712
 #: src/components/dms/components/UserSearchInput.tsx:62
 #: src/components/ProgressGuide/FollowDialog.tsx:712
 msgid "Search profiles"
@@ -12837,7 +13059,7 @@ msgstr "Search query"
 msgid "Search..."
 msgstr ""
 
-#: src/components/dialogs/SearchablePeopleList.tsx:684
+#: src/components/dialogs/SearchablePeopleList.tsx:713
 #: src/components/dms/components/UserSearchInput.tsx:63
 #: src/components/ProgressGuide/FollowDialog.tsx:713
 msgid "Searches for profiles"
@@ -12886,14 +13108,9 @@ msgstr ""
 #: src/components/FeedInterstitials.tsx:555
 #: src/components/interstitials/FeedTrendingTopics.tsx:117
 #: src/components/moderation/BlockDialog.tsx:198
-#: src/screens/Atmosphere/components/ExploreSectionHeader.tsx:49
 #: src/view/shell/desktop/SidebarTrendingTopics.tsx:83
 msgid "See more"
 msgstr ""
-
-#: src/screens/Atmosphere/components/FeaturedApps.tsx:31
-msgid "See more apps"
-msgstr "See more apps"
 
 #: src/components/FeedInterstitials.tsx:476
 msgid "See more suggested profiles"
@@ -12984,8 +13201,8 @@ msgstr ""
 msgid "Select caption file (.vtt)"
 msgstr "Select caption file (.vtt)"
 
-#: src/components/dialogs/SearchablePeopleList.tsx:497
-#: src/components/dms/InitiateChatFlow.tsx:984
+#: src/components/dialogs/SearchablePeopleList.tsx:526
+#: src/components/dms/InitiateChatFlow.tsx:1016
 msgid "Select chat \"{name}\""
 msgstr "Select chat \"{name}\""
 
@@ -13026,7 +13243,7 @@ msgstr ""
 msgid "Select GIF \"{0}\""
 msgstr ""
 
-#: src/components/dms/InitiateChatFlow.tsx:830
+#: src/components/dms/InitiateChatFlow.tsx:862
 msgid "Select group chat members"
 msgstr "Select group chat members"
 
@@ -13142,7 +13359,7 @@ msgstr ""
 msgid "Send message"
 msgstr ""
 
-#: src/components/ShareDialog/RecentChats.tsx:221
+#: src/components/ShareDialog/RecentChats.tsx:237
 msgid "Send post to {name}"
 msgstr ""
 
@@ -13165,12 +13382,10 @@ msgstr ""
 msgid "Send verification email"
 msgstr ""
 
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:159
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:168
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:151
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:160
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:264
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:269
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:291
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:296
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:148
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:157
 msgid "Send via chat"
 msgstr "Send via chat"
 
@@ -13233,7 +13448,7 @@ msgstr "Set your hosting provider manually"
 msgid "Sets email for password reset"
 msgstr ""
 
-#: src/Navigation.tsx:271
+#: src/Navigation.tsx:272
 #: src/screens/Settings/Settings.tsx:111
 #: src/view/shell/desktop/LeftNav.tsx:820
 #: src/view/shell/Drawer.tsx:767
@@ -13307,12 +13522,13 @@ msgstr ""
 msgid "Sexually Suggestive"
 msgstr ""
 
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:207
 #: src/components/Link.tsx:447
 #: src/components/MediaPreview.tsx:243
 #: src/components/Post/Embed/ImageContextMenu.tsx:74
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:159
 #: src/components/StarterPack/QrCodeDialog.tsx:192
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:184
+#: src/features/postImage/PostImageScreen.tsx:500
 #: src/screens/Hashtag.tsx:132
 #: src/screens/Messages/components/InviteLinkDialog.tsx:413
 #: src/screens/Messages/components/InviteLinkDialog.tsx:424
@@ -13325,14 +13541,18 @@ msgstr ""
 msgid "Share age range"
 msgstr "Share age range"
 
-#: src/view/com/profile/ProfileMenu.tsx:633
+#: src/view/com/profile/ProfileMenu.tsx:629
 msgid "Share anyway"
 msgstr ""
 
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:222
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:225
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:125
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:128
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:130
+#: src/features/postImage/PostImageScreen.tsx:316
+#: src/Navigation.tsx:330
+msgid "Share as image"
+msgstr "Share as image"
+
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:192
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:195
 msgid "Share author DID"
 msgstr ""
 
@@ -13370,10 +13590,8 @@ msgstr ""
 msgid "Share my profile"
 msgstr "Share my profile"
 
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:213
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:216
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:116
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:119
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:183
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:186
 msgid "Share post at:// URI"
 msgstr ""
 
@@ -13387,7 +13605,11 @@ msgstr "Share Profile"
 msgid "Share QR code"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:565
+#: src/features/postImage/PostImageScreen.tsx:493
+msgid "Share the image"
+msgstr "Share the image"
+
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:561
 msgid "Share this feed"
 msgstr ""
 
@@ -13404,23 +13626,33 @@ msgstr "Share this Starter Pack"
 msgid "Share this Starter Pack and help people join your community on Bluesky."
 msgstr "Share this Starter Pack and help people join your community on Bluesky."
 
-#: src/components/ShareDialog/ShareRow.tsx:277
+#: src/components/ShareDialog/ShareRow.tsx:309
 msgid "Share to {label}"
 msgstr "Share to {label}"
 
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:178
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:181
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:199
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:205
+#: src/features/postImage/PostImageScreen.tsx:487
+msgid "Share to Instagram"
+msgstr "Share to Instagram"
+
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:114
+msgid "Share to Instagram Story"
+msgstr "Share to Instagram Story"
+
+#: src/features/postImage/PostImageScreen.tsx:480
+msgid "Share to your Instagram Story"
+msgstr "Share to your Instagram Story"
+
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:195
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:201
 #: src/screens/StarterPack/StarterPackScreen.tsx:653
 #: src/screens/StarterPack/StarterPackScreen.tsx:661
-#: src/view/com/profile/ProfileMenu.tsx:317
-#: src/view/com/profile/ProfileMenu.tsx:332
+#: src/view/com/profile/ProfileMenu.tsx:313
+#: src/view/com/profile/ProfileMenu.tsx:328
 msgid "Share via..."
 msgstr ""
 
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:179
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:182
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:185
 msgid "Share via…"
 msgstr "Share via…"
 
@@ -13432,7 +13664,7 @@ msgstr ""
 msgid "Share your thoughts…"
 msgstr "Share your thoughts…"
 
-#: src/Navigation.tsx:379
+#: src/Navigation.tsx:395
 msgid "Shared Preferences Tester"
 msgstr ""
 
@@ -13458,7 +13690,7 @@ msgstr "Short links can’t be added. Use the full link instead."
 #: src/components/moderation/ContentHider.tsx:208
 #: src/components/moderation/LabelPreference.tsx:143
 #: src/components/moderation/PostHider.tsx:137
-#: src/screens/Atmosphere/ActivityTab/components/ActivityContentHider.tsx:74
+#: src/screens/Atmosphere/activity/components/ActivityContentHider.tsx:74
 msgid "Show"
 msgstr ""
 
@@ -13508,10 +13740,10 @@ msgstr "Show group chat updates"
 msgid "Show item {0} of {count}"
 msgstr "Show item {0} of {count}"
 
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:322
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:332
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:607
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:609
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:295
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:305
 msgid "Show less like this"
 msgstr ""
 
@@ -13533,10 +13765,10 @@ msgstr ""
 msgid "Show more"
 msgstr "Show more"
 
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:307
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:317
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:599
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:601
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:280
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:290
 msgid "Show more like this"
 msgstr ""
 
@@ -13581,8 +13813,8 @@ msgstr ""
 msgid "Show reposts"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:461
-#: src/view/com/profile/ProfileMenu.tsx:467
+#: src/view/com/profile/ProfileMenu.tsx:457
+#: src/view/com/profile/ProfileMenu.tsx:463
 msgid "Show reposts in feeds"
 msgstr "Show reposts in feeds"
 
@@ -13618,7 +13850,7 @@ msgstr "Shows {0} notifications"
 msgid "Shows how view counts work"
 msgstr "Shows how view counts work"
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:630
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:631
 msgid "Shows information about when this post was created"
 msgstr ""
 
@@ -13628,7 +13860,7 @@ msgstr ""
 
 #: src/components/moderation/ContentHider.tsx:160
 #: src/components/moderation/PostHider.tsx:91
-#: src/screens/Atmosphere/ActivityTab/components/ActivityContentHider.tsx:42
+#: src/screens/Atmosphere/activity/components/ActivityContentHider.tsx:42
 msgid "Shows the content"
 msgstr ""
 
@@ -13774,7 +14006,7 @@ msgstr ""
 msgid "Skip to next step"
 msgstr ""
 
-#: src/components/Gallery/index.tsx:561
+#: src/components/Gallery/index.tsx:573
 msgid "slide"
 msgstr "slide"
 
@@ -13791,7 +14023,7 @@ msgid "Smaller"
 msgstr ""
 
 #. Share target on Android that opens the phone’s text messaging app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:177
+#: src/components/ShareDialog/SharePlatformIcon.tsx:188
 msgid "SMS"
 msgstr "SMS"
 
@@ -13803,7 +14035,7 @@ msgstr ""
 msgid "So many thoughts, you should post one"
 msgstr ""
 
-#: src/screens/Atmosphere/components/appCategories.ts:14
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:14
 msgid "Social"
 msgstr "Social"
 
@@ -13935,7 +14167,7 @@ msgstr ""
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:635
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:631
 msgid "Something wrong? Let us know."
 msgstr ""
 
@@ -13987,7 +14219,7 @@ msgstr "Spot posts your friends and follows have liked."
 msgid "Square frame"
 msgstr "Square frame"
 
-#: src/components/ShareDialog/RecentChats.tsx:358
+#: src/components/ShareDialog/RecentChats.tsx:333
 msgid "Start a conversation, and it will appear here."
 msgstr ""
 
@@ -14010,17 +14242,21 @@ msgstr ""
 msgid "Start adding people!"
 msgstr ""
 
-#: src/components/dms/InitiateChatFlow.tsx:831
+#: src/components/dms/InitiateChatFlow.tsx:863
 msgid "Start chat"
 msgstr "Start chat"
 
-#: src/components/dialogs/SearchablePeopleList.tsx:424
-#: src/components/dms/InitiateChatFlow.tsx:1087
+#: src/components/dialogs/SearchablePeopleList.tsx:453
+#: src/components/dms/InitiateChatFlow.tsx:1120
 msgid "Start chat with {displayName}"
 msgstr ""
 
-#: src/Navigation.tsx:606
-#: src/Navigation.tsx:611
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:74
+msgid "Start exploring here"
+msgstr "Start exploring here"
+
+#: src/Navigation.tsx:622
+#: src/Navigation.tsx:627
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:64
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:122
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:56
@@ -14117,7 +14353,12 @@ msgstr ""
 msgid "Stored as part of a secure code for matching with others"
 msgstr ""
 
-#: src/Navigation.tsx:364
+#. Share menu tile with the Instagram logo that shares the post to an Instagram story
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:109
+msgid "Story"
+msgstr "Story"
+
+#: src/Navigation.tsx:380
 #: src/screens/Settings/Settings.tsx:488
 msgid "Storybook"
 msgstr ""
@@ -14169,6 +14410,10 @@ msgctxt "english-only-resource"
 msgid "Submit your report through the Report non-consensual intimate imagery (NCII) form"
 msgstr "Submit your report through the Report non-consensual intimate imagery (NCII) form"
 
+#. Button that subscribes to a publication
+#. Button that subscribes to a publication
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:320
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:335
 #: src/screens/ProfileList/components/SubscribeMenu.tsx:75
 msgid "Subscribe"
 msgstr ""
@@ -14184,6 +14429,11 @@ msgstr "Subscribe on {0}"
 msgid "Subscribe to {publicationTitle} on {0}"
 msgstr "Subscribe to {publicationTitle} on {0}"
 
+#. Menu item on an article. {title} is the name of the publication it was published in.
+#: src/components/atmosphere/StandardSite/Document.tsx:249
+msgid "Subscribe to {title}"
+msgstr "Subscribe to {title}"
+
 #. placeholder {0}: labelerInfo.creator.handle
 #: src/screens/Profile/Sections/Labels.tsx:232
 msgid "Subscribe to @{0} to use these labels:"
@@ -14197,6 +14447,10 @@ msgstr ""
 msgid "Subscribe to Labeler"
 msgstr ""
 
+#: src/components/atmosphere/StandardSite/Document.tsx:254
+msgid "Subscribe to publication"
+msgstr "Subscribe to publication"
+
 #: src/screens/Profile/Header/ProfileHeaderLabeler.tsx:362
 msgid "Subscribe to this labeler"
 msgstr ""
@@ -14204,6 +14458,13 @@ msgstr ""
 #: src/screens/ProfileList/components/SubscribeMenu.tsx:63
 msgid "Subscribe to this list"
 msgstr ""
+
+#. Next to the name of a publication the viewer subscribes to
+#. On a button, once the viewer has subscribed to a publication
+#: src/components/atmosphere/StandardSite/Document.tsx:413
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:331
+msgid "Subscribed"
+msgstr "Subscribed"
 
 #: src/ageAssurance/components/RedirectOverlay.tsx:251
 #: src/components/ageAssurance/AgeAssuranceRedirectDialog.tsx:160
@@ -14224,7 +14485,7 @@ msgid "Successfully verified"
 msgstr ""
 
 #: src/components/dms/AddMembersFlow.tsx:243
-#: src/components/dms/InitiateChatFlow.tsx:432
+#: src/components/dms/InitiateChatFlow.tsx:462
 msgid "Suggested"
 msgstr "Suggested"
 
@@ -14257,7 +14518,7 @@ msgctxt "Name of app icon variant"
 msgid "Sunset"
 msgstr ""
 
-#: src/Navigation.tsx:389
+#: src/Navigation.tsx:405
 #: src/view/screens/Support.tsx:25
 #: src/view/screens/Support.tsx:28
 msgid "Support"
@@ -14485,7 +14746,7 @@ msgstr ""
 #: src/components/dialogs/BirthDateSettings.tsx:181
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:31
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:98
-#: src/Navigation.tsx:399
+#: src/Navigation.tsx:415
 #: src/screens/Settings/AboutSettings.tsx:95
 #: src/screens/Settings/AboutSettings.tsx:98
 #: src/view/screens/TermsOfService.tsx:25
@@ -14562,6 +14823,15 @@ msgstr "That Starter Pack could not be found."
 msgid "That username is already taken"
 msgstr ""
 
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:75
+msgid "That’s all for now"
+msgstr "That’s all for now"
+
+#. Shown after the last livestream in a row of streams that are live now
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:248
+msgid "That’s all for now!"
+msgstr "That’s all for now!"
+
 #: src/view/com/post-thread/PostQuotes.tsx:174
 msgid "That's all, folks!"
 msgstr ""
@@ -14569,6 +14839,11 @@ msgstr ""
 #: src/screens/VideoFeed/index.tsx:1327
 msgid "That's everything!"
 msgstr ""
+
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:162
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:168
+msgid "That's pretty neat"
+msgstr "That's pretty neat"
 
 #: src/components/moderation/BlockDialog.tsx:152
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:199
@@ -14598,9 +14873,9 @@ msgstr ""
 msgid "The appeal window has closed."
 msgstr "The appeal window has closed."
 
-#: src/screens/Atmosphere/components/AboutAtmosphereDialog.tsx:36
-msgid "The Atmosphere is an open network of connected apps. Bluesky is one of them, so you’re already part of it!"
-msgstr "The Atmosphere is an open network of connected apps. Bluesky is one of them, so you’re already part of it!"
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:179
+msgid "The Atmosphere is just getting started 😀"
+msgstr "The Atmosphere is just getting started 😀"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:139
 #: src/lib/moderation/useModerationCauseDescription.ts:126
@@ -14726,7 +15001,7 @@ msgstr ""
 msgid "The Starter Pack that you are trying to view is invalid. You may delete this Starter Pack instead."
 msgstr "The Starter Pack that you are trying to view is invalid. You may delete this Starter Pack instead."
 
-#: src/components/ContextMenu/index.tsx:522
+#: src/components/ContextMenu/index.tsx:541
 msgid "The subject of the context menu"
 msgstr ""
 
@@ -14784,15 +15059,15 @@ msgstr "There was a problem loading GIFs. Check your connection and try again."
 msgid "There was a problem with your internet connection, please try again"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:190
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:186
 #: src/screens/ProfileList/components/Header.tsx:96
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:120
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:116
 #: src/screens/SavedFeeds.tsx:103
 #: src/screens/SavedFeeds.tsx:289
 msgid "There was an issue contacting the server"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:506
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:502
 #: src/screens/Profile/Header/ProfileHeaderLabeler.tsx:101
 msgid "There was an issue contacting the server, please check your internet connection and try again."
 msgstr ""
@@ -14801,9 +15076,9 @@ msgstr ""
 msgid "There was an issue fetching notifications. Tap here to try again."
 msgstr ""
 
-#: src/features/followingV2/home/PostFeed.tsx:1104
+#: src/features/followingV2/home/PostFeed.tsx:1110
 #: src/screens/Search/Explore.tsx:1052
-#: src/view/com/posts/PostFeed.tsx:828
+#: src/view/com/posts/PostFeed.tsx:841
 msgid "There was an issue fetching posts. Tap here to try again."
 msgstr ""
 
@@ -14828,7 +15103,7 @@ msgstr ""
 msgid "There was an issue removing this feed. Please check your internet connection and try again."
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:149
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:145
 #: src/view/com/posts/FeedShutdownMsg.tsx:53
 #: src/view/com/posts/FeedShutdownMsg.tsx:74
 msgid "There was an issue updating your feeds, please check your internet connection and try again."
@@ -14847,14 +15122,14 @@ msgstr ""
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:275
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:305
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:321
-#: src/view/com/profile/ProfileMenu.tsx:151
-#: src/view/com/profile/ProfileMenu.tsx:164
-#: src/view/com/profile/ProfileMenu.tsx:183
-#: src/view/com/profile/ProfileMenu.tsx:198
-#: src/view/com/profile/ProfileMenu.tsx:215
-#: src/view/com/profile/ProfileMenu.tsx:228
-#: src/view/com/profile/ProfileMenu.tsx:244
-#: src/view/com/profile/ProfileMenu.tsx:259
+#: src/view/com/profile/ProfileMenu.tsx:147
+#: src/view/com/profile/ProfileMenu.tsx:160
+#: src/view/com/profile/ProfileMenu.tsx:179
+#: src/view/com/profile/ProfileMenu.tsx:194
+#: src/view/com/profile/ProfileMenu.tsx:211
+#: src/view/com/profile/ProfileMenu.tsx:224
+#: src/view/com/profile/ProfileMenu.tsx:240
+#: src/view/com/profile/ProfileMenu.tsx:255
 msgid "There was an issue! {0}"
 msgstr ""
 
@@ -14864,8 +15139,8 @@ msgstr ""
 #: src/screens/List/ListHiddenScreen.tsx:103
 #: src/screens/ProfileList/components/Header.tsx:111
 #: src/screens/ProfileList/components/Header.tsx:125
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:163
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:175
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:159
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:171
 #: src/screens/ProfileList/components/SubscribeMenu.tsx:38
 #: src/screens/ProfileList/components/SubscribeMenu.tsx:53
 msgid "There was an issue. Please check your internet connection and try again."
@@ -14881,10 +15156,6 @@ msgstr ""
 #: src/screens/SignupQueued.tsx:148
 msgid "There's been a rush of new users to Bluesky! We'll activate your account as soon as we can."
 msgstr ""
-
-#: src/screens/Atmosphere/components/AboutAtmosphereDialog.tsx:50
-msgid "These apps are built on the AT Protocol, a shared technology that lets them work together. Instead of keeping your identity, connections, and content locked inside one platform, the Atmosphere gives you choice in where and how you connect."
-msgstr "These apps are built on the AT Protocol, a shared technology that lets them work together. Instead of keeping your identity, connections, and content locked inside one platform, the Atmosphere gives you choice in where and how you connect."
 
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:662
 msgid "These are your default settings"
@@ -14935,7 +15206,7 @@ msgid "This account has been marked as automated by its owner."
 msgstr "This account has been marked as automated by its owner."
 
 #: src/components/dms/components/GroupChatProfileCard.tsx:34
-#: src/components/dms/InitiateChatFlow.tsx:1145
+#: src/components/dms/InitiateChatFlow.tsx:1178
 msgid "This account has blocked you and can’t be added."
 msgstr "This account has blocked you and can’t be added."
 
@@ -14955,7 +15226,7 @@ msgstr ""
 msgid "This action can be undone at any time."
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivityRow.tsx:88
+#: src/screens/Atmosphere/activity/components/ActivityRow.tsx:97
 msgid "This activity can’t be shown right now."
 msgstr "This activity can’t be shown right now."
 
@@ -15207,9 +15478,13 @@ msgstr ""
 msgid "This person is blocking you"
 msgstr "This person is blocking you"
 
+#: src/features/postImage/PostImageScreen.tsx:345
+msgid "This post can’t be shared as an image."
+msgstr "This post can’t be shared as an image."
+
 #. placeholder {0}: niceDate(i18n, createdAt)
 #. placeholder {1}: niceDate(i18n, indexedAt)
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:670
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:671
 msgid "This post claims to have been created on <0>{0}</0>, but was first seen by Bluesky on <1>{1}</1>."
 msgstr ""
 
@@ -15217,8 +15492,7 @@ msgstr ""
 msgid "This post has an unknown type of threadgate on it. Your app may be out of date."
 msgstr ""
 
-#: src/components/PostControls/ShareMenu/ShareMenuItems.tsx:203
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:68
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:82
 msgid "This post is only visible to logged-in users."
 msgstr ""
 
@@ -15235,11 +15509,11 @@ msgstr ""
 msgid "This post's author has disabled quote posts."
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:623
+#: src/view/com/profile/ProfileMenu.tsx:619
 msgid "This profile is only visible to logged-in users."
 msgstr "This profile is only visible to logged-in users."
 
-#: src/view/com/profile/ProfileMenu.tsx:631
+#: src/view/com/profile/ProfileMenu.tsx:627
 msgid "This profile is only visible to logged-in users. It won't be visible to people who aren't signed in."
 msgstr ""
 
@@ -15321,7 +15595,7 @@ msgstr ""
 msgid "This user isn't following anyone."
 msgstr ""
 
-#: src/components/Post/Embed/VideoEmbed/index.web.tsx:396
+#: src/components/Post/Embed/VideoEmbed/index.web.tsx:416
 msgid "This video can’t be played on your device. Your browser or system may be missing the required video codecs (H.264/AAC)."
 msgstr "This video can’t be played on your device. Your browser or system may be missing the required video codecs (H.264/AAC)."
 
@@ -15374,7 +15648,7 @@ msgstr ""
 msgid "Threaded"
 msgstr ""
 
-#: src/Navigation.tsx:432
+#: src/Navigation.tsx:448
 msgid "Threads Preferences"
 msgstr ""
 
@@ -15479,7 +15753,7 @@ msgstr ""
 msgid "Top replies first"
 msgstr ""
 
-#: src/Navigation.tsx:559
+#: src/Navigation.tsx:575
 msgid "Topic"
 msgstr ""
 
@@ -15699,8 +15973,8 @@ msgstr "Unblock {displayName}"
 
 #: src/components/dms/ConvoMenu.tsx:284
 #: src/components/dms/ConvoMenu.tsx:288
-#: src/view/com/profile/ProfileMenu.tsx:509
-#: src/view/com/profile/ProfileMenu.tsx:515
+#: src/view/com/profile/ProfileMenu.tsx:505
+#: src/view/com/profile/ProfileMenu.tsx:511
 msgid "Unblock account"
 msgstr ""
 
@@ -15713,8 +15987,8 @@ msgstr "Unblock account?"
 msgid "Unblock Account?"
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:306
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:309
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:302
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:305
 msgid "Unblock list"
 msgstr ""
 
@@ -15737,20 +16011,20 @@ msgctxt "Button label to undo saving/removing a post from saved posts."
 msgid "Undo"
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:272
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:364
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:268
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:360
 #: src/screens/StarterPack/StarterPackScreen.tsx:690
 #: src/screens/StarterPack/StarterPackScreen.tsx:782
 #: src/screens/StarterPack/StarterPackScreen.tsx:793
 msgid "Undo opt-out"
 msgstr "Undo opt-out"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:265
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:261
 #: src/screens/StarterPack/StarterPackScreen.tsx:683
 msgid "Undo opt-out from Starter Pack"
 msgstr "Undo opt-out from Starter Pack"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:342
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:338
 #: src/screens/StarterPack/StarterPackScreen.tsx:757
 msgid "Undo opt-out?"
 msgstr "Undo opt-out?"
@@ -15772,8 +16046,8 @@ msgstr ""
 msgid "Unfollow {0}"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:360
-#: src/view/com/profile/ProfileMenu.tsx:369
+#: src/view/com/profile/ProfileMenu.tsx:356
+#: src/view/com/profile/ProfileMenu.tsx:365
 msgid "Unfollow account"
 msgstr ""
 
@@ -15809,13 +16083,13 @@ msgstr ""
 msgid "Unlabeled, abusive, or non-consensual adult content"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:607
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:603
 msgid "Unlike"
 msgstr ""
 
 #. Accessibility label for the like button when the post has been liked, verb followed by number of likes and noun
 #. placeholder {0}: post.likeCount || 0
-#: src/components/PostControls/index.tsx:248
+#: src/components/PostControls/index.tsx:252
 msgid "Unlike ({0, plural, one {# like} other {# likes}})"
 msgstr ""
 
@@ -15846,8 +16120,8 @@ msgstr "Unmute {0}"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:752
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:758
-#: src/view/com/profile/ProfileMenu.tsx:485
-#: src/view/com/profile/ProfileMenu.tsx:491
+#: src/view/com/profile/ProfileMenu.tsx:481
+#: src/view/com/profile/ProfileMenu.tsx:487
 msgid "Unmute account"
 msgstr ""
 
@@ -15855,8 +16129,8 @@ msgstr ""
 msgid "Unmute conversation"
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:316
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:319
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:312
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:315
 msgid "Unmute list"
 msgstr ""
 
@@ -15879,14 +16153,14 @@ msgid "Unpin"
 msgstr ""
 
 #: src/components/FeedCard.tsx:383
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:612
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:619
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:608
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:615
 #: src/screens/SavedFeeds.tsx:491
 msgid "Unpin feed"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:366
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:368
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:362
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:364
 msgid "Unpin from home"
 msgstr ""
 
@@ -15895,13 +16169,13 @@ msgstr ""
 msgid "Unpin from profile"
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:289
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:292
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:285
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:288
 msgid "Unpin moderation list"
 msgstr ""
 
 #. placeholder {0}: info.displayName
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:175
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:171
 msgid "Unpinned {0} from Home"
 msgstr ""
 
@@ -15909,7 +16183,7 @@ msgstr ""
 msgid "Unpinned from your feeds"
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:148
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:144
 msgid "Unpinned list"
 msgstr ""
 
@@ -15923,14 +16197,25 @@ msgstr "Unread"
 msgid "Unsnooze email reminder"
 msgstr ""
 
+#. Button that unsubscribes from a publication
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:316
 #: src/screens/Profile/Header/ProfileHeaderLabeler.tsx:394
 msgid "Unsubscribe"
 msgstr ""
+
+#. Menu item on an article. {title} is the name of the publication it was published in.
+#: src/components/atmosphere/StandardSite/Document.tsx:241
+msgid "Unsubscribe from {title}"
+msgstr "Unsubscribe from {title}"
 
 #: src/screens/List/ListHiddenScreen.tsx:201
 #: src/screens/List/ListHiddenScreen.tsx:211
 msgid "Unsubscribe from list"
 msgstr ""
+
+#: src/components/atmosphere/StandardSite/Document.tsx:246
+msgid "Unsubscribe from publication"
+msgstr "Unsubscribe from publication"
 
 #: src/screens/Profile/Header/ProfileHeaderLabeler.tsx:361
 msgid "Unsubscribe from this labeler"
@@ -16094,6 +16379,10 @@ msgstr ""
 msgid "Use your account email address, or another real email address you control, in case KWS or Bluesky needs to contact you."
 msgstr ""
 
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:63
+msgid "Use your Bluesky account to try apps for blogging, photos, livestreams and more. No starting over."
+msgstr "Use your Bluesky account to try apps for blogging, photos, livestreams and more. No starting over."
+
 #: src/view/screens/Profile.tsx:447
 msgid "user"
 msgstr "user"
@@ -16188,7 +16477,7 @@ msgstr ""
 msgid "users following <0>@{0}</0>"
 msgstr ""
 
-#: src/screens/Atmosphere/components/appCategories.ts:18
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:18
 msgid "Utils"
 msgstr "Utils"
 
@@ -16204,7 +16493,7 @@ msgstr ""
 msgid "Verification settings"
 msgstr ""
 
-#: src/Navigation.tsx:264
+#: src/Navigation.tsx:265
 #: src/screens/Moderation/VerificationSettings.tsx:34
 msgid "Verification Settings"
 msgstr ""
@@ -16219,8 +16508,8 @@ msgstr ""
 
 #: src/components/verification/VerificationCreatePrompt.tsx:85
 #: src/components/verification/VerificationCreatePrompt.tsx:87
-#: src/view/com/profile/ProfileMenu.tsx:443
-#: src/view/com/profile/ProfileMenu.tsx:446
+#: src/view/com/profile/ProfileMenu.tsx:439
+#: src/view/com/profile/ProfileMenu.tsx:442
 msgid "Verify account"
 msgstr ""
 
@@ -16310,7 +16599,7 @@ msgstr "via starter pack <0/> <1>{name}</1>"
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoEmbedInnerNative.tsx:128
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoEmbedInnerNative.tsx:194
-#: src/screens/Atmosphere/components/appCategories.ts:11
+#: src/screens/Atmosphere/components/AppCard/appCategories.ts:11
 msgid "Video"
 msgstr ""
 
@@ -16318,7 +16607,7 @@ msgstr ""
 msgid "Video failed to process"
 msgstr ""
 
-#: src/Navigation.tsx:627
+#: src/Navigation.tsx:643
 msgid "Video Feed"
 msgstr ""
 
@@ -16345,7 +16634,7 @@ msgstr ""
 msgid "Video is playing"
 msgstr ""
 
-#: src/components/Post/Embed/VideoEmbed/index.web.tsx:391
+#: src/components/Post/Embed/VideoEmbed/index.web.tsx:411
 msgid "Video not found."
 msgstr ""
 
@@ -16379,7 +16668,7 @@ msgstr ""
 
 #. placeholder {0}: view.source.title
 #. placeholder {0}: view.title
-#: src/components/atmosphere/SiteStandard/Publication.tsx:125
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:72
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:354
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:694
 msgid "View {0}"
@@ -16393,7 +16682,7 @@ msgstr ""
 #. placeholder {0}: info.creatorHandle
 #. placeholder {0}: profile.handle
 #. placeholder {0}: sanitizeDisplayName( post.author.displayName || post.author.handle, )
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:548
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:544
 #: src/screens/Search/components/SearchProfileCard.tsx:37
 #: src/screens/VideoFeed/index.tsx:1005
 msgid "View {0}'s profile"
@@ -16413,18 +16702,22 @@ msgstr "View {displayName}’s profile"
 msgid "View {publicationTitle}"
 msgstr "View {publicationTitle}"
 
-#: src/screens/Atmosphere/components/FeaturedAppCard.tsx:165
+#: src/screens/Atmosphere/components/AppCard/index.tsx:88
 msgid "View {title} profile"
 msgstr "View {title} profile"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivityRow.tsx:148
+#: src/screens/Atmosphere/ActivityTab/interstitials/Interstitial.tsx:78
 #: src/screens/Notifications/components/NotificationItem/Item/aggregate.tsx:127
 msgid "View all"
 msgstr "View all"
 
-#: src/screens/Atmosphere/ActivityTab/components/ActivityRow.tsx:137
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:183
 msgid "View all activity"
 msgstr "View all activity"
+
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:57
+msgid "View all apps"
+msgstr "View all apps"
 
 #: src/screens/Notifications/components/NotificationItem/kinds/profile.tsx:135
 msgid "View all followers"
@@ -16458,12 +16751,12 @@ msgstr "View all reposts {name} reposted"
 msgid "View all support sites"
 msgstr "View all support sites"
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:143
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:157
 msgid "View article"
 msgstr "View article"
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:325
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:338
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:352
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:359
 msgid "View author profile"
 msgstr "View author profile"
 
@@ -16475,6 +16768,11 @@ msgstr ""
 msgid "View blogpost for more details"
 msgstr ""
 
+#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:124
+#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:134
+msgid "View Bluesky profile"
+msgstr "View Bluesky profile"
+
 #: src/screens/Log.tsx:72
 msgid "View debug entry"
 msgstr ""
@@ -16485,7 +16783,7 @@ msgid "View details"
 msgstr ""
 
 #. placeholder {0}: app.title
-#: src/screens/Atmosphere/components/AppCard.tsx:42
+#: src/screens/Atmosphere/components/AppCard/AppCardCompact.tsx:39
 msgid "View details for {0}"
 msgstr "View details for {0}"
 
@@ -16514,7 +16812,7 @@ msgstr "View incoming requests to join this group chat"
 msgid "View information about these labels"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:164
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:187
 msgid "View livestream"
 msgstr "View livestream"
 
@@ -16529,27 +16827,15 @@ msgstr ""
 msgid "View more trending videos"
 msgstr ""
 
-#. Accessibility label for a button that opens a photo gallery on Grain, a photo-sharing app. "Grain" is a brand name.
-#. Button that opens a photo gallery on Grain, a photo-sharing app. "Grain" is a brand name.
-#: src/screens/Atmosphere/components/PhotoDialog/index.tsx:202
-#: src/screens/Atmosphere/components/PhotoDialog/index.tsx:223
-msgid "View on Grain"
-msgstr "View on Grain"
+#. Menu item that opens a photo gallery in the app it was posted with, e.g. “View on Grain”
+#. placeholder {0}: provider.name
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:167
+msgid "View on {0}"
+msgstr "View on {0}"
 
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:150
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:172
 msgid "View photo"
 msgstr "View photo"
-
-#. Accessibility label for a card that opens a photo gallery. {view.title} is the gallery title, written by its author.
-#. placeholder {0}: view.title
-#: src/screens/Atmosphere/ActivityTab/components/GalleryCard.tsx:58
-msgid "View photos in {0}"
-msgstr "View photos in {0}"
-
-#. Accessibility label for a card that opens a photo gallery. {title} is the gallery title, written by its author.
-#: src/screens/Atmosphere/components/PhotoCard.tsx:77
-msgid "View photos in {title}"
-msgstr "View photos in {title}"
 
 #: src/view/com/composer/Composer.tsx:1299
 msgid "View post"
@@ -16558,9 +16844,7 @@ msgstr ""
 #: src/components/ProfileHoverCard/index.web.tsx:499
 #: src/components/ProfileHoverCard/index.web.tsx:519
 #: src/components/ProfileHoverCard/index.web.tsx:546
-#: src/screens/Atmosphere/components/AppDialog.tsx:173
-#: src/screens/Atmosphere/components/AppDialog.tsx:183
-#: src/screens/Atmosphere/components/FeaturedAppCard.tsx:173
+#: src/screens/Atmosphere/components/AppCard/index.tsx:96
 #: src/view/com/posts/PostFeedErrorMessage.tsx:181
 #: src/view/com/util/PostMeta.tsx:93
 #: src/view/com/util/PostMeta.tsx:121
@@ -16571,12 +16855,18 @@ msgstr ""
 msgid "View profile banner"
 msgstr "View profile banner"
 
-#: src/components/atmosphere/SiteStandard/Publication.tsx:125
+#: src/components/atmosphere/Gallery/GalleryCard.tsx:188
+#: src/components/atmosphere/StandardSite/Document.tsx:351
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:206
+msgid "View profile of {handle}"
+msgstr "View profile of {handle}"
+
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:180
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:72
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:354
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:470
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:501
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:694
-#: src/screens/Atmosphere/components/AtmosphereCardMenu.tsx:157
 msgid "View publication"
 msgstr "View publication"
 
@@ -16601,7 +16891,7 @@ msgstr ""
 msgid "View this user's verifications"
 msgstr ""
 
-#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:579
+#: src/screens/CustomFeed/components/CustomFeedHeader.tsx:575
 msgid "View users who like this feed"
 msgstr ""
 
@@ -16679,11 +16969,11 @@ msgid "Visit site on {0}"
 msgstr "Visit site on {0}"
 
 #. placeholder {0}: app.title
-#: src/screens/Atmosphere/components/AppDialog.tsx:157
+#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:108
 msgid "Visit the {0} website"
 msgstr "Visit the {0} website"
 
-#: src/screens/Atmosphere/components/FeaturedAppCard.tsx:149
+#: src/screens/Atmosphere/components/AppCard/index.tsx:72
 msgid "Visit the {title} website"
 msgstr "Visit the {title} website"
 
@@ -16879,13 +17169,13 @@ msgstr ""
 msgid "We're having issues initializing the age assurance process for your account. Please <0>contact support</0> for assistance."
 msgstr ""
 
-#: src/components/dialogs/SearchablePeopleList.tsx:123
+#: src/components/dialogs/SearchablePeopleList.tsx:144
 #: src/components/ProgressGuide/FollowDialog.tsx:194
 msgid "We're having network issues, try again"
 msgstr ""
 
 #: src/components/dms/AddMembersFlow.tsx:197
-#: src/components/dms/InitiateChatFlow.tsx:321
+#: src/components/dms/InitiateChatFlow.tsx:345
 msgid "We’re having network issues, try again"
 msgstr "We’re having network issues, try again"
 
@@ -16976,8 +17266,8 @@ msgstr "We’ve taken action on your account for violating our Community Guideli
 msgid "We’ve taken action on your account. See your notices for details."
 msgstr "We’ve taken action on your account. See your notices for details."
 
-#: src/screens/Atmosphere/components/AppDialog.tsx:165
-#: src/screens/Atmosphere/components/FeaturedAppCard.tsx:157
+#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:116
+#: src/screens/Atmosphere/components/AppCard/index.tsx:80
 msgid "Website"
 msgstr "Website"
 
@@ -16985,7 +17275,12 @@ msgstr "Website"
 msgid "Welcome back!"
 msgstr ""
 
-#: src/screens/Atmosphere/components/AboutAtmosphereDialog.tsx:64
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:136
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:145
+msgid "Welcome to the Atmosphere!"
+msgstr "Welcome to the Atmosphere!"
+
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:97
 msgid "Welcome to the social internet 😀"
 msgstr "Welcome to the social internet 😀"
 
@@ -17001,8 +17296,8 @@ msgstr ""
 msgid "What do you want to call your Starter Pack?"
 msgstr "What do you want to call your Starter Pack?"
 
-#: src/screens/Atmosphere/components/AboutAtmosphereDialog.tsx:21
-#: src/screens/Atmosphere/components/AboutAtmosphereDialog.tsx:33
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:34
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:48
 msgid "What is the Atmosphere?"
 msgstr "What is the Atmosphere?"
 
@@ -17380,10 +17675,6 @@ msgstr "You can submit one account appeal at a time. A different moderator will 
 msgid "You can update this later from your settings."
 msgstr ""
 
-#: src/screens/Atmosphere/components/AboutAtmosphereDialog.tsx:43
-msgid "You can use your Bluesky account to explore other Atmosphere apps for blogging, photos, livestreams, and more. You don't have to start over with a new account every time you try something new."
-msgstr "You can use your Bluesky account to explore other Atmosphere apps for blogging, photos, livestreams, and more. You don't have to start over with a new account every time you try something new."
-
 #: src/components/dms/ActionsWrapper.web.tsx:82
 #: src/components/dms/MessageContextMenu.tsx:128
 msgid "You cannot add more than {EMOJI_REACTION_LIMIT, plural, one {# emoji reaction} other {# emoji reactions}}"
@@ -17426,7 +17717,7 @@ msgid "You have been previously removed from this group and can’t join it usin
 msgstr "You have been previously removed from this group and can’t join it using this link."
 
 #: src/components/dms/components/GroupChatProfileCard.tsx:32
-#: src/components/dms/InitiateChatFlow.tsx:1143
+#: src/components/dms/InitiateChatFlow.tsx:1176
 msgid "You have blocked this account and can’t add them."
 msgstr "You have blocked this account and can’t add them."
 
@@ -17549,6 +17840,10 @@ msgstr "You joined Bluesky using a Starter Pack {timeAgoString} ago"
 msgid "You joined Bluesky using a Starter Pack just now"
 msgstr "You joined Bluesky using a Starter Pack just now"
 
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:148
+msgid "You just interacted with content made outside the Bluesky app, without leaving Bluesky. How neat is that?"
+msgstr "You just interacted with content made outside the Bluesky app, without leaving Bluesky. How neat is that?"
+
 #: src/components/moderation/LabelsOnMeDialog.tsx:83
 msgid "You may appeal non-self labels if you feel they were placed in error."
 msgstr ""
@@ -17638,7 +17933,7 @@ msgstr "You replied to yourself"
 msgid "You requested to join"
 msgstr "You requested to join"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:349
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:345
 #: src/screens/StarterPack/StarterPackScreen.tsx:764
 msgid "You will be eligible to appear in this Starter Pack again."
 msgstr "You will be eligible to appear in this Starter Pack again."
@@ -17648,7 +17943,7 @@ msgstr "You will be eligible to appear in this Starter Pack again."
 msgid "You will be signed out of all your accounts."
 msgstr ""
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:353
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:349
 #: src/screens/StarterPack/StarterPackScreen.tsx:768
 msgid "You will no longer appear in this Starter Pack. The creator will be able to see that you've opted out and remove you if they wish."
 msgstr "You will no longer appear in this Starter Pack. The creator will be able to see that you've opted out and remove you if they wish."
@@ -17708,6 +18003,10 @@ msgstr ""
 #: src/screens/StarterPack/StarterPackLandingScreen.tsx:273
 msgid "You'll stay updated with these feeds"
 msgstr ""
+
+#: src/screens/Atmosphere/ActivityTab/index.tsx:327
+msgid "You’re all caught up"
+msgstr "You’re all caught up"
 
 #: src/ageAssurance/useVerificationFlow.ts:133
 msgid "You're all set!"
@@ -17853,7 +18152,7 @@ msgstr "Your account is temporarily suspended"
 msgid "Your account is temporarily suspended on Bluesky. See your notices for details and available appeal options."
 msgstr "Your account is temporarily suspended on Bluesky. See your notices for details and available appeal options."
 
-#: src/components/dms/InitiateChatFlow.tsx:836
+#: src/components/dms/InitiateChatFlow.tsx:868
 msgid "Your account is too new"
 msgstr "Your account is too new"
 
@@ -17861,7 +18160,7 @@ msgstr "Your account is too new"
 msgid "Your account may be suspended or at risk of suspension"
 msgstr "Your account may be suspended or at risk of suspension"
 
-#: src/components/dms/InitiateChatFlow.tsx:837
+#: src/components/dms/InitiateChatFlow.tsx:869
 msgid "Your account must be at least 7 days old to create a new group chat."
 msgstr "Your account must be at least 7 days old to create a new group chat."
 
@@ -17959,6 +18258,10 @@ msgstr ""
 msgid "Your email has not yet been verified. Please verify your email in order to enjoy all the features of Bluesky."
 msgstr ""
 
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:127
+msgid "Your favorite is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
+msgstr "Your favorite is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
+
 #: src/state/shell/progress-guide.tsx:214
 msgid "Your first like!"
 msgstr ""
@@ -17988,7 +18291,7 @@ msgstr "Your hosting provider does not support videos this large. Please try aga
 msgid "Your hosting provider is detected automatically from the username you enter."
 msgstr "Your hosting provider is detected automatically from the username you enter."
 
-#: src/Navigation.tsx:531
+#: src/Navigation.tsx:547
 #: src/screens/Search/modules/ExploreInterestsCard.tsx:62
 #: src/screens/Settings/ContentAndMediaSettings.tsx:94
 #: src/screens/Settings/ContentAndMediaSettings.tsx:97
@@ -18067,11 +18370,15 @@ msgstr ""
 msgid "Your pronouns show next to your handle on your profile."
 msgstr "Your pronouns show next to your handle on your profile."
 
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:124
+msgid "Your recommendation is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
+msgstr "Your recommendation is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
+
 #: src/view/com/composer/Composer.tsx:1294
 msgid "Your reply was sent"
 msgstr ""
 
-#: src/Navigation.tsx:230
+#: src/Navigation.tsx:231
 #: src/screens/ModerationInbox/Report.tsx:113
 msgid "Your report"
 msgstr "Your report"
@@ -18097,6 +18404,14 @@ msgstr "Your reports notifications"
 #: src/screens/Settings/InterestsSettings.tsx:65
 msgid "Your selected interests help us serve you content you care about."
 msgstr ""
+
+#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:68
+msgid "Your stuff stays yours"
+msgstr "Your stuff stays yours"
+
+#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:130
+msgid "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
+msgstr "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
 
 #: src/view/com/composer/Composer.tsx:1627
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
