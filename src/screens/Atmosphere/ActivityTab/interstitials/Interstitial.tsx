@@ -28,7 +28,7 @@ export function InterstitialFrame({
 
   return (
     <Gallery.Bleed>
-      <View testID={testID} style={[a.my_sm]}>
+      <View testID={testID} style={[a.my_sm, a.mt_md]}>
         {/*
          * The band starts halfway down the pill rather than the pill
          * overflowing above it, since Android may clip overflowing children.
@@ -45,7 +45,7 @@ export function InterstitialFrame({
             {top: PILL_HEIGHT / 2},
           ]}
         />
-        <View style={[a.align_center, a.px_lg]}>
+        <View style={[a.align_start, a.px_lg]}>
           <View
             style={[
               a.flex_row,
@@ -54,7 +54,7 @@ export function InterstitialFrame({
               a.px_md,
               a.rounded_full,
               a.border,
-              t.atoms.bg_contrast_25,
+              t.atoms.bg,
               t.atoms.border_contrast_low,
               {height: PILL_HEIGHT, maxWidth: '100%'},
             ]}>
