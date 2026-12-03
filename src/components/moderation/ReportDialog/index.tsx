@@ -84,6 +84,7 @@ export function GlobalReportDialog() {
     <ReportDialog
       control={control}
       subject={value?.subject}
+      showSuccessToast
       onAfterSubmit={value?.onAfterSubmit}
     />
   )
@@ -294,7 +295,9 @@ function Inner(
       // give time for user feedback
       setTimeout(() => {
         props.control.close(() => {
-          Toast.show(l`Report submitted`, {type: 'success'})
+          if (props.showSuccessToast) {
+            Toast.show(l`Report submitted`, {type: 'success'})
+          }
           props.onAfterSubmit?.({reason: state.selectedOption?.reason})
         })
       }, 1e3)

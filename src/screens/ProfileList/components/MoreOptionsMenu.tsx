@@ -372,6 +372,7 @@ export function MoreOptionsMenu({
       ) : null}
       <ReportDialog
         control={reportDialogControl}
+        showSuccessToast
         subject={{
           ...list,
           $type: 'app.bsky.graph.defs#listView',

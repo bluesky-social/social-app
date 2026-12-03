@@ -647,6 +647,7 @@ function DialogInner({
             {info.view && (
               <ReportDialog
                 control={reportDialogControl}
+                showSuccessToast
                 subject={{
                   ...info.view,
                   $type: 'app.bsky.feed.defs#generatorView',

@@ -586,6 +586,7 @@ let ProfileMenu = ({
       />
       <ReportDialog
         control={reportDialogControl}
+        showSuccessToast
         subject={{
           ...profile,
           $type: 'app.bsky.actor.defs#profileViewDetailed',
