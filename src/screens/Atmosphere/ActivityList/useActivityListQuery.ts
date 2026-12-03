@@ -1,6 +1,7 @@
+import {useCallback, useMemo} from 'react'
 import {type Client} from '@atproto/lex'
 import {type AtUriString} from '@atproto/syntax'
-import {type ModerationUI} from '@bsky/sdk/moderation'
+import {type ModerationOpts, type ModerationUI} from '@bsky/sdk/moderation'
 import {
   type InfiniteData,
   type QueryClient,
@@ -12,18 +13,16 @@ import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
-import {
-  isActivityHidden,
-  moderateActivity,
-} from '#/screens/Atmosphere/ActivityTab/moderation'
-import {
-  type ActivityContent,
-  toViewContent,
-} from '#/screens/Atmosphere/ActivityTab/rows'
+import {moderateActivity} from '#/screens/Atmosphere/activity/moderation'
+import {toViewContent} from '#/screens/Atmosphere/activity/rows'
 import {
   findProfiles,
   mapViewProfiles,
+  type ProfileMapper,
 } from '#/screens/Atmosphere/data/mapProfiles'
+import {usePageCache} from '#/screens/Atmosphere/data/pageCache'
+import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {isModerationHidden} from '#/components/atmosphere/moderation'
 import {app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 
@@ -65,8 +64,26 @@ export async function fetchActivityListPage(
 
 /** A card to render, or a warning when the record has no usable view. */
 export type ActivityListItem =
-  | {uri: AtUriString; content: ActivityContent; moderation: ModerationUI}
+  | {uri: AtUriString; content: AtmosphereContent; moderation: ModerationUI}
   | {uri: AtUriString; content: undefined}
+
+/** Everything `select` reads, besides the query data. See `usePageCache`. */
+type SelectArgs = {
+  moderationOpts: ModerationOpts
+  applyProfileShadow: ProfileMapper
+}
+
+function toItems(
+  page: ActivityListPage,
+  {moderationOpts, applyProfileShadow}: SelectArgs,
+) {
+  return page.items.flatMap(({uri, view}): ActivityListItem[] => {
+    const content = toViewContent(mapViewProfiles(view, applyProfileShadow))
+    if (!content) return [{uri, content}]
+    const moderation = moderateActivity(content, undefined, moderationOpts)
+    return isModerationHidden(moderation) ? [] : [{uri, content, moderation}]
+  })
+}
 
 /**
  * Hydrates a fixed list of records, a page at a time. The cursor is just an
@@ -80,6 +97,16 @@ export function useActivityListQuery(uris: AtUriString[]) {
   const viewer = currentAccount?.did
   const moderationOpts = useModerationOpts()
   const applyProfileShadow = useApplyProfileShadow()
+  const cachedItems = usePageCache(toItems)
+
+  /*
+   * Memoized explicitly, despite the React Compiler: their identities decide
+   * when `select` reruns and when cached pages are derived again.
+   */
+  const selectArgs = useMemo<SelectArgs | undefined>(
+    () => moderationOpts && {moderationOpts, applyProfileShadow},
+    [moderationOpts, applyProfileShadow],
+  )
 
   return useInfiniteQuery({
     queryKey: createQueryKey(useActivityListQueryRoot, {viewer, uris}),
@@ -89,27 +116,15 @@ export function useActivityListQuery(uris: AtUriString[]) {
     initialPageParam: 0,
     getNextPageParam: page => page.cursor,
     staleTime: STALE.MINUTES.ONE,
-    select: data => ({
-      pageParams: data.pageParams,
-      pages: moderationOpts
-        ? data.pages.map(page =>
-            page.items.flatMap(({uri, view}): ActivityListItem[] => {
-              const content = toViewContent(
-                mapViewProfiles(view, applyProfileShadow),
-              )
-              if (!content) return [{uri, content}]
-              const moderation = moderateActivity(
-                content,
-                undefined,
-                moderationOpts,
-              )
-              return isActivityHidden(moderation)
-                ? []
-                : [{uri, content, moderation}]
-            }),
-          )
-        : [],
-    }),
+    select: useCallback(
+      (data: InfiniteData<ActivityListPage, number>) => ({
+        pageParams: data.pageParams,
+        pages: selectArgs
+          ? data.pages.map(page => cachedItems(page, selectArgs))
+          : [],
+      }),
+      [selectArgs, cachedItems],
+    ),
   })
 }
 

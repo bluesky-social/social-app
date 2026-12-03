@@ -34,13 +34,10 @@ import {
   useReportDialogControl,
 } from '#/components/moderation/ReportDialog'
 import * as Prompt from '#/components/Prompt'
-import {
-  ShareSheet,
-  useShareSheetEnabled,
-} from '#/components/ShareDialog/ShareSheet'
+import {ShareSheet} from '#/components/ShareDialog/ShareSheet'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
-import {IS_WEB} from '#/env'
+import {IS_NATIVE, IS_WEB} from '#/env'
 import {app} from '#/lexicons'
 
 export function MoreOptionsMenu({
@@ -58,7 +55,6 @@ export function MoreOptionsMenu({
   const reportDialogControl = useReportDialogControl()
   const optOutDialogControl = useDialogControl()
   const shareSheetControl = useDialogControl()
-  const shareSheetEnabled = useShareSheetEnabled()
   const navigation = useNavigation<NavigationProp>()
 
   const {mutateAsync: removeSavedFeed} = useRemoveFeedMutation()
@@ -104,7 +100,7 @@ export function MoreOptionsMenu({
   )
 
   const onPressShare = () => {
-    if (shareSheetEnabled) {
+    if (IS_NATIVE) {
       shareSheetControl.open()
     } else {
       void shareUrl(shareLink)
@@ -381,7 +377,7 @@ export function MoreOptionsMenu({
           $type: 'app.bsky.graph.defs#listView',
         }}
       />
-      {shareSheetEnabled && (
+      {IS_NATIVE && (
         <ShareSheet
           control={shareSheetControl}
           subject={{

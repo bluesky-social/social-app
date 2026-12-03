@@ -12,12 +12,18 @@ import {type FeedDescriptor} from '#/state/queries/post-feed'
 import {
   type AtmosphereAppMetricContext,
   type AtmosphereContentMetricContext,
+  type AtmosphereInterstitial,
   type AtmosphereMetricContext,
+  type AtmosphereProfilePressSource,
   type AtmosphereTab,
 } from '#/screens/Atmosphere/metrics/types'
 import {type SharePlatformId} from '#/components/ShareDialog/catalog'
-import {type ShareSubjectType} from '#/components/ShareDialog/types'
+import {
+  type OpenSharePlatformStep,
+  type ShareSubjectType,
+} from '#/components/ShareDialog/types'
 import {type LiveEventFeedMetricContext} from '#/features/liveEvents/types'
+import {type PostImageMode, type StorySky} from '#/features/postImage/const'
 
 /** Where the system share sheet was opened from. */
 type NativeShareEntryPoint = 'ShareMenu' | 'LongPress' | 'PostMenu'
@@ -1451,6 +1457,57 @@ export type Events = {
     uri: string
     authorDid: string
     platform: SharePlatformId
+    /** Which step failed. Unset on older app versions. */
+    step?: OpenSharePlatformStep
+    /**
+     * The error's message, with links cut down to their scheme. Unset on
+     * older app versions.
+     */
+    error?: string
+    /**
+     * The app's state when it failed, to tell timing problems (not yet
+     * `active`) from the OS refusing. Unset on older app versions.
+     */
+    appState?: string
+  }
+  /**
+   * Fires when the user picks the Story tile (`story`) or the Image action
+   * (`image`) in a post's share sheet, which opens the share-as-image screen.
+   */
+  'share:press:postImage': {
+    uri: string
+    authorDid: string
+    mode: PostImageMode
+  }
+  /**
+   * Fires once the share-as-image screen has handed the image off: Instagram
+   * opened (`story`), or the system share sheet closed (`image`). The system
+   * sheet doesn't say whether the user shared or dismissed it.
+   */
+  'share:postImage:share': {
+    uri: string
+    authorDid: string
+    mode: PostImageMode
+    sky: StorySky
+  }
+  /** Fires once the share-as-image screen has saved the image to Photos. */
+  'share:postImage:save': {
+    uri: string
+    authorDid: string
+    mode: PostImageMode
+    sky: StorySky
+  }
+  /**
+   * Fires when the share-as-image screen couldn't share or save the image.
+   * `notInstalled` is Instagram missing, `noPermission` is Photos access
+   * refused, and `error` is anything else, e.g. the image failed to draw.
+   */
+  'share:postImage:failed': {
+    uri: string
+    authorDid: string
+    mode: PostImageMode
+    action: 'share' | 'save'
+    reason: 'notInstalled' | 'noPermission' | 'error'
   }
 
   'embed:standardSite:view': {url: string}
@@ -1524,10 +1581,8 @@ export type Events = {
    */
   'blockedGeoOverlay:shown': {}
 
-  /** The user dismissed the Atmosphere introduction banner. */
-  'atmosphere:nux:bannerDismissed': {}
-  /** The user opened the About Atmosphere dialog from the banner. */
-  'atmosphere:nux:learnMore': {}
+  /** The user opened the About Atmosphere dialog from the header. */
+  'atmosphere:info:press': {}
   /**
    * The screen gained focus on this tab, or the pager reported a tab change.
    * Returning from the background alone does not count.
@@ -1541,7 +1596,8 @@ export type Events = {
      * - `tap`: the user pressed the tab.
      * - `swipe`: the user swiped the pager to the tab, which only native
      *   does.
-     * - `seeMoreApps`: Explore's "See more" on featured apps opened Apps.
+     * - `seeMoreApps`: the featured apps interstitial's "View all apps"
+     *   opened Apps.
      */
     reason: 'focus' | 'tap' | 'swipe' | 'seeMoreApps'
   }
@@ -1563,9 +1619,10 @@ export type Events = {
     endReason: 'switched' | 'blurred' | 'backgrounded'
   }
   /**
-   * Discover, Following and the activity list only. Each uri
-   * counts once until its list is unmounted, regardless of position or
-   * activity group. Switching tabs does not reset the count.
+   * Activity feed rows and the activity list only, not content inside
+   * interstitials or the live now row. Each uri counts once until its list is
+   * unmounted, regardless of position or activity group. Switching tabs does
+   * not reset the count.
    *
    * List waits 500 ms. Native needs 40% of the row visible; web needs any part
    * visible above the bottom 200px of the browser viewport. The platforms use
@@ -1580,18 +1637,35 @@ export type Events = {
    * The user pressed a content card. Repeated presses count again. `external`
    * does not confirm that its site or app opened, or that the content was read.
    *
-   * Presses can occur without an impression, including Explore and revealed
-   * blurred cards. Dividing presses by impressions does not give the share of
+   * Presses can occur without an impression, including content in
+   * interstitials and the live now row, and revealed blurred cards. Dividing presses by impressions does not give the share of
    * shown cards that were pressed. Opening an article from an iOS link preview
    * is not counted (bluesky-social/toolbox#95; not tested on-device).
    */
   'atmosphere:content:press': AtmosphereContentMetricContext & {
-    destination: 'external' | 'photoDialog'
+    /** Always `external`, kept so existing queries keep working. */
+    destination: 'external'
+    /**
+     * - `card`: the card itself.
+     * - `publication`: an article card's publication name or icon, which
+     *   opens the publication rather than the article.
+     */
+    source: 'card' | 'publication'
+  }
+  /**
+   * The signed-in user recommended, favorited or subscribed to content, or
+   * undid it. Logged per accepted press; rapid presses can cancel each other's
+   * writes, so this counts intent, not records written.
+   */
+  'atmosphere:content:action': AtmosphereContentMetricContext & {
+    kind: 'recommend' | 'favorite' | 'subscribe'
+    action: 'add' | 'remove'
+    source: 'card' | 'cardMenu'
   }
   /** The user pressed a link to someone's profile. */
   'atmosphere:profile:press': AtmosphereMetricContext & {
     profileDid: string
-    source: 'activityHeader' | 'cardMenu' | 'photoDialog'
+    source: AtmosphereProfilePressSource
   }
   /** The user pressed a section's "See more", which switches tabs. */
   'atmosphere:section:seeMore': AtmosphereMetricContext & {
@@ -1617,25 +1691,6 @@ export type Events = {
     resultCount: number
   }
   /**
-   * The photo dialog reported another image as the leading one. A long swipe
-   * can log several changes. Use as a sign of photo browsing, not an exact
-   * count of gestures or every image viewed.
-   */
-  'atmosphere:photo:imageChanged': AtmosphereContentMetricContext & {
-    fromIndex: number
-    toIndex: number
-    imageCount: number
-  }
-  /**
-   * The user pressed an image, or the dialog's call-to-action button (`cta`,
-   * e.g. "View on Grain"), to open the gallery in its photo app. imageIndex
-   * identifies the pressed image. Does not confirm the gallery opened.
-   */
-  'atmosphere:photo:externalPressed': AtmosphereContentMetricContext & {
-    source: 'image' | 'cta'
-    imageIndex?: number
-  }
-  /**
    * How a tab's or activity list's first load went for the user, logged once
    * per mount, when its outcome is in view. A load that settles while the
    * user is away logs when they come back.
@@ -1647,7 +1702,7 @@ export type Events = {
   /** The user pulled to refresh a tab or activity list. */
   'atmosphere:content:refresh': AtmosphereMetricContext
   /**
-   * Following or the activity list added a page after the initial load.
+   * Activity or the activity list added a page after the initial load.
    * Initial/cached pages and refetches with no added pages do not count.
    * This does not mean the user saw the new items.
    */
@@ -1678,7 +1733,33 @@ export type Events = {
     /** `report` only: the collection of the record being reported. */
     reportCollection?: string
   }
-  /** The user opened an activity group's "View all" list. */
+  /**
+   * An interstitial's slot in the Activity feed was seen, once per slot until
+   * the feed is unmounted, with the same visibility rules and inactive-tab
+   * handling as `atmosphere:content:impression`. It counts the slot, even
+   * while it's still loading. An interstitial with nothing to show renders
+   * nothing, which never counts on native but may on web.
+   */
+  'atmosphere:interstitial:seen': AtmosphereMetricContext & {
+    interstitial: AtmosphereInterstitial
+    /** 0-based, in the feed's rows. */
+    position: number
+  }
+  /**
+   * The live now row above the Activity feed showed streams while the tab was
+   * in view, once per mount. It's at the top of the feed, so this assumes it
+   * was seen. Streams inside it don't log impressions.
+   */
+  'atmosphere:liveNow:seen': AtmosphereMetricContext & {
+    /** Streams in the row when it was first shown. */
+    streamCount: number
+  }
+  /**
+   * The user pressed the live now row's "Go live on Streamplace". Does not
+   * confirm Streamplace opened.
+   */
+  'atmosphere:liveNow:goLivePressed': AtmosphereMetricContext
+  /** The user opened an activity group's full list via its content count. */
   'atmosphere:activity:viewAll': AtmosphereMetricContext & {
     subjectCount: number
     collection: string
@@ -2041,7 +2122,7 @@ export type Events = {
   // === Video upload funnel (Frontend Spec section D) ===
   // Every event carries uploadId (client-generated UUID, ties one upload
   // session end-to-end) + engine (compression engine id, e.g.
-  // native:@bsky.app/video-compressor@0.3.2). jobId is added once the server
+  // native:@bsky.app/video-compressor@0.3.3). jobId is added once the server
   // returns it. Sizes / codecs / dimensions / timings only - never content.
   'video:upload:picked': {
     uploadId: string

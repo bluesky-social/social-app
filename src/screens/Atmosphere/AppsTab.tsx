@@ -4,6 +4,8 @@ import {useSharedValue, withTiming} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
+import {AppCardCompact} from '#/screens/Atmosphere/components/AppCard/AppCardCompact'
+import {useAtmosphereAppCategories} from '#/screens/Atmosphere/components/AppCard/appCategories'
 import {getAtmosphereApps} from '#/screens/Atmosphere/data/exploreData'
 import {useAtmosphereAppsQuery} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
@@ -15,8 +17,6 @@ import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {AppCard} from './components/AppCard'
-import {useAtmosphereAppCategories} from './components/appCategories'
 
 export function AtmosphereAppsTab() {
   const t = useTheme()
@@ -147,7 +147,7 @@ export function AtmosphereAppsTab() {
         <View style={[a.gap_md, a.px_lg]}>
           {apps.length ? (
             apps.map((app, index) => (
-              <AppCard
+              <AppCardCompact
                 key={app.id}
                 app={app}
                 metric={getAppMetric({

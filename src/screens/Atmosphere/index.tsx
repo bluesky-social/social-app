@@ -2,6 +2,7 @@ import {useRef} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {HITSLOP_10} from '#/lib/constants'
 import {
   type CommonNavigatorParams,
   type NativeStackScreenProps,
@@ -10,13 +11,15 @@ import {Pager, type PagerRef} from '#/view/com/pager/Pager'
 import {TabBar} from '#/view/com/pager/TabBar'
 import {NotFoundScreen} from '#/view/screens/NotFound'
 import {atoms as a, useTheme, web} from '#/alf'
+import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
+import {Button, ButtonIcon} from '#/components/Button'
+import * as Dialog from '#/components/Dialog'
+import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons/CircleInfo'
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {ActivityTab} from './ActivityTab'
 import {AtmosphereAppsTab} from './AppsTab'
-import {AtmosphereDiscoverTab} from './DiscoverTab'
-import {AtmosphereExploreTab} from './ExploreTab'
 import {AtmosphereMetricsScope} from './metrics/context'
 import {type AtmosphereTab} from './metrics/types'
 import {useTabMetrics} from './metrics/useTabMetrics'
@@ -24,7 +27,7 @@ import {useTabMetrics} from './metrics/useTabMetrics'
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'Atmosphere'>
 
 /** In pager order, matching the sections below. */
-const TABS: AtmosphereTab[] = ['discover', 'following', 'explore', 'apps']
+const TABS: AtmosphereTab[] = ['combined', 'apps']
 const APPS_TAB_INDEX = TABS.indexOf('apps')
 
 export function AtmosphereScreen({}: Props) {
@@ -38,18 +41,18 @@ export function AtmosphereScreen({}: Props) {
 }
 
 function AtmosphereScreenInner() {
+  const ax = useAnalytics()
   const t = useTheme()
   const {t: l} = useLingui()
   const pagerRef = useRef<PagerRef>(null)
   const tabMetrics = useTabMetrics(TABS)
+  const aboutDialogControl = Dialog.useDialogControl()
 
   const sections = [
-    {title: l`Discover`, component: <AtmosphereDiscoverTab />},
-    {title: l`Following`, component: <ActivityTab />},
     {
-      title: l`Explore`,
+      title: l`Activity`,
       component: (
-        <AtmosphereExploreTab
+        <ActivityTab
           onPressSeeMoreApps={() => {
             tabMetrics.onSeeMoreApps(APPS_TAB_INDEX)
             pagerRef.current?.setPage(APPS_TAB_INDEX)
@@ -97,7 +100,23 @@ function AtmosphereScreenInner() {
                   </View>
                 </View>
               </Layout.Header.Content>
-              <Layout.Header.Slot />
+              <Layout.Header.Slot>
+                <Button
+                  testID="atmosphereInfoButton"
+                  label={l`About the Atmosphere`}
+                  accessibilityHint={l`Opens a dialog with more information about the Atmosphere`}
+                  color="secondary"
+                  size="small"
+                  shape="round"
+                  hitSlop={HITSLOP_10}
+                  style={a.bg_transparent}
+                  onPress={() => {
+                    ax.metric('atmosphere:info:press', {})
+                    aboutDialogControl.open()
+                  }}>
+                  <ButtonIcon icon={InfoIcon} size="lg" />
+                </Button>
+              </Layout.Header.Slot>
             </Layout.Header.Outer>
             <TabBar
               testID="atmosphereTabBar"
@@ -117,6 +136,7 @@ function AtmosphereScreenInner() {
           </View>
         ))}
       </Pager>
+      <AboutAtmosphereDialog control={aboutDialogControl} />
     </Layout.Screen>
   )
 }
