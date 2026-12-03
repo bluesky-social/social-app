@@ -1,4 +1,6 @@
+import {useState} from 'react'
 import {type StyleProp, View, type ViewStyle} from 'react-native'
+import {useReducedMotion} from 'react-native-reanimated'
 import {Image} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
 import {moderateProfile} from '@bsky/sdk/moderation'
@@ -12,7 +14,7 @@ import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
+import {atoms as a, native, ThemeProvider, useTheme, utils, web} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
@@ -188,7 +190,16 @@ export function PhotoCard({
   )
 }
 
-/** Decorative previews of the next three photos and any remaining count. */
+/** How much further each tile slides from its right neighbor when spread. */
+const STACK_SPREAD = 6
+/** Settles with a slight overshoot, so the fan feels like it has some give. */
+const STACK_EASING = 'cubic-bezier(0.34, 1.4, 0.64, 1)'
+
+/**
+ * Decorative previews of the next three photos and any remaining count. On web,
+ * hovering fans the tiles out from the right. Clicks pass through to the cover
+ * link around it.
+ */
 function PhotoStack({
   images,
   photoCount,
@@ -197,17 +208,44 @@ function PhotoStack({
   photoCount: number
 }) {
   const t = useTheme()
+  const reducedMotion = useReducedMotion()
+  const [spread, setSpread] = useState(false)
   const previews = images.slice(1, 4)
   const remaining = Math.max(0, photoCount - 1 - previews.length)
   const tileCount = previews.length + (remaining > 0 ? 1 : 0)
   if (!tileCount) return null
 
-  const tileStyle = [
-    a.absolute,
-    a.overflow_hidden,
-    a.rounded_sm,
-    {width: 32, height: 32, borderWidth: 2, borderColor: t.palette.white},
-  ]
+  /*
+   * The rightmost tile stays anchored while the rest slide further left, and
+   * each tile turns a little from its own resting angle, more the further it
+   * is from the right. Both states use the same transform list so the browser
+   * can interpolate each function rather than a combined matrix.
+   */
+  const tileStyle = (index: number, rotate: number) => {
+    const fromRight = tileCount - 1 - index
+    return [
+      a.absolute,
+      a.overflow_hidden,
+      a.rounded_sm,
+      {
+        left: index * 14,
+        width: 32,
+        height: 32,
+        borderWidth: 2,
+        borderColor: t.palette.white,
+        transform: [
+          {translateX: spread ? -fromRight * STACK_SPREAD : 0},
+          {rotate: `${spread ? rotate + 3 - fromRight * 5 : rotate}deg`},
+        ],
+      },
+      !reducedMotion &&
+        web({
+          transitionProperty: 'transform',
+          transitionDuration: '300ms',
+          transitionTimingFunction: STACK_EASING,
+        }),
+    ]
+  }
 
   return (
     <View
@@ -215,18 +253,19 @@ function PhotoStack({
       accessible={false}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      pointerEvents="none"
+      {...web({
+        onPointerEnter: () => setSpread(true),
+        onPointerLeave: () => setSpread(false),
+      })}
       style={[
         a.absolute,
         {top: 16, right: 16, width: 32 + (tileCount - 1) * 14, height: 36},
+        native(a.pointer_events_none),
       ]}>
       {previews.map((image, index) => (
         <View
           key={`${index}:${image.thumbnail}`}
-          style={[
-            tileStyle,
-            {left: index * 14, transform: [{rotate: `${index * 6 - 10}deg`}]},
-          ]}>
+          style={tileStyle(index, index * 6 - 10)}>
           <Image
             source={{uri: image.thumbnail}}
             contentFit="cover"
@@ -239,14 +278,10 @@ function PhotoStack({
         <View
           testID="photoCardRemaining"
           style={[
-            tileStyle,
+            tileStyle(previews.length, 4),
             a.align_center,
             a.justify_center,
-            {
-              left: previews.length * 14,
-              backgroundColor: t.palette.contrast_100,
-              transform: [{rotate: '4deg'}],
-            },
+            {backgroundColor: t.palette.contrast_100},
           ]}>
           <Text style={[a.text_sm, a.font_bold, {color: t.palette.white}]}>
             +{remaining}

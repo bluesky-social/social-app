@@ -17,9 +17,12 @@ jest.mock('#/alf', () => ({
     palette: {white: '#fff', contrast_100: '#222', contrast_900: '#eee'},
   }),
   ThemeProvider: ({children}: {children: React.ReactNode}) => children,
+  native: () => undefined,
+  web: () => undefined,
   utils:
     jest.requireActual<typeof import('@bsky.app/alf')>('@bsky.app/alf').utils,
 }))
+jest.mock('react-native-reanimated', () => ({useReducedMotion: () => false}))
 jest.mock('expo-image', () => ({Image: () => null}))
 jest.mock('expo-linear-gradient', () => {
   const {View} =
