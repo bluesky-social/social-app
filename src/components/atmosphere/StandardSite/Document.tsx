@@ -10,6 +10,7 @@ import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
+import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
 import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
@@ -179,9 +180,12 @@ export function Document({
           )}
         </View>
       )}
-      <View style={[a.flex_row, a.align_center, a.gap_sm, a.px_lg, a.py_sm]}>
-        <LikeButton view={view} kind="recommend" testID="documentRecommend" />
-        <KnownLikers view={view} leadingProfiles={recommenders?.actors} />
+      <View style={[a.flex_row, a.align_center, a.gap_lg, a.px_lg, a.py_sm]}>
+        <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+          <LikeButton view={view} kind="recommend" testID="documentRecommend" />
+          <KnownLikers view={view} leadingProfiles={recommenders?.actors} />
+        </View>
+        <AtmosphereShareMenu item={view} />
         <View style={a.ml_auto}>
           <DocumentMenu view={view} author={author} />
         </View>

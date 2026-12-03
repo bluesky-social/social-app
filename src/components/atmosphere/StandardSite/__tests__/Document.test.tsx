@@ -74,6 +74,9 @@ jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: () => null,
 }))
+jest.mock('#/components/atmosphere/AtmosphereShareMenu', () => ({
+  AtmosphereShareMenu: () => null,
+}))
 
 const view = {
   uri: 'https://example.com/post',

@@ -15,10 +15,12 @@ import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
+import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
+import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
@@ -143,12 +145,16 @@ export function PhotoCard({
                 {caption}
               </Text>
             )}
-            <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-              <LikeButton
-                view={view}
-                kind="favorite"
-                testID="photoCardFavorite"
-              />
+            <View style={[a.flex_row, a.align_center, a.gap_lg]}>
+              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+                <LikeButton
+                  view={view}
+                  kind="favorite"
+                  testID="photoCardFavorite"
+                />
+                <KnownLikers view={view} />
+              </View>
+              <AtmosphereShareMenu item={view} />
               <AtmosphereCardMenu
                 inline
                 transparent

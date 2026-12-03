@@ -4,11 +4,9 @@ import {parseAtUriString} from '@atproto/syntax'
 import {useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
-import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {type NavigationProp} from '#/lib/routes/types'
-import {shareUrl} from '#/lib/sharing'
-import {useRequireAuth, useSession} from '#/state/session'
+import {useSession} from '#/state/session'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {
   useAtmosphereContentContext,
@@ -16,20 +14,15 @@ import {
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
+import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
 import {Button, ButtonIcon} from '#/components/Button'
-import {useDialogControl} from '#/components/Dialog'
-import {SendViaChatDialog} from '#/components/dms/dialogs/ShareViaChatDialog'
 import {type ItemFocusProps} from '#/components/Gallery'
-import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ArrowOutOfBoxIcon} from '#/components/icons/ArrowOutOfBox'
-import {Mark as BlueskyIcon} from '#/components/icons/brands/Mark'
-import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
 import {Clipboard_Stroke2_Corner2_Rounded as ClipboardIcon} from '#/components/icons/Clipboard'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as EllipsisIcon} from '#/components/icons/DotGrid'
 import {
   EmojiSad_Stroke2_Corner0_Rounded as EmojiSad,
   EmojiSmile_Stroke2_Corner0_Rounded as EmojiSmile,
 } from '#/components/icons/Emoji'
-import {PaperPlane_Stroke2_Corner0_Rounded as PaperPlaneIcon} from '#/components/icons/PaperPlane'
 import {Person_Stroke2_Corner0_Rounded as PersonIcon} from '#/components/icons/Person'
 import {SquareArrowTopRight_Stroke2_Corner0_Rounded as ExternalLinkIcon} from '#/components/icons/Square'
 import {Warning_Stroke2_Corner0_Rounded as WarningIcon} from '#/components/icons/Warning'
@@ -40,10 +33,8 @@ import {
   useGlobalReportDialogControl,
 } from '#/components/moderation/ReportDialog'
 import * as Toast from '#/components/Toast'
-import {useAgeAssurance} from '#/ageAssurance'
 import {useAnalytics} from '#/analytics'
 import {type Metrics} from '#/analytics/metrics'
-import {IS_WEB} from '#/env'
 import {type app, place, site, social} from '#/lexicons'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 
@@ -118,10 +109,6 @@ export function AtmosphereCardMenu({
   const navigation = useNavigation<NavigationProp>()
   const openLink = useOpenLink({preferNativeApp: type === 'photo'})
   const {hasSession} = useSession()
-  const aa = useAgeAssurance()
-  const requireAuth = useRequireAuth()
-  const {openComposer} = useOpenComposer()
-  const sendViaChatControl = useDialogControl()
   const ax = useAnalytics()
   const logProfilePress = useLogProfilePress('cardMenu')
   const content = useAtmosphereContentContext()
@@ -145,6 +132,8 @@ export function AtmosphereCardMenu({
   const reportDialogControl = useGlobalReportDialogControl()
   const getReportCopy = useGetCopyForSubject()
   const [devModeEnabled] = useDevMode()
+  const sharing = useAtmosphereShareMenu(item)
+  const includeSharing = type === 'publication' || type === 'livestream'
   let labels: {trigger: string; view: string; report: string}
   switch (type) {
     case 'article': {
@@ -206,9 +195,6 @@ export function AtmosphereCardMenu({
     }
   }
 
-  const canSendViaChat = hasSession && aa.state.access === aa.Access.Full
-  const shareLabel = IS_WEB ? l`Copy link` : l`Share`
-
   const reportTargets = getAssociatedReportSubjects(item.associatedRefs).filter(
     ({parsedSubject}) =>
       'nsid' in parsedSubject && reportableTypes.includes(parsedSubject.nsid),
@@ -262,47 +248,12 @@ export function AtmosphereCardMenu({
           )}
         </Menu.Trigger>
         <Menu.Outer>
-          <Menu.Group>
-            <Menu.Item
-              testID="atmosphereCardShare"
-              label={shareLabel}
-              onPress={() => {
-                logAction(IS_WEB ? 'copyLink' : 'share')
-                sendFeedback?.('app.bsky.feed.defs#interactionShare')
-                void shareUrl(item.uri)
-              }}>
-              <Menu.ItemText>{shareLabel}</Menu.ItemText>
-              <Menu.ItemIcon
-                icon={IS_WEB ? ChainLinkIcon : ArrowOutOfBoxIcon}
-                position="right"
-              />
-            </Menu.Item>
-            <Menu.Item
-              testID="atmosphereCardCreatePost"
-              label={l`Create post`}
-              onPress={() => {
-                logAction('createPost')
-                requireAuth(() =>
-                  openComposer({text: item.uri, logContext: 'Other'}),
-                )
-              }}>
-              <Menu.ItemText>{l`Post to Bluesky`}</Menu.ItemText>
-              <Menu.ItemIcon icon={BlueskyIcon} position="right" />
-            </Menu.Item>
-            {canSendViaChat && (
-              <Menu.Item
-                testID="atmosphereCardSendViaChat"
-                label={l`Send via chat`}
-                onPress={() => {
-                  logAction('sendViaChat')
-                  sendViaChatControl.open()
-                }}>
-                <Menu.ItemText>{l`Send via chat`}</Menu.ItemText>
-                <Menu.ItemIcon icon={PaperPlaneIcon} position="right" />
-              </Menu.Item>
-            )}
-          </Menu.Group>
-          <Menu.Divider />
+          {includeSharing && (
+            <>
+              {sharing.items}
+              <Menu.Divider />
+            </>
+          )}
           {sendFeedback && hasSession && (
             <>
               <Menu.Group>
@@ -443,17 +394,7 @@ export function AtmosphereCardMenu({
             </>
           )}
         </Menu.Outer>
-        {/* Outside Menu.Outer so it stays mounted after the menu closes. */}
-        <SendViaChatDialog
-          control={sendViaChatControl}
-          onSelectChat={conversation => {
-            sendFeedback?.('app.bsky.feed.defs#interactionShare')
-            navigation.navigate('MessagesConversation', {
-              conversation,
-              text: item.uri,
-            })
-          }}
-        />
+        {includeSharing && sharing.dialog}
       </Menu.Root>
     </View>
   )
