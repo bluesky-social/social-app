@@ -73,6 +73,7 @@ export function AtmosphereCardMenu({
   author,
   focusProps,
   inline = false,
+  transparent = false,
   offsetY = 0,
   offsetX = 0,
   children,
@@ -97,6 +98,8 @@ export function AtmosphereCardMenu({
    * pinned to the card's top-right corner. The offsets are then ignored.
    */
   inline?: boolean
+  /** Only shows the dots at rest, with a background on hover or press. */
+  transparent?: boolean
   /**
    * Distance from the card's top edge.
    */
@@ -247,6 +250,7 @@ export function AtmosphereCardMenu({
               shape="round"
               color="secondary"
               variant="ghost"
+              style={transparent && a.bg_transparent}
               hitSlop={8}
               tabIndex={focusProps?.tabIndex}
               onFocus={() => {

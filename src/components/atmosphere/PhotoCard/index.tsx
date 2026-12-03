@@ -151,6 +151,7 @@ export function PhotoCard({
               />
               <AtmosphereCardMenu
                 inline
+                transparent
                 type="photo"
                 item={view}
                 reportableTypes={[social.grain.gallery.$type]}

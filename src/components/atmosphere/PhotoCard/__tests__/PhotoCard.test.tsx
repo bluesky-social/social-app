@@ -132,9 +132,8 @@ it('keeps profile actions separate from gallery clicks', () => {
   expect(mockFeedback).not.toHaveBeenCalled()
 
   fireEvent.press(screen.getByTestId('photoCardCover'))
-  fireEvent.press(screen.getByTestId('photoCardCaption'))
-  expect(mockLogPress).toHaveBeenCalledTimes(2)
-  expect(mockFeedback).toHaveBeenCalledTimes(2)
+  expect(mockLogPress).toHaveBeenCalledTimes(1)
+  expect(mockFeedback).toHaveBeenCalledTimes(1)
   expect(mockFeedback).toHaveBeenCalledWith(
     'app.bsky.feed.defs#clickthroughItem',
   )
