@@ -1,3 +1,4 @@
+import {router} from '#/routes'
 import {moderationPushDestination, parseModerationPush} from '../moderation'
 
 const base = {
@@ -29,12 +30,26 @@ describe('moderation push routing', () => {
     })
   })
 
-  it('routes standing changes to the account tab', () => {
+  it('routes standing changes to the account status dialog', () => {
     const payload = parseModerationPush({...base, section: 'accountStatus'})
     expect(payload && moderationPushDestination(payload)).toEqual({
       name: 'ModerationInbox',
-      params: {tab: 'account'},
+      params: {tab: 'account', status: 'open'},
     })
+  })
+
+  it('preserves the account status action when building and parsing a URL', () => {
+    const payload = parseModerationPush({...base, section: 'accountStatus'})
+    if (!payload) throw new Error('Expected a valid account status push')
+    const destination = moderationPushDestination(payload)
+    const path = router.matchName(destination.name)?.build(destination.params)
+
+    expect(path).toBe('/moderation/inbox?tab=account&status=open')
+    if (!path) throw new Error('Expected an account status URL')
+    expect(router.matchPath(path)).toEqual([
+      'ModerationInbox',
+      {tab: 'account', status: 'open'},
+    ])
   })
 
   it('rejects malformed or foreign targets', () => {

@@ -74,6 +74,9 @@ export function moderationPushDestination(
         },
       }
     case 'accountStatus':
-      return {name: 'ModerationInbox', params: {tab: 'account'}}
+      return {
+        name: 'ModerationInbox',
+        params: {tab: 'account', status: 'open'},
+      }
   }
 }

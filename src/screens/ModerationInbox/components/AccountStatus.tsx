@@ -1,3 +1,4 @@
+import {useEffect, useEffectEvent, useRef} from 'react'
 import {Pressable, View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
@@ -18,10 +19,14 @@ export function AccountStatus({
   status,
   enforcement,
   hasActiveStrikes,
+  autoOpen = false,
+  onAutoOpen,
 }: {
   status: 'good' | 'warning' | 'atRisk'
   enforcement?: AccountEnforcement
   hasActiveStrikes?: boolean
+  autoOpen?: boolean
+  onAutoOpen?: () => void
 }) {
   const t = useTheme()
   const {i18n, t: l} = useLingui()
@@ -29,6 +34,28 @@ export function AccountStatus({
   const markSeen = useUpdateModerationInboxSeenMutation({silent: true})
 
   const control = Prompt.usePromptControl()
+  const didAutoOpen = useRef(false)
+
+  const onPress = () => {
+    ax.metric('moderation:inbox:viewAccountStatus', {status})
+    control.open()
+    markSeen.mutate({sections: ['accountStatus']})
+  }
+
+  const openFromLink = useEffectEvent(() => {
+    onPress()
+    onAutoOpen?.()
+  })
+
+  useEffect(() => {
+    if (!autoOpen) {
+      didAutoOpen.current = false
+      return
+    }
+    if (didAutoOpen.current) return
+    didAutoOpen.current = true
+    openFromLink()
+  }, [autoOpen])
 
   const isTakenDown = enforcement?.state === 'takendown'
   const isSuspended = enforcement?.state === 'suspended'
@@ -132,11 +159,7 @@ export function AccountStatus({
         accessibilityRole="button"
         accessibilityLabel={l`Show account status`}
         accessibilityHint=""
-        onPress={() => {
-          ax.metric('moderation:inbox:viewAccountStatus', {status})
-          control.open()
-          markSeen.mutate({sections: ['accountStatus']})
-        }}
+        onPress={onPress}
         style={[
           a.p_lg,
           a.flex_row,
