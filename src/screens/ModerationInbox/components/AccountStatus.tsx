@@ -4,10 +4,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {useUpdateModerationInboxSeenMutation} from '#/state/queries/moderation-inbox'
 import {atoms as a, useTheme} from '#/alf'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
-import {
-  CircleCheck_Stroke2_Corner0_Rounded as CircleCheckIcon,
-  CircleInfo_Stroke2_Corner0_Rounded as CircleInfoIcon,
-} from '#/components/icons/Circle'
+import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfoIcon} from '#/components/icons/Circle'
 import {ExclamationCircle_Stroke2_Corner0_Rounded as ExclamationCircleIcon} from '#/components/icons/ExclamationCircle'
 import * as Prompt from '#/components/Prompt'
 import {Text} from '#/components/Typography'
@@ -32,18 +29,11 @@ export function AccountStatus({
 
   const isTakenDown = enforcement?.state === 'takendown'
   const isSuspended = enforcement?.state === 'suspended'
+  if (status === 'good') return null
+
   const isSerious = status === 'atRisk' || isTakenDown || isSuspended
-  const isGood = status === 'good' && !isSerious
-  const Icon = isSerious
-    ? ExclamationCircleIcon
-    : isGood
-      ? CircleCheckIcon
-      : CircleInfoIcon
-  const iconColor = isSerious
-    ? t.palette.negative_500
-    : isGood
-      ? t.palette.positive_500
-      : t.palette.yellow
+  const Icon = isSerious ? ExclamationCircleIcon : CircleInfoIcon
+  const iconColor = isSerious ? t.palette.negative_500 : t.palette.yellow
 
   const title = isTakenDown
     ? l`Your account has been suspended`
@@ -53,11 +43,9 @@ export function AccountStatus({
         ? l`Your account is at risk of permanent suspension`
         : status === 'atRisk'
           ? l`Your account may be suspended or at risk of suspension`
-          : isGood
-            ? l`Your account is in good standing`
-            : hasActiveStrikes
-              ? l`Your account has strikes against it`
-              : l`Your account has moderation actions`
+          : hasActiveStrikes
+            ? l`Your account has strikes against it`
+            : l`Your account has moderation actions`
   const description = isTakenDown ? (
     <Trans>
       Your account is suspended on Bluesky. See your notices for details and
@@ -84,11 +72,6 @@ export function AccountStatus({
       Your account may already be suspended or at risk of suspension. See your
       notices for details.
     </Trans>
-  ) : isGood ? (
-    <Trans>
-      There are no restrictions on your account. Repeated or serious violations
-      of our Community Guidelines will lead to suspension.
-    </Trans>
   ) : hasActiveStrikes ? (
     <Trans>
       We’ve taken action on your account for violating our Community Guidelines,
@@ -110,7 +93,7 @@ export function AccountStatus({
         })}
       </Trans>
     ) : null
-  const disclaimer = isGood ? null : hasActiveStrikes ? (
+  const disclaimer = hasActiveStrikes ? (
     isTakenDown || isSuspended ? (
       <Trans>
         Your account has strikes against it. Strikes come off your record over
