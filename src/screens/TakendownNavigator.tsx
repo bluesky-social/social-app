@@ -14,6 +14,7 @@ import {ModerationInboxNoticeDetailsScreen} from '#/screens/ModerationInbox/Noti
 import {ModerationInboxReportDetailsScreen} from '#/screens/ModerationInbox/Report'
 import {ModerationInboxSettingsScreen} from '#/screens/ModerationInbox/Settings'
 import {Takendown} from '#/screens/Takendown'
+import {useTheme} from '#/alf'
 import {InAppBrowserConsentDialog} from '#/components/dialogs/InAppBrowserConsent'
 import {Outlet as PortalOutlet} from '#/components/Portal'
 import {IS_NATIVE} from '#/env'
@@ -45,6 +46,7 @@ function TakendownHome() {
 }
 
 export function TakendownNavigator() {
+  const t = useTheme()
   const {showLoggedOut} = useLoggedOutView()
   const {setShowLoggedOut} = useLoggedOutViewControls()
   return (
@@ -52,7 +54,8 @@ export function TakendownNavigator() {
       {showLoggedOut ? (
         <LoggedOut onDismiss={() => setShowLoggedOut(false)} />
       ) : (
-        <Stack.Navigator screenOptions={{headerShown: false}}>
+        <Stack.Navigator
+          screenOptions={{headerShown: false, contentStyle: t.atoms.bg}}>
           <Stack.Screen name="Takendown" component={TakendownHome} />
           <Stack.Screen
             name="ModerationInbox"
