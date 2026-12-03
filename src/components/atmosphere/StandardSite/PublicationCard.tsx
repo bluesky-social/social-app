@@ -250,20 +250,22 @@ function Subscribers({view}: {view: PublicationView}) {
 
   if (!count && !profiles.length) return null
 
+  const formattedCount = formatCount(i18n, count)
+  const formattedKnownCount = formatCount(i18n, knownCount)
   const details = [
     count > 0 &&
       l({
         message: plural(count, {
-          one: `${formatCount(i18n, count)} subscriber`,
-          other: `${formatCount(i18n, count)} subscribers`,
+          one: `${formattedCount} subscriber`,
+          other: `${formattedCount} subscribers`,
         }),
         comment: 'Number of people subscribed to a publication.',
       }),
     knownCount > 0 &&
       l({
         message: plural(knownCount, {
-          one: `${formatCount(i18n, knownCount)} you follow`,
-          other: `${formatCount(i18n, knownCount)} you follow`,
+          one: `${formattedKnownCount} you follow`,
+          other: `${formattedKnownCount} you follow`,
         }),
         comment:
           'How many of a publication’s subscribers the viewer follows, after the number of subscribers, e.g. “31 subscribers · 2 you follow”.',
