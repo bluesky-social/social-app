@@ -477,21 +477,29 @@ function StoryCard({
 
   return (
     <View
-      style={{
-        width: CARD_WIDTH,
-        paddingTop: 44 / 3,
-        paddingHorizontal: 16,
-        paddingBottom: 14,
-        borderRadius: 80 / 3,
-        borderCurve: 'continuous',
-        backgroundColor: c.background,
-        borderWidth: StyleSheet.hairlineWidth * 2,
-        borderColor: c.outline,
-        shadowColor: '#002878',
-        shadowOpacity: 0.28,
-        shadowRadius: 27,
-        shadowOffset: {width: 0, height: 10},
-      }}>
+      style={[
+        {
+          width: CARD_WIDTH,
+          paddingTop: 44 / 3,
+          paddingHorizontal: 16,
+          paddingBottom: 14,
+          borderRadius: 80 / 3,
+          borderCurve: 'continuous',
+          backgroundColor: c.background,
+          borderWidth: StyleSheet.hairlineWidth * 2,
+          borderColor: c.outline,
+          shadowColor: '#002878',
+          shadowOpacity: 0.28,
+          shadowRadius: 27,
+          shadowOffset: {width: 0, height: 10},
+        },
+        /*
+         * Android ignores the shadow props above and leaves elevation shadows
+         * out of captures, so it gets a box shadow, small enough to fade out
+         * within the card-only image's margin.
+         */
+        android({boxShadow: '0 4px 16px rgba(0, 40, 120, 0.2)'}),
+      ]}>
       <Butterfly />
       <View
         style={[
