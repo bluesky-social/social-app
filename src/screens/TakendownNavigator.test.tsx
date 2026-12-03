@@ -6,6 +6,9 @@ import {TakendownNavigator} from './TakendownNavigator'
 let mockShowLoggedOut = false
 
 jest.mock('#/env', () => ({IS_NATIVE: true}))
+jest.mock('#/alf', () => ({
+  useTheme: () => ({atoms: {bg: {backgroundColor: '#fff'}}}),
+}))
 jest.mock('#/lib/hooks/useNotificationHandler', () => ({
   useNotificationsHandler: () => {},
 }))
