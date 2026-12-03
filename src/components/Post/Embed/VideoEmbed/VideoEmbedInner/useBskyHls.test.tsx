@@ -94,7 +94,7 @@ function setup() {
     useBskyHls({
       playlist: 'https://video.example/playlist.m3u8',
       videoRef: {current: video as unknown as HTMLVideoElement},
-      startTime: 3,
+      startTimeRef: {current: 3},
       setError,
       setHasSubtitleTrack,
       setLoading,

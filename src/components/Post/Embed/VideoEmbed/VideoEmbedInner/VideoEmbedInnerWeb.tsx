@@ -1,4 +1,4 @@
-import {useCallback, useId, useRef, useState} from 'react'
+import {useId, useRef, useState} from 'react'
 import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
@@ -22,22 +22,21 @@ export function VideoEmbedInnerWeb({
   active,
   setActive,
   onScreen,
-  lastKnownTime,
+  lastKnownTime: lastKnownTimeRef,
   onPlaybackStart,
   onPlaybackProgress,
   onPlaybackStateChange,
-  onPlaybackEnd,
 }: VideoEmbedInnerWebProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [focused, setFocused] = useState(false)
   const [hasSubtitleTrack, setHasSubtitleTrack] = useState(false)
-  const [hlsLoading, setHlsLoading] = useState(false)
+  const [loading, setLoading] = useState(false)
   const figId = useId()
   const {t: l} = useLingui()
   const [isFullscreen] = useFullscreen(containerRef)
   const isGif = embed.presentation === 'gif'
-  const reportDialogMetadata = useReportDialogMetadataContext()
+  const reportDialogMetadataRef = useReportDialogMetadataContext()
   const playbackStartTrackedRef = useRef(false)
 
   // send error up to error boundary
@@ -50,10 +49,10 @@ export function VideoEmbedInnerWeb({
   const player = useBskyHls({
     playlist: embed.playlist,
     videoRef,
-    startTime: lastKnownTime.current,
+    startTimeRef: lastKnownTimeRef,
     setError,
     setHasSubtitleTrack,
-    setLoading: setHlsLoading,
+    setLoading,
     updateCuePositions,
   })
 
@@ -74,7 +73,7 @@ export function VideoEmbedInnerWeb({
             aria-labelledby={embed.alt ? figId : undefined}
             onTimeUpdate={e => {
               const currentTime = e.currentTarget.currentTime
-              lastKnownTime.current = currentTime
+              lastKnownTimeRef.current = currentTime
               onPlaybackProgress(currentTime)
               if (
                 !playbackStartTrackedRef.current &&
@@ -85,11 +84,12 @@ export function VideoEmbedInnerWeb({
               }
               if (
                 !isGif &&
-                reportDialogMetadata &&
+                reportDialogMetadataRef &&
                 Number.isFinite(currentTime) &&
                 currentTime >= 0
               ) {
-                reportDialogMetadata.current.videoTimestampSeconds = currentTime
+                reportDialogMetadataRef.current.videoTimestampSeconds =
+                  currentTime
               }
             }}
             onPlaying={() => onPlaybackStateChange('playing')}
@@ -100,7 +100,6 @@ export function VideoEmbedInnerWeb({
                 onPlaybackStateChange('playing')
               }
             }}
-            onEnded={onPlaybackEnd}
             loop
           />
           {embed.alt && (
@@ -121,7 +120,7 @@ export function VideoEmbedInnerWeb({
           setActive={setActive}
           focused={focused}
           setFocused={setFocused}
-          hlsLoading={hlsLoading}
+          loading={loading}
           onScreen={onScreen}
           fullscreenRef={containerRef}
           hasSubtitleTrack={hasSubtitleTrack}
@@ -148,34 +147,30 @@ function useCuePositions(videoRef: React.RefObject<HTMLVideoElement | null>) {
    *   new cues
    * - VideoControls effect: updates positioning when controls show/hide
    */
-  const updateCuePositions = useCallback(
-    (controlsVisible?: boolean) => {
-      if (controlsVisible != null) {
-        // save controlsVisible state so that when it's called as cues load,
-        // the most recent value is used (as we won't know the control state there)
-        controlsVisibleRef.current = controlsVisible
-      }
-      // magic numbers: cue position, % from top of video
-      const line = controlsVisibleRef.current ? 70 : 85
-      const video = videoRef.current
-      if (!video) return
-      for (let i = 0; i < video.textTracks.length; i++) {
-        const track = video.textTracks[i]
-        if (track.cues) {
-          for (let j = 0; j < track.cues.length; j++) {
-            const cue = track.cues[j] as VTTCue
-            cue.snapToLines = false
-            cue.line = line
-          }
-        }
-        // toggle track mode to force the browser to re-render active cues
-        if (track.mode === 'showing') {
-          track.mode = 'hidden'
-          track.mode = 'showing'
+  return (controlsVisible?: boolean) => {
+    if (controlsVisible != null) {
+      // save controlsVisible state so that when it's called as cues load,
+      // the most recent value is used (as we won't know the control state there)
+      controlsVisibleRef.current = controlsVisible
+    }
+    // magic numbers: cue position, % from top of video
+    const line = controlsVisibleRef.current ? 70 : 85
+    const video = videoRef.current
+    if (!video) return
+    for (let i = 0; i < video.textTracks.length; i++) {
+      const track = video.textTracks[i]
+      if (track.cues) {
+        for (let j = 0; j < track.cues.length; j++) {
+          const cue = track.cues[j] as VTTCue
+          cue.snapToLines = false
+          cue.line = line
         }
       }
-    },
-    [videoRef],
-  )
-  return updateCuePositions
+      // toggle track mode to force the browser to re-render active cues
+      if (track.mode === 'showing') {
+        track.mode = 'hidden'
+        track.mode = 'showing'
+      }
+    }
+  }
 }

@@ -10,7 +10,7 @@ export type ControlsProps = {
   setFocused: (focused: boolean) => void
   onScreen: boolean
   fullscreenRef: React.RefObject<HTMLDivElement | null>
-  hlsLoading: boolean
+  loading: boolean
   hasSubtitleTrack: boolean
   isGif: boolean
   altText?: string

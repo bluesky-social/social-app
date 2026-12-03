@@ -1,8 +1,6 @@
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {Pressable, View} from 'react-native'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
-import {Trans} from '@lingui/react/macro'
+import {Trans, useLingui} from '@lingui/react/macro'
 
 import {formatTime} from '#/lib/media/video/formatTime'
 import {clamp} from '#/lib/numbers'
@@ -47,7 +45,7 @@ export function Controls({
   setFocused,
   onScreen,
   fullscreenRef,
-  hlsLoading,
+  loading,
   hasSubtitleTrack,
   isGif,
   altText,
@@ -67,7 +65,7 @@ export function Controls({
     canPlay,
   } = useVideoElement(videoRef)
   const t = useTheme()
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const subtitlesEnabled = useSubtitlesEnabled()
   const setSubtitlesEnabled = useSetSubtitlesEnabled()
   const {
@@ -78,34 +76,25 @@ export function Controls({
   const [isFullscreen, toggleFullscreen] = useFullscreen(fullscreenRef)
   const {state: hasFocus, onIn: onFocus, onOut: onBlur} = useInteractionState()
   const [interactingViaKeypress, setInteractingViaKeypress] = useState(false)
-  const showSpinner = hlsLoading || buffering
+  const showSpinner = loading || buffering
   const {
     state: volumeHovered,
     onIn: onVolumeHover,
     onOut: onVolumeEndHover,
   } = useInteractionState()
 
-  const onKeyDown = useCallback(() => {
-    setInteractingViaKeypress(true)
-  }, [])
-
   useEffect(() => {
-    if (interactingViaKeypress) {
-      document.addEventListener('click', () => setInteractingViaKeypress(false))
-      return () => {
-        document.removeEventListener('click', () =>
-          setInteractingViaKeypress(false),
-        )
-      }
-    }
+    if (!interactingViaKeypress) return
+    const onClick = () => setInteractingViaKeypress(false)
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
   }, [interactingViaKeypress])
 
   useEffect(() => {
-    if (isFullscreen) {
-      document.documentElement.style.scrollbarGutter = 'unset'
-      return () => {
-        document.documentElement.style.removeProperty('scrollbar-gutter')
-      }
+    if (!isFullscreen) return
+    document.documentElement.style.scrollbarGutter = 'unset'
+    return () => {
+      document.documentElement.style.removeProperty('scrollbar-gutter')
     }
   }, [isFullscreen])
 
@@ -121,13 +110,12 @@ export function Controls({
   const isWithinMessage = useIsWithinMessage()
   const autoplayDisabled = useAutoplayDisabled() || isWithinMessage
   useEffect(() => {
-    if (active) {
-      // GIFs play immediately, videos wait until onScreen
-      if (onScreen || isGif) {
-        if (!autoplayDisabled) play()
-      } else {
-        pause()
-      }
+    if (!active) return
+    // GIFs play immediately, videos wait until onScreen
+    if (onScreen || isGif) {
+      if (!autoplayDisabled) play()
+    } else {
+      pause()
     }
   }, [onScreen, pause, active, play, autoplayDisabled, isGif])
 
@@ -141,143 +129,120 @@ export function Controls({
   }, [hasSubtitleTrack, subtitlesEnabled, setSubtitles, canPlay])
 
   // clicking on any button should focus the player, if it's not already focused
-  const drawFocus = useCallback(() => {
-    if (!active) {
-      setActive()
-    }
+  const drawFocus = () => {
+    if (!active) setActive()
     setFocused(true)
-  }, [active, setActive, setFocused])
+  }
 
-  const onPressEmptySpace = useCallback(() => {
+  const onPressEmptySpace = () => {
     if (!focused) {
       drawFocus()
       if (autoplayDisabled) play()
     } else {
       togglePlayPause()
     }
-  }, [togglePlayPause, drawFocus, focused, autoplayDisabled, play])
+  }
 
-  const onPressPlayPause = useCallback(() => {
+  const onPressPlayPause = () => {
     drawFocus()
     togglePlayPause()
-  }, [drawFocus, togglePlayPause])
+  }
 
-  const onPressSubtitles = useCallback(() => {
+  const onPressSubtitles = () => {
     drawFocus()
     setSubtitlesEnabled(!subtitlesEnabled)
-  }, [drawFocus, setSubtitlesEnabled, subtitlesEnabled])
+  }
 
-  const onPressFullscreen = useCallback(() => {
+  const onPressFullscreen = () => {
     drawFocus()
     toggleFullscreen()
-  }, [drawFocus, toggleFullscreen])
+  }
 
-  const onSeek = useCallback(
-    (time: number) => {
-      if (!videoRef.current) return
-      // Avoid fastSeek on Firefox - it seeks video to the nearest keyframe
-      // but keeps audio at the precise time, causing audio/video desync
-      if (videoRef.current.fastSeek && !IS_WEB_FIREFOX) {
-        videoRef.current.fastSeek(time)
-      } else {
-        videoRef.current.currentTime = time
-      }
-    },
-    [videoRef],
-  )
+  const onSeek = (time: number) => {
+    if (!videoRef.current) return
+    // Avoid fastSeek on Firefox - it seeks video to the nearest keyframe
+    // but keeps audio at the precise time, causing audio/video desync
+    if (videoRef.current.fastSeek && !IS_WEB_FIREFOX) {
+      videoRef.current.fastSeek(time)
+    } else {
+      videoRef.current.currentTime = time
+    }
+  }
 
   const playStateBeforeSeekRef = useRef(false)
 
-  const onSeekStart = useCallback(() => {
+  const onSeekStart = () => {
     drawFocus()
     playStateBeforeSeekRef.current = playing
     pause()
-  }, [playing, pause, drawFocus])
+  }
 
-  const onSeekEnd = useCallback(() => {
-    if (playStateBeforeSeekRef.current) {
-      play()
-    }
-  }, [play])
+  const onSeekEnd = () => {
+    if (playStateBeforeSeekRef.current) play()
+  }
 
-  const seekLeft = useCallback(() => {
-    if (!videoRef.current) return
-
-    const currentTime = videoRef.current.currentTime
-
-    const duration = videoRef.current.duration || 0
-    onSeek(clamp(currentTime - 5, 0, duration))
-  }, [onSeek, videoRef])
-
-  const seekRight = useCallback(() => {
-    if (!videoRef.current) return
-
-    const currentTime = videoRef.current.currentTime
-
-    const duration = videoRef.current.duration || 0
-    onSeek(clamp(currentTime + 5, 0, duration))
-  }, [onSeek, videoRef])
+  const seekBy = (seconds: number) => {
+    const video = videoRef.current
+    if (!video) return
+    onSeek(clamp(video.currentTime + seconds, 0, video.duration || 0))
+  }
 
   const [showCursor, setShowCursor] = useState(true)
   const cursorTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const onPointerMoveEmptySpace = useCallback(() => {
-    setShowCursor(true)
-    if (cursorTimeoutRef.current) {
+  // ends the touch hover state a few seconds after the finger lifts
+  const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(
+    () => () => {
       clearTimeout(cursorTimeoutRef.current)
-    }
+      clearTimeout(hoverTimeoutRef.current)
+    },
+    [],
+  )
+
+  const onPointerMoveEmptySpace = () => {
+    setShowCursor(true)
+    clearTimeout(cursorTimeoutRef.current)
     cursorTimeoutRef.current = setTimeout(() => {
       setShowCursor(false)
       onEndHover()
     }, 2000)
-  }, [onEndHover])
-  const onPointerLeaveEmptySpace = useCallback(() => {
+  }
+  const onPointerLeaveEmptySpace = () => {
     setShowCursor(false)
-    if (cursorTimeoutRef.current) {
-      clearTimeout(cursorTimeoutRef.current)
+    clearTimeout(cursorTimeoutRef.current)
+  }
+
+  /*
+   * These trigger the hover state. On touch, the hover state sticks around
+   * for a bit after the tap, and if the controls aren't showing, the first
+   * tap should *only* show the controls and not activate anything.
+   */
+  const onPointerDown = (evt: React.PointerEvent<HTMLDivElement>) => {
+    if (evt.pointerType !== 'mouse' && !hovered) {
+      evt.preventDefault()
     }
-  }, [])
+    clearTimeout(hoverTimeoutRef.current)
+  }
 
-  // these are used to trigger the hover state. on mobile, the hover state
-  // should stick around for a bit after they tap, and if the controls aren't
-  // present this initial tab should *only* show the controls and not activate anything
-
-  const onPointerDown = useCallback(
-    (evt: React.PointerEvent<HTMLDivElement>) => {
-      if (evt.pointerType !== 'mouse' && !hovered) {
-        evt.preventDefault()
-      }
-      clearTimeout(timeoutRef.current)
-    },
-    [hovered],
-  )
-
-  const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-
-  const onHoverWithTimeout = useCallback(() => {
+  const onHoverWithTimeout = () => {
     onHover()
-    clearTimeout(timeoutRef.current)
-  }, [onHover])
+    clearTimeout(hoverTimeoutRef.current)
+  }
 
-  const onEndHoverWithTimeout = useCallback(
-    (evt: React.PointerEvent<HTMLDivElement>) => {
-      // if touch, end after 3s
-      // if mouse, end immediately
-      if (evt.pointerType !== 'mouse') {
-        setTimeout(onEndHover, 3000)
-      } else {
-        onEndHover()
-      }
-    },
-    [onEndHover],
-  )
+  const onEndHoverWithTimeout = (evt: React.PointerEvent<HTMLDivElement>) => {
+    if (evt.pointerType !== 'mouse') {
+      clearTimeout(hoverTimeoutRef.current)
+      hoverTimeoutRef.current = setTimeout(onEndHover, 3000)
+    } else {
+      onEndHover()
+    }
+  }
 
   const showControls =
     ((focused || autoplayDisabled) && !playing) ||
     (interactingViaKeypress ? hasFocus : hovered)
 
-  // adjust subtitle cue positioning to avoid occlusion by controls
-  // uses percentage-based positioning (snapToLines=false) so wrapped
-  // multi-line cues grow upward instead of extending offscreen
+  // move subtitle cues up while the controls would cover them
   useEffect(() => {
     updateCuePositions(showControls)
   }, [showControls, updateCuePositions])
@@ -312,18 +277,14 @@ export function Controls({
       onPointerDown={onPointerDown}
       onFocus={onFocus}
       onBlur={onBlur}
-      onKeyDown={onKeyDown}>
+      onKeyDown={() => setInteractingViaKeypress(true)}>
       <Pressable
         accessibilityRole="button"
         onPointerEnter={onPointerMoveEmptySpace}
         onPointerMove={onPointerMoveEmptySpace}
         onPointerLeave={onPointerLeaveEmptySpace}
         accessibilityLabel={
-          !focused
-            ? _(msg`Unmute video`)
-            : playing
-              ? _(msg`Pause video`)
-              : _(msg`Play video`)
+          !focused ? l`Unmute video` : playing ? l`Pause video` : l`Play video`
         }
         accessibilityHint=""
         style={[
@@ -354,8 +315,7 @@ export function Controls({
             onSeek={onSeek}
             onSeekStart={onSeekStart}
             onSeekEnd={onSeekEnd}
-            seekLeft={seekLeft}
-            seekRight={seekRight}
+            seekBy={seekBy}
             togglePlayPause={togglePlayPause}
             drawFocus={drawFocus}
           />
@@ -371,8 +331,8 @@ export function Controls({
           ]}>
           <ControlButton
             active={playing}
-            activeLabel={_(msg`Pause`)}
-            inactiveLabel={_(msg`Play`)}
+            activeLabel={l`Pause`}
+            inactiveLabel={l`Play`}
             activeIcon={PauseIcon}
             inactiveIcon={PlayIcon}
             onPress={onPressPlayPause}
@@ -390,8 +350,8 @@ export function Controls({
           {hasSubtitleTrack && (
             <ControlButton
               active={subtitlesEnabled}
-              activeLabel={_(msg`Disable captions`)}
-              inactiveLabel={_(msg`Enable captions`)}
+              activeLabel={l`Disable captions`}
+              inactiveLabel={l`Enable captions`}
               activeIcon={CCActiveIcon}
               inactiveIcon={CCInactiveIcon}
               onPress={onPressSubtitles}
@@ -410,8 +370,8 @@ export function Controls({
           {!IS_WEB_MOBILE_IOS && (
             <ControlButton
               active={isFullscreen}
-              activeLabel={_(msg`Exit fullscreen`)}
-              inactiveLabel={_(msg`Enter fullscreen`)}
+              activeLabel={l`Exit fullscreen`}
+              inactiveLabel={l`Enter fullscreen`}
               activeIcon={ArrowsInIcon}
               inactiveIcon={ArrowsOutIcon}
               onPress={onPressFullscreen}

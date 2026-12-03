@@ -32,7 +32,7 @@ function errorType(error: HlsError) {
 export function useBskyHls({
   playlist,
   videoRef,
-  startTime,
+  startTimeRef,
   setError,
   setHasSubtitleTrack,
   setLoading,
@@ -40,7 +40,7 @@ export function useBskyHls({
 }: {
   playlist: string
   videoRef: React.RefObject<HTMLVideoElement | null>
-  startTime: number | undefined
+  startTimeRef: React.RefObject<number | undefined>
   setError: (error: Error | null) => void
   setHasSubtitleTrack: (has: boolean) => void
   setLoading: (loading: boolean) => void
@@ -51,7 +51,6 @@ export function useBskyHls({
   const settings = useRef({bufferAhead: 10, subtitles: false})
   const [hasAudio, setHasAudio] = useState<boolean | undefined>(undefined)
 
-  const getStartTime = useEffectEvent(() => startTime)
   const onCuesLoaded = useEffectEvent(() => updateCuePositions())
 
   useEffect(() => {
@@ -61,7 +60,7 @@ export function useBskyHls({
     const player = createHlsPlayer(video, {
       src: playlist,
       loop: true,
-      startTime: getStartTime(),
+      startTime: startTimeRef.current,
       bufferAhead: settings.current.bufferAhead,
       subtitles: settings.current.subtitles,
     })
@@ -123,7 +122,14 @@ export function useBskyHls({
       playerRef.current = undefined
       player.destroy()
     }
-  }, [playlist, videoRef, setError, setHasSubtitleTrack, setLoading])
+  }, [
+    playlist,
+    videoRef,
+    startTimeRef,
+    setError,
+    setHasSubtitleTrack,
+    setLoading,
+  ])
 
   return {
     hasAudio,
