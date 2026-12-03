@@ -10,7 +10,7 @@ import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
-import {GalleryCard} from '#/components/atmosphere/Gallery/GalleryCard'
+import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {Document} from '#/components/atmosphere/StandardSite/Document'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {Button, ButtonText} from '#/components/Button'
@@ -205,14 +205,14 @@ function Preview({subject}: {subject: AtmosphereFirstActionSubject}) {
       break
     case 'favorite': {
       const {view} = subject
-      // GalleryCard renders nothing without these.
+      // PhotoCard renders nothing without these.
       if (
         !getGalleryImages(view).length ||
         !getAssociatedProfile(view.associatedProfiles)
       ) {
         return null
       }
-      card = <GalleryCard content={{type: 'gallery', view}} variant="compact" />
+      card = <PhotoCard view={view} />
       label = l({
         message: `Gallery: ${view.title}`,
         comment:
