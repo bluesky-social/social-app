@@ -107,6 +107,8 @@ const SAFE_SIDE = STORY_WIDTH * 0.06
 const SAFE_BOTTOM = STORY_HEIGHT * 0.2
 const SAFE_BOTTOM_HEAVY = STORY_HEIGHT * 0.1
 
+/** Exported so a preview of just the card can match its corners. */
+export const CARD_RADIUS = 80 / 3
 const CARD_WIDTH = Math.min(STORY_WIDTH * 0.84, STORY_WIDTH - SAFE_SIDE * 2)
 /**
  * How much to grow the card and logo so the card fills the width between the
@@ -163,13 +165,15 @@ const IMAGE_WAIT_MS = 8000
  * A post as a story: the post on a card over a Bluesky sky, with the Bluesky
  * logo under it, as a 9:16 image. Laid out at
  * `STORY_WIDTH` x `STORY_HEIGHT`; capture it at `STORY_PIXEL_RATIO` with
- * `ref`.
+ * `ref`. With `cardOnly`, just the card at its natural height, on a
+ * transparent background.
  */
 export function StoryImage({
   ref,
   post,
   postNumbering,
   sky,
+  cardOnly = false,
   onReady,
 }: {
   ref?: React.Ref<React.ComponentRef<typeof View>>
@@ -177,6 +181,7 @@ export function StoryImage({
   /** Where the post sits in its author's thread, drawn as "3/5". */
   postNumbering?: ThreadItemPostNumbering
   sky: StorySky
+  cardOnly?: boolean
   /**
    * Called once the clouds and the post's images have loaded. Until then the
    * sky is a bare gradient and photos are blank, so hold off showing or
@@ -184,7 +189,7 @@ export function StoryImage({
    */
   onReady?: () => void
 }) {
-  const [isSkyReady, setIsSkyReady] = useState(false)
+  const [isSkyReady, setIsSkyReady] = useState(cardOnly)
   const isImagesReady = usePrefetchedImages(post)
   const hasCalledReady = useRef(false)
   useEffect(() => {
@@ -232,6 +237,24 @@ export function StoryImage({
     groupHeight > 0
       ? Math.min(FILL_WIDTH_SCALE, available / groupHeight)
       : FILL_WIDTH_SCALE
+
+  if (cardOnly) {
+    return (
+      <View ref={ref} collapsable={false}>
+        <ThemeProvider theme={sky === 'night' ? 'dim' : 'light'}>
+          <StoryCard
+            post={post}
+            postNumbering={postNumbering}
+            text={text}
+            record={record}
+            sky={sky}
+            mediaScale={1}
+            onMediaLayout={() => {}}
+          />
+        </ThemeProvider>
+      </View>
+    )
+  }
 
   return (
     <View
@@ -461,7 +484,7 @@ function StoryCard({
         paddingTop: 44 / 3,
         paddingHorizontal: 16,
         paddingBottom: 14,
-        borderRadius: 80 / 3,
+        borderRadius: CARD_RADIUS,
         borderCurve: 'continuous',
         backgroundColor: c.background,
         borderWidth: StyleSheet.hairlineWidth * 2,
