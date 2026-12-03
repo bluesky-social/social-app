@@ -21,9 +21,12 @@ appId: xyz.blueskyweb.app
       - tapOn:
           text: "Open"
           optional: true
+# The Storybook screen and its story are lazy chunks that Metro compiles on
+# first request, which took ~21s on the iOS runner.
 - extendedWaitUntil:
     visible:
       id: "setStringBtn"
+    timeout: 60000
 - tapOn:
     id: "setStringBtn"
 - assertVisible: "Hello"
