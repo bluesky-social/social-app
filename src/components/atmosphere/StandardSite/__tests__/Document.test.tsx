@@ -7,11 +7,15 @@ import {type app} from '#/lexicons'
 import {Document} from '../Document'
 
 let mockIsNative = false
+let mockIsSubscribed = false
 const mockLongPresses: (() => void)[] = []
 
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
-  useTheme: () => ({atoms: new Proxy({}, {get: () => ({})})}),
+  useTheme: () => ({
+    atoms: new Proxy({}, {get: () => ({})}),
+    palette: {primary_100: '#dcedff', primary_700: '#123456'},
+  }),
 }))
 jest.mock('#/env', () => ({
   get IS_NATIVE() {
@@ -56,7 +60,7 @@ jest.mock('#/components/atmosphere/Likes/LikeButton', () => ({
 jest.mock('#/components/atmosphere/Likes/useAtmosphereLike', () => ({
   toSubscribableView: () => ({}),
   useAtmosphereLike: () => ({canLike: false}),
-  useAtmosphereLiked: () => false,
+  useAtmosphereLiked: () => mockIsSubscribed,
 }))
 jest.mock(
   '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
@@ -70,6 +74,9 @@ jest.mock('#/components/atmosphere/Likes/KnownLikers', () => ({
 }))
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
+}))
+jest.mock('#/components/icons/Check', () => ({
+  CheckThick_Stroke2_Corner0_Rounded: () => null,
 }))
 jest.mock('#/components/MediaInsetBorder', () => ({
   MediaInsetBorder: () => null,
@@ -98,6 +105,7 @@ const view = {
 beforeEach(() => {
   jest.clearAllMocks()
   mockIsNative = false
+  mockIsSubscribed = false
   mockLongPresses.length = 0
 })
 
@@ -218,30 +226,56 @@ describe('publication byline', () => {
   })
 })
 
-it.each([
-  {accent: '#4a7318', foreground: '#ffffff', applied: true},
-  {accent: '#eeeeee', foreground: '#ffffff', applied: false},
-])(
-  'only applies legible publication colors: $accent / $foreground',
-  ({accent, foreground, applied}) => {
-    const {getByTestId} = render(
-      <Document
-        variant="compact"
-        view={{
-          ...view,
-          publisher: {
-            ...publisher,
-            theme: {accent, accentForeground: foreground},
-          },
-        }}
-      />,
-    )
-
-    const header = getByTestId('documentGeneratedHeader')
-    if (applied) {
-      expect(header).toHaveStyle({backgroundColor: accent})
-    } else {
-      expect(header).not.toHaveStyle({backgroundColor: accent})
-    }
+describe.each([
+  {
+    layout: 'image card',
+    variant: 'default' as const,
+    image: view.image,
+    headerId: 'documentPublicationBar',
   },
-)
+  {
+    layout: 'image-free card',
+    variant: 'default' as const,
+    image: undefined,
+    headerId: 'documentGeneratedHeader',
+  },
+  {
+    layout: 'compact card',
+    variant: 'compact' as const,
+    image: view.image,
+    headerId: 'documentGeneratedHeader',
+  },
+])('publication colors ($layout)', ({variant, image, headerId}) => {
+  it.each([
+    {accent: '#4a7318', foreground: '#ffffff', applied: true},
+    {accent: '#eeeeee', foreground: '#ffffff', applied: false},
+  ])(
+    'only applies legible colors and inverts the subscribed pill: $accent / $foreground',
+    ({accent, foreground, applied}) => {
+      mockIsSubscribed = true
+      render(
+        <Document
+          variant={variant}
+          view={{
+            ...view,
+            image,
+            publisher: {
+              ...publisher,
+              theme: {accent, accentForeground: foreground},
+            },
+          }}
+        />,
+      )
+
+      const header = screen.getByTestId(headerId)
+      const subscribed = screen.getByText('Subscribed')
+      if (applied) {
+        expect(header).toHaveStyle({backgroundColor: accent})
+        expect(subscribed).toHaveStyle({color: accent})
+      } else {
+        expect(header).not.toHaveStyle({backgroundColor: accent})
+        expect(subscribed).toHaveStyle({color: '#123456'})
+      }
+    },
+  )
+})

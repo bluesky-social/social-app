@@ -137,6 +137,14 @@ const subscribedDocument = {
   },
 } satisfies app.bsky.embed.external.ViewArticle
 
+const themedSubscribedDocument = {
+  ...leafletDocument,
+  publisher: {
+    ...leafletPublication,
+    viewer: subscribedDocument.publisher.viewer,
+  },
+} satisfies app.bsky.embed.external.ViewArticle
+
 const notSubscribedDocument = {
   ...document,
   publisher: {...publication, viewer: {}},
@@ -181,12 +189,12 @@ export function DocumentStorybook() {
 
       <View style={[a.gap_md]}>
         <H2>Document, subscribed</H2>
-        <Document view={subscribedDocument} />
+        <Document view={themedSubscribedDocument} />
       </View>
 
       <View style={[a.gap_md]}>
         <H2>Document, no image, subscribed</H2>
-        <Document view={{...subscribedDocument, image: undefined}} />
+        <Document view={{...themedSubscribedDocument, image: undefined}} />
       </View>
 
       <View style={[a.gap_md]}>
@@ -258,16 +266,7 @@ export function DocumentStorybook() {
 
       <View style={[a.gap_md]}>
         <H2>Document compact, publication colors and subscribed pill</H2>
-        <Document
-          variant="compact"
-          view={{
-            ...subscribedDocument,
-            publisher: {
-              ...subscribedDocument.publisher,
-              theme: leafletPublication.theme,
-            },
-          }}
-        />
+        <Document variant="compact" view={themedSubscribedDocument} />
       </View>
 
       <View style={[a.gap_md]}>

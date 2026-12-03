@@ -137,7 +137,7 @@ export function Document({
             <PublicationHeader
               publication={view.publisher}
               author={author}
-              color={headerTheme?.accentForeground}
+              theme={headerTheme}
             />
           )}
           {!!view.title && (
@@ -203,8 +203,16 @@ export function Document({
             a.border,
             t.atoms.bg_contrast_25,
             t.atoms.border_contrast_low,
+            headerTheme && {
+              backgroundColor: headerTheme.accent,
+              borderColor: headerTheme.accent,
+            },
           ]}>
-          <PublicationHeader publication={view.publisher} author={author} />
+          <PublicationHeader
+            publication={view.publisher}
+            author={author}
+            theme={headerTheme}
+          />
         </View>
       )}
     </View>
@@ -278,17 +286,18 @@ function DocumentMenu({
 function PublicationHeader({
   publication,
   author,
-  color,
+  theme,
 }: {
   publication: app.bsky.embed.external.ViewArticlePublication
   author?: app.bsky.actor.defs.ProfileViewBasic
-  /** Foreground color when rendered on a publication-colored header. */
-  color?: string
+  /** Validated publication colors for the header and its subscribed pill. */
+  theme?: ReturnType<typeof getLegiblePublicationTheme>
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
   const logPress = useLogContentPress()
   const onAuthorPress = useCardAuthorPress()
+  const color = theme?.accentForeground
   const handle = author && sanitizeHandle(author.handle, '@')
   const provider = getAtmosphereProvider(publication.providerId)
   const authorLink = author && handle && (
@@ -362,7 +371,7 @@ function PublicationHeader({
               </InlineLinkText>
             </Trans>
           </Text>
-          <SubscribedPill publication={publication} />
+          <SubscribedPill publication={publication} theme={theme} />
         </View>
         {(authorLink || appName) && (
           <Text
@@ -396,8 +405,11 @@ function PublicationHeader({
 /** Marks a publication the viewer subscribes to, including optimistically. */
 function SubscribedPill({
   publication,
+  theme,
 }: {
   publication: app.bsky.embed.external.ViewArticlePublication
+  /** The pill inverts the surrounding publication colors when available. */
+  theme?: ReturnType<typeof getLegiblePublicationTheme>
 }) {
   const t = useTheme()
   const isSubscribed = useAtmosphereLiked(
@@ -425,19 +437,19 @@ function SubscribedPill({
           a.absolute,
           a.rounded_xs,
           {top: -2, bottom: -2, left: 0, right: 0},
-          {backgroundColor: t.palette.primary_100},
+          {backgroundColor: theme?.accentForeground ?? t.palette.primary_100},
         ]}
       />
       {/* A View, unlike a bare icon, paints above the background on web. */}
       <View>
-        <CheckIcon size="2xs" fill={t.palette.primary_700} />
+        <CheckIcon size="2xs" fill={theme?.accent ?? t.palette.primary_700} />
       </View>
       <Text
         style={[
           a.text_2xs,
           a.font_semi_bold,
           a.leading_tight,
-          {color: t.palette.primary_700},
+          {color: theme?.accent ?? t.palette.primary_700},
         ]}>
         <Trans comment="Next to the name of a publication the viewer subscribes to">
           Subscribed
