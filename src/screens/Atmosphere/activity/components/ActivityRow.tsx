@@ -49,7 +49,7 @@ export function ActivityRow({
         position === 0 && a.pt_2xl,
         // A little more room after a group's list, which has no bottom edge.
         row.kind === 'card' &&
-          row.groupItems && {paddingBottom: a.pb_md.paddingBottom + 4},
+          row.groupItems && {paddingBottom: a.pb_md.paddingBottom + 8},
         divider && [a.border_b, t.atoms.border_contrast_low],
       ]}>
       {row.kind === 'card' ? (
