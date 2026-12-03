@@ -1,10 +1,22 @@
 import {useEffect, useRef} from 'react'
 import {View} from 'react-native'
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated'
 import {Image} from 'expo-image'
+import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {makeProfileLink} from '#/lib/routes/links'
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
@@ -18,23 +30,19 @@ import {AppName} from '#/components/atmosphere/AppName'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import * as Gallery from '#/components/Gallery'
-import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {InlineLinkText, Link} from '#/components/Link'
+import {MediaInsetBorder} from '#/components/MediaInsetBorder'
+import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {type Livestream} from './useActivityFeedQuery'
 
 /** Fits one item with the next peeking in on phones. */
-const ITEM_WIDTH = 320
-const THUMBNAIL_WIDTH = 96
+const ITEM_WIDTH = 340
+const THUMBNAIL_WIDTH = 130
 /** Livestreams are `place.stream.livestream` records, so always Streamplace. */
 const STREAMPLACE = getAtmosphereProvider('stream.place')!
-const STREAMPLACE_GO_LIVE_URL = 'https://stream.place/live'
-
-/**
- * Streams live now, above the feed, in a carousel that ends with a "That's
- * all" card.
- */
+/** Streams live now, above the feed. Multiple streams form a carousel. */
 export function LiveNowRow({livestreams}: {livestreams: Livestream[]}) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -50,34 +58,33 @@ export function LiveNowRow({livestreams}: {livestreams: Livestream[]}) {
       style={[a.border_b, t.atoms.border_contrast_low, t.atoms.bg_contrast_25]}>
       <Gallery.Bleed>
         <View style={[a.px_lg, a.py_lg]}>
-          <Gallery.Root stretch label={l`Live now`}>
-            {livestreams.map((livestream, index) => (
-              <Gallery.Item
-                key={livestream.view.uri}
-                label={livestream.view.title}>
-                {focusProps => (
-                  <View
-                    style={[
-                      a.justify_center,
-                      {width: ITEM_WIDTH},
-                      index > 0 && a.pl_md,
-                      divider,
-                    ]}>
-                    <LiveNowItem
-                      livestream={livestream}
-                      position={index}
-                      focusProps={focusProps}
-                    />
-                  </View>
-                )}
-              </Gallery.Item>
-            ))}
-            <Gallery.Item key="end" label={l`That’s all for now`}>
-              <View style={[a.flex_1, a.justify_center, a.pl_md]}>
-                <LiveNowEnd />
-              </View>
-            </Gallery.Item>
-          </Gallery.Root>
+          {livestreams.length === 1 ? (
+            <LiveNowItem livestream={livestreams[0]} position={0} single />
+          ) : (
+            <Gallery.Root stretch label={l`Live now`}>
+              {livestreams.map((livestream, index) => (
+                <Gallery.Item
+                  key={livestream.view.uri}
+                  label={livestream.view.title}>
+                  {focusProps => (
+                    <View
+                      style={[
+                        a.justify_center,
+                        {width: ITEM_WIDTH},
+                        index > 0 && a.pl_md,
+                        index < livestreams.length - 1 && divider,
+                      ]}>
+                      <LiveNowItem
+                        livestream={livestream}
+                        position={index}
+                        focusProps={focusProps}
+                      />
+                    </View>
+                  )}
+                </Gallery.Item>
+              ))}
+            </Gallery.Root>
+          )}
         </View>
       </Gallery.Bleed>
     </View>
@@ -103,11 +110,13 @@ function useLogLiveNowSeen(streamCount: number) {
 function LiveNowItem({
   livestream: {view},
   position,
+  single = false,
   focusProps,
 }: {
   livestream: Livestream
   /** 0-based, in the row. */
   position: number
+  single?: boolean
   focusProps?: Gallery.ItemFocusProps
 }) {
   return (
@@ -116,16 +125,18 @@ function LiveNowItem({
         position,
         section: 'liveNow',
       })}>
-      <LiveNowItemInner view={view} focusProps={focusProps} />
+      <LiveNowItemInner view={view} single={single} focusProps={focusProps} />
     </AtmosphereContentItem>
   )
 }
 
 function LiveNowItemInner({
   view,
+  single,
   focusProps,
 }: {
   view: Livestream['view']
+  single: boolean
   focusProps?: Gallery.ItemFocusProps
 }) {
   const {t: l} = useLingui()
@@ -133,13 +144,29 @@ function LiveNowItemInner({
   const logProfilePress = useLogProfilePress('liveNowRow')
   const logPress = useLogContentPress()
   const author = getAssociatedProfile(view.associatedProfiles)
+  const moderationOpts = useModerationOpts()
+  const profileModeration =
+    author && moderationOpts
+      ? moderateProfile(author, moderationOpts)
+      : undefined
+  const handle = author && sanitizeHandle(author.handle, '@')
+  const displayName =
+    author &&
+    sanitizeDisplayName(
+      author.displayName ?? '',
+      profileModeration?.ui('displayName'),
+    )
   const title = view.title.trim()
+  const thumbnailWidth = single ? 150 : THUMBNAIL_WIDTH
 
   return (
-    <View style={[a.flex_row, a.align_center, a.gap_md, {maxWidth: 340}]}>
+    <View
+      testID="activityFeedLiveNowItem"
+      style={[a.flex_row, a.align_center, a.gap_md]}>
       <Link
+        testID="activityFeedLiveNowThumbnail"
         to={view.uri}
-        label={l`Open livestream: ${title}, live`}
+        label={l`Open livestream: ${title}, live on Streamplace`}
         accessibilityHint=""
         onPress={() => logPress()}
         ref={focusProps?.focusRef}
@@ -149,7 +176,7 @@ function LiveNowItemInner({
           a.overflow_hidden,
           a.rounded_md,
           t.atoms.bg_contrast_25,
-          {width: THUMBNAIL_WIDTH, aspectRatio: 3 / 2},
+          {width: thumbnailWidth, aspectRatio: 16 / 9},
         ]}>
         {!!view.image && (
           <Image
@@ -159,150 +186,158 @@ function LiveNowItemInner({
             style={[a.absolute, a.inset_0]}
           />
         )}
-        <LiveBadge />
+        <MediaInsetBorder />
+        <LiveBadge thumbnailWidth={thumbnailWidth} single={single} />
       </Link>
       <View style={[a.flex_1, a.gap_xs]}>
         <InlineLinkText
           to={view.uri}
-          label={l`Open livestream: ${title}, live`}
+          label={l`Open livestream: ${title}, live on Streamplace`}
           onPress={() => logPress()}
           disableMismatchWarning
           emoji
           numberOfLines={2}
-          style={[a.text_md, a.font_bold, a.leading_snug, t.atoms.text]}>
+          style={[
+            single ? a.text_lg : a.text_md,
+            a.font_bold,
+            a.leading_snug,
+            t.atoms.text,
+          ]}>
           {title}
         </InlineLinkText>
-        <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-          {author && (
-            <InlineLinkText
+        {author && handle && (
+          <ProfileHoverCard did={author.did}>
+            <Link
+              testID="activityFeedLiveNowAuthor"
               to={makeProfileLink(author)}
-              label={sanitizeHandle(author.handle, '@')}
+              label={l`View profile of ${handle}`}
               onPress={() => logProfilePress(author.did)}
-              numberOfLines={1}
-              style={[
-                a.flex_shrink,
-                a.text_xs,
-                a.leading_snug,
-                t.atoms.text_contrast_medium,
-              ]}>
-              {sanitizeHandle(author.handle, '@')}
-            </InlineLinkText>
-          )}
-          {/* The handle gives way first, so the app name always shows. */}
-          <Text
-            numberOfLines={1}
-            style={[
-              a.flex_shrink_0,
-              a.text_xs,
-              a.leading_snug,
-              t.atoms.text_contrast_medium,
-            ]}>
-            <Trans comment='The app a livestream is on, e.g. "on Streamplace". The app name includes its icon.'>
-              on{' '}
-              <AppName app={STREAMPLACE} size="xs">
-                {STREAMPLACE.name}
-              </AppName>
-            </Trans>
-          </Text>
-        </View>
+              style={[a.flex_row, a.align_center, a.gap_xs]}>
+              <View style={a.flex_shrink_0}>
+                <UserAvatar
+                  type="user"
+                  size={18}
+                  avatar={author.avatar}
+                  moderation={profileModeration?.ui('avatar')}
+                />
+              </View>
+              {!!displayName && (
+                <Text
+                  emoji
+                  numberOfLines={1}
+                  style={[
+                    a.flex_shrink,
+                    a.text_xs,
+                    a.font_semi_bold,
+                    a.leading_snug,
+                    t.atoms.text,
+                  ]}>
+                  {displayName}
+                </Text>
+              )}
+              <Text
+                numberOfLines={1}
+                style={[
+                  a.flex_1,
+                  a.text_xs,
+                  a.leading_snug,
+                  t.atoms.text_contrast_medium,
+                ]}>
+                {handle}
+              </Text>
+            </Link>
+          </ProfileHoverCard>
+        )}
       </View>
     </View>
   )
 }
 
-/** Closes the row, inviting people to stream themselves. */
-function LiveNowEnd() {
-  const {t: l} = useLingui()
+function LiveBadge({
+  thumbnailWidth,
+  single,
+}: {
+  thumbnailWidth: number
+  single: boolean
+}) {
   const t = useTheme()
-  const ax = useAnalytics()
-  const context = useAtmosphereMetricContext()
+  const reducedMotion = useReducedMotion()
+  const opacity = useSharedValue(1)
+  const dotStyle = useAnimatedStyle(() => ({opacity: opacity.get()}))
 
-  return (
-    <View style={[a.flex_row, a.align_center, a.gap_md]}>
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={[
-          a.align_center,
-          a.justify_center,
-          a.rounded_md,
-          a.border,
-          t.atoms.border_contrast_medium,
-          {
-            width: 64,
-            aspectRatio: 1,
-            borderStyle: 'dashed',
-            borderWidth: 1,
-          },
-        ]}>
-        <PlusIcon size="md" fill={t.palette.primary_500} />
-      </View>
-      <View style={[a.flex_1, a.gap_2xs]}>
-        <Text
-          style={[
-            a.text_sm,
-            a.font_semi_bold,
-            a.leading_snug,
-            t.atoms.text_contrast_medium,
-          ]}>
-          <Trans comment="Shown after the last livestream in a row of streams that are live now">
-            That’s all for now!
-          </Trans>
-        </Text>
-        <InlineLinkText
-          to={STREAMPLACE_GO_LIVE_URL}
-          label={l`Go live on Streamplace`}
-          onPress={() => {
-            if (context) ax.metric('atmosphere:liveNow:goLivePressed', context)
-          }}
-          disableMismatchWarning
-          disableUnderline
-          style={[a.text_sm, a.leading_snug]}>
-          <Trans comment='Link to start a livestream, e.g. "Go live on Streamplace". The app name includes its icon.'>
-            Go live on <AppName app={STREAMPLACE}>{STREAMPLACE.name}</AppName>
-          </Trans>{' '}
-          →
-        </InlineLinkText>
-      </View>
-    </View>
-  )
-}
+  useEffect(() => {
+    if (reducedMotion) {
+      opacity.set(1)
+      return
+    }
+    opacity.set(withRepeat(withTiming(0.35, {duration: 800}), -1, true))
+    return () => cancelAnimation(opacity)
+  }, [opacity, reducedMotion])
 
-function LiveBadge() {
-  const t = useTheme()
   return (
     <View
+      testID="activityFeedLiveNowBadge"
       pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
       style={[
         a.absolute,
         a.flex_row,
-        a.align_center,
-        a.gap_xs,
-        a.px_xs,
-        a.py_2xs,
+        a.overflow_hidden,
+        a.rounded_xs,
         {
-          top: 6,
-          left: 6,
-          paddingRight: 6,
-          borderRadius: 5,
-          backgroundColor: t.palette.negative_500,
+          top: 4,
+          left: 4,
+          maxWidth: thumbnailWidth - 8,
+          borderTopLeftRadius: 10,
+          borderBottomLeftRadius: 10,
+          backgroundColor: 'rgba(0, 0, 0, 0.8)',
         },
       ]}>
       <View
+        testID="activityFeedLiveNowStatus"
         style={[
-          a.rounded_full,
-          {width: 5, height: 5, backgroundColor: 'white'},
-        ]}
-      />
-      <Text
-        style={[
-          a.text_xs,
-          a.font_semi_bold,
-          {color: 'white', textTransform: 'uppercase'},
+          a.flex_row,
+          a.flex_shrink_0,
+          a.align_center,
+          a.justify_center,
+          a.gap_2xs,
+          single ? [a.px_xs, a.py_2xs] : {width: 20, height: 20},
+          {backgroundColor: t.palette.negative_500},
         ]}>
-        <Trans comment="Badge on a livestream thumbnail while it is streaming. Keep it very short.">
-          Live
-        </Trans>
+        <Animated.View
+          testID="activityFeedLiveNowDot"
+          style={[
+            a.rounded_full,
+            {width: 5, height: 5, backgroundColor: 'white'},
+            dotStyle,
+          ]}
+        />
+        {single && (
+          <Text
+            allowFontScaling={false}
+            style={[
+              a.text_xs,
+              a.font_semi_bold,
+              {color: 'white', textTransform: 'uppercase'},
+            ]}>
+            <Trans comment="Badge on a livestream thumbnail while it is streaming. Keep it very short.">
+              Live
+            </Trans>
+          </Text>
+        )}
+      </View>
+      <Text
+        allowFontScaling={false}
+        numberOfLines={1}
+        style={[a.flex_shrink, a.px_xs, a.py_2xs, a.text_xs]}>
+        <AppName
+          app={STREAMPLACE}
+          color="white"
+          size="xs"
+          allowFontScaling={false}>
+          {STREAMPLACE.name}
+        </AppName>
       </Text>
     </View>
   )

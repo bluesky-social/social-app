@@ -14,6 +14,7 @@ export function AppName({
   app,
   color,
   size = 'sm',
+  allowFontScaling = true,
   children,
 }: {
   app: AtmosphereProvider
@@ -24,6 +25,8 @@ export function AppName({
    * size rather than inheriting.
    */
   size?: 'xs' | 'sm'
+  /** Whether the name and icon follow app and system font scaling. */
+  allowFontScaling?: boolean
   children: React.ReactNode
 }) {
   const t = useTheme()
@@ -33,12 +36,15 @@ export function AppName({
   const textSize = size === 'xs' ? a.text_xs : a.text_sm
   /** The icon and its offset are tuned for text_sm. */
   const sizeRatio = textSize.fontSize / a.text_sm.fontSize
-  const scaleMultiplier = fonts.scaleMultiplier * nativeFontScale * sizeRatio
+  const scaleMultiplier =
+    (allowFontScaling ? fonts.scaleMultiplier * nativeFontScale : 1) * sizeRatio
   /** Inline views do not inherit the surrounding text's font scaling. */
   const iconSize = PixelRatio.roundToNearestPixel(sizes.xs * scaleMultiplier)
 
   return (
-    <Text style={[textSize, a.font_semi_bold, {color: textColor}]}>
+    <Text
+      allowFontScaling={allowFontScaling}
+      style={[textSize, a.font_semi_bold, {color: textColor}]}>
       <app.Icon
         width={iconSize}
         fill={textColor}
