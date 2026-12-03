@@ -649,7 +649,7 @@ msgstr "{count, plural, =0 {参加リクエストはありません} other {#件
 #. placeholder {1}: formatCount(i18n, count)
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:255
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr "{count, plural, other {購読者{1}人}}"
+msgstr "{count, plural, one {購読者{0}人} other {購読者{1}人}}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:58
 msgid "{count, plural, one {# account} other {# accounts}}"
@@ -814,7 +814,7 @@ msgstr "{joinedAllTimeCount, plural, other {#人のユーザーが}}参加しま
 #. placeholder {1}: formatCount(i18n, knownCount)
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:263
 msgid "{knownCount, plural, one {{0} you follow} other {{1} you follow}}"
-msgstr "{knownCount, plural, other {{1}人フォロー}}"
+msgstr "{knownCount, plural, one {{0}人フォロー} other {{1}人フォロー}}"
 
 #: src/view/shell/desktop/LeftNav.tsx:454
 #: src/view/shell/Drawer.tsx:794
