@@ -13,7 +13,7 @@ jest.mock('#/alf', () => ({
   }),
 }))
 jest.mock('#/components/icons/Sparkle', () => ({
-  Sparkle_Stroke2_Corner0_Rounded: () => null,
+  Sparkle_Stroke2_Corner0_Rounded_Filled: () => null,
 }))
 jest.mock('#/components/Typography', () => {
   const {Text} =

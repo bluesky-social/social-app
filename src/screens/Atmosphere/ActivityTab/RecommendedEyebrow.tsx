@@ -4,7 +4,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {useInterestsDisplayNames} from '#/lib/interests'
 import {atoms as a, useTheme} from '#/alf'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
-import {Sparkle_Stroke2_Corner0_Rounded as SparkleIcon} from '#/components/icons/Sparkle'
+import {Sparkle_Stroke2_Corner0_Rounded_Filled as SparkleIcon} from '#/components/icons/Sparkle'
 import {Text} from '#/components/Typography'
 
 /** Labels a mixed-in recommendation, without exposing unknown server values. */
