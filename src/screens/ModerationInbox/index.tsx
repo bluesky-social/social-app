@@ -4,6 +4,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {
   type RouteProp,
   useFocusEffect,
+  useIsFocused,
   useNavigation,
   useRoute,
 } from '@react-navigation/native'
@@ -55,7 +56,11 @@ export function ModerationInboxScreen() {
   const navigation =
     useNavigation<NavigationProp<CommonNavigatorParams, 'ModerationInbox'>>()
   const route = useRoute<RouteProp<CommonNavigatorParams, 'ModerationInbox'>>()
-  const routeTab = route.params?.tab ?? 'reports'
+  const isFocused = useIsFocused()
+  const showAccountStatus = route.params?.status === 'open'
+  const routeTab = showAccountStatus
+    ? 'account'
+    : (route.params?.tab ?? 'reports')
   const initialPage = routeTab === 'account' ? 1 : 0
   const pagerRef = useRef<PagerRef>(null)
   const currentPage = useRef(initialPage)
@@ -70,7 +75,13 @@ export function ModerationInboxScreen() {
 
   const onPageSelected = (index: number) => {
     currentPage.current = index
-    navigation.setParams({tab: index === 1 ? 'account' : 'reports'})
+    const tab = index === 1 ? 'account' : 'reports'
+    if (showAccountStatus && tab === 'reports') {
+      // Leaving the account tab cancels a request still waiting on data.
+      navigation.replaceParams({tab})
+    } else {
+      navigation.setParams({tab})
+    }
   }
 
   const unreadCountQuery = useModerationInboxUnreadCountQuery()
@@ -127,7 +138,10 @@ export function ModerationInboxScreen() {
           </Layout.Center>
         )}>
         <YourReports />
-        <YourAccount />
+        <YourAccount
+          autoOpenStatus={showAccountStatus && isFocused}
+          onStatusOpened={() => navigation.replaceParams({tab: 'account'})}
+        />
       </Pager>
     </Layout.Screen>
   )
@@ -253,7 +267,13 @@ function YourReports() {
   )
 }
 
-function YourAccount() {
+function YourAccount({
+  autoOpenStatus,
+  onStatusOpened,
+}: {
+  autoOpenStatus: boolean
+  onStatusOpened: () => void
+}) {
   const t = useTheme()
   const {t: l} = useLingui()
   const ax = useAnalytics()
@@ -342,6 +362,8 @@ function YourAccount() {
           status={accountStanding}
           enforcement={getAccountEnforcement(accountStatusQuery.data)}
           hasActiveStrikes={getHasActiveStrikes(accountStatusQuery.data)}
+          autoOpen={autoOpenStatus}
+          onAutoOpen={onStatusOpened}
         />
       ) : undefined}
     </Layout.Center>
