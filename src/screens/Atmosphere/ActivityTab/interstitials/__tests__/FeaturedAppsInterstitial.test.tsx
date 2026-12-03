@@ -20,8 +20,13 @@ jest.mock('#/screens/Atmosphere/metrics/context', () => ({
 jest.mock('#/screens/Atmosphere/data/useAtmosphereExploreQuery', () => ({
   useAtmosphereExploreQuery: () => ({data: {}, isPending: mockIsPending}),
 }))
+jest.mock('#/screens/Atmosphere/data/useAtmosphereAppsQuery', () => ({
+  useAtmosphereAppsQuery: () => ({data: {}, isPending: false}),
+}))
 jest.mock('#/screens/Atmosphere/data/exploreData', () => ({
   getAtmosphereExploreApps: () => mockApps,
+  getAtmosphereApps: () =>
+    Array.from({length: 97}, (_, i) => ({id: `app${i}`, title: `App ${i}`})),
 }))
 jest.mock('#/screens/Atmosphere/metrics/apps', () => ({
   getAppMetric: ({position}: {position: number}) => ({
@@ -182,29 +187,32 @@ beforeEach(() => {
   mockApps = [app]
 })
 
-it.each([false, true])(
-  'shows the compact header and opens all apps while pending: %s',
-  isPending => {
-    mockIsPending = isPending
-    const onPressSeeMore = jest.fn()
-    renderInterstitial(onPressSeeMore)
+it('ends the carousel with a card that opens all apps', () => {
+  const onPressSeeMore = jest.fn()
+  renderInterstitial(onPressSeeMore)
 
-    expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
-    expect(screen.getByRole('header')).toHaveStyle({fontSize: 14})
-    expect(screen.getByText('View all')).toBeTruthy()
-    expect(screen.queryByText('See more')).toBeNull()
+  expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
+  expect(screen.getByText('View more apps')).toBeTruthy()
+  expect(screen.getByText('90+ apps in the Atmosphere')).toBeTruthy()
 
-    fireEvent.press(screen.getByRole('button', {name: 'View all apps'}))
+  fireEvent.press(screen.getByRole('button', {name: 'View all apps'}))
 
-    expect(onPressSeeMore).toHaveBeenCalledTimes(1)
-    expect(mockMetric).toHaveBeenCalledWith('atmosphere:section:seeMore', {
-      tab: 'combined',
-      surface: 'tab',
-      section: 'apps',
-      destinationTab: 'apps',
-    })
-  },
-)
+  expect(onPressSeeMore).toHaveBeenCalledTimes(1)
+  expect(mockMetric).toHaveBeenCalledWith('atmosphere:section:seeMore', {
+    tab: 'combined',
+    surface: 'tab',
+    section: 'apps',
+    destinationTab: 'apps',
+  })
+})
+
+it('shows the header but no end card while pending', () => {
+  mockIsPending = true
+  renderInterstitial(jest.fn())
+
+  expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
+  expect(screen.queryByRole('button')).toBeNull()
+})
 
 it('preserves card content, links, focus, and metrics', () => {
   renderInterstitial()
