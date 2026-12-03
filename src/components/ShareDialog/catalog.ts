@@ -16,33 +16,56 @@ export type ShareContent = {
 
 type GetShareUrl = (content: ShareContent) => string
 
-export type IOSSharePlatform = {
+/**
+ * For apps that can't be detected, like Germ, which has no URL scheme on iOS.
+ * Always shown: the share link must be a universal link (iOS) or verified app
+ * link (Android), which opens only if the app takes it. Otherwise the app's
+ * store page opens, so the person can get it, or the share link opens in the
+ * browser if there's no store app (e.g. the iOS Simulator).
+ */
+export type AppLinkSharePlatform = {
+  scheme?: never
+  packages?: never
+  getShareUrl: GetShareUrl
   /**
-   * Checked with `canOpenURL` and declared in `LSApplicationQueriesSchemes`,
-   * which allows at most 50. Also opens the app for `copyAndOpen`.
+   * Must open the store app directly (`itms-apps:` on iOS), so it fails
+   * rather than opening a browser page that can't load.
    */
-  scheme: string
-} & (
-  | {
-      getShareUrl: GetShareUrl
-      copyAndOpen?: never
+  storeUrl: string
+  copyAndOpen?: never
+  pasteFallback?: never
+  directShare?: never
+}
+
+export type IOSSharePlatform =
+  | ({
       /**
-       * If the share link won't open, fall back to `copyAndOpen`. For apps
-       * whose share link is undocumented and might stop working.
+       * Checked with `canOpenURL` and declared in `LSApplicationQueriesSchemes`,
+       * which allows at most 50. Also opens the app for `copyAndOpen`.
        */
-      pasteFallback?: true
-    }
-  | {
-      getShareUrl?: never
-      pasteFallback?: never
-      /**
-       * Copy the link and open the app, so the person pastes it. For apps with
-       * no link that opens them with text filled in, since iOS can't send to
-       * one app's share screen directly.
-       */
-      copyAndOpen: true
-    }
-)
+      scheme: string
+    } & (
+      | {
+          getShareUrl: GetShareUrl
+          copyAndOpen?: never
+          /**
+           * If the share link won't open, fall back to `copyAndOpen`. For apps
+           * whose share link is undocumented and might stop working.
+           */
+          pasteFallback?: true
+        }
+      | {
+          getShareUrl?: never
+          pasteFallback?: never
+          /**
+           * Copy the link and open the app, so the person pastes it. For apps with
+           * no link that opens them with text filled in, since iOS can't send to
+           * one app's share screen directly.
+           */
+          copyAndOpen: true
+        }
+    ))
+  | AppLinkSharePlatform
 
 export type AndroidSharePlatform =
   | {
@@ -72,6 +95,7 @@ export type AndroidSharePlatform =
        */
       directShare: true
     }
+  | AppLinkSharePlatform
 
 export type SharePlatform = {
   /** Stable key, used in analytics and remote config. */
@@ -85,9 +109,11 @@ export type SharePlatform = {
 
 const enc = encodeURIComponent
 
+const germShareUrl: GetShareUrl = ({url}) =>
+  `https://germdm.app/s/#url=${enc(url)}`
+
 /**
- * In default display order, by where people share posts today. Germ isn't
- * listed yet: it has no link or share screen that accepts text.
+ * In default display order, by where people share posts today.
  */
 const CATALOG = [
   {
@@ -151,6 +177,19 @@ const CATALOG = [
     android: {
       packages: ['org.thoughtcrime.securesms'],
       directShare: true,
+    },
+  },
+  {
+    id: 'germ',
+    label: 'Germ DM',
+    ios: {
+      getShareUrl: germShareUrl,
+      storeUrl: 'itms-apps://apps.apple.com/app/id6446882771',
+    },
+    android: {
+      getShareUrl: germShareUrl,
+      storeUrl:
+        'https://play.google.com/store/apps/details?id=com.germnetwork.germdm',
     },
   },
   {
@@ -303,7 +342,7 @@ export function getNativeQueries(): {
 } {
   return {
     iosSchemes: unique(
-      SHARE_PLATFORMS.flatMap(p => (p.ios ? [p.ios.scheme] : [])),
+      SHARE_PLATFORMS.flatMap(p => (p.ios?.scheme ? [p.ios.scheme] : [])),
     ),
     androidPackages: unique(
       SHARE_PLATFORMS.flatMap(p => p.android?.packages ?? []),
