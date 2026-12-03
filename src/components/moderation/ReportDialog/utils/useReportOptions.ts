@@ -200,7 +200,7 @@ export function useReportOptions() {
             reason: tools.ozone.report.defs.reasonSelfHarmStunts.value,
           },
           {
-            title: l`Dangerous substances or drug abuse`,
+            title: l`Dangerous substances or drug use`,
             reason: tools.ozone.report.defs.reasonSelfHarmSubstances.value,
           },
           {
