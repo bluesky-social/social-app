@@ -38,7 +38,7 @@ export function PhotoCard({
   style,
 }: {
   view: app.bsky.embed.external.ViewGallery
-  /** Set false to use the gradient-only fallback. */
+  /** Set false to use the gradient-only fallback. Web only; native never blurs. */
   blur?: boolean
   style?: StyleProp<ViewStyle>
 }) {
