@@ -13,9 +13,20 @@ appId: xyz.blueskyweb.app
       id: "viewHeaderHomeFeedPrefsBtn"
 
 - openLink: "bluesky://sys/debug?story=shared-preferences"
+# iOS asks "Open in “Bluesky”?" before it follows a custom-scheme link.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Open"
+          optional: true
+# The Storybook screen and its story are lazy chunks that Metro compiles on
+# first request, which took ~21s on the iOS runner.
 - extendedWaitUntil:
     visible:
       id: "setStringBtn"
+    timeout: 60000
 - tapOn:
     id: "setStringBtn"
 - assertVisible: "Hello"
