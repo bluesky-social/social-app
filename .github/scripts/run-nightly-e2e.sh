@@ -90,9 +90,12 @@ fi
 
 phase "Starting PostgreSQL, Redis, and mock server"
 if [[ "$platform" == "ios" ]]; then
-  brew install postgresql@14 2>&1 | tee "$artifact_dir/native-dependencies.log"
+  # dev-infra's docker-compose pins postgres 14, but Homebrew disabled
+  # postgresql@14 on 2026-11-30. 15 is the oldest formula still installable.
+  postgres_formula="postgresql@15"
+  brew install "$postgres_formula" 2>&1 | tee "$artifact_dir/native-dependencies.log"
 
-  postgres_bin="$(brew --prefix postgresql@14)/bin"
+  postgres_bin="$(brew --prefix "$postgres_formula")/bin"
   redis_version="7.4.7"
   redis_archive="${RUNNER_TEMP:-/tmp}/redis-${redis_version}.tar.gz"
   redis_source="${RUNNER_TEMP:-/tmp}/redis-${redis_version}"
