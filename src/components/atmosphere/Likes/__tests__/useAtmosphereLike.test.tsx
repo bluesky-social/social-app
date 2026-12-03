@@ -10,29 +10,33 @@ import {
 import {type app, site} from '#/lexicons'
 
 const mockCreate = jest.fn()
+const mockTap = jest.fn()
+const mockLogAction = jest.fn()
+const mockWelcome = jest.fn()
 
 jest.mock('#/state/session', () => ({
   useSession: () => ({currentAccount: {did: 'did:plc:viewer'}}),
   usePdsClient: () => ({create: mockCreate, delete: jest.fn()}),
   useRequireAuth: () => (fn: () => Promise<void>) => fn(),
 }))
-jest.mock('#/lib/haptics', () => ({useHaptics: () => ({tap: () => {}})}))
+jest.mock('#/lib/haptics', () => ({useHaptics: () => ({tap: mockTap})}))
 jest.mock('#/screens/Atmosphere/feedback', () => ({
   useAtmosphereFeedback: () => undefined,
 }))
 jest.mock('#/screens/Atmosphere/metrics/context', () => ({
-  useLogContentAction: () => () => {},
+  useLogContentAction: () => mockLogAction,
 }))
 jest.mock(
   '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
   () => ({
-    useAtmosphereFirstActionWelcome: () => ({onCreate: () => {}}),
+    useAtmosphereFirstActionWelcome: () => ({onCreate: mockWelcome}),
   }),
 )
 jest.mock('#/components/Toast', () => ({show: () => {}}))
 jest.mock('#/logger', () => ({logger: {error: () => {}}}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
+beforeEach(() => jest.clearAllMocks())
 const noWelcome = {subject: undefined}
 const wrapper = ({children}: {children: React.ReactNode}) => (
   <I18nProvider i18n={i18n}>{children}</I18nProvider>
@@ -125,4 +129,44 @@ test('subscribes only when the viewer’s subscription is known', async () => {
     {repo: 'did:plc:viewer'},
   )
   expect(known.result.current).toMatchObject({isLiked: true, likeCount: 4})
+})
+
+/**
+ * Without a subject there's nothing to write, and without `viewer` liking
+ * could create a duplicate. Pressing then must do nothing at all, not just
+ * skip the write.
+ */
+const unliked = {
+  likeCount: 2,
+  associatedRefs: [
+    {uri: 'at://did:plc:author/site.standard.document/unliked', cid: 'cid'},
+    {uri: 'at://did:plc:author/social.grain.gallery/unliked', cid: 'cid'},
+  ],
+} satisfies Parameters<typeof useAtmosphereLike>[0]
+const noSubject = {...unliked, viewer: {}, associatedRefs: []}
+test.each([
+  ['recommend', 'no viewer', unliked],
+  ['recommend', 'no subject', noSubject],
+  ['favorite', 'no viewer', unliked],
+  ['favorite', 'no subject', noSubject],
+] as const)('%s with %s is a no-op', async (kind, _case, likeView) => {
+  const {result} = renderHook(
+    () =>
+      useAtmosphereLike(likeView, kind, 'card', {
+        subject: {kind, view: {} as never},
+      }),
+    {wrapper},
+  )
+  expect(result.current.canLike).toBe(false)
+
+  await act(() => {
+    result.current.toggle()
+    return Promise.resolve()
+  })
+
+  expect(mockCreate).not.toHaveBeenCalled()
+  expect(mockTap).not.toHaveBeenCalled()
+  expect(mockLogAction).not.toHaveBeenCalled()
+  expect(mockWelcome).not.toHaveBeenCalled()
+  expect(result.current).toMatchObject({isLiked: false, likeCount: 2})
 })

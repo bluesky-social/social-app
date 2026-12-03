@@ -88,9 +88,12 @@ export function LikeButton({
 }: LikeButtonSubject & {testID?: string}) {
   const {t: l, i18n} = useLingui()
   const {kind, view} = subject
-  const {isLiked, likeCount, toggle} = useAtmosphereLike(view, kind, 'card', {
-    subject,
-  })
+  const {canLike, isLiked, likeCount, toggle} = useAtmosphereLike(
+    view,
+    kind,
+    'card',
+    {subject},
+  )
 
   const count = formatCount(i18n, likeCount)
   const shownCount = likeCount > 0 ? count : undefined
@@ -146,6 +149,14 @@ export function LikeButton({
             comment: 'Button that recommends (likes) an article',
           })
       break
+  }
+
+  if (!canLike) {
+    return (
+      <View accessible accessibilityLabel={countLabel} accessibilityHint="">
+        <LikePill kind={kind} liked={isLiked} count={shownCount} />
+      </View>
+    )
   }
 
   return (
