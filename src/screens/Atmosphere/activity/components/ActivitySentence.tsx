@@ -158,7 +158,10 @@ export function ActivitySentence({
   }
 }
 
-/** Opens the content in an actor group, not the people in a subject group. */
+/**
+ * Opens the content in an actor group, not the people in a subject group. A
+ * thread of cards has its own link below them instead.
+ */
 function ContentCount({
   row,
   children,
@@ -172,7 +175,7 @@ function ContentCount({
   const metricContext = useAtmosphereMetricContext()
   const {subjectUris} = row
 
-  if (row.grouping !== 'actorGroup' || !subjectUris?.length) {
+  if (row.grouping !== 'actorGroup' || !subjectUris?.length || row.thread) {
     return <Strong>{children}</Strong>
   }
 

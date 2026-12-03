@@ -80,10 +80,23 @@ export type ActivityCardRow = {
    * recommends), newest first, for the linked content count.
    */
   subjectUris?: AtUriString[]
+  /**
+   * Every card in an actor group, newest first and starting with `content`,
+   * when more than one is visible. Only some subjects are hydrated, so
+   * `subjectUris` can list more.
+   */
+  thread?: ActivityThreadItem[]
   indexedAt: string
   content: AtmosphereContent
   related: RelatedActivity[]
   /** Hidden cards are already dropped, so any blur here can be revealed. */
+  moderation: ModerationUI
+}
+
+export type ActivityThreadItem = {
+  /** The subject record, as in `subjectUris`. */
+  uri: AtUriString
+  content: AtmosphereContent
   moderation: ModerationUI
 }
 
@@ -149,19 +162,37 @@ function toActivityRow(
     })
   }
   if (bsky.isType(timeline.activityActorGroup, entry)) {
-    return toCardRow(moderationOpts, {
-      key: entry.activities[0].ref.uri,
-      collection: entry.collection,
-      actor: profiles.get(entry.actor),
-      otherActorCount: 0,
-      activityCount: entry.activities.length,
-      grouping: 'actorGroup',
-      subjectUris: distinct(entry.activities.map(a => a.subject)),
-      indexedAt: entry.indexedAt,
-      // Only the newest subject is hydrated.
-      subject: entry.subjects[0],
-      related: [],
-    })
+    // The newest few subjects are hydrated, each moderated on its own.
+    const rows = entry.subjects.map(subject =>
+      toCardRow(moderationOpts, {
+        key: entry.activities[0].ref.uri,
+        collection: entry.collection,
+        actor: profiles.get(entry.actor),
+        otherActorCount: 0,
+        activityCount: entry.activities.length,
+        grouping: 'actorGroup',
+        subjectUris: distinct(entry.activities.map(a => a.subject)),
+        indexedAt: entry.indexedAt,
+        subject,
+        related: [],
+      }),
+    )
+    const cards = rows.flatMap((row, index) =>
+      row?.kind === 'card' ? [{row, uri: entry.subjects[index].ref.uri}] : [],
+    )
+    // With no card to show, report the newest subject's warning, if any.
+    if (!cards.length) return rows[0]
+    const [lead] = cards
+    return cards.length > 1
+      ? {
+          ...lead.row,
+          thread: cards.map(({row, uri}) => ({
+            uri,
+            content: row.content,
+            moderation: row.moderation,
+          })),
+        }
+      : lead.row
   }
   if (bsky.isType(timeline.activitySubjectGroup, entry)) {
     const actorDids = distinct(entry.activities.map(a => a.actor))

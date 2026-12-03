@@ -50,6 +50,8 @@ type DocumentProps = ssTypes.PublicApiProps & {
   view: app.bsky.embed.external.ViewArticle
   /** `compact` uses the generated header even when the article has an image. */
   variant?: 'default' | 'compact'
+  /** Set false to leave out the excerpt, e.g. in a stack of cards. */
+  showDescription?: boolean
   /** Shown ahead of the view's `knownLikers`. */
   recommenders?: DocumentRecommenders
   style?: StyleProp<ViewStyle>
@@ -63,6 +65,7 @@ type DocumentProps = ssTypes.PublicApiProps & {
 export function Document({
   view,
   variant = 'default',
+  showDescription = true,
   recommenders,
   onPressCallback,
   onShareCallback,
@@ -74,6 +77,7 @@ export function Document({
   const author = getAssociatedProfile(view.associatedProfiles)
   const label = view.title || l`Open link to ${toNiceDomain(view.uri)}`
   const hasImage = variant !== 'compact' && !!view.image
+  const description = showDescription ? view.description.trim() : ''
   const headerTheme =
     view.publisher && getLegiblePublicationTheme(view.publisher)
 
@@ -159,7 +163,7 @@ export function Document({
           )}
         </View>
       )}
-      {((hasImage && !!view.title) || !!view.description.trim()) && (
+      {((hasImage && !!view.title) || !!description) && (
         <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
           {hasImage && !!view.title && (
             <InlineLinkText
@@ -172,12 +176,12 @@ export function Document({
               {view.title}
             </InlineLinkText>
           )}
-          {!!view.description.trim() && (
+          {!!description && (
             <Text
               emoji
               numberOfLines={3}
               style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
-              {view.description}
+              {description}
             </Text>
           )}
         </View>
