@@ -50,6 +50,9 @@ jest.mock('#/alf', () => ({
     {get: (target, key) => target[key as keyof typeof target] ?? {}},
   ),
 }))
+jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
+  AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
+}))
 jest.mock('#/env', () => ({
   get IS_WEB() {
     return mockIsWeb

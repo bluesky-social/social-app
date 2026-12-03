@@ -13,6 +13,7 @@ import {
   useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
+import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
 import {Button, ButtonIcon} from '#/components/Button'
@@ -252,154 +253,157 @@ export function AtmosphereCardMenu({
             </Button>
           )}
         </Menu.Trigger>
-        <Menu.Outer>
-          {includeSharing && (
-            <>
-              {sharing.items}
-              <Menu.Divider />
-            </>
-          )}
-          {sendFeedback && hasSession && (
-            <>
-              <Menu.Group>
-                <Menu.Item
-                  testID="atmosphereCardShowMore"
-                  label={l`Show more like this`}
-                  onPress={() => {
-                    sendFeedback('app.bsky.feed.defs#requestMore')
-                    Toast.show(
-                      l({
-                        message: 'Feedback sent to feed operator',
-                        context: 'toast',
-                      }),
-                    )
-                  }}>
-                  <Menu.ItemText>{l`Show more like this`}</Menu.ItemText>
-                  <Menu.ItemIcon icon={EmojiSmile} position="right" />
-                </Menu.Item>
-                <Menu.Item
-                  testID="atmosphereCardShowLess"
-                  label={l`Show less like this`}
-                  onPress={() => {
-                    sendFeedback('app.bsky.feed.defs#requestLess')
-                    Toast.show(
-                      l({
-                        message: 'Feedback sent to feed operator',
-                        context: 'toast',
-                      }),
-                    )
-                  }}>
-                  <Menu.ItemText>{l`Show less like this`}</Menu.ItemText>
-                  <Menu.ItemIcon icon={EmojiSad} position="right" />
-                </Menu.Item>
-              </Menu.Group>
-              <Menu.Divider />
-            </>
-          )}
-          <Menu.Group>
-            <Menu.Item
-              label={labels.view}
-              onPress={() => {
-                logAction('viewExternal')
-                sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
-                openLink(item.uri)
-              }}>
-              <Menu.ItemText>{labels.view}</Menu.ItemText>
-              <Menu.ItemIcon icon={ExternalLinkIcon} position="right" />
-            </Menu.Item>
-            {author && (
-              <Menu.Item
-                label={l`View author profile`}
-                onPress={() => {
-                  logAction('viewProfile')
-                  sendFeedback?.('app.bsky.feed.defs#clickthroughAuthor')
-                  logProfilePress(author.did)
-                  navigation.navigate('Profile', {name: author.did})
-                }}>
-                <Menu.ItemText>{l`View author profile`}</Menu.ItemText>
-                <Menu.ItemIcon icon={PersonIcon} position="right" />
-              </Menu.Item>
+        {/* Cards can force a theme, but their menus follow the app's. */}
+        <AppThemeProvider>
+          <Menu.Outer>
+            {includeSharing && (
+              <>
+                {sharing.items}
+                <Menu.Divider />
+              </>
             )}
-            {children}
-          </Menu.Group>
-          <Menu.Divider />
-          <Menu.Group>
-            {reportTargets.length ? (
-              reportTargets.map(({subject, parsedSubject}) => {
-                /*
-                 * Titled like the report dialog it opens, so the menu and
-                 * dialog always agree. Rendered inline because the native
-                 * Menu.Group only renders direct Menu.Item children.
-                 */
-                const {title} = getReportCopy(parsedSubject)
-                return (
+            {sendFeedback && hasSession && (
+              <>
+                <Menu.Group>
                   <Menu.Item
-                    key={subject.uri}
-                    label={title}
+                    testID="atmosphereCardShowMore"
+                    label={l`Show more like this`}
                     onPress={() => {
-                      logAction(
-                        'report',
-                        'nsid' in parsedSubject
-                          ? parsedSubject.nsid
-                          : undefined,
+                      sendFeedback('app.bsky.feed.defs#requestMore')
+                      Toast.show(
+                        l({
+                          message: 'Feedback sent to feed operator',
+                          context: 'toast',
+                        }),
                       )
-                      reportDialogControl.open({
-                        subject,
-                        ...(sendFeedback
-                          ? {
-                              onAfterSubmit: ({
-                                reason,
-                              }: {
-                                reason: string | undefined
-                              }) =>
-                                sendFeedback(
-                                  'app.bsky.feed.defs#interactionUnspecced',
-                                  {
-                                    type: 'report',
-                                    reason,
-                                  },
-                                ),
-                            }
-                          : {}),
-                      })
                     }}>
-                    <Menu.ItemText>{title}</Menu.ItemText>
-                    <Menu.ItemIcon icon={WarningIcon} position="right" />
+                    <Menu.ItemText>{l`Show more like this`}</Menu.ItemText>
+                    <Menu.ItemIcon icon={EmojiSmile} position="right" />
                   </Menu.Item>
-                )
-              })
-            ) : (
-              <Menu.Item label={labels.report} disabled onPress={() => {}}>
-                <Menu.ItemText>{labels.report}</Menu.ItemText>
-                <Menu.ItemIcon icon={WarningIcon} position="right" />
-              </Menu.Item>
+                  <Menu.Item
+                    testID="atmosphereCardShowLess"
+                    label={l`Show less like this`}
+                    onPress={() => {
+                      sendFeedback('app.bsky.feed.defs#requestLess')
+                      Toast.show(
+                        l({
+                          message: 'Feedback sent to feed operator',
+                          context: 'toast',
+                        }),
+                      )
+                    }}>
+                    <Menu.ItemText>{l`Show less like this`}</Menu.ItemText>
+                    <Menu.ItemIcon icon={EmojiSad} position="right" />
+                  </Menu.Item>
+                </Menu.Group>
+                <Menu.Divider />
+              </>
             )}
-          </Menu.Group>
-          {devRecords.length > 0 && (
-            <>
-              <Menu.Divider />
-              <Menu.Group>
-                {devRecords.map(({uri, collection}) => {
-                  const copyLabel = getCopyUriLabel(collection)
+            <Menu.Group>
+              <Menu.Item
+                label={labels.view}
+                onPress={() => {
+                  logAction('viewExternal')
+                  sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
+                  openLink(item.uri)
+                }}>
+                <Menu.ItemText>{labels.view}</Menu.ItemText>
+                <Menu.ItemIcon icon={ExternalLinkIcon} position="right" />
+              </Menu.Item>
+              {author && (
+                <Menu.Item
+                  label={l`View author profile`}
+                  onPress={() => {
+                    logAction('viewProfile')
+                    sendFeedback?.('app.bsky.feed.defs#clickthroughAuthor')
+                    logProfilePress(author.did)
+                    navigation.navigate('Profile', {name: author.did})
+                  }}>
+                  <Menu.ItemText>{l`View author profile`}</Menu.ItemText>
+                  <Menu.ItemIcon icon={PersonIcon} position="right" />
+                </Menu.Item>
+              )}
+              {children}
+            </Menu.Group>
+            <Menu.Divider />
+            <Menu.Group>
+              {reportTargets.length ? (
+                reportTargets.map(({subject, parsedSubject}) => {
+                  /*
+                   * Titled like the report dialog it opens, so the menu and
+                   * dialog always agree. Rendered inline because the native
+                   * Menu.Group only renders direct Menu.Item children.
+                   */
+                  const {title} = getReportCopy(parsedSubject)
                   return (
                     <Menu.Item
-                      key={uri}
-                      testID="atmosphereCardCopyUri"
-                      label={copyLabel}
+                      key={subject.uri}
+                      label={title}
                       onPress={() => {
-                        void Clipboard.setStringAsync(uri)
-                        Toast.show(l`Copied to clipboard`, {type: 'success'})
+                        logAction(
+                          'report',
+                          'nsid' in parsedSubject
+                            ? parsedSubject.nsid
+                            : undefined,
+                        )
+                        reportDialogControl.open({
+                          subject,
+                          ...(sendFeedback
+                            ? {
+                                onAfterSubmit: ({
+                                  reason,
+                                }: {
+                                  reason: string | undefined
+                                }) =>
+                                  sendFeedback(
+                                    'app.bsky.feed.defs#interactionUnspecced',
+                                    {
+                                      type: 'report',
+                                      reason,
+                                    },
+                                  ),
+                              }
+                            : {}),
+                        })
                       }}>
-                      <Menu.ItemText>{copyLabel}</Menu.ItemText>
-                      <Menu.ItemIcon icon={ClipboardIcon} position="right" />
+                      <Menu.ItemText>{title}</Menu.ItemText>
+                      <Menu.ItemIcon icon={WarningIcon} position="right" />
                     </Menu.Item>
                   )
-                })}
-              </Menu.Group>
-            </>
-          )}
-        </Menu.Outer>
-        {includeSharing && sharing.dialog}
+                })
+              ) : (
+                <Menu.Item label={labels.report} disabled onPress={() => {}}>
+                  <Menu.ItemText>{labels.report}</Menu.ItemText>
+                  <Menu.ItemIcon icon={WarningIcon} position="right" />
+                </Menu.Item>
+              )}
+            </Menu.Group>
+            {devRecords.length > 0 && (
+              <>
+                <Menu.Divider />
+                <Menu.Group>
+                  {devRecords.map(({uri, collection}) => {
+                    const copyLabel = getCopyUriLabel(collection)
+                    return (
+                      <Menu.Item
+                        key={uri}
+                        testID="atmosphereCardCopyUri"
+                        label={copyLabel}
+                        onPress={() => {
+                          void Clipboard.setStringAsync(uri)
+                          Toast.show(l`Copied to clipboard`, {type: 'success'})
+                        }}>
+                        <Menu.ItemText>{copyLabel}</Menu.ItemText>
+                        <Menu.ItemIcon icon={ClipboardIcon} position="right" />
+                      </Menu.Item>
+                    )
+                  })}
+                </Menu.Group>
+              </>
+            )}
+          </Menu.Outer>
+          {includeSharing && sharing.dialog}
+        </AppThemeProvider>
       </Menu.Root>
     </View>
   )

@@ -4,6 +4,7 @@ import {useLingui} from '@lingui/react/macro'
 
 import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme, web} from '#/alf'
+import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
 import {Button} from '#/components/Button'
 import {HoverTooltip} from '#/components/HoverTooltip'
@@ -54,8 +55,11 @@ export function AtmosphereShareMenu({item}: {item: {uri: string}}) {
           </HoverTooltip>
         )}
       </Menu.Trigger>
-      <Menu.Outer>{items}</Menu.Outer>
-      {dialog}
+      {/* Cards can force a theme, but their menus follow the app's. */}
+      <AppThemeProvider>
+        <Menu.Outer>{items}</Menu.Outer>
+        {dialog}
+      </AppThemeProvider>
     </Menu.Root>
   )
 }
