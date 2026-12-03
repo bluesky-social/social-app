@@ -1,4 +1,5 @@
 import {canPlayHls, createHlsPlayer} from '@bsky.app/hls'
+import {createTsProcessor} from '@bsky.app/hls/ts'
 import {app} from '@bsky/sdk/lexicons'
 import {h} from 'preact'
 import {useEffect, useRef, useState} from 'preact/hooks'
@@ -29,6 +30,8 @@ export default function VideoPlayer({
     const player = createHlsPlayer(video, {
       src: content.playlist,
       preload: 'metadata',
+      // This component is already its own chunk, so don't load another one.
+      loadTsProcessor: () => createTsProcessor,
     })
     const onPlay = () => player.setPreload('auto')
     video.addEventListener('play', onPlay, {once: true})
