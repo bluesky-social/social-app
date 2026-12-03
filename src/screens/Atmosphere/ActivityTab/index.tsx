@@ -193,15 +193,7 @@ function ActivityFeedItem({
 
   switch (row.kind) {
     case 'activity':
-      return (
-        <ActivityRow
-          row={row.row}
-          position={position}
-          divider={false}
-          // Matches the gap between rows, which is both rows' padding.
-          style={[a.py_md, position === 0 && a.pt_2xl]}
-        />
-      )
+      return <ActivityRow row={row.row} position={position} divider={false} />
     case 'recommended':
       return (
         <RecommendedRow

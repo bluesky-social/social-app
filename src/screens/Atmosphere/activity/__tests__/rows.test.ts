@@ -102,7 +102,7 @@ describe('toActivityRows', () => {
     expect(row.subjectUris?.[0]).toBe(recordUri(paul, NSID.document, '0'))
   })
 
-  it('threads an actor group’s visible hydrated subjects', () => {
+  it('lists an actor group’s visible hydrated subjects', () => {
     const hidden = article('hidden.pckt.blog', {labels: [label('!hide')]})
     const row = cardOf(
       actorGroup({
@@ -115,13 +115,13 @@ describe('toActivityRows', () => {
     )
     // The hidden newest subject doesn't hide the group; the next one leads.
     expect(row.content.view.uri).toBe('https://a.pckt.blog/post')
-    expect(row.thread?.map(item => item.uri)).toEqual([
+    expect(row.groupItems?.map(item => item.uri)).toEqual([
       recordUri(eric, NSID.document, '1'),
       recordUri(eric, NSID.document, '3'),
     ])
     expect(row.subjectUris).toHaveLength(5)
 
-    // One visible card is a plain row, not a thread.
+    // One visible card is a plain row, not a list.
     const single = cardOf(
       actorGroup({
         actor: eric,
@@ -131,7 +131,7 @@ describe('toActivityRows', () => {
         count: 2,
       }),
     )
-    expect(single.thread).toBeUndefined()
+    expect(single.groupItems).toBeUndefined()
   })
 
   it('maps a subject group to its distinct actors, newest first', () => {

@@ -23,9 +23,6 @@ import {place, site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
 import {ActivitySentence} from './ActivitySentence'
 
-/** The avatar size, which the thread line beneath it lines up with. */
-export const ACTIVITY_AVATAR_SIZE = 32
-
 export function ActivityHeader({row}: {row: ActivityCardRow}) {
   const t = useTheme()
   const moderationOpts = useModerationOpts()
@@ -39,11 +36,11 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
     <View style={[a.flex_row, a.align_center, a.gap_md]}>
       {actors.length > 1 ? (
         /* The names link to each profile, so the stack is just decoration. */
-        <AvatarStack profiles={actors} size={ACTIVITY_AVATAR_SIZE} />
+        <AvatarStack profiles={actors} size={32} />
       ) : (
         <PreviewableUserAvatar
           type="user"
-          size={ACTIVITY_AVATAR_SIZE}
+          size={32}
           profile={actor}
           moderation={
             moderationOpts
@@ -84,8 +81,14 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
 /** An actor's name in the header sentence, linked to their profile. */
 function ActorName({actor}: {actor: ActivityCardRow['actor']}) {
   const t = useTheme()
+  const moderationOpts = useModerationOpts()
   const logProfilePress = useLogProfilePress('activityHeader')
-  const name = useActorName(actor)
+  const name = sanitizeDisplayName(
+    actor.displayName || sanitizeHandle(actor.handle),
+    moderationOpts
+      ? moderateProfile(actor, moderationOpts).ui('displayName')
+      : undefined,
+  )
 
   return (
     <InlineLinkText
@@ -97,17 +100,6 @@ function ActorName({actor}: {actor: ActivityCardRow['actor']}) {
       style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
       {name}
     </InlineLinkText>
-  )
-}
-
-/** An actor's display name, or handle, with moderation applied. */
-export function useActorName(actor: ActivityCardRow['actor']) {
-  const moderationOpts = useModerationOpts()
-  return sanitizeDisplayName(
-    actor.displayName || sanitizeHandle(actor.handle),
-    moderationOpts
-      ? moderateProfile(actor, moderationOpts).ui('displayName')
-      : undefined,
   )
 }
 

@@ -66,13 +66,7 @@ export function PublicationCard({
   const {t: l} = useLingui()
   const haptics = useHaptics()
   const headerTheme = getLegiblePublicationTheme(view)
-
-  /* The publication's owner is the repo that holds its publication record. */
-  const publicationRef = view.associatedRefs?.find(isStandardSitePublicationUri)
-  const authorDid = publicationRef && new AtUri(publicationRef.uri).host
-  const author = authorDid
-    ? view.associatedProfiles?.find(p => p.did === authorDid)
-    : undefined
+  const author = getPublicationAuthor(view)
   const label = view.title ? l`View ${view.title}` : l`View publication`
 
   const linkProps = {
@@ -188,6 +182,17 @@ export function PublicationCard({
       </View>
     </View>
   )
+}
+
+/** The publication's owner: the repo that holds its publication record. */
+export function getPublicationAuthor(
+  view: PublicationView,
+): Profile | undefined {
+  const publicationRef = view.associatedRefs?.find(isStandardSitePublicationUri)
+  const authorDid = publicationRef && new AtUri(publicationRef.uri).host
+  return authorDid
+    ? view.associatedProfiles?.find(p => p.did === authorDid)
+    : undefined
 }
 
 /**

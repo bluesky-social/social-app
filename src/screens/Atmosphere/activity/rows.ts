@@ -81,11 +81,12 @@ export type ActivityCardRow = {
    */
   subjectUris?: AtUriString[]
   /**
-   * Every card in an actor group, newest first and starting with `content`,
-   * when more than one is visible. Only some subjects are hydrated, so
-   * `subjectUris` can list more.
+   * Every visible item in an actor group, newest first and starting with
+   * `content`, when there's more than one. The rest show as a list below
+   * `content`'s card. Only some subjects are hydrated, so `subjectUris` can
+   * list more. Unset for livestreams, which don't have a list design yet.
    */
-  thread?: ActivityThreadItem[]
+  groupItems?: ActivityGroupItem[]
   indexedAt: string
   content: AtmosphereContent
   related: RelatedActivity[]
@@ -93,7 +94,7 @@ export type ActivityCardRow = {
   moderation: ModerationUI
 }
 
-export type ActivityThreadItem = {
+export type ActivityGroupItem = {
   /** The subject record, as in `subjectUris`. */
   uri: AtUriString
   content: AtmosphereContent
@@ -183,10 +184,11 @@ function toActivityRow(
     // With no card to show, report the newest subject's warning, if any.
     if (!cards.length) return rows[0]
     const [lead] = cards
-    return cards.length > 1
+    return cards.length > 1 &&
+      entry.collection !== place.stream.livestream.$type
       ? {
           ...lead.row,
-          thread: cards.map(({row, uri}) => ({
+          groupItems: cards.map(({row, uri}) => ({
             uri,
             content: row.content,
             moderation: row.moderation,

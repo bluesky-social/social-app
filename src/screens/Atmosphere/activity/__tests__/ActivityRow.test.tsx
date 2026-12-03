@@ -191,6 +191,9 @@ jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
 jest.mock('#/components/atmosphere/PhotoCard', () => ({
   PhotoCard: jest.fn(() => null),
 }))
+jest.mock('../components/ActivityGroupList', () => ({
+  ActivityGroupList: () => null,
+}))
 jest.mock('../components/LivestreamCard', () => ({
   ...jest.requireActual('../components/LivestreamCard'),
   LivestreamCard: () => null,

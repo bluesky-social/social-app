@@ -65,6 +65,7 @@ export function AtmosphereCardMenu({
   focusProps,
   inline = false,
   transparent = false,
+  includeSharing = type === 'publication' || type === 'livestream',
   offsetY = 0,
   offsetX = 0,
   children,
@@ -91,6 +92,11 @@ export function AtmosphereCardMenu({
   inline?: boolean
   /** Only shows the dots at rest, with a background on hover or press. */
   transparent?: boolean
+  /**
+   * Starts the menu with the share actions. Defaults to on for cards without
+   * their own share button: publications and livestreams.
+   */
+  includeSharing?: boolean
   /**
    * Distance from the card's top edge.
    */
@@ -133,7 +139,6 @@ export function AtmosphereCardMenu({
   const getReportCopy = useGetCopyForSubject()
   const [devModeEnabled] = useDevMode()
   const sharing = useAtmosphereShareMenu(item)
-  const includeSharing = type === 'publication' || type === 'livestream'
   let labels: {trigger: string; view: string; report: string}
   switch (type) {
     case 'article': {

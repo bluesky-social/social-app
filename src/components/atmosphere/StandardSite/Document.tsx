@@ -50,8 +50,6 @@ type DocumentProps = ssTypes.PublicApiProps & {
   view: app.bsky.embed.external.ViewArticle
   /** `compact` uses the generated header even when the article has an image. */
   variant?: 'default' | 'compact'
-  /** Set false to leave out the excerpt, e.g. in a stack of cards. */
-  showDescription?: boolean
   /** Shown ahead of the view's `knownLikers`. */
   recommenders?: DocumentRecommenders
   style?: StyleProp<ViewStyle>
@@ -65,7 +63,6 @@ type DocumentProps = ssTypes.PublicApiProps & {
 export function Document({
   view,
   variant = 'default',
-  showDescription = true,
   recommenders,
   onPressCallback,
   onShareCallback,
@@ -77,7 +74,6 @@ export function Document({
   const author = getAssociatedProfile(view.associatedProfiles)
   const label = view.title || l`Open link to ${toNiceDomain(view.uri)}`
   const hasImage = variant !== 'compact' && !!view.image
-  const description = showDescription ? view.description.trim() : ''
   const headerTheme =
     view.publisher && getLegiblePublicationTheme(view.publisher)
 
@@ -163,7 +159,7 @@ export function Document({
           )}
         </View>
       )}
-      {((hasImage && !!view.title) || !!description) && (
+      {((hasImage && !!view.title) || !!view.description.trim()) && (
         <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
           {hasImage && !!view.title && (
             <InlineLinkText
@@ -176,12 +172,12 @@ export function Document({
               {view.title}
             </InlineLinkText>
           )}
-          {!!description && (
+          {!!view.description.trim() && (
             <Text
               emoji
               numberOfLines={3}
               style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
-              {description}
+              {view.description}
             </Text>
           )}
         </View>
@@ -227,12 +223,14 @@ export function Document({
  * The card menu, plus subscribing to and unsubscribing from the article's
  * publication when the viewer's subscription state is known.
  */
-function DocumentMenu({
+export function DocumentMenu({
   view,
   author,
+  includeSharing,
 }: {
   view: app.bsky.embed.external.ViewArticle
   author?: app.bsky.actor.defs.ProfileViewBasic
+  includeSharing?: boolean
 }) {
   const {t: l} = useLingui()
   const publication = view.publisher
@@ -269,7 +267,8 @@ function DocumentMenu({
       type="article"
       item={view}
       reportableTypes={[site.standard.document.$type]}
-      author={author}>
+      author={author}
+      includeSharing={includeSharing}>
       {publication && canLike && (
         <Menu.Item
           testID="documentSubscribe"
