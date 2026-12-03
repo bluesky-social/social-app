@@ -28,8 +28,9 @@ export type AppLinkSharePlatform = {
   packages?: never
   getShareUrl: GetShareUrl
   /**
-   * Must open the store app directly (`itms-apps:` on iOS), so it fails
-   * rather than opening a browser page that can't load.
+   * Must open the store app directly (`itms-apps:` on iOS, `market:` on
+   * Android), so it fails rather than opening a browser page when there's no
+   * store app.
    */
   storeUrl: string
   copyAndOpen?: never
@@ -188,8 +189,7 @@ const CATALOG = [
     },
     android: {
       getShareUrl: germShareUrl,
-      storeUrl:
-        'https://play.google.com/store/apps/details?id=com.germnetwork.germdm',
+      storeUrl: 'market://details?id=com.germnetwork.germdm',
     },
   },
   {

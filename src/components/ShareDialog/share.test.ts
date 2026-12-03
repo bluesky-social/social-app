@@ -116,7 +116,7 @@ describe('openSharePlatform', () => {
     jest.mocked(AppLink.tryOpen).mockResolvedValue(false)
     await openSharePlatform('germ', content)
     expect(openURL).toHaveBeenCalledWith(
-      'https://play.google.com/store/apps/details?id=com.germnetwork.germdm',
+      'market://details?id=com.germnetwork.germdm',
     )
   })
 
