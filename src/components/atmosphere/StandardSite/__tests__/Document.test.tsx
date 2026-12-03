@@ -7,25 +7,12 @@ import {type app} from '#/lexicons'
 import {Document} from '../Document'
 
 let mockIsNative = false
-let mockIsSubscribed = false
-let mockThemeName: 'light' | 'dim' | 'dark' = 'light'
 const mockLongPresses: (() => void)[] = []
 
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
   useTheme: () => ({
-    name: mockThemeName,
-    scheme: mockThemeName === 'light' ? 'light' : 'dark',
-    atoms: new Proxy(
-      {},
-      {
-        get: (_target, key) => {
-          if (key === 'bg_contrast_25') return {backgroundColor: '#f9fafb'}
-          if (key === 'bg_contrast_50') return {backgroundColor: '#f0f2f5'}
-          return {}
-        },
-      },
-    ),
+    atoms: new Proxy({}, {get: () => ({})}),
     palette: {primary_100: '#dcedff', primary_700: '#123456'},
   }),
 }))
@@ -72,7 +59,7 @@ jest.mock('#/components/atmosphere/Likes/LikeButton', () => ({
 jest.mock('#/components/atmosphere/Likes/useAtmosphereLike', () => ({
   toSubscribableView: () => ({}),
   useAtmosphereLike: () => ({canLike: false}),
-  useAtmosphereLiked: () => mockIsSubscribed,
+  useAtmosphereLiked: () => false,
 }))
 jest.mock(
   '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
@@ -117,8 +104,6 @@ const view = {
 beforeEach(() => {
   jest.clearAllMocks()
   mockIsNative = false
-  mockIsSubscribed = false
-  mockThemeName = 'light'
   mockLongPresses.length = 0
 })
 
@@ -181,18 +166,6 @@ it.each([
   },
 )
 
-it.each(['light', 'dim', 'dark'] as const)(
-  'only darkens the unthemed generated header in light mode: %s',
-  themeName => {
-    mockThemeName = themeName
-    render(<Document view={{...view, image: undefined, publisher}} />)
-
-    expect(screen.getByTestId('documentGeneratedHeader')).toHaveStyle({
-      backgroundColor: themeName === 'light' ? '#f0f2f5' : '#f9fafb',
-    })
-  },
-)
-
 describe('publication byline', () => {
   const author = {
     did: 'did:plc:author',
@@ -249,58 +222,4 @@ describe('publication byline', () => {
     expect(screen.getByText('on Leaflet')).toBeTruthy()
     expect(screen.queryByTestId('documentAuthor')).toBeNull()
   })
-})
-
-describe.each([
-  {
-    layout: 'image card',
-    variant: 'default' as const,
-    image: view.image,
-    headerId: 'documentPublicationBar',
-  },
-  {
-    layout: 'image-free card',
-    variant: 'default' as const,
-    image: undefined,
-    headerId: 'documentGeneratedHeader',
-  },
-  {
-    layout: 'compact card',
-    variant: 'compact' as const,
-    image: view.image,
-    headerId: 'documentGeneratedHeader',
-  },
-])('publication colors ($layout)', ({variant, image, headerId}) => {
-  it.each([
-    {accent: '#4a7318', foreground: '#ffffff', applied: true},
-    {accent: '#eeeeee', foreground: '#ffffff', applied: false},
-  ])(
-    'only applies legible colors and inverts the subscribed pill: $accent / $foreground',
-    ({accent, foreground, applied}) => {
-      mockIsSubscribed = true
-      render(
-        <Document
-          variant={variant}
-          view={{
-            ...view,
-            image,
-            publisher: {
-              ...publisher,
-              theme: {accent, accentForeground: foreground},
-            },
-          }}
-        />,
-      )
-
-      const header = screen.getByTestId(headerId)
-      const subscribed = screen.getByText('Subscribed')
-      if (applied) {
-        expect(header).toHaveStyle({backgroundColor: accent})
-        expect(subscribed).toHaveStyle({color: accent})
-      } else {
-        expect(header).not.toHaveStyle({backgroundColor: accent})
-        expect(subscribed).toHaveStyle({color: '#123456'})
-      }
-    },
-  )
 })

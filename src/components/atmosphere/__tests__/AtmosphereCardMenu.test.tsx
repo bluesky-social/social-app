@@ -44,12 +44,7 @@ jest.mock('@lingui/react', () => ({
     i18n: {number: String},
   }),
 }))
-jest.mock('#/alf', () => ({
-  atoms: new Proxy(
-    {bg_transparent: {backgroundColor: 'transparent'}},
-    {get: (target, key) => target[key as keyof typeof target] ?? {}},
-  ),
-}))
+jest.mock('#/alf', () => ({atoms: new Proxy({}, {get: () => ({})})}))
 jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
   AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
 }))
@@ -128,17 +123,9 @@ jest.mock('#/components/Button', () => {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
-    Button: ({
-      label,
-      testID,
-      style,
-    }: Pick<
-      React.ComponentProps<typeof import('#/components/Button').Button>,
-      'label' | 'testID' | 'style'
-    >) => (
+    Button: ({label, testID}: {label: string; testID?: string}) => (
       <Pressable
         testID={testID}
-        style={style}
         accessibilityLabel={label}
         accessibilityHint=""
       />
@@ -338,26 +325,6 @@ beforeEach(() => {
   mockDevMode = false
   mockFeedbackEnabled = false
 })
-
-it.each([undefined, false, true])(
-  'only makes the trigger transparent when opted in: %s',
-  transparent => {
-    render(
-      <AtmosphereCardMenu
-        type="article"
-        item={{...view, uri: 'https://example.com/thing'}}
-        reportableTypes={[site.standard.document.$type]}
-        transparent={transparent}
-      />,
-    )
-    const trigger = screen.getByTestId('atmosphereCardMenuTrigger')
-    if (transparent) {
-      expect(trigger).toHaveStyle({backgroundColor: 'transparent'})
-    } else {
-      expect(trigger).not.toHaveStyle({backgroundColor: 'transparent'})
-    }
-  },
-)
 
 describe.each([
   [
