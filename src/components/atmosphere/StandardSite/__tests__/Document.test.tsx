@@ -8,12 +8,24 @@ import {Document} from '../Document'
 
 let mockIsNative = false
 let mockIsSubscribed = false
+let mockThemeName: 'light' | 'dim' | 'dark' = 'light'
 const mockLongPresses: (() => void)[] = []
 
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
   useTheme: () => ({
-    atoms: new Proxy({}, {get: () => ({})}),
+    name: mockThemeName,
+    scheme: mockThemeName === 'light' ? 'light' : 'dark',
+    atoms: new Proxy(
+      {},
+      {
+        get: (_target, key) => {
+          if (key === 'bg_contrast_25') return {backgroundColor: '#f9fafb'}
+          if (key === 'bg_contrast_50') return {backgroundColor: '#f0f2f5'}
+          return {}
+        },
+      },
+    ),
     palette: {primary_100: '#dcedff', primary_700: '#123456'},
   }),
 }))
@@ -106,6 +118,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockIsNative = false
   mockIsSubscribed = false
+  mockThemeName = 'light'
   mockLongPresses.length = 0
 })
 
@@ -165,6 +178,18 @@ it.each([
     expect(!!queryByTestId('documentImage')).toBe(hasImage)
     expect(!!queryByTestId('documentPublicationBar')).toBe(hasImage)
     expect(!!queryByTestId('documentGeneratedHeader')).toBe(!hasImage)
+  },
+)
+
+it.each(['light', 'dim', 'dark'] as const)(
+  'only darkens the unthemed generated header in light mode: %s',
+  themeName => {
+    mockThemeName = themeName
+    render(<Document view={{...view, image: undefined, publisher}} />)
+
+    expect(screen.getByTestId('documentGeneratedHeader')).toHaveStyle({
+      backgroundColor: themeName === 'light' ? '#f0f2f5' : '#f9fafb',
+    })
   },
 )
 

@@ -129,7 +129,9 @@ export function Document({
           testID="documentGeneratedHeader"
           style={[
             a.p_lg,
-            t.atoms.bg_contrast_25,
+            t.scheme === 'light'
+              ? t.atoms.bg_contrast_50
+              : t.atoms.bg_contrast_25,
             headerTheme && {backgroundColor: headerTheme.accent},
             {gap: 48},
           ]}>
