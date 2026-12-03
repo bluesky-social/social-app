@@ -6,7 +6,8 @@ import {
 
 import {moderateExternalView} from '#/lib/moderation/moderateExternalView'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {atoms as a} from '#/alf'
+import {EventStopper} from '#/view/com/util/EventStopper'
+import {atoms as a, web} from '#/alf'
 import {
   type AtmosphereContent,
   getAssociatedProfile,
@@ -77,29 +78,24 @@ export function AtmosphereEmbed({
     decision?.ui('contentList'),
     decision?.ui('contentMedia'),
   )
-  const cardStyle = [a.mt_sm, style]
 
   return (
     <ContentHider modui={modui} activeStyle={[a.mt_sm]}>
-      {content.type === 'article' ? (
-        <Document
-          view={content.view}
-          onPressCallback={onOpen}
-          style={cardStyle}
-        />
-      ) : content.type === 'publication' ? (
-        <PublicationCard
-          view={content.view}
-          onPressCallback={onOpen}
-          style={cardStyle}
-        />
-      ) : (
-        <PhotoCard
-          view={content.view}
-          onPressCallback={onOpen}
-          style={cardStyle}
-        />
-      )}
+      {/*
+       * Only parts of the card are interactive, so keep presses on the rest
+       * of it from opening the parent post.
+       */}
+      <EventStopper
+        onKeyDown={false}
+        style={[a.mt_sm, web({cursor: 'default'}), style]}>
+        {content.type === 'article' ? (
+          <Document view={content.view} onPressCallback={onOpen} />
+        ) : content.type === 'publication' ? (
+          <PublicationCard view={content.view} onPressCallback={onOpen} />
+        ) : (
+          <PhotoCard view={content.view} onPressCallback={onOpen} />
+        )}
+      </EventStopper>
     </ContentHider>
   )
 }
