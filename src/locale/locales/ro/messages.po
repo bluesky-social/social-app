@@ -649,7 +649,7 @@ msgstr "{count, plural, =0 {Nicio cerere de alăturare} one {o cerere de alătur
 #. placeholder {1}: formatCount(i18n, count)
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:255
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr "{count, plural, one {Un abonat} few {{0} abonați} other {{0} de abonați}}"
+msgstr "{count, plural, one {Un abonat} few {{0} abonați} other {{1} de abonați}}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:58
 msgid "{count, plural, one {# account} other {# accounts}}"
