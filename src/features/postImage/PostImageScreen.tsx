@@ -35,7 +35,7 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {type app} from '#/lexicons'
 import {captureView, releaseCapturedView} from './capture'
-import {CARD_RADIUS, StoryImage} from './components/StoryImage'
+import {StoryImage} from './components/StoryImage'
 import {
   FACEBOOK_APP_ID,
   type PostImageMode,
@@ -385,12 +385,14 @@ function PostImage({
               <Animated.View
                 style={[
                   a.overflow_hidden,
-                  t.atoms.shadow_lg,
+                  // The card has its own corners and shadow
+                  mode === 'story' && [
+                    t.atoms.shadow_lg,
+                    {borderRadius: 16, borderCurve: 'continuous'},
+                  ],
                   {
                     width: frame.width * scale,
                     height: frame.height * scale,
-                    borderRadius: mode === 'story' ? 16 : CARD_RADIUS * scale,
-                    borderCurve: 'continuous',
                   },
                   previewStyle,
                 ]}>

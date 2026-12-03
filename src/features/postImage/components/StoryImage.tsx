@@ -107,8 +107,6 @@ const SAFE_SIDE = STORY_WIDTH * 0.06
 const SAFE_BOTTOM = STORY_HEIGHT * 0.2
 const SAFE_BOTTOM_HEAVY = STORY_HEIGHT * 0.1
 
-/** Exported so a preview of just the card can match its corners. */
-export const CARD_RADIUS = 80 / 3
 const CARD_WIDTH = Math.min(STORY_WIDTH * 0.84, STORY_WIDTH - SAFE_SIDE * 2)
 /**
  * How much to grow the card and logo so the card fills the width between the
@@ -165,8 +163,8 @@ const IMAGE_WAIT_MS = 8000
  * A post as a story: the post on a card over a Bluesky sky, with the Bluesky
  * logo under it, as a 9:16 image. Laid out at
  * `STORY_WIDTH` x `STORY_HEIGHT`; capture it at `STORY_PIXEL_RATIO` with
- * `ref`. With `cardOnly`, just the card at its natural height, on a
- * transparent background.
+ * `ref`. With `cardOnly`, just the card at its natural height, with a
+ * transparent margin so its corners and shadow aren't cut off at the edge.
  */
 export function StoryImage({
   ref,
@@ -240,7 +238,7 @@ export function StoryImage({
 
   if (cardOnly) {
     return (
-      <View ref={ref} collapsable={false}>
+      <View ref={ref} collapsable={false} style={[a.p_xl]}>
         <ThemeProvider theme={sky === 'night' ? 'dim' : 'light'}>
           <StoryCard
             post={post}
@@ -484,7 +482,7 @@ function StoryCard({
         paddingTop: 44 / 3,
         paddingHorizontal: 16,
         paddingBottom: 14,
-        borderRadius: CARD_RADIUS,
+        borderRadius: 80 / 3,
         borderCurve: 'continuous',
         backgroundColor: c.background,
         borderWidth: StyleSheet.hairlineWidth * 2,
