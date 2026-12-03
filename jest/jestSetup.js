@@ -5,6 +5,9 @@ import {configure} from '@testing-library/react-native'
 
 configure({asyncUtilTimeout: 20000})
 
+// Metro sets this in metro.config.ts, which Jest doesn't load.
+process.env.EXPO_PUBLIC_RELEASE_VERSION ||= require('../package.json').version
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 )

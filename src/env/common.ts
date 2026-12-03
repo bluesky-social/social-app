@@ -1,14 +1,11 @@
 import {type DidString} from '@atproto/syntax'
 
-import packageJson from '#/../package.json'
-
 /**
- * The semver version of the app, as defined in `package.json.`
- *
- * N.B. The fallback is needed for Render.com deployments
+ * The semver version of the app. Builds can set it; otherwise `metro.config.ts`
+ * (or the Jest setup) fills it in from `package.json`.
  */
-export const RELEASE_VERSION: string =
-  process.env.EXPO_PUBLIC_RELEASE_VERSION || packageJson.version
+export const RELEASE_VERSION: string = process.env
+  .EXPO_PUBLIC_RELEASE_VERSION as string
 
 /**
  * The env the app is running in e.g. development, testflight, production, e2e
