@@ -835,6 +835,7 @@ let PostMenuItems = ({
       />
       <ReportDialog
         control={reportDialogControl}
+        showSuccessToast
         subject={{
           ...post,
           $type: 'app.bsky.feed.defs#postView',

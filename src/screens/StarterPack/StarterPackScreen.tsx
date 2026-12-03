@@ -701,6 +701,7 @@ function OverflowMenu({
       {starterPack.list && (
         <ReportDialog
           control={reportDialogControl}
+          showSuccessToast
           subject={{
             ...starterPack,
             $type: 'app.bsky.graph.defs#starterPackView',
