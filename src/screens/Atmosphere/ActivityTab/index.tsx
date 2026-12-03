@@ -278,7 +278,10 @@ function RecommendedRow({
       {eyebrow && (
         <>
           <AtmosphereSideGlowBackground />
-          <RecommendedEyebrow feedContext={feedContext} />
+          <RecommendedEyebrow
+            contentType={content.type}
+            feedContext={feedContext}
+          />
         </>
       )}
       <ActivityContentHider moderation={moderation}>
