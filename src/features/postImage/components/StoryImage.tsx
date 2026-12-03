@@ -1065,8 +1065,8 @@ function getImageUrls(post: app.bsky.feed.defs.PostView): string[] {
   addAvatar(post.author.avatar)
   const {media, quoted} = getStoryEmbed(post)
   addMedia(media)
-  // A quote is drawn as its author and text, without its own media
   addAvatar(quoted?.author.avatar)
+  addMedia(quoted && getQuoteMedia(quoted.view))
   return urls
 }
 
@@ -1077,6 +1077,17 @@ type QuotedPost = {
   numbering: ThreadItemPostNumbering
   /** The quote as a post view, to moderate its author's avatar and name. */
   view: app.bsky.feed.defs.PostView
+}
+
+/**
+ * A quoted post's photos, video or link card. Not a post it quotes in turn,
+ * which the feed doesn't show inside a quote either.
+ */
+function getQuoteMedia(view: app.bsky.feed.defs.PostView) {
+  const embed = bsky.isType(app.bsky.embed.recordWithMedia.view, view.embed)
+    ? view.embed.media
+    : view.embed
+  return bsky.isType(app.bsky.embed.record.view, embed) ? undefined : embed
 }
 
 /** Why a quoted post can't be shown. */
@@ -1194,6 +1205,7 @@ function StoryQuote({
     moderation?.ui('displayName'),
   )
   const showPostNumber = useHasThreadItemPostNumber(quoted.numbering)
+  const media = getQuoteMedia(quoted.view)
   return (
     <View
       style={[
@@ -1238,6 +1250,11 @@ function StoryQuote({
       {showPostNumber ? (
         <View style={[!!quoted.richText.text.trim() && a.mt_xs]}>
           <ThreadItemPostNumber inline={false} value={quoted.numbering} />
+        </View>
+      ) : null}
+      {media ? (
+        <View style={[a.mt_sm]}>
+          <StoryMedia embed={media} moderation={moderation} colors={c} />
         </View>
       ) : null}
     </View>

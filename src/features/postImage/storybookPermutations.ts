@@ -649,11 +649,20 @@ export const PERMUTATIONS: Permutation[] = [
   },
   {
     id: 'quote-of-photo-post',
-    name: 'Quoted post with photos (drawn as its text)',
+    name: 'Quoted post with photos',
     group: 'Quotes',
     post: post({
       text: SHORT,
       embed: quote(quoted({embeds: [images([1920, 1080])]})),
+    }),
+  },
+  {
+    id: 'quote-of-video-post',
+    name: 'Quoted post with a video',
+    group: 'Quotes',
+    post: post({
+      text: SHORT,
+      embed: quote(quoted({embeds: [video()]})),
     }),
   },
   {
