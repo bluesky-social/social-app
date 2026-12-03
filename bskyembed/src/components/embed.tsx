@@ -1,5 +1,7 @@
+import {canPlayHls} from '@bsky.app/hls'
 import {app} from '@bsky/sdk/lexicons'
 import {ComponentChildren, h} from 'preact'
+import {lazy, Suspense} from 'preact/compat'
 import {useMemo} from 'preact/hooks'
 
 import {Link} from '#/components/link'
@@ -12,6 +14,8 @@ import {getVerificationState} from '#/util/verification-state'
 import infoIcon from '../../assets/circleInfo_stroke2_corner0_rounded.svg'
 import playIcon from '../../assets/play_filled_corner0_rounded.svg'
 import starterPackIcon from '../../assets/starterPack.svg'
+
+const VideoPlayer = lazy(() => import('#/components/video-player'))
 
 export function Embed({
   content,
@@ -449,29 +453,33 @@ function VideoEmbed({content}: {content: app.bsky.embed.video.View}) {
   }
 
   const supportsHls = useMemo(() => {
+    if (canPlayHls()) return true
     const video = document.createElement('video')
     return video.canPlayType('application/vnd.apple.mpegurl') !== ''
   }, [])
 
+  const thumbnail = (
+    <VideoThumbnail content={content} aspectRatio={aspectRatio} />
+  )
+
   if (supportsHls) {
     return (
-      <video
-        src={content.playlist}
-        poster={content.thumbnail}
-        controls
-        playsinline
-        preload="metadata"
-        // @ts-expect-error https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video#loading
-        loading="lazy"
-        crossorigin="anonymous"
-        aria-label={content.alt || undefined}
-        onClickCapture={evt => evt.stopPropagation()}
-        className="w-full rounded-xl bg-black"
-        style={{aspectRatio: `${aspectRatio} / 1`}}
-      />
+      <Suspense fallback={thumbnail}>
+        <VideoPlayer content={content} aspectRatio={aspectRatio} />
+      </Suspense>
     )
   }
 
+  return thumbnail
+}
+
+function VideoThumbnail({
+  content,
+  aspectRatio,
+}: {
+  content: app.bsky.embed.video.View
+  aspectRatio: number
+}) {
   return (
     <div
       className="w-full overflow-hidden rounded-xl aspect-square relative"
