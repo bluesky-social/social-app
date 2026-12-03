@@ -43,7 +43,12 @@ export function PhotoCard({
   style?: StyleProp<ViewStyle>
 }) {
   const {t: l} = useLingui()
+  /*
+   * The details sit on the photo, so they always use the dark theme to stay
+   * legible. The card's frame follows the app theme like other cards.
+   */
   const t = useTheme('dark')
+  const appTheme = useTheme()
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
   const images = getGalleryImages(view)
@@ -85,8 +90,8 @@ export function PhotoCard({
           a.overflow_hidden,
           a.rounded_lg,
           a.border,
-          t.atoms.bg,
-          t.atoms.border_contrast_low,
+          appTheme.atoms.bg_contrast_25,
+          appTheme.atoms.border_contrast_low,
           {aspectRatio: 9 / 10, minHeight: 360},
           style,
         ]}>
