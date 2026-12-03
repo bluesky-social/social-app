@@ -92,6 +92,11 @@ appId: xyz.blueskyweb.app
     id: "composerPublishBtn"
 - assertVisible:
     id: "composeFAB"
+# Following v2 can put the post we just published above the viewport, leaving
+# the first repostBtn under the header. Scroll back to the top first.
+- tapOn:
+    id: "bottomBarHomeBtn"
+- waitForAnimationToEnd
 - tapOn:
     id: "repostBtn"
 - tapOn:
@@ -101,6 +106,9 @@ appId: xyz.blueskyweb.app
     id: "composerPublishBtn"
 - assertVisible:
     id: "composeFAB"
+- tapOn:
+    id: "bottomBarHomeBtn"
+- waitForAnimationToEnd
 - tapOn:
     id: "repostBtn"
 - tapOn:
@@ -115,6 +123,9 @@ appId: xyz.blueskyweb.app
     id: "composerPublishBtn"
 - assertVisible:
     id: "composeFAB"
+- tapOn:
+    id: "bottomBarHomeBtn"
+- waitForAnimationToEnd
 - tapOn:
     id: "repostBtn"
 - tapOn:
