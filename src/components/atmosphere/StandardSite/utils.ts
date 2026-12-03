@@ -1,6 +1,6 @@
 import {AtUri} from '@atproto/syntax'
 
-import {hexToRgb, rgbToHex} from '#/alf/util/colorGeneration'
+import {contrastRatio, hexToRgb, rgbToHex} from '#/alf/util/colorGeneration'
 import {type app, type com, site} from '#/lexicons'
 
 export function isStandardSiteDocumentUri(
@@ -38,4 +38,18 @@ export function getPublicationTheme(
     accent: rgbToHex(accent.r, accent.g, accent.b),
     accentForeground: rgbToHex(foreground.r, foreground.g, foreground.b),
   }
+}
+
+/** Publication colors with enough contrast for header text (WCAG AA). */
+export function getLegiblePublicationTheme(
+  view: app.bsky.embed.external.ViewArticlePublication,
+) {
+  const theme = getPublicationTheme(view)
+  if (
+    !theme ||
+    (contrastRatio(theme.accent, theme.accentForeground) ?? 0) < 4.5
+  ) {
+    return undefined
+  }
+  return theme
 }

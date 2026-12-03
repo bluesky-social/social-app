@@ -26,15 +26,20 @@ jest.mock('#/lib/haptics', () => ({
 jest.mock('#/lib/sharing', () => ({shareUrl: jest.fn()}))
 jest.mock('expo-image', () => ({Image: () => null}))
 jest.mock('#/components/Link', () => {
+  const {View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  const {createElement} = jest.requireActual<typeof import('react')>('react')
   const MockLink = ({
     children,
     onLongPress,
+    testID,
   }: {
     children: React.ReactNode
     onLongPress?: () => void
+    testID?: string
   }) => {
     if (onLongPress) mockLongPresses.push(onLongPress)
-    return children
+    return createElement(View, {testID}, children)
   }
   return {Link: MockLink, InlineLinkText: MockLink}
 })
@@ -59,9 +64,6 @@ jest.mock('#/components/atmosphere/Likes/KnownLikers', () => ({
 }))
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
-}))
-jest.mock('#/components/atmosphere/StandardSite/MetaLine', () => ({
-  MetaLine: () => null,
 }))
 jest.mock('#/components/MediaInsetBorder', () => ({
   MediaInsetBorder: () => null,
@@ -90,7 +92,7 @@ describe.each(['default', 'compact'] as const)(
   'native sharing (%s)',
   variant => {
     it.each([true, false])(
-      'shares from the image and title, with an optional onShareCallback: %s',
+      'shares from article links, with an optional onShareCallback: %s',
       withCallback => {
         mockIsNative = true
         const onShare = jest.fn()
@@ -104,11 +106,12 @@ describe.each(['default', 'compact'] as const)(
           />,
         )
 
-        expect(mockLongPresses).toHaveLength(2)
+        const linkCount = variant === 'compact' ? 1 : 2
+        expect(mockLongPresses).toHaveLength(linkCount)
         mockLongPresses.forEach(onLongPress => onLongPress())
-        expect(shareUrl).toHaveBeenCalledTimes(2)
+        expect(shareUrl).toHaveBeenCalledTimes(linkCount)
         expect(shareUrl).toHaveBeenCalledWith(view.uri)
-        expect(onShare).toHaveBeenCalledTimes(withCallback ? 2 : 0)
+        expect(onShare).toHaveBeenCalledTimes(withCallback ? linkCount : 0)
         expect(onPress).not.toHaveBeenCalled()
       },
     )
@@ -120,3 +123,54 @@ it('does not share on long press on web', () => {
 
   expect(mockLongPresses).toHaveLength(0)
 })
+
+const publisher = {
+  uri: 'https://example.com',
+  title: 'Publication',
+  description: '',
+} satisfies app.bsky.embed.external.ViewArticlePublication
+
+it.each([
+  {variant: 'default' as const, image: view.image, hasImage: true},
+  {variant: 'default' as const, image: undefined, hasImage: false},
+  {variant: 'compact' as const, image: view.image, hasImage: false},
+])(
+  'uses the right header for $variant with image $image',
+  ({variant, image, hasImage}) => {
+    const {queryByTestId} = render(
+      <Document variant={variant} view={{...view, image, publisher}} />,
+    )
+
+    expect(!!queryByTestId('documentImage')).toBe(hasImage)
+    expect(!!queryByTestId('documentPublicationBar')).toBe(hasImage)
+    expect(!!queryByTestId('documentGeneratedHeader')).toBe(!hasImage)
+  },
+)
+
+it.each([
+  {accent: '#4a7318', foreground: '#ffffff', applied: true},
+  {accent: '#eeeeee', foreground: '#ffffff', applied: false},
+])(
+  'only applies legible publication colors: $accent / $foreground',
+  ({accent, foreground, applied}) => {
+    const {getByTestId} = render(
+      <Document
+        variant="compact"
+        view={{
+          ...view,
+          publisher: {
+            ...publisher,
+            theme: {accent, accentForeground: foreground},
+          },
+        }}
+      />,
+    )
+
+    const header = getByTestId('documentGeneratedHeader')
+    if (applied) {
+      expect(header).toHaveStyle({backgroundColor: accent})
+    } else {
+      expect(header).not.toHaveStyle({backgroundColor: accent})
+    }
+  },
+)

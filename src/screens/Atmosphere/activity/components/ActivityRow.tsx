@@ -128,7 +128,6 @@ export function ActivityContentCard({
           }
           view={content.view}
           recommenders={recommenders}
-          hideMeta
           onPressCallback={onPress}
           onShareCallback={onShare}
         />

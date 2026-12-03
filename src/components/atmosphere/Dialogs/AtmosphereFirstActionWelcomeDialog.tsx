@@ -196,7 +196,7 @@ function Preview({subject}: {subject: AtmosphereFirstActionSubject}) {
   let label: string
   switch (subject.kind) {
     case 'recommend':
-      card = <Document view={subject.view} variant="compact" hideMeta />
+      card = <Document view={subject.view} variant="compact" />
       label = l({
         message: `Article: ${subject.view.title}`,
         comment:

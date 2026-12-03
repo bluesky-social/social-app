@@ -164,6 +164,34 @@ it('names the author and app under the title', () => {
   expect(screen.getByText(/^by \W*@owner\.test\W* on Leaflet$/)).toBeTruthy()
 })
 
+it.each([
+  {accent: '#4a7318', accentForeground: '#ffffff', applied: true},
+  {accent: '#eeeeee', accentForeground: '#ffffff', applied: false},
+])(
+  'only applies legible header colors: $accent / $accentForeground',
+  ({accent, accentForeground, applied}) => {
+    render(
+      <PublicationCard
+        view={{
+          ...view,
+          providerId: 'leaflet.pub',
+          theme: {accent, accentForeground},
+        }}
+      />,
+    )
+
+    const header = screen.getByTestId('publicationHeader')
+    const byline = screen.getByText('on Leaflet')
+    if (applied) {
+      expect(header).toHaveStyle({backgroundColor: accent})
+      expect(byline).toHaveStyle({color: accentForeground})
+    } else {
+      expect(header).not.toHaveStyle({backgroundColor: accent})
+      expect(byline).not.toHaveStyle({color: accentForeground})
+    }
+  },
+)
+
 it('hides the menu in preview', () => {
   render(<PublicationCard view={view} preview />)
 

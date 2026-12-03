@@ -22,7 +22,10 @@ import {isActorHidden} from '#/components/atmosphere/moderation'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
-import {isStandardSitePublicationUri} from '#/components/atmosphere/StandardSite/utils'
+import {
+  getLegiblePublicationTheme,
+  isStandardSitePublicationUri,
+} from '#/components/atmosphere/StandardSite/utils'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {AvatarStack} from '#/components/AvatarStack'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
@@ -62,6 +65,7 @@ export function PublicationCard({
   const t = useTheme()
   const {t: l} = useLingui()
   const haptics = useHaptics()
+  const headerTheme = getLegiblePublicationTheme(view)
 
   /* The publication's owner is the repo that holds its publication record. */
   const publicationRef = view.associatedRefs?.find(isStandardSitePublicationUri)
@@ -105,12 +109,14 @@ export function PublicationCard({
         style,
       ]}>
       <View
+        testID="publicationHeader"
         style={[
           a.flex_row,
           a.align_center,
           a.gap_md,
           a.p_md,
           t.atoms.bg_contrast_25,
+          headerTheme && {backgroundColor: headerTheme.accent},
         ]}>
         <Link
           {...linkProps}
@@ -127,10 +133,20 @@ export function PublicationCard({
             testID="publicationTitle"
             emoji
             numberOfLines={2}
-            style={[a.text_lg, a.font_bold, a.leading_tight, t.atoms.text]}>
+            style={[
+              a.text_lg,
+              a.font_bold,
+              a.leading_tight,
+              t.atoms.text,
+              headerTheme && {color: headerTheme.accentForeground},
+            ]}>
             {view.title}
           </InlineLinkText>
-          <Byline view={view} author={author} />
+          <Byline
+            view={view}
+            author={author}
+            color={headerTheme?.accentForeground}
+          />
         </View>
       </View>
 
@@ -178,21 +194,37 @@ export function PublicationCard({
  * "by @handle on [icon] App". The handle opens the author's profile; the app
  * is the one the appview attributes the publication to.
  */
-function Byline({view, author}: {view: PublicationView; author?: Profile}) {
+function Byline({
+  view,
+  author,
+  color,
+}: {
+  view: PublicationView
+  author?: Profile
+  /** Foreground color when rendered on a publication-colored header. */
+  color?: string
+}) {
   const {t: l} = useLingui()
   const t = useTheme()
   const onAuthorPress = useCardAuthorPress()
   const provider = getAtmosphereProvider(view.providerId)
   const handle = author && sanitizeHandle(author.handle, '@')
+  const textStyle = [
+    a.text_sm,
+    a.leading_snug,
+    t.atoms.text_contrast_medium,
+    color && {color},
+  ]
 
   if (!author || !handle) {
     if (!provider) return null
     return (
-      <Text
-        numberOfLines={1}
-        style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
+      <Text numberOfLines={1} style={textStyle}>
         <Trans comment='The app a publication is on, e.g. "on Leaflet". The app name includes its icon.'>
-          on <AppName app={provider}>{provider.name}</AppName>
+          on{' '}
+          <AppName app={provider} color={color}>
+            {provider.name}
+          </AppName>
         </Trans>
       </Text>
     )
@@ -204,18 +236,19 @@ function Byline({view, author}: {view: PublicationView; author?: Profile}) {
       to={makeProfileLink(author)}
       onPress={() => onAuthorPress(author.did)}
       label={l`View profile of ${handle}`}
-      style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
+      style={textStyle}>
       {handle}
     </InlineLinkText>
   )
 
   return (
-    <Text
-      numberOfLines={1}
-      style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
+    <Text numberOfLines={1} style={textStyle}>
       {provider ? (
         <Trans comment='Under the name of a publication: who writes it and the app it is on, e.g. "by @alice.com on Leaflet". The handle links to their profile, and the app name includes its icon.'>
-          by {handleLink} on <AppName app={provider}>{provider.name}</AppName>
+          by {handleLink} on{' '}
+          <AppName app={provider} color={color}>
+            {provider.name}
+          </AppName>
         </Trans>
       ) : (
         <Trans comment='Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.'>
