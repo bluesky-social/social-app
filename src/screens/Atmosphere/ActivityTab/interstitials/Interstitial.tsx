@@ -3,7 +3,6 @@ import {Trans} from '@lingui/react/macro'
 
 import {HITSLOP_10} from '#/lib/constants'
 import {atoms as a, useTheme} from '#/alf'
-import {AtmosphereSideGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 import {Button} from '#/components/Button'
 import * as Gallery from '#/components/Gallery'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
@@ -29,9 +28,9 @@ export function InterstitialFrame({
           a.pt_xl,
           a.my_sm,
           a.border_y,
+          t.atoms.bg_contrast_25,
           t.atoms.border_contrast_low,
         ]}>
-        <AtmosphereSideGlowBackground variant="full" />
         {children}
       </View>
     </Gallery.Bleed>
