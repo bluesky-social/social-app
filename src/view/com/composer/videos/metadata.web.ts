@@ -56,10 +56,10 @@ async function getMetadataWithWebCodecs(
   file: File,
   blobUrl: string,
 ): Promise<ImagePickerAsset> {
-  const {ALL_FORMATS, BlobSource, Input} = await loadMediaBunny()
+  const {INPUT_FORMATS, BlobSource, Input} = await loadMediaBunny()
   const input = new Input({
     source: new BlobSource(file),
-    formats: ALL_FORMATS,
+    formats: INPUT_FORMATS,
   })
 
   try {

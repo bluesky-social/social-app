@@ -1,4 +1,4 @@
-type MediaBunnyModule = typeof import('mediabunny')
+type MediaBunnyModule = typeof import('./mediabunnySubset')
 
 let promise: Promise<MediaBunnyModule> | undefined
 
@@ -9,7 +9,7 @@ let promise: Promise<MediaBunnyModule> | undefined
  * retry the load.
  */
 export function loadMediaBunny(): Promise<MediaBunnyModule> {
-  promise ??= import('mediabunny').catch(e => {
+  promise ??= import('./mediabunnySubset').catch(e => {
     // reset so a later attempt can retry after a transient chunk-load failure
     promise = undefined
     throw e
