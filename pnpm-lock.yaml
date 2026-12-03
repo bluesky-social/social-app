@@ -9282,8 +9282,8 @@ packages:
       uglify-js:
         optional: true
 
-  terser@5.47.1:
-    resolution: {integrity: sha512-tPbLXTI6ohPASb/1YViL428oEHu6/qv1OxqYnfaonVCFHqx4+wCd95pHrQWsL5X4pl90CTyW9piSAsS2L0VoMw==}
+  terser@5.51.4:
+    resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -17751,7 +17751,7 @@ snapshots:
   metro-minify-terser@0.87.1:
     dependencies:
       flow-enums-runtime: 0.0.6
-      terser: 5.47.1
+      terser: 5.51.4
 
   metro-resolver@0.87.1:
     dependencies:
@@ -19488,7 +19488,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.3.3
-      terser: 5.47.1
+      terser: 5.51.4
       webpack: 5.106.2(@swc/core@1.16.2)(csso@5.0.5)(esbuild@0.25.12)(lightningcss@1.32.0)(postcss@8.5.31)
     optionalDependencies:
       '@swc/core': 1.16.2
@@ -19497,7 +19497,7 @@ snapshots:
       lightningcss: 1.32.0
       postcss: 8.5.31
 
-  terser@5.47.1:
+  terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
       acorn: 8.18.0
