@@ -1,6 +1,7 @@
+import {canPlayHls} from '@bsky.app/hls'
 import {app} from '@bsky/sdk/lexicons'
 import {ComponentChildren, h} from 'preact'
-import {useMemo} from 'preact/hooks'
+import {useEffect, useMemo, useState} from 'preact/hooks'
 
 import {Link} from '#/components/link'
 import {VerificationCheck} from '#/components/verification-check'
@@ -449,29 +450,35 @@ function VideoEmbed({content}: {content: app.bsky.embed.video.View}) {
   }
 
   const supportsHls = useMemo(() => {
+    if (canPlayHls()) return true
     const video = document.createElement('video')
     return video.canPlayType('application/vnd.apple.mpegurl') !== ''
   }, [])
 
-  if (supportsHls) {
-    return (
-      <video
-        src={content.playlist}
-        poster={content.thumbnail}
-        controls
-        playsinline
-        preload="metadata"
-        // @ts-expect-error https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video#loading
-        loading="lazy"
-        crossorigin="anonymous"
-        aria-label={content.alt || undefined}
-        onClickCapture={evt => evt.stopPropagation()}
-        className="w-full rounded-xl bg-black"
-        style={{aspectRatio: `${aspectRatio} / 1`}}
-      />
+  // Not preact/compat's lazy(), which adds ~2 KB to every embed.
+  const [VideoPlayer, setVideoPlayer] =
+    useState<typeof import('#/components/video-player').default>()
+  useEffect(() => {
+    if (!supportsHls) return
+    void import('#/components/video-player').then(m =>
+      setVideoPlayer(() => m.default),
     )
+  }, [supportsHls])
+
+  if (VideoPlayer) {
+    return <VideoPlayer content={content} aspectRatio={aspectRatio} />
   }
 
+  return <VideoThumbnail content={content} aspectRatio={aspectRatio} />
+}
+
+function VideoThumbnail({
+  content,
+  aspectRatio,
+}: {
+  content: app.bsky.embed.video.View
+  aspectRatio: number
+}) {
   return (
     <div
       className="w-full overflow-hidden rounded-xl aspect-square relative"
