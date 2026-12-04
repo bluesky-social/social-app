@@ -185,15 +185,21 @@ const Tab = createBottomTabNavigator<BottomTabNavigatorParams>()
  * These "common screens" are reused across stacks.
  */
 function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
-  const title = (page: MessageDescriptor) =>
-    bskyTitle(i18n._(page), unreadCountLabel)
+  /*
+   * On web this is the document title. On native, iOS shows it in the back
+   * button's long-press menu, so leave off the " — Bluesky" suffix there.
+   */
+  const title = (page: MessageDescriptor | string) => {
+    const text = typeof page === 'string' ? page : i18n._(page)
+    return IS_WEB ? bskyTitle(text, unreadCountLabel) : text
+  }
 
   return (
     <>
       <Stack.Screen
         name="NotFound"
         getComponent={() => NotFoundScreen}
-        options={{title: title(msg`Not Found`)}}
+        options={{title: title(msg`Not Found`), nativeHeader: true}}
       />
       <Stack.Screen
         name="Atmosphere"
@@ -208,12 +214,20 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="Lists"
         component={ListsScreen}
-        options={{title: title(msg`Lists`), requireAuth: true}}
+        options={{
+          title: title(msg`Lists`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="Moderation"
         getComponent={() => ModerationScreen}
-        options={{title: title(msg`Moderation`), requireAuth: true}}
+        options={{
+          title: title(msg`Moderation`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="ModerationInbox"
@@ -223,32 +237,56 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="ModerationInboxSettings"
         getComponent={() => ModerationInboxSettingsScreen}
-        options={{title: title(msg`Mod inbox settings`), requireAuth: true}}
+        options={{
+          title: title(msg`Mod inbox settings`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="ModerationInboxReportDetails"
         getComponent={() => ModerationInboxReportDetailsScreen}
-        options={{title: title(msg`Your report`), requireAuth: true}}
+        options={{
+          title: title(msg`Your report`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="ModerationInboxNoticeDetails"
         getComponent={() => ModerationInboxNoticeDetailsScreen}
-        options={{title: title(msg`Notice`), requireAuth: true}}
+        options={{
+          title: title(msg`Notice`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="ModerationModlists"
         getComponent={() => ModerationModlistsScreen}
-        options={{title: title(msg`Moderation Lists`), requireAuth: true}}
+        options={{
+          title: title(msg`Moderation Lists`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="ModerationMutedAccounts"
         getComponent={() => ModerationMutedAccounts}
-        options={{title: title(msg`Muted Accounts`), requireAuth: true}}
+        options={{
+          title: title(msg`Muted Accounts`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="ModerationBlockedAccounts"
         getComponent={() => ModerationBlockedAccounts}
-        options={{title: title(msg`Blocked Accounts`), requireAuth: true}}
+        options={{
+          title: title(msg`Blocked Accounts`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="ModerationInteractionSettings"
@@ -256,6 +294,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Post Interaction Settings`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -264,23 +303,32 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Verification Settings`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
         name="Settings"
         getComponent={() => SettingsScreen}
-        options={{title: title(msg`Settings`), requireAuth: true}}
+        options={{
+          title: title(msg`Settings`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="LanguageSettings"
         getComponent={() => LanguageSettingsScreen}
-        options={{title: title(msg`Language Settings`), requireAuth: true}}
+        options={{
+          title: title(msg`Language Settings`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="Profile"
         getComponent={() => ProfileScreen}
         options={({route}) => ({
-          title: bskyTitle(`@${route.params.name}`, unreadCountLabel),
+          title: title(`@${route.params.name}`),
         })}
       />
       <Stack.Screen
@@ -288,6 +336,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         getComponent={() => ProfileFollowersScreen}
         options={({route}) => ({
           title: title(msg`People following @${route.params.name}`),
+          nativeHeader: true,
         })}
       />
       <Stack.Screen
@@ -295,6 +344,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         getComponent={() => ProfileFollowsScreen}
         options={({route}) => ({
           title: title(msg`People followed by @${route.params.name}`),
+          nativeHeader: true,
         })}
       />
       <Stack.Screen
@@ -343,6 +393,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         getComponent={() => PostLikedByScreen}
         options={({route}) => ({
           title: title(msg`Post by @${route.params.name}`),
+          nativeHeader: true,
         })}
       />
       <Stack.Screen
@@ -350,6 +401,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         getComponent={() => PostRepostedByScreen}
         options={({route}) => ({
           title: title(msg`Post by @${route.params.name}`),
+          nativeHeader: true,
         })}
       />
       <Stack.Screen
@@ -367,7 +419,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="CustomFeedLikedBy"
         getComponent={() => CustomFeedLikedByScreen}
-        options={{title: title(msg`Liked by`)}}
+        options={{title: title(msg`Liked by`), nativeHeader: true}}
       />
       <Stack.Screen
         name="ProfileLabelerLikedBy"
@@ -377,7 +429,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="Debug"
         getComponent={() => StorybookScreen}
-        options={{title: title(msg`Storybook`), requireAuth: true}}
+        options={{
+          title: title(msg`Storybook`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="DebugMod"
@@ -397,7 +453,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="Log"
         getComponent={() => LogScreen}
-        options={{title: title(msg`Log`), requireAuth: true}}
+        options={{
+          title: title(msg`Log`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="Support"
@@ -427,12 +487,20 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="AppPasswords"
         getComponent={() => AppPasswordsScreen}
-        options={{title: title(msg`App Passwords`), requireAuth: true}}
+        options={{
+          title: title(msg`App Passwords`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="SavedFeeds"
         getComponent={() => SavedFeeds}
-        options={{title: title(msg`Edit My Feeds`), requireAuth: true}}
+        options={{
+          title: title(msg`Edit My Feeds`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="PreferencesFollowingFeed"
@@ -440,12 +508,17 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Following Feed Preferences`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
         name="PreferencesThreads"
         getComponent={() => ThreadPreferencesScreen}
-        options={{title: title(msg`Threads Preferences`), requireAuth: true}}
+        options={{
+          title: title(msg`Threads Preferences`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="PreferencesExternalEmbeds"
@@ -453,6 +526,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`External Media Preferences`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -461,6 +535,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Accessibility Settings`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -469,6 +544,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Appearance`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -477,6 +553,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Account`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -485,6 +562,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Beta features`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -493,6 +571,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Automation Label`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -501,6 +580,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Privacy and Security`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -509,6 +589,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Privacy and Security`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -517,12 +598,17 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Find Contacts`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
         name="NotificationSettings"
         getComponent={() => NotificationSettingsScreen}
-        options={{title: title(msg`Notification settings`), requireAuth: true}}
+        options={{
+          title: title(msg`Notification settings`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="ActivityNotificationSettings"
@@ -530,6 +616,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Activity notifications`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -538,6 +625,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Content and Media`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -546,6 +634,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Your interests`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -554,6 +643,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`About`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -562,6 +652,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`App Icon`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
@@ -583,17 +674,29 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         <Stack.Screen
           name="MessagesConversationSettings"
           getComponent={() => MessagesConversationSettingsScreen}
-          options={{title: title(msg`Group chat settings`), requireAuth: true}}
+          options={{
+            title: title(msg`Group chat settings`),
+            requireAuth: true,
+            nativeHeader: true,
+          }}
         />
         <Stack.Screen
           name="MessagesJoinRequests"
           getComponent={() => MessagesJoinRequestsScreen}
-          options={{title: title(msg`Requests to join`), requireAuth: true}}
+          options={{
+            title: title(msg`Requests to join`),
+            requireAuth: true,
+            nativeHeader: true,
+          }}
         />
         <Stack.Screen
           name="MessagesSettings"
           getComponent={() => MessagesSettingsScreen}
-          options={{title: title(msg`Chat settings`), requireAuth: true}}
+          options={{
+            title: title(msg`Chat settings`),
+            requireAuth: true,
+            nativeHeader: true,
+          }}
         />
         <Stack.Screen
           name="MessagesInbox"
@@ -604,7 +707,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="NotificationsActivityList"
         getComponent={() => NotificationsActivityListScreen}
-        options={{title: title(msg`Notifications`), requireAuth: true}}
+        options={{
+          title: title(msg`Notifications`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="LegacyNotificationSettings"
@@ -629,12 +736,20 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="StarterPackWizard"
         getComponent={() => Wizard}
-        options={{title: title(msg`Create a Starter Pack`), requireAuth: true}}
+        options={{
+          title: title(msg`Create a Starter Pack`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="StarterPackEdit"
         getComponent={() => Wizard}
-        options={{title: title(msg`Edit your Starter Pack`), requireAuth: true}}
+        options={{
+          title: title(msg`Edit your Starter Pack`),
+          requireAuth: true,
+          nativeHeader: true,
+        }}
       />
       <Stack.Screen
         name="VideoFeed"
@@ -650,6 +765,7 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         options={{
           title: title(msg`Saved Posts`),
           requireAuth: true,
+          nativeHeader: true,
         }}
       />
       <Stack.Screen
