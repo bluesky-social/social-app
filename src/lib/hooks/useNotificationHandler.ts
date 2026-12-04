@@ -127,7 +127,7 @@ let storedAccountSwitchPayload: NotificationPayload
 /**
  * Used to ensure we don't handle the same notification twice
  */
-let lastHandledNotificationDateDedupe = 0
+let lastHandledNotification: {identifier: string; date: number} | undefined
 
 export function useNotificationsHandler() {
   const ax = useAnalytics()
@@ -392,8 +392,14 @@ export function useNotificationsHandler() {
 
     const responseReceivedListener =
       Notifications.addNotificationResponseReceivedListener(e => {
-        if (e.notification.date === lastHandledNotificationDateDedupe) return
-        lastHandledNotificationDateDedupe = e.notification.date
+        const {identifier} = e.notification.request
+        const {date} = e.notification
+        if (
+          lastHandledNotification?.identifier === identifier &&
+          lastHandledNotification.date === date
+        )
+          return
+        lastHandledNotification = {identifier, date}
 
         logger.debug('useNotificationsHandler: response received', {
           actionIdentifier: e.actionIdentifier,
@@ -431,7 +437,11 @@ export function useNotificationsHandler() {
           }
 
           handleNotification(payload)
-          void Notifications.dismissAllNotificationsAsync()
+          if (isModerationNotificationPayload(payload)) {
+            void Notifications.dismissNotificationAsync(identifier)
+          } else {
+            void Notifications.dismissAllNotificationsAsync()
+          }
           // Also clear the native `lastResponse` cache. Otherwise a subsequent
           // `getLastNotificationResponse()` (e.g. on an account-switch remount,
           // which re-runs `handlePushNotificationEntry`) would replay this

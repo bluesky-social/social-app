@@ -11,6 +11,7 @@ const mockSwitchAccount = jest.fn()
 const mockClose = jest.fn()
 const mockSetShowLoggedOut = jest.fn()
 const mockDispatch = jest.fn()
+const mockNavigate = jest.fn()
 let mockPendingDid: string | null = null
 let mockResponseListener: (response: Notifications.NotificationResponse) => void
 const mockAccounts = [
@@ -34,6 +35,7 @@ jest.mock('expo-notifications', () => ({
     return {remove: jest.fn()}
   }),
   dismissAllNotificationsAsync: jest.fn(),
+  dismissNotificationAsync: jest.fn(),
   clearLastNotificationResponse: jest.fn(),
 }))
 jest.mock('@lingui/react', () => ({useLingui: () => ({_: jest.fn()})}))
@@ -44,7 +46,10 @@ jest.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({invalidateQueries: jest.fn()}),
 }))
 jest.mock('#/env', () => ({IS_ANDROID: false, IS_IOS: false}))
-jest.mock('#/Navigation', () => ({isNavigationReady: () => true}))
+jest.mock('#/Navigation', () => ({
+  isNavigationReady: () => true,
+  navigate: (...args: unknown[]) => mockNavigate(...args),
+}))
 jest.mock('#/analytics', () => ({useAnalytics: () => mockAnalytics}))
 jest.mock('#/lib/hooks/useAccountSwitcher', () => ({
   useAccountSwitcher: () => ({
@@ -86,13 +91,17 @@ const chatPayload = {
   messageId: 'message',
 }
 
-function tapPush(data: typeof payload | typeof chatPayload, date: number) {
+function tapPush(
+  data: Record<string, unknown>,
+  date: number,
+  identifier = `push-${date}`,
+) {
   act(() => {
     mockResponseListener({
       actionIdentifier: Notifications.DEFAULT_ACTION_IDENTIFIER,
       notification: {
         date,
-        request: {trigger: {type: 'push'}, content: {data}},
+        request: {identifier, trigger: {type: 'push'}, content: {data}},
       },
     } as unknown as Notifications.NotificationResponse)
   })
@@ -153,6 +162,7 @@ it('switches accounts for a chat push after an abandoned moderation push', () =>
   )
   expect(mockDispatch).not.toHaveBeenCalled()
   expect(takeStoredModerationPush(payload.recipientDid)).toBeUndefined()
+  expect(Notifications.dismissAllNotificationsAsync).toHaveBeenCalledTimes(1)
 })
 
 it('keeps an ongoing moderation account switch when another account gets a chat push', () => {
@@ -165,4 +175,39 @@ it('keeps an ongoing moderation account switch when another account gets a chat 
   expect(mockSwitchAccount).not.toHaveBeenCalled()
   expect(mockDispatch).not.toHaveBeenCalled()
   expect(takeStoredModerationPush(payload.recipientDid)).toEqual(payload)
+})
+
+it('opens and dismisses each moderation push independently', () => {
+  renderHook(() => useNotificationsHandler())
+  const accountDid = 'did:plc:aaaaaaaaaaaaaaaaaaaaaaaa'
+  const report20 = {...payload, recipientDid: accountDid, reportId: '20'}
+  const report21 = {...report20, reportId: '21'}
+  const reversal = {...report20, section: 'subjects', subject: accountDid}
+  const standing = {...report20, section: 'accountStatus'}
+
+  tapPush(reversal, 201, 'reversal')
+  tapPush(reversal, 201, 'reversal')
+  tapPush(standing, 201, 'standing')
+  tapPush(report20, 201, 'report-20')
+  tapPush(report21, 201, 'report-21')
+
+  expect(Notifications.dismissAllNotificationsAsync).not.toHaveBeenCalled()
+  expect(
+    jest.mocked(Notifications.dismissNotificationAsync).mock.calls,
+  ).toEqual([['reversal'], ['standing'], ['report-20'], ['report-21']])
+  expect(mockNavigate.mock.calls.map(([destination]) => destination)).toEqual([
+    {
+      name: 'ModerationInboxNoticeDetails',
+      params: {moderationService: payload.serviceDid, subject: accountDid},
+    },
+    {name: 'ModerationInbox', params: {tab: 'account', status: 'open'}},
+    {
+      name: 'ModerationInboxReportDetails',
+      params: {moderationService: payload.serviceDid, id: '20'},
+    },
+    {
+      name: 'ModerationInboxReportDetails',
+      params: {moderationService: payload.serviceDid, id: '21'},
+    },
+  ])
 })
