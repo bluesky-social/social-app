@@ -5,6 +5,17 @@ import {type CustomResolver} from '@expo/metro/metro-resolver'
 import {getDefaultConfig} from '@expo/metro-config'
 import {getSentryExpoConfig} from '@sentry/react-native/metro.js'
 
+import packageJson from './package.json' with {type: 'json'}
+
+/*
+ * Lets `src/env` read the version as an inlined EXPO_PUBLIC_ var instead of
+ * importing package.json, which Metro would bundle in full. Some deploys (e.g.
+ * Render.com) don't set it. This must run in the Metro process rather than
+ * babel.config.js: dev bundles read EXPO_PUBLIC_ vars from this process, and
+ * the transform cache is keyed on its value.
+ */
+process.env.EXPO_PUBLIC_RELEASE_VERSION ||= packageJson.version
+
 let config = getSentryExpoConfig(import.meta.dirname, {
   // TODO: confirm this doesn't break anything when we switch to metro web
   includeWebReplay: false,
