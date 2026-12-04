@@ -3,8 +3,7 @@ import {retry} from '@atproto/common-web'
 import {type $Typed, type l, type UriString} from '@atproto/lex'
 import {AtUri, toDatetimeString} from '@atproto/syntax'
 import {moderateStatus} from '@bsky/sdk/moderation'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
+import {useLingui} from '@lingui/react/macro'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {uploadBlob} from '#/lib/api'
@@ -39,6 +38,7 @@ export const DEFAULT_ALLOWED_DOMAINS = [
   'youtube.com',
   'substack.com',
   'beehiiv.com',
+  'cusee.me',
 ]
 
 const DEFAULT_STATE = {
@@ -182,7 +182,7 @@ export function isStatusValidForViewers(
 
 export function useLiveLinkMetaQuery(url: string | null) {
   const liveNowConfig = useLiveNowConfig()
-  const {_} = useLingui()
+  const {t: l} = useLingui()
 
   return useQuery({
     enabled: !!url,
@@ -195,9 +195,7 @@ export function useLiveLinkMetaQuery(url: string | null) {
           liveNowConfig.currentAccountAllowedHosts,
         )
         throw new Error(
-          _(
-            msg`This service is not supported while the Live feature is in beta. Allowed services: ${formatted}.`,
-          ),
+          l`This service is not supported while the Live feature is in beta. Allowed services: ${formatted}.`,
         )
       }
 
@@ -216,7 +214,7 @@ export function useUpsertLiveStatusMutation(
   const pdsClient = usePdsClient()
   const queryClient = useQueryClient()
   const control = useDialogContext()
-  const {_} = useLingui()
+  const {t: l} = useLingui()
 
   return useMutation({
     mutationFn: async () => {
@@ -238,7 +236,7 @@ export function useUpsertLiveStatusMutation(
               )
               thumb = blob.blob
             }
-          } catch (e: any) {
+          } catch (e) {
             ax.logger.error(`Failed to upload thumbnail for live status`, {
               url: linkMeta.url,
               image: linkMeta.image,
@@ -303,7 +301,7 @@ export function useUpsertLiveStatusMutation(
         image: linkMeta?.image,
       }
     },
-    onError: (e: any) => {
+    onError: e => {
       ax.logger.error(`Failed to upsert live status`, {
         url: linkMeta?.url,
         image: linkMeta?.image,
@@ -317,7 +315,7 @@ export function useUpsertLiveStatusMutation(
         ax.metric('live:create', {duration: record.durationMinutes})
       }
 
-      Toast.show(_(msg`You are now live!`))
+      Toast.show(l`You are now live!`)
       control.close(() => {
         if (!currentAccount) return
 
@@ -356,7 +354,7 @@ export function useRemoveLiveStatusMutation() {
   const pdsClient = usePdsClient()
   const queryClient = useQueryClient()
   const control = useDialogContext()
-  const {_} = useLingui()
+  const {t: l} = useLingui()
 
   return useMutation({
     mutationFn: async () => {
@@ -367,14 +365,14 @@ export function useRemoveLiveStatusMutation() {
         rkey: 'self',
       })
     },
-    onError: (e: any) => {
+    onError: e => {
       ax.logger.error(`Failed to remove live status`, {
         safeMessage: e,
       })
     },
     onSuccess: () => {
       ax.metric('live:remove', {})
-      Toast.show(_(msg`You are no longer live`))
+      Toast.show(l`You are no longer live`)
       control.close(() => {
         if (!currentAccount) return
 
