@@ -35,7 +35,8 @@ jest.mock('expo-notifications', () => ({
     return {remove: jest.fn()}
   }),
   dismissAllNotificationsAsync: jest.fn(),
-  dismissNotificationAsync: jest.fn(),
+  dismissNotificationAsync: jest.fn().mockResolvedValue(undefined),
+  getPresentedNotificationsAsync: jest.fn().mockResolvedValue([]),
   clearLastNotificationResponse: jest.fn(),
 }))
 jest.mock('@lingui/react', () => ({useLingui: () => ({_: jest.fn()})}))
@@ -57,7 +58,9 @@ jest.mock('#/lib/hooks/useAccountSwitcher', () => ({
     pendingDid: mockPendingDid,
   }),
 }))
-jest.mock('#/lib/notifications/util', () => ({logger: {}}))
+jest.mock('#/lib/notifications/util', () => ({
+  logger: {error: (...args: unknown[]) => mockLogger.error(...args)},
+}))
 jest.mock('#/lib/routes/navigation', () => ({}))
 jest.mock('#/state/events', () => ({}))
 jest.mock('#/state/messages/current-convo-id', () => ({
@@ -101,7 +104,11 @@ function tapPush(
       actionIdentifier: Notifications.DEFAULT_ACTION_IDENTIFIER,
       notification: {
         date,
-        request: {identifier, trigger: {type: 'push'}, content: {data}},
+        request: {
+          identifier,
+          trigger: {type: 'push', payload: data},
+          content: {data},
+        },
       },
     } as unknown as Notifications.NotificationResponse)
   })
@@ -110,6 +117,10 @@ function tapPush(
 afterEach(() => {
   storePayloadForAccountSwitch(undefined)
   mockPendingDid = null
+  jest
+    .mocked(Notifications.getPresentedNotificationsAsync)
+    .mockResolvedValue([])
+  jest.restoreAllMocks()
   jest.clearAllMocks()
 })
 
@@ -162,8 +173,44 @@ it('switches accounts for a chat push after an abandoned moderation push', () =>
   )
   expect(mockDispatch).not.toHaveBeenCalled()
   expect(takeStoredModerationPush(payload.recipientDid)).toBeUndefined()
-  expect(Notifications.dismissAllNotificationsAsync).toHaveBeenCalledTimes(1)
+  expect(Notifications.dismissNotificationAsync).toHaveBeenCalledWith(
+    'push-104',
+  )
+  expect(Notifications.dismissAllNotificationsAsync).not.toHaveBeenCalled()
 })
+
+it.each([false, true])(
+  'preserves moderation alerts when opening an ordinary push (iOS: %s)',
+  async isIOS => {
+    jest.replaceProperty(jest.requireMock('#/env'), 'IS_IOS', isIOS)
+    const presented = (identifier: string, data: Record<string, unknown>) =>
+      ({
+        request: {
+          identifier,
+          trigger: {type: 'push', payload: isIOS ? data : undefined},
+          content: {data: isIOS ? {} : data},
+        },
+      }) as unknown as Notifications.Notification
+    jest
+      .mocked(Notifications.getPresentedNotificationsAsync)
+      .mockResolvedValue([
+        presented('moderation', payload),
+        presented('malformed-moderation', {reason: 'moderation-inbox'}),
+        presented('ordinary', {reason: 'like'}),
+        presented('unknown', {}),
+      ])
+    renderHook(() => useNotificationsHandler())
+
+    await act(async () => {
+      tapPush(chatPayload, isIOS ? 107 : 106, 'opened')
+      await Promise.resolve()
+    })
+    expect(
+      jest.mocked(Notifications.dismissNotificationAsync).mock.calls,
+    ).toEqual([['opened'], ['ordinary']])
+    expect(Notifications.dismissAllNotificationsAsync).not.toHaveBeenCalled()
+  },
+)
 
 it('keeps an ongoing moderation account switch when another account gets a chat push', () => {
   mockPendingDid = payload.recipientDid

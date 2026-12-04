@@ -37,21 +37,17 @@ export function YourAccountRow({
     Date.parse(action.createdAt) > Date.parse(appeal.resolvedAt)
   const resolvedAppeal =
     appeal?.state === 'resolved' && !!appeal.resolvedAt && !newerAction
-  const appealedAction =
-    appeal && 'appealedAction' in appeal ? appeal.appealedAction : undefined
-  const resolutionAction =
-    appeal && 'resolutionAction' in appeal ? appeal.resolutionAction : undefined
   const restored =
     resolvedAppeal &&
     appeal.outcome === 'approved' &&
-    resolutionAction === 'takedownReversed' &&
+    appeal.resolutionAction === 'takedownReversed' &&
     (isAccount ? !status : item.enforcement.state !== 'removed')
   const unchangedSuspension =
     isAccount &&
     !!status &&
     resolvedAppeal &&
     appeal.outcome === 'denied' &&
-    appealedAction === 'takedown'
+    appeal.appealedAction === 'takedown'
   const fallbackToAppeal =
     resolvedAppeal &&
     !status &&

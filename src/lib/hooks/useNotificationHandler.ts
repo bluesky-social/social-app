@@ -129,6 +129,40 @@ let storedAccountSwitchPayload: NotificationPayload
  */
 let lastHandledNotification: {identifier: string; date: number} | undefined
 
+/**
+ * Clear the tapped push and other ordinary pushes without clearing moderation
+ * alerts, which lead to separate items in the moderation inbox.
+ */
+async function dismissOpenedPush(identifier: string, moderation: boolean) {
+  await Notifications.dismissNotificationAsync(identifier)
+  if (moderation) return
+
+  const presented = await Notifications.getPresentedNotificationsAsync()
+  await Promise.all(
+    presented.flatMap(notification => {
+      const {request} = notification
+      if (
+        request.identifier === identifier ||
+        !request.trigger ||
+        typeof request.trigger !== 'object' ||
+        !('type' in request.trigger) ||
+        request.trigger.type !== 'push'
+      ) {
+        return []
+      }
+      const data = IS_IOS ? request.trigger.payload : request.content.data
+      if (
+        data &&
+        typeof data.reason === 'string' &&
+        data.reason !== 'moderation-inbox'
+      ) {
+        return [Notifications.dismissNotificationAsync(request.identifier)]
+      }
+      return []
+    }),
+  )
+}
+
 export function useNotificationsHandler() {
   const ax = useAnalytics()
   const queryClient = useQueryClient()
@@ -437,11 +471,14 @@ export function useNotificationsHandler() {
           }
 
           handleNotification(payload)
-          if (isModerationNotificationPayload(payload)) {
-            void Notifications.dismissNotificationAsync(identifier)
-          } else {
-            void Notifications.dismissAllNotificationsAsync()
-          }
+          void dismissOpenedPush(
+            identifier,
+            isModerationNotificationPayload(payload),
+          ).catch(error => {
+            notyLogger.error('useNotificationsHandler: error dismissing push', {
+              error,
+            })
+          })
           // Also clear the native `lastResponse` cache. Otherwise a subsequent
           // `getLastNotificationResponse()` (e.g. on an account-switch remount,
           // which re-runs `handlePushNotificationEntry`) would replay this
