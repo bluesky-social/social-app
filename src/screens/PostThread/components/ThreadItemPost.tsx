@@ -307,7 +307,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 author={post.author}
                 moderation={moderation}
                 timestamp={post.indexedAt}
-                editedAt={post.editedAt}
+                editedAt={postShadow.editedAt}
                 postHref={postHref}
                 style={[
                   a.pb_xs,
