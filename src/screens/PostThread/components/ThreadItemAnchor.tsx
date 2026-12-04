@@ -406,6 +406,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
             </ContentHider>
             <ExpandedPostDetails
               post={item.value.post}
+              editedAt={post.editedAt}
               isThreadAuthor={isThreadAuthor}
               showViewCount={showViewCount}
             />
@@ -518,10 +519,12 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
 
 function ExpandedPostDetails({
   post,
+  editedAt,
   isThreadAuthor,
   showViewCount,
 }: {
   post: Extract<ThreadItem, {type: 'threadPost'}>['value']['post']
+  editedAt: string | undefined
   isThreadAuthor: boolean
   showViewCount: boolean
 }) {
@@ -601,7 +604,7 @@ function ExpandedPostDetails({
               style={[a.flex_shrink, a.text_sm, t.atoms.text_contrast_medium]}>
               {niceDate(i18n, post.indexedAt, 'dot separated')}
             </Text>
-            {post.editedAt && (
+            {editedAt && (
               <EditedLabel
                 postHref={makeProfileLink(
                   post.author,
