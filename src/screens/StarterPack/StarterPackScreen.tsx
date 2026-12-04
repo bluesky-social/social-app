@@ -226,11 +226,7 @@ function StarterPackScreenLoaded({
     shareDialogControl.open()
   }, [shareDialogControl, shortenLink, starterPack])
 
-  useEffect(() => {
-    if (routeParams.new) {
-      onOpenShareDialog()
-    }
-  }, [onOpenShareDialog, routeParams.new, shareDialogControl])
+  useOnKeyChange(routeParams.new && starterPack.uri, onOpenShareDialog)
 
   return (
     <>

@@ -199,8 +199,12 @@ export function MessagesScreenInner({navigation, route}: Props) {
   // (inside the timeout) so clearing doesn't cancel the pending open.
   const didOpenNewGroupChat = useRef(false)
   useEffect(() => {
+    if (!pushToNewGroupChat) {
+      didOpenNewGroupChat.current = false
+      return
+    }
     // On web the param stays in route state, so only act on it once
-    if (!pushToNewGroupChat || didOpenNewGroupChat.current) return
+    if (didOpenNewGroupChat.current) return
     const timeout = setTimeout(() => {
       didOpenNewGroupChat.current = true
       openGroupChat()
