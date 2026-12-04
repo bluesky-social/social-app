@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {Image, View} from 'react-native'
+import {Image, Share, View} from 'react-native'
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -33,6 +33,7 @@ import {InstagramGlyph} from '#/components/ShareDialog/icons'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {IS_IOS} from '#/env'
 import {type app} from '#/lexicons'
 import {captureView, releaseCapturedView} from './capture'
 import {StoryImage} from './components/StoryImage'
@@ -245,6 +246,7 @@ function PostImage({
           appId: FACEBOOK_APP_ID,
           backgroundImage: await makeImage(),
         })
+        onBack()
         return 'done'
       },
       l`Couldn’t open Instagram`,
@@ -254,10 +256,14 @@ function PostImage({
     run(
       'share',
       async () => {
-        await Sharing.shareAsync(await makeImage(), {
-          mimeType: 'image/png',
-          UTI: 'public.png',
-        })
+        const uri = await makeImage()
+        if (IS_IOS) {
+          // Unlike expo-sharing, says whether the person shared or cancelled
+          const {action} = await Share.share({url: uri})
+          if (action === Share.sharedAction) onBack()
+        } else {
+          await Sharing.shareAsync(uri, {mimeType: 'image/png'})
+        }
         return 'done'
       },
       l`Couldn’t share the image`,
