@@ -1,6 +1,15 @@
 # Font licensing
 
-This directory contains Inter subsets tracked in the repository and Noto Sans fonts downloaded during the OG card build. Both are separately licensed under the SIL Open Font License, Version 1.1, rather than Bluesky's [MIT license](../../../../LICENSE).
+This directory contains Pretendard and Inter subsets tracked in the repository and Noto Sans fonts downloaded during the OG card build. Both are separately licensed under the SIL Open Font License, Version 1.1, rather than Bluesky's [MIT license](../../../../LICENSE).
+
+## Pretendard
+
+```
+Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
+with Reserved Font Name Pretendard.
+```
+
+The tracked `Pretendard-Bold.ttf`, `Pretendard-Regular.ttf`, and `Pretendard-SemiBold.ttf` files are subsets of [Pretendard](https://cactus.tistory.com/306/) by Kil Hyung-jin. The full license text is at [`assets/fonts/pretendard/OFL.txt`](../../../../assets/fonts/pretendard/OFL.txt). The bundled OFL reserve the name Pretendard.
 
 ## Inter
 

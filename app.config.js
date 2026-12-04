@@ -464,22 +464,22 @@ module.exports = function (_config) {
                * WOFF2 files used on web.
                */
               fonts: [
-                './assets/fonts/inter/InterVariable.ttf',
-                './assets/fonts/inter/InterVariable-Italic.ttf',
+                './assets/fonts/pretendard/PretendardVariable.ttf',
+                /*'./assets/fonts/pretendard/PretendardVariable-Italic.ttf',*/
               ],
             },
             android: {
               fonts: [
-                './assets/fonts/inter/InterVariable.woff2',
-                './assets/fonts/inter/InterVariable-Italic.woff2',
-                './assets/fonts/inter/Inter-Regular.otf',
-                './assets/fonts/inter/Inter-Italic.otf',
-                './assets/fonts/inter/Inter-Medium.otf',
-                './assets/fonts/inter/Inter-MediumItalic.otf',
-                './assets/fonts/inter/Inter-SemiBold.otf',
-                './assets/fonts/inter/Inter-SemiBoldItalic.otf',
-                './assets/fonts/inter/Inter-Bold.otf',
-                './assets/fonts/inter/Inter-BoldItalic.otf',
+                './assets/fonts/pretendard/PretendardVariable.woff2',
+                /*'./assets/fonts/pretendard/PretendardVariable-Italic.woff2',*/
+                './assets/fonts/pretendard/Pretendard-Regular.otf',
+                /*'./assets/fonts/pretendard/Pretendard-Italic.otf',*/
+                './assets/fonts/pretendard/Pretendard-Medium.otf',
+                /*'./assets/fonts/pretendard/Pretendard-MediumItalic.otf',*/
+                './assets/fonts/pretendard/Pretendard-SemiBold.otf',
+                /*'./assets/fonts/pretendard/Pretendard-SemiBoldItalic.otf',*/
+                './assets/fonts/pretendard/Pretendard-Bold.otf',
+                /*'./assets/fonts/pretendard/Pretendard-BoldItalic.otf',*/
               ],
             },
           },

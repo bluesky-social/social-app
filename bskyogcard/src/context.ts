@@ -59,17 +59,17 @@ export class AppContext {
 
 function getName(file: string): string {
   const base = path.basename(file, path.extname(file))
-  if (base.startsWith('Inter-')) return 'Inter'
+  if (base.startsWith('Pretendard-')) return 'Pretendard'
   return base
 }
 
 function getWeight(file: string): FontWeight {
   switch (path.basename(file, path.extname(file))) {
-    case 'Inter-Regular':
+    case 'Pretendard-Regular':
       return 400
-    case 'Inter-SemiBold':
+    case 'Pretendard-SemiBold':
       return 600
-    case 'Inter-Bold':
+    case 'Pretendard-Bold':
     default:
       return 700
   }

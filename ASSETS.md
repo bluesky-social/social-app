@@ -25,6 +25,7 @@ For the assets Bluesky itself owns, we are not treating anyone's past use as bad
 | [`assets/icons/community/`](#5-third-party-trademarks) | Leaflet, Offprint, pckt, Standard.site, Germ Network, and the share sheet's apps (see Section 5) | No | Rests on your own basis |
 | [Share sheet logos in `src/components/ShareDialog/icons.tsx`](#5-third-party-trademarks) | Apple Inc., Snap Inc., Google LLC, Meta Platforms | No | Rests on your own basis |
 | [`assets/images/share_instagram.png`](#5-third-party-trademarks) | Meta Platforms | No | Rests on your own basis |
+| [`assets/fonts/pretendard/`](#6-third-party-assets-you-may-redistribute), Pretendard files in `bskyogcard/src/assets/fonts/` | Kil Hyung-jin | Separate — OFL 1.1 | **Keep, with the notice** |
 | [`assets/fonts/inter/`](#6-third-party-assets-you-may-redistribute), Inter files in `bskyogcard/src/assets/fonts/` | The Inter Project Authors | Separate — OFL 1.1 | **Keep, with the notice** |
 | [Noto fonts downloaded by `bskyogcard/scripts/install-fonts.ts`](#6-third-party-assets-you-may-redistribute) | Adobe, Google LLC, and The Noto Project Authors | Separate — OFL 1.1 | **Keep, with the notice** |
 | [`assets/icons/flags/`](#6-third-party-assets-you-may-redistribute) | @catamphetamine | Separate — MIT | **Keep, with the license** |
@@ -144,12 +145,13 @@ These are licensed on terms that permit redistribution. Nothing in this document
 
 | Asset | Path | Rights holder | License | Notice |
 |---|---|---|---|---|
+| Pretendard typeface | `assets/fonts/pretendard/`, `bskyogcard/src/assets/fonts/Pretendard-*.ttf` | Kil Hyung-jin | SIL Open Font License 1.1 | [`OFL.txt`](./assets/fonts/pretendard/OFL.txt) |
 | Inter typeface | `assets/fonts/inter/`, `bskyogcard/src/assets/fonts/Inter-*.ttf` | The Inter Project Authors | SIL Open Font License 1.1 | [`OFL.txt`](./assets/fonts/inter/OFL.txt) |
 | Noto Sans families (OG card service) | Downloaded by `bskyogcard/scripts/install-fonts.ts` | Adobe, Google LLC, and The Noto Project Authors | SIL Open Font License 1.1 | [`README.md`](./bskyogcard/src/assets/fonts/README.md) |
 | country-flag-icons | `assets/icons/flags/` | @catamphetamine | MIT | [`LICENSE`](./assets/icons/flags/LICENSE) |
 | Material Icons | `bskyweb/static/media/MaterialIcons.*.ttf` | Google, Inc. | Apache License 2.0 | [`NOTICE.md`](./NOTICE.md) |
 
-Build output under `bskyweb/static/media/` also contains compiled Inter files. They are the same OFL-licensed typeface, emitted by the web build. The bundled Inter license does not designate a Reserved Font Name.
+Build output under `bskyweb/static/media/` also contains compiled Pretendard and Inter files. They are the same OFL-licensed typeface, emitted by the web build. The bundled Pretendard license reserve the name Pretendard. The bundled Inter license does not designate a Reserved Font Name.
 
 The OG card build downloads Noto Sans fonts into `bskyogcard/src/assets/fonts/` and copies them into its build output. Their copyright notices and OFL text are in [`bskyogcard/src/assets/fonts/OFL-NOTO.txt`](./bskyogcard/src/assets/fonts/OFL-NOTO.txt). The CJK fonts reserve the name "Source."
 

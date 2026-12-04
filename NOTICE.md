@@ -23,6 +23,18 @@ Unless required by applicable law or agreed to in writing, software distributed 
 
 *This font is emitted into the web build by `@expo/vector-icons`, which the Expo toolchain pulls in transitively. It is a distributed artifact rather than a source asset, which is why the notice lives here rather than beside the file.*
 
+## Pretendard
+
+**Paths:** `assets/fonts/pretendard/`, `bskyogcard/src/assets/fonts/Pretendard-*.ttf`, and compiled copies under `bskyweb/static/media/`
+**License:** SIL Open Font License, Version 1.1 — full text at [`assets/fonts/pretendard/OFL.txt`](./assets/fonts/pretendard/OFL.txt)
+
+```
+Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
+with Reserved Font Name Pretendard.
+```
+
+Pretendard is licensed under the SIL Open Font License, Version 1.1. The bundled license reserve the name Pretendard.
+
 ## Inter
 
 **Paths:** `assets/fonts/inter/`, `bskyogcard/src/assets/fonts/Inter-*.ttf`, and compiled copies under `bskyweb/static/media/`

@@ -68,7 +68,7 @@ fs.writeFileSync(templateFile, outputLines.join('\n'))
 // Generate fonts.html — preload + @font-face for the splash, using the same
 // content-hashed paths Metro emits for the bundle. Avoids shipping a duplicate
 // font copy under /static/media/ and ensures the preload is actually used.
-const fontsDir = path.join(distDir, 'assets', 'assets', 'fonts', 'inter')
+const fontsDir = path.join(distDir, 'assets', 'assets', 'fonts', 'pretendard')
 function findFontHash(prefix) {
   if (!fs.existsSync(fontsDir)) return null
   const match = fs
@@ -76,16 +76,19 @@ function findFontHash(prefix) {
     .find(name => name.startsWith(prefix) && name.endsWith('.woff2'))
   return match || null
 }
+const pretendardRegular = findFontHash('PretendardVariable.')
+/*const pretendardItalic = findFontHash('PretendardVariable-Italic.')
 const interRegular = findFontHash('InterVariable.')
-const interItalic = findFontHash('InterVariable-Italic.')
-if (!interRegular || !interItalic) {
+const interItalic = findFontHash('InterVariable-Italic.')*/
+if (!pretendardRegular) {
   throw new Error(
-    `Could not find Inter font files in ${fontsDir}. ` +
+    `Could not find Pretendard font files in ${fontsDir}. ` +
       'Update post-web-build.js if the font emit path changed.',
   )
 }
 
-const interFontPath = '/assets/assets/fonts/inter/'
+const pretendardFontPath = '/assets/assets/fonts/pretendard/'
+/*const interFontPath = '/assets/assets/fonts/inter/'*/
 /*
  * The static index.html references the fonts by their unhashed names, but
  * Metro emits them content-hashed. Rewrite dist/index.html in place so the
@@ -93,37 +96,39 @@ const interFontPath = '/assets/assets/fonts/inter/'
  */
 const fixedIndexHtml = indexHtml
   .replaceAll(
-    '/assets/assets/fonts/inter/InterVariable.woff2',
-    `${interFontPath}${interRegular}`,
+    '/assets/assets/fonts/pretendard/PretendardVariable.woff2',
+    `${pretendardFontPath}${pretendardRegular}`,
   )
-  .replaceAll(
-    '/assets/assets/fonts/inter/InterVariable-Italic.woff2',
-    `${interFontPath}${interItalic}`,
-  )
+  /*.replaceAll(
+    '/assets/assets/fonts/pretendard/PretendardVariable-Italic.woff2',
+    `${pretendardFontPath}${pretendardItalic}`,
+  )*/
 if (fixedIndexHtml !== indexHtml) {
   console.log('Rewriting font paths in dist/index.html to hashed filenames')
   fs.writeFileSync(path.join(distDir, 'index.html'), fixedIndexHtml)
 }
 
+const pretendardRegularPath = `{{ staticCDNHost }}/static${pretendardFontPath}${pretendardRegular}`
+/*const pretendardItalicPath = `{{ staticCDNHost }}/static${pretendardFontPath}${pretendardItalic}`
 const interRegularPath = `{{ staticCDNHost }}/static${interFontPath}${interRegular}`
-const interItalicPath = `{{ staticCDNHost }}/static${interFontPath}${interItalic}`
+const interItalicPath = `{{ staticCDNHost }}/static${interFontPath}${interItalic}`*/
 
-const fontsHtml = `<link rel="preload" as="font" type="font/woff2" href="${interRegularPath}" crossorigin>
+const fontsHtml = `<link rel="preload" as="font" type="font/woff2" href="${pretendardRegularPath}" crossorigin>
 <style>
   @font-face {
-    font-family: 'InterVariable';
-    src: url("${interRegularPath}") format('woff2');
+    font-family: 'PretendardVariable';
+    src: url("${pretendardRegularPath}") format('woff2');
     font-weight: 300 1000;
     font-style: normal;
     font-display: swap;
   }
-  @font-face {
-    font-family: 'InterVariableItalic';
-    src: url("${interItalicPath}") format('woff2');
+  /*@font-face {
+    font-family: 'PretendardVariableItalic';
+    src: url("${pretendardItalicPath}") format('woff2');
     font-weight: 300 1000;
     font-style: italic;
     font-display: swap;
-  }
+  }*/
 </style>
 `
 console.log(`Writing ${fontsTemplateFile}`)
