@@ -354,10 +354,13 @@ export function QuoteEmbed({
   const editedAt = embed.view.editedAt
   /*
    * The quoting post's strongRef pins the version it quoted, so a different
-   * CID means the quoted post was edited after being quoted.
+   * CID means the quoted post changed after being quoted. Also require
+   * `editedAt`, since a CID can differ for other reasons, such as a post
+   * deleted and recreated at the same rkey.
    */
   const quotedCid = getQuotedCid(post?.record)
-  const isEditedSinceQuoted = !!quotedCid && quotedCid !== embed.view.cid
+  const isEditedSinceQuoted =
+    !!editedAt && !!quotedCid && quotedCid !== embed.view.cid
   const showPostNumber = useHasThreadItemPostNumber(embed.view)
 
   const richText = useMemo(() => {
