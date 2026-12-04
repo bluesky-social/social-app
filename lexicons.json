@@ -1439,7 +1439,7 @@
     },
     "tools.ozone.inbox.defs": {
       "uri": "at://did:plc:33dt5kftu3jq2h5h4jjlqezt/com.atproto.lexicon.schema/tools.ozone.inbox.defs",
-      "cid": "bafyreiedged2hwzoith3rlx3sgfgj23w5pemxzjnusmwuu64qe34og4fmy"
+      "cid": "bafyreieiuaukctl4gv7mc6dnb3b2kngbcfa5yhml3hkgldn5dltlz46mii"
     },
     "tools.ozone.inbox.getAccountStatus": {
       "uri": "at://did:plc:33dt5kftu3jq2h5h4jjlqezt/com.atproto.lexicon.schema/tools.ozone.inbox.getAccountStatus",
