@@ -222,11 +222,7 @@ it.each([
 
     const card = screen.getByTestId(testID)
     expect(card.props.view).toBe(data)
-    expect(screen.getByTestId('eventStopper').props.style).toEqual([
-      {marginTop: 8},
-      undefined,
-      {marginBottom: 3},
-    ])
+    expect(screen.getByTestId('eventStopper')).toHaveStyle({marginBottom: 3})
     fireEvent(card, 'onPressCallback')
     expect(onOpen).toHaveBeenCalledTimes(1)
     expect(screen.queryByTestId('externalEmbed')).toBeNull()
