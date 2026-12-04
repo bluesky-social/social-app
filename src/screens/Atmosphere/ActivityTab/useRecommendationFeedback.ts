@@ -2,7 +2,6 @@ import {useEffect, useRef} from 'react'
 
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useSession} from '#/state/session'
-import {RECOMMENDATIONS_FEEDBACK} from '#/screens/Atmosphere/const'
 import {
   type AtmosphereFeedback,
   getAtmosphereFeedbackUri,
@@ -18,13 +17,21 @@ import {type RecommendedItem} from './mix'
  * or blurred rows are ignored, and inactive impressions wait for activation.
  */
 export function useRecommendationFeedback(
-  data: {items: RecommendedItem[]; recIdStr: string} | undefined,
+  data:
+    | {
+        items: RecommendedItem[]
+        recIdStr: string
+        feedUri: string
+        feedDid: string
+      }
+    | undefined,
 ) {
   const {hasSession} = useSession()
   const isActive = useAtmosphereIsActive()
   const {enabled, sendInteraction} = useFeedFeedbackCore({
-    ...RECOMMENDATIONS_FEEDBACK,
-    enabled: hasSession && !!data?.recIdStr,
+    feedUri: data?.feedUri,
+    feedDid: data?.feedDid,
+    enabled: hasSession && !!data?.recIdStr && !!data.feedUri && !!data.feedDid,
     viewContext: 'feed',
   })
   const seen = useRef(new Set<string>())

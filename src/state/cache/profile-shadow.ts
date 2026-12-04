@@ -34,6 +34,7 @@ import {findAllProfilesInQueryData as findAllProfilesInSuggestedUsersForExploreQ
 import {findAllProfilesInQueryData as findAllProfilesInSuggestedUsersForSeeMoreQueryData} from '#/state/queries/trending/useGetSuggestedUsersForSeeMoreQuery'
 import {findAllProfilesInQueryData as findAllProfilesInPostThreadV2QueryData} from '#/state/queries/usePostThread/queryCache'
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityListQueryData} from '#/screens/Atmosphere/ActivityList/useActivityListQuery'
+import {findAllProfilesInQueryData as findAllProfilesInAtmospherePublicationsQueryData} from '#/screens/Atmosphere/ActivityTab/interstitials/useRecommendedPublicationsQuery'
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityFeedQueryData} from '#/screens/Atmosphere/ActivityTab/useActivityFeedQuery'
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereExploreQueryData} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
 import {type app} from '#/lexicons'
@@ -345,6 +346,7 @@ function* findProfilesInCache(
 ): Generator<bsky.profile.AnyProfileView, void> {
   yield* findAllProfilesInAtmosphereActivityListQueryData(queryClient, did)
   yield* findAllProfilesInAtmosphereActivityFeedQueryData(queryClient, did)
+  yield* findAllProfilesInAtmospherePublicationsQueryData(queryClient, did)
   yield* findAllProfilesInAtmosphereExploreQueryData(queryClient, did)
   yield* findAllProfilesInListMembersQueryData(queryClient, did)
   yield* findAllProfilesInMyBlockedAccountsQueryData(queryClient, did)

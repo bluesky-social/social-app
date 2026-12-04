@@ -1,7 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals'
 import {act, renderHook} from '@testing-library/react-native'
 
-import {DISCOVER_FEED_URI} from '#/lib/constants'
+import {DISCOVER_FEED_URI, PROD_DEFAULT_FEED} from '#/lib/constants'
 import {type FeedSourceFeedInfo} from '#/state/queries/feed'
 import {type FeedPostSliceItem} from '#/state/queries/post-feed'
 import {getItemsForFeedback} from '#/view/com/posts/PostFeed'
@@ -221,6 +221,49 @@ describe('useFeedFeedback', () => {
 })
 
 describe('useFeedFeedbackCore', () => {
+  it('sends publication clicks and unspecced feedback to the first-party publication feed', () => {
+    const publications = feed(
+      PROD_DEFAULT_FEED('atmosphere-publications'),
+      'did:web:discover.bsky.app',
+    )
+    const {result} = renderHook(() =>
+      useFeedFeedbackCore({
+        feedUri: publications.uri,
+        feedDid: publications.view?.did,
+        enabled: true,
+        viewContext: 'feed',
+      }),
+    )
+    const item = 'at://did:plc:author/site.standard.publication/1'
+    const context = {
+      item,
+      reqId: '18446744073709551615',
+      feedContext: 'publication:opaque',
+    } as const
+    act(() => {
+      result.current.sendInteraction({
+        ...context,
+        event: 'app.bsky.feed.defs#clickthroughItem',
+      })
+      result.current.sendInteraction(
+        unspeccedInteraction({...context, payload: {type: 'hide'}}),
+      )
+    })
+    expect(flush(publications)).toEqual([
+      {
+        ...context,
+        event: 'app.bsky.feed.defs#clickthroughItem',
+        viewContext: 'feed',
+      },
+      {
+        ...context,
+        event: 'app.bsky.feed.defs#interactionUnspecced',
+        payload: {type: 'hide'},
+        viewContext: 'feed',
+      },
+    ])
+  })
+
   it('sends non-post feedback without feed metadata', () => {
     const {result} = renderHook(() =>
       useFeedFeedbackCore({

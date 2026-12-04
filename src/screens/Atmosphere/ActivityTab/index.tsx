@@ -56,11 +56,7 @@ export function ActivityTab({
   } = useActivityFeedQuery()
   const [isPTRing, setIsPTRing] = useState(false)
   const rows = data?.pages.flat() ?? []
-  const feedback = useRecommendationFeedback(
-    data?.recIdStr
-      ? {items: data.recommendedItems, recIdStr: data.recIdStr}
-      : undefined,
-  )
+  const feedback = useRecommendationFeedback(data?.recommendations)
   const logImpression = useLogContentImpression(rows, (row, position) => {
     if (row.kind === 'activity') {
       const {row: activity} = row
