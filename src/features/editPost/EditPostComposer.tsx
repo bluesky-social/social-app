@@ -48,7 +48,7 @@ import * as bsky from '#/types/bsky'
 import {EditInteractionSettingsBtn} from './EditInteractionSettingsBtn'
 import {Hourglass} from './Hourglass'
 import {
-  EditNotAcceptedError,
+  EditNotConfirmedError,
   PostChangedError,
   useEditPostMutation,
 } from './useEditPostMutation'
@@ -177,8 +177,12 @@ function Inner({
               l`This post changed since you started editing it. Close the editor and try again.`,
               {type: 'error'},
             )
-          } else if (err instanceof EditNotAcceptedError) {
-            Toast.show(l`Your edit couldn’t be saved.`, {type: 'error'})
+          } else if (err instanceof EditNotConfirmedError) {
+            Toast.show(
+              l`We couldn’t confirm your edit went through. Refresh in a moment to check whether it saved.`,
+              {type: 'warning'},
+            )
+            closeComposer()
           } else {
             Toast.show(l`Something went wrong. Please try again.`, {
               type: 'error',
