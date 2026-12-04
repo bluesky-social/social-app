@@ -2,15 +2,16 @@ import {act, renderHook} from '@testing-library/react-native'
 
 import {article} from '#/screens/Atmosphere/activity/__tests__/fixtures'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {useFeedFeedbackCore} from '#/features/feedFeedback'
 import {type RecommendedItem} from '../mix'
 import {useRecommendationFeedback} from '../useRecommendationFeedback'
 
 const mockSendInteraction = jest.fn()
 jest.mock('#/features/feedFeedback', () => ({
-  useFeedFeedbackCore: () => ({
-    enabled: true,
+  useFeedFeedbackCore: jest.fn(({enabled}: {enabled: boolean}) => ({
+    enabled,
     sendInteraction: mockSendInteraction,
-  }),
+  })),
 }))
 jest.mock('#/state/session', () => ({
   useSession: () => ({hasSession: true}),
@@ -20,6 +21,10 @@ jest.mock('#/screens/Atmosphere/metrics/context', () => ({
 }))
 
 const DOCUMENT = 'at://did:web:author.test/site.standard.document/1'
+const destination = {
+  feedUri: 'at://did:web:recommendations.test/app.bsky.feed.generator/mixed',
+  feedDid: 'did:web:activity-feedback.test',
+}
 
 function ref(uri: string) {
   return {uri, cid: 'invalid-cid'} as NonNullable<
@@ -45,8 +50,18 @@ it.each([
       moderation: {blur: false} as RecommendedItem['moderation'],
     }
     const {result} = renderHook(() =>
-      useRecommendationFeedback({items: [item], recIdStr: item.reqId}),
+      useRecommendationFeedback({
+        items: [item],
+        recIdStr: item.reqId,
+        ...destination,
+      }),
     )
+
+    expect(useFeedFeedbackCore).toHaveBeenLastCalledWith({
+      ...destination,
+      enabled: true,
+      viewContext: 'feed',
+    })
 
     act(() => {
       result.current.onItemSeen(item, 0)
@@ -76,3 +91,18 @@ it.each([
     )
   },
 )
+
+it('disables feedback for a legacy response without a destination instead of falling back', () => {
+  renderHook(() =>
+    useRecommendationFeedback({
+      items: [],
+      recIdStr: 'legacy-request',
+    } as unknown as Parameters<typeof useRecommendationFeedback>[0]),
+  )
+  expect(useFeedFeedbackCore).toHaveBeenLastCalledWith({
+    feedUri: undefined,
+    feedDid: undefined,
+    enabled: false,
+    viewContext: 'feed',
+  })
+})

@@ -1,9 +1,10 @@
 import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
-import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {getAtmospherePublications} from '#/screens/Atmosphere/data/exploreData'
-import {useAtmosphereExploreQuery} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
+import {
+  AtmosphereFeedbackProvider,
+  useAtmosphereFeedback,
+} from '#/screens/Atmosphere/feedback'
 import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
@@ -15,25 +16,20 @@ import * as Gallery from '#/components/Gallery'
 import {Newspaper_Stroke2_Corner2_Rounded as PublicationIcon} from '#/components/icons/Newspaper'
 import * as Skeleton from '#/components/Skeleton'
 import {type app} from '#/lexicons'
+import {useRecommendationFeedback} from '../useRecommendationFeedback'
 import {InterstitialFrame} from './Interstitial'
+import {useRecommendedPublicationsQuery} from './useRecommendedPublicationsQuery'
 
 const CARD_WIDTH = 320
 
-/**
- * Recommended publications, with a skeleton while they load. Uses the Explore
- * query for now, shared with the other interstitials.
- */
+/** Iris-recommended publications, with a skeleton while they load. */
 export function RecommendedPublicationsInterstitial() {
   const {t: l} = useLingui()
-  const {data, isPending} = useAtmosphereExploreQuery()
-  const moderationOpts = useModerationOpts()
-  // Publications are moderated, so they can't show until moderation options load.
-  const isLoading = isPending || !moderationOpts
-  const publications = data
-    ? getAtmospherePublications(data, moderationOpts)
-    : []
+  const {data, isPending} = useRecommendedPublicationsQuery()
+  const feedback = useRecommendationFeedback(data)
+  const publications = data?.items ?? []
 
-  if (!isLoading && !publications.length) return null
+  if (!isPending && !publications.length) return null
 
   return (
     <InterstitialFrame
@@ -41,32 +37,43 @@ export function RecommendedPublicationsInterstitial() {
       icon={PublicationIcon}
       title={l`Recommended publications`}>
       <View style={a.px_lg}>
-        {isLoading ? (
+        {isPending ? (
           <RecommendedPublicationsSkeleton />
         ) : (
           <Gallery.Root
             stretch
             label={l`Recommended publications`}
             testID="activityFeedPublicationsGallery">
-            {publications.map((publication, index) => (
-              <Gallery.Item key={publication.uri} label={publication.title}>
-                {focusProps => (
-                  <View style={[a.flex_grow, {width: CARD_WIDTH}]}>
-                    <AtmosphereContentItem
-                      item={getContentMetricContextProps(
-                        'publication',
-                        publication,
-                        {section: 'publications', position: index},
-                      )}>
-                      <RecommendedPublication
-                        publication={publication}
-                        focusProps={focusProps}
-                      />
-                    </AtmosphereContentItem>
-                  </View>
-                )}
-              </Gallery.Item>
-            ))}
+            {publications.map((item, index) => {
+              const publication = item.content.view
+              return (
+                <Gallery.Item key={publication.uri} label={publication.title}>
+                  {focusProps => (
+                    <View style={[a.flex_grow, {width: CARD_WIDTH}]}>
+                      <AtmosphereContentItem
+                        item={getContentMetricContextProps(
+                          'publication',
+                          publication,
+                          {
+                            section: 'publications',
+                            position: index,
+                            recommendationSource:
+                              item.feedContext?.split(':')[0] || undefined,
+                          },
+                        )}>
+                        <AtmosphereFeedbackProvider
+                          value={feedback.forItem(item)}>
+                          <RecommendedPublication
+                            publication={publication}
+                            focusProps={focusProps}
+                          />
+                        </AtmosphereFeedbackProvider>
+                      </AtmosphereContentItem>
+                    </View>
+                  )}
+                </Gallery.Item>
+              )
+            })}
           </Gallery.Root>
         )}
       </View>
@@ -86,10 +93,14 @@ function RecommendedPublication({
   focusProps: Gallery.ItemFocusProps
 }) {
   const logPress = useLogContentPress()
+  const sendFeedback = useAtmosphereFeedback()
   return (
     <PublicationCard
       view={publication}
-      onPressCallback={() => logPress()}
+      onPressCallback={() => {
+        logPress()
+        sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
+      }}
       focusProps={focusProps}
       style={a.flex_grow}
     />
