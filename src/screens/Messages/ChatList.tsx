@@ -197,9 +197,12 @@ export function MessagesScreenInner({navigation, route}: Props) {
   // dialog control isn't attached synchronously when navigating onto this
   // screen, so defer the open by a tick. We clear the param *after* opening
   // (inside the timeout) so clearing doesn't cancel the pending open.
+  const didOpenNewGroupChat = useRef(false)
   useEffect(() => {
-    if (!pushToNewGroupChat) return
+    // On web the param stays in route state, so only act on it once
+    if (!pushToNewGroupChat || didOpenNewGroupChat.current) return
     const timeout = setTimeout(() => {
+      didOpenNewGroupChat.current = true
       openGroupChat()
       if (IS_WEB) {
         // `navigation.setParams({pushToNewGroupChat: undefined})` serializes the
@@ -207,7 +210,12 @@ export function MessagesScreenInner({navigation, route}: Props) {
         // so strip the param with the history API instead.
         const url = new URL(window.location.href)
         url.searchParams.delete('pushToNewGroupChat')
-        history.replaceState(null, '', url.pathname + url.search + url.hash)
+        // Keep `history.state`, which react-navigation uses to find this entry
+        history.replaceState(
+          history.state,
+          '',
+          url.pathname + url.search + url.hash,
+        )
       } else {
         navigation.setParams({pushToNewGroupChat: undefined})
       }
