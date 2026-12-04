@@ -11,6 +11,7 @@ import {useQueryClient} from '@tanstack/react-query'
 
 import {batchedUpdates} from '#/lib/batchedUpdates'
 import {HITSLOP_20} from '#/lib/constants'
+import {useOnKeyChange} from '#/lib/hooks/useOnKeyChange'
 import {isBlockedOrBlocking, isMuted} from '#/lib/moderation/blocked-and-muted'
 import {makeProfileLink, makeStarterPackLink} from '#/lib/routes/links'
 import {getHomeNavigationAction} from '#/lib/routes/navigation'
@@ -202,11 +203,11 @@ function StarterPackScreenLoaded({
   const [link, setLink] = useState<string>()
   const [imageLoaded, setImageLoaded] = useState(false)
 
-  useEffect(() => {
+  useOnKeyChange(starterPack.uri, () => {
     ax.metric('starterPack:opened', {
       starterPack: starterPack.uri,
     })
-  }, [ax, starterPack.uri])
+  })
 
   const onOpenShareDialog = useCallback(() => {
     const rkey = new AtUri(starterPack.uri).rkey

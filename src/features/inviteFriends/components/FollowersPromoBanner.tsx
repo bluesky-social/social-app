@@ -1,8 +1,8 @@
-import {useEffect, useEffectEvent} from 'react'
 import {Pressable, View} from 'react-native'
 import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
+import {useOnKeyChange} from '#/lib/hooks/useOnKeyChange'
 import {atoms as a, useTheme} from '#/alf'
 import {TimesLarge_Stroke2_Corner0_Rounded as TimesIcon} from '#/components/icons/Times'
 import {Text} from '#/components/Typography'
@@ -19,15 +19,11 @@ export function FollowersPromoBanner({
   const t = useTheme()
   const ax = useAnalytics()
 
-  const onSeen = useEffectEvent(() => {
+  // Once per mount - parent unmounts the banner when followers > 0 or when
+  // dismissed, so each mount is a distinct impression.
+  useOnKeyChange(true, () => {
     ax.metric('invite:followersPromo:seen', {})
   })
-
-  useEffect(() => {
-    // Fire once per mount - parent unmounts the banner when followers > 0 or
-    // when dismissed, so each mount is a distinct impression.
-    onSeen()
-  }, [])
 
   const handlePress = () => {
     ax.metric('invite:followersPromo:press', {})
