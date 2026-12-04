@@ -1,3 +1,4 @@
+import {AtUri, isAtUriString} from '@atproto/syntax'
 import {useLingui} from '@lingui/react/macro'
 
 import {
@@ -17,7 +18,12 @@ export function YourAccountRow({
   const {t: l} = useLingui()
   const action = item.latestAction
   const labels = useActionedSubjectLabels(item)
+  const appeal = item.appeal
   const isAccount = 'did' in item.subject
+  const isPost =
+    'uri' in item.subject &&
+    isAtUriString(item.subject.uri, {strict: false}) &&
+    new AtUri(item.subject.uri).collection === 'app.bsky.feed.post'
   const status =
     isAccount && item.enforcement.state === 'takendown'
       ? l`Your account is suspended`
@@ -25,28 +31,56 @@ export function YourAccountRow({
         ? l`Your account is temporarily suspended`
         : undefined
   const newerAction =
-    item.appeal?.state === 'resolved' &&
-    item.appeal.resolvedAt &&
+    appeal?.state === 'resolved' &&
+    appeal.resolvedAt &&
     action &&
-    Date.parse(action.createdAt) > Date.parse(item.appeal.resolvedAt)
-  const appealStatus = isAccount
-    ? item.appeal?.state === 'pending'
+    Date.parse(action.createdAt) > Date.parse(appeal.resolvedAt)
+  const resolvedAppeal =
+    appeal?.state === 'resolved' && !!appeal.resolvedAt && !newerAction
+  const appealedAction =
+    appeal && 'appealedAction' in appeal ? appeal.appealedAction : undefined
+  const resolutionAction =
+    appeal && 'resolutionAction' in appeal ? appeal.resolutionAction : undefined
+  const restored =
+    resolvedAppeal &&
+    appeal.outcome === 'approved' &&
+    resolutionAction === 'takedownReversed' &&
+    (isAccount ? !status : item.enforcement.state !== 'removed')
+  const unchangedSuspension =
+    isAccount &&
+    !!status &&
+    resolvedAppeal &&
+    appeal.outcome === 'denied' &&
+    appealedAction === 'takedown'
+  const fallbackToAppeal =
+    resolvedAppeal &&
+    !status &&
+    item.enforcement.state !== 'removed' &&
+    (!action ||
+      action.type === 'communicationSent' ||
+      (appeal.outcome === 'approved' &&
+        (action.type === 'contentRemoved' ||
+          action.type === 'accountSuspended' ||
+          action.type === 'accountTakedown')))
+  const appealStatus =
+    appeal?.state === 'pending'
       ? l`Appeal under review`
-      : item.appeal?.state === 'resolved' &&
+      : appeal?.state === 'resolved' &&
           (!newerAction || !action || !isAppealDecision(action))
         ? newerAction
-          ? item.appeal.outcome === 'approved'
+          ? appeal.outcome === 'approved'
             ? l`Previous appeal approved`
-            : item.appeal.outcome === 'denied'
+            : appeal.outcome === 'denied'
               ? l`Previous appeal denied`
               : l`Previous appeal resolved`
-          : item.appeal.outcome === 'approved'
+          : appeal.outcome === 'approved'
             ? l`Appeal approved`
-            : item.appeal.outcome === 'denied'
-              ? l`Appeal denied`
-              : l`Appeal resolved`
+            : unchangedSuspension
+              ? l`Appeal reviewed`
+              : appeal.outcome === 'denied'
+                ? l`Appeal denied`
+                : l`Appeal reviewed`
         : undefined
-    : undefined
   const subject =
     'did' in item.subject && typeof item.subject.did === 'string'
       ? item.subject.did
@@ -54,17 +88,44 @@ export function YourAccountRow({
         ? item.subject.uri
         : undefined
 
-  if (!subject || (!status && (!action || !labels))) return null
+  const rowTitle = restored
+    ? isAccount
+      ? l`Your account was restored`
+      : isPost
+        ? l`Your removed post has been restored`
+        : l`Your content was restored`
+    : unchangedSuspension
+      ? l`Account suspension unchanged`
+      : fallbackToAppeal
+        ? l`Appeal reviewed`
+        : (status ?? labels?.subject)
+  if (!subject || !rowTitle) return null
 
-  const dateEnd = status ? undefined : (action?.reversedAt ?? action?.expiresAt)
+  const useAppealDate = restored || unchangedSuspension || fallbackToAppeal
+  const dateEnd =
+    status || useAppealDate
+      ? undefined
+      : (action?.reversedAt ?? action?.expiresAt)
 
   return (
     <ReportRow
-      subject={status ?? labels!.subject}
-      action={appealStatus ?? (status ? undefined : labels?.summary)}
-      date={new Date(status ? item.updatedAt : action!.createdAt)}
+      subject={rowTitle}
+      action={
+        appealStatus === rowTitle
+          ? undefined
+          : (appealStatus ?? (status ? undefined : labels?.summary))
+      }
+      date={
+        new Date(
+          useAppealDate
+            ? appeal.resolvedAt!
+            : status
+              ? item.updatedAt
+              : (action?.createdAt ?? item.updatedAt),
+        )
+      }
       dateEnd={dateEnd ? new Date(dateEnd) : undefined}
-      dateLabel={status ? l`Updated` : undefined}
+      dateLabel={status && !useAppealDate ? l`Updated` : undefined}
       to={{
         screen: 'ModerationInboxNoticeDetails',
         params: {
