@@ -107,7 +107,7 @@ export function useEditPostMutation() {
        * telling the user it worked.
        */
       const accepted = await until(
-        10,
+        15,
         1e3,
         res => res?.posts[0]?.cid === cid,
         () =>
