@@ -173,8 +173,8 @@ importers:
         specifier: ^0.7.6
         version: 0.7.6
       '@bsky.app/hls':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.2.2
+        version: 0.2.2
       '@bsky/sdk':
         specifier: 1.1.5
         version: 1.1.5(@atproto/lex@0.3.13)
@@ -883,8 +883,8 @@ packages:
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
 
-  '@bsky.app/hls@0.2.1':
-    resolution: {integrity: sha512-Ue+Wuz+yY4f1VGih7/BkaalfFKdsyvEgm3k1HDIO1O9qH/eL9LF2I/6JRxw4QoWjrVfpoAGBKR9FIlJFMmg8bQ==}
+  '@bsky.app/hls@0.2.2':
+    resolution: {integrity: sha512-WNG0KZh44NseI5InyjLrDdjj2A/ZkhYPUsX0EHJEU9+3wt2R93r8M/UPkUq5U59KpPDgbVMd5ji55uC/1Liflg==}
 
   '@bsky/sdk@1.1.5':
     resolution: {integrity: sha512-VCRtXnYKMq5qpGtZsThtbkGnmSXZgRmqefF0uGrkR5Z49JAIlbQH0aSMnX4TOOHEEfdi1yZFc3LUX4D5BJF2Pg==}
@@ -3803,7 +3803,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@bsky.app/hls@0.2.1': {}
+  '@bsky.app/hls@0.2.2': {}
 
   '@bsky/sdk@1.1.5(@atproto/lex@0.3.13)':
     dependencies:
