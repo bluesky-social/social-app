@@ -1,7 +1,6 @@
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {View} from 'react-native'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
+import {useLingui} from '@lingui/react/macro'
 
 import {formatTime} from '#/lib/media/video/formatTime'
 import {clamp} from '#/lib/numbers'
@@ -15,8 +14,7 @@ export function Scrubber({
   onSeek,
   onSeekEnd,
   onSeekStart,
-  seekLeft,
-  seekRight,
+  seekBy,
   togglePlayPause,
   drawFocus,
 }: {
@@ -25,12 +23,12 @@ export function Scrubber({
   onSeek: (time: number) => void
   onSeekEnd: () => void
   onSeekStart: () => void
-  seekLeft: () => void
-  seekRight: () => void
+  /** Relative seek in seconds, for the arrow keys. */
+  seekBy: (seconds: number) => void
   togglePlayPause: () => void
   drawFocus: () => void
 }) {
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const t = useTheme()
   const [scrubberActive, setScrubberActive] = useState(false)
   const {
@@ -42,58 +40,44 @@ export function Scrubber({
   const [seekPosition, setSeekPosition] = useState(0)
   const isSeekingRef = useRef(false)
   const barRef = useRef<HTMLDivElement>(null)
-  const circleRef = useRef<HTMLDivElement>(null)
 
-  const seek = useCallback(
-    (evt: React.PointerEvent<HTMLDivElement>) => {
-      if (!barRef.current) return
-      const {left, width} = barRef.current.getBoundingClientRect()
-      const x = evt.clientX
-      const percent = clamp((x - left) / width, 0, 1) * duration
-      onSeek(percent)
-      setSeekPosition(percent)
-    },
-    [duration, onSeek],
-  )
+  const seek = (evt: React.PointerEvent<HTMLDivElement>) => {
+    if (!barRef.current) return
+    const {left, width} = barRef.current.getBoundingClientRect()
+    const time = clamp((evt.clientX - left) / width, 0, 1) * duration
+    onSeek(time)
+    setSeekPosition(time)
+  }
 
-  const onPointerDown = useCallback(
-    (evt: React.PointerEvent<HTMLDivElement>) => {
-      const target = evt.target
-      if (target instanceof Element) {
-        evt.preventDefault()
-        target.setPointerCapture(evt.pointerId)
-        isSeekingRef.current = true
-        seek(evt)
-        setScrubberActive(true)
-        onSeekStart()
-      }
-    },
-    [seek, onSeekStart],
-  )
+  const onPointerDown = (evt: React.PointerEvent<HTMLDivElement>) => {
+    const target = evt.target
+    if (target instanceof Element) {
+      evt.preventDefault()
+      target.setPointerCapture(evt.pointerId)
+      isSeekingRef.current = true
+      seek(evt)
+      setScrubberActive(true)
+      onSeekStart()
+    }
+  }
 
-  const onPointerMove = useCallback(
-    (evt: React.PointerEvent<HTMLDivElement>) => {
-      if (isSeekingRef.current) {
-        evt.preventDefault()
-        seek(evt)
-      }
-    },
-    [seek],
-  )
+  const onPointerMove = (evt: React.PointerEvent<HTMLDivElement>) => {
+    if (isSeekingRef.current) {
+      evt.preventDefault()
+      seek(evt)
+    }
+  }
 
-  const onPointerUp = useCallback(
-    (evt: React.PointerEvent<HTMLDivElement>) => {
-      const target = evt.target
-      if (isSeekingRef.current && target instanceof Element) {
-        evt.preventDefault()
-        target.releasePointerCapture(evt.pointerId)
-        isSeekingRef.current = false
-        onSeekEnd()
-        setScrubberActive(false)
-      }
-    },
-    [onSeekEnd],
-  )
+  const onPointerUp = (evt: React.PointerEvent<HTMLDivElement>) => {
+    const target = evt.target
+    if (isSeekingRef.current && target instanceof Element) {
+      evt.preventDefault()
+      target.releasePointerCapture(evt.pointerId)
+      isSeekingRef.current = false
+      onSeekEnd()
+      setScrubberActive(false)
+    }
+  }
 
   useEffect(() => {
     // HACK: there's divergent browser behaviour about what to do when
@@ -107,40 +91,23 @@ export function Scrubber({
         document.body.classList.remove('force-no-clicks')
       }
     }
-  }, [scrubberActive, onSeekEnd])
+  }, [scrubberActive])
 
-  useEffect(() => {
-    if (!circleRef.current) return
-    if (focused) {
-      const abortController = new AbortController()
-      const {signal} = abortController
-      circleRef.current.addEventListener(
-        'keydown',
-        evt => {
-          // space: play/pause
-          // arrow left: seek backward
-          // arrow right: seek forward
-
-          if (evt.key === ' ') {
-            evt.preventDefault()
-            drawFocus()
-            togglePlayPause()
-          } else if (evt.key === 'ArrowLeft') {
-            evt.preventDefault()
-            drawFocus()
-            seekLeft()
-          } else if (evt.key === 'ArrowRight') {
-            evt.preventDefault()
-            drawFocus()
-            seekRight()
-          }
-        },
-        {signal},
-      )
-
-      return () => abortController.abort()
+  const onKeyDown = (evt: React.KeyboardEvent<HTMLDivElement>) => {
+    if (evt.key === ' ') {
+      evt.preventDefault()
+      drawFocus()
+      togglePlayPause()
+    } else if (evt.key === 'ArrowLeft') {
+      evt.preventDefault()
+      drawFocus()
+      seekBy(-5)
+    } else if (evt.key === 'ArrowRight') {
+      evt.preventDefault()
+      drawFocus()
+      seekBy(5)
     }
-  }, [focused, seekLeft, seekRight, togglePlayPause, drawFocus])
+  }
 
   const progress = scrubberActive ? seekPosition : currentTime
   const progressPercent = (progress / duration) * 100
@@ -191,20 +158,16 @@ export function Scrubber({
           )}
         </View>
         <div
-          ref={circleRef}
-          aria-label={_(
-            msg`Seek slider. Use the arrow keys to seek forwards and backwards, and space to play/pause`,
-          )}
+          aria-label={l`Seek slider. Use the arrow keys to seek forwards and backwards, and space to play/pause`}
           role="slider"
           aria-valuemax={duration}
           aria-valuemin={0}
           aria-valuenow={currentTime}
-          aria-valuetext={_(
-            msg`${formatTime(currentTime)} of ${formatTime(duration)}`,
-          )}
+          aria-valuetext={l`${formatTime(currentTime)} of ${formatTime(duration)}`}
           tabIndex={0}
           onFocus={onFocus}
           onBlur={onBlur}
+          onKeyDown={onKeyDown}
           style={{
             position: 'absolute',
             height: 16,
