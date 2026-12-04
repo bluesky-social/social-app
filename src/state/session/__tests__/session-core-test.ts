@@ -7,6 +7,55 @@ import {beforeEach, describe, expect, it, jest} from '@jest/globals'
 
 import {type SessionAccount} from '../types'
 
+const mockReportSessionFailure = jest.fn()
+jest.mock('../diagnostics', () => ({
+  ...jest.requireActual<object>('../diagnostics'),
+  reportSessionFailure: (...args: unknown[]) =>
+    mockReportSessionFailure(...args),
+}))
+beforeEach(() => {
+  mockReportSessionFailure.mockReset()
+})
+
+it('runs session diagnostics through beforeSend without ambient account data', async () => {
+  const {
+    BrowserClient,
+  }: typeof import('@sentry/browser') = require('@sentry/browser')
+  const {
+    Sentry,
+  }: typeof import('#/logger/sentry/lib') = require('#/logger/sentry/lib')
+  const diagnostics =
+    jest.requireActual<typeof import('../diagnostics')>('../diagnostics')
+  const beforeSend = jest.fn<
+    NonNullable<ConstructorParameters<typeof BrowserClient>[0]['beforeSend']>
+  >(event => event)
+  const client = new BrowserClient({
+    dsn: 'https://public@sentry.invalid/1',
+    integrations: [],
+    stackParser: () => [],
+    sampleRate: 1,
+    beforeSend,
+    transport: () => ({
+      send: () => Promise.resolve({statusCode: 200}),
+      flush: () => Promise.resolve(true),
+    }),
+  })
+  Sentry.withScope(scope => {
+    scope.setClient(client)
+    scope.setExtra('accountDid', 'did:plc:private-account')
+    scope.setContext('account', {did: 'did:plc:private-account'})
+    scope.addBreadcrumb({message: 'did:plc:private-account'})
+    const session = diagnostics.createSessionDiagnostics(globalThis.fetch)
+    diagnostics.reportSessionFailure(session, {phase: 'initialization'})
+  })
+  await client.flush()
+  expect(beforeSend).toHaveBeenCalledTimes(1)
+  const event = beforeSend.mock.calls[0][0]
+  expect(event.tags?.session_diagnostic).toBe('true')
+  expect(event.extra?.phase).toBe('initialization')
+  expect(JSON.stringify(event)).not.toContain('did:plc:private-account')
+})
+
 jest.mock('#/state/events', () => ({
   emitNetworkConfirmed: jest.fn(),
   emitNetworkLost: jest.fn(),
@@ -437,6 +486,23 @@ describe('makeSessionHooks arm-latch + event mapping', () => {
     const {onSessionChange, hooks} = setup()
     void hooks.onUpdated?.call(fakeSession, fakeData)
     expect(onSessionChange).not.toHaveBeenCalled()
+  })
+
+  it('reports an initialization rejection even before hooks are armed', () => {
+    const {onSessionChange, hooks} = setup()
+    void hooks.onDeleted?.call(fakeSession, fakeData)
+    expect(onSessionChange).not.toHaveBeenCalled()
+    expect(mockReportSessionFailure).toHaveBeenCalledWith(expect.any(Object), {
+      phase: 'initialization',
+    })
+  })
+
+  it('does not report a disposed session as an initialization failure', () => {
+    const {onSessionChange, hooks} = setup()
+    hooks.kill()
+    void hooks.onDeleted?.call(fakeSession, fakeData)
+    expect(onSessionChange).not.toHaveBeenCalled()
+    expect(mockReportSessionFailure).not.toHaveBeenCalled()
   })
 
   it("maps onUpdated -> 'update' after arm(), passing the bundle + payload through", () => {

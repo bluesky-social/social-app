@@ -70,6 +70,12 @@ jest.mock('#/lib/notifications/notifications', () => ({
 jest.mock('jwt-decode', () => ({jwtDecode: () => ({})}))
 
 const mockEmitSessionDropped = jest.fn()
+const mockReportSessionFailure = jest.fn()
+jest.mock('../diagnostics', () => ({
+  ...jest.requireActual<object>('../diagnostics'),
+  reportSessionFailure: (...args: unknown[]) =>
+    mockReportSessionFailure(...args),
+}))
 jest.mock('#/state/events', () => ({
   emitSessionDropped: () => mockEmitSessionDropped(),
   emitNetworkConfirmed: () => {},
@@ -282,6 +288,7 @@ beforeEach(() => {
   mockRebuild.mockClear()
   mockDisposeBundle.mockReset()
   mockEmitSessionDropped.mockReset()
+  mockReportSessionFailure.mockReset()
 })
 
 /*
@@ -323,6 +330,7 @@ describe('expiry rescue', () => {
     expect(hasSession()).toBe(true)
     expect(currentAccount()?.refreshJwt).toBe('refresh-jwt-2')
     expect(mockEmitSessionDropped).not.toHaveBeenCalled()
+    expect(mockReportSessionFailure).not.toHaveBeenCalled()
   })
 
   it('drops the session and logs out when there is no fresher generation', async () => {
@@ -350,6 +358,11 @@ describe('expiry rescue', () => {
     expect(hasSession()).toBe(false)
     /* the reducer cleared the dead credentials rather than keeping them */
     expect(currentAccount()).toBe(undefined)
+    expect(mockReportSessionFailure).toHaveBeenCalledWith(bundle, {
+      phase: 'active',
+      matchesCurrentSnapshot: true,
+      matchesPersistedSnapshot: true,
+    })
   })
 
   it('does not retry a generation that already failed', async () => {
