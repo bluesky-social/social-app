@@ -198,7 +198,7 @@ export function getShadowedPostRecord<Record extends app.bsky.feed.post.Main>(
   if (post.record === record || !bsky.isType(app.bsky.feed.post, post.record)) {
     return record
   }
-  return {...record, ...post.record}
+  return post.record as Record
 }
 
 export function updatePostShadow(
