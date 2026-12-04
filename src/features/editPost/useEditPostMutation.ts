@@ -18,13 +18,14 @@ export class PostChangedError extends Error {
 }
 
 /**
- * The PDS saved the edit, but the AppView didn't accept it. The AppView only
- * accepts one edit, within the edit window, that changes nothing but the
- * text, facets, langs and alt text.
+ * The PDS saved the edit, but the AppView didn't show it in time. It may just
+ * be slow, or it may have rejected the edit: it only accepts one edit, within
+ * the edit window, that changes nothing but the text, facets, langs and alt
+ * text.
  */
-export class EditNotAcceptedError extends Error {
+export class EditNotConfirmedError extends Error {
   constructor() {
-    super('The AppView did not accept the edit')
+    super('The AppView did not show the edit in time')
   }
 }
 
@@ -116,21 +117,7 @@ export function useEditPostMutation() {
           }),
       )
       if (!accepted) {
-        /*
-         * Put the original back, or the PDS and AppView disagree on the CID and
-         * every later edit fails the swap check above. The same record gives
-         * the same CID, so the AppView's copy matches again.
-         */
-        await pdsClient
-          .call(com.atproto.repo.putRecord, {
-            repo,
-            collection,
-            rkey,
-            record: original,
-            swapRecord: cid,
-          })
-          .catch(() => {})
-        throw new EditNotAcceptedError()
+        throw new EditNotConfirmedError()
       }
 
       return {cid, record}
