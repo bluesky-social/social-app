@@ -11,6 +11,7 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {niceDate} from '#/lib/strings/time'
 import {
+  getShadowedPostRecord,
   POST_TOMBSTONE,
   type Shadow,
   usePostShadow,
@@ -45,6 +46,7 @@ import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {type AppModerationCause} from '#/components/Pills'
+import {EditedLabel} from '#/components/Post/Edited'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
 import {KnownLikers} from '#/components/Post/KnownLikers'
 import {TranslatedPost} from '#/components/Post/Translated'
@@ -191,7 +193,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
     post.likeCount !== 0 ||
     post.quoteCount !== 0 ||
     post.bookmarkCount !== 0
-  const record = item.value.post.record
+  const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
   const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const moderation = item.moderation
@@ -404,6 +406,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
             </ContentHider>
             <ExpandedPostDetails
               post={item.value.post}
+              editedAt={post.editedAt}
               isThreadAuthor={isThreadAuthor}
               showViewCount={showViewCount}
             />
@@ -516,10 +519,12 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
 
 function ExpandedPostDetails({
   post,
+  editedAt,
   isThreadAuthor,
   showViewCount,
 }: {
   post: Extract<ThreadItem, {type: 'threadPost'}>['value']['post']
+  editedAt: string | undefined
   isThreadAuthor: boolean
   showViewCount: boolean
 }) {
@@ -592,15 +597,23 @@ function ExpandedPostDetails({
             wrapReply && {width: '100%'},
             {maxWidth: '100%'},
           ]}>
-          <Text
+          <View
             onLayout={e => measure('date', e.nativeEvent.layout.width)}
-            style={[
-              a.text_sm,
-              t.atoms.text_contrast_medium,
-              {maxWidth: '100%'},
-            ]}>
-            {niceDate(i18n, post.indexedAt, 'dot separated')}
-          </Text>
+            style={[a.flex_row, a.align_center, a.gap_md, {maxWidth: '100%'}]}>
+            <Text
+              style={[a.flex_shrink, a.text_sm, t.atoms.text_contrast_medium]}>
+              {niceDate(i18n, post.indexedAt, 'dot separated')}
+            </Text>
+            {editedAt && (
+              <EditedLabel
+                postHref={makeProfileLink(
+                  post.author,
+                  'post',
+                  new AtUri(post.uri).rkey,
+                )}
+              />
+            )}
+          </View>
         </View>
         {wrapCount && !wrapReply ? [reply, viewCount] : [viewCount, reply]}
       </View>

@@ -7,6 +7,7 @@ import {ComposePost, useComposerCancelRef} from '#/view/com/composer/Composer'
 import {atoms as a, BreakpointWidthContext, useTheme} from '#/alf'
 import {SheetCompatProvider as TooltipSheetCompatProvider} from '#/components/Tooltip'
 import {IS_IPAD, IS_LIQUID_GLASS} from '#/env'
+import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 
 export function Composer() {
   const t = useTheme()
@@ -51,18 +52,22 @@ export function Composer() {
           style={[a.flex_1, t.atoms.bg]}>
           <BreakpointWidthContext value={width}>
             <TooltipSheetCompatProvider>
-              <ComposePost
-                cancelRef={ref}
-                replyTo={state?.replyTo}
-                onPost={state?.onPost}
-                onPostSuccess={state?.onPostSuccess}
-                quote={state?.quote}
-                quoteUri={state?.quoteUri}
-                mention={state?.mention}
-                text={state?.text}
-                imageUris={state?.imageUris}
-                videoUri={state?.videoUri}
-              />
+              {state?.editPost ? (
+                <EditPostComposer cancelRef={ref} post={state.editPost} />
+              ) : (
+                <ComposePost
+                  cancelRef={ref}
+                  replyTo={state?.replyTo}
+                  onPost={state?.onPost}
+                  onPostSuccess={state?.onPostSuccess}
+                  quote={state?.quote}
+                  quoteUri={state?.quoteUri}
+                  mention={state?.mention}
+                  text={state?.text}
+                  imageUris={state?.imageUris}
+                  videoUri={state?.videoUri}
+                />
+              )}
             </TooltipSheetCompatProvider>
           </BreakpointWidthContext>
         </View>
