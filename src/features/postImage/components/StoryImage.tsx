@@ -163,13 +163,15 @@ const IMAGE_WAIT_MS = 8000
  * A post as a story: the post on a card over a Bluesky sky, with the Bluesky
  * logo under it, as a 9:16 image. Laid out at
  * `STORY_WIDTH` x `STORY_HEIGHT`; capture it at `STORY_PIXEL_RATIO` with
- * `ref`.
+ * `ref`. With `cardOnly`, just the card at its natural height, with a
+ * transparent margin so its corners and shadow aren't cut off at the edge.
  */
 export function StoryImage({
   ref,
   post,
   postNumbering,
   sky,
+  cardOnly = false,
   onReady,
 }: {
   ref?: React.Ref<React.ComponentRef<typeof View>>
@@ -177,6 +179,7 @@ export function StoryImage({
   /** Where the post sits in its author's thread, drawn as "3/5". */
   postNumbering?: ThreadItemPostNumbering
   sky: StorySky
+  cardOnly?: boolean
   /**
    * Called once the clouds and the post's images have loaded. Until then the
    * sky is a bare gradient and photos are blank, so hold off showing or
@@ -184,7 +187,7 @@ export function StoryImage({
    */
   onReady?: () => void
 }) {
-  const [isSkyReady, setIsSkyReady] = useState(false)
+  const [isSkyReady, setIsSkyReady] = useState(cardOnly)
   const isImagesReady = usePrefetchedImages(post)
   const hasCalledReady = useRef(false)
   useEffect(() => {
@@ -232,6 +235,24 @@ export function StoryImage({
     groupHeight > 0
       ? Math.min(FILL_WIDTH_SCALE, available / groupHeight)
       : FILL_WIDTH_SCALE
+
+  if (cardOnly) {
+    return (
+      <View ref={ref} collapsable={false} style={[a.p_xl]}>
+        <ThemeProvider theme={sky === 'night' ? 'dim' : 'light'}>
+          <StoryCard
+            post={post}
+            postNumbering={postNumbering}
+            text={text}
+            record={record}
+            sky={sky}
+            mediaScale={1}
+            onMediaLayout={() => {}}
+          />
+        </ThemeProvider>
+      </View>
+    )
+  }
 
   return (
     <View
@@ -466,10 +487,12 @@ function StoryCard({
         backgroundColor: c.background,
         borderWidth: StyleSheet.hairlineWidth * 2,
         borderColor: c.outline,
-        shadowColor: '#002878',
-        shadowOpacity: 0.28,
-        shadowRadius: 27,
-        shadowOffset: {width: 0, height: 10},
+        /*
+         * A box shadow, not the shadow props: Android ignores those and leaves
+         * elevation shadows out of captures. Small enough to fade out within
+         * the card-only image's margin.
+         */
+        boxShadow: '0 4px 16px rgba(0, 40, 120, 0.2)',
       }}>
       <Butterfly />
       <View
