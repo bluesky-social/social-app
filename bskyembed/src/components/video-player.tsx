@@ -1,4 +1,4 @@
-import {canPlayHls, createHlsPlayer} from '@bsky.app/hls'
+import {canPlayHls, createHlsPlayer, type HlsPlayer} from '@bsky.app/hls'
 import {createTsProcessor} from '@bsky.app/hls/ts'
 import {app} from '@bsky/sdk/lexicons'
 import {h} from 'preact'
@@ -14,6 +14,7 @@ export default function VideoPlayer({
   aspectRatio: number
 }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const player = useRef<HlsPlayer | null>(null)
   const useMse = canPlayHls()
   /*
    * The MSE player has no `src` until playback starts, and Chrome's native
@@ -27,18 +28,16 @@ export default function VideoPlayer({
     if (!useMse || !video) return
 
     // Only fetch the playlists until the viewer presses play.
-    const player = createHlsPlayer(video, {
+    const p = createHlsPlayer(video, {
       src: content.playlist,
       preload: 'metadata',
       // This component is already its own chunk, so don't load another one.
       loadTsProcessor: () => createTsProcessor,
     })
-    const onPlay = () => player.setPreload('auto')
-    video.addEventListener('play', onPlay, {once: true})
-
+    player.current = p
     return () => {
-      video.removeEventListener('play', onPlay)
-      player.destroy()
+      player.current = null
+      p.destroy()
     }
   }, [useMse, content.playlist])
 
@@ -55,7 +54,7 @@ export default function VideoPlayer({
         loading="lazy"
         crossorigin="anonymous"
         aria-label={content.alt || undefined}
-        onClickCapture={evt => evt.stopPropagation()}
+        onClick={evt => evt.stopPropagation()}
         className="block w-full rounded-xl bg-black"
         style={{aspectRatio: `${aspectRatio} / 1`}}
       />
@@ -65,8 +64,24 @@ export default function VideoPlayer({
           aria-label="Play video"
           onClick={evt => {
             evt.stopPropagation()
-            setStarted(true)
-            void ref.current?.play().catch(() => setStarted(false))
+            const video = ref.current
+            if (!video || !player.current) return
+            player.current.setPreload('auto')
+            const play = () => video.play().then(() => setStarted(true))
+            /*
+             * Call play() inside the click, since Safari won't start an
+             * unmuted video outside one. Chrome and Firefox attach the
+             * MediaSource by setting src, which aborts that call, so retry
+             * once there's a frame (their user activation lasts a few
+             * seconds).
+             */
+            play().catch(() => {
+              video.addEventListener(
+                'loadeddata',
+                () => void play().catch(() => {}),
+                {once: true},
+              )
+            })
           }}
           className="absolute inset-0 flex items-center justify-center rounded-xl">
           <div className="size-24 rounded-full bg-black/50 flex items-center justify-center">
