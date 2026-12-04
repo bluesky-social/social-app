@@ -107,7 +107,7 @@ export function useEditPostMutation() {
        * telling the user it worked.
        */
       const accepted = await until(
-        5,
+        10,
         1e3,
         res => res?.posts[0]?.cid === cid,
         () =>
@@ -116,6 +116,20 @@ export function useEditPostMutation() {
           }),
       )
       if (!accepted) {
+        /*
+         * Put the original back, or the PDS and AppView disagree on the CID and
+         * every later edit fails the swap check above. The same record gives
+         * the same CID, so the AppView's copy matches again.
+         */
+        await pdsClient
+          .call(com.atproto.repo.putRecord, {
+            repo,
+            collection,
+            rkey,
+            record: original,
+            swapRecord: cid,
+          })
+          .catch(() => {})
         throw new EditNotAcceptedError()
       }
 
