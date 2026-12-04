@@ -35,11 +35,14 @@ import {type app, social} from '#/lexicons'
 export function PhotoCard({
   view,
   blur = true,
+  onPressCallback,
   style,
 }: {
   view: app.bsky.embed.external.ViewGallery
   /** Set false to use the gradient-only fallback. Web only; native never blurs. */
   blur?: boolean
+  /** Called when the gallery's primary link is pressed. */
+  onPressCallback?: () => void
   style?: StyleProp<ViewStyle>
 }) {
   const {t: l} = useLingui()
@@ -71,6 +74,7 @@ export function PhotoCard({
     onPress: () => {
       logPress()
       sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
+      onPressCallback?.()
     },
   }
   const galleryLabel = view.title
