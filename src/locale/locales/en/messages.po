@@ -1021,7 +1021,7 @@ msgstr "{photoCount, plural, one {{photoCountText} photo} other {{photoCountText
 #. Accessibility label for the number of photos in a gallery.
 #. Number of photos in a gallery, read out by screen readers.
 #. Number of photos in a gallery.
-#: src/components/atmosphere/PhotoCard/index.tsx:59
+#: src/components/atmosphere/PhotoCard/index.tsx:62
 #: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:98
 #: src/screens/Atmosphere/activity/components/CardStats.tsx:44
 msgid "{photoCount, plural, one {# photo} other {# photos}}"
@@ -1100,7 +1100,7 @@ msgid "{subscriberCount, plural, one {{0} subscriber} other {{1} subscribers}}"
 msgstr "{subscriberCount, plural, one {{0} subscriber} other {{1} subscribers}}"
 
 #. When and on which app the activity happened, e.g. "6h ago on pckt". {timeElapsed} is already translated. The app name includes its icon. You can reorder the time and app name, e.g. "<0>{appName}</0>で{timeElapsed}".
-#: src/screens/Atmosphere/activity/components/ActivityHeader.tsx:72
+#: src/screens/Atmosphere/activity/components/ActivityHeader.tsx:68
 msgid "{timeElapsed} on <0>{appName}</0>"
 msgstr "{timeElapsed} on <0>{appName}</0>"
 
@@ -2075,7 +2075,7 @@ msgstr ""
 msgid "Allow access to your direct messages"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:273
+#: src/features/postImage/PostImageScreen.tsx:282
 msgid "Allow access to your photos to save the image"
 msgstr "Allow access to your photos to save the image"
 
@@ -2769,7 +2769,7 @@ msgstr ""
 msgid "Back to Chats"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:444
+#: src/features/postImage/PostImageScreen.tsx:474
 msgid "Background"
 msgstr "Background"
 
@@ -2986,8 +2986,8 @@ msgstr ""
 msgid "Block user and/or leave this conversation"
 msgstr "Block user and/or leave this conversation"
 
-#: src/components/Post/Embed/index.tsx:266
-#: src/features/postImage/components/StoryImage.tsx:1170
+#: src/components/Post/Embed/index.tsx:281
+#: src/features/postImage/components/StoryImage.tsx:1193
 msgid "Blocked"
 msgstr ""
 
@@ -4490,7 +4490,7 @@ msgid "Could not leave chat."
 msgstr "Could not leave chat."
 
 #: src/screens/Atmosphere/ActivityList/index.tsx:118
-#: src/screens/Atmosphere/ActivityTab/index.tsx:122
+#: src/screens/Atmosphere/ActivityTab/index.tsx:118
 msgid "Could not load activity. Please try again."
 msgstr "Could not load activity. Please try again."
 
@@ -4570,7 +4570,7 @@ msgstr "Couldn’t load more posts. Try again"
 msgid "Couldn’t load the post to quote"
 msgstr "Couldn’t load the post to quote"
 
-#: src/features/postImage/PostImageScreen.tsx:96
+#: src/features/postImage/PostImageScreen.tsx:94
 msgid "Couldn’t load this post."
 msgstr "Couldn’t load this post."
 
@@ -4578,15 +4578,15 @@ msgstr "Couldn’t load this post."
 msgid "Couldn’t open {label}"
 msgstr "Couldn’t open {label}"
 
-#: src/features/postImage/PostImageScreen.tsx:250
+#: src/features/postImage/PostImageScreen.tsx:259
 msgid "Couldn’t open Instagram"
 msgstr "Couldn’t open Instagram"
 
-#: src/features/postImage/PostImageScreen.tsx:288
+#: src/features/postImage/PostImageScreen.tsx:297
 msgid "Couldn’t save the image"
 msgstr "Couldn’t save the image"
 
-#: src/features/postImage/PostImageScreen.tsx:263
+#: src/features/postImage/PostImageScreen.tsx:272
 msgid "Couldn’t share the image"
 msgstr "Couldn’t share the image"
 
@@ -4838,8 +4838,8 @@ msgstr "Dawn"
 #. Story background option: a daytime blue sky
 #. Story background option: a daytime blue sky
 #: src/features/inviteFriends/components/ThemePicker.tsx:30
-#: src/features/postImage/PostImageScreen.tsx:451
-#: src/features/postImage/PostImageScreen.tsx:457
+#: src/features/postImage/PostImageScreen.tsx:481
+#: src/features/postImage/PostImageScreen.tsx:487
 msgid "Day"
 msgstr "Day"
 
@@ -4963,8 +4963,8 @@ msgstr ""
 msgid "Delete this post?"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:259
-#: src/features/postImage/components/StoryImage.tsx:1168
+#: src/components/Post/Embed/index.tsx:274
+#: src/features/postImage/components/StoryImage.tsx:1191
 msgid "Deleted"
 msgstr ""
 
@@ -7096,7 +7096,7 @@ msgstr ""
 
 #: src/components/MediaPreview.tsx:188
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
-#: src/features/postImage/components/StoryImage.tsx:881
+#: src/features/postImage/components/StoryImage.tsx:904
 msgid "GIF"
 msgstr ""
 
@@ -7117,7 +7117,7 @@ msgstr ""
 #: src/components/Layout/Header/index.tsx:146
 #: src/components/moderation/ScreenHider.tsx:158
 #: src/components/moderation/ScreenHider.tsx:169
-#: src/features/postImage/PostImageScreen.tsx:297
+#: src/features/postImage/PostImageScreen.tsx:306
 #: src/screens/Login/components/AuthLayout/Header/index.tsx:113
 #: src/screens/Login/components/ConfirmHostingProviderDialog.tsx:160
 #: src/screens/Login/components/ConfirmHostingProviderDialog.tsx:163
@@ -7793,7 +7793,7 @@ msgstr "Image options"
 msgid "Image saved"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:285
+#: src/features/postImage/PostImageScreen.tsx:294
 msgid "Image saved to your photos"
 msgstr "Image saved to your photos"
 
@@ -7940,12 +7940,12 @@ msgstr "Increment counter"
 msgid "Input new password"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:236
+#: src/features/postImage/PostImageScreen.tsx:245
 msgid "Instagram isn’t installed"
 msgstr "Instagram isn’t installed"
 
 #. Title of the screen that shares a post to Instagram Stories
-#: src/features/postImage/PostImageScreen.tsx:311
+#: src/features/postImage/PostImageScreen.tsx:320
 msgid "Instagram Story"
 msgstr "Instagram Story"
 
@@ -8842,7 +8842,7 @@ msgstr "Loading notification settings"
 msgid "Loading post interaction settings..."
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:107
+#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:118
 msgid "Loading recommended publications"
 msgstr "Loading recommended publications"
 
@@ -9720,8 +9720,8 @@ msgstr ""
 #. Story background option: a starry night sky
 #. Story background option: a starry night sky
 #: src/features/inviteFriends/components/ThemePicker.tsx:33
-#: src/features/postImage/PostImageScreen.tsx:464
-#: src/features/postImage/PostImageScreen.tsx:470
+#: src/features/postImage/PostImageScreen.tsx:494
+#: src/features/postImage/PostImageScreen.tsx:500
 msgid "Night"
 msgstr "Night"
 
@@ -10089,7 +10089,7 @@ msgstr "Note: Bluesky is part of the Atmosphere, an open public network. These s
 msgid "Note: This post is only visible to logged-in users."
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:320
+#: src/screens/Atmosphere/ActivityTab/index.tsx:316
 msgid "Nothing here yet. Check back soon."
 msgstr "Nothing here yet. Check back soon."
 
@@ -10199,7 +10199,7 @@ msgstr "on {appName}"
 #. The app a publication is on, e.g. "on Leaflet". The app name includes its icon.
 #. The app a publication is on, e.g. "on Leaflet". The app name includes its icon.
 #. placeholder {0}: provider.name
-#: src/components/atmosphere/PhotoCard/index.tsx:182
+#: src/components/atmosphere/PhotoCard/index.tsx:186
 #: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:103
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:228
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:107
@@ -10429,7 +10429,7 @@ msgstr ""
 #. Accessibility label for a link to a photo gallery. {title} is its name, written by its author.
 #. Accessibility label for a link to a photo gallery. {title} is its name, written by its author.
 #. placeholder {0}: view.title
-#: src/components/atmosphere/PhotoCard/index.tsx:77
+#: src/components/atmosphere/PhotoCard/index.tsx:81
 #: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:54
 msgid "Open gallery: {0}"
 msgstr "Open gallery: {0}"
@@ -10498,7 +10498,7 @@ msgstr ""
 msgid "Open pack"
 msgstr ""
 
-#: src/components/atmosphere/PhotoCard/index.tsx:82
+#: src/components/atmosphere/PhotoCard/index.tsx:86
 #: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:59
 msgid "Open photo gallery"
 msgstr "Open photo gallery"
@@ -11882,7 +11882,7 @@ msgid "Recommended article"
 msgstr "Recommended article"
 
 #. Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.
-#: src/screens/Atmosphere/ActivityTab/index.tsx:307
+#: src/screens/Atmosphere/ActivityTab/index.tsx:303
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:44
 msgid "Recommended for you"
 msgstr "Recommended for you"
@@ -11892,8 +11892,8 @@ msgstr "Recommended for you"
 msgid "Recommended gallery"
 msgstr "Recommended gallery"
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:42
-#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:49
+#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:38
+#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:45
 msgid "Recommended publications"
 msgstr "Recommended publications"
 
@@ -12155,12 +12155,12 @@ msgstr "Remove your recommendation"
 msgid "Remove your verification for this account?"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:294
-#: src/features/postImage/components/StoryImage.tsx:1172
+#: src/components/Post/Embed/index.tsx:309
+#: src/features/postImage/components/StoryImage.tsx:1195
 msgid "Removed by author"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:292
+#: src/components/Post/Embed/index.tsx:307
 msgid "Removed by you"
 msgstr ""
 
@@ -12902,7 +12902,7 @@ msgstr ""
 msgid "Save QR code"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:323
+#: src/features/postImage/PostImageScreen.tsx:332
 msgid "Save the image to your photos"
 msgstr "Save the image to your photos"
 
@@ -13588,7 +13588,7 @@ msgstr ""
 #: src/components/Post/Embed/ImageContextMenu.tsx:74
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:159
 #: src/components/StarterPack/QrCodeDialog.tsx:192
-#: src/features/postImage/PostImageScreen.tsx:500
+#: src/features/postImage/PostImageScreen.tsx:530
 #: src/screens/Hashtag.tsx:132
 #: src/screens/Messages/components/InviteLinkDialog.tsx:413
 #: src/screens/Messages/components/InviteLinkDialog.tsx:424
@@ -13606,7 +13606,7 @@ msgid "Share anyway"
 msgstr ""
 
 #: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:130
-#: src/features/postImage/PostImageScreen.tsx:316
+#: src/features/postImage/PostImageScreen.tsx:325
 #: src/Navigation.tsx:330
 msgid "Share as image"
 msgstr "Share as image"
@@ -13665,7 +13665,7 @@ msgstr "Share Profile"
 msgid "Share QR code"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:493
+#: src/features/postImage/PostImageScreen.tsx:523
 msgid "Share the image"
 msgstr "Share the image"
 
@@ -13690,7 +13690,7 @@ msgstr "Share this Starter Pack and help people join your community on Bluesky."
 msgid "Share to {label}"
 msgstr "Share to {label}"
 
-#: src/features/postImage/PostImageScreen.tsx:487
+#: src/features/postImage/PostImageScreen.tsx:517
 msgid "Share to Instagram"
 msgstr "Share to Instagram"
 
@@ -13698,7 +13698,7 @@ msgstr "Share to Instagram"
 msgid "Share to Instagram Story"
 msgstr "Share to Instagram Story"
 
-#: src/features/postImage/PostImageScreen.tsx:480
+#: src/features/postImage/PostImageScreen.tsx:510
 msgid "Share to your Instagram Story"
 msgstr "Share to your Instagram Story"
 
@@ -15533,7 +15533,7 @@ msgstr ""
 msgid "This person is blocking you"
 msgstr "This person is blocking you"
 
-#: src/features/postImage/PostImageScreen.tsx:345
+#: src/features/postImage/PostImageScreen.tsx:354
 msgid "This post can’t be shared as an image."
 msgstr "This post can’t be shared as an image."
 
@@ -16914,7 +16914,7 @@ msgstr ""
 msgid "View profile banner"
 msgstr "View profile banner"
 
-#: src/components/atmosphere/PhotoCard/index.tsx:328
+#: src/components/atmosphere/PhotoCard/index.tsx:332
 #: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:93
 #: src/components/atmosphere/StandardSite/Document.tsx:313
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:140
@@ -18068,7 +18068,7 @@ msgstr ""
 msgid "You'll stay updated with these feeds"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:303
+#: src/screens/Atmosphere/ActivityTab/index.tsx:299
 msgid "You’re all caught up"
 msgstr "You’re all caught up"
 
