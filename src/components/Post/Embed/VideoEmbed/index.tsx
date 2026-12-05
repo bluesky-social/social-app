@@ -91,6 +91,8 @@ function InnerWrapper({embed, post}: Props) {
   const telemetryRef = useRef<PlaybackTelemetry | null>(null)
   const impressionTrackedRef = useRef(false)
   const playbackStartTrackedRef = useRef(false)
+  /** Whether a preloaded player was waiting when it last became active. */
+  const wasPreparedRef = useRef<boolean | undefined>(undefined)
   const [durationTracker] = useState(() => {
     const tracker = createPlaybackDurationTracker({
       enabled: embed.presentation !== 'gif',
@@ -145,10 +147,11 @@ function InnerWrapper({embed, post}: Props) {
             telemetryRef.current?.ready()
           }
         }}
-        setIsActive={active => {
+        setIsActive={(active, wasPrepared) => {
           setIsActive(active)
           durationTracker.setActive(active)
           if (active) {
+            wasPreparedRef.current = wasPrepared
             if (!impressionTrackedRef.current) {
               impressionTrackedRef.current = true
               ax.metric('video:impression', {
@@ -164,7 +167,7 @@ function InnerWrapper({embed, post}: Props) {
                 presentation: embed.presentation === 'gif' ? 'gif' : 'video',
               })
             }
-            telemetryRef.current.activated()
+            telemetryRef.current.activated({preloaded: wasPrepared})
           } else {
             telemetryRef.current?.deactivated()
           }
@@ -178,6 +181,7 @@ function InnerWrapper({embed, post}: Props) {
             context: 'embed',
             presentation: embed.presentation === 'gif' ? 'gif' : 'video',
             autoplay,
+            preloaded: wasPreparedRef.current,
           })
         }}
         onPlaybackProgress={progressSeconds => {

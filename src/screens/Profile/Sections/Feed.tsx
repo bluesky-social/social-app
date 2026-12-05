@@ -100,12 +100,15 @@ export function ProfileFeedSection({
       <PostFeed
         testID="postsFeed"
         enabled={isFocused}
+        isPageFocused={isFocused}
         feed={feed}
         scrollElRef={scrollElRef}
         onHasNew={setHasNew}
         onScrolledDownChange={setIsScrolledDown}
         renderEmptyState={renderPostsEmpty}
         headerOffset={headerHeight}
+        // The profile header scrolls away rather than covering the list.
+        videoActivationInsetTop={0}
         progressViewOffset={ios(0)}
         renderEndOfFeed={isVideoFeed ? undefined : ProfileEndOfFeed}
         ignoreFilterFor={ignoreFilterFor}

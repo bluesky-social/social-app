@@ -82,6 +82,9 @@ export type Device = {
    */
   policyUpdateDebugOverride?: boolean
   [PolicyUpdate202508]?: boolean
+
+  /** Dev-only: shows the feed video preloading overlay. */
+  videoPreloadDebugOverlay?: boolean
 }
 
 export type Account = {

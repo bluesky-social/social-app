@@ -14,11 +14,12 @@ import {IS_NATIVE} from '#/env'
 interface ProfilesListProps {
   listUri: string
   headerHeight: number
+  isFocused: boolean
   scrollElRef: ListRef
 }
 
 export const PostsList = forwardRef<SectionRef, ProfilesListProps>(
-  function PostsListImpl({listUri, headerHeight, scrollElRef}, ref) {
+  function PostsListImpl({listUri, headerHeight, isFocused, scrollElRef}, ref) {
     const feed: FeedDescriptor = `list|${listUri}`
     const {_} = useLingui()
 
@@ -47,11 +48,14 @@ export const PostsList = forwardRef<SectionRef, ProfilesListProps>(
       <View>
         <PostFeed
           enabled
+          isPageFocused={isFocused}
           feed={feed}
           pollInterval={60e3}
           scrollElRef={scrollElRef}
           renderEmptyState={renderPostsEmpty}
           headerOffset={headerHeight}
+          // The starter pack header scrolls away rather than covering the list.
+          videoActivationInsetTop={0}
         />
       </View>
     )
