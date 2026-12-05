@@ -43,6 +43,11 @@ export type OpenSharePlatformStep =
   | 'clipboard'
   /** The OS refused to open the app or its share link. */
   | 'openUrl'
+  /**
+   * Opening an app that isn't installed failed, both its store page and its
+   * share link in the browser.
+   */
+  | 'openStore'
   /** Sending the link straight to the app failed (Android). */
   | 'shareToPackage'
   /** The app has no config for this OS. */

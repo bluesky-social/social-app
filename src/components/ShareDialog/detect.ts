@@ -33,6 +33,9 @@ async function isInstalled(
   platform: SharePlatform,
   installedPackages: Set<string>,
 ): Promise<boolean> {
+  const osPlatform = IS_IOS ? platform.ios : platform.android
+  // Opens its store page when it isn't installed, so it's always shown
+  if (osPlatform && 'storeUrl' in osPlatform) return true
   if (IS_IOS) return await isSchemeHandled(platform.ios?.scheme)
   if (platform.android?.packages) {
     return platform.android.packages.some(pkg => installedPackages.has(pkg))

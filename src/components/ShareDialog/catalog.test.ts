@@ -35,7 +35,7 @@ describe('SHARE_PLATFORMS', () => {
 
   it('gives every Android platform a way to be detected', () => {
     for (const p of SHARE_PLATFORMS) {
-      if (!p.android) continue
+      if (!p.android || 'storeUrl' in p.android) continue
       expect(p.android.packages?.length || p.android.scheme).toBeTruthy()
     }
   })
@@ -50,7 +50,7 @@ describe('getNativeQueries', () => {
 
   it('declares every scheme and package the catalog checks', () => {
     for (const p of SHARE_PLATFORMS) {
-      if (p.ios) expect(queries.iosSchemes).toContain(p.ios.scheme)
+      if (p.ios?.scheme) expect(queries.iosSchemes).toContain(p.ios.scheme)
       for (const pkg of p.android?.packages ?? []) {
         expect(queries.androidPackages).toContain(pkg)
       }

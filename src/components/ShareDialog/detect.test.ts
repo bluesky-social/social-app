@@ -41,6 +41,7 @@ describe('getInstalledSharePlatforms', () => {
     await expect(getInstalledSharePlatforms()).resolves.toEqual([
       'messages',
       'whatsapp',
+      'germ',
       'line',
     ])
   })
@@ -51,6 +52,7 @@ describe('getInstalledSharePlatforms', () => {
     await expect(getInstalledSharePlatforms()).resolves.toEqual([
       'whatsapp',
       'signal',
+      'germ',
     ])
   })
 
@@ -64,6 +66,7 @@ describe('getInstalledSharePlatforms', () => {
     await expect(getInstalledSharePlatforms()).resolves.toEqual([
       'whatsapp',
       'signal',
+      'germ',
       'email',
     ])
   })
@@ -72,13 +75,17 @@ describe('getInstalledSharePlatforms', () => {
     mockOS = 'android'
     mockHandledSchemes(['sms'])
     getInstalledPackages.mockResolvedValue(null)
-    await expect(getInstalledSharePlatforms()).resolves.toEqual(['messages'])
+    await expect(getInstalledSharePlatforms()).resolves.toEqual([
+      'messages',
+      'germ',
+    ])
   })
 
   it('treats a failed scheme check as not installed', async () => {
     mockOS = 'ios'
     jest.spyOn(Linking, 'canOpenURL').mockRejectedValue(new Error('nope'))
-    await expect(getInstalledSharePlatforms()).resolves.toEqual([])
+    // Germ isn't detected, so it stays
+    await expect(getInstalledSharePlatforms()).resolves.toEqual(['germ'])
   })
 
   it('returns nothing on web', async () => {

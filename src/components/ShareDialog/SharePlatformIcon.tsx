@@ -16,42 +16,39 @@ import {WhatsApp} from '#/components/icons/community/WhatsApp'
 import {X} from '#/components/icons/community/X'
 import {IS_IOS} from '#/env'
 import {getSharePlatform, type SharePlatformId} from './catalog'
-import {
-  GmailColor,
-  InstagramGlyph,
-  MailEnvelope,
-  MessagesBubble,
-  SnapchatGhost,
-} from './icons'
+import {GmailColor, MailEnvelope, MessagesBubble, SnapchatGhost} from './icons'
 
-export type BrandAppearance = {
-  /**
-   * The logo, drawn in white. The full-color logos in `./icons` (Gmail, Mail,
-   * Snapchat) draw their own colors.
-   */
-  icon: React.ComponentType<SVGIconProps>
-  /** Brand color, used to fill the circle behind the logo. */
-  color: string
-  /**
-   * Top and bottom colors of a vertical gradient drawn over `color`, for
-   * brands whose icon fades (Mail).
-   */
-  gradient?: [top: string, bottom: string]
-  /** Adds a hairline so a black or white tile doesn't blend into the sheet. */
-  outline?: boolean
-  /** Logo width as a fraction of `LOGO_REFERENCE_SIZE`. See below. */
-  scale: number
-  /**
-   * The logo's optical center in its 24x24 viewBox, moved to the middle of
-   * the circle. See below.
-   */
-  center: [x: number, y: number]
-  /**
-   * A full-color logo already cut to a circle, drawn instead of `icon`, for
-   * marks that can't be a white glyph (Instagram's gradient).
-   */
-  image?: ImageSourcePropType
-}
+export type BrandAppearance =
+  | {
+      /**
+       * The logo, drawn in white. The full-color logos in `./icons` (Gmail,
+       * Mail, Snapchat) draw their own colors.
+       */
+      icon: React.ComponentType<SVGIconProps>
+      /** Brand color, used to fill the circle behind the logo. */
+      color: string
+      /**
+       * Top and bottom colors of a vertical gradient drawn over `color`, for
+       * brands whose icon fades (Mail).
+       */
+      gradient?: [top: string, bottom: string]
+      /** Adds a hairline so a black or white tile doesn't blend into the sheet. */
+      outline?: boolean
+      /** Logo width as a fraction of `LOGO_REFERENCE_SIZE`. See below. */
+      scale: number
+      /**
+       * The logo's optical center in its 24x24 viewBox, moved to the middle of
+       * the circle. See below.
+       */
+      center: [x: number, y: number]
+    }
+  | {
+      /**
+       * A full-color logo clipped to the circle, for marks that can't be a
+       * white glyph (Instagram's gradient, Germ's).
+       */
+      image: ImageSourcePropType
+    }
 
 /*
  * Logos differ a lot in how much of their 24x24 box they fill, and in how
@@ -101,6 +98,9 @@ const APPEARANCE: Record<SharePlatformId, BrandAppearance> = {
     color: '#3A76F0',
     scale: 0.502,
     center: [11.9, 12.18],
+  },
+  germ: {
+    image: require('../../../assets/icons/community/germ_logo.webp'),
   },
   email: {
     icon: MailEnvelope,
@@ -227,10 +227,6 @@ export function SharePlatformIcon({
  * than a share link, so it isn't in the catalog.
  */
 export const INSTAGRAM_APPEARANCE: BrandAppearance = {
-  icon: InstagramGlyph,
-  color: '#D62976',
-  scale: 0.5,
-  center: [12, 12],
   // Instagram's 2022 icon from Wikimedia's SVG, cropped to a circle
   image: require('../../../assets/images/share_instagram.png'),
 }
@@ -251,27 +247,23 @@ export function BrandIcon({
   pressed?: boolean
 }) {
   const t = useTheme()
-  const {
-    icon: Icon,
-    color,
-    gradient,
-    outline,
-    scale,
-    center,
-    image,
-  } = appearance
-  const iconSize = LOGO_REFERENCE_SIZE * scale
-  const [cx, cy] = center
 
-  if (image) {
+  if ('image' in appearance) {
     return (
       <Image
-        source={image}
+        source={appearance.image}
         accessibilityIgnoresInvertColors
-        style={{width: size, height: size, opacity: pressed ? 0.8 : 1}}
+        style={[
+          a.rounded_full,
+          {width: size, height: size, opacity: pressed ? 0.8 : 1},
+        ]}
       />
     )
   }
+
+  const {icon: Icon, color, gradient, outline, scale, center} = appearance
+  const iconSize = LOGO_REFERENCE_SIZE * scale
+  const [cx, cy] = center
 
   return (
     <View
