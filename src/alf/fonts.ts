@@ -47,21 +47,21 @@ export function applyFonts(
     if (IS_ANDROID) {
       style.fontFamily =
         {
-          400: 'Inter-Regular',
-          500: 'Inter-Medium',
-          600: 'Inter-SemiBold',
-          700: 'Inter-Bold',
-          800: 'Inter-Bold',
-          900: 'Inter-Bold',
+          400: 'Pretendard-Regular',
+          500: 'Pretendard-Medium',
+          600: 'Pretendard-SemiBold',
+          700: 'Pretendard-Bold',
+          800: 'Pretendard-Bold',
+          900: 'Pretendard-Bold',
         }[String(style.fontWeight || '400')] || 'Inter-Regular'
 
-      if (style.fontStyle === 'italic') {
-        if (style.fontFamily === 'Inter-Regular') {
-          style.fontFamily = 'Inter-Italic'
+      /*if (style.fontStyle === 'italic') {
+        if (style.fontFamily === 'Pretendard-Regular') {
+          style.fontFamily = 'Pretendard-Italic'
         } else {
           style.fontFamily += 'Italic'
         }
-      }
+      }*/
 
       /*
        * These are not supported on Android and actually break the styling.
@@ -69,11 +69,11 @@ export function applyFonts(
       delete style.fontWeight
       delete style.fontStyle
     } else {
-      style.fontFamily = 'InterVariable'
+      style.fontFamily = 'PretendardVariable'
 
-      if (style.fontStyle === 'italic') {
+      /*if (style.fontStyle === 'italic') {
         style.fontFamily += 'Italic'
-      }
+      }*/
     }
 
     if (IS_WEB) {

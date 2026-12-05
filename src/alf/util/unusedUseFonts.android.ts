@@ -9,13 +9,13 @@ import {useFonts} from 'expo-font'
  */
 export function DO_NOT_USE() {
   return useFonts({
-    'Inter-Regular': require('../../../assets/fonts/inter/Inter-Regular.otf'),
-    'Inter-Italic': require('../../../assets/fonts/inter/Inter-Italic.otf'),
-    'Inter-Medium': require('../../../assets/fonts/inter/Inter-Medium.otf'),
-    'Inter-MediumItalic': require('../../../assets/fonts/inter/Inter-MediumItalic.otf'),
-    'Inter-SemiBold': require('../../../assets/fonts/inter/Inter-SemiBold.otf'),
-    'Inter-SemiBoldItalic': require('../../../assets/fonts/inter/Inter-SemiBoldItalic.otf'),
-    'Inter-Bold': require('../../../assets/fonts/inter/Inter-Bold.otf'),
-    'Inter-BoldItalic': require('../../../assets/fonts/inter/Inter-BoldItalic.otf'),
+    'Pretendard-Regular': require('../../../assets/fonts/pretendard/Pretendard-Regular.otf'),
+    /*'Pretendard-Italic': require('../../../assets/fonts/pretendard/Pretendard-Italic.otf'),*/
+    'Pretendard-Medium': require('../../../assets/fonts/pretendard/Pretendard-Medium.otf'),
+    /*'Pretendard-MediumItalic': require('../../../assets/fonts/pretendard/Pretendard-MediumItalic.otf'),*/
+    'Pretendard-SemiBold': require('../../../assets/fonts/pretendard/Pretendard-SemiBold.otf'),
+    /*'Pretendard-SemiBoldItalic': require('../../../assets/fonts/pretendard/Pretendard-SemiBoldItalic.otf'),*/
+    'Pretendard-Bold': require('../../../assets/fonts/pretendard/Pretendard-Bold.otf'),
+    /*'Pretendard-BoldItalic': require('../../../assets/fonts/pretendard/Pretendard-BoldItalic.otf'),*/
   })
 }
