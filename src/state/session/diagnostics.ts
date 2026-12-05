@@ -1,7 +1,6 @@
 import {Platform} from 'react-native'
 
 import {Sentry} from '#/logger/sentry/lib'
-import {getDeviceId} from '#/analytics/identifiers/device'
 
 type DiagnosticState = {status?: number; reported: boolean}
 
@@ -93,7 +92,6 @@ export function reportSessionFailure(
             release: event.release,
             dist: event.dist,
             environment: event.environment,
-            user: event.user?.id ? {id: event.user.id} : undefined,
             tags: {
               session_diagnostic: event.tags?.session_diagnostic,
               session_phase: event.tags?.session_phase,
@@ -107,7 +105,6 @@ export function reportSessionFailure(
             },
           }))
           scope.setFingerprint(['session-authentication-lost', extra.phase])
-          scope.setUser({id: getDeviceId()})
           scope.setTags({
             session_diagnostic: 'true',
             session_phase: extra.phase,

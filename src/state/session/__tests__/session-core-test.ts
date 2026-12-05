@@ -97,6 +97,7 @@ it('runs session diagnostics through beforeSend without ambient account data', a
   }
   Sentry.withScope(scope => {
     scope.setClient(client)
+    scope.setUser({id: 'private-installation-id'})
     scope.setExtra('accountDid', 'did:plc:private-account')
     scope.setContext('account', {did: 'did:plc:private-account'})
     scope.addBreadcrumb({message: 'did:plc:private-account'})
@@ -108,6 +109,7 @@ it('runs session diagnostics through beforeSend without ambient account data', a
   await client.flush()
   expect(beforeSend).toHaveBeenCalledTimes(1)
   const event = beforeSend.mock.calls[0][0]
+  expect(event).not.toHaveProperty('user')
   expect(event.tags?.session_diagnostic).toBe('true')
   expect(event.extra?.phase).toBe('initialization')
   expect(event.extra?.status).toBe(400)
@@ -115,6 +117,7 @@ it('runs session diagnostics through beforeSend without ambient account data', a
   expect(event.extra).not.toHaveProperty('revoked')
   expect(JSON.stringify(event)).not.toContain('did:plc:private-account')
   expect(JSON.stringify(event)).not.toContain('private rejection body')
+  expect(JSON.stringify(event)).not.toContain('private-installation-id')
 
   const capture = jest
     .spyOn(client, 'captureMessage')
