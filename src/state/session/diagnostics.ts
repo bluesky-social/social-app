@@ -1,15 +1,9 @@
 import {Platform} from 'react-native'
-import {z} from 'zod'
 
 import {Sentry} from '#/logger/sentry/lib'
 import {getDeviceId} from '#/analytics/identifiers/device'
 
-type RefreshFailure = {
-  status: number
-  error?: 'InvalidToken' | 'ExpiredToken' | 'AccountTakedown' | 'other'
-  revoked?: boolean
-}
-type DiagnosticState = {failure?: RefreshFailure; reported: boolean}
+type DiagnosticState = {status?: number; reported: boolean}
 
 /** Session facts only, without account identifiers, credentials or token hashes. */
 export type SessionFailureContext = {
@@ -21,17 +15,11 @@ export type SessionFailureContext = {
 
 const states = new WeakMap<object, DiagnosticState>()
 let reportsSent = 0
-const failureSchema = z.object({
-  error: z
-    .enum(['InvalidToken', 'ExpiredToken', 'AccountTakedown', 'other'])
-    .catch('other'),
-  message: z.string().optional(),
-})
 
-/** Keep only the last refresh rejection for this session, until it is discarded. */
+/** Keep only the last refresh rejection's HTTP status, without reading its body. */
 export function createSessionDiagnostics(fetch: typeof globalThis.fetch) {
   const state: DiagnosticState = {reported: false}
-  const diagnosticFetch: typeof globalThis.fetch = async (input, init) => {
+  const diagnosticFetch: typeof globalThis.fetch = (input, init) => {
     let url: URL
     try {
       url = new URL(
@@ -47,23 +35,11 @@ export function createSessionDiagnostics(fetch: typeof globalThis.fetch) {
     if (url.pathname !== '/xrpc/com.atproto.server.refreshSession') {
       return fetch(input, init)
     }
-    state.failure = undefined
-    const response = await fetch(input, init)
-    if (!response.ok) {
-      state.failure = {status: response.status}
-      try {
-        const body: unknown = await response.clone().json()
-        const parsed = failureSchema.safeParse(body)
-        if (parsed.success) {
-          state.failure.error = parsed.data.error
-          state.failure.revoked =
-            parsed.data.message === 'Token has been revoked'
-        }
-      } catch {
-        // The SDK still receives the original response, including non-JSON errors.
-      }
-    }
-    return response
+    state.status = undefined
+    return fetch(input, init).then(response => {
+      state.status = response.ok ? undefined : response.status
+      return response
+    })
   }
   const diagnostics = {
     fetch: diagnosticFetch,
@@ -92,54 +68,56 @@ export function reportSessionFailure(
     if (!client || client.getOptions().enabled === false) return
     state.reported = true
     reportsSent++
+    const extra = {
+      phase: context.phase,
+      matchesCurrentSnapshot: context.matchesCurrentSnapshot,
+      matchesPersistedSnapshot: context.matchesPersistedSnapshot,
+      status: state.status,
+    }
     Sentry.withScope(scope => {
-      /*
-       * Normal capture merges ambient data before running scope processors.
-       * Keep only diagnostic fields, honoring any earlier processor's removals
-       * or redactions. beforeSend still runs afterward.
-       */
-      scope.addEventProcessor(event => ({
-        event_id: event.event_id,
-        timestamp: event.timestamp,
-        platform: event.platform,
-        level: event.level,
-        message: event.message,
-        fingerprint: event.fingerprint,
-        release: event.release,
-        dist: event.dist,
-        environment: event.environment,
-        user: event.user?.id ? {id: event.user.id} : undefined,
-        tags: {
-          session_diagnostic: event.tags?.session_diagnostic,
-          session_phase: event.tags?.session_phase,
-          platform: event.tags?.platform,
-        },
-        extra: {
-          phase: event.extra?.phase,
-          matchesCurrentSnapshot: event.extra?.matchesCurrentSnapshot,
-          matchesPersistedSnapshot: event.extra?.matchesPersistedSnapshot,
-          status: event.extra?.status,
-          error: event.extra?.error,
-          revoked: event.extra?.revoked,
-        },
-      }))
-      Sentry.captureMessage('Session authentication lost', {
-        level: 'warning',
-        fingerprint: ['session-authentication-lost', context.phase],
-        user: {id: getDeviceId()},
-        tags: {
-          session_diagnostic: 'true',
-          session_phase: context.phase,
-          platform: Platform.OS,
-        },
-        extra: {
-          phase: context.phase,
-          matchesCurrentSnapshot: context.matchesCurrentSnapshot,
-          matchesPersistedSnapshot: context.matchesPersistedSnapshot,
-          status: state.failure?.status,
-          error: state.failure?.error,
-          revoked: state.failure?.revoked,
-        },
+      // Retain the originating scope and client after the auth hook returns.
+      queueMicrotask(() => {
+        try {
+          /*
+           * Normal capture merges ambient data before running scope processors.
+           * Keep only diagnostic fields, honoring any earlier processor's removals
+           * or redactions. beforeSend still runs afterward.
+           */
+          scope.addEventProcessor(event => ({
+            event_id: event.event_id,
+            timestamp: event.timestamp,
+            platform: event.platform,
+            level: event.level,
+            message: event.message,
+            fingerprint: event.fingerprint,
+            release: event.release,
+            dist: event.dist,
+            environment: event.environment,
+            user: event.user?.id ? {id: event.user.id} : undefined,
+            tags: {
+              session_diagnostic: event.tags?.session_diagnostic,
+              session_phase: event.tags?.session_phase,
+              platform: event.tags?.platform,
+            },
+            extra: {
+              phase: event.extra?.phase,
+              matchesCurrentSnapshot: event.extra?.matchesCurrentSnapshot,
+              matchesPersistedSnapshot: event.extra?.matchesPersistedSnapshot,
+              status: event.extra?.status,
+            },
+          }))
+          scope.setFingerprint(['session-authentication-lost', extra.phase])
+          scope.setUser({id: getDeviceId()})
+          scope.setTags({
+            session_diagnostic: 'true',
+            session_phase: extra.phase,
+            platform: Platform.OS,
+          })
+          scope.setExtras(extra)
+          scope.captureMessage('Session authentication lost', 'warning')
+        } catch {
+          // Deferred reporting must not surface an unhandled error.
+        }
       })
     })
   } catch {

@@ -17,6 +17,51 @@ beforeEach(() => {
   mockReportSessionFailure.mockReset()
 })
 
+describe('diagnostic fetch boundaries', () => {
+  const {createSessionDiagnostics} =
+    jest.requireActual<typeof import('../diagnostics')>('../diagnostics')
+  const refreshUrl =
+    'https://bsky.social/xrpc/com.atproto.server.refreshSession'
+
+  it('returns the original promise for ordinary requests', () => {
+    const pending = Promise.resolve(new Response())
+    const fetch = jest.fn<typeof globalThis.fetch>(() => pending)
+    const diagnostics = createSessionDiagnostics(fetch)
+    const init = {method: 'GET'}
+    const url = 'https://bsky.social/xrpc/app.bsky.actor.getProfile'
+    expect(diagnostics.fetch(url, init)).toBe(pending)
+    expect(fetch).toHaveBeenCalledWith(url, init)
+  })
+
+  it('preserves synchronous fetch exceptions', () => {
+    const error = new Error('disposed')
+    const diagnostics = createSessionDiagnostics(() => {
+      throw error
+    })
+    expect(() => diagnostics.fetch('https://bsky.social/')).toThrow(error)
+    expect(() => diagnostics.fetch(refreshUrl)).toThrow(error)
+  })
+
+  it('preserves refresh responses without cloning or reading their bodies', async () => {
+    for (const status of [200, 400, 500]) {
+      const response = new Response('private server response', {status})
+      const clone = jest.spyOn(response, 'clone')
+      const diagnostics = createSessionDiagnostics(() =>
+        Promise.resolve(response),
+      )
+      expect(await diagnostics.fetch(refreshUrl)).toBe(response)
+      expect(clone).not.toHaveBeenCalled()
+      expect(response.bodyUsed).toBe(false)
+    }
+  })
+
+  it('preserves refresh network failures', async () => {
+    const error = new Error('offline')
+    const diagnostics = createSessionDiagnostics(() => Promise.reject(error))
+    await expect(diagnostics.fetch(refreshUrl)).rejects.toBe(error)
+  })
+})
+
 it('runs session diagnostics through beforeSend without ambient account data', async () => {
   const {
     BrowserClient,
@@ -40,20 +85,56 @@ it('runs session diagnostics through beforeSend without ambient account data', a
       flush: () => Promise.resolve(true),
     }),
   })
+  const response = new Response('private rejection body', {status: 400})
+  const session = diagnostics.createSessionDiagnostics(() =>
+    Promise.resolve(response),
+  )
+  await session.fetch(
+    'https://bsky.social/xrpc/com.atproto.server.refreshSession',
+  )
+  const context: import('../diagnostics').SessionFailureContext = {
+    phase: 'initialization',
+  }
   Sentry.withScope(scope => {
     scope.setClient(client)
     scope.setExtra('accountDid', 'did:plc:private-account')
     scope.setContext('account', {did: 'did:plc:private-account'})
     scope.addBreadcrumb({message: 'did:plc:private-account'})
-    const session = diagnostics.createSessionDiagnostics(globalThis.fetch)
-    diagnostics.reportSessionFailure(session, {phase: 'initialization'})
+    diagnostics.reportSessionFailure(session, context)
+    expect(beforeSend).not.toHaveBeenCalled()
   })
+  context.phase = 'active'
+  await Promise.resolve()
   await client.flush()
   expect(beforeSend).toHaveBeenCalledTimes(1)
   const event = beforeSend.mock.calls[0][0]
   expect(event.tags?.session_diagnostic).toBe('true')
   expect(event.extra?.phase).toBe('initialization')
+  expect(event.extra?.status).toBe(400)
+  expect(event.extra).not.toHaveProperty('error')
+  expect(event.extra).not.toHaveProperty('revoked')
   expect(JSON.stringify(event)).not.toContain('did:plc:private-account')
+  expect(JSON.stringify(event)).not.toContain('private rejection body')
+
+  const capture = jest
+    .spyOn(client, 'captureMessage')
+    .mockImplementationOnce(() => {
+      throw new Error('Sentry unavailable')
+    })
+  try {
+    Sentry.withScope(scope => {
+      scope.setClient(client)
+      const anotherSession = diagnostics.createSessionDiagnostics(
+        globalThis.fetch,
+      )
+      diagnostics.reportSessionFailure(anotherSession, {phase: 'active'})
+      expect(capture).not.toHaveBeenCalled()
+    })
+    await Promise.resolve()
+    expect(capture).toHaveBeenCalledTimes(1)
+  } finally {
+    capture.mockRestore()
+  }
 })
 
 jest.mock('#/state/events', () => ({
