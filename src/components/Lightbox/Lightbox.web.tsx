@@ -317,14 +317,10 @@ function LightboxGallery({
             <Menu.Item
               label={l`Download image`}
               onPress={() => {
-                saveImageToMediaLibrary({uri: img.uri}).then(
-                  () => {
-                    Toast.show(l`Image saved`)
-                  },
-                  () => {
-                    Toast.show(l`Failed to save image`, {type: 'error'})
-                  },
-                )
+                // The browser handles the download, so nothing is saved yet
+                saveImageToMediaLibrary({uri: img.uri}).catch(() => {
+                  Toast.show(l`Failed to save image`, {type: 'error'})
+                })
               }}>
               <Menu.ItemText>
                 <Trans>Download image</Trans>
