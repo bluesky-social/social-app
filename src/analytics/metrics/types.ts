@@ -1583,6 +1583,14 @@ export type Events = {
 
   /** The user opened the About Atmosphere dialog from the header. */
   'atmosphere:info:press': {}
+  'atmosphere:feedback:open': {
+    tab: AtmosphereTab
+  }
+  /** Feedback was handed to the Sentry SDK, not necessarily delivered yet. */
+  'atmosphere:feedback:submit': {
+    tab: AtmosphereTab
+    feedbackLength: number
+  }
   /**
    * The screen gained focus on this tab, or the pager reported a tab change.
    * Returning from the background alone does not count.

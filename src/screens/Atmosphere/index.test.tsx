@@ -225,6 +225,35 @@ jest.mock('#/components/Dialog', () => {
     Close: () => null,
   }
 })
+jest.mock('#/components/FeedbackDialog', () => {
+  const Dialog = jest.requireMock<typeof import('#/components/Dialog')>(
+    '#/components/Dialog',
+  )
+  const {Pressable, Text} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    FeedbackDialog: ({
+      control,
+      testID,
+      description,
+    }: {
+      control: import('#/components/Dialog').DialogControlProps
+      testID?: string
+      description: string
+    }) => (
+      <Dialog.Outer control={control} testID={testID}>
+        <Text>{description}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cancel"
+          accessibilityHint=""
+          onPress={() => control.close()}>
+          <Text>Cancel</Text>
+        </Pressable>
+      </Dialog.Outer>
+    ),
+  }
+})
 jest.mock('expo-image', () => ({Image: () => null}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
@@ -253,6 +282,7 @@ describe('AtmosphereScreen', () => {
     expect(screen.getByTestId('notFoundScreen')).toBeTruthy()
     expect(screen.queryByTestId('atmosphereScreen')).toBeNull()
     expect(screen.queryByTestId('atmosphereInfoButton')).toBeNull()
+    expect(screen.queryByTestId('atmosphereFeedbackButton')).toBeNull()
     expect(mockMetric).not.toHaveBeenCalled()
   })
 
@@ -285,6 +315,43 @@ describe('AtmosphereScreen', () => {
       ).toEqual([
         ['atmosphere:info:press', {}],
         ['atmosphere:info:press', {}],
+      ])
+    },
+  )
+
+  it.each([
+    ['Activity', 'combined'],
+    ['Apps', 'apps'],
+  ])(
+    'opens and reopens feedback independently of About from %s',
+    (tab, metricTab) => {
+      const screen = renderScreen()
+      fireEvent.press(screen.getByRole('tab', {name: tab}))
+
+      expect(screen.getAllByTestId('atmosphereFeedbackButton')).toHaveLength(1)
+      const feedbackButton = screen.getByRole('button', {
+        name: 'Share feedback about the Atmosphere',
+      })
+      fireEvent.press(feedbackButton)
+      expect(screen.getByTestId('atmosphereFeedbackDialog')).toBeTruthy()
+      expect(screen.queryByTestId('aboutAtmosphereDialog')).toBeNull()
+
+      fireEvent.press(screen.getByRole('button', {name: 'Cancel'}))
+      expect(screen.queryByTestId('atmosphereFeedbackDialog')).toBeNull()
+      fireEvent.press(screen.getByTestId('atmosphereInfoButton'))
+      expect(screen.getByTestId('aboutAtmosphereDialog')).toBeTruthy()
+      expect(screen.queryByTestId('atmosphereFeedbackDialog')).toBeNull()
+      fireEvent.press(screen.getByRole('button', {name: 'Got it'}))
+
+      fireEvent.press(feedbackButton)
+      expect(screen.getByTestId('atmosphereFeedbackDialog')).toBeTruthy()
+      expect(
+        mockMetric.mock.calls.filter(
+          ([event]) => event === 'atmosphere:feedback:open',
+        ),
+      ).toEqual([
+        ['atmosphere:feedback:open', {tab: metricTab}],
+        ['atmosphere:feedback:open', {tab: metricTab}],
       ])
     },
   )

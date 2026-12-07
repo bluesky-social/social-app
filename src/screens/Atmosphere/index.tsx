@@ -2,7 +2,6 @@ import {useRef} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
-import {HITSLOP_10} from '#/lib/constants'
 import {
   type CommonNavigatorParams,
   type NativeStackScreenProps,
@@ -14,12 +13,14 @@ import {atoms as a, useTheme, web} from '#/alf'
 import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
+import {CircleQuestion_Stroke2_Corner2_Rounded as QuestionIcon} from '#/components/icons/Circle'
 import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons/CircleInfo'
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {ActivityTab} from './ActivityTab'
 import {AtmosphereAppsTab} from './AppsTab'
+import {AtmosphereFeedbackDialog} from './components/AtmosphereFeedbackDialog'
 import {AtmosphereMetricsScope} from './metrics/context'
 import {type AtmosphereTab} from './metrics/types'
 import {useTabMetrics} from './metrics/useTabMetrics'
@@ -47,6 +48,7 @@ function AtmosphereScreenInner() {
   const pagerRef = useRef<PagerRef>(null)
   const tabMetrics = useTabMetrics(TABS)
   const aboutDialogControl = Dialog.useDialogControl()
+  const feedbackDialogControl = Dialog.useDialogControl()
 
   const sections = [
     {
@@ -77,12 +79,13 @@ function AtmosphereScreenInner() {
               <Layout.Header.BackButton />
               <Layout.Header.Content>
                 <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-                  <Layout.Header.TitleText>
+                  <Layout.Header.TitleText style={a.flex_shrink}>
                     <Trans>Atmosphere</Trans>
                   </Layout.Header.TitleText>
                   <View
                     testID="atmosphereBetaBadge"
                     style={[
+                      a.flex_shrink_0,
                       a.px_sm,
                       a.py_xs,
                       a.rounded_full,
@@ -100,23 +103,44 @@ function AtmosphereScreenInner() {
                   </View>
                 </View>
               </Layout.Header.Content>
-              <Layout.Header.Slot>
-                <Button
-                  testID="atmosphereInfoButton"
-                  label={l`About the Atmosphere`}
-                  accessibilityHint={l`Opens a dialog with more information about the Atmosphere`}
-                  color="secondary"
-                  size="small"
-                  shape="round"
-                  hitSlop={HITSLOP_10}
-                  style={a.bg_transparent}
-                  onPress={() => {
-                    ax.metric('atmosphere:info:press', {})
-                    aboutDialogControl.open()
-                  }}>
-                  <ButtonIcon icon={InfoIcon} size="lg" />
-                </Button>
-              </Layout.Header.Slot>
+              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+                <Layout.Header.Slot>
+                  <Button
+                    testID="atmosphereFeedbackButton"
+                    label={l`Share feedback about the Atmosphere`}
+                    accessibilityHint={l`Opens a feedback form`}
+                    color="secondary"
+                    size="small"
+                    shape="round"
+                    hitSlop={{top: 10, bottom: 10, left: 10, right: 4}}
+                    style={a.bg_transparent}
+                    onPress={() => {
+                      ax.metric('atmosphere:feedback:open', {
+                        tab: TABS[tabMetrics.page],
+                      })
+                      feedbackDialogControl.open()
+                    }}>
+                    <ButtonIcon icon={QuestionIcon} size="lg" />
+                  </Button>
+                </Layout.Header.Slot>
+                <Layout.Header.Slot>
+                  <Button
+                    testID="atmosphereInfoButton"
+                    label={l`About the Atmosphere`}
+                    accessibilityHint={l`Opens a dialog with more information about the Atmosphere`}
+                    color="secondary"
+                    size="small"
+                    shape="round"
+                    hitSlop={{top: 10, bottom: 10, left: 4, right: 10}}
+                    style={a.bg_transparent}
+                    onPress={() => {
+                      ax.metric('atmosphere:info:press', {})
+                      aboutDialogControl.open()
+                    }}>
+                    <ButtonIcon icon={InfoIcon} size="lg" />
+                  </Button>
+                </Layout.Header.Slot>
+              </View>
             </Layout.Header.Outer>
             <TabBar
               testID="atmosphereTabBar"
@@ -137,6 +161,10 @@ function AtmosphereScreenInner() {
         ))}
       </Pager>
       <AboutAtmosphereDialog control={aboutDialogControl} />
+      <AtmosphereFeedbackDialog
+        control={feedbackDialogControl}
+        tab={TABS[tabMetrics.page]}
+      />
     </Layout.Screen>
   )
 }
