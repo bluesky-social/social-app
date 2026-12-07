@@ -89,6 +89,22 @@ export function getFeatures() {
 
 export function getFeatureDescription(feature: Features, i18n: I18n) {
   switch (feature) {
+    case Features.AtmosphereScreenEnable:
+      return {
+        key: feature,
+        name: i18n._(
+          msg({
+            message: 'Atmosphere Screen',
+            comment: 'Name for a feature flag',
+          }),
+        ),
+        description: i18n._(
+          msg({
+            message: 'Explore apps and activity from across the Atmosphere.',
+            comment: 'Description of a feature flag (Atmosphere Screen)',
+          }),
+        ),
+      }
     case Features.PostFeedKnownLikersEnable:
       return {
         key: feature,

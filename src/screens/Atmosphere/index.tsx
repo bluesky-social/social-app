@@ -2,6 +2,7 @@ import {useRef} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {HITSLOP_10} from '#/lib/constants'
 import {
   type CommonNavigatorParams,
   type NativeStackScreenProps,
@@ -9,6 +10,7 @@ import {
 import {Pager, type PagerRef} from '#/view/com/pager/Pager'
 import {TabBar} from '#/view/com/pager/TabBar'
 import {NotFoundScreen} from '#/view/screens/NotFound'
+import {BetaFeaturesFeedbackDialog} from '#/screens/Settings/components/BetaFeaturesFeedbackDialog'
 import {atoms as a, useTheme, web} from '#/alf'
 import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
 import {Button, ButtonIcon} from '#/components/Button'
@@ -20,7 +22,6 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {ActivityTab} from './ActivityTab'
 import {AtmosphereAppsTab} from './AppsTab'
-import {AtmosphereFeedbackDialog} from './components/AtmosphereFeedbackDialog'
 import {AtmosphereMetricsScope} from './metrics/context'
 import {type AtmosphereTab} from './metrics/types'
 import {useTabMetrics} from './metrics/useTabMetrics'
@@ -49,6 +50,9 @@ function AtmosphereScreenInner() {
   const tabMetrics = useTabMetrics(TABS)
   const aboutDialogControl = Dialog.useDialogControl()
   const feedbackDialogControl = Dialog.useDialogControl()
+  const feedbackFeatures = [
+    {key: ax.features.AtmosphereScreenEnable, name: l`Atmosphere Screen`},
+  ]
 
   const sections = [
     {
@@ -77,7 +81,7 @@ function AtmosphereScreenInner() {
           <Layout.Center style={[a.z_10, web([a.sticky, {top: 0}])]}>
             <Layout.Header.Outer noBottomBorder>
               <Layout.Header.BackButton />
-              <Layout.Header.Content>
+              <Layout.Header.Content align="left">
                 <View style={[a.flex_row, a.align_center, a.gap_sm]}>
                   <Layout.Header.TitleText style={a.flex_shrink}>
                     <Trans>Atmosphere</Trans>
@@ -103,44 +107,47 @@ function AtmosphereScreenInner() {
                   </View>
                 </View>
               </Layout.Header.Content>
-              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-                <Layout.Header.Slot>
-                  <Button
-                    testID="atmosphereFeedbackButton"
-                    label={l`Share feedback about the Atmosphere`}
-                    accessibilityHint={l`Opens a feedback form`}
-                    color="secondary"
-                    size="small"
-                    shape="round"
-                    hitSlop={{top: 10, bottom: 10, left: 10, right: 4}}
-                    style={a.bg_transparent}
-                    onPress={() => {
-                      ax.metric('atmosphere:feedback:open', {
-                        tab: TABS[tabMetrics.page],
-                      })
-                      feedbackDialogControl.open()
-                    }}>
-                    <ButtonIcon icon={QuestionIcon} size="lg" />
-                  </Button>
-                </Layout.Header.Slot>
-                <Layout.Header.Slot>
-                  <Button
-                    testID="atmosphereInfoButton"
-                    label={l`About the Atmosphere`}
-                    accessibilityHint={l`Opens a dialog with more information about the Atmosphere`}
-                    color="secondary"
-                    size="small"
-                    shape="round"
-                    hitSlop={{top: 10, bottom: 10, left: 4, right: 10}}
-                    style={a.bg_transparent}
-                    onPress={() => {
-                      ax.metric('atmosphere:info:press', {})
-                      aboutDialogControl.open()
-                    }}>
-                    <ButtonIcon icon={InfoIcon} size="lg" />
-                  </Button>
-                </Layout.Header.Slot>
-              </View>
+              <Layout.Header.Slot>
+                <Button
+                  testID="atmosphereFeedbackButton"
+                  label={l`Share feedback about the Atmosphere`}
+                  accessibilityHint={l`Opens a feedback form`}
+                  color="secondary"
+                  size="small"
+                  shape="round"
+                  hitSlop={{...HITSLOP_10, right: 4}}
+                  style={a.bg_transparent}
+                  onPress={() => {
+                    ax.metric('atmosphere:feedback:open', {
+                      tab: TABS[tabMetrics.page],
+                    })
+                    ax.metric('betaFeatures:feedback:open', {
+                      betaFeatureKeys: feedbackFeatures.map(
+                        feature => feature.key,
+                      ),
+                    })
+                    feedbackDialogControl.open()
+                  }}>
+                  <ButtonIcon icon={QuestionIcon} size="lg" />
+                </Button>
+              </Layout.Header.Slot>
+              <Layout.Header.Slot>
+                <Button
+                  testID="atmosphereInfoButton"
+                  label={l`About the Atmosphere`}
+                  accessibilityHint={l`Opens a dialog with more information about the Atmosphere`}
+                  color="secondary"
+                  size="small"
+                  shape="round"
+                  hitSlop={{...HITSLOP_10, left: 4}}
+                  style={a.bg_transparent}
+                  onPress={() => {
+                    ax.metric('atmosphere:info:press', {})
+                    aboutDialogControl.open()
+                  }}>
+                  <ButtonIcon icon={InfoIcon} size="lg" />
+                </Button>
+              </Layout.Header.Slot>
             </Layout.Header.Outer>
             <TabBar
               testID="atmosphereTabBar"
@@ -161,9 +168,9 @@ function AtmosphereScreenInner() {
         ))}
       </Pager>
       <AboutAtmosphereDialog control={aboutDialogControl} />
-      <AtmosphereFeedbackDialog
+      <BetaFeaturesFeedbackDialog
         control={feedbackDialogControl}
-        tab={TABS[tabMetrics.page]}
+        betaFeatures={feedbackFeatures}
       />
     </Layout.Screen>
   )
