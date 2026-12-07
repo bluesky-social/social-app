@@ -50,7 +50,10 @@ it.each(['title', 'description'] as const)(
 
 it('applies muted words to gallery image alt text', () => {
   const gallery: app.bsky.embed.external.ViewGallery = {
-    ...view,
+    uri: view.uri,
+    title: view.title,
+    description: view.description,
+    associatedProfiles: view.associatedProfiles,
     $type: 'app.bsky.embed.external#viewGallery',
     associatedRefs: [
       {

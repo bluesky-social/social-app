@@ -55,6 +55,7 @@
     "app.bsky.feed.getLikes",
     "app.bsky.feed.getListFeed",
     "app.bsky.feed.getPostThread",
+    "app.bsky.feed.getPostVersions",
     "app.bsky.feed.getPosts",
     "app.bsky.feed.getQuotes",
     "app.bsky.feed.getRepostedBy",
@@ -431,7 +432,7 @@
     },
     "app.bsky.embed.external": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.embed.external",
-      "cid": "bafyreidvzak4ggohgdu456ico6ywkk3ivrhlu672ofrm4ffxy6p65eio3i"
+      "cid": "bafyreiferwstdi6t6dn2bzbsuuy2cj5axvgkt4suvjk6zojtzvajogjj4u"
     },
     "app.bsky.embed.gallery": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.embed.gallery",
@@ -447,7 +448,7 @@
     },
     "app.bsky.embed.record": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.embed.record",
-      "cid": "bafyreiapx2wu6p4ydvx5l2krhy6lgyh25m5btcnqou47dbw4adearedkem"
+      "cid": "bafyreihbsrk66t6wvy24zzjvxsy2244pvbwl6qhbxt6eztgv2m3etnanai"
     },
     "app.bsky.embed.recordWithMedia": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.embed.recordWithMedia",
@@ -459,7 +460,7 @@
     },
     "app.bsky.feed.defs": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.defs",
-      "cid": "bafyreigp7i6oac7gnzi2zmb4ciz3zkwakjcamt44sdisrvpugs2dqyhrjq"
+      "cid": "bafyreihlv3tpoeujq5dwxvphtefr4b6o634awljse2qkxrerejz7le3txm"
     },
     "app.bsky.feed.describeFeedGenerator": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.describeFeedGenerator",
@@ -508,6 +509,10 @@
     "app.bsky.feed.getPostThread": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getPostThread",
       "cid": "bafyreif37upfzfu7t4rv3pqzz3swu2oc4nrxdxfr3xqjsrrmgyckneitta"
+    },
+    "app.bsky.feed.getPostVersions": {
+      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getPostVersions",
+      "cid": "bafyreie6dm6a2o7iwgu5zsphi2zings65mhjfhvhy4ee5awzmyijamjiky"
     },
     "app.bsky.feed.getPosts": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.getPosts",
@@ -1427,11 +1432,11 @@
     },
     "social.grain.gallery": {
       "uri": "at://did:plc:e7rftrdyz5e2rw4y6ocszew2/com.atproto.lexicon.schema/social.grain.gallery",
-      "cid": "bafyreic645nrikuhuc34gfmieief6jwprz245movnuaubxv2u4qhk6noua"
+      "cid": "bafyreieij4ojteibbp6huxm4zdltdzeerfk46kyywu7zf4mlff5rkvfm7a"
     },
     "social.grain.photo": {
       "uri": "at://did:plc:e7rftrdyz5e2rw4y6ocszew2/com.atproto.lexicon.schema/social.grain.photo",
-      "cid": "bafyreigigzkmnzz4qycj2wbaonl7zdqgi2566qipjhdcqdrr5g4gz3y64y"
+      "cid": "bafyreihg2cy3iuzeoxat3lu56kiwsr5hr2tjsmcg3pjar7k22qct3fbyxy"
     },
     "tools.ozone.inbox.appealActionedSubject": {
       "uri": "at://did:plc:33dt5kftu3jq2h5h4jjlqezt/com.atproto.lexicon.schema/tools.ozone.inbox.appealActionedSubject",
@@ -1443,7 +1448,7 @@
     },
     "tools.ozone.inbox.getAccountStatus": {
       "uri": "at://did:plc:33dt5kftu3jq2h5h4jjlqezt/com.atproto.lexicon.schema/tools.ozone.inbox.getAccountStatus",
-      "cid": "bafyreifbah7zgoh3bqtcwvdrmvw3ap6ga2q7smqqgx7ssrcjxljqvgbpyi"
+      "cid": "bafyreicyo6ikpfwujec6vxxr6zpnxwhozdnjcorbtlct3fzfk7pmqvlnqa"
     },
     "tools.ozone.inbox.getActionedSubject": {
       "uri": "at://did:plc:33dt5kftu3jq2h5h4jjlqezt/com.atproto.lexicon.schema/tools.ozone.inbox.getActionedSubject",
@@ -1483,11 +1488,11 @@
     },
     "tools.ozone.moderation.defs": {
       "uri": "at://did:plc:33dt5kftu3jq2h5h4jjlqezt/com.atproto.lexicon.schema/tools.ozone.moderation.defs",
-      "cid": "bafyreidon7bz3r3ouvshtbukdbyvjnwksvrgdtz265ze5ywmqz4jj6ya2a"
+      "cid": "bafyreidosfifnbi77vne6bvpt6rorp4w6jcqfoesfuj4dt5jchzs4xlt5y"
     },
     "tools.ozone.queue.defs": {
       "uri": "at://did:plc:33dt5kftu3jq2h5h4jjlqezt/com.atproto.lexicon.schema/tools.ozone.queue.defs",
-      "cid": "bafyreifxbjw2p6w6k2xx2yhwt5nwfy3zudp72ywinuedvyq3z2oeuky3le"
+      "cid": "bafyreiaqxxp47p7npmnou7m3q7ssvo7sdi7yfs66kehmmpdeejfic6w4vy"
     },
     "tools.ozone.report.defs": {
       "uri": "at://did:plc:33dt5kftu3jq2h5h4jjlqezt/com.atproto.lexicon.schema/tools.ozone.report.defs",
