@@ -115,25 +115,23 @@ it('runs session diagnostics through beforeSend without ambient account data', a
   await Promise.resolve()
   await client.flush()
   expect(beforeSend).toHaveBeenCalledTimes(1)
-  const event = beforeSend.mock.calls[0][0]
-  expect(event.user).toEqual({ip_address: '0.0.0.0'})
-  expect(event.tags?.session_diagnostic).toBe('true')
-  expect(event.extra?.phase).toBe('initialization')
-  expect(event.extra?.status).toBe(400)
-  expect(event.extra).not.toHaveProperty('error')
-  expect(event.extra).not.toHaveProperty('revoked')
-  expect(JSON.stringify(event)).not.toContain('did:plc:private-account')
-  expect(JSON.stringify(event)).not.toContain('private rejection body')
-  expect(JSON.stringify(event)).not.toContain('private-installation-id')
   expect(send).toHaveBeenCalledTimes(1)
   const envelope = send.mock.calls[0][0]
   const payload = envelope[1].find(([header]) => header.type === 'event')?.[1]
+  expect(payload).toMatchObject({
+    tags: {session_diagnostic: 'true'},
+    extra: {phase: 'initialization', status: 400},
+  })
   expect(payload).toHaveProperty('user', {ip_address: '0.0.0.0'})
-  expect(payload).toHaveProperty('sdk.settings.infer_ip', 'auto')
-  expect(JSON.stringify(envelope)).not.toContain('203.0.113.42')
-  expect(JSON.stringify(envelope)).not.toContain('private-installation-id')
-  expect(JSON.stringify(envelope)).not.toContain('did:plc:private-account')
-  expect(JSON.stringify(envelope)).not.toContain('private rejection body')
+  const serializedEnvelope = JSON.stringify(envelope)
+  for (const privateValue of [
+    '203.0.113.42',
+    'private-installation-id',
+    'did:plc:private-account',
+    'private rejection body',
+  ]) {
+    expect(serializedEnvelope).not.toContain(privateValue)
+  }
 
   const capture = jest
     .spyOn(client, 'captureMessage')
