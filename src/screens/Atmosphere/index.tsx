@@ -15,7 +15,7 @@ import {atoms as a, useTheme, web} from '#/alf'
 import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
-import {CircleQuestion_Stroke2_Corner2_Rounded as QuestionIcon} from '#/components/icons/Circle'
+import {Beaker_Stroke2_Corner2_Rounded as BeakerIcon} from '#/components/icons/Beaker'
 import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons/CircleInfo'
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
@@ -128,7 +128,7 @@ function AtmosphereScreenInner() {
                     })
                     feedbackDialogControl.open()
                   }}>
-                  <ButtonIcon icon={QuestionIcon} size="lg" />
+                  <ButtonIcon icon={BeakerIcon} size="lg" />
                 </Button>
               </Layout.Header.Slot>
               <Layout.Header.Slot>
@@ -171,6 +171,7 @@ function AtmosphereScreenInner() {
       <BetaFeaturesFeedbackDialog
         control={feedbackDialogControl}
         betaFeatures={feedbackFeatures}
+        description={l`Have some thoughts about the new Atmosphere screens? Share it here!`}
       />
     </Layout.Screen>
   )

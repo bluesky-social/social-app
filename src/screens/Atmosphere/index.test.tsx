@@ -321,6 +321,11 @@ describe('AtmosphereScreen', () => {
     expect(
       jest.mocked(BetaFeaturesFeedbackDialog).mock.lastCall?.[0].betaFeatures,
     ).toEqual([{key: 'atmosphere_screen:enable', name: 'Atmosphere Screen'}])
+    expect(
+      jest.mocked(BetaFeaturesFeedbackDialog).mock.lastCall?.[0].description,
+    ).toBe(
+      'Have some thoughts about the new Atmosphere screens? Share it here!',
+    )
     expect(mockMetric).toHaveBeenCalledWith('atmosphere:feedback:open', {
       tab: metricTab,
     })

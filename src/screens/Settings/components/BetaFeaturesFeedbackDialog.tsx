@@ -20,8 +20,10 @@ const MAX_FEEDBACK_LENGTH = 300
 export function BetaFeaturesFeedbackDialog({
   control,
   betaFeatures,
+  description,
 }: {
   control: Dialog.DialogControlProps
+  description?: string
   /**
    * The current beta features, with the localized names shown in settings.
    */
@@ -30,7 +32,10 @@ export function BetaFeaturesFeedbackDialog({
   return (
     <Dialog.Outer control={control} nativeOptions={{preventExpansion: true}}>
       <Dialog.Handle />
-      <BetaFeaturesFeedbackDialogInner betaFeatures={betaFeatures} />
+      <BetaFeaturesFeedbackDialogInner
+        betaFeatures={betaFeatures}
+        description={description}
+      />
       <Dialog.Close />
     </Dialog.Outer>
   )
@@ -38,8 +43,10 @@ export function BetaFeaturesFeedbackDialog({
 
 function BetaFeaturesFeedbackDialogInner({
   betaFeatures,
+  description,
 }: {
   betaFeatures: {key: string; name: string}[]
+  description?: string
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -113,7 +120,8 @@ function BetaFeaturesFeedbackDialogInner({
             {l`Share feedback`}
           </Text>
           <Text style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
-            {l`We’d love to hear about your experience testing beta features!`}
+            {description ??
+              l`We’d love to hear about your experience testing beta features!`}
           </Text>
         </View>
         {betaFeatures.length > 1 && (
