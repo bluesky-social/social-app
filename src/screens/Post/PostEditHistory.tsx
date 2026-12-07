@@ -166,17 +166,29 @@ function PostVersion({
               />
             ) : null}
             {post.embed ? (
-              <Embed
-                embed={post.embed}
-                moderation={moderation}
-                viewContext={PostEmbedViewContext.Feed}
-                post={post}
-              />
+              <View>
+                <Embed
+                  embed={post.embed}
+                  moderation={moderation}
+                  viewContext={PostEmbedViewContext.Feed}
+                  post={post}
+                />
+                {altTextEdited && (
+                  <View
+                    pointerEvents="none"
+                    style={[
+                      a.absolute,
+                      // Media embeds start a.mt_sm below the text
+                      {top: a.mt_sm.marginTop + 8, left: 8},
+                    ]}>
+                    <ChangeBadge text={l`ALT text edited`} overlay />
+                  </View>
+                )}
+              </View>
             ) : null}
-            {(altTextEdited || languageChanged) && (
-              <View style={[a.flex_row, a.flex_wrap, a.gap_xs, a.mt_sm]}>
-                {altTextEdited && <ChangeBadge text={l`ALT text edited`} />}
-                {languageChanged && <ChangeBadge text={l`Language changed`} />}
+            {languageChanged && (
+              <View style={[a.flex_row, a.mt_sm]}>
+                <ChangeBadge text={l`Language changed`} />
               </View>
             )}
           </ContentHider>
@@ -187,13 +199,15 @@ function PostVersion({
   )
 }
 
-function ChangeBadge({text}: {text: string}) {
+function ChangeBadge({text, overlay}: {text: string; overlay?: boolean}) {
   const t = useTheme()
   return (
     <View
       style={[
         a.px_sm,
-        t.atoms.bg_contrast_50,
+        overlay
+          ? [t.atoms.bg_contrast_25, {opacity: 0.9}]
+          : t.atoms.bg_contrast_50,
         {paddingVertical: 6, borderRadius: 6},
       ]}>
       <Text style={[a.text_xs, a.font_medium, t.atoms.text]}>{text}</Text>
@@ -218,6 +232,7 @@ function VersionCounts({post}: {post: app.bsky.feed.defs.PostView}) {
   const replyCount = post.replyCount ?? 0
   const repostCount = post.repostCount ?? 0
   const likeCount = post.likeCount ?? 0
+  // Empty counts look like tappable post controls, so leave them out
   const counts = [
     {
       key: 'reply',
@@ -237,7 +252,9 @@ function VersionCounts({post}: {post: app.bsky.feed.defs.PostView}) {
       count: likeCount,
       label: plural(likeCount, {one: '# like', other: '# likes'}),
     },
-  ]
+  ].filter(({count}) => count > 0)
+
+  if (counts.length === 0) return null
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_xl, a.pt_sm]}>
@@ -249,16 +266,10 @@ function VersionCounts({post}: {post: app.bsky.feed.defs.PostView}) {
           accessibilityHint=""
           style={[a.flex_row, a.align_center, a.gap_xs, {minWidth: 43}]}>
           <Icon width={18} fill={t.palette.contrast_500} />
-          {count > 0 && (
-            <Text
-              style={[
-                a.text_xs,
-                a.font_medium,
-                {color: t.palette.contrast_500},
-              ]}>
-              {formatCount(count)}
-            </Text>
-          )}
+          <Text
+            style={[a.text_xs, a.font_medium, {color: t.palette.contrast_500}]}>
+            {formatCount(count)}
+          </Text>
         </View>
       ))}
     </View>
