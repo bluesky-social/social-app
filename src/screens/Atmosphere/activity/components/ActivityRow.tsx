@@ -129,14 +129,6 @@ export function ActivityContentCard({
     case 'article':
       return (
         <Document
-          /*
-           * Articles from publications the viewer subscribes to get the large
-           * card. Uses the server's state, so a new subscription doesn't
-           * resize the card until the next load.
-           */
-          variant={
-            content.view.publisher?.viewer?.subscription ? 'default' : 'compact'
-          }
           view={content.view}
           recommenders={recommenders}
           onPressCallback={onPress}

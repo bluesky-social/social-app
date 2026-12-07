@@ -16,6 +16,7 @@ import {
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {Document} from '#/components/atmosphere/StandardSite/Document'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
+import {withPostLinkThumb} from '#/components/atmosphere/StandardSite/utils'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -24,15 +25,20 @@ import {type CommonProps} from './types'
 type Content = Exclude<AtmosphereContent, {type: 'livestream'}>
 
 /** Unsupported or unusable data leaves the existing external card in place. */
-export function getAtmosphereEmbedContent(
-  data: app.bsky.embed.external.View['data'],
-): Content | undefined {
+export function getAtmosphereEmbedContent({
+  data,
+  external: link,
+}: app.bsky.embed.external.View): Content | undefined {
   const external = app.bsky.embed.external
   if (
     bsky.isType(external.viewArticle, data) &&
     bsky.matches(external.viewArticle, data)
   ) {
-    return {type: 'article', view: data}
+    /*
+     * The post's moderation already covers its link card thumbnail, so a
+     * borrowed image needs nothing extra.
+     */
+    return {type: 'article', view: withPostLinkThumb(data, link)}
   }
   if (
     bsky.isType(external.viewArticlePublication, data) &&

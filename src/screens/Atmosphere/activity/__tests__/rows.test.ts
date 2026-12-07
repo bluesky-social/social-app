@@ -326,14 +326,17 @@ describe('toActivityRows moderation', () => {
 describe('toActivityRows post images', () => {
   const DOCUMENT = recordUri(paul, NSID.document)
   const THUMB = 'https://cdn.example.com/link-card.jpg'
+  const COVER = 'https://cdn.example.com/cover.jpg' as const
 
   function linkPost({
     refs = [DOCUMENT],
     labels = [],
+    link = 'https://debbie.leaflet.pub/post/l-quote/1_0-1_20',
     embed,
   }: {
     refs?: string[]
     labels?: string[]
+    link?: string
     embed?: app.bsky.feed.defs.PostView['embed']
   } = {}): app.bsky.feed.defs.PostView {
     const uri = recordUri(paul, 'app.bsky.feed.post')
@@ -348,7 +351,7 @@ describe('toActivityRows post images', () => {
       embed: embed ?? {
         $type: 'app.bsky.embed.external#view',
         external: {
-          uri: 'https://debbie.leaflet.pub/post',
+          uri: link,
           title: '',
           description: '',
           thumb: THUMB,
@@ -374,22 +377,25 @@ describe('toActivityRows post images', () => {
     return row
   }
 
-  it('uses the linked post card image for an article without one', () => {
-    const row = cardWithPost(linkPost())
+  it('uses the linked post card image for a quote link', () => {
+    const row = cardWithPost(linkPost(), article(undefined, {image: COVER}))
     expect(row.content.view).toMatchObject({image: THUMB})
-    expect(row.moderation.blur).toBe(false)
   })
 
-  it('keeps the article image and ignores the post moderation', () => {
-    const row = cardWithPost(
-      linkPost({labels: ['graphic-media']}),
-      article(undefined, {image: 'https://cdn.example.com/cover.jpg'}),
-    )
-    expect(row.content.view).toMatchObject({
-      image: 'https://cdn.example.com/cover.jpg',
-    })
-    expect(row.moderation.blur).toBe(false)
-  })
+  it.each([COVER, undefined])(
+    'keeps the article image (%s) and ignores the post moderation for other links',
+    image => {
+      const row = cardWithPost(
+        linkPost({
+          labels: ['graphic-media'],
+          link: 'https://debbie.leaflet.pub/post',
+        }),
+        article(undefined, {image}),
+      )
+      expect(row.content.view).toEqual(expect.objectContaining({image}))
+      expect(row.moderation.blur).toBe(false)
+    },
+  )
 
   it.each([
     [
