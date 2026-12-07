@@ -58,8 +58,9 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       staleTime: STALE.MINUTES.FIVE,
       queryKey: appConfigQueryKey,
       refetchInterval: query => {
-        // refetch regularly if fetch failed, otherwise never refetch
-        return query.state.status === 'error' ? 60e3 : Infinity
+        return query.state.status === 'error'
+          ? STALE.MINUTES.ONE
+          : STALE.MINUTES.FIVE
       },
       async queryFn() {
         return fetchAppConfig()
