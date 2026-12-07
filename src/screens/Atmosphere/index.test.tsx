@@ -2,6 +2,7 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render} from '@testing-library/react-native'
 
+import {BetaFeaturesFeedbackDialog} from '#/screens/Settings/components/BetaFeaturesFeedbackDialog'
 import {AtmosphereScreen} from './index'
 
 type ChildrenProps = {children?: React.ReactNode; testID?: string}
@@ -37,7 +38,7 @@ jest.mock('#/analytics', () => ({
     metric: mockMetric,
     features: {
       enabled: () => mockEnabled,
-      AtmosphereScreenEnable: 'AtmosphereScreenEnable',
+      AtmosphereScreenEnable: 'atmosphere_screen:enable',
     },
   }),
 }))
@@ -225,6 +226,20 @@ jest.mock('#/components/Dialog', () => {
     Close: () => null,
   }
 })
+jest.mock('#/screens/Settings/components/BetaFeaturesFeedbackDialog', () => {
+  const {Outer} = jest.requireMock<typeof import('#/components/Dialog')>(
+    '#/components/Dialog',
+  )
+  return {
+    BetaFeaturesFeedbackDialog: jest.fn(
+      ({
+        control,
+      }: {
+        control: import('#/components/Dialog').DialogControlProps
+      }) => <Outer control={control} testID="atmosphereFeedbackDialog" />,
+    ),
+  }
+})
 jest.mock('expo-image', () => ({Image: () => null}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
@@ -243,6 +258,7 @@ function renderScreen() {
 beforeEach(() => {
   mockEnabled = true
   mockMetric.mockClear()
+  jest.mocked(BetaFeaturesFeedbackDialog).mockClear()
 })
 
 describe('AtmosphereScreen', () => {
@@ -253,6 +269,8 @@ describe('AtmosphereScreen', () => {
     expect(screen.getByTestId('notFoundScreen')).toBeTruthy()
     expect(screen.queryByTestId('atmosphereScreen')).toBeNull()
     expect(screen.queryByTestId('atmosphereInfoButton')).toBeNull()
+    expect(screen.queryByTestId('atmosphereFeedbackButton')).toBeNull()
+    expect(BetaFeaturesFeedbackDialog).not.toHaveBeenCalled()
     expect(mockMetric).not.toHaveBeenCalled()
   })
 
@@ -288,6 +306,30 @@ describe('AtmosphereScreen', () => {
       ])
     },
   )
+
+  it.each([
+    ['Activity', 'combined'],
+    ['Apps', 'apps'],
+  ])('opens beta feedback locked to Atmosphere from %s', (tab, metricTab) => {
+    const screen = renderScreen()
+    fireEvent.press(screen.getByRole('tab', {name: tab}))
+    expect(screen.queryByTestId('atmosphereFeedbackDialog')).toBeNull()
+
+    fireEvent.press(screen.getByTestId('atmosphereFeedbackButton'))
+    expect(screen.getByTestId('atmosphereFeedbackDialog')).toBeTruthy()
+    expect(screen.queryByTestId('aboutAtmosphereDialog')).toBeNull()
+    expect(
+      jest
+        .mocked(BetaFeaturesFeedbackDialog)
+        .mock.lastCall?.[0].betaFeatures.map(feature => feature.key),
+    ).toEqual(['atmosphere_screen:enable'])
+    expect(mockMetric).toHaveBeenCalledWith('atmosphere:feedback:open', {
+      tab: metricTab,
+    })
+    expect(mockMetric).toHaveBeenCalledWith('betaFeatures:feedback:open', {
+      betaFeatureKeys: ['atmosphere_screen:enable'],
+    })
+  })
 
   it('defaults to Activity and switches between tabs', () => {
     const screen = renderScreen()

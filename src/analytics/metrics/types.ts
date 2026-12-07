@@ -1583,6 +1583,10 @@ export type Events = {
 
   /** The user opened the About Atmosphere dialog from the header. */
   'atmosphere:info:press': {}
+  /** The user opened beta feedback from the Atmosphere header. */
+  'atmosphere:feedback:open': {
+    tab: AtmosphereTab
+  }
   /**
    * The screen gained focus on this tab, or the pager reported a tab change.
    * Returning from the background alone does not count.
