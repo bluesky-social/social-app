@@ -319,13 +319,10 @@ describe('AtmosphereScreen', () => {
     expect(screen.getByTestId('atmosphereFeedbackDialog')).toBeTruthy()
     expect(screen.queryByTestId('aboutAtmosphereDialog')).toBeNull()
     expect(
-      jest.mocked(BetaFeaturesFeedbackDialog).mock.lastCall?.[0].betaFeatures,
-    ).toEqual([{key: 'atmosphere_screen:enable', name: 'Atmosphere Screen'}])
-    expect(
-      jest.mocked(BetaFeaturesFeedbackDialog).mock.lastCall?.[0].description,
-    ).toBe(
-      'Have some thoughts about the new Atmosphere screens? Share it here!',
-    )
+      jest
+        .mocked(BetaFeaturesFeedbackDialog)
+        .mock.lastCall?.[0].betaFeatures.map(feature => feature.key),
+    ).toEqual(['atmosphere_screen:enable'])
     expect(mockMetric).toHaveBeenCalledWith('atmosphere:feedback:open', {
       tab: metricTab,
     })

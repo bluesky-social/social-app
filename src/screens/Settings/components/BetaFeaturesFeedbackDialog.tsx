@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import {View} from 'react-native'
+import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useMutation} from '@tanstack/react-query'
 
@@ -10,6 +11,7 @@ import {CharProgress} from '#/view/com/composer/char-progress/CharProgress'
 import {atoms as a, useTheme, web} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
+import * as TextField from '#/components/forms/TextField'
 import * as Select from '#/components/Select'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
@@ -107,6 +109,7 @@ function BetaFeaturesFeedbackDialogInner({
     },
   })
 
+  const remaining = MAX_FEEDBACK_LENGTH - feedback.length
   const canSubmit =
     !!selectedFeatureKey && feedback.trim().length > 0 && !isPending
 
@@ -149,19 +152,27 @@ function BetaFeaturesFeedbackDialogInner({
           </Select.Root>
         )}
         <View>
-          <Dialog.Input
-            multiline
-            autoFocus
-            numberOfLines={5}
-            label={l`Share your thoughts…`}
-            style={{paddingRight: 60}}
-            value={feedback}
-            maxLength={MAX_FEEDBACK_LENGTH}
-            onChangeText={value =>
-              setFeedback(value.slice(0, MAX_FEEDBACK_LENGTH))
-            }
-          />
+          <TextField.Root>
+            <Dialog.Input
+              multiline
+              autoFocus
+              numberOfLines={5}
+              label={l`Share your thoughts…`}
+              style={{paddingRight: 60}}
+              value={feedback}
+              maxLength={MAX_FEEDBACK_LENGTH}
+              onChangeText={value =>
+                setFeedback(value.slice(0, MAX_FEEDBACK_LENGTH))
+              }
+            />
+          </TextField.Root>
           <View
+            accessible
+            accessibilityLabel={plural(remaining, {
+              one: '# character remaining',
+              other: '# characters remaining',
+            })}
+            accessibilityHint=""
             style={[
               a.absolute,
               a.flex_row,
