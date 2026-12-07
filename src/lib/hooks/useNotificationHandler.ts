@@ -127,7 +127,41 @@ let storedAccountSwitchPayload: NotificationPayload
 /**
  * Used to ensure we don't handle the same notification twice
  */
-let lastHandledNotificationDateDedupe = 0
+let lastHandledNotification: {identifier: string; date: number} | undefined
+
+/**
+ * Clear the tapped push and other ordinary pushes without clearing moderation
+ * alerts, which lead to separate items in the moderation inbox.
+ */
+async function dismissOpenedPush(identifier: string, moderation: boolean) {
+  await Notifications.dismissNotificationAsync(identifier)
+  if (moderation) return
+
+  const presented = await Notifications.getPresentedNotificationsAsync()
+  await Promise.all(
+    presented.flatMap(notification => {
+      const {request} = notification
+      if (
+        request.identifier === identifier ||
+        !request.trigger ||
+        typeof request.trigger !== 'object' ||
+        !('type' in request.trigger) ||
+        request.trigger.type !== 'push'
+      ) {
+        return []
+      }
+      const data = IS_IOS ? request.trigger.payload : request.content.data
+      if (
+        data &&
+        typeof data.reason === 'string' &&
+        data.reason !== 'moderation-inbox'
+      ) {
+        return [Notifications.dismissNotificationAsync(request.identifier)]
+      }
+      return []
+    }),
+  )
+}
 
 export function useNotificationsHandler() {
   const ax = useAnalytics()
@@ -392,8 +426,14 @@ export function useNotificationsHandler() {
 
     const responseReceivedListener =
       Notifications.addNotificationResponseReceivedListener(e => {
-        if (e.notification.date === lastHandledNotificationDateDedupe) return
-        lastHandledNotificationDateDedupe = e.notification.date
+        const {identifier} = e.notification.request
+        const {date} = e.notification
+        if (
+          lastHandledNotification?.identifier === identifier &&
+          lastHandledNotification.date === date
+        )
+          return
+        lastHandledNotification = {identifier, date}
 
         logger.debug('useNotificationsHandler: response received', {
           actionIdentifier: e.actionIdentifier,
@@ -431,7 +471,14 @@ export function useNotificationsHandler() {
           }
 
           handleNotification(payload)
-          void Notifications.dismissAllNotificationsAsync()
+          void dismissOpenedPush(
+            identifier,
+            isModerationNotificationPayload(payload),
+          ).catch(error => {
+            notyLogger.error('useNotificationsHandler: error dismissing push', {
+              error,
+            })
+          })
           // Also clear the native `lastResponse` cache. Otherwise a subsequent
           // `getLastNotificationResponse()` (e.g. on an account-switch remount,
           // which re-runs `handlePushNotificationEntry`) would replay this
