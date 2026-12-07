@@ -4,11 +4,13 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.view.MotionEvent
 import android.view.View
+import android.widget.HorizontalScrollView
 import com.facebook.react.config.ReactFeatureFlags
 import com.facebook.react.uimanager.JSPointerDispatcher
 import com.facebook.react.uimanager.JSTouchDispatcher
 import com.facebook.react.uimanager.RootView
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.uimanager.TouchTargetHelper
 import com.facebook.react.uimanager.events.EventDispatcher
 import com.facebook.react.views.view.ReactViewGroup
 
@@ -31,6 +33,9 @@ class DialogRootViewGroup(
   private val jSTouchDispatcher = JSTouchDispatcher(this)
   private var jSPointerDispatcher: JSPointerDispatcher? = null
   private var sizeChangeListener: OnSizeChangeListener? = null
+
+  /** Whether the current gesture started inside a horizontal ScrollView. */
+  private var touchInHorizontalScrollView = false
 
   var eventDispatcher: EventDispatcher? = null
 
@@ -71,6 +76,12 @@ class DialogRootViewGroup(
     get() = context as ThemedReactContext
 
   override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+      touchInHorizontalScrollView =
+        TouchTargetHelper
+          .findTargetPathAndCoordinatesForTouch(event.x, event.y, this, FloatArray(2))
+          .any { it.getView() is HorizontalScrollView }
+    }
     eventDispatcher?.let { jSTouchDispatcher.handleTouchEvent(event, it) }
     eventDispatcher?.let { jSPointerDispatcher?.handleMotionEvent(event, it, true) }
     return super.onInterceptTouchEvent(event)
@@ -114,7 +125,14 @@ class DialogRootViewGroup(
   }
 
   override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
-    // No-op - override in order to still receive events to onInterceptTouchEvent
-    // even when some other view disallow that
+    /*
+     * Never set our own flag, so onInterceptTouchEvent keeps dispatching JS touches. A
+     * horizontal ScrollView's request is passed up so the sheet doesn't also drag when the
+     * swipe drifts vertically. Vertical scrollers' requests aren't: the sheet takes over
+     * from those through nested scrolling, and blocking it would stop a fling dismissing it.
+     */
+    if (touchInHorizontalScrollView) {
+      parent?.requestDisallowInterceptTouchEvent(disallowIntercept)
+    }
   }
 }
