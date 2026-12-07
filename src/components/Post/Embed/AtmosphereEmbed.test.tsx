@@ -229,18 +229,25 @@ it.each([
   },
 )
 
-// TODO: add the non-matching case once the link pattern lands.
-it.each([undefined, 'https://owner.test/cover.jpg' as const])(
-  'uses the post link thumbnail for an article (image: %s)',
-  image => {
-    const thumb = 'https://cdn.test/thumb.jpg' as const
+it.each([
+  {image: undefined, link: external.uri, expected: 'thumb'},
+  {image: 'cover', link: `${external.uri}/l-quote/1_0-1_20`, expected: 'thumb'},
+  {image: 'cover', link: external.uri, expected: 'cover'},
+] as const)(
+  'uses the $expected for an article (image: $image, link: $link)',
+  ({image, link, expected}) => {
+    const thumb = 'https://cdn.test/thumb.jpg'
+    const cover = 'https://owner.test/cover.jpg'
     render(
       <Embed
-        embed={{...embed({...article, image}), external: {...external, thumb}}}
+        embed={{
+          ...embed({...article, image: image && cover}),
+          external: {...external, uri: link, thumb},
+        }}
       />,
     )
     expect(screen.getByTestId('document').props.view).toMatchObject({
-      image: thumb,
+      image: expected === 'thumb' ? thumb : cover,
     })
   },
 )

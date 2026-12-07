@@ -330,12 +330,12 @@ describe('toActivityRows post images', () => {
   function linkPost({
     refs = [DOCUMENT],
     labels = [],
-    thumb = THUMB,
+    link = 'https://debbie.leaflet.pub/post',
     embed,
   }: {
     refs?: string[]
     labels?: string[]
-    thumb?: string
+    link?: string
     embed?: app.bsky.feed.defs.PostView['embed']
   } = {}): app.bsky.feed.defs.PostView {
     const uri = recordUri(paul, 'app.bsky.feed.post')
@@ -350,10 +350,10 @@ describe('toActivityRows post images', () => {
       embed: embed ?? {
         $type: 'app.bsky.embed.external#view',
         external: {
-          uri: 'https://debbie.leaflet.pub/post',
+          uri: link,
           title: '',
           description: '',
-          thumb,
+          thumb: THUMB,
           associatedRefs: refs.map(ref => ({uri: ref, cid: 'bafycid'})),
         },
       },
@@ -382,24 +382,23 @@ describe('toActivityRows post images', () => {
     expect(row.moderation.blur).toBe(false)
   })
 
-  // TODO: add the non-matching case once the link pattern lands.
-  it('prefers the linked post card image when the link matches', () => {
+  it('keeps the article image and ignores the post moderation', () => {
     const row = cardWithPost(
-      linkPost(),
-      article(undefined, {image: 'https://cdn.example.com/cover.jpg'}),
-    )
-    expect(row.content.view).toMatchObject({image: THUMB})
-  })
-
-  it('keeps the article image and ignores the post moderation without a post thumbnail', () => {
-    const row = cardWithPost(
-      linkPost({labels: ['graphic-media'], thumb: ''}),
+      linkPost({labels: ['graphic-media']}),
       article(undefined, {image: 'https://cdn.example.com/cover.jpg'}),
     )
     expect(row.content.view).toMatchObject({
       image: 'https://cdn.example.com/cover.jpg',
     })
     expect(row.moderation.blur).toBe(false)
+  })
+
+  it('prefers the linked post card image for a quote link', () => {
+    const row = cardWithPost(
+      linkPost({link: 'https://debbie.leaflet.pub/post/l-quote/1_0-1_20'}),
+      article(undefined, {image: 'https://cdn.example.com/cover.jpg'}),
+    )
+    expect(row.content.view).toMatchObject({image: THUMB})
   })
 
   it.each([

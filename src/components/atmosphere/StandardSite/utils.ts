@@ -28,12 +28,28 @@ export function isStandardSiteEmbed(
 }
 
 /**
- * Post links whose thumbnail should replace the article's own image.
- *
- * TODO: match the real path pattern(s). Until then every link qualifies.
+ * Paths of links that share a quoted passage. These platforms render the
+ * quote into the link's og:image, so it beats the article's cover image.
+ * Matched on path alone, since all of them support custom domains.
  */
-function prefersPostLinkThumb(_url: string) {
-  return true
+const QUOTE_LINK_PATHS = [
+  // Leaflet: /<document>/l-quote/<range>
+  /\/l-quote\//,
+  // Offprint: /a/<article>/q/<range>
+  /\/q\/[^/]+\/?$/,
+  // pckt: /<post>/<startOffset>/<endOffset>
+  /\/\d+\/\d+\/?$/,
+]
+
+/** Post links whose thumbnail should replace the article's own image. */
+function prefersPostLinkThumb(url: string) {
+  let pathname: string
+  try {
+    pathname = new URL(url).pathname
+  } catch {
+    return false
+  }
+  return QUOTE_LINK_PATHS.some(pattern => pattern.test(pathname))
 }
 
 /**
