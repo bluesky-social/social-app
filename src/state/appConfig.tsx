@@ -1,4 +1,4 @@
-import {createContext, useContext} from 'react'
+import {createContext, useContext, useEffect} from 'react'
 import {QueryClient, useQuery} from '@tanstack/react-query'
 
 import {STALE} from '#/state/queries'
@@ -48,6 +48,11 @@ async function fetchAppConfig(): Promise<AppConfigResponse | null> {
 const Context = createContext<AppConfigResponse>(DEFAULT_APP_CONFIG_RESPONSE)
 
 export function Provider({children}: React.PropsWithChildren<{}>) {
+  useEffect(() => {
+    qc.mount()
+    return () => qc.unmount()
+  }, [])
+
   const {data} = useQuery<AppConfigResponse | null>(
     {
       staleTime: STALE.MINUTES.FIVE,
