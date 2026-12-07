@@ -17,7 +17,8 @@ actions like Copy link and the system share sheet.
 ## Share platforms
 
 The apps the sheet can share to, like Messages, WhatsApp and Telegram. The
-row only shows apps that are installed.
+row only shows apps that are installed. Germ DM has no URL scheme on iOS, so
+there it shows when the signed-in account has a Germ declaration.
 
 - `catalog.ts` lists every app: its name, how to detect it, and how to open it
   with the link. Array order is the default display order.
