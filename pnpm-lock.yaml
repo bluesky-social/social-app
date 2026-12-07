@@ -276,8 +276,8 @@ importers:
         specifier: 0.3.3
         version: 0.3.3(expo@58.0.23)(react-native@0.88.1(patch_hash=f3600467b577e319e2611f9fa8c97e12826db682ce562f6e5c548439e777d4ce)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@bsky/sdk':
-        specifier: 1.5.0
-        version: 1.5.0(@atproto/lex@0.3.8)
+        specifier: 1.7.0
+        version: 1.7.0(@atproto/lex@0.3.8)
       '@emoji-mart/data':
         specifier: ^1.2.1
         version: 1.2.1
@@ -1843,8 +1843,8 @@ packages:
       react: '*'
       react-native: '*'
 
-  '@bsky/sdk@1.5.0':
-    resolution: {integrity: sha512-Al2FINxjBckRAxxDbQCsXTTcrW37xE9YEgQ6kK1dNDvqjtKh5IrmD8EVO55ACf3Ds+hKMIZlDPeBx1lKRwp9ig==}
+  '@bsky/sdk@1.7.0':
+    resolution: {integrity: sha512-Y/2t3sHOPkXEhCRv1f0uQ4b5Fu1hf8BMbCeEKg4fqHrbUMrwEkr8lqdkEMvGyxbUed8af9auyv45PDIWg1gNjA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@atproto/lex': ^0.3.0
@@ -11121,7 +11121,7 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.1(patch_hash=f3600467b577e319e2611f9fa8c97e12826db682ce562f6e5c548439e777d4ce)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
 
-  '@bsky/sdk@1.5.0(@atproto/lex@0.3.8)':
+  '@bsky/sdk@1.7.0(@atproto/lex@0.3.8)':
     dependencies:
       '@atproto-labs/handle-resolver': 0.4.8
       '@atproto/lex': 0.3.8

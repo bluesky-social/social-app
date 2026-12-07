@@ -15,6 +15,7 @@ import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {usePostViewTracking} from '#/lib/hooks/usePostViewTracking'
 import {useSetPostTitle} from '#/lib/hooks/useSetPostTitle'
+import {usePreferencesQuery} from '#/state/queries/preferences'
 import {type ThreadViewOption} from '#/state/queries/preferences/useThreadPreferences'
 import {
   PostThreadContextProvider,
@@ -67,7 +68,11 @@ const CHILDREN_CHUNK_SIZE = 50
 
 export function PostThread({uri}: {uri: string}) {
   const ax = useAnalytics()
-  const showViewCount = ax.features.enabled(ax.features.PostViewCountsEnable)
+  const {data: preferences} = usePreferencesQuery()
+  const showViewCount =
+    ax.features.enabled(ax.features.PostViewCountsEnable) &&
+    !!preferences &&
+    preferences.bskyAppState.hidePostViewCounts !== true
   const {gtMobile} = useBreakpoints()
   const {hasSession} = useSession()
   const initialNumToRender = useInitialNumToRender()
