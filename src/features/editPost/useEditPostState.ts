@@ -5,6 +5,7 @@ import {useSession} from '#/state/session'
 import {useAnalytics} from '#/analytics'
 import {IS_DEV} from '#/env'
 import {type app} from '#/lexicons'
+import {useIsEditUnconfirmed} from './unconfirmedEdits'
 import {getAccountEditEligibility, getEditTimeRemaining} from './util'
 
 export type EditPostState =
@@ -21,7 +22,9 @@ export function useEditPostState(
   const isDevEnv = isLocalDevEnv(currentAccount?.service)
   const isEnabled =
     ax.features.enabled(ax.features.PostEditingEnable) || isDevEnv
-  const isEditable = isAuthor && isEnabled && !post.editedAt
+  const isEditUnconfirmed = useIsEditUnconfirmed(post.uri)
+  const isEditable =
+    isAuthor && isEnabled && !post.editedAt && !isEditUnconfirmed
   const {data: profile} = useProfileQuery({
     did: isEditable ? currentAccount?.did : undefined,
   })

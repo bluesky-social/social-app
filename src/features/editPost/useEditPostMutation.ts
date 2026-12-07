@@ -9,6 +9,7 @@ import {updatePostShadow} from '#/state/cache/post-shadow'
 import {useAppviewClient, usePdsClient} from '#/state/session'
 import {app, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
+import {markEditUnconfirmed} from './unconfirmedEdits'
 import {withImageAltText, withViewImageAltText} from './util'
 
 export class PostChangedError extends Error {
@@ -117,6 +118,7 @@ export function useEditPostMutation() {
           }),
       )
       if (!accepted) {
+        markEditUnconfirmed(post.uri)
         throw new EditNotConfirmedError()
       }
 
