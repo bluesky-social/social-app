@@ -125,8 +125,9 @@ const APPEARANCE: Record<SharePlatformId, BrandAppearance> = {
   messenger: {
     icon: Messenger,
     color: '#0866FF',
-    scale: 0.467,
-    center: [11.97, 11.93],
+    // Its SVG has a margin, or Android clips the glyph's edges
+    scale: 0.506,
+    center: [11.97, 11.94],
   },
   line: {
     icon: Line,

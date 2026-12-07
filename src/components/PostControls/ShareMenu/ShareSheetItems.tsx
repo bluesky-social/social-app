@@ -110,6 +110,7 @@ export function ShareSheetItems({
           }),
           accessibilityLabel: l`Share to Instagram Story`,
           appearance: INSTAGRAM_APPEARANCE,
+          before: 'facebook',
           onPress: () => openPostImage('story'),
         },
       ]
@@ -120,7 +121,7 @@ export function ShareSheetItems({
         {
           id: 'shareAsImage',
           label: l({
-            message: 'Image',
+            message: 'As image',
             comment:
               'Share menu item that turns the post into a picture to share or save',
           }),

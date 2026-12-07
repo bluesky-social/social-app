@@ -492,7 +492,7 @@ function StoryCard({
          * elevation shadows out of captures. Small enough to fade out within
          * the card-only image's margin.
          */
-        boxShadow: '0 4px 16px rgba(0, 40, 120, 0.2)',
+        boxShadow: '0 4px 16px rgba(0, 40, 120, 0.1)',
       }}>
       <Butterfly />
       <View
