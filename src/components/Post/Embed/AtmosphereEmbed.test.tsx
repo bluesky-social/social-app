@@ -230,11 +230,16 @@ it.each([
 )
 
 it.each([
-  {image: undefined, link: external.uri, expected: 'thumb'},
   {image: 'cover', link: `${external.uri}/l-quote/1_0-1_20`, expected: 'thumb'},
+  {
+    image: undefined,
+    link: `${external.uri}/l-quote/1_0-1_20`,
+    expected: 'thumb',
+  },
   {image: 'cover', link: external.uri, expected: 'cover'},
+  {image: undefined, link: external.uri, expected: undefined},
 ] as const)(
-  'uses the $expected for an article (image: $image, link: $link)',
+  'uses the $expected image for an article (image: $image, link: $link)',
   ({image, link, expected}) => {
     const thumb = 'https://cdn.test/thumb.jpg'
     const cover = 'https://owner.test/cover.jpg'
@@ -246,9 +251,9 @@ it.each([
         }}
       />,
     )
-    expect(screen.getByTestId('document').props.view).toMatchObject({
-      image: expected === 'thumb' ? thumb : cover,
-    })
+    expect(screen.getByTestId('document').props.view).toEqual(
+      expect.objectContaining({image: expected && {thumb, cover}[expected]}),
+    )
   },
 )
 

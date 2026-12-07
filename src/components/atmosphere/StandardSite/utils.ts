@@ -53,18 +53,17 @@ function prefersPostLinkThumb(url: string) {
 }
 
 /**
- * Swaps in the thumbnail from the post's link card when the article has no
- * image, or when the link matches `prefersPostLinkThumb`. Returns the same
- * view when nothing changes, so callers can tell whether the image was
- * borrowed.
+ * Articles show the document's own image (or none), except that a quote link
+ * (see `prefersPostLinkThumb`) with a thumbnail shows that thumbnail instead.
+ * Returns the same view when nothing changes, so callers can tell whether the
+ * image was borrowed.
  */
 export function withPostLinkThumb(
   view: app.bsky.embed.external.ViewArticle,
   link: app.bsky.embed.external.ViewExternal,
 ): app.bsky.embed.external.ViewArticle {
   const {thumb, uri} = link
-  if (!thumb || thumb === view.image) return view
-  if (view.image && !prefersPostLinkThumb(uri)) return view
+  if (!thumb || thumb === view.image || !prefersPostLinkThumb(uri)) return view
   return {...view, image: thumb}
 }
 

@@ -269,9 +269,10 @@ function toCardRow(
 }
 
 /**
- * Articles can borrow the link card image from their linked Bluesky post, if
- * that card points at this document (see `withPostLinkThumb`). The post is
- * returned so its media moderation applies to the borrowed image.
+ * Articles shared via a quote link can borrow the link card image from their
+ * linked Bluesky post, if that card points at this document (see
+ * `withPostLinkThumb`). The post is returned so its media moderation applies
+ * to the borrowed image.
  */
 function withPostImage(
   content: AtmosphereContent,

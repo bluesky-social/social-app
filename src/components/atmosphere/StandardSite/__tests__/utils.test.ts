@@ -151,14 +151,28 @@ describe('withPostLinkThumb', () => {
     'https://news.offprint.app/a/3my6obmsl6t23-a-new-editor',
     'https://example.com/2024/quote',
     'not a url',
-  ])('keeps the article image for other links: %s', uri => {
-    const view = makeArticle({image: cover})
-    expect(withPostLinkThumb(view, link(uri))).toBe(view)
+  ])('keeps the article image, or lack of one, for other links: %s', uri => {
+    for (const view of [makeArticle({image: cover}), makeArticle()]) {
+      expect(withPostLinkThumb(view, link(uri))).toBe(view)
+    }
   })
 
-  it('uses the thumbnail when the article has no image', () => {
+  it('uses the thumbnail of a quote link when the article has no image', () => {
     expect(
-      withPostLinkThumb(makeArticle(), link('https://example.com/post')).image,
+      withPostLinkThumb(
+        makeArticle(),
+        link('https://news.offprint.app/a/3my6obmsl6t23/q/2:0-40'),
+      ).image,
     ).toBe(thumb)
+  })
+
+  it('keeps the article image for a quote link without a thumbnail', () => {
+    const view = makeArticle({image: cover})
+    expect(
+      withPostLinkThumb(view, {
+        ...link('https://news.offprint.app/a/3my6obmsl6t23/q/2:0-40'),
+        thumb: undefined,
+      }),
+    ).toBe(view)
   })
 })
