@@ -383,11 +383,18 @@ function Inner({
         />
 
         <Prompt.Outer control={timeUpPromptControl} onClose={closeComposer}>
-          <View style={[a.align_center, a.pb_lg]}>
+          <View style={[a.align_center, a.pt_lg, a.pb_lg]}>
             <Hourglass />
           </View>
           <Prompt.Content>
-            <Prompt.TitleText style={[a.text_center]}>
+            <Prompt.TitleText
+              style={[
+                a.self_center,
+                a.text_center,
+                a.pb_lg,
+                // Narrow enough to break into two even lines, without an orphan
+                {maxWidth: 240},
+              ]}>
               <Trans>The time for making edits has ended.</Trans>
             </Prompt.TitleText>
           </Prompt.Content>
