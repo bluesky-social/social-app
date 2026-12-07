@@ -130,6 +130,16 @@ function Inner({
     !isTimeUp &&
     !isPending
 
+  const hasHandledTimeUp = useRef(false)
+  /*
+   * On iOS the composer stays mounted while its sheet slides out, so make sure
+   * the time running out meanwhile doesn't open the prompt on a closing sheet
+   */
+  const close = () => {
+    hasHandledTimeUp.current = true
+    closeComposer()
+  }
+
   const onPressCancel = () => {
     if (isPending) return
     if (textInputRef.current?.maybeClosePopup()) return
@@ -138,7 +148,7 @@ function Inner({
       Keyboard.dismiss()
       discardPromptControl.open()
     } else {
-      closeComposer()
+      close()
     }
   }
 
@@ -154,7 +164,6 @@ function Inner({
     return () => sub.remove()
   })
 
-  const hasHandledTimeUp = useRef(false)
   useEffect(() => {
     if (!isTimeUp || isPending || hasHandledTimeUp.current) return
     hasHandledTimeUp.current = true
@@ -176,7 +185,7 @@ function Inner({
       {
         onSuccess: () => {
           Toast.show(l`Your post was edited`, {type: 'success'})
-          closeComposer()
+          close()
         },
         onError: err => {
           if (err instanceof PostChangedError) {
@@ -189,7 +198,7 @@ function Inner({
               l`We couldn’t confirm your edit went through. Refresh in a moment to check whether it saved.`,
               {type: 'warning'},
             )
-            closeComposer()
+            close()
           } else {
             Toast.show(l`Something went wrong. Please try again.`, {
               type: 'error',
@@ -393,7 +402,7 @@ function Inner({
           description={l`Your post will stay as it was.`}
           confirmButtonCta={l`Discard`}
           confirmButtonColor="negative"
-          onConfirm={() => closeComposer()}
+          onConfirm={close}
         />
 
         <Prompt.Outer control={timeUpPromptControl} onClose={closeComposer}>
