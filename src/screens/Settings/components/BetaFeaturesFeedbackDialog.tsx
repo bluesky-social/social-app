@@ -1,12 +1,12 @@
 import {useState} from 'react'
 import {View} from 'react-native'
-import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useMutation} from '@tanstack/react-query'
 
 import {logger} from '#/logger'
 import {Sentry} from '#/logger/sentry/lib'
 import {useSession} from '#/state/session'
+import {CharProgress} from '#/view/com/composer/char-progress/CharProgress'
 import {atoms as a, useTheme, web} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
@@ -100,7 +100,6 @@ function BetaFeaturesFeedbackDialogInner({
     },
   })
 
-  const remaining = MAX_FEEDBACK_LENGTH - feedback.length
   const canSubmit =
     !!selectedFeatureKey && feedback.trim().length > 0 && !isPending
 
@@ -141,32 +140,30 @@ function BetaFeaturesFeedbackDialogInner({
             />
           </Select.Root>
         )}
-        <View style={[a.gap_xs]}>
-          <Text
-            accessibilityLabel={plural(remaining, {
-              one: '# character remaining',
-              other: '# characters remaining',
-            })}
-            accessibilityHint=""
-            style={[
-              a.text_sm,
-              a.text_right,
-              t.atoms.text_contrast_medium,
-              {fontVariant: ['tabular-nums']},
-            ]}>
-            {remaining}
-          </Text>
+        <View>
           <Dialog.Input
             multiline
             autoFocus
             numberOfLines={5}
             label={l`Share your thoughts…`}
+            style={{paddingRight: 60}}
             value={feedback}
             maxLength={MAX_FEEDBACK_LENGTH}
             onChangeText={value =>
               setFeedback(value.slice(0, MAX_FEEDBACK_LENGTH))
             }
           />
+          <View
+            style={[
+              a.absolute,
+              a.flex_row,
+              a.align_center,
+              a.pr_md,
+              a.pb_sm,
+              {bottom: 0, right: 0},
+            ]}>
+            <CharProgress count={feedback.length} max={MAX_FEEDBACK_LENGTH} />
+          </View>
         </View>
         <View style={[a.gap_sm]}>
           <Button
