@@ -17,8 +17,8 @@ actions like Copy link and the system share sheet.
 ## Share platforms
 
 The apps the sheet can share to, like Messages, WhatsApp and Telegram. The
-row only shows apps that are installed, except Germ DM, which is always shown
-(see `AppLinkSharePlatform` in `catalog.ts`).
+row only shows apps that are installed. Germ DM has no URL scheme on iOS, so
+there it shows when the signed-in account has a Germ declaration.
 
 - `catalog.ts` lists every app: its name, how to detect it, and how to open it
   with the link. Array order is the default display order.
@@ -27,9 +27,7 @@ row only shows apps that are installed, except Germ DM, which is always shown
 - `share.ts` opens an app with the link. Most apps take a link that fills it
   in. For apps with no such link, Android sends it to the app's own share
   screen (`directShare`), and iOS copies the link and opens the app so the
-  person pastes it (`copyAndOpen`). Apps with a `storeUrl` open their link
-  only if the app takes it as a universal or app link, and otherwise open
-  the app's store page.
+  person pastes it (`copyAndOpen`).
 
 ### What a change needs
 

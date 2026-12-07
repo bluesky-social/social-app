@@ -35,7 +35,7 @@ describe('SHARE_PLATFORMS', () => {
 
   it('gives every Android platform a way to be detected', () => {
     for (const p of SHARE_PLATFORMS) {
-      if (!p.android || 'storeUrl' in p.android) continue
+      if (!p.android) continue
       expect(p.android.packages?.length || p.android.scheme).toBeTruthy()
     }
   })

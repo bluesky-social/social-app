@@ -16,28 +16,6 @@ export type ShareContent = {
 
 type GetShareUrl = (content: ShareContent) => string
 
-/**
- * For apps that can't be detected, like Germ, which has no URL scheme on iOS.
- * Always shown: the share link must be a universal link (iOS) or verified app
- * link (Android), which opens only if the app takes it. Otherwise the app's
- * store page opens, so the person can get it, or the share link opens in the
- * browser if there's no store app (e.g. the iOS Simulator).
- */
-export type AppLinkSharePlatform = {
-  scheme?: never
-  packages?: never
-  getShareUrl: GetShareUrl
-  /**
-   * Must open the store app directly (`itms-apps:` on iOS, `market:` on
-   * Android), so it fails rather than opening a browser page when there's no
-   * store app.
-   */
-  storeUrl: string
-  copyAndOpen?: never
-  pasteFallback?: never
-  directShare?: never
-}
-
 export type IOSSharePlatform =
   | ({
       /**
@@ -45,6 +23,7 @@ export type IOSSharePlatform =
        * which allows at most 50. Also opens the app for `copyAndOpen`.
        */
       scheme: string
+      associated?: never
     } & (
       | {
           getShareUrl: GetShareUrl
@@ -66,7 +45,18 @@ export type IOSSharePlatform =
           copyAndOpen: true
         }
     ))
-  | AppLinkSharePlatform
+  | {
+      scheme?: never
+      /**
+       * For apps with no URL scheme to detect. Shown when the signed-in
+       * account's profile has this associated record, e.g. a Germ
+       * declaration. The share link should be a universal link.
+       */
+      associated: 'germ'
+      getShareUrl: GetShareUrl
+      copyAndOpen?: never
+      pasteFallback?: never
+    }
 
 export type AndroidSharePlatform =
   | {
@@ -96,7 +86,6 @@ export type AndroidSharePlatform =
        */
       directShare: true
     }
-  | AppLinkSharePlatform
 
 export type SharePlatform = {
   /** Stable key, used in analytics and remote config. */
@@ -109,9 +98,6 @@ export type SharePlatform = {
 }
 
 const enc = encodeURIComponent
-
-const germShareUrl: GetShareUrl = ({url}) =>
-  `https://germdm.app/s/#url=${enc(url)}`
 
 /**
  * In default display order, by where people share posts today.
@@ -184,12 +170,12 @@ const CATALOG = [
     id: 'germ',
     label: 'Germ DM',
     ios: {
-      getShareUrl: germShareUrl,
-      storeUrl: 'itms-apps://apps.apple.com/app/id6446882771',
+      associated: 'germ',
+      getShareUrl: ({url}) => `https://germdm.app/s/#url=${enc(url)}`,
     },
     android: {
-      getShareUrl: germShareUrl,
-      storeUrl: 'market://details?id=com.germnetwork.germdm',
+      packages: ['com.germnetwork.germdm'],
+      getShareUrl: ({url}) => `https://germdm.app/s/#url=${enc(url)}`,
     },
   },
   {

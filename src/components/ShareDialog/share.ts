@@ -1,10 +1,9 @@
 import {Linking} from 'react-native'
 import * as Clipboard from 'expo-clipboard'
-import {AppLink, Share} from '@bsky.app/expo-bluesky-swiss-army'
+import {Share} from '@bsky.app/expo-bluesky-swiss-army'
 
 import {IS_ANDROID, IS_IOS} from '#/env'
 import {
-  type AppLinkSharePlatform,
   getSharePlatform,
   type ShareContent,
   type SharePlatformId,
@@ -98,15 +97,6 @@ export async function openSharePlatform(
   } = {},
 ): Promise<OpenSharePlatformResult> {
   const platform = getSharePlatform(id)
-  const osPlatform = IS_IOS
-    ? platform.ios
-    : IS_ANDROID
-      ? platform.android
-      : undefined
-
-  if (osPlatform && 'storeUrl' in osPlatform) {
-    return await openAppLinkOrStore(osPlatform, content)
-  }
 
   if (IS_IOS && platform.ios) {
     const ios = platform.ios
@@ -155,28 +145,4 @@ export async function openSharePlatform(
     'unsupported',
     `${id} is not supported on this platform`,
   )
-}
-
-/**
- * Opens the share link in the app if it's installed, or its store page if not.
- * Without a store app, the share link opens in the browser instead, where the
- * app's own page can offer the download.
- */
-async function openAppLinkOrStore(
-  platform: AppLinkSharePlatform,
-  content: ShareContent,
-): Promise<OpenSharePlatformResult> {
-  const shareUrl = platform.getShareUrl(content)
-  const opened = await step(
-    'openUrl',
-    () => AppLink.tryOpen(shareUrl),
-    shareUrl,
-  )
-  if (opened) return {copiedLink: false}
-  try {
-    await Linking.openURL(platform.storeUrl)
-  } catch {
-    await step('openStore', () => Linking.openURL(shareUrl), shareUrl)
-  }
-  return {copiedLink: false}
 }

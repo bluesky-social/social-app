@@ -1,6 +1,6 @@
 import {Linking} from 'react-native'
 import * as Clipboard from 'expo-clipboard'
-import {AppLink, Share} from '@bsky.app/expo-bluesky-swiss-army'
+import {Share} from '@bsky.app/expo-bluesky-swiss-army'
 import {beforeEach, describe, expect, it, jest} from '@jest/globals'
 
 import {
@@ -24,7 +24,6 @@ jest.mock('#/env', () => ({
 jest.mock('expo-clipboard', () => ({setUrlAsync: jest.fn()}))
 
 jest.mock('@bsky.app/expo-bluesky-swiss-army', () => ({
-  AppLink: {tryOpen: jest.fn()},
   Share: {getInstalledPackages: jest.fn(), shareTextToPackage: jest.fn()},
 }))
 
@@ -98,35 +97,6 @@ describe('openSharePlatform', () => {
     jest.mocked(Share.getInstalledPackages).mockResolvedValue([])
     await expect(openSharePlatform('signal', content)).rejects.toThrow(
       'not installed',
-    )
-  })
-
-  it('opens Germ with the post link when it is installed', async () => {
-    mockOS = 'ios'
-    jest.mocked(AppLink.tryOpen).mockResolvedValue(true)
-    await openSharePlatform('germ', content)
-    expect(AppLink.tryOpen).toHaveBeenCalledWith(
-      `https://germdm.app/s/#url=${encodeURIComponent(content.url)}`,
-    )
-    expect(openURL).not.toHaveBeenCalled()
-  })
-
-  it('opens the store page when Germ is not installed', async () => {
-    mockOS = 'android'
-    jest.mocked(AppLink.tryOpen).mockResolvedValue(false)
-    await openSharePlatform('germ', content)
-    expect(openURL).toHaveBeenCalledWith(
-      'market://details?id=com.germnetwork.germdm',
-    )
-  })
-
-  it('opens the Germ link in the browser when there is no store app', async () => {
-    mockOS = 'ios'
-    jest.mocked(AppLink.tryOpen).mockResolvedValue(false)
-    openURL.mockRejectedValueOnce(new Error('no handler'))
-    await openSharePlatform('germ', content)
-    expect(openURL).toHaveBeenLastCalledWith(
-      `https://germdm.app/s/#url=${encodeURIComponent(content.url)}`,
     )
   })
 
