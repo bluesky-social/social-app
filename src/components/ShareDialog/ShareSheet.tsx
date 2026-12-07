@@ -38,7 +38,7 @@ type ShareSheetProps = {
   /** Extra actions after "Copy link", e.g. a post's Save toggle. */
   actions?: ShareAction[]
   /**
-   * Brand tiles before the installed apps, e.g. a post's Instagram Story.
+   * Brand tiles among the installed apps, e.g. a post's Instagram Story.
    * Hidden with the apps for logged-in-only subjects.
    */
   appTiles?: ShareAppTile[]
