@@ -10,6 +10,7 @@ import {
   isActorHidden,
   isModerationHidden,
 } from '#/components/atmosphere/moderation'
+import {withPostLinkThumb} from '#/components/atmosphere/StandardSite/utils'
 import {app, place, site, social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {moderateActivity} from './moderation'
@@ -268,25 +269,23 @@ function toCardRow(
 }
 
 /**
- * Articles without a cover image borrow the link card image from their linked
- * Bluesky post, if that card points at this document. The post is returned so
- * its media moderation applies to the borrowed image.
+ * Articles can borrow the link card image from their linked Bluesky post, if
+ * that card points at this document (see `withPostLinkThumb`). The post is
+ * returned so its media moderation applies to the borrowed image.
  */
 function withPostImage(
   content: AtmosphereContent,
   {ref, bskyPostView}: Subject,
 ): {content: AtmosphereContent; imagePost?: app.bsky.feed.defs.PostView} {
-  if (content.type !== 'article' || content.view.image) return {content}
+  if (content.type !== 'article') return {content}
   const embed = bskyPostView?.embed
   if (!bsky.isType(app.bsky.embed.external.view, embed)) return {content}
-  const {thumb, associatedRefs} = embed.external
-  if (!thumb || !associatedRefs?.some(({uri}) => uri === ref.uri)) {
+  if (!embed.external.associatedRefs?.some(({uri}) => uri === ref.uri)) {
     return {content}
   }
-  return {
-    content: {...content, view: {...content.view, image: thumb}},
-    imagePost: bskyPostView,
-  }
+  const view = withPostLinkThumb(content.view, embed.external)
+  if (view === content.view) return {content}
+  return {content: {...content, view}, imagePost: bskyPostView}
 }
 
 /** The content each collection's activities target. */

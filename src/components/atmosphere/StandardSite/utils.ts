@@ -27,6 +27,31 @@ export function isStandardSiteEmbed(
   return view.associatedRefs?.some(ref => isStandardSiteUri(ref))
 }
 
+/**
+ * Post links whose thumbnail should replace the article's own image.
+ *
+ * TODO: match the real path pattern(s). Until then every link qualifies.
+ */
+function prefersPostLinkThumb(_url: string) {
+  return true
+}
+
+/**
+ * Swaps in the thumbnail from the post's link card when the article has no
+ * image, or when the link matches `prefersPostLinkThumb`. Returns the same
+ * view when nothing changes, so callers can tell whether the image was
+ * borrowed.
+ */
+export function withPostLinkThumb(
+  view: app.bsky.embed.external.ViewArticle,
+  link: app.bsky.embed.external.ViewExternal,
+): app.bsky.embed.external.ViewArticle {
+  const {thumb, uri} = link
+  if (!thumb || thumb === view.image) return view
+  if (view.image && !prefersPostLinkThumb(uri)) return view
+  return {...view, image: thumb}
+}
+
 /** Normalizes to opaque hex so contrast checks match the rendered colors. */
 export function getPublicationTheme(
   view: app.bsky.embed.external.ViewArticlePublication,

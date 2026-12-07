@@ -330,10 +330,12 @@ describe('toActivityRows post images', () => {
   function linkPost({
     refs = [DOCUMENT],
     labels = [],
+    thumb = THUMB,
     embed,
   }: {
     refs?: string[]
     labels?: string[]
+    thumb?: string
     embed?: app.bsky.feed.defs.PostView['embed']
   } = {}): app.bsky.feed.defs.PostView {
     const uri = recordUri(paul, 'app.bsky.feed.post')
@@ -351,7 +353,7 @@ describe('toActivityRows post images', () => {
           uri: 'https://debbie.leaflet.pub/post',
           title: '',
           description: '',
-          thumb: THUMB,
+          thumb,
           associatedRefs: refs.map(ref => ({uri: ref, cid: 'bafycid'})),
         },
       },
@@ -380,9 +382,18 @@ describe('toActivityRows post images', () => {
     expect(row.moderation.blur).toBe(false)
   })
 
-  it('keeps the article image and ignores the post moderation', () => {
+  // TODO: add the non-matching case once the link pattern lands.
+  it('prefers the linked post card image when the link matches', () => {
     const row = cardWithPost(
-      linkPost({labels: ['graphic-media']}),
+      linkPost(),
+      article(undefined, {image: 'https://cdn.example.com/cover.jpg'}),
+    )
+    expect(row.content.view).toMatchObject({image: THUMB})
+  })
+
+  it('keeps the article image and ignores the post moderation without a post thumbnail', () => {
+    const row = cardWithPost(
+      linkPost({labels: ['graphic-media'], thumb: ''}),
       article(undefined, {image: 'https://cdn.example.com/cover.jpg'}),
     )
     expect(row.content.view).toMatchObject({

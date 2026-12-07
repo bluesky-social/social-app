@@ -229,6 +229,22 @@ it.each([
   },
 )
 
+// TODO: add the non-matching case once the link pattern lands.
+it.each([undefined, 'https://owner.test/cover.jpg' as const])(
+  'uses the post link thumbnail for an article (image: %s)',
+  image => {
+    const thumb = 'https://cdn.test/thumb.jpg' as const
+    render(
+      <Embed
+        embed={{...embed({...article, image}), external: {...external, thumb}}}
+      />,
+    )
+    expect(screen.getByTestId('document').props.view).toMatchObject({
+      image: thumb,
+    })
+  },
+)
+
 it.each([false, true])(
   'preserves legacy rich cards with the flag off (AT provider: %s)',
   atProvider => {
