@@ -48,23 +48,34 @@ export async function compressToFit(
 }
 
 /**
- * Decodes at full size, upright. Not an `<img>`: iOS Safari draws large ones
- * from a lower resolution copy, so the output comes out blurry.
+ * Decodes at full size, upright. Prefers `createImageBitmap` over an `<img>`:
+ * iOS Safari draws large `<img>`s from a lower resolution copy, so the output
+ * comes out blurry.
  */
 async function decode(source: ImageMeta) {
   const blob = await (await fetch(source.path)).blob()
   if (blob.type === 'image/svg+xml') {
-    return decodeSvg(blob, source)
+    return decodeWithImage(blob, source)
   }
-  return createImageBitmap(blob, {imageOrientation: 'from-image'})
+  try {
+    return await createImageBitmap(blob, {imageOrientation: 'from-image'})
+  } catch {
+    /*
+     * Safari < 17.2, Chrome < 112 and Firefox < 111 reject 'from-image' (the
+     * spec renamed it from 'none'), and their defaults may ignore EXIF
+     * orientation, so fall back to an `<img>`, which always applies it.
+     */
+    return decodeWithImage(blob, source)
+  }
 }
 
 /**
- * `createImageBitmap` can't decode vector images, so SVGs are drawn with an
- * `<img>` first, at the size it gives them (or the size the picker measured,
- * if the SVG has none).
+ * Draws the image with an `<img>`, at the size it gives it (or the size the
+ * picker measured, for an SVG with none). Needed for SVGs, which
+ * `createImageBitmap` can't decode, and for browsers whose
+ * `createImageBitmap` rejects our options.
  */
-async function decodeSvg(blob: Blob, source: ImageMeta) {
+async function decodeWithImage(blob: Blob, source: ImageMeta) {
   const url = URL.createObjectURL(blob)
   try {
     const image = new Image()
