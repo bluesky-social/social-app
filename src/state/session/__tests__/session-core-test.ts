@@ -74,14 +74,18 @@ it('runs session diagnostics through beforeSend without ambient account data', a
   const beforeSend = jest.fn<
     NonNullable<ConstructorParameters<typeof BrowserClient>[0]['beforeSend']>
   >(event => event)
+  const send = jest.fn<import('@sentry/core').Transport['send']>(() =>
+    Promise.resolve({statusCode: 200}),
+  )
   const client = new BrowserClient({
     dsn: 'https://public@sentry.invalid/1',
     integrations: [],
     stackParser: () => [],
+    sendDefaultPii: true,
     sampleRate: 1,
     beforeSend,
     transport: () => ({
-      send: () => Promise.resolve({statusCode: 200}),
+      send,
       flush: () => Promise.resolve(true),
     }),
   })
@@ -97,7 +101,10 @@ it('runs session diagnostics through beforeSend without ambient account data', a
   }
   Sentry.withScope(scope => {
     scope.setClient(client)
-    scope.setUser({id: 'private-installation-id'})
+    scope.setUser({
+      id: 'private-installation-id',
+      ip_address: '203.0.113.42',
+    })
     scope.setExtra('accountDid', 'did:plc:private-account')
     scope.setContext('account', {did: 'did:plc:private-account'})
     scope.addBreadcrumb({message: 'did:plc:private-account'})
@@ -109,7 +116,7 @@ it('runs session diagnostics through beforeSend without ambient account data', a
   await client.flush()
   expect(beforeSend).toHaveBeenCalledTimes(1)
   const event = beforeSend.mock.calls[0][0]
-  expect(event).not.toHaveProperty('user')
+  expect(event.user).toEqual({ip_address: '0.0.0.0'})
   expect(event.tags?.session_diagnostic).toBe('true')
   expect(event.extra?.phase).toBe('initialization')
   expect(event.extra?.status).toBe(400)
@@ -118,6 +125,15 @@ it('runs session diagnostics through beforeSend without ambient account data', a
   expect(JSON.stringify(event)).not.toContain('did:plc:private-account')
   expect(JSON.stringify(event)).not.toContain('private rejection body')
   expect(JSON.stringify(event)).not.toContain('private-installation-id')
+  expect(send).toHaveBeenCalledTimes(1)
+  const envelope = send.mock.calls[0][0]
+  const payload = envelope[1].find(([header]) => header.type === 'event')?.[1]
+  expect(payload).toHaveProperty('user', {ip_address: '0.0.0.0'})
+  expect(payload).toHaveProperty('sdk.settings.infer_ip', 'auto')
+  expect(JSON.stringify(envelope)).not.toContain('203.0.113.42')
+  expect(JSON.stringify(envelope)).not.toContain('private-installation-id')
+  expect(JSON.stringify(envelope)).not.toContain('did:plc:private-account')
+  expect(JSON.stringify(envelope)).not.toContain('private rejection body')
 
   const capture = jest
     .spyOn(client, 'captureMessage')

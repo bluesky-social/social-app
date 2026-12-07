@@ -92,6 +92,8 @@ export function reportSessionFailure(
             release: event.release,
             dist: event.dist,
             environment: event.environment,
+            // Omitting user lets Sentry infer the real IP during ingestion.
+            user: {ip_address: '0.0.0.0'},
             tags: {
               session_diagnostic: event.tags?.session_diagnostic,
               session_phase: event.tags?.session_phase,
