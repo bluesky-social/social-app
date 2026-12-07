@@ -309,6 +309,7 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 timestamp={post.indexedAt}
                 editedAt={postShadow.editedAt}
                 postHref={postHref}
+                postUri={post.uri}
                 style={[
                   a.pb_xs,
                   maybeApplyGalleryOffsetStyles('meta', {

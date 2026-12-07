@@ -146,6 +146,7 @@ function PostVersion({
             moderation={moderation}
             timestamp={post.editedAt ?? post.indexedAt}
             postHref={postHref}
+            postUri={post.uri}
           />
           <ContentHider modui={moderation?.ui('contentView')}>
             {moderation && (

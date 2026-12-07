@@ -29,6 +29,7 @@ interface PostMetaOpts {
   author: app.bsky.actor.defs.ProfileViewBasic
   moderation: ModerationDecision | undefined
   postHref: string
+  postUri: string
   timestamp: string
   editedAt?: string
   linkDisabled?: boolean
@@ -172,7 +173,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
         </TimeElapsed>
         {opts.editedAt && (
           <EditedIcon
-            postHref={opts.postHref}
+            post={{author, uri: opts.postUri}}
             linkDisabled={opts.linkDisabled}
           />
         )}

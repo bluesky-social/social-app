@@ -346,6 +346,7 @@ const ThreadItemTreePostInner = memo(function ThreadItemTreePostInner({
                 timestamp={post.indexedAt}
                 editedAt={postShadow.editedAt}
                 postHref={postHref}
+                postUri={post.uri}
                 avatarSize={TREE_AVI_WIDTH}
                 style={[a.pb_0]}
                 showAvatar

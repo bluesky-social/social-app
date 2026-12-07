@@ -1,22 +1,29 @@
 import {View} from 'react-native'
+import {AtUri} from '@atproto/syntax'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {HITSLOP_10} from '#/lib/constants'
+import {makeProfileLink} from '#/lib/routes/links'
 import {atoms as a, native, useTheme, web} from '#/alf'
 import {Pencil_Stroke2_Corner2_Rounded as PencilIcon} from '#/components/icons/Pencil'
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 
-export function makeEditHistoryLink(postHref: string) {
-  return `${postHref}/edit-history`
+type EditedPost = {
+  author: {did: string; handle: string}
+  uri: string
+}
+
+function makeEditHistoryLink({author, uri}: EditedPost) {
+  return makeProfileLink(author, 'post', new AtUri(uri).rkey, 'edit-history')
 }
 
 export function EditedIcon({
-  postHref,
+  post,
   linkDisabled = false,
 }: {
-  postHref: string
+  post: EditedPost
   linkDisabled?: boolean
 }) {
   const t = useTheme()
@@ -36,7 +43,7 @@ export function EditedIcon({
 
   return (
     <Link
-      to={makeEditHistoryLink(postHref)}
+      to={makeEditHistoryLink(post)}
       label={l`Edited, view edit history`}
       hitSlop={HITSLOP_10}
       style={[a.self_center, a.pl_xs]}>
@@ -59,13 +66,13 @@ export function EditedIcon({
   )
 }
 
-export function EditedLabel({postHref}: {postHref: string}) {
+export function EditedLabel({post}: {post: EditedPost}) {
   const t = useTheme()
   const {t: l} = useLingui()
 
   return (
     <Link
-      to={makeEditHistoryLink(postHref)}
+      to={makeEditHistoryLink(post)}
       label={l`Edited, view edit history`}
       hitSlop={HITSLOP_10}
       style={[a.flex_row, a.align_center, a.gap_2xs]}>

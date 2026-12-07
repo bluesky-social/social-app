@@ -535,14 +535,14 @@ function ExpandedPostDetails({
   const [widths, setWidths] = useState({
     available: 0,
     date: 0,
-    count: 0,
+    meta: 0,
     reply: 0,
   })
-  const hasCount = showViewCount && widths.count > 0
-  const wrapCount =
-    hasCount &&
+  const hasMeta = widths.meta > 0
+  const wrapMeta =
+    hasMeta &&
     widths.available > 0 &&
-    widths.date + a.gap_md.gap + widths.count + widths.reply > widths.available
+    widths.date + a.gap_md.gap + widths.meta + widths.reply > widths.available
 
   const wrapReply =
     widths.reply > 0 &&
@@ -553,22 +553,31 @@ function ExpandedPostDetails({
     setWidths(prev => (prev[part] === width ? prev : {...prev, [part]: width}))
   }
 
-  const viewCount = showViewCount ? (
-    <View
-      key="count"
-      style={[
-        {maxWidth: '100%'},
-        wrapCount && !wrapReply
-          ? {width: '100%'}
-          : {marginLeft: hasCount && !wrapCount ? a.gap_md.gap : 0},
-      ]}>
+  const meta =
+    showViewCount || editedAt ? (
       <View
-        onLayout={e => measure('count', e.nativeEvent.layout.width)}
-        style={[a.flex_row, a.self_start, {maxWidth: '100%'}]}>
-        <PostViewCount key={post.uri} post={post} />
+        key="meta"
+        style={[
+          {maxWidth: '100%'},
+          wrapMeta && !wrapReply
+            ? {width: '100%'}
+            : {marginLeft: hasMeta && !wrapMeta ? a.gap_md.gap : 0},
+        ]}>
+        <View
+          onLayout={e => measure('meta', e.nativeEvent.layout.width)}
+          style={[
+            a.flex_row,
+            a.flex_wrap,
+            a.align_center,
+            a.gap_md,
+            a.self_start,
+            {maxWidth: '100%'},
+          ]}>
+          {showViewCount && <PostViewCount key={post.uri} post={post} />}
+          {editedAt && <EditedLabel post={post} />}
+        </View>
       </View>
-    </View>
-  ) : null
+    ) : null
   const reply = isRootPost ? (
     <View
       key="reply"
@@ -597,25 +606,17 @@ function ExpandedPostDetails({
             wrapReply && {width: '100%'},
             {maxWidth: '100%'},
           ]}>
-          <View
+          <Text
             onLayout={e => measure('date', e.nativeEvent.layout.width)}
-            style={[a.flex_row, a.align_center, a.gap_md, {maxWidth: '100%'}]}>
-            <Text
-              style={[a.flex_shrink, a.text_sm, t.atoms.text_contrast_medium]}>
-              {niceDate(i18n, post.indexedAt, 'dot separated')}
-            </Text>
-            {editedAt && (
-              <EditedLabel
-                postHref={makeProfileLink(
-                  post.author,
-                  'post',
-                  new AtUri(post.uri).rkey,
-                )}
-              />
-            )}
-          </View>
+            style={[
+              a.text_sm,
+              t.atoms.text_contrast_medium,
+              {maxWidth: '100%'},
+            ]}>
+            {niceDate(i18n, post.indexedAt, 'dot separated')}
+          </Text>
         </View>
-        {wrapCount && !wrapReply ? [reply, viewCount] : [viewCount, reply]}
+        {wrapMeta && !wrapReply ? [reply, meta] : [meta, reply]}
       </View>
     </View>
   )

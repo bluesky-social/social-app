@@ -210,6 +210,7 @@ function PostInner({
               timestamp={post.indexedAt}
               editedAt={post.editedAt}
               postHref={itemHref}
+              postUri={post.uri}
             />
             {replyAuthorDid !== '' && (
               <PostRepliedTo parentAuthor={replyAuthorDid} />

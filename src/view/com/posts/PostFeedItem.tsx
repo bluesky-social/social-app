@@ -428,6 +428,7 @@ let FeedItemInner = ({
               timestamp={post.indexedAt}
               editedAt={post.editedAt}
               postHref={href}
+              postUri={post.uri}
               onOpenAuthor={onOpenAuthor}
             />
             {showReplyTo &&
