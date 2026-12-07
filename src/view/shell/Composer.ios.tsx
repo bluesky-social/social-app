@@ -17,6 +17,13 @@ export function Composer() {
 
   const open = !!state
 
+  // The Modal keeps rendering while it slides out, after the state is
+  // cleared, so keep showing the edit composer until it opens again
+  const [editPost, setEditPost] = useState(state?.editPost)
+  if (state && state.editPost !== editPost) {
+    setEditPost(state.editPost)
+  }
+
   useEffect(() => {
     if (open && !IS_LIQUID_GLASS) {
       const entry = StatusBar.pushStackEntry({
@@ -52,8 +59,8 @@ export function Composer() {
           style={[a.flex_1, t.atoms.bg]}>
           <BreakpointWidthContext value={width}>
             <TooltipSheetCompatProvider>
-              {state?.editPost ? (
-                <EditPostComposer cancelRef={ref} post={state.editPost} />
+              {editPost ? (
+                <EditPostComposer cancelRef={ref} post={editPost} />
               ) : (
                 <ComposePost
                   cancelRef={ref}
