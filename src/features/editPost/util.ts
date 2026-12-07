@@ -148,7 +148,8 @@ export function getEditableImages(
 /**
  * Returns a copy of the record's embed with the given alt text, one per image.
  * Everything else in the embed is left exactly as it was, since the AppView
- * rejects edits that change anything but text, facets, langs and alt text.
+ * rejects edits that change anything but text, facets, langs, alt text and
+ * added self-labels.
  */
 export function withImageAltText(
   embed: RecordEmbed,

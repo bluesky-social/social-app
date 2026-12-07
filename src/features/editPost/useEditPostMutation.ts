@@ -27,7 +27,7 @@ export class PostChangedError extends Error {
  * The PDS saved the edit, but the AppView didn't show it in time. It may just
  * be slow, or it may have rejected the edit: it only accepts one edit, within
  * the edit window, that changes nothing but the text, facets, langs and alt
- * text.
+ * text, and adds self-labels without removing any.
  */
 export class EditNotConfirmedError extends Error {
   constructor() {
