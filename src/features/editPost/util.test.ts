@@ -2,11 +2,14 @@ import {describe, expect, it} from '@jest/globals'
 
 import {type app} from '#/lexicons'
 import {
+  canAddSelfLabels,
   EDIT_WINDOW_MS,
   formatTimeRemaining,
   getAccountEditEligibility,
   getEditableText,
   getEditTimeRemaining,
+  getSelfLabels,
+  withAddedSelfLabels,
   withImageAltText,
 } from './util'
 
@@ -153,5 +156,66 @@ describe('withImageAltText', () => {
       external: {uri: 'https://example.com', title: '', description: ''},
     } as unknown as app.bsky.feed.post.Main['embed']
     expect(withImageAltText(embed, ['x'])).toBe(embed)
+  })
+})
+
+describe('self-labels', () => {
+  const image = {
+    $type: 'app.bsky.embed.images',
+    images: [
+      {
+        alt: '',
+        image: {
+          $type: 'blob',
+          ref: {$link: 'bafkreib'},
+          mimeType: 'image/jpeg',
+          size: 1,
+        },
+      },
+    ],
+  } as unknown as app.bsky.feed.post.Main['embed']
+  const record = (
+    labels?: string[],
+    embed: app.bsky.feed.post.Main['embed'] = image,
+  ) =>
+    ({
+      $type: 'app.bsky.feed.post',
+      text: 'hi',
+      createdAt: '2026-11-26T12:00:00.000Z',
+      embed,
+      ...(labels && {
+        labels: {
+          $type: 'com.atproto.label.defs#selfLabels',
+          values: labels.map(val => ({val})),
+        },
+      }),
+    }) as app.bsky.feed.post.Main
+
+  it('offers labels on posts with media, like the regular composer', () => {
+    expect(canAddSelfLabels(record())).toBe(true)
+    expect(canAddSelfLabels({...record(), embed: undefined})).toBe(false)
+  })
+
+  it('reads the self-labels the composer knows about', () => {
+    expect(getSelfLabels(record(['nudity', 'custom']))).toEqual(['nudity'])
+    expect(getSelfLabels(record())).toEqual([])
+  })
+
+  it('only adds labels, keeping the existing ones and their order', () => {
+    expect(
+      withAddedSelfLabels(record(['custom', 'nudity']), [
+        'nudity',
+        'graphic-media',
+      ]),
+    ).toEqual({
+      $type: 'com.atproto.label.defs#selfLabels',
+      values: [{val: 'custom'}, {val: 'nudity'}, {val: 'graphic-media'}],
+    })
+  })
+
+  it('leaves the labels as they were when nothing is added', () => {
+    const original = record(['porn'])
+    expect(withAddedSelfLabels(original, ['porn'])).toBe(original.labels)
+    expect(withAddedSelfLabels(record(), [])).toBeUndefined()
   })
 })

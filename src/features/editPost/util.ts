@@ -1,7 +1,8 @@
 import {RichText} from '@bsky/sdk/richtext'
 
+import {SELF_LABELS, type SelfLabel} from '#/lib/moderation'
 import {richTextToString} from '#/lib/strings/rich-text-helpers'
-import {app} from '#/lexicons'
+import {app, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
 /**
@@ -183,4 +184,62 @@ export function withViewImageAltText(
     return {...embed, media: next as typeof embed.media}
   }
   return next
+}
+
+/**
+ * Whether the edit composer offers content warnings: the same posts as the
+ * regular composer (media or a link card), and only if any labels the post
+ * has are self-labels we can add to.
+ */
+export function canAddSelfLabels(record: app.bsky.feed.post.Main) {
+  if (
+    record.labels &&
+    !bsky.matches(com.atproto.label.defs.selfLabels, record.labels)
+  ) {
+    return false
+  }
+  const embed = record.embed
+  const media = bsky.isType(app.bsky.embed.recordWithMedia, embed)
+    ? embed.media
+    : embed
+  return (
+    bsky.isType(app.bsky.embed.images, media) ||
+    bsky.isType(app.bsky.embed.gallery, media) ||
+    bsky.isType(app.bsky.embed.video, media) ||
+    bsky.isType(app.bsky.embed.external, media)
+  )
+}
+
+export function getSelfLabels(record: app.bsky.feed.post.Main): SelfLabel[] {
+  if (!bsky.matches(com.atproto.label.defs.selfLabels, record.labels)) {
+    return []
+  }
+  return record.labels.values
+    .map(label => label.val)
+    .filter((val): val is SelfLabel =>
+      (SELF_LABELS as readonly string[]).includes(val),
+    )
+}
+
+/**
+ * The AppView rejects edits that remove a self-label, so labels are only ever
+ * added to the ones the post already has, including any we don't know.
+ */
+export function withAddedSelfLabels(
+  record: app.bsky.feed.post.Main,
+  labels: SelfLabel[],
+): app.bsky.feed.post.Main['labels'] {
+  const existing = bsky.matches(
+    com.atproto.label.defs.selfLabels,
+    record.labels,
+  )
+    ? record.labels.values
+    : []
+  const vals = new Set(existing.map(label => label.val))
+  const added = labels.filter(val => !vals.has(val))
+  if (added.length === 0) return record.labels
+  return {
+    $type: 'com.atproto.label.defs#selfLabels',
+    values: [...existing, ...added.map(val => ({val}))],
+  }
 }

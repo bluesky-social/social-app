@@ -24,6 +24,7 @@ import {useSession} from '#/state/session'
 import {useComposerControls} from '#/state/shell/composer'
 import {CharProgress} from '#/view/com/composer/char-progress/CharProgress'
 import {type CancelRef} from '#/view/com/composer/Composer'
+import {LabelsBtn} from '#/view/com/composer/labels/LabelsBtn'
 import {ImageAltTextDialog} from '#/view/com/composer/photos/ImageAltTextDialog'
 import {OpenCameraBtn} from '#/view/com/composer/photos/OpenCameraBtn'
 import {SelectGifBtn} from '#/view/com/composer/photos/SelectGifBtn'
@@ -53,11 +54,13 @@ import {
   useEditPostMutation,
 } from './useEditPostMutation'
 import {
+  canAddSelfLabels,
   type EditableImage,
   formatTimeRemaining,
   getEditableImages,
   getEditableText,
   getEditTimeRemaining,
+  getSelfLabels,
 } from './util'
 
 const IMAGE_GAP = 8
@@ -105,8 +108,10 @@ function Inner({
     rt.detectFacetsWithoutResolution()
     return rt
   })
+  const [initialLabels] = useState(() => getSelfLabels(record))
   const [langs, setLangs] = useState(initialLangs)
   const [alts, setAlts] = useState(() => initialImages.map(image => image.alt))
+  const [labels, setLabels] = useState(initialLabels)
 
   const timeRemaining = useTimeRemaining(post)
   const isTimeUp = timeRemaining === 0
@@ -114,7 +119,8 @@ function Inner({
   const textChanged = richtext.text !== initialText
   const langsChanged = langs.join(',') !== initialLangs.join(',')
   const altsChanged = alts.some((alt, i) => alt !== initialImages[i]?.alt)
-  const isChanged = textChanged || langsChanged || altsChanged
+  const labelsChanged = labels.some(label => !initialLabels.includes(label))
+  const isChanged = textChanged || langsChanged || altsChanged || labelsChanged
   const graphemeLength = shortenLinks(richtext).graphemeLength
   const hasContent = richtext.text.trim().length > 0 || !!record.embed
   const canSave =
@@ -165,6 +171,7 @@ function Inner({
         richtext: textChanged ? richtext : undefined,
         langs,
         alts,
+        labels,
       },
       {
         onSuccess: () => {
@@ -336,8 +343,15 @@ function Inner({
             </View>
           </ScrollView>
 
-          <View style={[a.flex_row, a.p_sm, t.atoms.bg]}>
+          <View style={[a.flex_row, a.gap_sm, a.p_sm, t.atoms.bg]}>
             <EditInteractionSettingsBtn post={post} record={record} />
+            {canAddSelfLabels(record) && (
+              <LabelsBtn
+                labels={labels}
+                lockedLabels={initialLabels}
+                onChange={setLabels}
+              />
+            )}
           </View>
 
           <View

@@ -4,13 +4,18 @@ import {useMutation, useQueryClient} from '@tanstack/react-query'
 
 import {resolveRT} from '#/lib/api'
 import {until} from '#/lib/async/until'
+import {type SelfLabel} from '#/lib/moderation'
 import {matchXrpcError} from '#/lib/xrpc-error'
 import {updatePostShadow} from '#/state/cache/post-shadow'
 import {useAppviewClient, usePdsClient} from '#/state/session'
 import {app, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {markEditUnconfirmed} from './unconfirmedEdits'
-import {withImageAltText, withViewImageAltText} from './util'
+import {
+  withAddedSelfLabels,
+  withImageAltText,
+  withViewImageAltText,
+} from './util'
 
 export class PostChangedError extends Error {
   constructor() {
@@ -39,6 +44,7 @@ export type EditPostInput = {
   richtext: RichText | undefined
   langs: string[]
   alts: string[]
+  labels: SelfLabel[]
 }
 
 export function useEditPostMutation() {
@@ -47,7 +53,13 @@ export function useEditPostMutation() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({post, richtext, langs, alts}: EditPostInput) => {
+    mutationFn: async ({
+      post,
+      richtext,
+      langs,
+      alts,
+      labels,
+    }: EditPostInput) => {
       const uri = new AtUri(post.uri)
       const repo = uri.host
       const collection = app.bsky.feed.post.$type
@@ -85,9 +97,11 @@ export function useEditPostMutation() {
         facets,
         langs: langs.length ? langs : undefined,
         embed: withImageAltText(original.embed, alts),
+        labels: withAddedSelfLabels(original, labels),
       }
       if (!record.facets) delete record.facets
       if (!record.langs) delete record.langs
+      if (!record.labels) delete record.labels
 
       const {cid} = await pdsClient
         .call(com.atproto.repo.putRecord, {
