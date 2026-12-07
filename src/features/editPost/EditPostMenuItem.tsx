@@ -7,7 +7,7 @@ import {Text} from '#/components/Typography'
 import {type EditPostState} from './useEditPostState'
 import {formatTimeRemaining} from './util'
 
-export {EditBig_Stroke2_Corner0_Rounded as EditPostIcon} from '#/components/icons/EditBig'
+export {Pencil_Stroke2_Corner2_Rounded as EditPostIcon} from '#/components/icons/Pencil'
 
 export function useEditPostMenuItemLabel(state: EditPostState) {
   const {t: l} = useLingui()
