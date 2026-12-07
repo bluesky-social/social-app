@@ -466,12 +466,21 @@ export function QuoteEmbed({
                 />
               )}
               {linkDisabled ? (
-                <View style={[!active && a.p_md]} pointerEvents="none">
+                <View
+                  style={[
+                    !active && a.p_md,
+                    !active && isEditedSinceQuoted && a.pb_sm,
+                  ]}
+                  pointerEvents="none">
                   {contents}
                 </View>
               ) : (
                 <Link
-                  style={[!active && a.p_md]}
+                  style={[
+                    !active && a.p_md,
+                    // The notice's line height already pads it below
+                    !active && isEditedSinceQuoted && a.pb_sm,
+                  ]}
                   hoverStyle={t.atoms.border_contrast_high}
                   href={itemHref}
                   title={itemTitle}
