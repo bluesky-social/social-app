@@ -40,9 +40,8 @@ async function fetchAppConfig(): Promise<AppConfigResponse | null> {
       })()
     }
     return await fetchAppConfigPromise
-  } catch (e) {
+  } finally {
     fetchAppConfigPromise = undefined
-    throw e
   }
 }
 
