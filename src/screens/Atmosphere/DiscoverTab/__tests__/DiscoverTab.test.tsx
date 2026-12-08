@@ -170,7 +170,7 @@ it('shows the empty state without recommendations', () => {
   expect(screen.getByTestId('discoverFeedEmpty')).toBeTruthy()
 })
 
-it('labels every recommendation and scopes the viewer to unblurred galleries', () => {
+it('labels a run of recommendations once and scopes the viewer to unblurred galleries', () => {
   const visible = gallery()
   const blurred = {
     ...gallery(),
@@ -187,7 +187,7 @@ it('labels every recommendation and scopes the viewer to unblurred galleries', (
   })
   renderTab()
   expect(screen.getAllByTestId('discoverFeedRecommendedRow')).toHaveLength(3)
-  expect(screen.getAllByTestId('recommendedEyebrow')).toHaveLength(3)
+  expect(screen.getAllByTestId('recommendedEyebrow')).toHaveLength(1)
   const scopeProps = jest.mocked(GalleryViewerScope).mock.lastCall?.[0]
   expect(scopeProps?.galleries).toEqual([visible])
 })

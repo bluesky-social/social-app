@@ -7,12 +7,16 @@ import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {Sparkle_Stroke2_Corner0_Rounded_Filled as SparkleIcon} from '#/components/icons/Sparkle'
 import {Text} from '#/components/Typography'
 
-/** Labels a mixed-in recommendation, without exposing unknown server values. */
+/**
+ * Labels recommendations, without exposing unknown server values. With no
+ * props it introduces a run of them; with a content type and feed context it
+ * labels a single one and says why it was picked.
+ */
 export function RecommendedEyebrow({
   contentType,
   feedContext,
 }: {
-  contentType: AtmosphereContent['type']
+  contentType?: AtmosphereContent['type']
   feedContext?: string
 }) {
   const t = useTheme()

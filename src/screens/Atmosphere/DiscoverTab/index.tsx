@@ -105,6 +105,7 @@ export function DiscoverTab({
           <DiscoverFeedItem
             row={item}
             position={index}
+            startsRun={rows[index - 1]?.kind !== 'recommended'}
             onPressSeeMoreApps={onPressSeeMoreApps}
             feedback={
               item.kind === 'recommended'
@@ -154,12 +155,15 @@ function getGalleries(rows: DiscoverFeedRow[]) {
 function DiscoverFeedItem({
   row,
   position,
+  startsRun,
   feedback,
   onPressSeeMoreApps,
 }: {
   row: DiscoverFeedRow
   /** 0-based, in the list. */
   position: number
+  /** Whether the row before this one is something other than a recommendation. */
+  startsRun: boolean
   feedback: AtmosphereFeedback | undefined
   onPressSeeMoreApps?: () => void
 }) {
@@ -169,6 +173,7 @@ function DiscoverFeedItem({
         <RecommendedRow
           item={row.item}
           position={position}
+          showEyebrow={startsRun}
           feedback={feedback}
         />
       )
@@ -202,21 +207,24 @@ function getRecommendedMetricContext(
 function RecommendedRow({
   item,
   position,
+  showEyebrow,
   feedback,
 }: {
   item: RecommendedItem
   position: number
+  /**
+   * Every row here is a recommendation, so only the first of a run says so.
+   * Repeating it on each card costs height and says nothing new.
+   */
+  showEyebrow: boolean
   feedback: AtmosphereFeedback | undefined
 }) {
-  const {content, moderation, feedContext} = item
+  const {content, moderation} = item
   return (
     <View
       testID="discoverFeedRecommendedRow"
-      style={[a.gap_md, a.px_lg, a.py_md]}>
-      <RecommendedEyebrow
-        contentType={content.type}
-        feedContext={feedContext}
-      />
+      style={[a.gap_md, a.px_lg, showEyebrow ? a.py_md : a.pb_md]}>
+      {showEyebrow && <RecommendedEyebrow />}
       <ActivityContentHider moderation={moderation}>
         <AtmosphereContentItem
           item={getRecommendedMetricContext(item, position)}>

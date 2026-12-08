@@ -268,7 +268,14 @@ function Byline({
  * Up to three subscribers' avatars, preferring people the viewer follows,
  * then the total and how many of them the viewer follows.
  */
-function Subscribers({view}: {view: PublicationView}) {
+export function Subscribers({
+  view,
+  color,
+}: {
+  view: PublicationView
+  /** Text color when rendered on a publication-colored surface. */
+  color?: string
+}) {
   const {t: l, i18n} = useLingui()
   const t = useTheme()
   const moderationOpts = useModerationOpts()
@@ -322,6 +329,7 @@ function Subscribers({view}: {view: PublicationView}) {
           a.text_sm,
           a.leading_snug,
           t.atoms.text_contrast_medium,
+          color && {color},
         ]}>
         {details.join(' · ')}
       </Text>
@@ -334,7 +342,14 @@ function Subscribers({view}: {view: PublicationView}) {
  * publication record to subscribe to, or the viewer's subscription is
  * unknown, since subscribing then could create a duplicate.
  */
-function SubscribeButton({view}: {view: PublicationView}) {
+export function SubscribeButton({
+  view,
+  inverted = false,
+}: {
+  view: PublicationView
+  /** For a button on an image or a colored surface, where it needs to stand out. */
+  inverted?: boolean
+}) {
   const {t: l} = useLingui()
   const {
     canLike,
@@ -361,7 +376,15 @@ function SubscribeButton({view}: {view: PublicationView}) {
             })
       }
       size="small"
-      color={isSubscribed ? 'primary_subtle' : 'secondary'}
+      color={
+        inverted
+          ? isSubscribed
+            ? 'secondary'
+            : 'secondary_inverted'
+          : isSubscribed
+            ? 'primary_subtle'
+            : 'secondary'
+      }
       onPress={toggle}>
       <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
       <ButtonText>

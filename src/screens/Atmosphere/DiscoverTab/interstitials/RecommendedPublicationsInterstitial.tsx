@@ -11,7 +11,7 @@ import {
   useLogContentPress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
+import {PublicationCover} from '#/components/atmosphere/StandardSite/PublicationCover'
 import * as Gallery from '#/components/Gallery'
 import {Newspaper_Stroke2_Corner2_Rounded as PublicationIcon} from '#/components/icons/Newspaper'
 import * as Skeleton from '#/components/Skeleton'
@@ -95,7 +95,7 @@ function RecommendedPublication({
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
   return (
-    <PublicationCard
+    <PublicationCover
       view={publication}
       onPressCallback={() => {
         logPress()

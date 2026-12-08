@@ -35,9 +35,6 @@ jest.mock('#/screens/Atmosphere/metrics/apps', () => ({
   }),
 }))
 jest.mock('expo-image', () => ({Image: () => null}))
-jest.mock('#/screens/Atmosphere/components/AppCard/AppBanner', () => ({
-  AppBanner: () => null,
-}))
 jest.mock('#/components/AvatarStack', () => ({
   AvatarStack: jest.fn(() => null),
 }))
@@ -50,6 +47,15 @@ jest.mock('#/alf', () => ({
     atoms: new Proxy({}, {get: () => ({})}),
     palette: {primary_500: '#0085ff'},
   }),
+  ThemeProvider: ({children}: {children: React.ReactNode}) => children,
+  utils: {alpha: (color: string) => color},
+}))
+jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+jest.mock('#/components/atmosphere/AtmosphereBackground', () => ({
+  AtmosphereGlowBackground: () => null,
+}))
+jest.mock('#/components/MediaInsetBorder', () => ({
+  MediaInsetBorder: () => null,
 }))
 jest.mock('#/components/Gallery', () => {
   const {View} =
@@ -103,6 +109,7 @@ jest.mock('#/components/Link', () => {
       onPress,
       onFocus,
       tabIndex,
+      children,
     }: {
       to: string
       label: string
@@ -110,6 +117,7 @@ jest.mock('#/components/Link', () => {
       onPress?: () => void
       onFocus?: () => void
       tabIndex?: -1 | 0
+      children?: React.ReactNode
     }) => (
       <Pressable
         testID={testID}
@@ -119,8 +127,9 @@ jest.mock('#/components/Link', () => {
         accessibilityValue={{text: to}}
         tabIndex={tabIndex}
         onFocus={onFocus}
-        onPress={onPress}
-      />
+        onPress={onPress}>
+        {children}
+      </Pressable>
     ),
   }
 })

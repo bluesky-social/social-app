@@ -1,0 +1,165 @@
+import {i18n} from '@lingui/core'
+import {I18nProvider} from '@lingui/react'
+import {
+  fireEvent,
+  render as renderComponent,
+  screen,
+} from '@testing-library/react-native'
+
+import {type app as lexApp} from '#/lexicons'
+import {AppCardCover} from '../AppCardCover'
+
+const mockMetric = jest.fn()
+
+jest.mock('#/analytics', () => ({
+  useAnalytics: () => ({metric: mockMetric}),
+}))
+jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+  useAtmosphereMetricContext: () => ({tab: 'combined', surface: 'tab'}),
+}))
+jest.mock('expo-image', () => ({Image: () => null}))
+jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+jest.mock('#/components/atmosphere/AtmosphereBackground', () => ({
+  AtmosphereGlowBackground: () => null,
+}))
+jest.mock('#/components/MediaInsetBorder', () => ({
+  MediaInsetBorder: () => null,
+}))
+jest.mock('#/components/AvatarStack', () => ({AvatarStack: () => null}))
+jest.mock('../appCategories', () => ({
+  useAtmosphereAppCategories: () => [{key: 'photos', label: 'Photos'}],
+}))
+jest.mock('#/components/Typography', () => {
+  const {Text} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {Text}
+})
+jest.mock('#/components/Button', () => ({
+  ButtonText: ({children}: {children: React.ReactNode}) => children,
+}))
+jest.mock('#/components/Link', () => {
+  const {Pressable, Text} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    Link: ({
+      to,
+      label,
+      testID,
+      onPress,
+      tabIndex,
+      children,
+    }: {
+      to: string
+      label: string
+      testID?: string
+      onPress?: () => void
+      tabIndex?: -1 | 0
+      children?: React.ReactNode
+    }) => (
+      <Pressable
+        testID={testID}
+        accessibilityRole="link"
+        accessibilityLabel={label}
+        accessibilityHint=""
+        accessibilityValue={{text: to}}
+        tabIndex={tabIndex}
+        onPress={onPress}>
+        {typeof children === 'string' ? <Text>{children}</Text> : children}
+      </Pressable>
+    ),
+  }
+})
+jest.mock('#/alf', () => ({
+  atoms: new Proxy({}, {get: () => ({})}),
+  useTheme: () => ({
+    atoms: new Proxy({}, {get: () => ({backgroundColor: '#000000'})}),
+    palette: {white: '#ffffff', contrast_800: '#cccccc'},
+  }),
+  ThemeProvider: ({children}: {children: React.ReactNode}) => children,
+  utils: {alpha: (color: string) => color},
+}))
+
+i18n.loadAndActivate({locale: 'en', messages: {}})
+
+function render(ui: React.ReactElement) {
+  return renderComponent(<I18nProvider i18n={i18n}>{ui}</I18nProvider>)
+}
+
+const app: lexApp.bsky.unspecced.getAtmosphereApps.AppCard = {
+  id: 'app',
+  title: 'Test app',
+  description: 'An app description',
+  category: 'photos',
+  url: 'https://example.com/app',
+  banner: 'https://example.com/bg.jpg',
+  profile: {
+    did: 'did:plc:6ayddqghxhciedbaofoxkcbs',
+    handle: 'app.test',
+    followersCount: 42,
+  },
+}
+
+const metric = {position: 0, hasSocialProof: false}
+const focusProps = {
+  focusRef: jest.fn(),
+  tabIndex: 0 as const,
+  onFocus: jest.fn(),
+}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+})
+
+it('shows the name, category, description and followers', () => {
+  render(<AppCardCover metric={metric} app={app} />)
+
+  expect(screen.getByText('Test app')).toBeTruthy()
+  expect(screen.getByText('Photos')).toBeTruthy()
+  expect(screen.getByText('An app description')).toBeTruthy()
+  expect(screen.getByText('42 followers on Bluesky')).toBeTruthy()
+})
+
+it('opens the profile from the name and the app from one button', () => {
+  render(<AppCardCover metric={metric} app={app} focusProps={focusProps} />)
+
+  const profile = screen.getByTestId('featuredAppProfile')
+  const visit = screen.getByTestId('featuredAppVisit')
+  expect(profile).toHaveTextContent(/Test app/)
+  expect(profile.props.accessibilityValue).toEqual({text: '/profile/app.test'})
+  expect(visit).toHaveTextContent('Open')
+  expect(visit.props.accessibilityValue).toEqual({text: app.url})
+
+  fireEvent.press(visit)
+  fireEvent.press(profile)
+  const context = {
+    tab: 'combined',
+    surface: 'tab',
+    ...metric,
+    source: 'featuredCard',
+  }
+  expect(mockMetric.mock.calls).toEqual([
+    ['atmosphere:app:websitePressed', context],
+    ['atmosphere:app:profilePressed', context],
+  ])
+})
+
+it('hides the button when the app has no website', () => {
+  render(<AppCardCover metric={metric} app={{...app, url: undefined}} />)
+
+  expect(screen.queryByTestId('featuredAppVisit')).toBeNull()
+  expect(screen.getByTestId('featuredAppProfile')).toBeTruthy()
+})
+
+it('keeps the name unlinked when the app has no profile', () => {
+  render(<AppCardCover metric={metric} app={{...app, profile: undefined}} />)
+
+  expect(screen.getByText('Test app')).toBeTruthy()
+  expect(screen.queryByTestId('featuredAppProfile')).toBeNull()
+  expect(screen.getByTestId('featuredAppVisit')).toBeTruthy()
+})
+
+it('renders nothing for an app without a title', () => {
+  render(<AppCardCover metric={metric} app={{...app, title: ''}} />)
+
+  expect(screen.queryByTestId('appCardCover')).toBeNull()
+})

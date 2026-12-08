@@ -93,3 +93,10 @@ export function getLegiblePublicationTheme(
   }
   return theme
 }
+
+/** Whether a color is closer to white than to black. */
+export function isLightColor(hex: string) {
+  return (
+    (contrastRatio(hex, '#000000') ?? 0) > (contrastRatio(hex, '#ffffff') ?? 0)
+  )
+}

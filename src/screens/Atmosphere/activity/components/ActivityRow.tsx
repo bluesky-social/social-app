@@ -11,11 +11,9 @@ import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {
-  Document,
-  type DocumentRecommenders,
-} from '#/components/atmosphere/StandardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
+import {type DocumentRecommenders} from '#/components/atmosphere/StandardSite/Document'
+import {DocumentCover} from '#/components/atmosphere/StandardSite/DocumentCover'
+import {PublicationCover} from '#/components/atmosphere/StandardSite/PublicationCover'
 import {site} from '#/lexicons'
 import {
   type ActivityCardRow,
@@ -128,7 +126,7 @@ export function ActivityContentCard({
   switch (content.type) {
     case 'article':
       return (
-        <Document
+        <DocumentCover
           view={content.view}
           recommenders={recommenders}
           onPressCallback={onPress}
@@ -137,7 +135,7 @@ export function ActivityContentCard({
       )
     case 'publication':
       return (
-        <PublicationCard
+        <PublicationCover
           view={content.view}
           onPressCallback={onPress}
           onShareCallback={onShare}

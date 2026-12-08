@@ -1,0 +1,258 @@
+import {i18n} from '@lingui/core'
+import {I18nProvider} from '@lingui/react'
+import {render as baseRender, screen} from '@testing-library/react-native'
+
+import {shareUrl} from '#/lib/sharing'
+import {type app} from '#/lexicons'
+import {DocumentCover} from '../DocumentCover'
+
+let mockIsNative = false
+const mockLongPresses: (() => void)[] = []
+const mockThemes: string[] = []
+
+jest.mock('#/alf', () => ({
+  atoms: new Proxy({}, {get: () => ({})}),
+  useTheme: () => ({
+    name: 'light',
+    atoms: new Proxy({}, {get: () => ({color: '#111111'})}),
+    palette: {white: '#ffffff'},
+  }),
+  ThemeProvider: ({
+    theme,
+    children,
+  }: {
+    theme: string
+    children: React.ReactNode
+  }) => {
+    mockThemes.push(theme)
+    return children
+  },
+  utils: {alpha: (color: string) => color},
+}))
+jest.mock('#/env', () => ({
+  get IS_NATIVE() {
+    return mockIsNative
+  },
+}))
+jest.mock('#/lib/haptics', () => ({
+  useHaptics: () => ({tap: jest.fn(), longPress: jest.fn()}),
+}))
+jest.mock('#/lib/sharing', () => ({shareUrl: jest.fn()}))
+jest.mock('#/state/preferences/moderation-opts', () => ({
+  useModerationOpts: () => undefined,
+}))
+jest.mock('#/view/com/util/UserAvatar', () => ({
+  PreviewableUserAvatar: () => null,
+}))
+jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+  useLogContentPress: () => () => {},
+}))
+jest.mock('expo-image', () => ({Image: () => null}))
+jest.mock('expo-linear-gradient', () => {
+  const {View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {LinearGradient: View}
+})
+jest.mock('#/components/Link', () => {
+  const {View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  const {createElement} = jest.requireActual<typeof import('react')>('react')
+  const MockLink = ({
+    children,
+    onLongPress,
+    testID,
+  }: {
+    children: React.ReactNode
+    onLongPress?: () => void
+    testID?: string
+  }) => {
+    if (onLongPress) mockLongPresses.push(onLongPress)
+    return createElement(View, {testID}, children)
+  }
+  return {Link: MockLink, InlineLinkText: MockLink}
+})
+jest.mock('#/components/Typography', () => {
+  const {Text} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {Text}
+})
+jest.mock('#/components/atmosphere/AppName', () => {
+  const {Text} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    AppName: ({app}: {app: {name: string}}) => <Text>{app.name}</Text>,
+  }
+})
+jest.mock('#/components/atmosphere/Likes/LikeButton', () => ({
+  LikeButton: () => null,
+}))
+jest.mock('#/components/atmosphere/Likes/KnownLikers', () => ({
+  KnownLikers: () => null,
+}))
+jest.mock('#/components/atmosphere/StandardSite/Document', () => ({
+  DocumentMenu: () => null,
+}))
+jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
+  PublicationIcon: () => null,
+}))
+jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
+  useCardAuthorPress: () => () => {},
+}))
+jest.mock('#/components/icons/Page', () => ({
+  PageText_Stroke2_Corner0_Rounded: () => null,
+}))
+jest.mock('#/components/atmosphere/AtmosphereShareMenu', () => ({
+  AtmosphereShareMenu: () => null,
+}))
+
+i18n.loadAndActivate({locale: 'en', messages: {}})
+const render = (ui: React.ReactElement) =>
+  baseRender(<I18nProvider i18n={i18n}>{ui}</I18nProvider>)
+
+const view = {
+  uri: 'https://example.com/post',
+  title: 'Title',
+  description: 'A description',
+  image: 'https://example.com/image.png',
+} as unknown as app.bsky.embed.external.ViewArticle
+
+const publisher = {
+  uri: 'https://example.com',
+  title: 'Publication',
+  description: '',
+} satisfies app.bsky.embed.external.ViewArticlePublication
+
+const author = {
+  did: 'did:plc:author',
+  handle: 'riley.test',
+  displayName: 'Riley',
+} satisfies app.bsky.actor.defs.ProfileViewBasic
+
+/** A dark accent with light text, as a publication would set it. */
+const theme = {accent: '#142878', accentForeground: '#ffffff'}
+
+beforeEach(() => {
+  jest.clearAllMocks()
+  mockIsNative = false
+  mockLongPresses.length = 0
+  mockThemes.length = 0
+})
+
+it('fills the card with the article image and reads title, description, byline', () => {
+  render(
+    <DocumentCover
+      view={{...view, associatedProfiles: [author], publisher}}
+      onPressCallback={() => {}}
+    />,
+  )
+
+  expect(screen.getByTestId('documentCoverImage')).toBeTruthy()
+  expect(screen.getByTestId('documentCoverGradient')).toBeTruthy()
+  expect(screen.queryByTestId('documentCoverPublicationIcon')).toBeNull()
+  expect(screen.getByTestId('documentCoverTitle')).toHaveTextContent('Title')
+  expect(screen.getByText('A description')).toBeTruthy()
+  expect(screen.getByTestId('documentCoverAuthor')).toHaveTextContent('Riley')
+  expect(screen.getByTestId('documentCoverPublication')).toHaveTextContent(
+    'Publication',
+  )
+  /* Controls over an image are always dark-themed. */
+  expect(mockThemes).toEqual(['dark'])
+})
+
+it('takes the publication colors when there is no image', () => {
+  render(
+    <DocumentCover
+      view={{
+        ...view,
+        image: undefined,
+        publisher: {...publisher, theme, logo: 'https://example.com/logo.png'},
+      }}
+      onPressCallback={() => {}}
+    />,
+  )
+
+  expect(screen.queryByTestId('documentCoverImage')).toBeNull()
+  expect(screen.queryByTestId('documentCoverGradient')).toBeNull()
+  expect(screen.getByTestId('documentCoverPublicationIcon')).toBeTruthy()
+  expect(screen.getByTestId('documentCover')).toHaveStyle({
+    backgroundColor: theme.accent,
+  })
+  /* Light text on the accent, so the controls use the dark theme. */
+  expect(mockThemes).toEqual(['dark'])
+})
+
+it('follows the app theme without an image or publication colors', () => {
+  render(
+    <DocumentCover
+      view={{...view, image: undefined}}
+      onPressCallback={() => {}}
+    />,
+  )
+
+  expect(screen.queryByTestId('documentCoverPublicationIcon')).toBeNull()
+  expect(screen.queryByTestId('documentCoverAuthor')).toBeNull()
+  expect(screen.queryByTestId('documentCoverPublication')).toBeNull()
+  expect(mockThemes).toEqual(['light'])
+})
+
+it('names the app the article is on', () => {
+  render(
+    <DocumentCover
+      view={{...view, providerId: 'leaflet.pub'}}
+      onPressCallback={() => {}}
+    />,
+  )
+
+  expect(screen.getByText(/on\s*Leaflet/)).toBeTruthy()
+  expect(screen.queryByTestId('documentCoverArticleLabel')).toBeNull()
+})
+
+it.each([true, false])('shares on long press on native only: %s', isNative => {
+  mockIsNative = isNative
+  const onShare = jest.fn()
+  const onPress = jest.fn()
+  render(
+    <DocumentCover
+      view={view}
+      onPressCallback={onPress}
+      onShareCallback={onShare}
+    />,
+  )
+
+  mockLongPresses.forEach(onLongPress => onLongPress())
+  if (isNative) {
+    expect(mockLongPresses.length).toBeGreaterThan(0)
+    expect(shareUrl).toHaveBeenCalledWith(view.uri)
+    expect(onShare).toHaveBeenCalledTimes(mockLongPresses.length)
+  } else {
+    expect(mockLongPresses).toHaveLength(0)
+  }
+  expect(onPress).not.toHaveBeenCalled()
+})
+
+it('leaves out the corner icon when the publication has no logo', () => {
+  render(
+    <DocumentCover
+      view={{...view, image: undefined, publisher: {...publisher, theme}}}
+      onPressCallback={() => {}}
+    />,
+  )
+
+  expect(screen.queryByTestId('documentCoverPublicationIcon')).toBeNull()
+  expect(screen.getByTestId('documentCover')).toHaveStyle({
+    backgroundColor: theme.accent,
+  })
+})
+
+it.each([undefined, 'unknown.example'])(
+  'labels an article whose app is not known: %s',
+  providerId => {
+    render(
+      <DocumentCover view={{...view, providerId}} onPressCallback={() => {}} />,
+    )
+
+    expect(screen.getByTestId('documentCoverArticleLabel')).toHaveTextContent(
+      'Article',
+    )
+  },
+)

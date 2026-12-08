@@ -3,7 +3,7 @@ import {Image} from 'expo-image'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
-import {AppCard} from '#/screens/Atmosphere/components/AppCard'
+import {AppCardCover} from '#/screens/Atmosphere/components/AppCard/AppCardCover'
 import {
   type FeaturedApp,
   getAtmosphereApps,
@@ -13,7 +13,7 @@ import {useAtmosphereAppsQuery} from '#/screens/Atmosphere/data/useAtmosphereApp
 import {useAtmosphereExploreQuery} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a} from '#/alf'
 import * as Gallery from '#/components/Gallery'
 import {Window_Stroke2_Corner2_Rounded as AppsIcon} from '#/components/icons/Window'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
@@ -23,7 +23,8 @@ import {InterstitialFrame, InterstitialViewMoreCard} from './Interstitial'
 
 const CARD_WIDTH = 320
 const VIEW_MORE_CARD_WIDTH = 240
-const LOGO_SIZE = 56
+/** Matches the minimum height of `AppCardCover`. */
+const CARD_MIN_HEIGHT = 300
 const PREVIEW_LOGO_SIZE = 48
 const PREVIEW_LOGO_COUNT = 6
 
@@ -89,40 +90,14 @@ function FeaturedAppsSkeleton() {
 }
 
 function AppCardSkeleton() {
-  const t = useTheme()
-
   return (
-    <View
+    <Skeleton.Block
       style={[
         a.flex_shrink_0,
-        a.p_md,
-        a.gap_md,
-        t.atoms.bg,
-        {width: CARD_WIDTH, borderRadius: 24},
-      ]}>
-      <Skeleton.Block style={[a.w_full, a.rounded_lg, {aspectRatio: 2.15}]} />
-      <View style={[a.flex_row, a.align_center, a.gap_md, a.pt_xs]}>
-        <Skeleton.Block style={{width: LOGO_SIZE, height: LOGO_SIZE}} />
-        <Skeleton.Col style={[a.gap_2xs]}>
-          <Skeleton.Text style={[a.text_lg, {width: 120}]} />
-          <Skeleton.Text style={[a.text_sm, {width: 160}]} />
-        </Skeleton.Col>
-      </View>
-      <View style={[a.gap_sm]}>
-        <View>
-          <Skeleton.Text style={[a.text_sm, a.w_full]} />
-          <Skeleton.Text style={[a.text_sm, {width: 180}]} />
-        </View>
-        <Skeleton.Row style={[a.align_center, a.gap_xs]}>
-          <Skeleton.Circle size={18} />
-          <Skeleton.Text style={[a.text_xs, {width: 160}]} />
-        </Skeleton.Row>
-      </View>
-      <View style={[a.flex_row, a.gap_sm, a.pt_xs]}>
-        <Skeleton.Block style={[a.flex_1, a.rounded_full, {height: 33}]} />
-        <Skeleton.Block style={[a.flex_1, a.rounded_full, {height: 33}]} />
-      </View>
-    </View>
+        a.rounded_lg,
+        {width: CARD_WIDTH, height: CARD_MIN_HEIGHT},
+      ]}
+    />
   )
 }
 
@@ -156,7 +131,7 @@ function FeaturedApps({
               {focusProps => (
                 <View style={[a.flex_grow]}>
                   <View style={[a.flex_grow, {width: CARD_WIDTH}]}>
-                    <AppCard
+                    <AppCardCover
                       app={{
                         ...app,
                         $type: undefined,

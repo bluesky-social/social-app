@@ -195,6 +195,12 @@ function GalleryPage({
                 source={{uri: image.fullsize}}
                 placeholder={{uri: image.thumbnail}}
                 contentFit="contain"
+                /*
+                 * Unset, the thumbnail is drawn at its own fit while the
+                 * full-size photo loads, so the photo fills the screen and
+                 * then snaps to its real shape.
+                 */
+                placeholderContentFit="contain"
                 accessible
                 accessibilityLabel={
                   image.alt ||
