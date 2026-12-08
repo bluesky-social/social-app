@@ -34,7 +34,7 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
   const {mutate: setHidePostViewCounts, isPending} =
     useSetHidePostViewCountsMutation()
   const formatCount = useFormatPostStatCount()
-  const count = post.viewCount ?? 500
+  const count = post.viewCount
   const showViewCounts = preferences?.bskyAppState.hidePostViewCounts !== true
 
   function onShowViewCountsChange(show: boolean) {
