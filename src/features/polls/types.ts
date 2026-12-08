@@ -21,4 +21,5 @@ export type PollOptionView = {
   /** Stable option identifier. */
   index: number
   text: string
+  voteCount: number
 }
