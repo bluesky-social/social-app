@@ -53,7 +53,7 @@ export * from '#/state/queries/preferences/types'
 export const preferencesQueryKey = createQueryKey(
   'getPreferences',
   {},
-  {persistedVersion: 2},
+  {persistedVersion: 1},
 )
 
 export function usePreferencesQuery() {
