@@ -1,11 +1,18 @@
 import {plural} from '@lingui/core/macro'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
+import {useNavigation} from '@react-navigation/native'
 
+import {type NavigationProp} from '#/lib/routes/types'
 import {isNetworkError} from '#/lib/strings/errors'
-import {useSetHidePostViewCountsMutation} from '#/state/queries/preferences'
+import {
+  usePreferencesQuery,
+  useSetHidePostViewCountsMutation,
+} from '#/state/queries/preferences'
 import {useSession} from '#/state/session'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
+import * as Toggle from '#/components/forms/Toggle'
+import {createStaticClickIfUnmodified, InlineLinkText} from '#/components/Link'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
@@ -18,17 +25,22 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
   const t = useTheme()
   const {t: l} = useLingui()
   const ax = useAnalytics()
+  const navigation = useNavigation<NavigationProp>()
   const {currentAccount} = useSession()
   const {flags, state} = useAgeAssurance()
   const control = Prompt.usePromptControl()
+  const {data: preferences} = usePreferencesQuery()
   const {mutate: setHidePostViewCounts, isPending} =
     useSetHidePostViewCountsMutation()
   const formatCount = useFormatPostStatCount()
   const count = post.viewCount
+  const showViewCounts = preferences?.bskyAppState.hidePostViewCounts !== true
 
-  function onHideViewCounts() {
-    ax.metric('postViewCounts:hide', {context: 'interstitial'})
-    setHidePostViewCounts(true, {
+  function onShowViewCountsChange(show: boolean) {
+    ax.metric(show ? 'postViewCounts:show' : 'postViewCounts:hide', {
+      context: 'interstitial',
+    })
+    setHidePostViewCounts(!show, {
       onError: error => {
         Toast.show(
           l`There was an issue saving your preference. Please try again.`,
@@ -39,6 +51,12 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
           })
         }
       },
+    })
+  }
+
+  function onOpenSettings() {
+    control.close(() => {
+      navigation.navigate('ContentAndMediaSettings')
     })
   }
 
@@ -56,28 +74,30 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
 
   return (
     <>
-      <Button
-        testID="postViewCount"
-        label={l({
-          message: plural(count, {one: '# view', other: '# views'}),
-          comment: 'Post view count.',
-        })}
-        accessibilityHint={l`Shows how view counts work`}
-        onPress={() => control.open()}>
-        {({hovered}) => {
-          const color = hovered ? t.atoms.text : t.atoms.text_contrast_medium
-          return (
-            <Text style={[a.text_sm, color]}>
-              <Trans comment="Post view count. The number is bold and may use compact notation, such as 1.8K.">
-                <Text style={[a.text_sm, a.font_semi_bold, color]}>
-                  {formatCount(count)}
-                </Text>{' '}
-                <Plural value={count} one="view" other="views" />
-              </Trans>
-            </Text>
-          )
-        }}
-      </Button>
+      {preferences && showViewCounts && (
+        <Button
+          testID="postViewCount"
+          label={l({
+            message: plural(count, {one: '# view', other: '# views'}),
+            comment: 'Post view count.',
+          })}
+          accessibilityHint={l`Shows how view counts work`}
+          onPress={() => control.open()}>
+          {({hovered}) => {
+            const color = hovered ? t.atoms.text : t.atoms.text_contrast_medium
+            return (
+              <Text style={[a.text_sm, color]}>
+                <Trans comment="Post view count. The number is bold and may use compact notation, such as 1.8K.">
+                  <Text style={[a.text_sm, a.font_semi_bold, color]}>
+                    {formatCount(count)}
+                  </Text>{' '}
+                  <Plural value={count} one="view" other="views" />
+                </Trans>
+              </Text>
+            )
+          }}
+        </Button>
+      )}
       <Prompt.Outer control={control} testID="postViewCountDialog">
         <Prompt.Content>
           <Prompt.TitleText>
@@ -88,7 +108,32 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
               An estimate of how many times people saw your post on Bluesky. No
               one else can see this number.
             </Trans>
+            {'\n\n'}
+            <Trans>
+              This can be toggled in your{' '}
+              <InlineLinkText
+                to={{screen: 'ContentAndMediaSettings'}}
+                label={l`Content & media`}
+                style={[a.text_md, a.leading_snug]}
+                {...createStaticClickIfUnmodified(onOpenSettings)}>
+                Content & media
+              </InlineLinkText>{' '}
+              settings.
+            </Trans>
           </Prompt.DescriptionText>
+          <Toggle.Item
+            name="show_post_view_counts"
+            testID="postViewCountDialogToggle"
+            label={l`See view counts on your posts`}
+            value={showViewCounts}
+            disabled={!preferences || isPending}
+            onChange={onShowViewCountsChange}
+            style={[a.w_full, a.pb_lg]}>
+            <Toggle.LabelText style={[a.flex_1, a.text_md, a.font_normal]}>
+              <Trans>See view counts on your posts</Trans>
+            </Toggle.LabelText>
+            <Toggle.Platform />
+          </Toggle.Item>
         </Prompt.Content>
         <Prompt.Actions>
           <Button
@@ -100,13 +145,6 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
               <Trans>Got it</Trans>
             </ButtonText>
           </Button>
-          <Prompt.Action
-            testID="hidePostViewCountsButton"
-            cta={l`Hide view counts`}
-            color="secondary"
-            disabled={isPending}
-            onPress={onHideViewCounts}
-          />
         </Prompt.Actions>
       </Prompt.Outer>
     </>
