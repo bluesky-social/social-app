@@ -80,8 +80,8 @@ class DialogRootViewGroup(
       touchInHorizontalScrollView =
         TouchTargetHelper
           .findTargetPathAndCoordinatesForTouch(event.x, event.y, this, FloatArray(2))
-          .firstOrNull { it.view is ScrollView || it.view is HorizontalScrollView }
-          ?.view is HorizontalScrollView
+          .firstOrNull { it.getView() is ScrollView || it.getView() is HorizontalScrollView }
+          ?.getView() is HorizontalScrollView
     }
     eventDispatcher?.let { jSTouchDispatcher.handleTouchEvent(event, it) }
     eventDispatcher?.let { jSPointerDispatcher?.handleMotionEvent(event, it, true) }
