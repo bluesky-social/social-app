@@ -224,10 +224,10 @@ export function SettingsScreen({}: Props) {
           </SettingsList.LinkItem>
           <SettingsList.LinkItem
             to="/settings/content-and-media"
-            label={l`Content & media`}>
+            label={l`Content and media`}>
             <SettingsList.ItemIcon icon={WindowIcon} />
             <SettingsList.ItemText>
-              <Trans>Content & media</Trans>
+              <Trans>Content and media</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
           {IS_NATIVE &&

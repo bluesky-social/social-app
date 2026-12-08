@@ -113,10 +113,10 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
               This can be toggled in your{' '}
               <InlineLinkText
                 to={{screen: 'ContentAndMediaSettings'}}
-                label={l`Content & media`}
+                label={l`Content and media`}
                 style={[a.text_md, a.leading_snug]}
                 {...createStaticClickIfUnmodified(onOpenSettings)}>
-                Content & media
+                Content and media
               </InlineLinkText>{' '}
               settings.
             </Trans>
