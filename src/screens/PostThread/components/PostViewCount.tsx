@@ -11,6 +11,7 @@ import {
 import {useSession} from '#/state/session'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
+import {Divider} from '#/components/Divider'
 import * as Toggle from '#/components/forms/Toggle'
 import {createStaticClickIfUnmodified, InlineLinkText} from '#/components/Link'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
@@ -33,7 +34,7 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
   const {mutate: setHidePostViewCounts, isPending} =
     useSetHidePostViewCountsMutation()
   const formatCount = useFormatPostStatCount()
-  const count = post.viewCount
+  const count = post.viewCount ?? 500
   const showViewCounts = preferences?.bskyAppState.hidePostViewCounts !== true
 
   function onShowViewCountsChange(show: boolean) {
@@ -110,7 +111,8 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
             </Trans>
             {'\n\n'}
             <Trans>
-              This can be toggled in your{' '}
+              If you like, you can disable view counts below. You can re-eanble
+              them at any time from your{' '}
               <InlineLinkText
                 to={{screen: 'ContentAndMediaSettings'}}
                 label={l`Content and media`}
@@ -121,6 +123,7 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
               settings.
             </Trans>
           </Prompt.DescriptionText>
+          <Divider />
           <Toggle.Item
             name="show_post_view_counts"
             testID="postViewCountDialogToggle"
@@ -128,12 +131,13 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
             value={showViewCounts}
             disabled={!preferences || isPending}
             onChange={onShowViewCountsChange}
-            style={[a.w_full, a.pb_lg]}>
+            style={[a.w_full, a.py_lg]}>
             <Toggle.LabelText style={[a.flex_1, a.text_md, a.font_normal]}>
               <Trans>See view counts on your posts</Trans>
             </Toggle.LabelText>
             <Toggle.Platform />
           </Toggle.Item>
+          <Divider style={[a.mb_lg]} />
         </Prompt.Content>
         <Prompt.Actions>
           <Button
