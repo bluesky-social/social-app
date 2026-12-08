@@ -48,7 +48,10 @@ import {NoAccessScreen} from '#/ageAssurance/components/NoAccessScreen'
 import {RedirectOverlay} from '#/ageAssurance/components/RedirectOverlay'
 import {PassiveAnalytics} from '#/analytics/PassiveAnalytics'
 import {IS_ANDROID, IS_IOS, IS_LIQUID_GLASS} from '#/env'
-import {useIsNativeTabsEnabled} from '#/features/verticalBar'
+import {
+  useIsNativeTabsEnabled,
+  useNativeTabBarPlacement,
+} from '#/features/verticalBar'
 import {RoutesContainer, TabsNavigator} from '#/Navigation'
 import {Composer} from './Composer'
 import {DrawerContent} from './Drawer'
@@ -143,6 +146,7 @@ function DrawerLayout({children}: {children: React.ReactNode}) {
   const winDim = useWindowDimensions()
   const {gtMobile} = useBreakpoints()
   const hasTabletSidebar = gtMobile
+  const nativeTabBarPlacement = useNativeTabBarPlacement()
 
   const canGoBack = useNavigationState(state => !isStateAtTabRoot(state))
   const {hasSession} = useSession()
@@ -215,7 +219,15 @@ function DrawerLayout({children}: {children: React.ReactNode}) {
       swipeEdgeWidth={winDim.width}
       swipeMinVelocity={100}
       swipeMinDistance={10}
-      drawerType={IS_IOS ? 'slide' : 'front'}
+      /*
+       * UIKit places the vertical bar's tab pill in window coordinates. With
+       * 'slide', switching tabs from the open drawer placed it while the
+       * content was shifted right, so it ended up a drawer width to the left
+       * once the drawer closed.
+       */
+      drawerType={
+        IS_IOS && nativeTabBarPlacement !== 'side' ? 'slide' : 'front'
+      }
       overlayStyle={{
         backgroundColor: select(t.name, {
           light: 'rgba(0, 57, 117, 0.1)',
