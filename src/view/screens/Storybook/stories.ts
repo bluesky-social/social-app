@@ -235,6 +235,15 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         ),
       },
       {
+        id: 'poll-card',
+        title: 'Poll card',
+        component: lazy(() =>
+          import('#/features/polls/Storybook').then(module => ({
+            default: module.PollCardStorybook,
+          })),
+        ),
+      },
+      {
         id: 'post-image',
         title: 'Post image',
         component: lazy(() =>
