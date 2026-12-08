@@ -20,13 +20,13 @@ import {useTrendingConfig} from '#/state/service-config'
 import * as SettingsList from '#/screens/Settings/components/SettingsList'
 import * as Toggle from '#/components/forms/Toggle'
 import {Bubbles_Stroke2_Corner2_Rounded as BubblesIcon} from '#/components/icons/Bubbles'
-import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfo} from '#/components/icons/Circle'
+import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfoIcon} from '#/components/icons/Circle'
 import {Eye_Stroke2_Corner0_Rounded as EyeIcon} from '#/components/icons/Eye'
 import {Hashtag_Stroke2_Corner0_Rounded as HashtagIcon} from '#/components/icons/Hashtag'
 import {Home_Stroke2_Corner2_Rounded as HomeIcon} from '#/components/icons/Home'
 import {Macintosh_Stroke2_Corner2_Rounded as MacintoshIcon} from '#/components/icons/Macintosh'
 import {Play_Stroke2_Corner2_Rounded as PlayIcon} from '#/components/icons/Play'
-import {Trending2_Stroke2_Corner2_Rounded as Graph} from '#/components/icons/Trending'
+import {Trending2_Stroke2_Corner2_Rounded as GraphIcon} from '#/components/icons/Trending'
 import {Window_Stroke2_Corner2_Rounded as WindowIcon} from '#/components/icons/Window'
 import * as Layout from '#/components/Layout'
 import * as Toast from '#/components/Toast'
@@ -121,7 +121,7 @@ export function ContentAndMediaSettingsScreen({}: Props) {
           <SettingsList.LinkItem
             to="/settings/interests"
             label={l`Your interests`}>
-            <SettingsList.ItemIcon icon={CircleInfo} />
+            <SettingsList.ItemIcon icon={CircleInfoIcon} />
             <SettingsList.ItemText>
               <Trans>Your interests</Trans>
             </SettingsList.ItemText>
@@ -192,7 +192,7 @@ export function ContentAndMediaSettingsScreen({}: Props) {
                   setTrendingDisabled(hide)
                 }}>
                 <SettingsList.Item>
-                  <SettingsList.ItemIcon icon={Graph} />
+                  <SettingsList.ItemIcon icon={GraphIcon} />
                   <SettingsList.ItemText>
                     <Trans>Enable trending topics</Trans>
                   </SettingsList.ItemText>
@@ -213,7 +213,7 @@ export function ContentAndMediaSettingsScreen({}: Props) {
                   setTrendingVideoDisabled(hide)
                 }}>
                 <SettingsList.Item>
-                  <SettingsList.ItemIcon icon={Graph} />
+                  <SettingsList.ItemIcon icon={GraphIcon} />
                   <SettingsList.ItemText>
                     <Trans>Enable trending videos in your Discover feed</Trans>
                   </SettingsList.ItemText>
