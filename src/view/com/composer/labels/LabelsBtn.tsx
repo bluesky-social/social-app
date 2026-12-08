@@ -19,9 +19,15 @@ import {Text} from '#/components/Typography'
 
 export function LabelsBtn({
   labels,
+  lockedLabels = [],
   onChange,
 }: {
   labels: SelfLabel[]
+  /**
+   * Labels that can't be removed, such as those already on a post being
+   * edited. Adult labels are a single choice, so one of them locks all three.
+   */
+  lockedLabels?: SelfLabel[]
   onChange: (v: SelfLabel[]) => void
 }) {
   const control = Dialog.useDialogControl()
@@ -72,6 +78,7 @@ export function LabelsBtn({
         <Dialog.Handle />
         <DialogInner
           labels={labels}
+          lockedLabels={lockedLabels}
           updateAdultLabels={updateAdultLabels}
           updateOtherLabels={updateOtherLabels}
         />
@@ -82,16 +89,24 @@ export function LabelsBtn({
 
 function DialogInner({
   labels,
+  lockedLabels,
   updateAdultLabels,
   updateOtherLabels,
 }: {
   labels: string[]
+  lockedLabels: SelfLabel[]
   updateAdultLabels: (labels: AdultSelfLabel[]) => void
   updateOtherLabels: (labels: OtherSelfLabel[]) => void
 }) {
   const {t: l} = useLingui()
   const control = Dialog.useDialogContext()
   const t = useTheme()
+  const isAdultLocked = lockedLabels.some(label =>
+    ADULT_CONTENT_LABELS.includes(label as AdultSelfLabel),
+  )
+  const isOtherLocked = lockedLabels.some(label =>
+    OTHER_SELF_LABELS.includes(label as OtherSelfLabel),
+  )
 
   return (
     <Dialog.ScrollableInner
@@ -109,6 +124,14 @@ function DialogInner({
               media you are posting.
             </Trans>
           </Text>
+          {lockedLabels.length > 0 && (
+            <Text
+              style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}>
+              <Trans>
+                Labels can be added when editing a post, but not removed.
+              </Trans>
+            </Text>
+          )}
         </View>
 
         <View style={[a.gap_sm]}>
@@ -118,6 +141,7 @@ function DialogInner({
           <Toggle.Group
             label={l`Adult Content labels`}
             values={labels}
+            disabled={isAdultLocked}
             onChange={values => {
               updateAdultLabels(values as AdultSelfLabel[])
             }}>
@@ -176,6 +200,7 @@ function DialogInner({
           <Toggle.Group
             label={l`Adult Content labels`}
             values={labels}
+            disabled={isOtherLocked}
             onChange={values => {
               updateOtherLabels(values as OtherSelfLabel[])
             }}>

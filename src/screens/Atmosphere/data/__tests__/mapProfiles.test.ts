@@ -17,13 +17,13 @@ import {
   recordUri,
   related,
   subjectGroup,
-} from '#/screens/Atmosphere/ActivityTab/__tests__/fixtures'
+} from '#/screens/Atmosphere/activity/__tests__/fixtures'
 import {
   type TimelineEntry,
   toActivityRows,
-} from '#/screens/Atmosphere/ActivityTab/rows'
+} from '#/screens/Atmosphere/activity/rows'
 import {type app} from '#/lexicons'
-import {getAtmosphereArticles} from '../exploreData'
+import {getAtmospherePublications} from '../exploreData'
 import {
   findProfiles,
   mapExploreProfiles,
@@ -47,14 +47,14 @@ function rowsOf(map: ProfileMapper, ...feed: TimelineEntry[]) {
   )
 }
 
-type ExploreTab = app.bsky.unspecced.getAtmosphereExploreTab.$OutputBody
+type ExploreData = app.bsky.unspecced.getAtmosphereExploreTab.$OutputBody
 
 function explore(views: {
   articles?: app.bsky.embed.external.ViewArticle[]
   publications?: app.bsky.embed.external.ViewArticlePublication[]
   photos?: app.bsky.embed.external.ViewGallery[]
   livestreams?: app.bsky.embed.external.ViewLivestream[]
-}): ExploreTab {
+}): ExploreData {
   const section = (items: object[] = []) => ({
     items: items.map(view => ({view})),
   })
@@ -64,7 +64,7 @@ function explore(views: {
     photos: section(views.photos),
     livestreams: section(views.livestreams),
     apps: [],
-  } as unknown as ExploreTab
+  } as unknown as ExploreData
 }
 
 const muted = {muted: true}
@@ -79,7 +79,7 @@ describe('findProfiles', () => {
         collection: NSID.recommend,
         view: article(undefined, {
           ...owned,
-          likers: [manton],
+          viewer: {knownLikers: [manton], knownLikerCount: 1},
           publisher: {...article().publisher!, ...owned},
         }),
       }),
@@ -103,11 +103,16 @@ describe('findProfiles', () => {
     ).toHaveLength(6)
   })
 
-  it('finds a profile everywhere it appears in the Explore tab', () => {
+  it('finds a profile everywhere it appears in the Explore data', () => {
     const data = explore({
       articles: [article(undefined, {associatedProfiles: [manton]})],
       publications: [{...publication(), subscribers: [manton]}],
-      photos: [{...gallery(manton), likers: [manton]}],
+      photos: [
+        {
+          ...gallery(manton),
+          viewer: {knownLikers: [manton], knownLikerCount: 1},
+        },
+      ],
       livestreams: [livestream({associatedProfiles: [manton]})],
     })
     expect(
@@ -117,22 +122,23 @@ describe('findProfiles', () => {
 })
 
 describe('mapExploreProfiles', () => {
-  it('drops an article whose author was blocked elsewhere', () => {
+  it('drops a publication whose author was blocked elsewhere', () => {
     const data = explore({
-      articles: [
-        article(undefined, {
+      publications: [
+        {
+          ...publication(),
+          associatedProfiles: [manton],
           // Moderation takes the owner from the first backing record.
           associatedRefs: [
-            {uri: recordUri(manton, NSID.document), cid: 'bafycid'},
+            {uri: recordUri(manton, NSID.publication), cid: 'bafycid'},
           ],
-          associatedProfiles: [manton],
-        }),
+        },
       ],
     })
-    const articlesWith = (map: ProfileMapper) =>
-      getAtmosphereArticles(mapExploreProfiles(data, map), moderationOpts)
-    expect(articlesWith(shadowing({}))).toHaveLength(1)
-    expect(articlesWith(shadowing({[manton.did]: blocked}))).toEqual([])
+    const publicationsWith = (map: ProfileMapper) =>
+      getAtmospherePublications(mapExploreProfiles(data, map), moderationOpts)
+    expect(publicationsWith(shadowing({}))).toHaveLength(1)
+    expect(publicationsWith(shadowing({[manton.did]: blocked}))).toEqual([])
   })
 })
 

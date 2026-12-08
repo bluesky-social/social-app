@@ -18,7 +18,7 @@ function Tab(load: Load) {
 
 function renderTab(load: Load, isActive = true) {
   const tree = (props: Load, active: boolean) => (
-    <AtmosphereMetricsScope tab="following" surface="tab" isActive={active}>
+    <AtmosphereMetricsScope tab="combined" surface="tab" isActive={active}>
       <Tab {...props} />
     </AtmosphereMetricsScope>
   )
@@ -46,7 +46,7 @@ it('logs the first load once after the tab is shown', () => {
     [
       'atmosphere:content:loaded',
       {
-        tab: 'following',
+        tab: 'combined',
         surface: 'tab',
         state: 'populated',
         itemCount: 3,
@@ -118,7 +118,7 @@ it('logs page growth once, not the initial load or unchanged page counts', () =>
     [
       'atmosphere:list:pageLoaded',
       {
-        tab: 'following',
+        tab: 'combined',
         surface: 'tab',
         pageIndex: 1,
         itemCount: 1,
@@ -138,7 +138,7 @@ it('counts each new page when multiple pages arrive before a render', () => {
     [
       'atmosphere:list:pageLoaded',
       {
-        tab: 'following',
+        tab: 'combined',
         surface: 'tab',
         pageIndex: 1,
         itemCount: 1,
@@ -148,7 +148,7 @@ it('counts each new page when multiple pages arrive before a render', () => {
     [
       'atmosphere:list:pageLoaded',
       {
-        tab: 'following',
+        tab: 'combined',
         surface: 'tab',
         pageIndex: 2,
         itemCount: 2,
@@ -170,7 +170,7 @@ it('does not recount cached pages and allows new pages after the list shrinks', 
     [
       'atmosphere:list:pageLoaded',
       {
-        tab: 'following',
+        tab: 'combined',
         surface: 'tab',
         pageIndex: 1,
         itemCount: 1,

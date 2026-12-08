@@ -21,6 +21,7 @@ import {com} from '#/lexicons'
 import {emitSessionDropped} from '../events'
 import {getPublicAppviewClient} from './clients'
 import {createSessionBundleAndCreateAccount} from './create-account'
+import {reportSessionFailure} from './diagnostics'
 import {pickExpiryRescueCandidate} from './expiry-rescue'
 import {type Action, getInitialState, reducer, type State} from './reducer'
 import {
@@ -165,6 +166,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       sessionEvent: AtpSessionEvent,
       sessionData?: SessionData,
     ) => {
+      let matchesPersistedSnapshot: boolean | undefined
       /*
        * Only the live bundle may reset the expiry-rescue bookkeeping: a stale
        * bundle's late update would otherwise clear the failed-generation set
@@ -225,6 +227,8 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
           const persistedCandidate = persisted
             .readLatest('session')
             .accounts.find(a => a.did === accountDid)
+          matchesPersistedSnapshot =
+            persistedCandidate?.refreshJwt === dyingRefreshJwt
           const reducerCandidate = current.accounts.find(
             a => a.did === accountDid,
           )
@@ -256,6 +260,16 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         sessionEvent === 'expired' &&
         store.getState().currentBundleState.bundle === bundle
       ) {
+        reportSessionFailure(bundle, {
+          phase: 'active',
+          matchesCurrentSnapshot: sessionData?.refreshJwt
+            ? store
+                .getState()
+                .accounts.find(account => account.did === accountDid)
+                ?.refreshJwt === sessionData.refreshJwt
+            : undefined,
+          matchesPersistedSnapshot,
+        })
         emitSessionDropped()
       }
       // Bundle identity prevents stale sessions from changing the active account.

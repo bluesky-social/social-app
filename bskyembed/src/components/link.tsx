@@ -1,4 +1,4 @@
-import {h, HTMLAttributes} from 'preact'
+import {AnchorHTMLAttributes, h} from 'preact'
 
 export function Link({
   href,
@@ -9,7 +9,7 @@ export function Link({
   href: string
   className?: string
   disableTracking?: boolean
-} & HTMLAttributes<HTMLAnchorElement>) {
+} & AnchorHTMLAttributes<HTMLAnchorElement>) {
   const searchParam = new URLSearchParams(window.location.search)
   const ref_url = searchParam.get('ref_url')
 

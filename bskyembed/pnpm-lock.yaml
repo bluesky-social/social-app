@@ -172,19 +172,22 @@ importers:
       '@atproto/syntax':
         specifier: ^0.7.6
         version: 0.7.6
+      '@bsky.app/hls':
+        specifier: ^0.2.2
+        version: 0.2.2
       '@bsky/sdk':
         specifier: 1.1.5
         version: 1.1.5(@atproto/lex@0.3.13)
       preact:
-        specifier: ^10.29.8
-        version: 10.29.8
+        specifier: ^11.2.0
+        version: 11.2.0
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.11.0(jiti@1.21.7)(supports-color@7.2.0))
       '@preact/preset-vite':
         specifier: ^2.10.6
-        version: 2.10.6(@babel/core@7.29.7(supports-color@7.2.0))(preact@10.29.8)(supports-color@7.2.0)(vite@8.3.1(@types/node@24.19.0)(jiti@1.21.7)(terser@5.51.2))
+        version: 2.10.6(@babel/core@7.29.7(supports-color@7.2.0))(preact@11.2.0)(supports-color@7.2.0)(vite@8.3.1(@types/node@24.19.0)(jiti@1.21.7)(terser@5.51.2))
       '@types/node':
         specifier: ^24.19.0
         version: 24.19.0
@@ -336,10 +339,6 @@ packages:
 
   '@atproto/repo@0.10.15':
     resolution: {integrity: sha512-KiXWmREnj0oZLyawOYuTyLD0goLxpYlPSPZTepwpMoRwmjSTzYDsg63eG9PP6/9i1OMVuDb3FuNbjke5F32wNg==}
-    engines: {node: '>=22'}
-
-  '@atproto/syntax@0.7.4':
-    resolution: {integrity: sha512-EHsEHtasH/DGPljBYecVDjweGMQ5eTu6Ns0GZ5z0qdqpOI8ipBvldWnMIxWkA+5HfZ9Dsu4V1MX0WP7wgL8cuA==}
     engines: {node: '>=22'}
 
   '@atproto/syntax@0.7.6':
@@ -883,6 +882,9 @@ packages:
   '@babel/types@7.29.8':
     resolution: {integrity: sha512-Vj1jF3cPfxg7OAfoI7QnVKLoILlm2JF9pnVHrX8qx7AHMiYWT+NDAA7jChlNgRS4WTLc/fD1lXLmPixluj+3Gg==}
     engines: {node: '>=6.9.0'}
+
+  '@bsky.app/hls@0.2.2':
+    resolution: {integrity: sha512-WNG0KZh44NseI5InyjLrDdjj2A/ZkhYPUsX0EHJEU9+3wt2R93r8M/UPkUq5U59KpPDgbVMd5ji55uC/1Liflg==}
 
   '@bsky/sdk@1.1.5':
     resolution: {integrity: sha512-VCRtXnYKMq5qpGtZsThtbkGnmSXZgRmqefF0uGrkR5Z49JAIlbQH0aSMnX4TOOHEEfdi1yZFc3LUX4D5BJF2Pg==}
@@ -2479,10 +2481,10 @@ packages:
     resolution: {integrity: sha512-RRuzqDtt5Y9h3quz5hWhK+TPnsmVs6WwSU6LkJMeY4HstUEDuYTG8UJSdawMRzmzAtV+KEoG8N3Qg2qLy5vM/A==}
     engines: {node: ^10 || ^12 || >=14}
 
-  preact@10.29.8:
-    resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
+  preact@11.2.0:
+    resolution: {integrity: sha512-/HfHI/7N84e6GrWBJ3J280z3mLaRJiDcSvj/A+y/4AbLnND/1UlGHe1sR6oYuTGwId0nP7dqDU9OnLxMPZ7xBg==}
     peerDependencies:
-      preact-render-to-string: '>=5'
+      preact-render-to-string: '>=6.7.0'
     peerDependenciesMeta:
       preact-render-to-string:
         optional: true
@@ -2490,11 +2492,6 @@ packages:
   prelude-ls@1.2.1:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
-
-  prettier@3.9.6:
-    resolution: {integrity: sha512-OpN0zzVdiaiAhxpuuj5efpIS4sY9j7bY6uR5mnj5yPzGkdkjNKSJeUThPb60Jw29QuAZgA4o+/iB49kFiaBX6g==}
-    engines: {node: '>=14'}
-    hasBin: true
 
   prettier@3.9.9:
     resolution: {integrity: sha512-Z/CJHIkdujO/OtN7nXUii0Rf3VT5SRuhjBA82Xvu2XhBUgX3nhP67T0LHceBdQLex7OOFGTox+Q5Yg8Jk2Qivg==}
@@ -2992,7 +2989,7 @@ snapshots:
     dependencies:
       '@atproto/lex-document': 0.1.12
       '@atproto/lex-schema': 0.2.7
-      prettier: 3.9.6
+      prettier: 3.9.9
       ts-morph: 27.0.2
       tslib: 2.8.1
 
@@ -3077,11 +3074,6 @@ snapshots:
       '@atproto/syntax': 0.7.6
       varint: 6.0.0
       zod: 3.25.76
-
-  '@atproto/syntax@0.7.4':
-    dependencies:
-      iso-datestring-validator: 2.2.2
-      tslib: 2.8.1
 
   '@atproto/syntax@0.7.6':
     dependencies:
@@ -3811,11 +3803,13 @@ snapshots:
       '@babel/helper-string-parser': 7.29.7
       '@babel/helper-validator-identifier': 7.29.7
 
+  '@bsky.app/hls@0.2.2': {}
+
   '@bsky/sdk@1.1.5(@atproto/lex@0.3.13)':
     dependencies:
       '@atproto-labs/handle-resolver': 0.4.8
       '@atproto/lex': 0.3.13
-      '@atproto/syntax': 0.7.4
+      '@atproto/syntax': 0.7.6
       tlds: 1.261.0
 
   '@cacheable/memory@2.2.0':
@@ -3959,12 +3953,12 @@ snapshots:
 
   '@pinojs/redact@0.4.0': {}
 
-  '@preact/preset-vite@2.10.6(@babel/core@7.29.7(supports-color@7.2.0))(preact@10.29.8)(supports-color@7.2.0)(vite@8.3.1(@types/node@24.19.0)(jiti@1.21.7)(terser@5.51.2))':
+  '@preact/preset-vite@2.10.6(@babel/core@7.29.7(supports-color@7.2.0))(preact@11.2.0)(supports-color@7.2.0)(vite@8.3.1(@types/node@24.19.0)(jiti@1.21.7)(terser@5.51.2))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@7.2.0)
       '@babel/plugin-transform-react-jsx': 7.29.7(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)
       '@babel/plugin-transform-react-jsx-development': 7.29.7(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)
-      '@prefresh/vite': 2.4.12(preact@10.29.8)(supports-color@7.2.0)(vite@8.3.1(@types/node@24.19.0)(jiti@1.21.7)(terser@5.51.2))
+      '@prefresh/vite': 2.4.12(preact@11.2.0)(supports-color@7.2.0)(vite@8.3.1(@types/node@24.19.0)(jiti@1.21.7)(terser@5.51.2))
       '@rollup/pluginutils': 5.4.0
       babel-plugin-transform-hook-names: 1.0.2(@babel/core@7.29.7(supports-color@7.2.0))
       debug: 4.4.3(supports-color@7.2.0)
@@ -3980,20 +3974,20 @@ snapshots:
 
   '@prefresh/babel-plugin@0.5.3': {}
 
-  '@prefresh/core@1.5.10(preact@10.29.8)':
+  '@prefresh/core@1.5.10(preact@11.2.0)':
     dependencies:
-      preact: 10.29.8
+      preact: 11.2.0
 
   '@prefresh/utils@1.2.1': {}
 
-  '@prefresh/vite@2.4.12(preact@10.29.8)(supports-color@7.2.0)(vite@8.3.1(@types/node@24.19.0)(jiti@1.21.7)(terser@5.51.2))':
+  '@prefresh/vite@2.4.12(preact@11.2.0)(supports-color@7.2.0)(vite@8.3.1(@types/node@24.19.0)(jiti@1.21.7)(terser@5.51.2))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@7.2.0)
       '@prefresh/babel-plugin': 0.5.3
-      '@prefresh/core': 1.5.10(preact@10.29.8)
+      '@prefresh/core': 1.5.10(preact@11.2.0)
       '@prefresh/utils': 1.2.1
       '@rollup/pluginutils': 4.2.1
-      preact: 10.29.8
+      preact: 11.2.0
       vite: 8.3.1(@types/node@24.19.0)(jiti@1.21.7)(terser@5.51.2)
     transitivePeerDependencies:
       - supports-color
@@ -5128,11 +5122,9 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.1
 
-  preact@10.29.8: {}
+  preact@11.2.0: {}
 
   prelude-ls@1.2.1: {}
-
-  prettier@3.9.6: {}
 
   prettier@3.9.9: {}
 

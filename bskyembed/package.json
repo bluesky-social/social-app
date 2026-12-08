@@ -30,8 +30,9 @@
   "dependencies": {
     "@atproto/lex": "^0.3.13",
     "@atproto/syntax": "^0.7.6",
+    "@bsky.app/hls": "^0.2.2",
     "@bsky/sdk": "1.1.5",
-    "preact": "^10.29.8"
+    "preact": "^11.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

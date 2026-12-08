@@ -90,9 +90,12 @@ fi
 
 phase "Starting PostgreSQL, Redis, and mock server"
 if [[ "$platform" == "ios" ]]; then
-  brew install postgresql@14 2>&1 | tee "$artifact_dir/native-dependencies.log"
+  # dev-infra's docker-compose pins postgres 14, but Homebrew disabled
+  # postgresql@14 on 2026-11-30. 15 is the oldest formula still installable.
+  postgres_formula="postgresql@15"
+  brew install "$postgres_formula" 2>&1 | tee "$artifact_dir/native-dependencies.log"
 
-  postgres_bin="$(brew --prefix postgresql@14)/bin"
+  postgres_bin="$(brew --prefix "$postgres_formula")/bin"
   redis_version="7.4.7"
   redis_archive="${RUNNER_TEMP:-/tmp}/redis-${redis_version}.tar.gz"
   redis_source="${RUNNER_TEMP:-/tmp}/redis-${redis_version}"
@@ -143,11 +146,24 @@ EXPO_PUBLIC_ENV=e2e \
 printf '%s\n' "$!" >"$artifact_dir/metro.pid"
 wait_for_port 8081 "Metro"
 
-# Pre-warm Metro bundle so the first Maestro flow doesn't hit a cold-start delay
+# Pre-warm Metro so the first flow doesn't wait on a cold bundle. Request the
+# exact URL from the dev server's manifest: a hand-written URL with different
+# query params (lazy, transform.engine, ...) builds a separate bundle, and the
+# app's own cold build then overran the first flow's 180s "Sign in" wait.
 phase "Pre-warming Metro bundle"
-bundle_platform="$platform"
-curl -s -o /dev/null "http://localhost:8081/index.bundle?platform=${bundle_platform}&dev=true&minify=false"
-echo "Metro bundle pre-warmed for $bundle_platform"
+bundle_url="$(
+  curl -fsS -H "expo-platform: $platform" -H "accept: application/expo+json" \
+    http://localhost:8081/ \
+    | node -e 'let s = ""
+      process.stdin.on("data", d => (s += d))
+      process.stdin.on("end", () => process.stdout.write(JSON.parse(s).launchAsset.url))'
+)" || bundle_url=""
+if [[ -z "$bundle_url" ]]; then
+  echo "Could not read the bundle URL from the manifest; using a default" >&2
+  bundle_url="http://localhost:8081/index.bundle?platform=${platform}&dev=true&minify=false"
+fi
+echo "Pre-warming $bundle_url"
+curl -s -o /dev/null -w 'Metro bundle pre-warmed in %{time_total}s (HTTP %{http_code})\n' "$bundle_url"
 
 if [[ "$platform" == "android" ]]; then
   phase "Configuring Android localhost routing"
