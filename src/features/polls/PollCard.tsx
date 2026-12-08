@@ -136,7 +136,8 @@ export function PollCard({
                       percent={percent}
                       percentLabel={percentLabel}
                       isMine={option.index === votedOption}
-                      animate={justVoted}
+                      // A failed vote clears votedOption, so it can't animate later
+                      animate={justVoted && votedOption !== undefined}
                     />
                   )
                 }
