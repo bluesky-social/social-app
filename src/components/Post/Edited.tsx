@@ -29,7 +29,9 @@ export function EditedIcon({
   const t = useTheme()
   const {t: l} = useLingui()
 
-  if (linkDisabled) {
+  // Too small a target to press on native, where the label in the thread
+  // anchor links to the edit history instead
+  if (linkDisabled || !IS_WEB) {
     return (
       <View
         accessible
@@ -47,21 +49,16 @@ export function EditedIcon({
       label={l`Edited, view edit history`}
       hitSlop={HITSLOP_10}
       style={[a.self_center, a.pl_xs]}>
-      {({hovered, focused, pressed}) => {
-        const active = hovered || focused || pressed
-        return (
-          <View style={[active && native({opacity: 0.5})]}>
-            <PencilIcon
-              width={14}
-              fill={
-                IS_WEB && active
-                  ? getHoverBlue(t)
-                  : t.atoms.text_contrast_medium.color
-              }
-            />
-          </View>
-        )
-      }}
+      {({hovered, focused}) => (
+        <PencilIcon
+          width={14}
+          fill={
+            hovered || focused
+              ? getHoverBlue(t)
+              : t.atoms.text_contrast_medium.color
+          }
+        />
+      )}
     </Link>
   )
 }
