@@ -2,6 +2,7 @@ import {View} from 'react-native'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {createHitslop} from '#/lib/constants'
 import {useTickEveryMinute} from '#/state/shell'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
@@ -17,6 +18,11 @@ import {type PollView} from '#/features/polls/types'
  * in every state, so rows don't jump.
  */
 const ROW_HEIGHT = 50
+/**
+ * Half the gap between rows, so taps in the gap go to the nearer row. Toggle's
+ * default is wider than the gap, so neighboring rows' targets would overlap.
+ */
+const ROW_HITSLOP = createHitslop(a.gap_sm.gap / 2)
 
 /**
  * Text-only poll shown under a post. Tapping an option votes at once, and
@@ -64,6 +70,7 @@ export function PollCard({
               <Toggle.Item
                 key={option.index}
                 name={String(option.index)}
+                hitSlop={ROW_HITSLOP}
                 label={canVote ? l`Vote for ${option.text}` : option.text}>
                 {({focused}) => (
                   <View
