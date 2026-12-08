@@ -22,6 +22,7 @@ import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
+import {useOpenGalleryViewer} from '#/components/atmosphere/GalleryViewer/scope'
 import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
@@ -54,6 +55,7 @@ export function PhotoCard({
   const appTheme = useTheme()
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
+  const openViewer = useOpenGalleryViewer(view.uri)
   const images = getGalleryImages(view)
   const author = getAssociatedProfile(view.associatedProfiles)
   const provider = getAtmosphereProvider(view.providerId)
@@ -75,6 +77,11 @@ export function PhotoCard({
       logPress()
       sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
       onPressCallback?.()
+      if (openViewer) {
+        openViewer()
+        // Stops the link from opening the gallery's app too.
+        return false
+      }
     },
   }
   const galleryLabel = view.title

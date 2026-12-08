@@ -1,5 +1,6 @@
-import {fireEvent, render, screen} from '@testing-library/react-native'
+import {act, fireEvent, render, screen} from '@testing-library/react-native'
 
+import {GalleryViewerScope} from '#/components/atmosphere/GalleryViewer/scope'
 import {type app} from '#/lexicons'
 import {PhotoCard} from '../index'
 
@@ -69,6 +70,25 @@ jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
 jest.mock('#/components/atmosphere/AtmosphereShareMenu', () => ({
   AtmosphereShareMenu: () => null,
 }))
+jest.mock('#/env', () => ({
+  get IS_WEB() {
+    return mockIsWeb
+  },
+}))
+jest.mock('#/components/Portal', () => ({
+  Portal: ({children}: {children: React.ReactNode}) => children,
+}))
+jest.mock('#/components/atmosphere/GalleryViewer', () => {
+  const {Text} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    GalleryViewer: ({initialUri}: {initialUri: string}) => (
+      <Text testID="galleryViewer">{initialUri}</Text>
+    ),
+  }
+})
+
+let mockIsWeb = false
 
 const author = {
   did: 'did:plc:abcdefghijklmnopqrstuvwx',
@@ -90,7 +110,10 @@ const view = {
   })),
 } satisfies app.bsky.embed.external.ViewGallery
 
-beforeEach(() => jest.clearAllMocks())
+beforeEach(() => {
+  jest.clearAllMocks()
+  mockIsWeb = false
+})
 
 it.each([
   {returned: 6, total: 6, remaining: '+2'},
@@ -149,4 +172,73 @@ it('keeps profile actions separate from gallery clicks', () => {
   expect(mockFeedback).toHaveBeenCalledWith(
     'app.bsky.feed.defs#clickthroughItem',
   )
+})
+
+/**
+ * Presses the cover the way `Link` would, returning what its `onPress`
+ * returned. `false` stops `Link` from following its `to`.
+ */
+function pressCover() {
+  const {onPress} = screen.getByTestId('photoCardCover').props as {
+    onPress: (e: {preventDefault: () => void}) => unknown
+  }
+  let result: unknown
+  act(() => {
+    result = onPress({preventDefault: () => {}})
+  })
+  return result
+}
+
+describe('inside a gallery viewer scope', () => {
+  it('opens the viewer instead of following the link', () => {
+    const onPress = jest.fn()
+    render(
+      <GalleryViewerScope galleries={[view]}>
+        <PhotoCard view={view} onPressCallback={onPress} />
+      </GalleryViewerScope>,
+    )
+
+    expect(pressCover()).toBe(false)
+    expect(screen.getByTestId('galleryViewer')).toHaveTextContent(view.uri)
+    expect(mockLogPress).toHaveBeenCalledTimes(1)
+    expect(mockFeedback).toHaveBeenCalledWith(
+      'app.bsky.feed.defs#clickthroughItem',
+    )
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('follows the link for a gallery the scope leaves out', () => {
+    const onPress = jest.fn()
+    render(
+      <GalleryViewerScope galleries={[]}>
+        <PhotoCard view={view} onPressCallback={onPress} />
+      </GalleryViewerScope>,
+    )
+
+    expect(pressCover()).not.toBe(false)
+    expect(screen.queryByTestId('galleryViewer')).toBeNull()
+    expect(mockLogPress).toHaveBeenCalledTimes(1)
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('follows the link on web', () => {
+    mockIsWeb = true
+    render(
+      <GalleryViewerScope galleries={[view]}>
+        <PhotoCard view={view} />
+      </GalleryViewerScope>,
+    )
+
+    expect(pressCover()).not.toBe(false)
+    expect(screen.queryByTestId('galleryViewer')).toBeNull()
+    expect(mockLogPress).toHaveBeenCalledTimes(1)
+  })
+})
+
+it('follows the link outside a scope', () => {
+  render(<PhotoCard view={view} />)
+
+  expect(pressCover()).not.toBe(false)
+  expect(screen.getByTestId('photoCardCover').props.to).toBe(view.uri)
+  expect(screen.queryByTestId('galleryViewer')).toBeNull()
 })

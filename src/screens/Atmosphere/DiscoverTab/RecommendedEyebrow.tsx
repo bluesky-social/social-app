@@ -33,15 +33,15 @@ export function RecommendedEyebrow({
         ]}>
         <Text style={[a.text_sm, a.font_semi_bold, a.leading_snug]}>
           {contentType === 'article' ? (
-            <Trans comment="Eyebrow introducing an individual article recommendation in the Activity feed, optionally followed by a reason.">
+            <Trans comment="Eyebrow introducing an individual article recommendation in the Discover feed, optionally followed by a reason.">
               Recommended article
             </Trans>
           ) : contentType === 'gallery' ? (
-            <Trans comment="Eyebrow introducing an individual photo gallery recommendation in the Activity feed, optionally followed by a reason.">
+            <Trans comment="Eyebrow introducing an individual photo gallery recommendation in the Discover feed, optionally followed by a reason.">
               Recommended gallery
             </Trans>
           ) : (
-            <Trans comment="Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.">
+            <Trans comment="Eyebrow introducing an individual recommendation in the Discover feed, optionally followed by a reason.">
               Recommended for you
             </Trans>
           )}
@@ -68,7 +68,7 @@ function useRecommendationReason(feedContext: string | undefined) {
       return l({
         message: 'Based on people you follow',
         comment:
-          'Recommendation reason in the Activity feed: the content was posted by someone the viewer follows.',
+          'Recommendation reason in the Discover feed: the content was posted by someone the viewer follows.',
       })
     case 'atmosphere_friends':
       return l({

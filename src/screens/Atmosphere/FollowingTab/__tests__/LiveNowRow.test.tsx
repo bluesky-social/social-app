@@ -3,7 +3,7 @@ import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
 import {LiveNowRow} from '../LiveNowRow'
-import {type Livestream} from '../useActivityFeedQuery'
+import {type Livestream} from '../useFollowingFeedQuery'
 
 const mockMetric = jest.fn()
 const mockContentPress = jest.fn()
@@ -38,7 +38,7 @@ jest.mock('#/analytics', () => ({
 jest.mock('#/screens/Atmosphere/metrics/context', () => ({
   AtmosphereContentItem: ({children}: {children: React.ReactNode}) => children,
   useAtmosphereIsActive: () => true,
-  useAtmosphereMetricContext: () => ({surface: 'tab', tab: 'combined'}),
+  useAtmosphereMetricContext: () => ({surface: 'tab', tab: 'following'}),
   useLogContentPress: () => mockContentPress,
   useLogProfilePress: () => mockProfilePress,
 }))
@@ -133,7 +133,7 @@ it.each([1, 2])('shows %s live streams and logs one impression', count => {
   expect(mockMetric).toHaveBeenCalledTimes(1)
   expect(mockMetric).toHaveBeenCalledWith('atmosphere:liveNow:seen', {
     surface: 'tab',
-    tab: 'combined',
+    tab: 'following',
     streamCount: count,
   })
 })

@@ -3,10 +3,12 @@ import {renderHook, waitFor} from '@testing-library/react-native'
 
 import {
   article,
+  gallery,
+  label,
   moderationOpts as mockModerationOpts,
 } from '#/screens/Atmosphere/activity/__tests__/fixtures'
 import {app} from '#/lexicons'
-import {useActivityFeedQuery} from '../useActivityFeedQuery'
+import {useDiscoverFeedQuery} from '../useDiscoverFeedQuery'
 
 const mockCall = jest.fn()
 jest.mock('#/state/session', () => ({
@@ -25,15 +27,22 @@ jest.mock('#/state/preferences/moderation-opts', () => ({
 jest.mock('#/state/queries/preferences', () => ({
   usePreferencesQuery: () => ({data: undefined}),
 }))
-jest.mock('#/screens/Atmosphere/activity/components/LivestreamCard', () => ({
-  isLive: () => false,
-}))
 jest.mock('#/env', () => ({IS_WEB: false}))
 jest.mock('#/storage', () => ({device: {get: jest.fn()}}))
 
+const endpoint = app.bsky.unspecced.getAtmosphereRecommendedActivity
+
 const response: app.bsky.unspecced.getAtmosphereRecommendedActivity.$OutputBody =
   {
-    items: [{view: article(), feedContext: 'activity:opaque:context'}],
+    items: [
+      {view: article(), feedContext: 'grain:opaque:context'},
+      {view: gallery()},
+      // The same hydrated URL again, from a different source record.
+      {view: article(), feedContext: 'standard_site:other'},
+      {
+        view: article('hidden.pckt.blog', {labels: [label('!hide')]}),
+      },
+    ],
     recIdStr: '18446744073709551615',
     feedUri: 'at://did:web:recommendations.test/app.bsky.feed.generator/mixed',
     feedDid: 'did:web:activity-feedback.test',
@@ -50,49 +59,52 @@ function wrapper({children}: {children: React.ReactNode}) {
 
 beforeEach(() => {
   mockCall.mockReset()
-  mockCall.mockImplementation(endpoint => {
-    if (endpoint === app.bsky.unspecced.getAtmosphereTimelineV2) {
-      return Promise.resolve({feed: [], relatedViews: []})
-    }
-    return Promise.resolve(response)
-  })
+  mockCall.mockResolvedValue(response)
 })
 
-it('keeps the mixed request free of kind and carries its response destination to feedback', async () => {
-  const endpoint = app.bsky.unspecced.getAtmosphereRecommendedActivity
-  expect(endpoint.$output.schema.parse(response)).toEqual(response)
-  expect(() =>
-    endpoint.$output.schema.parse({...response, feedDid: undefined}),
-  ).toThrow()
-
-  const {result} = renderHook(() => useActivityFeedQuery(), {wrapper})
+it('requests 50 recommendations in the content languages', async () => {
+  const {result} = renderHook(() => useDiscoverFeedQuery(), {wrapper})
   await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  expect(mockCall).toHaveBeenCalledTimes(1)
   expect(mockCall).toHaveBeenCalledWith(
     endpoint,
     {limit: 50, langs: ['en']},
-    expect.anything(),
+    expect.objectContaining({
+      headers: expect.objectContaining({'Accept-Language': 'en'}),
+    }),
   )
-  expect(result.current.data?.recommendations).toMatchObject({
+})
+
+it('drops duplicate and moderation-hidden items, and carries the feedback destination', async () => {
+  const {result} = renderHook(() => useDiscoverFeedQuery(), {wrapper})
+  await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  const data = result.current.data!
+  expect(data.recommendations).toMatchObject({
     recIdStr: response.recIdStr,
     feedUri: response.feedUri,
     feedDid: response.feedDid,
     items: [
       {
         reqId: response.recIdStr,
-        feedContext: 'activity:opaque:context',
-        content: {type: 'article'},
+        feedContext: 'grain:opaque:context',
+        content: {
+          type: 'article',
+          view: {uri: 'https://debbie.leaflet.pub/post'},
+        },
       },
+      {content: {type: 'gallery'}},
     ],
   })
+  expect(data.recommendations?.items).toHaveLength(2)
+  const rowItems = data.rows.flatMap(row =>
+    row.kind === 'recommended' ? [row.item] : [],
+  )
+  expect(rowItems).toEqual(data.recommendations?.items)
 })
 
-it('does not invent a feedback destination if recommendations fail', async () => {
-  mockCall.mockImplementation(endpoint =>
-    endpoint === app.bsky.unspecced.getAtmosphereTimelineV2
-      ? Promise.resolve({feed: [], relatedViews: []})
-      : Promise.reject(new Error('not deployed yet')),
-  )
-  const {result} = renderHook(() => useActivityFeedQuery(), {wrapper})
-  await waitFor(() => expect(result.current.isSuccess).toBe(true))
-  expect(result.current.data?.recommendations).toBeUndefined()
+it('surfaces a failed request as an error', async () => {
+  mockCall.mockRejectedValue(new Error('not deployed yet'))
+  const {result} = renderHook(() => useDiscoverFeedQuery(), {wrapper})
+  await waitFor(() => expect(result.current.isError).toBe(true))
+  expect(result.current.data).toBeUndefined()
 })

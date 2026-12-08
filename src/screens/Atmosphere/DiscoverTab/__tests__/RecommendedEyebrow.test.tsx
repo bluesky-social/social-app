@@ -3,7 +3,7 @@ import {msg} from '@lingui/core/macro'
 import {I18nProvider} from '@lingui/react'
 import {act, render, screen} from '@testing-library/react-native'
 
-import {RecommendedEyebrow} from '#/screens/Atmosphere/ActivityTab/RecommendedEyebrow'
+import {RecommendedEyebrow} from '../RecommendedEyebrow'
 
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),

@@ -35,7 +35,7 @@ import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {type Livestream} from './useActivityFeedQuery'
+import {type Livestream} from './useFollowingFeedQuery'
 
 /** Fits one item with the next peeking in on phones. */
 const ITEM_WIDTH = 340
