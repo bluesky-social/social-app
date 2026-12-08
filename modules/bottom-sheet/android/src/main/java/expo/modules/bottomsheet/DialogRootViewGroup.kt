@@ -5,6 +5,7 @@ import android.content.Context
 import android.view.MotionEvent
 import android.view.View
 import android.widget.HorizontalScrollView
+import android.widget.ScrollView
 import com.facebook.react.config.ReactFeatureFlags
 import com.facebook.react.uimanager.JSPointerDispatcher
 import com.facebook.react.uimanager.JSTouchDispatcher
@@ -34,7 +35,6 @@ class DialogRootViewGroup(
   private var jSPointerDispatcher: JSPointerDispatcher? = null
   private var sizeChangeListener: OnSizeChangeListener? = null
 
-  /** Whether the current gesture started inside a horizontal ScrollView. */
   private var touchInHorizontalScrollView = false
 
   var eventDispatcher: EventDispatcher? = null
@@ -80,7 +80,8 @@ class DialogRootViewGroup(
       touchInHorizontalScrollView =
         TouchTargetHelper
           .findTargetPathAndCoordinatesForTouch(event.x, event.y, this, FloatArray(2))
-          .any { it.getView() is HorizontalScrollView }
+          .firstOrNull { it.view is ScrollView || it.view is HorizontalScrollView }
+          ?.view is HorizontalScrollView
     }
     eventDispatcher?.let { jSTouchDispatcher.handleTouchEvent(event, it) }
     eventDispatcher?.let { jSPointerDispatcher?.handleMotionEvent(event, it, true) }
@@ -126,10 +127,11 @@ class DialogRootViewGroup(
 
   override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
     /*
-     * Never set our own flag, so onInterceptTouchEvent keeps dispatching JS touches. A
-     * horizontal ScrollView's request is passed up so the sheet doesn't also drag when the
-     * swipe drifts vertically. Vertical scrollers' requests aren't: the sheet takes over
-     * from those through nested scrolling, and blocking it would stop a fling dismissing it.
+     * Never set our own flag, so onInterceptTouchEvent keeps dispatching JS touches. When
+     * the innermost scroller under the touch is horizontal, its request is passed up so the
+     * sheet doesn't also drag when the swipe drifts vertically. Vertical scrollers' requests
+     * aren't: the sheet takes over from those through nested scrolling, and blocking it
+     * would stop a fling dismissing it.
      */
     if (touchInHorizontalScrollView) {
       parent?.requestDisallowInterceptTouchEvent(disallowIntercept)
