@@ -139,7 +139,7 @@
     "@bsky.app/tapper": "^0.8.0",
     "@bsky.app/video": "0.4.2",
     "@bsky.app/video-compressor": "0.3.3",
-    "@bsky/sdk": "1.5.0",
+    "@bsky/sdk": "1.7.0",
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
     "@expo/metro-runtime": "~58.0.17",

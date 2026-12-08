@@ -961,6 +961,13 @@ export type Events = {
   'tmd:download': {}
   'tmd:post': {}
 
+  'postViewCounts:show': {
+    context: 'settings' | 'interstitial'
+  }
+  'postViewCounts:hide': {
+    context: 'settings' | 'interstitial'
+  }
+
   'trendingTopics:show': {
     context: 'settings'
   }
