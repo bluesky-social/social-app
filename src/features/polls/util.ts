@@ -1,6 +1,7 @@
 /**
  * Each option's whole-number share of the votes. Rounds by largest remainder
- * so the shares always total 100%, with ties going to the earlier option.
+ * so the shares always total 100%. Exact ties go to the earlier option, but
+ * floating-point error can decide near-ties, e.g. [1, 4, 1] gives 17, 66, 17.
  */
 export function getVotePercents(counts: number[]): number[] {
   const total = counts.reduce((sum, count) => sum + count, 0)
