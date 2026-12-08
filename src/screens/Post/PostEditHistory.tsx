@@ -5,6 +5,7 @@ import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {HITSLOP_10} from '#/lib/constants'
 import {useSetPostTitle} from '#/lib/hooks/useSetPostTitle'
 import {makeProfileLink} from '#/lib/routes/links'
 import {
@@ -18,10 +19,12 @@ import {usePostVersionsQuery} from '#/state/queries/post-versions'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme} from '#/alf'
+import {BetaTag} from '#/components/BetaTag'
 import {Heart2_Stroke2_Corner0_Rounded as HeartIcon} from '#/components/icons/Heart2'
 import {Reply_Stroke2_Corner0_Rounded as ReplyIcon} from '#/components/icons/Reply'
 import {Repost_Stroke2_Corner3_Rounded as RepostIcon} from '#/components/icons/Repost'
 import * as Layout from '#/components/Layout'
+import {Link} from '#/components/Link'
 import {ListMaybePlaceholder} from '#/components/Lists'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
@@ -29,6 +32,7 @@ import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
 import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
+import {Features, isOnForBetaUser} from '#/analytics/features'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {type Embed as TEmbed, parseEmbed} from '#/types/bsky/post'
@@ -51,9 +55,20 @@ export function PostEditHistoryScreen({route}: Props) {
       <Layout.Header.Outer>
         <Layout.Header.BackButton />
         <Layout.Header.Content>
-          <Layout.Header.TitleText>
-            <Trans>Edit history</Trans>
-          </Layout.Header.TitleText>
+          <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+            <Layout.Header.TitleText>
+              <Trans>Edit history</Trans>
+            </Layout.Header.TitleText>
+            {isOnForBetaUser(Features.PostEditingEnable) && (
+              <Link
+                to={{screen: 'BetaFeaturesSettings'}}
+                label={l`Beta features`}
+                accessibilityHint={l`Opens your beta features settings`}
+                hitSlop={HITSLOP_10}>
+                <BetaTag />
+              </Link>
+            )}
+          </View>
         </Layout.Header.Content>
         <Layout.Header.Slot />
       </Layout.Header.Outer>

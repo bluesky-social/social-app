@@ -1,7 +1,7 @@
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, native, useTheme} from '#/alf'
 import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
 import {type EditPostState} from './useEditPostState'
@@ -51,7 +51,7 @@ export function EditPostMenuItemText({state}: {state: EditPostState}) {
         numberOfLines={1}
         style={[
           a.flex_1,
-          a.text_md,
+          native(a.text_md),
           a.font_normal,
           t.atoms.text_contrast_medium,
           {fontVariant: ['tabular-nums']},

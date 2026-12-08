@@ -266,6 +266,7 @@ function Inner({
                   a.text_sm,
                   a.font_medium,
                   a.leading_snug,
+                  t.atoms.text_contrast_medium,
                   {fontVariant: ['tabular-nums']},
                 ]}
                 accessibilityLabel={l`Time left to edit: ${formatTimeRemaining(
