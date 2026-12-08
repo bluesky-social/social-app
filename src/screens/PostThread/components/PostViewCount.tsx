@@ -111,7 +111,7 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
             </Trans>
             {'\n\n'}
             <Trans>
-              If you like, you can disable view counts below. You can re-eanble
+              If you like, you can disable view counts below. You can re-enable
               them at any time from your{' '}
               <InlineLinkText
                 to={{screen: 'ContentAndMediaSettings'}}
