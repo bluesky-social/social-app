@@ -13,7 +13,7 @@ import {
   useSetActiveLanding,
   useSetActiveStarterPack,
 } from '#/state/shell/landing'
-import {useAnalytics} from '#/analytics'
+import {useAnalyticsBase} from '#/analytics'
 import {IS_ANDROID} from '#/env'
 import {getAppQrInstallType} from '#/features/appQrCard/urls'
 import {device} from '#/storage'
@@ -23,7 +23,7 @@ export function useLandingEntry() {
   const setActiveStarterPack = useSetActiveStarterPack()
   const setActiveLanding = useSetActiveLanding()
   const hasCheckedForStarterPack = useHasCheckedForStarterPack()
-  const ax = useAnalytics()
+  const ax = useAnalyticsBase()
 
   /*
    * The Play referrer is readable on every launch until the first sign-in, so
