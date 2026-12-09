@@ -2081,6 +2081,28 @@ export type Events = {
   // user dismissed the empty-followers promo banner
   'invite:followersPromo:dismiss': {}
 
+  // logged-out desktop "get the app" QR card was shown
+  'appQrCard:seen': {
+    context: 'post' | 'profile'
+  }
+  // user dismissed the QR card
+  'appQrCard:dismiss': {
+    context: 'post' | 'profile'
+  }
+  // a URL encoded in the QR card was opened
+  'appQrCard:open': {
+    context: 'post' | 'profile'
+  }
+  /** Emitted by bskyweb, not the app, when a QR card request redirects to an app store. */
+  'appQrCard:storeRedirect': {
+    context: 'post' | 'profile'
+    store: 'appStore' | 'playStore'
+  }
+  // first launch of an Android install that came from scanning the QR card
+  'appQrCard:install': {
+    context: 'post' | 'profile'
+  }
+
   /**
    * Fired when a video fails terminally during playback: unreachable (404),
    * undecodable, or the client lacks the required codecs. Complements the
