@@ -118,6 +118,7 @@ function Inner({
 
   const timeRemaining = useTimeRemaining(post)
   const isTimeUp = timeRemaining === 0
+  const isTimeRunningOut = timeRemaining <= 30e3
 
   const textChanged = richtext.text !== initialText
   const langsChanged = langs.join(',') !== initialLangs.join(',')
@@ -304,7 +305,9 @@ function Inner({
                   a.text_sm,
                   a.font_medium,
                   a.leading_snug,
-                  t.atoms.text_contrast_medium,
+                  isTimeRunningOut
+                    ? {color: t.palette.negative_500}
+                    : t.atoms.text_contrast_medium,
                   {fontVariant: ['tabular-nums']},
                 ]}
                 accessibilityLabel={l`Time left to edit: ${formatTimeRemaining(
