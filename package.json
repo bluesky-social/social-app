@@ -135,7 +135,7 @@
     "@bsky.app/peek-menu": "^0.3.2",
     "@bsky.app/react-native-scroll-forwarder": "link:./modules/react-native-scroll-forwarder",
     "@bsky.app/react-native-uitextview": "^2.7.3",
-    "@bsky.app/sift": "^0.4.2",
+    "@bsky.app/sift": "^0.4.3",
     "@bsky.app/tapper": "^0.8.0",
     "@bsky.app/video": "0.4.2",
     "@bsky.app/video-compressor": "0.3.3",
