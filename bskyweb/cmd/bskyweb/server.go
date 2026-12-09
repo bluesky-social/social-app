@@ -540,7 +540,6 @@ func (srv *Server) errorHandler(err error, c echo.Context) {
 	}
 }
 
-// Handler for redirecting to the download page.
 func isAndroidUA(ua string) bool {
 	return strings.Contains(ua, "Android")
 }
@@ -549,6 +548,7 @@ func isIOSUA(ua string) bool {
 	return strings.Contains(ua, "iPhone") || strings.Contains(ua, "iPad") || strings.Contains(ua, "iPod")
 }
 
+// Handler for redirecting to the download page.
 func (srv *Server) Download(c echo.Context) error {
 	ua := c.Request().UserAgent()
 	if isAndroidUA(ua) {
