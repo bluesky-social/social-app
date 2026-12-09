@@ -49,7 +49,7 @@ export function PostEditHistoryScreen({route}: Props) {
   const {data, error, isLoading, refetch} = usePostVersionsQuery({uri})
   const versions = data?.versions ?? []
   useSetPostTitle(versions[0]?.author)
-  useViewMetric(uri, versions)
+  useViewMetric(versions)
 
   const notFound =
     matchXrpcError(error, app.bsky.feed.getPostVersions) === 'NotFound'
@@ -108,13 +108,16 @@ export function PostEditHistoryScreen({route}: Props) {
   )
 }
 
-function useViewMetric(uri: string, versions: app.bsky.feed.defs.PostView[]) {
+function useViewMetric(versions: app.bsky.feed.defs.PostView[]) {
   const ax = useAnalytics()
   const {currentAccount} = useSession()
   const hasLogged = useRef(false)
+  // The route's URI usually has a handle, so use the DID-based one that the
+  // other edit events log
+  const uri = versions[0]?.uri
   const author = versions[0]?.author.did
   useEffect(() => {
-    if (hasLogged.current || !author) return
+    if (hasLogged.current || !uri || !author) return
     hasLogged.current = true
     ax.metric('post:editHistory:view', {
       uri,
