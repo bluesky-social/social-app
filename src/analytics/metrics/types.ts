@@ -2058,6 +2058,11 @@ export type Events = {
   'appQrCard:open': {
     context: 'post' | 'profile'
   }
+  /** Emitted by bskyweb, not the app, when a QR card request redirects to an app store. */
+  'appQrCard:storeRedirect': {
+    context: 'post' | 'profile'
+    store: 'appStore' | 'playStore'
+  }
   // first launch of an Android install that came from scanning the QR card
   'appQrCard:install': {
     context: 'post' | 'profile'
