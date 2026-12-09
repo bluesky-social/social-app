@@ -115,7 +115,7 @@ function Inner({
 
   const timeRemaining = useTimeRemaining(post)
   const isTimeUp = timeRemaining === 0
-  const isTimeRunningOut = timeRemaining <= 10e3
+  const isTimeRunningOut = timeRemaining <= 30e3
 
   const textChanged = richtext.text !== initialText
   const langsChanged = langs.join(',') !== initialLangs.join(',')
