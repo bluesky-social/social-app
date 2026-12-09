@@ -127,6 +127,16 @@ const ImageAltTextInner = ({
                 scrollEnabled={false}
                 onKeyPress={e => {
                   const {nativeEvent} = e
+                  // Safari can end composition before the confirming keydown.
+                  if (
+                    IS_WEB &&
+                    (('isComposing' in nativeEvent &&
+                      nativeEvent.isComposing) ||
+                      ('keyCode' in nativeEvent && nativeEvent.keyCode === 229))
+                  ) {
+                    return
+                  }
+
                   if (
                     IS_WEB &&
                     nativeEvent.key === 'Enter' &&
