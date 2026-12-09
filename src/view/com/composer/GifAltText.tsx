@@ -6,6 +6,7 @@ import {Plural, Trans} from '@lingui/react/macro'
 
 import {HITSLOP_10, MAX_ALT_TEXT} from '#/lib/constants'
 import {parseAltFromGIFDescription} from '#/lib/gif-alt-text'
+import {isIMEComposing} from '#/lib/ime'
 import {
   type EmbedPlayerParams,
   parseEmbedPlayerFromUrl,
@@ -187,14 +188,7 @@ function AltTextInner({
                   scrollEnabled={false}
                   onKeyPress={e => {
                     const {nativeEvent} = e
-                    // Safari can end composition before the confirming keydown.
-                    if (
-                      IS_WEB &&
-                      (('isComposing' in nativeEvent &&
-                        nativeEvent.isComposing) ||
-                        ('keyCode' in nativeEvent &&
-                          nativeEvent.keyCode === 229))
-                    ) {
+                    if (IS_WEB && isIMEComposing(nativeEvent)) {
                       return
                     }
 

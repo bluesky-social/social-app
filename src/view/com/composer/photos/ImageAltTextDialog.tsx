@@ -6,6 +6,7 @@ import {useLingui} from '@lingui/react'
 import {Plural, Trans} from '@lingui/react/macro'
 
 import {MAX_ALT_TEXT} from '#/lib/constants'
+import {isIMEComposing} from '#/lib/ime'
 import {enforceLen} from '#/lib/strings/helpers'
 import {type ComposerImage} from '#/state/gallery'
 import {AltTextCounterWrapper} from '#/view/com/composer/AltTextCounterWrapper'
@@ -125,13 +126,7 @@ const ImageAltTextInner = ({
                 scrollEnabled={false}
                 onKeyPress={e => {
                   const {nativeEvent} = e
-                  // Safari can end composition before the confirming keydown.
-                  if (
-                    IS_WEB &&
-                    (('isComposing' in nativeEvent &&
-                      nativeEvent.isComposing) ||
-                      ('keyCode' in nativeEvent && nativeEvent.keyCode === 229))
-                  ) {
+                  if (IS_WEB && isIMEComposing(nativeEvent)) {
                     return
                   }
 
