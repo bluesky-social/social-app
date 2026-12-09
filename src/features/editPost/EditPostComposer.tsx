@@ -43,6 +43,7 @@ import {Embed} from '#/components/Post/Embed'
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
+import {useAnalytics} from '#/analytics'
 import {IS_ANDROID, IS_IOS, IS_IPAD, IS_LIQUID_GLASS, IS_NATIVE} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -90,6 +91,7 @@ function Inner({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const ax = useAnalytics()
   const insets = useSafeAreaInsets()
   const {currentAccount} = useSession()
   const {data: profile} = useProfileQuery({did: currentAccount?.did})
@@ -99,6 +101,7 @@ function Inner({
   const discardPromptControl = Prompt.usePromptControl()
   const timeUpPromptControl = Prompt.usePromptControl()
   const {mutate: editPost, isPending} = useEditPostMutation()
+  const [openedAt] = useState(() => Date.now())
 
   const [initialText] = useState(() => getEditableText(record))
   const [initialLangs] = useState(() => record.langs ?? [])
@@ -123,6 +126,15 @@ function Inner({
   const isChanged = textChanged || langsChanged || altsChanged || labelsChanged
   const graphemeLength = shortenLinks(richtext).graphemeLength
   const hasContent = richtext.text.trim().length > 0 || !!record.embed
+  const getSessionMetric = () => ({
+    uri: post.uri,
+    textChanged,
+    langsChanged,
+    altTextChanged: altsChanged,
+    labelsAdded: labelsChanged,
+    timeRemainingMs: getEditTimeRemaining(post),
+    durationMs: Date.now() - openedAt,
+  })
   const canSave =
     isChanged &&
     hasContent &&
@@ -140,6 +152,11 @@ function Inner({
     closeComposer()
   }
 
+  const cancel = () => {
+    ax.metric('post:edit:cancel', getSessionMetric())
+    close()
+  }
+
   const onPressCancel = () => {
     if (isPending) return
     if (textInputRef.current?.maybeClosePopup()) return
@@ -148,7 +165,7 @@ function Inner({
       Keyboard.dismiss()
       discardPromptControl.open()
     } else {
-      close()
+      cancel()
     }
   }
 
@@ -167,13 +184,24 @@ function Inner({
   useEffect(() => {
     if (!isTimeUp || isPending || hasHandledTimeUp.current) return
     hasHandledTimeUp.current = true
+    ax.metric('post:edit:timeUp', getSessionMetric())
     closeAllDialogs()
     Keyboard.dismiss()
     timeUpPromptControl.open()
-  }, [isTimeUp, isPending, closeAllDialogs, timeUpPromptControl])
+  }, [
+    ax,
+    getSessionMetric,
+    isTimeUp,
+    isPending,
+    closeAllDialogs,
+    timeUpPromptControl,
+  ])
 
   const onPressSave = () => {
     if (!canSave) return
+    // Saving waits for the AppView, so take the timings from when Save was
+    // pressed
+    const sessionMetric = getSessionMetric()
     editPost(
       {
         post,
@@ -184,10 +212,20 @@ function Inner({
       },
       {
         onSuccess: () => {
+          ax.metric('post:edit:save', sessionMetric)
           Toast.show(l`Your post was edited`, {type: 'success'})
           close()
         },
         onError: err => {
+          ax.metric('post:edit:error', {
+            ...sessionMetric,
+            reason:
+              err instanceof PostChangedError
+                ? 'PostChanged'
+                : err instanceof EditNotConfirmedError
+                  ? 'NotConfirmed'
+                  : 'Unknown',
+          })
           if (err instanceof PostChangedError) {
             Toast.show(
               l`This post changed since you started editing it. Close the editor and try again.`,
@@ -403,7 +441,7 @@ function Inner({
           description={l`Your post will stay as it was.`}
           confirmButtonCta={l`Discard`}
           confirmButtonColor="negative"
-          onConfirm={close}
+          onConfirm={cancel}
         />
 
         <Prompt.Outer control={timeUpPromptControl} onClose={closeComposer}>
