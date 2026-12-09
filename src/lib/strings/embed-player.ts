@@ -336,12 +336,22 @@ export function parseEmbedPlayerFromUrl(
   }
 
   if (urlp.hostname === 'vimeo.com' || urlp.hostname === 'www.vimeo.com') {
-    const [__, videoId] = urlp.pathname.split('/')
+    const [__, videoId, pathHash] = urlp.pathname.split('/')
     if (videoId) {
+      /*
+       * Unlisted videos only play in the embed player when it's given the
+       * privacy hash, which share links carry as `/<id>/<hash>`.
+       */
+      const hash = pathHash || urlp.searchParams.get('h')
+      const playerUrl = new URL(`https://player.vimeo.com/video/${videoId}`)
+      if (hash && /^[a-f0-9]+$/i.test(hash)) {
+        playerUrl.searchParams.set('h', hash)
+      }
+      playerUrl.searchParams.set('autoplay', '1')
       return {
         type: 'vimeo_video',
         source: 'vimeo',
-        playerUri: `https://player.vimeo.com/video/${videoId}?autoplay=1`,
+        playerUri: playerUrl.toString(),
       }
     }
   }
