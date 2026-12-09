@@ -118,6 +118,7 @@ function useViewMetric(uri: string, versions: app.bsky.feed.defs.PostView[]) {
     hasLogged.current = true
     ax.metric('post:editHistory:view', {
       uri,
+      authorDid: author,
       versionCount: versions.length,
       isAuthor: author === currentAccount?.did,
     })

@@ -545,6 +545,7 @@ export type Events = {
   'post:edit:timeUp': EditPostComposerSession
   'post:editHistory:view': {
     uri: string
+    authorDid: string
     versionCount: number
     isAuthor: boolean
   }
