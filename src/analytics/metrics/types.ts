@@ -38,6 +38,17 @@ export type BookmarkEntryPoint = 'BookmarkButton' | 'PostMenu' | 'ShareMenu'
  */
 type ShareSubjectField = {subjectType?: ShareSubjectType}
 
+/** The state of the edit composer when it's saved or closed. */
+type EditPostComposerSession = {
+  uri: string
+  textChanged: boolean
+  langsChanged: boolean
+  altTextChanged: boolean
+  labelsAdded: boolean
+  timeRemainingMs: number
+  durationMs: number
+}
+
 export type Events = {
   // App events
   init: {
@@ -526,27 +537,12 @@ export type Events = {
     logContext: 'FeedItem' | 'PostThreadItem' | 'Post' | 'ImmersiveVideo'
     timeRemainingMs: number
   }
-  'post:edit:save': {
-    uri: string
-    textChanged: boolean
-    langsChanged: boolean
-    altTextChanged: boolean
-    labelsAdded: boolean
-    timeRemainingMs: number
-    durationMs: number
-  }
-  'post:edit:error': {
-    uri: string
+  'post:edit:save': EditPostComposerSession
+  'post:edit:error': EditPostComposerSession & {
     reason: 'PostChanged' | 'NotConfirmed' | 'Unknown'
   }
-  'post:edit:cancel': {
-    uri: string
-    hadChanges: boolean
-  }
-  'post:edit:timeUp': {
-    uri: string
-    hadChanges: boolean
-  }
+  'post:edit:cancel': EditPostComposerSession
+  'post:edit:timeUp': EditPostComposerSession
   'post:editHistory:view': {
     uri: string
     versionCount: number

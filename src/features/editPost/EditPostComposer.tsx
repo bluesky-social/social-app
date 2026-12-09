@@ -126,6 +126,15 @@ function Inner({
   const isChanged = textChanged || langsChanged || altsChanged || labelsChanged
   const graphemeLength = shortenLinks(richtext).graphemeLength
   const hasContent = richtext.text.trim().length > 0 || !!record.embed
+  const getSessionMetric = () => ({
+    uri: post.uri,
+    textChanged,
+    langsChanged,
+    altTextChanged: altsChanged,
+    labelsAdded: labelsChanged,
+    timeRemainingMs: getEditTimeRemaining(post),
+    durationMs: Date.now() - openedAt,
+  })
   const canSave =
     isChanged &&
     hasContent &&
@@ -144,7 +153,7 @@ function Inner({
   }
 
   const cancel = () => {
-    ax.metric('post:edit:cancel', {uri: post.uri, hadChanges: isChanged})
+    ax.metric('post:edit:cancel', getSessionMetric())
     close()
   }
 
@@ -175,14 +184,13 @@ function Inner({
   useEffect(() => {
     if (!isTimeUp || isPending || hasHandledTimeUp.current) return
     hasHandledTimeUp.current = true
-    ax.metric('post:edit:timeUp', {uri: post.uri, hadChanges: isChanged})
+    ax.metric('post:edit:timeUp', getSessionMetric())
     closeAllDialogs()
     Keyboard.dismiss()
     timeUpPromptControl.open()
   }, [
     ax,
-    post.uri,
-    isChanged,
+    getSessionMetric,
     isTimeUp,
     isPending,
     closeAllDialogs,
@@ -201,21 +209,13 @@ function Inner({
       },
       {
         onSuccess: () => {
-          ax.metric('post:edit:save', {
-            uri: post.uri,
-            textChanged,
-            langsChanged,
-            altTextChanged: altsChanged,
-            labelsAdded: labelsChanged,
-            timeRemainingMs: getEditTimeRemaining(post),
-            durationMs: Date.now() - openedAt,
-          })
+          ax.metric('post:edit:save', getSessionMetric())
           Toast.show(l`Your post was edited`, {type: 'success'})
           close()
         },
         onError: err => {
           ax.metric('post:edit:error', {
-            uri: post.uri,
+            ...getSessionMetric(),
             reason:
               err instanceof PostChangedError
                 ? 'PostChanged'
