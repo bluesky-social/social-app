@@ -8,7 +8,7 @@ msgstr ""
 "Language: el\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-03 11:22\n"
+"PO-Revision-Date: 2026-12-09 20:55\n"
 "Last-Translator: \n"
 "Language-Team: Greek\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -18,7 +18,7 @@ msgstr ""
 "X-Crowdin-File: /main/src/locale/locales/en/messages.po\n"
 "X-Crowdin-File-ID: 11\n"
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:71
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:110
 msgid "Your account may already be suspended or at risk of suspension. See your notices for details."
 msgstr ""
 
@@ -37,7 +37,7 @@ msgstr ""
 #. Prefilled subject line when sharing a list to email or Reddit
 #. placeholder {0}: list.name
 #. placeholder {1}: list.creator.handle
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:388
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:389
 msgid "“{0}” list by @{1} on Bluesky"
 msgstr ""
 
@@ -107,6 +107,11 @@ msgstr ""
 msgid "(quoted post)"
 msgstr ""
 
+#. placeholder {0}: poll.totalVotes
+#: src/features/polls/PollCard.tsx:152
+msgid "{0, plural, one {{formattedVotes} vote} other {{formattedVotes} votes}}"
+msgstr ""
+
 #. placeholder {0}: labels.length
 #: src/components/moderation/LabelsOnMe.tsx:57
 msgid "{0, plural, one {# account label} other {# account labels}}"
@@ -164,14 +169,8 @@ msgstr "{0, plural, one {Μου αρέσει} other {Μου αρέσει}}"
 
 #. placeholder {0}: convo.details.memberCount
 #: src/components/dialogs/SearchablePeopleList.tsx:580
-#: src/components/dms/InitiateChatFlow.tsx:1071
+#: src/components/dms/InitiateChatFlow.tsx:1074
 msgid "{0, plural, one {# member} other {# members}}"
-msgstr ""
-
-#. How long it takes to read an article, in minutes, e.g. “5 min read”.
-#. placeholder {0}: view.readingTime
-#: src/components/atmosphere/StandardSite/Document.tsx:199
-msgid "{0, plural, one {# min read} other {# min read}}"
 msgstr ""
 
 #. placeholder {0}: diff.value
@@ -193,12 +192,6 @@ msgstr ""
 #. placeholder {1}: groupedReactions.map(g => g.value).join(' ')
 #: src/components/dms/MessageItem.tsx:383
 msgid "{0, plural, one {# person} other {# people}} reacted – {1}"
-msgstr ""
-
-#. Accessibility label for a scrollable row of photos. The number is how many photos are in it.
-#. placeholder {0}: images.length
-#: src/components/atmosphere/Gallery/GalleryCard.tsx:327
-msgid "{0, plural, one {# photo} other {# photos}}"
 msgstr ""
 
 #. placeholder {0}: post.quoteCount ?? 0
@@ -223,6 +216,12 @@ msgstr "{0, plural, one {# δευτερόλεπτο} other {# δευτερόλε
 #: src/view/shell/Drawer.tsx:624
 msgid "{0, plural, one {# unread item} other {# unread items}}"
 msgstr "{0, plural, one {# αδιάβαστο} other {# αδιάβαστα}}"
+
+#. At least this many apps are in the Atmosphere apps catalog, rounded down to a multiple of 10, e.g. "90+ apps in the Atmosphere".
+#. placeholder {0}: Math.floor(count / 10) * 10
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:228
+msgid "{0, plural, one {#+ app in the Atmosphere} other {#+ apps in the Atmosphere}}"
+msgstr ""
 
 #. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
 #. placeholder {0}: view.readingTime
@@ -450,6 +449,12 @@ msgstr ""
 msgid "{0}, {1} and {memberCount, plural, one {# other} other {# others}} added to chat"
 msgstr ""
 
+#. Poll option and its share of the votes, e.g. “Dogs, 42%”
+#. placeholder {0}: option.text
+#: src/features/polls/PollCard.tsx:94
+msgid "{0}, {percentLabel}"
+msgstr ""
+
 #. placeholder {0}: feed.displayName
 #. placeholder {1}: sanitizeHandle(feed.creatorHandle, '@')
 #. placeholder {2}: feed.likeCount || 0
@@ -556,7 +561,7 @@ msgid "{accountCount, plural, one {# account} other {# accounts}}, {feedCount, p
 msgstr ""
 
 #. Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.
-#: src/components/atmosphere/Likes/LikeButton.tsx:171
+#: src/components/atmosphere/Likes/LikeButton.tsx:166
 msgid "{action}, {countLabel}"
 msgstr ""
 
@@ -647,12 +652,17 @@ msgstr ""
 #. Number of people subscribed to a publication.
 #. placeholder {0}: formatCount(i18n, count)
 #. placeholder {1}: formatCount(i18n, count)
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:255
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:293
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
 msgstr ""
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:58
 msgid "{count, plural, one {# account} other {# accounts}}"
+msgstr ""
+
+#. How many apps are in the Atmosphere apps catalog.
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:221
+msgid "{count, plural, one {# app in the Atmosphere} other {# apps in the Atmosphere}}"
 msgstr ""
 
 #: src/components/dms/SystemMessageGroup.tsx:38
@@ -682,8 +692,23 @@ msgid "{count, plural, one {# unread item} other {# unread items}}"
 msgstr "{count, plural, one {# αδιάβαστο} other {# αδιάβαστα}}"
 
 #. Post view count.
-#: src/screens/PostThread/components/PostViewCount.tsx:45
+#: src/screens/PostThread/components/PostViewCount.tsx:81
 msgid "{count, plural, one {# view} other {# views}}"
+msgstr ""
+
+#. Below a list of someone’s articles, opens the rest of them.
+#: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:203
+msgid "{count, plural, one {+# more article} other {+# more articles}}"
+msgstr ""
+
+#. Below a list of someone’s photo galleries, opens the rest of them.
+#: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:210
+msgid "{count, plural, one {+# more gallery} other {+# more galleries}}"
+msgstr ""
+
+#. Below a list of publications someone subscribed to, opens the rest of them.
+#: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:218
+msgid "{count, plural, one {+# more publication} other {+# more publications}}"
 msgstr ""
 
 #: src/features/profileLinks/components/ProfileLinks.tsx:363
@@ -701,6 +726,14 @@ msgstr ""
 
 #: src/components/dms/DateDivider.tsx:61
 msgid "{date} at {time}"
+msgstr ""
+
+#: src/features/polls/PollCard.tsx:191
+msgid "{daysLeft, plural, one {# day left} other {# days left}}"
+msgstr ""
+
+#: src/features/editPost/EditPostMenuItem.tsx:66
+msgid "{daysLeft, plural, one {You can edit posts in # day} other {You can edit posts in # days}}"
 msgstr ""
 
 #: src/screens/ModerationInbox/Notice.tsx:411
@@ -758,7 +791,7 @@ msgid "{formattedPostCount} {postCount, plural, one {post} other {posts}}"
 msgstr ""
 
 #: src/components/dms/components/GroupChatProfileCard.tsx:35
-#: src/components/dms/InitiateChatFlow.tsx:1179
+#: src/components/dms/InitiateChatFlow.tsx:1182
 msgid "{handle} can’t be added"
 msgstr ""
 
@@ -766,7 +799,7 @@ msgstr ""
 msgid "{handle} can't be messaged"
 msgstr "Δεν είναι δυνατόν να στείλετε μήνυμα στον/ην {handle}"
 
-#: src/components/dms/InitiateChatFlow.tsx:1152
+#: src/components/dms/InitiateChatFlow.tsx:1155
 msgid "{handle} can’t be messaged"
 msgstr ""
 
@@ -782,6 +815,10 @@ msgstr "{hours, plural, one {# ώρα {minutesString}} other {# ώρες {minute
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:84
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr "{hours, plural, one {# ώρα} other {# ώρες}}"
+
+#: src/features/polls/PollCard.tsx:194
+msgid "{hoursLeft, plural, one {# hour left} other {# hours left}}"
+msgstr ""
 
 #. Badge indicating post count in a thread, e.g., the 3rd post of 5 total is '3/5'
 #: src/screens/PostThread/components/ThreadItemPostNumber.tsx:145
@@ -812,7 +849,7 @@ msgstr "{joinedAllTimeCount, plural, one {}other {# χρήστες έχουν}} 
 #. How many of a publication’s subscribers the viewer follows, after the number of subscribers, e.g. “31 subscribers · 2 you follow”.
 #. placeholder {0}: formatCount(i18n, knownCount)
 #. placeholder {1}: formatCount(i18n, knownCount)
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:263
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:301
 msgid "{knownCount, plural, one {{0} you follow} other {{1} you follow}}"
 msgstr ""
 
@@ -846,10 +883,11 @@ msgstr ""
 
 #. Accessibility label for a like count on a card.
 #: src/screens/Atmosphere/activity/components/CardStats.tsx:31
+#: src/screens/Post/PostEditHistory.tsx:292
 msgid "{likeCount, plural, one {# like} other {# likes}}"
 msgstr ""
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:138
+#: src/view/com/composer/videos/SubtitleDialog.tsx:156
 msgid "{MAX_ALT_TEXT, plural, other {Alt text must be less than # characters.}}"
 msgstr ""
 
@@ -861,7 +899,7 @@ msgstr ""
 msgid "{MAX_DISPLAY_NAME, plural, other {Name is too long. The maximum number of characters is #.}}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:389
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:399
 msgid "{MAX_HIDDEN_REPLIES, plural, other {You can hide a maximum of # replies.}}"
 msgstr ""
 
@@ -1010,6 +1048,10 @@ msgid "{photoCount, plural, one {{photoCountText} photo} other {{photoCountText}
 msgstr ""
 
 #. Accessibility label for the number of photos in a gallery.
+#. Number of photos in a gallery, read out by screen readers.
+#. Number of photos in a gallery.
+#: src/components/atmosphere/PhotoCard/index.tsx:62
+#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:98
 #: src/screens/Atmosphere/activity/components/CardStats.tsx:44
 msgid "{photoCount, plural, one {# photo} other {# photos}}"
 msgstr ""
@@ -1020,11 +1062,6 @@ msgstr ""
 
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:91
 msgid "{policyLabel} – {duration}, now expired"
-msgstr ""
-
-#. Position counter over a row of photos, e.g. “2/5”. {position} is the 1-based number of the first photo in view and {total} is how many photos there are.
-#: src/components/atmosphere/Gallery/GalleryCard.tsx:425
-msgid "{position}/{total}"
 msgstr ""
 
 #: src/components/dialogs/NewskieDialog/utils.ts:49
@@ -1050,7 +1087,7 @@ msgstr ""
 msgid "{rank}."
 msgstr "{rank}."
 
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:146
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:171
 msgid "{remaining, plural, one {# character remaining} other {# characters remaining}}"
 msgstr ""
 
@@ -1070,6 +1107,14 @@ msgstr ""
 msgid "{replierDisplayName} replied to you"
 msgstr ""
 
+#: src/screens/Post/PostEditHistory.tsx:280
+msgid "{replyCount, plural, one {# reply} other {# replies}}"
+msgstr ""
+
+#: src/screens/Post/PostEditHistory.tsx:286
+msgid "{repostCount, plural, one {# repost} other {# reposts}}"
+msgstr ""
+
 #. The number of requests to join a group chat.
 #: src/screens/Messages/ConversationSettings/MembersAndRequests.tsx:61
 msgid "{requestCount, plural, one {# request} other {# requests}}"
@@ -1084,8 +1129,15 @@ msgstr ""
 msgid "{serviceName} removed your content for violating our <0>Community Guidelines</0>."
 msgstr ""
 
+#. Number of people subscribed to a publication.
+#. placeholder {0}: formatCount(i18n, subscriberCount)
+#. placeholder {1}: formatCount(i18n, subscriberCount)
+#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:99
+msgid "{subscriberCount, plural, one {{0} subscriber} other {{1} subscribers}}"
+msgstr ""
+
 #. When and on which app the activity happened, e.g. "6h ago on pckt". {timeElapsed} is already translated. The app name includes its icon. You can reorder the time and app name, e.g. "<0>{appName}</0>で{timeElapsed}".
-#: src/screens/Atmosphere/activity/components/ActivityHeader.tsx:67
+#: src/screens/Atmosphere/activity/components/ActivityHeader.tsx:68
 msgid "{timeElapsed} on <0>{appName}</0>"
 msgstr ""
 
@@ -1113,7 +1165,7 @@ msgstr "Οι επαληθεύσεις του/της {userName}"
 
 #. Prefilled subject line when sharing a profile to email or Reddit
 #. placeholder {0}: profile.handle
-#: src/view/com/profile/ProfileMenu.tsx:613
+#: src/view/com/profile/ProfileMenu.tsx:614
 msgid "@{0} on Bluesky"
 msgstr ""
 
@@ -1269,27 +1321,27 @@ msgstr "<0>{0}</0> {1, plural, one {ακόλουθος} other {ακόλουθο�
 #. Quote count display, the <0> tags enclose the number of quotes in bold (will never be 0)
 #. placeholder {0}: formatPostStatCount(post.quoteCount)
 #. placeholder {1}: post.quoteCount
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:452
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:455
 msgid "<0>{0}</0> {1, plural, one {quote} other {quotes}}"
 msgstr "<0>{0}</0> {1, plural, one {παράθεση} other {παραθέσεις}}"
 
 #. Repost count display, the <0> tags enclose the number of reposts in bold (will never be 0)
 #. placeholder {0}: formatPostStatCount(post.repostCount)
 #. placeholder {1}: post.repostCount
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:431
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:434
 msgid "<0>{0}</0> {1, plural, one {repost} other {reposts}}"
 msgstr "<0>{0}</0> {1, plural, one {αναδημοσίευση} other {αναδημοσιεύσεις}}"
 
 #. Save count display, the <0> tags enclose the number of saves in bold (will never be 0)
 #. placeholder {0}: formatPostStatCount(post.bookmarkCount)
 #. placeholder {1}: post.bookmarkCount
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:471
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:474
 msgid "<0>{0}</0> {1, plural, one {save} other {saves}}"
 msgstr "<0>{0}</0> {1, plural, one {αποθήκευση} other {αποθηκεύσεις}}"
 
 #. Post view count. The number is bold and may use compact notation, such as 1.8K.
 #. placeholder {0}: formatCount(count)
-#: src/screens/PostThread/components/PostViewCount.tsx:60
+#: src/screens/PostThread/components/PostViewCount.tsx:91
 msgid "<0>{0}</0> {count, plural, one {view} other {views}}"
 msgstr ""
 
@@ -1477,14 +1529,14 @@ msgstr ""
 msgid "A small kawaii scene with no ratio on record"
 msgstr ""
 
-#: src/Navigation.tsx:555
+#: src/Navigation.tsx:564
 #: src/screens/Settings/AboutSettings.tsx:86
 #: src/screens/Settings/Settings.tsx:285
 #: src/screens/Settings/Settings.tsx:288
 msgid "About"
 msgstr "Σχετικά"
 
-#: src/screens/Atmosphere/index.tsx:106
+#: src/screens/Atmosphere/index.tsx:137
 msgid "About the Atmosphere"
 msgstr ""
 
@@ -1530,11 +1582,11 @@ msgstr ""
 msgid "Accessibility"
 msgstr "Προσβασιμότητα"
 
-#: src/Navigation.tsx:462
+#: src/Navigation.tsx:471
 msgid "Accessibility Settings"
 msgstr "Ρυθμίσεις Προσβασιμότητας"
 
-#: src/Navigation.tsx:478
+#: src/Navigation.tsx:487
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:22
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:23
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/AccountSubjectPreview.tsx:74
@@ -1548,7 +1600,7 @@ msgstr "Λογαριασμός"
 msgid "Account {authorName}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:422
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:432
 #: src/screens/Messages/components/RequestButtons.tsx:104
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:122
 #: src/view/com/profile/ProfileMenu.tsx:219
@@ -1582,7 +1634,7 @@ msgctxt "moderation-inbox-setting"
 msgid "Account labeling notifications"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:465
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:475
 #: src/view/com/profile/ProfileMenu.tsx:155
 msgctxt "toast"
 msgid "Account muted"
@@ -1624,6 +1676,10 @@ msgstr ""
 msgid "Account suspended"
 msgstr ""
 
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:94
+msgid "Account suspension unchanged"
+msgstr ""
+
 #: src/screens/ModerationInbox/components/util/reportActionLabel.ts:32
 #: src/screens/ModerationInbox/components/util/reportedSubjectStatus.ts:18
 msgid "Account taken down"
@@ -1650,7 +1706,7 @@ msgstr "Λογαριασμός σταμάτησε να ακολουθείται"
 msgid "Account unknown"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:445
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:455
 #: src/view/com/profile/ProfileMenu.tsx:142
 msgctxt "toast"
 msgid "Account unmuted"
@@ -1676,19 +1732,19 @@ msgstr ""
 msgid "Active index {0} (from {1}), {2} user navigation events"
 msgstr ""
 
-#: src/Navigation.tsx:206
+#: src/Navigation.tsx:208
 #: src/screens/Atmosphere/ActivityList/index.tsx:55
-#: src/screens/Atmosphere/index.tsx:53
+#: src/screens/Atmosphere/index.tsx:59
 msgid "Activity"
 msgstr ""
 
-#: src/lib/hooks/useNotificationHandler.ts:238
+#: src/lib/hooks/useNotificationHandler.ts:272
 #: src/screens/Settings/NotificationSettings/ActivityNotificationSettings.tsx:105
 #: src/screens/Settings/NotificationSettings/index.tsx:228
 msgid "Activity from others"
 msgstr "Δραστηριότητα από άλλους"
 
-#: src/Navigation.tsx:531
+#: src/Navigation.tsx:540
 msgid "Activity notifications"
 msgstr ""
 
@@ -1707,8 +1763,8 @@ msgstr "Προσθήκη"
 msgid "Add {displayName} to Starter Pack"
 msgstr ""
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:98
-#: src/view/com/composer/labels/LabelsBtn.tsx:103
+#: src/view/com/composer/labels/LabelsBtn.tsx:113
+#: src/view/com/composer/labels/LabelsBtn.tsx:118
 msgid "Add a content warning"
 msgstr "Προσθήκη προειδοποίησης περιεχομένου"
 
@@ -1732,17 +1788,18 @@ msgstr "Προσθήκη χρήστη σε αυτήν τη λίστα"
 msgid "Add account"
 msgstr "Προσθήκη λογαριασμού"
 
-#: src/view/com/composer/GifAltText.tsx:84
-#: src/view/com/composer/GifAltText.tsx:167
-#: src/view/com/composer/GifAltText.tsx:237
+#: src/features/editPost/EditPostComposer.tsx:565
+#: src/view/com/composer/GifAltText.tsx:86
+#: src/view/com/composer/GifAltText.tsx:169
+#: src/view/com/composer/GifAltText.tsx:253
 #: src/view/com/composer/photos/Gallery.tsx:203
 #: src/view/com/composer/photos/Gallery.tsx:238
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:86
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:92
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:87
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:93
 msgid "Add alt text"
 msgstr "Προσθήκη εναλλακτικού κειμένου"
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:115
+#: src/view/com/composer/videos/SubtitleDialog.tsx:116
 msgid "Add alt text (optional)"
 msgstr "Προσθήκη εναλλακτικού κειμένου (προαιρετικό)"
 
@@ -1816,8 +1873,8 @@ msgstr "Προσθήκη πολυμέσων στη δημοσίευση"
 msgid "Add members"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:617
-#: src/components/moderation/ReportDialog/index.tsx:621
+#: src/components/moderation/ReportDialog/index.tsx:622
+#: src/components/moderation/ReportDialog/index.tsx:626
 msgid "Add more details (optional)"
 msgstr "Προσθέστε περισσότερες λεπτομέρειες (προαιρετικό)"
 
@@ -1887,7 +1944,7 @@ msgstr "Προσθήκη σε λίστες"
 
 #: src/components/PostControls/BookmarkButton.tsx:48
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:162
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:153
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:151
 msgid "Add to saved posts"
 msgstr "Προσθήκη στις αποθηκευμένες δημοσιεύσεις"
 
@@ -1936,7 +1993,7 @@ msgstr ""
 msgid "Additional details (limit 1000 characters)"
 msgstr "Πρόσθετες λεπτομέρειες (όριο 1000 χαρακτήρες)"
 
-#: src/components/moderation/ReportDialog/index.tsx:635
+#: src/components/moderation/ReportDialog/index.tsx:640
 msgid "Additional details (limit 300 characters)"
 msgstr "Πρόσθετες λεπτομέρειες (όριο 300 χαρακτήρες)"
 
@@ -1945,7 +2002,7 @@ msgstr "Πρόσθετες λεπτομέρειες (όριο 300 χαρακτή
 msgid "Admin"
 msgstr ""
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:150
+#: src/view/com/composer/labels/LabelsBtn.tsx:174
 msgid "Adult"
 msgstr "Ενήλικες"
 
@@ -1956,7 +2013,7 @@ msgstr "Περιεχόμενο για ενήλικες"
 #: src/components/moderation/ContentHider.tsx:118
 #: src/lib/moderation/useGlobalLabelStrings.ts:29
 #: src/lib/moderation/useModerationCauseDescription.ts:146
-#: src/view/com/composer/labels/LabelsBtn.tsx:116
+#: src/view/com/composer/labels/LabelsBtn.tsx:139
 msgid "Adult Content"
 msgstr "Περιεχόμενο για ενηλίκους"
 
@@ -1968,8 +2025,8 @@ msgstr "Το περιεχόμενο για ενηλίκους μπορεί να 
 msgid "Adult content is disabled."
 msgstr "Το περιεχόμενο για ενηλίκους είναι απενεργοποιημένο."
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:119
-#: src/view/com/composer/labels/LabelsBtn.tsx:177
+#: src/view/com/composer/labels/LabelsBtn.tsx:142
+#: src/view/com/composer/labels/LabelsBtn.tsx:201
 msgid "Adult Content labels"
 msgstr "Ετικέτες περιεχομένου για ενηλίκους"
 
@@ -2060,7 +2117,7 @@ msgstr "Όλες οι ροές που έχετε αποθηκεύσει, σε έ
 msgid "Allow access to your direct messages"
 msgstr "Επιτρέψτε την πρόσβαση στα προσωπικά μηνύματά σας"
 
-#: src/features/postImage/PostImageScreen.tsx:273
+#: src/features/postImage/PostImageScreen.tsx:274
 msgid "Allow access to your photos to save the image"
 msgstr ""
 
@@ -2132,18 +2189,19 @@ msgstr "Ήδη συνδεδεμένος ως @{0}"
 #: src/components/images/AutoSizedImage.tsx:218
 #: src/components/images/Gallery/index.tsx:443
 #: src/components/images/ImageLayoutGridItem.tsx:138
-#: src/view/com/composer/GifAltText.tsx:108
+#: src/features/editPost/EditPostComposer.tsx:575
+#: src/view/com/composer/GifAltText.tsx:110
 #: src/view/com/composer/photos/Gallery.tsx:213
 msgid "ALT"
 msgstr ""
 
 #: src/screens/Settings/AccessibilitySettings.tsx:55
-#: src/view/com/composer/GifAltText.tsx:177
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:117
-#: src/view/com/composer/videos/SubtitleDialog.tsx:41
-#: src/view/com/composer/videos/SubtitleDialog.tsx:59
-#: src/view/com/composer/videos/SubtitleDialog.tsx:110
-#: src/view/com/composer/videos/SubtitleDialog.tsx:114
+#: src/view/com/composer/GifAltText.tsx:179
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:118
+#: src/view/com/composer/videos/SubtitleDialog.tsx:42
+#: src/view/com/composer/videos/SubtitleDialog.tsx:60
+#: src/view/com/composer/videos/SubtitleDialog.tsx:111
+#: src/view/com/composer/videos/SubtitleDialog.tsx:115
 msgid "Alt text"
 msgstr "Εναλλακτικό κείμενο"
 
@@ -2151,14 +2209,18 @@ msgstr "Εναλλακτικό κείμενο"
 msgid "Alt Text"
 msgstr "Εναλλακτικό κείμενο"
 
-#: src/view/com/composer/GifAltText.tsx:113
+#: src/view/com/composer/GifAltText.tsx:115
 #: src/view/com/composer/photos/Gallery.tsx:130
 msgid "Alt text describes images for blind and low-vision users, and helps give context to everyone."
 msgstr "Το εναλλακτικό κείμενο περιγράφει εικόνες για τυφλούς και με χαμηλή όραση χρήστες και βοηθάει να γίνει ξεκάθαρο το περιεχόμενο σε όλους."
 
+#: src/screens/Post/PostEditHistory.tsx:223
+msgid "ALT text edited"
+msgstr ""
+
 #. placeholder {0}: i18n.number(MAX_ALT_TEXT)
-#: src/view/com/composer/GifAltText.tsx:205
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:139
+#: src/view/com/composer/GifAltText.tsx:221
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:157
 msgid "Alt text will be truncated. {MAX_ALT_TEXT, plural, other {Limit: {0} characters.}}"
 msgstr ""
 
@@ -2246,6 +2308,10 @@ msgstr ""
 #: src/components/contacts/screens/VerifyNumber.tsx:188
 msgid "An error occurred. {0}"
 msgstr "Παρουσιάστηκε σφάλμα. {0}"
+
+#: src/screens/PostThread/components/PostViewCount.tsx:108
+msgid "An estimate of how many times people saw your post on Bluesky. No one else can see this number."
+msgstr ""
 
 #: src/components/contacts/components/HeroImage.tsx:28
 #: src/components/dialogs/nuxs/FindContactsAnnouncement.tsx:79
@@ -2341,6 +2407,7 @@ msgstr ""
 msgid "Anyone"
 msgstr "Οποιοσδήποτε"
 
+#: src/features/editPost/EditInteractionSettingsBtn.tsx:38
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:136
 msgid "Anyone can interact"
 msgstr "Οποιοσδήποτε μπορεί να αλληλεπιδράσει"
@@ -2373,7 +2440,7 @@ msgstr "Οποιοσδήποτε με ακολουθεί"
 msgid "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 msgstr ""
 
-#: src/Navigation.tsx:563
+#: src/Navigation.tsx:572
 #: src/screens/Settings/AppIconSettings/index.tsx:65
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:19
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:24
@@ -2411,7 +2478,7 @@ msgstr "Τα ονόματα κωδικών πρόσβασης εφαρμογής
 msgid "App passwords"
 msgstr "Κωδικοί πρόσβασης εφαρμογής"
 
-#: src/Navigation.tsx:430
+#: src/Navigation.tsx:439
 #: src/screens/Settings/AppPasswords.tsx:52
 msgid "App Passwords"
 msgstr "Κωδικοί Πρόσβασης Εφαρμογής"
@@ -2431,12 +2498,12 @@ msgid "Appeal \"{0}\" label"
 msgstr "Ένσταση ετικέτας \"{0}\""
 
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:43
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:44
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:73
 msgid "Appeal approved"
 msgstr ""
 
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:49
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:46
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:77
 msgid "Appeal denied"
 msgstr ""
 
@@ -2449,8 +2516,13 @@ msgid "Appeal livestream suspension"
 msgstr "Έφεση στην αναστολή του livestream"
 
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:53
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:47
 msgid "Appeal resolved"
+msgstr ""
+
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:75
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:78
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:96
+msgid "Appeal reviewed"
 msgstr ""
 
 #: src/screens/ModerationInbox/Notice.tsx:404
@@ -2488,11 +2560,11 @@ msgid "Appeal this label"
 msgstr ""
 
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:39
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:34
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:63
 msgid "Appeal under review"
 msgstr ""
 
-#: src/Navigation.tsx:470
+#: src/Navigation.tsx:479
 #: src/screens/Settings/AppearanceSettings.tsx:71
 #: src/screens/Settings/Settings.tsx:247
 #: src/screens/Settings/Settings.tsx:250
@@ -2517,17 +2589,17 @@ msgstr ""
 msgid "Apply update from this channel"
 msgstr ""
 
-#: src/screens/Atmosphere/index.tsx:63
+#: src/screens/Atmosphere/index.tsx:69
 msgid "Apps"
 msgstr ""
 
 #. placeholder {0}: niceDate(i18n, createdAt, 'medium')
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:659
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:673
 msgid "Archived from {0}"
 msgstr "Αρχειοθετήθηκε από {0}"
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:630
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:668
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:644
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:682
 msgid "Archived post"
 msgstr "Αρχειοθετημένη ανάρτηση"
 
@@ -2562,7 +2634,7 @@ msgstr "Είστε σίγουροι ότι θέλετε να διαγράψετ�
 msgid "Are you sure you want to delete this message? The message will be deleted for you, but not for the other participants."
 msgstr ""
 
-#: src/screens/StarterPack/StarterPackScreen.tsx:715
+#: src/screens/StarterPack/StarterPackScreen.tsx:716
 msgid "Are you sure you want to delete this Starter Pack?"
 msgstr ""
 
@@ -2601,7 +2673,7 @@ msgstr "Είστε σίγουροι ότι θέλετε να απορρίψετ�
 msgid "Are you sure?"
 msgstr "Είστε σίγουροι;"
 
-#: src/components/moderation/ReportDialog/index.tsx:940
+#: src/components/moderation/ReportDialog/index.tsx:951
 msgid "Are you the person depicted, or an authorized representative acting on behalf of the person depicted?"
 msgstr ""
 
@@ -2621,7 +2693,7 @@ msgstr ""
 msgid "Article by {authorName}"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:150
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:148
 msgid "Article options"
 msgstr ""
 
@@ -2631,9 +2703,14 @@ msgstr ""
 msgid "Article: {0}"
 msgstr ""
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:163
+#: src/view/com/composer/labels/LabelsBtn.tsx:187
 msgid "Artistic or non-erotic nudity."
 msgstr "Καλλιτεχνική ή μη ερωτική γυμνότητα."
+
+#. Share menu item that turns the post into a picture to share or save
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:123
+msgid "As image"
+msgstr ""
 
 #: src/screens/Settings/components/PwiOptOut.tsx:90
 #: src/screens/Settings/components/PwiOptOut.tsx:94
@@ -2645,8 +2722,8 @@ msgstr ""
 msgid "Ask apps to hide my posts from algorithmic recommendations"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:621
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:623
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:651
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:653
 msgid "Assign topic for algo"
 msgstr "Ανάθεση θέματος για τον αλγόριθμο"
 
@@ -2658,11 +2735,17 @@ msgstr "Τουλάχιστον 8 χαρακτήρες"
 msgid "AT Protocol FAQ"
 msgstr ""
 
-#: src/Navigation.tsx:201
-#: src/screens/Atmosphere/index.tsx:81
+#: src/Navigation.tsx:203
+#: src/screens/Atmosphere/index.tsx:87
 #: src/view/shell/desktop/LeftNav.tsx:774
 #: src/view/shell/Drawer.tsx:649
 msgid "Atmosphere"
+msgstr ""
+
+#. Name for a feature flag
+#: src/analytics/features/index.ts:96
+#: src/screens/Atmosphere/index.tsx:54
+msgid "Atmosphere Screen"
 msgstr ""
 
 #: src/screens/Atmosphere/components/AppCard/appCategories.ts:16
@@ -2694,13 +2777,13 @@ msgstr ""
 msgid "Automation label"
 msgstr ""
 
-#: src/Navigation.tsx:494
+#: src/Navigation.tsx:503
 #: src/screens/Settings/AutomationLabelSettings.tsx:104
 msgid "Automation Label"
 msgstr ""
 
-#: src/screens/Settings/ContentAndMediaSettings.tsx:118
-#: src/screens/Settings/ContentAndMediaSettings.tsx:124
+#: src/screens/Settings/ContentAndMediaSettings.tsx:167
+#: src/screens/Settings/ContentAndMediaSettings.tsx:173
 msgid "Autoplay videos and GIFs"
 msgstr "Αυτόματη αναπαραγωγή βίντεο και GIF"
 
@@ -2722,9 +2805,9 @@ msgstr ""
 #: src/components/dms/AddMembersFlow.tsx:359
 #: src/components/dms/AddMembersFlow.tsx:527
 #: src/components/dms/AddMembersFlow.tsx:533
-#: src/components/dms/InitiateChatFlow.tsx:677
-#: src/components/dms/InitiateChatFlow.tsx:895
-#: src/components/dms/InitiateChatFlow.tsx:902
+#: src/components/dms/InitiateChatFlow.tsx:680
+#: src/components/dms/InitiateChatFlow.tsx:898
+#: src/components/dms/InitiateChatFlow.tsx:905
 #: src/components/moderation/AppealForm.tsx:157
 #: src/components/moderation/AppealForm.tsx:158
 #: src/screens/Login/ChooseAccountForm.tsx:95
@@ -2754,7 +2837,7 @@ msgstr "Πίσω"
 msgid "Back to Chats"
 msgstr "Πίσω στις Συνομιλίες"
 
-#: src/features/postImage/PostImageScreen.tsx:444
+#: src/features/postImage/PostImageScreen.tsx:449
 msgid "Background"
 msgstr ""
 
@@ -2766,13 +2849,13 @@ msgstr "Απαγορευμένες δραστηριότητες ή παραβι�
 msgid "Banned user returning"
 msgstr "Αποκλεισμένος χρήστης που επιστρέφει"
 
-#. Reason after "Recommended for you" in the Activity feed: the content was posted by someone the viewer follows.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:51
+#. Recommendation reason in the Activity feed: the content was posted by someone the viewer follows.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:68
 msgid "Based on people you follow"
 msgstr ""
 
-#. Reason after "Recommended for you": the content was posted by someone the viewer interacts with, not necessarily someone they follow.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:57
+#. Recommendation reason: the content was posted by someone the viewer interacts with, not necessarily someone they follow.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:74
 msgid "Based on people you interact with"
 msgstr ""
 
@@ -2784,13 +2867,13 @@ msgstr ""
 msgid "Based on your device's location, we think you're in <0>{region}</0>."
 msgstr ""
 
-#. Reason after "Recommended for you". The topic is an already translated interest name, such as Photography or Video Games.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:80
+#. Recommendation reason. The topic is an already translated interest name, such as Photography or Video Games.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:97
 msgid "Based on your interest in {topic}"
 msgstr ""
 
-#. Reason after "Recommended for you" for a topic-based recommendation when its topic has no known translated label.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:85
+#. Recommendation reason for a topic-based recommendation when its topic has no known translated label.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:102
 msgid "Based on your interests"
 msgstr ""
 
@@ -2851,7 +2934,7 @@ msgid "Begin the age assurance process by completing the fields below."
 msgstr "Ξεκινήστε τη διαδικασία διασφάλισης ηλικίας συμπληρώνοντας τα παρακάτω πεδία."
 
 #: src/components/BetaTag.tsx:23
-#: src/screens/Atmosphere/index.tsx:98
+#: src/screens/Atmosphere/index.tsx:105
 msgid "Beta"
 msgstr ""
 
@@ -2859,7 +2942,8 @@ msgstr ""
 msgid "Beta Feature"
 msgstr "Beta Λειτουργία"
 
-#: src/Navigation.tsx:486
+#: src/Navigation.tsx:495
+#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
 #: src/screens/Settings/Settings.tsx:269
 #: src/screens/Settings/Settings.tsx:272
@@ -2909,8 +2993,8 @@ msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:284
 #: src/components/dms/ConvoMenu.tsx:288
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:770
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:772
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:800
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:802
 #: src/screens/Messages/components/RequestButtons.tsx:154
 #: src/screens/Messages/components/RequestButtons.tsx:156
 #: src/view/com/profile/ProfileMenu.tsx:506
@@ -2971,8 +3055,8 @@ msgstr "Φραγή χρήστη και/ή διαγραφή αυτής της σ�
 msgid "Block user and/or leave this conversation"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:266
-#: src/features/postImage/components/StoryImage.tsx:1170
+#: src/components/Post/Embed/index.tsx:282
+#: src/features/postImage/components/StoryImage.tsx:1193
 msgid "Blocked"
 msgstr "Αποκλεισμένος"
 
@@ -2980,7 +3064,7 @@ msgstr "Αποκλεισμένος"
 msgid "Blocked accounts"
 msgstr "Αποκλεισμένοι λογαριασμοί"
 
-#: src/Navigation.tsx:251
+#: src/Navigation.tsx:253
 #: src/view/screens/ModerationBlockedAccounts.tsx:94
 msgid "Blocked Accounts"
 msgstr "Αποκλεισμένοι Λογαριασμοί"
@@ -3024,7 +3108,7 @@ msgstr ""
 msgid "Bluesky"
 msgstr "Bluesky"
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:684
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:698
 msgid "Bluesky cannot confirm the authenticity of the claimed date."
 msgstr "Το Bluesky δεν μπορεί να επιβεβαιώσει την αυθεντικότητα της ημερομηνίας που δηλώθηκε."
 
@@ -3189,25 +3273,39 @@ msgstr ""
 #. placeholder {0}: sanitizeHandle(handle, '@')
 #. placeholder {0}: sanitizeHandle(item.feed.creator.handle, '@')
 #: src/components/LabelingServiceCard/index.tsx:62
-#: src/components/moderation/ReportDialog/index.tsx:1104
+#: src/components/moderation/ReportDialog/index.tsx:1115
 #: src/screens/Messages/JoinRequest.tsx:185
 #: src/screens/Search/components/StarterPackCard.tsx:114
 #: src/screens/Search/Explore.tsx:996
 msgid "By {0}"
 msgstr "Από {0}"
 
+#. Under the name of the publication an article was published in. The handle links to the author's profile.
+#. Under the name of the publication an article was published in. The handle links to the author's profile.
+#: src/components/atmosphere/StandardSite/Document.tsx:395
+#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:156
+msgid "by {authorLink}"
+msgstr ""
+
+#. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
+#. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
+#: src/components/atmosphere/StandardSite/Document.tsx:391
+#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:152
+msgid "by {authorLink} on {appName}"
+msgstr ""
+
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:88
 msgid "By {authorName}"
 msgstr ""
 
 #. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:221
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:259
 msgid "by {handleLink}"
 msgstr ""
 
 #. Under the name of a publication: who writes it and the app it is on, e.g. "by @alice.com on Leaflet". The handle links to their profile, and the app name includes its icon.
 #. placeholder {0}: provider.name
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:217
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:252
 msgid "by {handleLink} on <0>{0}</0>"
 msgstr ""
 
@@ -3230,8 +3328,8 @@ msgstr ""
 msgid "By <0>{0}</0>"
 msgstr "Από <0>{0}</0>"
 
-#. Under the name of the publication an article was published in. The handle links to the author's profile.
-#: src/components/atmosphere/StandardSite/Document.tsx:345
+#. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
+#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:84
 msgid "by <0>{handle}</0>"
 msgstr ""
 
@@ -3296,6 +3394,8 @@ msgstr ""
 #: src/components/Prompt.tsx:154
 #: src/components/SendErrorReportDialog.tsx:98
 #: src/components/SendErrorReportDialog.tsx:102
+#: src/features/editPost/EditPostComposer.tsx:286
+#: src/features/editPost/EditPostComposer.tsx:297
 #: src/features/liveNow/components/GoLiveDialog.tsx:258
 #: src/features/liveNow/components/GoLiveDialog.tsx:264
 #: src/features/profileLinks/components/LinkFormDialog.tsx:273
@@ -3315,8 +3415,8 @@ msgstr ""
 #: src/screens/Search/components/SearchHistory.tsx:151
 #: src/screens/Settings/AppIconSettings/index.tsx:42
 #: src/screens/Settings/AppIconSettings/index.tsx:228
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:185
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:195
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:201
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:211
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:80
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:87
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:242
@@ -3360,17 +3460,17 @@ msgstr ""
 #: src/components/PostControls/index.tsx:128
 #: src/components/PostControls/index.tsx:152
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:69
-#: src/state/shell/composer/index.tsx:134
+#: src/state/shell/composer/index.tsx:145
 #: src/view/com/composer/Composer.tsx:408
 msgid "Cannot interact with a blocked user"
 msgstr "Δεν μπορείτε να αλληλεπιδράσετε με έναν μπλοκαρισμένο χρήστη"
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:156
+#: src/view/com/composer/videos/SubtitleDialog.tsx:174
 msgid "Captions (.vtt)"
 msgstr "Υπότιτλοι (.vtt)"
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:41
-#: src/view/com/composer/videos/SubtitleDialog.tsx:57
+#: src/view/com/composer/videos/SubtitleDialog.tsx:42
+#: src/view/com/composer/videos/SubtitleDialog.tsx:58
 msgid "Captions & alt text"
 msgstr "Υπότιτλοι & εναλλακτικό κείμενο"
 
@@ -3412,7 +3512,7 @@ msgstr ""
 msgid "carousel"
 msgstr ""
 
-#: src/components/RichTextTag.tsx:53
+#: src/components/RichTextTag.tsx:57
 msgid "Cashtag {tag}"
 msgstr ""
 
@@ -3450,7 +3550,7 @@ msgstr "Αλλαγή Ονόματος Χρήστη"
 msgid "Change hosting provider"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:534
+#: src/components/moderation/ReportDialog/index.tsx:539
 msgid "Change moderation service"
 msgstr ""
 
@@ -3463,11 +3563,11 @@ msgstr "Αλλαγή κωδικού πρόσβασης"
 msgid "Change password dialog"
 msgstr "Διάλογος αλλαγής κωδικού πρόσβασης"
 
-#: src/components/moderation/ReportDialog/index.tsx:396
+#: src/components/moderation/ReportDialog/index.tsx:401
 msgid "Change report category"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:475
+#: src/components/moderation/ReportDialog/index.tsx:480
 msgid "Change report reason"
 msgstr "Αλλαγή αιτίας αναφοράς"
 
@@ -3513,8 +3613,8 @@ msgstr ""
 msgid "Channel"
 msgstr ""
 
-#: src/lib/hooks/useNotificationHandler.ts:157
-#: src/Navigation.tsx:581
+#: src/lib/hooks/useNotificationHandler.ts:191
+#: src/Navigation.tsx:590
 #: src/view/shell/bottom-bar/BottomBar.tsx:246
 #: src/view/shell/desktop/LeftNav.tsx:761
 #: src/view/shell/Drawer.tsx:593
@@ -3541,11 +3641,11 @@ msgstr ""
 msgid "Chat locked"
 msgstr ""
 
-#: src/lib/hooks/useNotificationHandler.ts:170
+#: src/lib/hooks/useNotificationHandler.ts:204
 msgid "Chat messages - silent"
 msgstr "Μηνύματα συνομιλίας - σιωπηλό"
 
-#: src/lib/hooks/useNotificationHandler.ts:161
+#: src/lib/hooks/useNotificationHandler.ts:195
 msgid "Chat messages - sound"
 msgstr "Μηνύματα συνομιλίας - ήχος"
 
@@ -3574,7 +3674,7 @@ msgstr ""
 msgid "Chat recipient is not followed by the sender."
 msgstr ""
 
-#: src/Navigation.tsx:601
+#: src/Navigation.tsx:610
 msgid "Chat request inbox"
 msgstr "Εισερχόμενα αιτήματος συνομιλίας"
 
@@ -3584,7 +3684,7 @@ msgid "Chat requests"
 msgstr "Αιτήματα συνομιλίας"
 
 #: src/components/dms/ConvoMenu.tsx:88
-#: src/Navigation.tsx:596
+#: src/Navigation.tsx:605
 #: src/screens/Messages/ChatList.tsx:97
 #: src/screens/Messages/ChatList.tsx:101
 #: src/screens/Messages/ChatList.tsx:671
@@ -3820,7 +3920,7 @@ msgid "Click here to view the invite link for this group chat"
 msgstr ""
 
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
-#: src/components/RichTextTag.tsx:56
+#: src/components/RichTextTag.tsx:60
 msgid "Click to open tag menu for {0}"
 msgstr "Πατήστε για άνοιγμα του μενού ετικέτας για {0}"
 
@@ -3847,6 +3947,7 @@ msgstr "Κάντε κλικ για να επαναλάβετε το αποτυχ
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:165
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:173
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:140
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:78
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:179
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:188
 #: src/components/dialogs/nuxs/LiveNowBetaDialog.tsx:192
@@ -3863,7 +3964,7 @@ msgstr "Κάντε κλικ για να επαναλάβετε το αποτυχ
 #: src/components/dms/AfterReportDialog.tsx:216
 #: src/components/dms/AfterReportDialog.tsx:221
 #: src/components/dms/EmojiPopup.android.tsx:59
-#: src/components/dms/InitiateChatFlow.tsx:702
+#: src/components/dms/InitiateChatFlow.tsx:705
 #: src/components/intents/GroupChatJoinDialog.tsx:251
 #: src/components/intents/GroupChatJoinDialog.tsx:286
 #: src/components/moderation/BlockDialog.tsx:328
@@ -3922,7 +4023,7 @@ msgid "Close image"
 msgstr "Κλείσιμο εικόνας"
 
 #: src/components/Lightbox/Lightbox.web.tsx:75
-#: src/components/Lightbox/Lightbox.web.tsx:340
+#: src/components/Lightbox/Lightbox.web.tsx:337
 msgid "Close image viewer"
 msgstr "Κλείσιμο προβολής εικόνων"
 
@@ -3932,6 +4033,16 @@ msgstr "Κλείσιμο προβολής εικόνων"
 #: src/components/Lightbox/chrome/ImageMenu.tsx:128
 msgid "Close menu"
 msgstr "Κλείσιμο μενού"
+
+#: src/features/polls/PollCard.tsx:162
+#: src/features/polls/PollCard.tsx:169
+#: src/features/polls/PollCard.tsx:179
+msgid "Close poll"
+msgstr ""
+
+#: src/features/polls/PollCard.tsx:177
+msgid "Close poll?"
+msgstr ""
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:171
 msgid "Close scanner"
@@ -3959,6 +4070,10 @@ msgstr "Κλείνει την ειδοποίηση ενημέρωσης κωδι
 
 #: src/view/com/composer/Composer.tsx:1906
 msgid "Closes post composer and discards post draft"
+msgstr ""
+
+#: src/features/editPost/EditPostComposer.tsx:295
+msgid "Closes the editor and discards your changes"
 msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/Item/group.tsx:286
@@ -3996,7 +4111,7 @@ msgid "Communication sent"
 msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:46
-#: src/Navigation.tsx:420
+#: src/Navigation.tsx:429
 #: src/view/screens/CommunityGuidelines.tsx:28
 msgid "Community Guidelines"
 msgstr "Οδηγίες Κοινότητας"
@@ -4114,16 +4229,14 @@ msgstr "Οι επαφές αφαιρέθηκαν"
 msgid "Content"
 msgstr ""
 
-#: src/screens/Settings/ContentAndMediaSettings.tsx:53
-msgid "Content & Media"
-msgstr "Περιεχόμενο και Μέσα"
-
+#: src/screens/PostThread/components/PostViewCount.tsx:118
+#: src/screens/Settings/ContentAndMediaSettings.tsx:82
 #: src/screens/Settings/Settings.tsx:227
 #: src/screens/Settings/Settings.tsx:230
 msgid "Content and media"
 msgstr "Περιεχόμενο και μέσα"
 
-#: src/Navigation.tsx:539
+#: src/Navigation.tsx:548
 msgid "Content and Media"
 msgstr "Περιεχόμενο και Μέσα"
 
@@ -4180,7 +4293,7 @@ msgstr ""
 msgid "Content Warning"
 msgstr "Προειδοποίηση Περιεχομένου"
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:58
+#: src/view/com/composer/labels/LabelsBtn.tsx:64
 msgid "Content warnings"
 msgstr "Προειδοποιήσεις περιεχομένου"
 
@@ -4217,7 +4330,7 @@ msgid "Continue thread..."
 msgstr "Συνέχεια συζήτησης..."
 
 #: src/components/dms/AddMembersFlow.tsx:324
-#: src/components/dms/InitiateChatFlow.tsx:630
+#: src/components/dms/InitiateChatFlow.tsx:633
 msgid "Continue to group name"
 msgstr ""
 
@@ -4268,11 +4381,12 @@ msgstr "Η έκδοση build αντιγράφηκε στο πρόχειρο"
 msgid "Copied link to clipboard"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:431
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:394
 #: src/components/dms/ChatInvite/Root.tsx:100
 #: src/components/dms/MessageContextMenu.tsx:96
 #: src/components/PostControls/DiscoverDebug.tsx:36
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:276
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:286
+#: src/components/RichTextTag.tsx:175
 #: src/components/ShareDialog/ShareSheet.tsx:123
 #: src/lib/sharing.ts:42
 #: src/lib/sharing.ts:74
@@ -4298,11 +4412,15 @@ msgstr ""
 msgid "Copy"
 msgstr "Αντιγραφή"
 
+#: src/components/RichTextTag.tsx:62
+msgid "Copy {display}"
+msgstr ""
+
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:197
 msgid "Copy App Password"
 msgstr "Αντιγραφή κωδικού πρόσβασης εφαρμογής"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:196
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:194
 msgid "Copy article AT URI"
 msgstr ""
 
@@ -4311,8 +4429,8 @@ msgstr ""
 msgid "Copy at:// URI"
 msgstr "Αντιγραφή at:// URI"
 
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:209
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:212
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:215
 msgid "Copy author DID"
 msgstr ""
 
@@ -4327,7 +4445,7 @@ msgstr "Αντιγραφή κωδικού"
 msgid "Copy DID"
 msgstr "Αντιγραφή DID"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:200
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:198
 msgid "Copy gallery AT URI"
 msgstr ""
 
@@ -4339,7 +4457,7 @@ msgstr "Αντιγραφή host"
 msgid "Copy invite link"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:207
+#: src/components/atmosphere/useAtmosphereShareMenu.tsx:43
 #: src/components/dms/ChatInvite/Root.tsx:92
 #: src/components/ShareDialog/ShareSheet.tsx:175
 #: src/components/StarterPack/ShareDialog.tsx:116
@@ -4359,8 +4477,8 @@ msgid "Copy link to list"
 msgstr "Αντιγραφή συνδέσμου στη λίστα"
 
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:159
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:128
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:131
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:134
 msgid "Copy link to post"
 msgstr "Αντιγραφή συνδέσμου στην ανάρτηση"
 
@@ -4373,7 +4491,7 @@ msgstr "Αντιγραφή συνδέσμου προς προφίλ"
 msgid "Copy link to Starter Pack"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:202
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:200
 msgid "Copy livestream AT URI"
 msgstr ""
 
@@ -4382,17 +4500,17 @@ msgstr ""
 msgid "Copy message text"
 msgstr "Αντιγραφή κειμένου μηνύματος"
 
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:200
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:203
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:206
 msgid "Copy post at:// URI"
 msgstr "Αντιγραφή ανάρτησης at:// URI"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:576
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:578
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:606
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:608
 msgid "Copy post text"
 msgstr "Αντιγραφή κειμένου ανάρτησης"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:198
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:196
 msgid "Copy publication AT URI"
 msgstr ""
 
@@ -4406,7 +4524,7 @@ msgstr "Αντιγραφή τιμής εγγραφής TXT"
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:41
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:108
-#: src/Navigation.tsx:425
+#: src/Navigation.tsx:434
 #: src/view/screens/CopyrightPolicy.tsx:25
 msgid "Copyright Policy"
 msgstr "Πολιτική Πνευματικών Δικαιωμάτων"
@@ -4461,7 +4579,7 @@ msgid "Could not leave chat."
 msgstr ""
 
 #: src/screens/Atmosphere/ActivityList/index.tsx:118
-#: src/screens/Atmosphere/ActivityTab/index.tsx:125
+#: src/screens/Atmosphere/ActivityTab/index.tsx:118
 msgid "Could not load activity. Please try again."
 msgstr ""
 
@@ -4541,37 +4659,37 @@ msgstr ""
 msgid "Couldn’t load the post to quote"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:96
+#: src/features/postImage/PostImageScreen.tsx:93
 msgid "Couldn’t load this post."
 msgstr ""
 
-#: src/components/ShareDialog/ShareRow.tsx:151
+#: src/components/ShareDialog/ShareRow.tsx:176
 msgid "Couldn’t open {label}"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:250
+#: src/features/postImage/PostImageScreen.tsx:251
 msgid "Couldn’t open Instagram"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:288
+#: src/features/postImage/PostImageScreen.tsx:289
 msgid "Couldn’t save the image"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:263
+#: src/features/postImage/PostImageScreen.tsx:264
 msgid "Couldn’t share the image"
 msgstr ""
 
-#: src/components/atmosphere/Likes/useAtmosphereLike.ts:261
+#: src/components/atmosphere/Likes/useAtmosphereLike.ts:268
 msgctxt "toast"
 msgid "Couldn’t update your favorite"
 msgstr ""
 
-#: src/components/atmosphere/Likes/useAtmosphereLike.ts:255
+#: src/components/atmosphere/Likes/useAtmosphereLike.ts:262
 msgctxt "toast"
 msgid "Couldn’t update your recommendation"
 msgstr ""
 
-#: src/components/atmosphere/Likes/useAtmosphereLike.ts:267
+#: src/components/atmosphere/Likes/useAtmosphereLike.ts:274
 msgctxt "toast"
 msgid "Couldn’t update your subscription"
 msgstr ""
@@ -4597,7 +4715,7 @@ msgstr ""
 #. Text on button to create a new Starter Pack
 #: src/components/dialogs/StarterPackDialog.tsx:107
 #: src/components/dialogs/StarterPackDialog.tsx:204
-#: src/components/dms/InitiateChatFlow.tsx:639
+#: src/components/dms/InitiateChatFlow.tsx:642
 #: src/components/StarterPack/ProfileStarterPacks.tsx:328
 msgid "Create"
 msgstr "Δημιουργία"
@@ -4617,7 +4735,7 @@ msgstr ""
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:206
 #: src/components/StarterPack/ProfileStarterPacks.tsx:315
-#: src/Navigation.tsx:632
+#: src/Navigation.tsx:641
 #: src/view/screens/Profile.tsx:629
 #: src/view/screens/Profile.tsx:630
 msgid "Create a Starter Pack"
@@ -4662,7 +4780,7 @@ msgstr "Δημιουργήστε μια εικόνα προφίλ εωαλλακ
 msgid "Create another"
 msgstr "Δημιουργία άλλου"
 
-#: src/components/dms/InitiateChatFlow.tsx:638
+#: src/components/dms/InitiateChatFlow.tsx:641
 msgid "Create group chat"
 msgstr ""
 
@@ -4694,14 +4812,14 @@ msgstr "Δημιουργία νέου λογαριασμού"
 msgid "Create or modify an invite link for this group chat"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:278
+#: src/components/atmosphere/useAtmosphereShareMenu.tsx:64
 msgid "Create post"
 msgstr ""
 
 #. Accessibility label for button to create a moderation report for the selected option
 #. placeholder {0}: option.title
-#: src/components/moderation/ReportDialog/index.tsx:846
-#: src/components/moderation/ReportDialog/index.tsx:891
+#: src/components/moderation/ReportDialog/index.tsx:857
+#: src/components/moderation/ReportDialog/index.tsx:902
 msgid "Create report for {0}"
 msgstr "Δημιουργία αναφοράς για {0}"
 
@@ -4809,8 +4927,8 @@ msgstr ""
 #. Story background option: a daytime blue sky
 #. Story background option: a daytime blue sky
 #: src/features/inviteFriends/components/ThemePicker.tsx:30
-#: src/features/postImage/PostImageScreen.tsx:451
-#: src/features/postImage/PostImageScreen.tsx:457
+#: src/features/postImage/PostImageScreen.tsx:456
+#: src/features/postImage/PostImageScreen.tsx:462
 msgid "Day"
 msgstr ""
 
@@ -4841,12 +4959,12 @@ msgid "Default icons"
 msgstr ""
 
 #: src/components/dms/MessageOverlays.tsx:184
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:826
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:856
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:331
 #: src/screens/Settings/AppPasswords.tsx:214
 #: src/screens/StarterPack/StarterPackScreen.tsx:632
-#: src/screens/StarterPack/StarterPackScreen.tsx:746
-#: src/screens/StarterPack/StarterPackScreen.tsx:877
+#: src/screens/StarterPack/StarterPackScreen.tsx:747
+#: src/screens/StarterPack/StarterPackScreen.tsx:878
 msgid "Delete"
 msgstr "Διαγραφή"
 
@@ -4911,18 +5029,18 @@ msgstr "Διαγραφή μηνύματος για μένα"
 msgid "Delete my account"
 msgstr "Διαγραφή του λογαριασμού μου"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:810
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:812
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:840
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:842
 #: src/view/com/composer/Composer.tsx:1793
 msgid "Delete post"
 msgstr "Διαγραφή ανάρτησης"
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:626
-#: src/screens/StarterPack/StarterPackScreen.tsx:868
+#: src/screens/StarterPack/StarterPackScreen.tsx:869
 msgid "Delete Starter Pack"
 msgstr ""
 
-#: src/screens/StarterPack/StarterPackScreen.tsx:712
+#: src/screens/StarterPack/StarterPackScreen.tsx:713
 msgid "Delete Starter Pack?"
 msgstr ""
 
@@ -4930,12 +5048,12 @@ msgstr ""
 msgid "Delete this list?"
 msgstr "Διαγραφή αυτής της λίστας;"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:823
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:853
 msgid "Delete this post?"
 msgstr "Διαγραφή αυτής της ανάρτησης;"
 
-#: src/components/Post/Embed/index.tsx:259
-#: src/features/postImage/components/StoryImage.tsx:1168
+#: src/components/Post/Embed/index.tsx:275
+#: src/features/postImage/components/StoryImage.tsx:1191
 msgid "Deleted"
 msgstr "Διαγραμμένο"
 
@@ -4977,17 +5095,17 @@ msgstr ""
 msgid "Description: “{description}”"
 msgstr ""
 
-#: src/view/com/composer/GifAltText.tsx:173
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:113
+#: src/view/com/composer/GifAltText.tsx:175
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:114
 msgid "Descriptive alt text"
 msgstr "Περιγραφικό εναλλακτικό κείμενο"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:714
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:724
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:744
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:754
 msgid "Detach quote"
 msgstr "Αποσύνδεση απόσπασης"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:860
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:891
 msgid "Detach quote post?"
 msgstr "Αποσύνδεση αναδημοσίευσης;"
 
@@ -5086,6 +5204,7 @@ msgid "Disabled"
 msgstr "Απενεργοποιημένο"
 
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:102
+#: src/features/editPost/EditPostComposer.tsx:445
 #: src/screens/Profile/Header/EditProfileDialog.tsx:102
 #: src/view/com/composer/Composer.tsx:1571
 #: src/view/com/composer/Composer.tsx:1616
@@ -5096,6 +5215,7 @@ msgid "Discard"
 msgstr "Απόρριψη"
 
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:99
+#: src/features/editPost/EditPostComposer.tsx:443
 #: src/screens/Profile/Header/EditProfileDialog.tsx:99
 msgid "Discard changes?"
 msgstr "Απόρριψη αλλαγών;"
@@ -5141,6 +5261,7 @@ msgid "Discover New Feeds"
 msgstr "Ανακαλύψτε Νέες Ροές"
 
 #: src/components/Dialog/index.tsx:606
+#: src/features/appQrCard/index.tsx:243
 #: src/features/inviteFriends/components/FollowersPromoBanner.tsx:86
 msgid "Dismiss"
 msgstr "Απόρριψη"
@@ -5246,17 +5367,17 @@ msgstr ""
 #: src/lib/media/picker.tsx:37
 #: src/screens/Login/components/HostingProviderDialog.tsx:253
 #: src/screens/Login/components/HostingProviderDialog.tsx:255
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:152
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:192
 #: src/screens/Onboarding/StepProfile/index.tsx:355
 #: src/screens/Onboarding/StepProfile/index.tsx:358
 #: src/screens/Profile/Header/PronounsDialog.tsx:216
 #: src/screens/Profile/Header/PronounsDialog.tsx:223
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:215
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:222
-#: src/view/com/composer/labels/LabelsBtn.tsx:207
-#: src/view/com/composer/labels/LabelsBtn.tsx:213
-#: src/view/com/composer/videos/SubtitleDialog.tsx:192
-#: src/view/com/composer/videos/SubtitleDialog.tsx:203
+#: src/view/com/composer/labels/LabelsBtn.tsx:232
+#: src/view/com/composer/labels/LabelsBtn.tsx:238
+#: src/view/com/composer/videos/SubtitleDialog.tsx:210
+#: src/view/com/composer/videos/SubtitleDialog.tsx:221
 msgid "Done"
 msgstr "Ολοκληρώθηκε"
 
@@ -5290,7 +5411,7 @@ msgid "Download chat data"
 msgstr ""
 
 #: src/components/Lightbox/Lightbox.web.tsx:318
-#: src/components/Lightbox/Lightbox.web.tsx:330
+#: src/components/Lightbox/Lightbox.web.tsx:327
 msgid "Download image"
 msgstr ""
 
@@ -5404,6 +5525,10 @@ msgstr "Επεξεργασία"
 msgid "Edit {0}"
 msgstr ""
 
+#: src/features/editPost/EditPostComposer.tsx:565
+msgid "Edit alt text"
+msgstr ""
+
 #: src/view/com/util/UserAvatar.tsx:465
 #: src/view/com/util/UserBanner.tsx:132
 msgid "Edit avatar"
@@ -5418,14 +5543,18 @@ msgstr "Επεξεργασία ροών"
 msgid "Edit group name"
 msgstr ""
 
+#: src/screens/Post/PostEditHistory.tsx:64
+msgid "Edit history"
+msgstr ""
+
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:86
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:90
 #: src/view/com/composer/photos/Gallery.tsx:220
 msgid "Edit image"
 msgstr "Επεξεργασία εικόνας"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:791
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:804
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:821
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:834
 msgid "Edit interaction settings"
 msgstr "Επεξεργασία ρυθμίσεων αλληλεπίδρασης"
 
@@ -5466,7 +5595,7 @@ msgstr ""
 msgid "Edit moderation list"
 msgstr ""
 
-#: src/Navigation.tsx:435
+#: src/Navigation.tsx:444
 #: src/view/screens/Feeds.tsx:512
 msgid "Edit My Feeds"
 msgstr "Επεξεργασία των ροών μου"
@@ -5484,10 +5613,39 @@ msgstr ""
 msgid "Edit People"
 msgstr "Επεξεργασία ατόμων"
 
+#: src/features/editPost/EditPostMenuItem.tsx:20
+#: src/features/editPost/EditPostMenuItem.tsx:39
+#: src/features/editPost/EditPostMenuItem.tsx:48
+msgid "Edit post"
+msgstr ""
+
+#: src/features/editPost/EditPostComposer.tsx:332
+msgctxt "action"
+msgid "Edit post"
+msgstr ""
+
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:113
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:262
 msgid "Edit post interaction settings"
 msgstr "Επεξεργασία ρυθμίσεων αλληλεπίδρασης ανάρτησης"
+
+#: src/features/editPost/EditPostComposer.tsx:372
+msgid "Edit post text"
+msgstr ""
+
+#. placeholder {0}: formatTimeRemaining(state.timeRemaining)
+#: src/features/editPost/EditPostMenuItem.tsx:18
+msgid "Edit post, {0} left"
+msgstr ""
+
+#. Name for a feature flag
+#: src/analytics/features/index.ts:164
+msgid "Edit posts"
+msgstr ""
+
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
+msgid "Edit Posts"
+msgstr ""
 
 #: src/screens/Profile/Header/EditProfileDialog.tsx:372
 #: src/screens/Profile/Header/EditProfileDialog.tsx:379
@@ -5527,8 +5685,21 @@ msgstr ""
 msgid "Edit who can reply"
 msgstr "Επεξεργασία του ποιος μπορεί να απαντήσει"
 
-#: src/Navigation.tsx:637
+#: src/Navigation.tsx:646
 msgid "Edit your Starter Pack"
+msgstr ""
+
+#: src/components/Post/Edited.tsx:38
+#: src/components/Post/Edited.tsx:41
+#: src/components/Post/Edited.tsx:56
+#: src/components/Post/Edited.tsx:102
+#: src/screens/Post/PostEditHistory.tsx:98
+msgid "Edited"
+msgstr ""
+
+#: src/components/Post/Edited.tsx:51
+#: src/components/Post/Edited.tsx:78
+msgid "Edited, view edit history"
 msgstr ""
 
 #: src/lib/interests.ts:59
@@ -5540,7 +5711,7 @@ msgid "Either the creator of this list has blocked you or you have blocked the c
 msgstr ""
 
 #. Share target that opens the email app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:194
+#: src/components/ShareDialog/SharePlatformIcon.tsx:195
 #: src/screens/Settings/AccountSettings.tsx:69
 #: src/screens/Signup/StepInfo/index.tsx:237
 msgid "Email"
@@ -5585,8 +5756,8 @@ msgstr "Ενσωματώστε κώδικα HTML"
 
 #: src/components/dialogs/Embed.tsx:106
 #: src/components/dialogs/Embed.tsx:110
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:166
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:171
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:163
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:168
 msgid "Embed post"
 msgstr "Ενσωμάτωση ανάρτησης"
 
@@ -5661,13 +5832,13 @@ msgstr ""
 msgid "Enable this source only"
 msgstr "Ενεργοποίηση μόνο αυτής της πηγής"
 
-#: src/screens/Settings/ContentAndMediaSettings.tsx:134
-#: src/screens/Settings/ContentAndMediaSettings.tsx:148
+#: src/screens/Settings/ContentAndMediaSettings.tsx:183
+#: src/screens/Settings/ContentAndMediaSettings.tsx:197
 msgid "Enable trending topics"
 msgstr ""
 
-#: src/screens/Settings/ContentAndMediaSettings.tsx:155
-#: src/screens/Settings/ContentAndMediaSettings.tsx:169
+#: src/screens/Settings/ContentAndMediaSettings.tsx:204
+#: src/screens/Settings/ContentAndMediaSettings.tsx:218
 msgid "Enable trending videos in your Discover feed"
 msgstr ""
 
@@ -5692,7 +5863,11 @@ msgstr "Τέλος ροής"
 msgid "ENDED"
 msgstr ""
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:182
+#: src/features/polls/PollCard.tsx:163
+msgid "Ends voting now and shows the final results"
+msgstr ""
+
+#: src/view/com/composer/videos/SubtitleDialog.tsx:200
 msgid "Ensure you have selected a language for each caption file."
 msgstr ""
 
@@ -5891,7 +6066,7 @@ msgstr ""
 msgid "Expands or collapses post text"
 msgstr ""
 
-#: src/lib/api/index.ts:504
+#: src/lib/api/index.ts:508
 msgid "Expected uri to resolve to a record"
 msgstr "Αναμενόταν το uri να επιλυθεί σε ένα αρχείο"
 
@@ -5930,11 +6105,16 @@ msgstr "Γυμνό ή ενδεχομένως ενοχλητικό μέσο."
 msgid "Explicit sexual images."
 msgstr "Γυμνές σεξουαλικές εικόνες."
 
-#: src/Navigation.tsx:956
+#: src/Navigation.tsx:965
 #: src/screens/Search/Shell.tsx:573
 #: src/view/shell/desktop/LeftNav.tsx:741
 #: src/view/shell/Drawer.tsx:541
 msgid "Explore"
+msgstr ""
+
+#. Description of a feature flag (Atmosphere Screen)
+#: src/analytics/features/index.ts:102
+msgid "Explore apps and activity from across the Atmosphere."
 msgstr ""
 
 #: src/components/WelcomeModal.tsx:170
@@ -5957,8 +6137,8 @@ msgstr "Εξαγωγή των δεδομένων μου"
 msgid "Export my profile data"
 msgstr ""
 
-#: src/screens/Settings/ContentAndMediaSettings.tsx:86
-#: src/screens/Settings/ContentAndMediaSettings.tsx:89
+#: src/screens/Settings/ContentAndMediaSettings.tsx:115
+#: src/screens/Settings/ContentAndMediaSettings.tsx:118
 msgid "External media"
 msgstr "Εξωτερικό μέσο"
 
@@ -5972,7 +6152,7 @@ msgstr "Εξωτερικό μέσο"
 msgid "External media may allow websites to collect information about you and your device. No information is sent or requested until you press the \"play\" button."
 msgstr "Τα εξωτερικά μέσα ενδέχεται να επιτρέπουν σε ιστοσελίδες να συλλέγουν πληροφορίες για εσάς και τη συσκευή σας. Καμία πληροφορία δεν αποστέλλεται ή ζητείται μέχρι να πατήσετε το κουμπί \"αναπαραγωγή\"."
 
-#: src/Navigation.tsx:454
+#: src/Navigation.tsx:463
 #: src/screens/Settings/ExternalMediaPreferences.tsx:35
 msgid "External Media Preferences"
 msgstr "Προτιμήσεις εξωτερικού μέσου"
@@ -6046,11 +6226,11 @@ msgstr ""
 msgid "Failed to delete message"
 msgstr "Απέτυχε η διαγραφή μηνύματος"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:223
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:233
 msgid "Failed to delete post, please try again"
 msgstr "Απέτυχε η διαγραφή ανάρτησης, παρακαλώ δοκιμάστε ξανά"
 
-#: src/screens/StarterPack/StarterPackScreen.tsx:837
+#: src/screens/StarterPack/StarterPackScreen.tsx:838
 msgid "Failed to delete Starter Pack"
 msgstr ""
 
@@ -6234,7 +6414,7 @@ msgstr ""
 msgid "Failed to save draft"
 msgstr ""
 
-#: src/components/Lightbox/Lightbox.web.tsx:325
+#: src/components/Lightbox/Lightbox.web.tsx:323
 msgid "Failed to save image"
 msgstr ""
 
@@ -6272,7 +6452,7 @@ msgstr "Απέτυχε η υποβολή ένστασης, παρακαλώ δο
 msgid "Failed to submit appeal. Please try again."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:255
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:265
 msgid "Failed to toggle thread mute, please try again"
 msgstr "Απέτυχε η εναλλαγή σίγασης συνομιλίας, παρακαλώ δοκιμάστε ξανά"
 
@@ -6342,12 +6522,12 @@ msgctxt "tooltip"
 msgid "Favorite"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:54
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:153
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:64
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:145
 msgid "Featured apps"
 msgstr ""
 
-#: src/Navigation.tsx:365
+#: src/Navigation.tsx:374
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:51
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:86
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:52
@@ -6391,7 +6571,7 @@ msgid "Feed menu"
 msgstr ""
 
 #. Name for a feature flag
-#: src/analytics/features/index.ts:150
+#: src/analytics/features/index.ts:183
 msgid "Feed rendering improvements"
 msgstr ""
 
@@ -6404,21 +6584,21 @@ msgstr "Εναλλαγή ροής"
 msgid "Feed unavailable"
 msgstr ""
 
-#: src/view/shell/desktop/RightNav.tsx:109
-#: src/view/shell/desktop/RightNav.tsx:110
+#: src/view/shell/desktop/RightNav.tsx:130
+#: src/view/shell/desktop/RightNav.tsx:131
 #: src/view/shell/Drawer.tsx:494
 msgid "Feedback"
 msgstr "Σχόλια"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:311
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:326
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:307
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:325
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:274
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:289
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:317
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:335
 msgctxt "toast"
 msgid "Feedback sent to feed operator"
 msgstr ""
 
-#: src/Navigation.tsx:617
+#: src/Navigation.tsx:626
 #: src/screens/Atmosphere/components/AppCard/appCategories.ts:13
 #: src/screens/SavedFeeds.tsx:116
 #: src/screens/SavedFeeds.tsx:314
@@ -6436,7 +6616,7 @@ msgid "Feeds ✨"
 msgstr ""
 
 #. Description of a feature flag (Feed rendering improvements)
-#: src/analytics/features/index.ts:156
+#: src/analytics/features/index.ts:189
 msgid "Feeds and lists keep only nearby posts in the page, so performance stays steady however far you scroll."
 msgstr ""
 
@@ -6500,9 +6680,18 @@ msgctxt "search"
 msgid "Filters"
 msgstr ""
 
+#: src/features/polls/PollCard.tsx:157
+msgid "Final results"
+msgstr ""
+
 #: src/screens/Onboarding/StepFinished/index.tsx:341
 msgid "Finalizing"
 msgstr "Ολοκλήρωση"
+
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
+msgctxt "edit posts announcement"
+msgid "Finally"
+msgstr ""
 
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:146
 msgid "Finally!"
@@ -6532,8 +6721,8 @@ msgstr "Βρείτε λογαριασμούς για να ακολουθήσετ
 msgid "Find and invite friends"
 msgstr ""
 
-#: src/Navigation.tsx:518
-#: src/Navigation.tsx:659
+#: src/Navigation.tsx:527
+#: src/Navigation.tsx:668
 msgid "Find Contacts"
 msgstr ""
 
@@ -6587,6 +6776,11 @@ msgstr ""
 #: src/screens/StarterPack/Wizard/index.tsx:205
 msgid "Finish"
 msgstr "Τέλος"
+
+#. Description of a feature flag (Edit posts)
+#: src/analytics/features/index.ts:170
+msgid "Fix a typo or add alt text in the first five minutes after posting."
+msgstr ""
 
 #: src/screens/Settings/AppIconSettings/useAppIconSets.ts:149
 msgctxt "Name of app icon variant"
@@ -6733,7 +6927,7 @@ msgid "Followers can join"
 msgstr ""
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:304
+#: src/Navigation.tsx:306
 msgid "Followers of @{0} that you know"
 msgstr "Ακολούθοι του/της @{0} που γνωρίζετε"
 
@@ -6780,12 +6974,12 @@ msgstr ""
 msgid "Following {name}"
 msgstr ""
 
-#: src/screens/Settings/ContentAndMediaSettings.tsx:78
-#: src/screens/Settings/ContentAndMediaSettings.tsx:81
+#: src/screens/Settings/ContentAndMediaSettings.tsx:107
+#: src/screens/Settings/ContentAndMediaSettings.tsx:110
 msgid "Following feed preferences"
 msgstr "Προτιμήσεις της ροής Ακολουθείτε"
 
-#: src/Navigation.tsx:441
+#: src/Navigation.tsx:450
 #: src/screens/Settings/FollowingFeedPreferences.tsx:57
 msgid "Following Feed Preferences"
 msgstr "Προτιμήσεις της ροής Ακολουθείτε"
@@ -6891,7 +7085,15 @@ msgstr "Από <0/>"
 msgid "From these people"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:66
+#. The publication an article is from. The publication name links to its website.
+#. The publication an article is from. The publication name links to its website.
+#. placeholder {0}: publication.title
+#: src/components/atmosphere/StandardSite/Document.tsx:358
+#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:170
+msgid "From: <0>{0}</0>"
+msgstr ""
+
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:105
 msgid "Further violations of our Community Guidelines could lead to permanent suspension."
 msgstr ""
 
@@ -7057,9 +7259,13 @@ msgstr ""
 msgid "Get started"
 msgstr ""
 
+#: src/features/appQrCard/index.tsx:203
+msgid "Get the Bluesky app"
+msgstr ""
+
 #: src/components/MediaPreview.tsx:188
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
-#: src/features/postImage/components/StoryImage.tsx:881
+#: src/features/postImage/components/StoryImage.tsx:904
 msgid "GIF"
 msgstr ""
 
@@ -7080,7 +7286,7 @@ msgstr ""
 #: src/components/Layout/Header/index.tsx:146
 #: src/components/moderation/ScreenHider.tsx:158
 #: src/components/moderation/ScreenHider.tsx:169
-#: src/features/postImage/PostImageScreen.tsx:297
+#: src/features/postImage/PostImageScreen.tsx:298
 #: src/screens/Login/components/AuthLayout/Header/index.tsx:113
 #: src/screens/Login/components/ConfirmHostingProviderDialog.tsx:160
 #: src/screens/Login/components/ConfirmHostingProviderDialog.tsx:163
@@ -7102,7 +7308,7 @@ msgstr "Πίσω"
 #: src/screens/List/ListHiddenScreen.tsx:227
 #: src/screens/Profile/ErrorState.tsx:66
 #: src/screens/Profile/ErrorState.tsx:70
-#: src/screens/StarterPack/StarterPackScreen.tsx:890
+#: src/screens/StarterPack/StarterPackScreen.tsx:891
 msgid "Go Back"
 msgstr "Πίσω"
 
@@ -7138,16 +7344,6 @@ msgstr ""
 
 #: src/features/liveNow/components/GoLiveDialog.tsx:185
 msgid "Go live for"
-msgstr ""
-
-#. Link to start a livestream, e.g. "Go live on Streamplace". The app name includes its icon.
-#. placeholder {0}: STREAMPLACE.name
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:261
-msgid "Go live on <0>{0}</0>"
-msgstr ""
-
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:254
-msgid "Go live on Streamplace"
 msgstr ""
 
 #. placeholder {0}: name.displayName
@@ -7209,6 +7405,8 @@ msgstr ""
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:86
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:115
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:120
+#: src/screens/PostThread/components/PostViewCount.tsx:144
+#: src/screens/PostThread/components/PostViewCount.tsx:149
 #: src/screens/Profile/components/GermButton.tsx:293
 #: src/screens/Profile/components/GermButton.tsx:298
 msgid "Got it"
@@ -7221,8 +7419,8 @@ msgstr ""
 
 #: src/lib/moderation/useGlobalLabelStrings.ts:41
 #: src/lib/moderation/useGlobalLabelStrings.ts:45
-#: src/view/com/composer/labels/LabelsBtn.tsx:184
-#: src/view/com/composer/labels/LabelsBtn.tsx:190
+#: src/view/com/composer/labels/LabelsBtn.tsx:209
+#: src/view/com/composer/labels/LabelsBtn.tsx:215
 msgid "Graphic Media"
 msgstr "Εικονικά μέσα"
 
@@ -7259,7 +7457,7 @@ msgctxt "toast"
 msgid "Group chat name updated"
 msgstr ""
 
-#: src/Navigation.tsx:586
+#: src/Navigation.tsx:595
 #: src/screens/Messages/ConversationSettings/index.tsx:111
 msgid "Group chat settings"
 msgstr ""
@@ -7289,17 +7487,17 @@ msgid "Group chats can only have a maximum of {0, plural, other {# people}}."
 msgstr ""
 
 #: src/components/dialogs/SearchablePeopleList.tsx:590
-#: src/components/dms/InitiateChatFlow.tsx:1081
+#: src/components/dms/InitiateChatFlow.tsx:1084
 msgid "Group is locked"
 msgstr ""
 
 #: src/components/dms/InitiateChatFlow.tsx:310
-#: src/components/dms/InitiateChatFlow.tsx:737
+#: src/components/dms/InitiateChatFlow.tsx:740
 #: src/screens/Messages/ConversationSettings/prompts.tsx:42
 msgid "Group name"
 msgstr ""
 
-#: src/components/dms/InitiateChatFlow.tsx:762
+#: src/components/dms/InitiateChatFlow.tsx:765
 #: src/screens/Messages/ConversationSettings/prompts.tsx:61
 msgid "Group name is too long. {MAX_GROUP_NAME_GRAPHEME_LENGTH, plural, other {The maximum number of characters is #.}}"
 msgstr ""
@@ -7361,11 +7559,11 @@ msgstr ""
 msgid "Harming or endangering minors"
 msgstr ""
 
-#: src/Navigation.tsx:570
+#: src/Navigation.tsx:579
 msgid "Hashtag"
 msgstr ""
 
-#: src/components/RichTextTag.tsx:53
+#: src/components/RichTextTag.tsx:57
 msgid "Hashtag {tag}"
 msgstr ""
 
@@ -7376,6 +7574,10 @@ msgstr ""
 #: src/components/dialogs/EmailDialog/screens/Manage2FA/Disable.tsx:196
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:325
 msgid "Have a code? <0>Click here.</0>"
+msgstr ""
+
+#: src/screens/Atmosphere/index.tsx:174
+msgid "Have some thoughts about the new Atmosphere screens? Share it here!"
 msgstr ""
 
 #: src/screens/Signup/StepInfo/index.tsx:338
@@ -7397,8 +7599,8 @@ msgstr ""
 
 #: src/screens/Settings/Settings.tsx:277
 #: src/screens/Settings/Settings.tsx:281
-#: src/view/shell/desktop/RightNav.tsx:130
-#: src/view/shell/desktop/RightNav.tsx:133
+#: src/view/shell/desktop/RightNav.tsx:151
+#: src/view/shell/desktop/RightNav.tsx:154
 #: src/view/shell/Drawer.tsx:507
 msgid "Help"
 msgstr "Βοήθεια"
@@ -7446,7 +7648,7 @@ msgstr ""
 #: src/components/moderation/ContentHider.tsx:208
 #: src/components/moderation/LabelPreference.tsx:141
 #: src/components/moderation/PostHider.tsx:137
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:834
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:864
 #: src/lib/moderation/useLabelBehaviorDescription.ts:18
 #: src/lib/moderation/useLabelBehaviorDescription.ts:23
 #: src/lib/moderation/useLabelBehaviorDescription.ts:28
@@ -7470,18 +7672,18 @@ msgstr ""
 msgid "Hide password"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:674
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:677
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:704
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:707
 msgid "Hide post for me"
 msgstr "Απόκρυψη ανάρτησης για μένα"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:688
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:698
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:718
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:728
 msgid "Hide reply for everyone"
 msgstr "Απόκρυψη απάντησης για όλους"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:674
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:677
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:704
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:707
 msgid "Hide reply for me"
 msgstr "Απόκρυψη απάντησης για μένα"
 
@@ -7494,19 +7696,19 @@ msgstr ""
 msgid "Hide this card"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:831
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:861
 msgid "Hide this post?"
 msgstr "Απόκρυψη αυτής της ανάρτησης;"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:831
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:867
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:861
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:898
 msgid "Hide this reply?"
 msgstr "Απόκρυψη αυτής της απάντησης;"
 
 #: src/components/Post/Translated/index.tsx:213
 #: src/components/Post/Translated/index.tsx:347
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:551
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:553
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:581
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:583
 msgid "Hide translation"
 msgstr ""
 
@@ -7576,8 +7778,8 @@ msgstr "Χμμμ, δεν καταφέραμε να φορτώσουμε αυτή
 msgid "Hold up! We’re gradually giving access to video, and you’re still waiting in line. Check back soon!"
 msgstr "Περιμένετε! Δίνουμε σταδιακά πρόσβαση στο βίντεο και εσείς περιμένετε στην ουρά. Ελέγξτε ξανά σύντομα!"
 
-#: src/Navigation.tsx:951
-#: src/Navigation.tsx:972
+#: src/Navigation.tsx:960
+#: src/Navigation.tsx:981
 #: src/view/shell/bottom-bar/BottomBar.tsx:200
 #: src/view/shell/desktop/LeftNav.tsx:729
 #: src/view/shell/Drawer.tsx:567
@@ -7672,11 +7874,15 @@ msgstr "Εάν διαγράψετε αυτήν τη λίστα, δεν θα μπ
 msgid "If you have your own domain, you can use that as your handle. This lets you self-verify your identity. <0>Learn more here.</0>"
 msgstr ""
 
+#: src/screens/PostThread/components/PostViewCount.tsx:113
+msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
+msgstr ""
+
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
 msgid "If you need to update your email, <0>click here</0>."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:824
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:854
 msgid "If you remove this post, you won't be able to recover it."
 msgstr "Εάν καταργήσετε αυτήν την ανάρτηση, δεν θα μπορείτε να την ανακτήσετε."
 
@@ -7701,10 +7907,8 @@ msgstr ""
 msgid "If you're trying to change your handle or email, do so before you deactivate."
 msgstr "Εάν προσπαθείτε να αλλάξετε το όνομα χρήστη ή το email σας, κάντε το πριν απενεργοποιήσετε τον λογαριασμό σας."
 
-#. Share menu item that turns the post into a picture to share or save
 #: src/components/Gallery/Storybook.tsx:339
 #: src/components/images/ImageLayoutGridItem.tsx:94
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:125
 msgid "Image"
 msgstr "Εικόνα"
 
@@ -7760,13 +7964,12 @@ msgstr ""
 msgid "Image options"
 msgstr ""
 
-#: src/components/Lightbox/Lightbox.web.tsx:322
 #: src/lib/media/save-image.ios.ts:32
 #: src/lib/media/save-image.ts:34
 msgid "Image saved"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:285
+#: src/features/postImage/PostImageScreen.tsx:286
 msgid "Image saved to your photos"
 msgstr ""
 
@@ -7897,7 +8100,7 @@ msgid "Include posts made until this date"
 msgstr ""
 
 #. Checkbox shown when reporting a video. The value is the current playback position, formatted as minutes:seconds.
-#: src/components/moderation/ReportDialog/index.tsx:713
+#: src/components/moderation/ReportDialog/index.tsx:724
 msgid "Include video timestamp ({videoTimestamp})"
 msgstr ""
 
@@ -7913,15 +8116,16 @@ msgstr ""
 msgid "Input new password"
 msgstr "Εισαγάγετε νέο κωδικό πρόσβασης"
 
-#: src/features/postImage/PostImageScreen.tsx:236
+#: src/features/postImage/PostImageScreen.tsx:237
 msgid "Instagram isn’t installed"
 msgstr ""
 
 #. Title of the screen that shares a post to Instagram Stories
-#: src/features/postImage/PostImageScreen.tsx:311
+#: src/features/postImage/PostImageScreen.tsx:312
 msgid "Instagram Story"
 msgstr ""
 
+#: src/features/editPost/EditInteractionSettingsBtn.tsx:39
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:137
 msgid "Interaction limited"
 msgstr "Περιορισμένη αλληλεπίδραση"
@@ -7962,6 +8166,10 @@ msgstr ""
 msgid "Introducing group chats"
 msgstr ""
 
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
+msgid "Introducing post editing"
+msgstr ""
+
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:38
 msgid "Introducing saved posts AKA bookmarks"
 msgstr ""
@@ -7979,7 +8187,7 @@ msgstr ""
 msgid "Invalid handle. Please try a different one."
 msgstr "Μη έγκυρο όνομα χρήστη. Παρακαλώ δοκιμάστε ένα διαφορετικό."
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:395
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:405
 msgctxt "toast"
 msgid "Invalid interaction settings."
 msgstr ""
@@ -7989,7 +8197,7 @@ msgstr ""
 msgid "Invalid phone number"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:151
+#: src/components/moderation/ReportDialog/index.tsx:153
 msgid "Invalid report subject"
 msgstr ""
 
@@ -8167,7 +8375,7 @@ msgid "Keep me posted"
 msgstr ""
 
 #. Name for a feature flag
-#: src/analytics/features/index.ts:114
+#: src/analytics/features/index.ts:130
 msgid "Keep your place in the Following feed"
 msgstr ""
 
@@ -8183,8 +8391,8 @@ msgstr ""
 msgid "Label removed"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:629
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:631
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:659
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:661
 msgid "Label reply for algo"
 msgstr ""
 
@@ -8202,12 +8410,12 @@ msgstr "Επισημασμένο από {0}."
 msgid "Labeled by the author."
 msgstr "Επισημασμένο από τον/την συγγραφέα."
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:65
+#: src/view/com/composer/labels/LabelsBtn.tsx:71
 #: src/view/screens/Profile.tsx:267
 msgid "Labels"
 msgstr "Ετικέτες"
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:63
+#: src/view/com/composer/labels/LabelsBtn.tsx:69
 msgid "Labels added"
 msgstr "Οι Ετικέτες προστέθηκαν"
 
@@ -8218,6 +8426,10 @@ msgstr ""
 #: src/screens/Profile/Sections/Labels.tsx:195
 msgid "Labels are annotations on users and content. They can be used to hide, warn, and categorize the network."
 msgstr "Οι ετικέτες είναι σημειώσεις σε χρήστες και περιεχόμενο. Μπορούν να χρησιμοποιηθούν για να αποκρύψουν, να προειδοποιήσουν και να κατηγοριοποιήσουν το δίκτυο."
+
+#: src/view/com/composer/labels/LabelsBtn.tsx:130
+msgid "Labels can be added when editing a post, but not removed."
+msgstr ""
 
 #: src/components/moderation/LabelsOnMeDialog.tsx:76
 msgid "Labels on your account"
@@ -8231,7 +8443,11 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: src/Navigation.tsx:277
+#: src/screens/Post/PostEditHistory.tsx:230
+msgid "Language changed"
+msgstr ""
+
+#: src/Navigation.tsx:279
 msgid "Language Settings"
 msgstr "Ρυθμίσεις γλώσσας"
 
@@ -8410,6 +8626,10 @@ msgstr ""
 msgid "left to go."
 msgstr "απομένουν."
 
+#: src/features/polls/PollCard.tsx:196
+msgid "Less than an hour left"
+msgstr ""
+
 #: src/components/StarterPack/ProfileStarterPacks.tsx:352
 msgid "Let me choose"
 msgstr "Αφήστε με να διαλέξω"
@@ -8461,8 +8681,8 @@ msgstr "Πατήστε \"Μου αρέσει\" σε αυτήν την ροή"
 msgid "Like this labeler"
 msgstr ""
 
-#: src/Navigation.tsx:370
-#: src/Navigation.tsx:375
+#: src/Navigation.tsx:379
+#: src/Navigation.tsx:384
 msgid "Liked by"
 msgstr "\"Μου αρέσει\" από"
 
@@ -8504,14 +8724,14 @@ msgstr ""
 msgid "Liked by {likeCount, plural, one {# user} other {# users}}"
 msgstr ""
 
-#: src/lib/hooks/useNotificationHandler.ts:182
+#: src/lib/hooks/useNotificationHandler.ts:216
 #: src/screens/Settings/NotificationSettings/index.tsx:162
 #: src/screens/Settings/NotificationSettings/index.tsx:317
 #: src/view/screens/Profile.tsx:273
 msgid "Likes"
 msgstr "\"Μου αρέσει\""
 
-#: src/lib/hooks/useNotificationHandler.ts:224
+#: src/lib/hooks/useNotificationHandler.ts:258
 #: src/screens/Settings/NotificationSettings/index.tsx:241
 #: src/screens/Settings/NotificationSettings/index.tsx:367
 msgid "Likes of your reposts"
@@ -8539,7 +8759,7 @@ msgstr ""
 msgid "Link copied"
 msgstr ""
 
-#: src/components/ShareDialog/ShareRow.tsx:154
+#: src/components/ShareDialog/ShareRow.tsx:179
 msgid "Link copied – paste it in {label}"
 msgstr ""
 
@@ -8567,7 +8787,7 @@ msgstr ""
 msgid "Links to these sites show as a green support button."
 msgstr ""
 
-#: src/Navigation.tsx:310
+#: src/Navigation.tsx:312
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:50
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:91
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:50
@@ -8671,7 +8891,7 @@ msgctxt "toast"
 msgid "List unmuted"
 msgstr "Λίστα αφαίρεση σίγασης"
 
-#: src/Navigation.tsx:211
+#: src/Navigation.tsx:213
 #: src/view/screens/Lists.tsx:60
 #: src/view/screens/Profile.tsx:268
 #: src/view/screens/Profile.tsx:276
@@ -8689,7 +8909,7 @@ msgid "Lists blocking this user:"
 msgstr "Λίστες που μπλοκάρουν αυτόν τον χρήστη:"
 
 #. Badge on a livestream thumbnail while it is streaming. Keep it very short.
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:303
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:324
 msgid "Live"
 msgstr ""
 
@@ -8732,7 +8952,7 @@ msgstr ""
 msgid "Live link: “{0}”"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:53
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:64
 msgid "Live now"
 msgstr ""
 
@@ -8749,7 +8969,7 @@ msgstr ""
 msgid "Livestream by {authorName}"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:186
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:184
 msgid "Livestream options"
 msgstr ""
 
@@ -8795,7 +9015,7 @@ msgctxt "placeholder"
 msgid "Loading chat…"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:84
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:82
 msgid "Loading featured apps"
 msgstr ""
 
@@ -8815,7 +9035,7 @@ msgstr ""
 msgid "Loading post interaction settings..."
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:108
+#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:118
 msgid "Loading recommended publications"
 msgstr ""
 
@@ -8851,7 +9071,7 @@ msgstr ""
 msgid "Locked"
 msgstr ""
 
-#: src/Navigation.tsx:400
+#: src/Navigation.tsx:409
 msgid "Log"
 msgstr "Ημερολόγιο"
 
@@ -8859,17 +9079,17 @@ msgstr "Ημερολόγιο"
 msgid "Logged out"
 msgstr ""
 
-#: src/view/shell/desktop/RightNav.tsx:142
+#: src/view/shell/desktop/RightNav.tsx:163
 msgid "Logo by @sawaratsuki.bsky.social"
 msgstr ""
 
-#: src/view/shell/desktop/RightNav.tsx:139
+#: src/view/shell/desktop/RightNav.tsx:160
 #: src/view/shell/Drawer.tsx:890
 msgid "Logo by <0>@sawaratsuki.bsky.social</0>"
 msgstr "Λογότυπο από <0>@sawaratsuki.bsky.social</0>"
 
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
-#: src/components/RichTextTag.tsx:55
+#: src/components/RichTextTag.tsx:59
 msgid "Long press to open tag menu for {0}"
 msgstr ""
 
@@ -8926,8 +9146,8 @@ msgstr ""
 msgid "Make wide"
 msgstr ""
 
-#: src/screens/Settings/ContentAndMediaSettings.tsx:62
-#: src/screens/Settings/ContentAndMediaSettings.tsx:65
+#: src/screens/Settings/ContentAndMediaSettings.tsx:91
+#: src/screens/Settings/ContentAndMediaSettings.tsx:94
 msgid "Manage saved feeds"
 msgstr "Διαχείριση αποθηκευμένων ροών"
 
@@ -8944,14 +9164,14 @@ msgstr "Διαχειριστείτε τις λέξεις και ετικέτες
 msgid "Manual"
 msgstr ""
 
-#: src/screens/ModerationInbox/index.tsx:329
+#: src/screens/ModerationInbox/index.tsx:349
 msgid "Mark all actions as read"
 msgstr ""
 
 #: src/screens/Messages/Inbox.tsx:318
 #: src/screens/Messages/Inbox.tsx:324
-#: src/screens/ModerationInbox/index.tsx:206
-#: src/screens/ModerationInbox/index.tsx:335
+#: src/screens/ModerationInbox/index.tsx:220
+#: src/screens/ModerationInbox/index.tsx:355
 msgid "Mark all as read"
 msgstr ""
 
@@ -8962,7 +9182,7 @@ msgstr ""
 msgid "Mark all chats as read"
 msgstr ""
 
-#: src/screens/ModerationInbox/index.tsx:200
+#: src/screens/ModerationInbox/index.tsx:214
 msgid "Mark all reports as read"
 msgstr ""
 
@@ -9016,7 +9236,7 @@ msgstr ""
 msgid "Media stored on another device"
 msgstr ""
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:198
+#: src/view/com/composer/labels/LabelsBtn.tsx:223
 msgid "Media that may be disturbing or inappropriate for some audiences."
 msgstr "Μέσα που μπορεί να είναι ενοχλητικά ή ακατάλληλα για ορισμένα ακροατήρια."
 
@@ -9053,7 +9273,7 @@ msgstr ""
 msgid "mentioned users"
 msgstr "αναφερόμενοι χρήστες"
 
-#: src/lib/hooks/useNotificationHandler.ts:203
+#: src/lib/hooks/useNotificationHandler.ts:237
 #: src/screens/Settings/NotificationSettings/index.tsx:195
 #: src/screens/Settings/NotificationSettings/index.tsx:342
 msgid "Mentions"
@@ -9128,8 +9348,8 @@ msgid "Message options"
 msgstr ""
 
 #. Share target that opens the iPhone’s Messages app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:184
-#: src/Navigation.tsx:966
+#: src/components/ShareDialog/SharePlatformIcon.tsx:185
+#: src/Navigation.tsx:975
 msgid "Messages"
 msgstr "Μηνύματα"
 
@@ -9162,11 +9382,11 @@ msgstr ""
 msgid "Mixed content and sizes"
 msgstr ""
 
-#: src/Navigation.tsx:226
+#: src/Navigation.tsx:228
 msgid "Mod inbox settings"
 msgstr ""
 
-#: src/Navigation.tsx:216
+#: src/Navigation.tsx:218
 #: src/screens/Moderation/index.tsx:102
 msgid "Moderation"
 msgstr "Διαχείριση"
@@ -9175,13 +9395,13 @@ msgstr "Διαχείριση"
 msgid "Moderation details"
 msgstr "Λεπτομέρειες διαχείρισης"
 
-#: src/Navigation.tsx:221
+#: src/Navigation.tsx:223
 #: src/screens/Moderation/index.tsx:291
-#: src/screens/ModerationInbox/index.tsx:98
+#: src/screens/ModerationInbox/index.tsx:109
 msgid "Moderation inbox"
 msgstr ""
 
-#: src/screens/ModerationInbox/index.tsx:105
+#: src/screens/ModerationInbox/index.tsx:116
 #: src/screens/ModerationInbox/Settings.tsx:44
 msgid "Moderation inbox settings"
 msgstr ""
@@ -9216,7 +9436,7 @@ msgstr "Η Λίστα διαχείρισης ενημερώθηκε"
 msgid "Moderation lists"
 msgstr "Λίστες διαχείρισης"
 
-#: src/Navigation.tsx:241
+#: src/Navigation.tsx:243
 #: src/view/screens/ModerationModlists.tsx:60
 msgid "Moderation Lists"
 msgstr "Λίστες Διαχείρισης"
@@ -9230,7 +9450,7 @@ msgstr ""
 msgid "moderation settings"
 msgstr "ρυθμίσεις διαχείρισης"
 
-#: src/Navigation.tsx:385
+#: src/Navigation.tsx:394
 msgid "Moderation states"
 msgstr "Καταστάσεις διαχείρισης"
 
@@ -9240,7 +9460,7 @@ msgstr "Καταστάσεις διαχείρισης"
 msgid "Moderation tools"
 msgstr "Εργαλεία διαχείρισης"
 
-#: src/lib/hooks/useNotificationHandler.ts:245
+#: src/lib/hooks/useNotificationHandler.ts:279
 msgid "Moderation updates"
 msgstr ""
 
@@ -9310,13 +9530,13 @@ msgid "Mute"
 msgstr "Σίγαση"
 
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
-#: src/components/RichTextTag.tsx:154
-#: src/components/RichTextTag.tsx:170
+#: src/components/RichTextTag.tsx:188
+#: src/components/RichTextTag.tsx:204
 msgid "Mute {0}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:753
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:759
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:783
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:789
 #: src/view/com/profile/ProfileMenu.tsx:482
 #: src/view/com/profile/ProfileMenu.tsx:489
 msgid "Mute account"
@@ -9372,13 +9592,13 @@ msgstr "Σίγαση αυτής της λέξης μόνο στις ετικέτ
 msgid "Mute this word until you unmute it"
 msgstr "Σίγαση αυτής της λέξης μέχρι να την ξεσιγάσετε"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:644
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:647
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:674
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:677
 msgid "Mute thread"
 msgstr "Σίγαση νήματος"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:657
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:659
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:687
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:689
 msgid "Mute words & tags"
 msgstr "Σίγαση λέξεων & ετικετών"
 
@@ -9394,7 +9614,7 @@ msgstr ""
 msgid "Muted accounts"
 msgstr "Λογαριασμοί σε σίγαση"
 
-#: src/Navigation.tsx:246
+#: src/Navigation.tsx:248
 #: src/view/screens/ModerationMutedAccounts.tsx:107
 msgid "Muted Accounts"
 msgstr "Λογαριασμοί σε σίγαση"
@@ -9469,8 +9689,8 @@ msgstr "Μεταβαίνει στην επόμενη οθόνη"
 msgid "Navigates to your profile"
 msgstr "Μεταβαίνει στο προφίλ σας"
 
-#: src/components/moderation/ReportDialog/index.tsx:426
-#: src/components/moderation/ReportDialog/index.tsx:442
+#: src/components/moderation/ReportDialog/index.tsx:431
+#: src/components/moderation/ReportDialog/index.tsx:447
 msgid "Need to report a copyright violation, legal request, or regulatory compliance issue?"
 msgstr ""
 
@@ -9542,7 +9762,7 @@ msgstr ""
 msgid "New Feature"
 msgstr ""
 
-#: src/lib/hooks/useNotificationHandler.ts:217
+#: src/lib/hooks/useNotificationHandler.ts:251
 #: src/screens/Settings/NotificationSettings/index.tsx:173
 #: src/screens/Settings/NotificationSettings/index.tsx:326
 msgid "New followers"
@@ -9555,8 +9775,8 @@ msgstr ""
 
 #. Button used to create a new group chat.
 #. Button used to create a new group chat.
-#: src/components/dms/InitiateChatFlow.tsx:937
-#: src/components/dms/InitiateChatFlow.tsx:971
+#: src/components/dms/InitiateChatFlow.tsx:940
+#: src/components/dms/InitiateChatFlow.tsx:974
 msgctxt "action"
 msgid "New group chat"
 msgstr ""
@@ -9669,7 +9889,7 @@ msgstr "Ειδήσεις"
 #: src/components/contacts/screens/ViewMatches.tsx:403
 #: src/components/contacts/screens/ViewMatches.tsx:418
 #: src/components/dms/AddMembersFlow.tsx:325
-#: src/components/dms/InitiateChatFlow.tsx:631
+#: src/components/dms/InitiateChatFlow.tsx:634
 #: src/screens/Login/ForgotPasswordForm.tsx:147
 #: src/screens/Login/ForgotPasswordForm.tsx:154
 #: src/screens/Login/SetNewPasswordForm.tsx:150
@@ -9690,29 +9910,25 @@ msgstr "Επόμενο"
 msgid "Next image"
 msgstr "Επόμενη εικόνα"
 
-#: src/components/atmosphere/Gallery/GalleryCard.tsx:443
-msgid "Next photo"
-msgstr ""
-
 #. Story background option: a starry night sky
 #. Story background option: a starry night sky
 #: src/features/inviteFriends/components/ThemePicker.tsx:33
-#: src/features/postImage/PostImageScreen.tsx:464
-#: src/features/postImage/PostImageScreen.tsx:470
+#: src/features/postImage/PostImageScreen.tsx:469
+#: src/features/postImage/PostImageScreen.tsx:475
 msgid "Night"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:1022
-#: src/components/moderation/ReportDialog/index.tsx:1031
+#: src/components/moderation/ReportDialog/index.tsx:1033
+#: src/components/moderation/ReportDialog/index.tsx:1042
 msgctxt "Answer to a yes/no question"
 msgid "No"
 msgstr ""
 
-#: src/screens/ModerationInbox/index.tsx:371
+#: src/screens/ModerationInbox/index.tsx:393
 msgid "No actions against you"
 msgstr ""
 
-#: src/screens/ModerationInbox/index.tsx:372
+#: src/screens/ModerationInbox/index.tsx:394
 msgid "No actions match this filter"
 msgstr ""
 
@@ -9875,6 +10091,10 @@ msgstr "Μόνο ο συγγραφέας μπορεί να παραθέσει α
 msgid "No one can send messages"
 msgstr ""
 
+#: src/features/polls/PollCard.tsx:178
+msgid "No one will be able to vote once it’s closed. Everyone will be able to see the final results."
+msgstr ""
+
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:22
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:27
 msgid "No post filter"
@@ -9919,7 +10139,7 @@ msgstr ""
 msgid "No replies yet"
 msgstr ""
 
-#: src/screens/ModerationInbox/index.tsx:233
+#: src/screens/ModerationInbox/index.tsx:247
 msgid "No reports match this filter"
 msgstr ""
 
@@ -9934,7 +10154,7 @@ msgstr "Χωρίς αποτέλεσμα"
 
 #: src/components/dialogs/SearchablePeopleList.tsx:275
 #: src/components/dms/AddMembersFlow.tsx:257
-#: src/components/dms/InitiateChatFlow.tsx:501
+#: src/components/dms/InitiateChatFlow.tsx:504
 #: src/components/ProgressGuide/FollowDialog.tsx:220
 msgid "No results"
 msgstr "Χωρίς αποτελέσματα"
@@ -10045,7 +10265,7 @@ msgstr ""
 msgid "Not followed by anyone you’re following"
 msgstr ""
 
-#: src/Navigation.tsx:196
+#: src/Navigation.tsx:198
 #: src/view/screens/Profile.tsx:154
 msgid "Not Found"
 msgstr "Δεν Βρέθηκε"
@@ -10054,7 +10274,7 @@ msgstr "Δεν Βρέθηκε"
 msgid "Not ready to hit post? Keep your best ideas in Drafts until the timing is just right."
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:626
+#: src/view/com/profile/ProfileMenu.tsx:627
 msgid "Note about sharing"
 msgstr "Σημείωση σχετικά με την κοινή χρήση"
 
@@ -10062,11 +10282,11 @@ msgstr "Σημείωση σχετικά με την κοινή χρήση"
 msgid "Note: Bluesky is part of the Atmosphere, an open public network. These settings ask other apps and websites to limit your visibility, but they can choose not to. Your public content may still appear elsewhere."
 msgstr ""
 
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:193
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:190
 msgid "Note: This post is only visible to logged-in users."
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:344
+#: src/screens/Atmosphere/ActivityTab/index.tsx:316
 msgid "Nothing here yet. Check back soon."
 msgstr ""
 
@@ -10074,14 +10294,14 @@ msgstr ""
 msgid "Nothing saved yet"
 msgstr ""
 
-#: src/Navigation.tsx:236
+#: src/Navigation.tsx:238
 #: src/screens/ModerationInbox/Notice.tsx:130
 msgid "Notice"
 msgstr ""
 
 #: src/components/dialogs/NotificationSettingsDialog.tsx:72
-#: src/Navigation.tsx:525
-#: src/Navigation.tsx:612
+#: src/Navigation.tsx:534
+#: src/Navigation.tsx:621
 #: src/screens/Notifications/index.tsx:662
 msgid "Notification settings"
 msgstr "Ρυθμίσεις ειδοποιήσεων"
@@ -10095,8 +10315,8 @@ msgstr ""
 msgid "Notification sounds"
 msgstr "Ήχοι ειδοποιήσεων"
 
-#: src/Navigation.tsx:607
-#: src/Navigation.tsx:961
+#: src/Navigation.tsx:616
+#: src/Navigation.tsx:970
 #: src/screens/Messages/Settings.tsx:255
 #: src/screens/Notifications/ActivityList.tsx:29
 #: src/screens/Notifications/index.tsx:656
@@ -10113,8 +10333,8 @@ msgstr "Ειδοποιήσεις"
 msgid "now"
 msgstr "τώρα"
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:135
-#: src/view/com/composer/labels/LabelsBtn.tsx:140
+#: src/view/com/composer/labels/LabelsBtn.tsx:159
+#: src/view/com/composer/labels/LabelsBtn.tsx:164
 msgid "Nudity"
 msgstr "Γύμνια"
 
@@ -10146,10 +10366,11 @@ msgstr ""
 
 #: src/components/BotAccountAlert.tsx:52
 #: src/components/BotAccountAlert.tsx:57
-#: src/components/dms/InitiateChatFlow.tsx:870
+#: src/components/dms/InitiateChatFlow.tsx:873
 #: src/components/dms/MessageItem.tsx:758
+#: src/features/editPost/EditPostComposer.tsx:467
 #: src/screens/Login/PasswordUpdatedForm.tsx:35
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:690
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:704
 msgid "Okay"
 msgstr "Εντάξει"
 
@@ -10164,12 +10385,22 @@ msgstr "Πιο παλιές απαντήσεις πρώτα"
 msgid "On"
 msgstr ""
 
-#. The app a livestream is on, e.g. "on Streamplace". The app name includes its icon.
+#. The app a publication is on, e.g. on Leaflet. The app name includes its icon.
+#. The app a publication is on, e.g. on Leaflet. The app name includes its icon.
+#: src/components/atmosphere/StandardSite/Document.tsx:399
+#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:160
+msgid "on {appName}"
+msgstr ""
+
+#. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
+#. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
 #. The app a publication is on, e.g. "on Leaflet". The app name includes its icon.
-#. placeholder {0}: STREAMPLACE.name
+#. The app a publication is on, e.g. "on Leaflet". The app name includes its icon.
 #. placeholder {0}: provider.name
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:194
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:200
+#: src/components/atmosphere/PhotoCard/index.tsx:186
+#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:103
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:228
+#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:107
 msgid "on <0>{0}</0>"
 msgstr ""
 
@@ -10393,9 +10624,11 @@ msgstr "Άνοιγμα μενού επιλογών ροών"
 msgid "Open full emoji list"
 msgstr ""
 
-#. Accessibility label for a link that opens a photo gallery. {title} is the gallery title, written by its author.
+#. Accessibility label for a link to a photo gallery. {title} is its name, written by its author.
+#. Accessibility label for a link to a photo gallery. {title} is its name, written by its author.
 #. placeholder {0}: view.title
-#: src/components/atmosphere/Gallery/GalleryCard.tsx:132
+#: src/components/atmosphere/PhotoCard/index.tsx:81
+#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:54
 msgid "Open gallery: {0}"
 msgstr ""
 
@@ -10412,8 +10645,8 @@ msgstr ""
 msgid "Open group chat settings"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:561
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:567
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:591
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:597
 msgid "Open in Google Translate"
 msgstr ""
 
@@ -10423,7 +10656,8 @@ msgid "Open link"
 msgstr ""
 
 #. placeholder {0}: toNiceDomain(view.uri)
-#: src/components/atmosphere/StandardSite/Document.tsx:81
+#: src/components/atmosphere/StandardSite/Document.tsx:75
+#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:41
 msgid "Open link to {0}"
 msgstr ""
 
@@ -10441,9 +10675,9 @@ msgstr ""
 msgid "Open livestream: {0}"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:142
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:167
-msgid "Open livestream: {title}, live"
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:169
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:195
+msgid "Open livestream: {title}, live on Streamplace"
 msgstr ""
 
 #: src/components/dms/ActionsWrapper.tsx:41
@@ -10462,6 +10696,11 @@ msgstr "Άνοιγμα ρυθμίσεων λέξεων και ετικετών �
 msgid "Open pack"
 msgstr ""
 
+#: src/components/atmosphere/PhotoCard/index.tsx:86
+#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:59
+msgid "Open photo gallery"
+msgstr ""
+
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:170
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:174
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:51
@@ -10478,8 +10717,10 @@ msgid "Open profile"
 msgstr ""
 
 #. Accessibility label for a link to the publication an article was published in. {title} is its name, written by its author.
+#. Accessibility label for a link to the publication an article was published in. {title} is its name, written by its author.
 #. placeholder {0}: publication.title
-#: src/components/atmosphere/StandardSite/Document.tsx:293
+#: src/components/atmosphere/StandardSite/Document.tsx:328
+#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:178
 msgid "Open publication: {0}"
 msgstr ""
 
@@ -10492,6 +10733,7 @@ msgstr ""
 msgid "Open settings"
 msgstr ""
 
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:23
 #: src/components/PostControls/ShareMenu/index.tsx:110
 msgid "Open share menu"
 msgstr ""
@@ -10527,7 +10769,7 @@ msgstr ""
 msgid "Opens {displayName} feed"
 msgstr ""
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:59
+#: src/view/com/composer/labels/LabelsBtn.tsx:65
 msgid "Opens a dialog to add a content warning to your post"
 msgstr "Ανοίγει ένα παράθυρο διαλόγου για να προσθέσετε μια προειδοποίηση περιεχομένου στην ανάρτησή σας"
 
@@ -10535,12 +10777,17 @@ msgstr "Ανοίγει ένα παράθυρο διαλόγου για να πρ
 msgid "Opens a dialog to change the hosting provider you sign in to"
 msgstr ""
 
+#: src/features/editPost/EditInteractionSettingsBtn.tsx:56
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:153
 msgid "Opens a dialog to choose who can interact with this post"
 msgstr ""
 
-#: src/screens/Atmosphere/index.tsx:107
+#: src/screens/Atmosphere/index.tsx:138
 msgid "Opens a dialog with more information about the Atmosphere"
+msgstr ""
+
+#: src/screens/Atmosphere/index.tsx:114
+msgid "Opens a feedback form"
 msgstr ""
 
 #: src/features/inviteFriends/components/ThemePicker.tsx:40
@@ -10555,7 +10802,7 @@ msgstr ""
 msgid "Opens additional details for a debug entry"
 msgstr "Ανοίγει πρόσθετες λεπτομέρειες για μια καταχώρηση εντοπισμού σφαλμάτων"
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:45
+#: src/view/com/composer/videos/SubtitleDialog.tsx:46
 msgid "Opens alt text dialog"
 msgstr ""
 
@@ -10563,7 +10810,7 @@ msgstr ""
 msgid "Opens camera on device"
 msgstr "Ανοίγει την κάμερα στη συσκευή"
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:44
+#: src/view/com/composer/videos/SubtitleDialog.tsx:45
 msgid "Opens captions and alt text dialog"
 msgstr ""
 
@@ -10650,7 +10897,11 @@ msgstr ""
 msgid "Opens this profile"
 msgstr "Ανοίγει αυτό το προφίλ"
 
-#: src/screens/StarterPack/StarterPackScreen.tsx:795
+#: src/screens/Post/PostEditHistory.tsx:70
+msgid "Opens your beta features settings"
+msgstr ""
+
+#: src/screens/StarterPack/StarterPackScreen.tsx:796
 msgid "Opt out"
 msgstr ""
 
@@ -10659,12 +10910,12 @@ msgstr ""
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:361
 #: src/screens/StarterPack/StarterPackScreen.tsx:684
 #: src/screens/StarterPack/StarterPackScreen.tsx:692
-#: src/screens/StarterPack/StarterPackScreen.tsx:783
+#: src/screens/StarterPack/StarterPackScreen.tsx:784
 msgid "Opt out of Starter Pack"
 msgstr ""
 
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:340
-#: src/screens/StarterPack/StarterPackScreen.tsx:759
+#: src/screens/StarterPack/StarterPackScreen.tsx:760
 msgid "Opt out of this Starter Pack?"
 msgstr ""
 
@@ -10698,6 +10949,10 @@ msgstr "Ή, συνεχίστε με έναν άλλο λογαριασμό."
 msgid "Or, sign in to one of your other accounts."
 msgstr ""
 
+#: src/screens/Post/PostEditHistory.tsx:96
+msgid "Original"
+msgstr ""
+
 #: src/components/OTAChannelNotice.tsx:84
 msgid "OTA channel"
 msgstr ""
@@ -10720,7 +10975,7 @@ msgstr ""
 
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:237
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:241
-#: src/view/com/composer/labels/LabelsBtn.tsx:174
+#: src/view/com/composer/labels/LabelsBtn.tsx:198
 msgid "Other"
 msgstr "Άλλο"
 
@@ -10848,12 +11103,12 @@ msgid "People {ownerName} follows can request to join"
 msgstr ""
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:297
+#: src/Navigation.tsx:299
 msgid "People followed by @{0}"
 msgstr "Άτομα που ακολουθούν τον/την @{0}"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:290
+#: src/Navigation.tsx:292
 msgid "People following @{0}"
 msgstr "Άτομα που ακολουθούνται από τον/την @{0}"
 
@@ -10929,17 +11184,16 @@ msgstr ""
 msgid "Photo"
 msgstr ""
 
-#. Accessibility label for a photo that has no description. {position} is its 1-based number in the gallery and {total} is how many photos the gallery has.
-#: src/components/atmosphere/Gallery/GalleryCard.tsx:222
-msgid "Photo {position} of {total}"
+#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:81
+msgid "Photo gallery"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:165
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:163
 msgid "Photo options"
 msgstr ""
 
 #: src/lib/interests.ts:69
-#: src/screens/Atmosphere/ActivityTab/__tests__/RecommendedEyebrow.test.tsx:81
+#: src/screens/Atmosphere/ActivityTab/__tests__/RecommendedEyebrow.test.tsx:96
 msgid "Photography"
 msgstr "Φωτογραφία"
 
@@ -10947,7 +11201,7 @@ msgstr "Φωτογραφία"
 msgid "Pick a color theme"
 msgstr ""
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:159
+#: src/view/com/composer/labels/LabelsBtn.tsx:183
 msgid "Pictures meant for adults."
 msgstr "Εικόνες για ενήλικες."
 
@@ -10967,8 +11221,8 @@ msgstr "Καρφίτσωμα στην αρχική"
 msgid "Pin to Home"
 msgstr "Καρφίτσωμα στην Αρχική"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:520
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:525
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:550
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:555
 msgid "Pin to your profile"
 msgstr "Καρφίτσωμα στο προφίλ σας"
 
@@ -11030,7 +11284,7 @@ msgstr "Αναπαράγει το GIF"
 msgid "Plays the video"
 msgstr ""
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:107
+#: src/view/com/composer/labels/LabelsBtn.tsx:122
 msgid "Please add any content warning labels that are applicable for the media you are posting."
 msgstr ""
 
@@ -11174,7 +11428,7 @@ msgstr ""
 msgid "Please sign in as @{0}"
 msgstr "Παρακαλώ συνδεθείτε ως @{0}"
 
-#: src/components/moderation/ReportDialog/index.tsx:973
+#: src/components/moderation/ReportDialog/index.tsx:984
 msgctxt "english-only-resource"
 msgid "Please submit your report through the Report non-consensual intimate imagery (NCII) form."
 msgstr ""
@@ -11204,22 +11458,26 @@ msgstr ""
 msgid "Politics"
 msgstr "Πολιτική"
 
-#. Reason after "Recommended for you": this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:93
+#: src/features/polls/PollCard.tsx:75
+msgid "Poll options"
+msgstr ""
+
+#. Recommendation reason: this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:110
 msgid "Popular in the Atmosphere"
 msgstr ""
 
-#. Reason after "Recommended for you": people with similar tastes to the viewer engaged with this content.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:69
+#. Recommendation reason: people with similar tastes to the viewer engaged with this content.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:86
 msgid "Popular with people who like what you like"
 msgstr ""
 
-#. Reason after "Recommended for you": people the viewer interacts with engaged with this content.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:63
+#. Recommendation reason: people the viewer interacts with engaged with this content.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:80
 msgid "Popular with people you interact with"
 msgstr ""
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:145
+#: src/view/com/composer/labels/LabelsBtn.tsx:169
 msgid "Porn"
 msgstr "Πορνογραφία"
 
@@ -11287,20 +11545,21 @@ msgstr ""
 #. placeholder {0}: author.handle
 #. placeholder {0}: route.params.name
 #: src/lib/hooks/useSetPostTitle.ts:15
-#: src/Navigation.tsx:323
-#: src/Navigation.tsx:345
-#: src/Navigation.tsx:352
-#: src/Navigation.tsx:359
+#: src/Navigation.tsx:325
+#: src/Navigation.tsx:347
+#: src/Navigation.tsx:354
+#: src/Navigation.tsx:361
+#: src/Navigation.tsx:368
 msgid "Post by @{0}"
 msgstr "Δημοσίευση από @{0}"
 
 #. Prefilled subject line when sharing a post to email or Reddit
 #. placeholder {0}: postAuthor.handle
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:77
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:74
 msgid "Post by @{0} on Bluesky"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:203
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:213
 msgctxt "toast"
 msgid "Post deleted"
 msgstr "Η δημοσίευση διαγράφηκε"
@@ -11309,9 +11568,9 @@ msgstr "Η δημοσίευση διαγράφηκε"
 msgid "Post failed to upload. Please check your Internet connection and try again."
 msgstr "Η δημοσίευση απέτυχε να μεταφορτωθεί. Παρακαλώ ελέγξτε τη σύνδεση στο internet και προσπαθήστε ξανά."
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:135
-#: src/screens/PostThread/components/ThreadItemPost.tsx:121
-#: src/screens/PostThread/components/ThreadItemTreePost.tsx:112
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:137
+#: src/screens/PostThread/components/ThreadItemPost.tsx:122
+#: src/screens/PostThread/components/ThreadItemTreePost.tsx:113
 #: src/screens/VideoFeed/index.tsx:593
 msgid "Post has been deleted"
 msgstr ""
@@ -11330,7 +11589,7 @@ msgstr "Δημοσίευση κρυμμένη από εσάς"
 msgid "Post interaction settings"
 msgstr "Ρυθμίσεις αλληλεπίδρασης δημοσίευσης"
 
-#: src/Navigation.tsx:257
+#: src/Navigation.tsx:259
 #: src/screens/ModerationInteractionSettings/index.tsx:36
 msgid "Post Interaction Settings"
 msgstr ""
@@ -11349,6 +11608,7 @@ msgstr ""
 msgid "Post link"
 msgstr ""
 
+#: src/screens/Post/PostEditHistory.tsx:84
 #: src/screens/PostThread/components/ThreadError.tsx:33
 #: src/screens/PostThread/components/ThreadItemPostTombstone.tsx:25
 msgid "Post not found"
@@ -11359,7 +11619,7 @@ msgctxt "toast"
 msgid "Post pinned"
 msgstr "Δημοσίευση καρφιτσωμένη"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:285
+#: src/components/atmosphere/useAtmosphereShareMenu.tsx:69
 msgid "Post to Bluesky"
 msgstr ""
 
@@ -11377,9 +11637,21 @@ msgctxt "toast"
 msgid "Post unpinned"
 msgstr "Δημοσίευση ξεκαρφιτσωμένη"
 
+#: src/screens/PostThread/components/PostViewCount.tsx:105
+msgid "Post view count"
+msgstr ""
+
 #. Name for a feature flag
-#: src/analytics/features/index.ts:132
+#: src/analytics/features/index.ts:148
 msgid "Post view counts"
+msgstr ""
+
+#: src/components/Post/Embed/index.tsx:442
+msgid "Post was edited after being quoted"
+msgstr ""
+
+#: src/components/RichTextTag.tsx:61
+msgid "Post with {display}"
 msgstr ""
 
 #. Shown in place of the text of a post that has no text, only images, video, a link or a quoted post
@@ -11456,16 +11728,20 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:39
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:68
 msgid "Previous appeal approved"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:41
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:70
 msgid "Previous appeal denied"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:42
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:71
 msgid "Previous appeal resolved"
+msgstr ""
+
+#: src/screens/Post/PostEditHistory.tsx:100
+msgid "Previous edit"
 msgstr ""
 
 #: src/components/Lightbox/Lightbox.web.tsx:203
@@ -11477,8 +11753,8 @@ msgstr "Προηγούμενη εικόνα"
 msgid "Primary language"
 msgstr ""
 
-#: src/view/shell/desktop/RightNav.tsx:118
-#: src/view/shell/desktop/RightNav.tsx:119
+#: src/view/shell/desktop/RightNav.tsx:139
+#: src/view/shell/desktop/RightNav.tsx:140
 msgid "Privacy"
 msgstr "Απόρρητο"
 
@@ -11487,8 +11763,8 @@ msgstr "Απόρρητο"
 msgid "Privacy and security"
 msgstr "Απόρρητο και ασφάλεια"
 
-#: src/Navigation.tsx:502
-#: src/Navigation.tsx:510
+#: src/Navigation.tsx:511
+#: src/Navigation.tsx:519
 #: src/screens/Settings/ActivityPrivacySettings.tsx:41
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:47
 msgid "Privacy and Security"
@@ -11501,7 +11777,7 @@ msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:36
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:103
-#: src/Navigation.tsx:410
+#: src/Navigation.tsx:419
 #: src/screens/Settings/AboutSettings.tsx:103
 #: src/screens/Settings/AboutSettings.tsx:106
 #: src/view/screens/PrivacyPolicy.tsx:25
@@ -11586,7 +11862,7 @@ msgstr ""
 msgid "Publication by {authorName}"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:179
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:177
 msgid "Publication options"
 msgstr ""
 
@@ -11640,6 +11916,10 @@ msgstr "Ο κωδικός QR αντιγράφηκε στο πρόχειρό σα
 msgid "QR code has been downloaded!"
 msgstr "Ο κωδικός QR έχει κατέβει!"
 
+#: src/features/appQrCard/index.tsx:209
+msgid "QR code linking to this page in the Bluesky app"
+msgstr ""
+
 #: src/components/StarterPack/QrCodeDialog.tsx:116
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:99
 msgid "QR code saved to your camera roll!"
@@ -11654,11 +11934,11 @@ msgstr "Ο κωδικός QR αποθηκεύτηκε στο φιλμ της κ�
 msgid "Quote post"
 msgstr "Παράθεση δημοσίευσης"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:345
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:355
 msgid "Quote post was re-attached"
 msgstr "Η παράθεση δημοσίευσης προστέθηκε ξανά"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:344
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:354
 msgid "Quote post was successfully detached"
 msgstr "Η παράθεση δημοσίευσης αφαιρέθηκε επιτυχώς"
 
@@ -11670,14 +11950,14 @@ msgstr "Η παράθεση δημοσίευσης αφαιρέθηκε επιτ
 msgid "Quote posts disabled"
 msgstr "Οι παραθέσεις δημοσιεύσεων είναι απενεργοποιημένες"
 
-#: src/lib/hooks/useNotificationHandler.ts:210
+#: src/lib/hooks/useNotificationHandler.ts:244
 #: src/screens/Post/PostQuotes.tsx:33
 #: src/screens/Settings/NotificationSettings/index.tsx:206
 #: src/screens/Settings/NotificationSettings/index.tsx:349
 msgid "Quotes"
 msgstr "Παραθέσεις"
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:448
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:451
 msgid "Quotes of this post"
 msgstr "Παραθέσεις αυτής της δημοσίευσης"
 
@@ -11689,8 +11969,8 @@ msgstr ""
 msgid "Rate limit exceeded. Please try again later."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:713
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:723
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:743
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:753
 msgid "Re-attach quote"
 msgstr "Προσθήκη παράθεσης ξανά"
 
@@ -11744,7 +12024,7 @@ msgstr ""
 
 #. Menu item that opens an article on the platform it was published with, e.g. “Read on Leaflet”
 #. placeholder {0}: provider.name
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:152
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:150
 msgid "Read on {0}"
 msgstr ""
 
@@ -11833,14 +12113,24 @@ msgctxt "tooltip"
 msgid "Recommend"
 msgstr ""
 
+#. Eyebrow introducing an individual article recommendation in the Activity feed, optionally followed by a reason.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:36
+msgid "Recommended article"
+msgstr ""
+
 #. Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.
-#: src/screens/Atmosphere/ActivityTab/index.tsx:331
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:28
+#: src/screens/Atmosphere/ActivityTab/index.tsx:303
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:44
 msgid "Recommended for you"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:43
-#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:50
+#. Eyebrow introducing an individual photo gallery recommendation in the Activity feed, optionally followed by a reason.
+#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:40
+msgid "Recommended gallery"
+msgstr ""
+
+#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:38
+#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:45
 msgid "Recommended publications"
 msgstr ""
 
@@ -11946,13 +12236,13 @@ msgstr "Αφαίρεση φωτογραφίας προφίλ"
 msgid "Remove Banner"
 msgstr ""
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:286
+#: src/view/com/composer/videos/SubtitleDialog.tsx:304
 msgid "Remove caption file"
 msgstr ""
 
-#: src/screens/Messages/components/MessageInputEmbed.tsx:246
-#: src/screens/Messages/components/MessageInputEmbed.tsx:301
-#: src/screens/Messages/components/MessageInputEmbed.tsx:356
+#: src/screens/Messages/components/MessageInputEmbed.tsx:247
+#: src/screens/Messages/components/MessageInputEmbed.tsx:302
+#: src/screens/Messages/components/MessageInputEmbed.tsx:357
 msgid "Remove embed"
 msgstr "Αφαίρεση ενσωματωμένου περιεχομένου"
 
@@ -12003,7 +12293,7 @@ msgstr "Αφαίρεση από τις αποθηκευμένες ροές"
 
 #: src/components/PostControls/BookmarkButton.tsx:48
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:161
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:152
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:150
 #: src/screens/Bookmarks.tsx:254
 msgid "Remove from saved posts"
 msgstr ""
@@ -12102,12 +12392,12 @@ msgstr ""
 msgid "Remove your verification for this account?"
 msgstr ""
 
-#: src/components/Post/Embed/index.tsx:294
-#: src/features/postImage/components/StoryImage.tsx:1172
+#: src/components/Post/Embed/index.tsx:310
+#: src/features/postImage/components/StoryImage.tsx:1195
 msgid "Removed by author"
 msgstr "Αφαιρέθηκε από τον δημιουργό"
 
-#: src/components/Post/Embed/index.tsx:292
+#: src/components/Post/Embed/index.tsx:308
 msgid "Removed by you"
 msgstr "Αφαιρέθηκε από εσάς"
 
@@ -12222,7 +12512,7 @@ msgstr ""
 
 #: src/components/activity-notifications/SubscribeProfileDialog.tsx:271
 #: src/components/activity-notifications/SubscribeProfileDialog.tsx:283
-#: src/lib/hooks/useNotificationHandler.ts:196
+#: src/lib/hooks/useNotificationHandler.ts:230
 #: src/screens/Settings/NotificationSettings/ActivityNotificationSettings.tsx:218
 #: src/screens/Settings/NotificationSettings/index.tsx:184
 #: src/screens/Settings/NotificationSettings/index.tsx:333
@@ -12287,12 +12577,12 @@ msgstr ""
 msgid "Reply to {parentName}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:383
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:393
 msgctxt "toast"
 msgid "Reply visibility updated"
 msgstr "Η ορατότητα απάντησης ενημερώθηκε"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:382
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:392
 msgid "Reply was successfully hidden"
 msgstr "Η απάντηση κρύφτηκε επιτυχώς"
 
@@ -12318,7 +12608,7 @@ msgstr ""
 msgid "Report account"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:158
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:156
 msgid "Report article"
 msgstr ""
 
@@ -12329,8 +12619,8 @@ msgstr ""
 msgid "Report conversation"
 msgstr "Αναφορά συνομιλίας"
 
-#: src/components/moderation/ReportDialog/index.tsx:149
-#: src/components/moderation/ReportDialog/index.tsx:347
+#: src/components/moderation/ReportDialog/index.tsx:151
+#: src/components/moderation/ReportDialog/index.tsx:352
 msgid "Report dialog"
 msgstr "Παράθυρο αναφοράς"
 
@@ -12349,7 +12639,7 @@ msgstr ""
 msgid "Report list"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:188
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:186
 msgid "Report livestream"
 msgstr ""
 
@@ -12357,16 +12647,16 @@ msgstr ""
 msgid "Report message"
 msgstr "Αναφορά μηνύματος"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:173
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:171
 msgid "Report photo"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:779
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:781
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:809
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:811
 msgid "Report post"
 msgstr "Αναφορά δημοσίευσης"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:181
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:179
 msgid "Report publication"
 msgstr ""
 
@@ -12387,6 +12677,7 @@ msgstr ""
 #: src/components/dms/AfterReportConversationDialog.tsx:214
 #: src/components/dms/AfterReportDialog.tsx:86
 #: src/components/dms/AfterReportDialog.tsx:182
+#: src/components/moderation/ReportDialog/index.tsx:299
 msgid "Report submitted"
 msgstr ""
 
@@ -12502,7 +12793,7 @@ msgstr ""
 msgid "Reposted by you"
 msgstr "Αναδημοσίευση από εσάς"
 
-#: src/lib/hooks/useNotificationHandler.ts:189
+#: src/lib/hooks/useNotificationHandler.ts:223
 #: src/screens/Settings/NotificationSettings/index.tsx:217
 #: src/screens/Settings/NotificationSettings/index.tsx:358
 msgid "Reposts"
@@ -12512,11 +12803,11 @@ msgstr ""
 msgid "Reposts Hidden"
 msgstr ""
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:427
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:430
 msgid "Reposts of this post"
 msgstr "Αναδημοσίευση αυτής της ανάρτησης"
 
-#: src/lib/hooks/useNotificationHandler.ts:231
+#: src/lib/hooks/useNotificationHandler.ts:265
 #: src/screens/Settings/NotificationSettings/index.tsx:254
 #: src/screens/Settings/NotificationSettings/index.tsx:376
 msgid "Reposts of your reposts"
@@ -12563,7 +12854,7 @@ msgstr ""
 msgid "Requests"
 msgstr ""
 
-#: src/Navigation.tsx:591
+#: src/Navigation.tsx:600
 #: src/screens/Messages/JoinRequests.tsx:57
 #: src/screens/Messages/JoinRequests.tsx:429
 msgid "Requests to join"
@@ -12682,7 +12973,7 @@ msgstr "Επανάληψη της τελευταίας ενέργειας, η ο
 #: src/components/contacts/screens/VerifyNumber.tsx:358
 #: src/components/Error.tsx:74
 #: src/components/Lists.tsx:115
-#: src/components/moderation/ReportDialog/index.tsx:381
+#: src/components/moderation/ReportDialog/index.tsx:386
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoFallback.tsx:56
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoFallback.tsx:59
 #: src/components/StarterPack/ProfileStarterPacks.tsx:371
@@ -12711,7 +13002,7 @@ msgstr "Προσπαθείστε ξανά"
 msgid "Retry loading drafts"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:378
+#: src/components/moderation/ReportDialog/index.tsx:383
 #: src/view/screens/Storybook/Admonitions.tsx:61
 msgid "Retry loading report options"
 msgstr ""
@@ -12722,7 +13013,7 @@ msgstr ""
 
 #: src/components/Error.tsx:116
 #: src/screens/List/ListHiddenScreen.tsx:222
-#: src/screens/StarterPack/StarterPackScreen.tsx:884
+#: src/screens/StarterPack/StarterPackScreen.tsx:885
 msgid "Return to previous page"
 msgstr "Επιστροφή στην προηγούμενη σελίδα"
 
@@ -12776,7 +13067,7 @@ msgstr ""
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:334
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:670
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:675
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:147
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:145
 #: src/components/StarterPack/QrCodeDialog.tsx:204
 #: src/features/liveNow/components/EditLiveDialog.tsx:199
 #: src/features/liveNow/components/EditLiveDialog.tsx:206
@@ -12786,12 +13077,12 @@ msgstr ""
 #: src/screens/SavedFeeds.tsx:130
 #: src/screens/SavedFeeds.tsx:328
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:269
-#: src/view/com/composer/GifAltText.tsx:219
-#: src/view/com/composer/GifAltText.tsx:228
+#: src/view/com/composer/GifAltText.tsx:235
+#: src/view/com/composer/GifAltText.tsx:244
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:63
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:76
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:153
-#: src/view/com/composer/photos/ImageAltTextDialog.tsx:163
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:171
+#: src/view/com/composer/photos/ImageAltTextDialog.tsx:181
 msgid "Save"
 msgstr "Αποθήκευση"
 
@@ -12832,6 +13123,10 @@ msgstr ""
 msgid "Save draft?"
 msgstr ""
 
+#: src/features/editPost/EditPostComposer.tsx:326
+msgid "Save edited post"
+msgstr ""
+
 #: src/components/Lightbox/chrome/ImageMenu.tsx:142
 #: src/components/MediaPreview.tsx:237
 #: src/components/Post/Embed/ImageContextMenu.tsx:70
@@ -12848,7 +13143,7 @@ msgstr "Αποθήκευση νέου ονόματος χρήστη"
 msgid "Save QR code"
 msgstr "Αποθήκευση QR κώδικα"
 
-#: src/features/postImage/PostImageScreen.tsx:323
+#: src/features/postImage/PostImageScreen.tsx:324
 msgid "Save the image to your photos"
 msgstr ""
 
@@ -12863,12 +13158,12 @@ msgid "Save to my feeds"
 msgstr "Αποθήκευση στις ροές μου"
 
 #. Description of a feature flag (Keep your place in the Following feed)
-#: src/analytics/features/index.ts:120
+#: src/analytics/features/index.ts:136
 msgid "Save your position in the Following feed between sessions. New posts wait above you until you’re ready to view them."
 msgstr ""
 
 #. Share menu toggle label once the post is in saved posts; tapping again removes it
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:142
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:140
 msgid "Saved"
 msgstr ""
 
@@ -12884,7 +13179,7 @@ msgid "Saved Feeds"
 msgstr "Αποθηκευμένες ροές"
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:145
-#: src/Navigation.tsx:651
+#: src/Navigation.tsx:660
 #: src/screens/Bookmarks.tsx:61
 msgid "Saved Posts"
 msgstr ""
@@ -12919,12 +13214,16 @@ msgstr ""
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:86
 #: src/features/inviteFriends/InviteScannerScreen.web.tsx:23
-#: src/Navigation.tsx:390
+#: src/Navigation.tsx:399
 msgid "Scan QR code"
 msgstr ""
 
+#: src/features/appQrCard/index.tsx:210
+msgid "Scan with your phone camera to open this page on your phone"
+msgstr ""
+
 #. placeholder {0}: i18n.date(new Date(enforcement.expiresAt), { dateStyle: 'medium', timeStyle: 'short', })
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:88
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:132
 msgid "Scheduled end: {0}"
 msgstr ""
 
@@ -12965,7 +13264,7 @@ msgstr "Αναζήτηση"
 
 #. placeholder {0}: profile.handle
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:316
+#: src/Navigation.tsx:318
 #: src/screens/Profile/ProfileSearch.tsx:37
 msgid "Search @{0}'s posts"
 msgstr ""
@@ -13075,33 +13374,33 @@ msgid "Security step required"
 msgstr ""
 
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
-#: src/components/RichTextTag.tsx:114
+#: src/components/RichTextTag.tsx:120
 msgid "See {0} posts"
 msgstr ""
 
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
-#: src/components/RichTextTag.tsx:131
+#: src/components/RichTextTag.tsx:137
 msgid "See {0} posts by user"
 msgstr ""
 
-#: src/components/RichTextTag.tsx:122
+#: src/components/RichTextTag.tsx:128
 msgid "See {tag} posts"
 msgstr ""
 
-#: src/components/RichTextTag.tsx:140
+#: src/components/RichTextTag.tsx:146
 msgid "See {tag} posts by user"
 msgstr ""
 
-#: src/components/RichTextTag.tsx:124
+#: src/components/RichTextTag.tsx:130
 msgid "See #{tag} posts"
 msgstr ""
 
-#: src/components/RichTextTag.tsx:142
+#: src/components/RichTextTag.tsx:148
 msgid "See #{tag} posts by user"
 msgstr ""
 
 #. Description of a feature flag (Post view counts)
-#: src/analytics/features/index.ts:138
+#: src/analytics/features/index.ts:154
 msgid "See how often your posts were seen."
 msgstr ""
 
@@ -13136,6 +13435,13 @@ msgstr ""
 msgid "See this guide"
 msgstr "Δείτε αυτόν τον οδηγό"
 
+#: src/screens/PostThread/components/PostViewCount.tsx:130
+#: src/screens/PostThread/components/PostViewCount.tsx:136
+#: src/screens/Settings/ContentAndMediaSettings.tsx:135
+#: src/screens/Settings/ContentAndMediaSettings.tsx:142
+msgid "See view counts on your posts"
+msgstr ""
+
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/Scrubber.tsx:196
 msgid "Seek slider. Use the arrow keys to seek forwards and backwards, and space to play/pause"
 msgstr ""
@@ -13163,9 +13469,9 @@ msgstr ""
 msgid "Select {langName}"
 msgstr ""
 
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:125
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:126
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:130
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:135
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:136
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:140
 msgid "Select a beta feature"
 msgstr ""
 
@@ -13173,7 +13479,7 @@ msgstr ""
 msgid "Select a color"
 msgstr "Επιλογή χρώματος"
 
-#: src/components/moderation/ReportDialog/index.tsx:464
+#: src/components/moderation/ReportDialog/index.tsx:469
 msgid "Select a reason"
 msgstr ""
 
@@ -13207,7 +13513,7 @@ msgid "Select caption file (.vtt)"
 msgstr ""
 
 #: src/components/dialogs/SearchablePeopleList.tsx:526
-#: src/components/dms/InitiateChatFlow.tsx:1016
+#: src/components/dms/InitiateChatFlow.tsx:1019
 msgid "Select chat \"{name}\""
 msgstr ""
 
@@ -13248,7 +13554,7 @@ msgstr "Επιλογή GIF"
 msgid "Select GIF \"{0}\""
 msgstr "Επιλέξτε GIF “{0}”"
 
-#: src/components/dms/InitiateChatFlow.tsx:862
+#: src/components/dms/InitiateChatFlow.tsx:865
 msgid "Select group chat members"
 msgstr ""
 
@@ -13262,7 +13568,7 @@ msgstr "Επιλέξτε πόσο καιρό να σιωπήσετε αυτήν 
 msgid "Select language"
 msgstr ""
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:273
+#: src/view/com/composer/videos/SubtitleDialog.tsx:291
 msgid "Select language..."
 msgstr "Επιλογή γλώσσας..."
 
@@ -13270,7 +13576,7 @@ msgstr "Επιλογή γλώσσας..."
 msgid "Select languages"
 msgstr "Επιλογή γλωσσών"
 
-#: src/components/moderation/ReportDialog/index.tsx:519
+#: src/components/moderation/ReportDialog/index.tsx:524
 msgid "Select moderation service"
 msgstr ""
 
@@ -13373,7 +13679,7 @@ msgstr ""
 msgid "Send post to..."
 msgstr "Αποστολή ανάρτησης σε..."
 
-#: src/components/moderation/ReportDialog/index.tsx:1075
+#: src/components/moderation/ReportDialog/index.tsx:1086
 msgid "Send report to {title}"
 msgstr ""
 
@@ -13387,10 +13693,10 @@ msgstr ""
 msgid "Send verification email"
 msgstr "Αποστολή email επαλήθευσης"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:291
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:296
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:148
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:157
+#: src/components/atmosphere/useAtmosphereShareMenu.tsx:75
+#: src/components/atmosphere/useAtmosphereShareMenu.tsx:80
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:145
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:154
 msgid "Send via chat"
 msgstr ""
 
@@ -13453,7 +13759,7 @@ msgstr ""
 msgid "Sets email for password reset"
 msgstr "Ορίζει email για επαναφορά κωδικού πρόσβασης"
 
-#: src/Navigation.tsx:272
+#: src/Navigation.tsx:274
 #: src/screens/Settings/Settings.tsx:111
 #: src/view/shell/desktop/LeftNav.tsx:820
 #: src/view/shell/Drawer.tsx:767
@@ -13519,7 +13825,7 @@ msgctxt "toast"
 msgid "Settings saved"
 msgstr "Οι ρυθμίσεις αποθηκεύτηκαν"
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:167
+#: src/view/com/composer/labels/LabelsBtn.tsx:191
 msgid "Sexual activity or erotic nudity."
 msgstr "Σεξουαλική δραστηριότητα ή ερωτικό γυμνό."
 
@@ -13527,13 +13833,14 @@ msgstr "Σεξουαλική δραστηριότητα ή ερωτικό γυμ
 msgid "Sexually Suggestive"
 msgstr "Σεξουαλικά προκλητικό"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:207
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:22
+#: src/components/atmosphere/useAtmosphereShareMenu.tsx:43
 #: src/components/Link.tsx:447
 #: src/components/MediaPreview.tsx:243
 #: src/components/Post/Embed/ImageContextMenu.tsx:74
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:159
 #: src/components/StarterPack/QrCodeDialog.tsx:192
-#: src/features/postImage/PostImageScreen.tsx:500
+#: src/features/postImage/PostImageScreen.tsx:505
 #: src/screens/Hashtag.tsx:132
 #: src/screens/Messages/components/InviteLinkDialog.tsx:413
 #: src/screens/Messages/components/InviteLinkDialog.tsx:424
@@ -13546,26 +13853,30 @@ msgstr "Κοινή χρήση"
 msgid "Share age range"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:629
+#: src/view/com/profile/ProfileMenu.tsx:630
 msgid "Share anyway"
 msgstr "Κοινή χρήση ούτως ή άλλως"
 
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:130
-#: src/features/postImage/PostImageScreen.tsx:316
-#: src/Navigation.tsx:330
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:128
+#: src/features/postImage/PostImageScreen.tsx:317
+#: src/Navigation.tsx:332
 msgid "Share as image"
 msgstr ""
 
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:192
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:195
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:190
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:193
 msgid "Share author DID"
 msgstr ""
 
 #: src/screens/Settings/BetaFeaturesSettings.tsx:168
 #: src/screens/Settings/BetaFeaturesSettings.tsx:175
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:109
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:114
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:118
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:123
 msgid "Share feedback"
+msgstr ""
+
+#: src/screens/Atmosphere/index.tsx:113
+msgid "Share feedback about the Atmosphere"
 msgstr ""
 
 #: src/components/Lightbox/chrome/ImageMenu.tsx:137
@@ -13595,8 +13906,8 @@ msgstr "Παράθυρο διαλόγου κοινής χρήσης συνδέσ
 msgid "Share my profile"
 msgstr ""
 
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:183
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:186
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:181
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:184
 msgid "Share post at:// URI"
 msgstr ""
 
@@ -13610,7 +13921,7 @@ msgstr ""
 msgid "Share QR code"
 msgstr "Κοινή χρήση QR κώδικα"
 
-#: src/features/postImage/PostImageScreen.tsx:493
+#: src/features/postImage/PostImageScreen.tsx:498
 msgid "Share the image"
 msgstr ""
 
@@ -13631,19 +13942,19 @@ msgstr ""
 msgid "Share this Starter Pack and help people join your community on Bluesky."
 msgstr ""
 
-#: src/components/ShareDialog/ShareRow.tsx:309
+#: src/components/ShareDialog/ShareRow.tsx:341
 msgid "Share to {label}"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:487
+#: src/features/postImage/PostImageScreen.tsx:492
 msgid "Share to Instagram"
 msgstr ""
 
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:114
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:111
 msgid "Share to Instagram Story"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:480
+#: src/features/postImage/PostImageScreen.tsx:485
 msgid "Share to your Instagram Story"
 msgstr ""
 
@@ -13656,8 +13967,8 @@ msgstr ""
 msgid "Share via..."
 msgstr ""
 
+#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:176
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:179
-#: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:182
 msgid "Share via…"
 msgstr ""
 
@@ -13665,11 +13976,11 @@ msgstr ""
 msgid "Share your contacts to find friends"
 msgstr ""
 
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:163
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:160
 msgid "Share your thoughts…"
 msgstr ""
 
-#: src/Navigation.tsx:395
+#: src/Navigation.tsx:404
 msgid "Shared Preferences Tester"
 msgstr "Ελεγκτής κοινών προτιμήσεων"
 
@@ -13699,7 +14010,7 @@ msgstr ""
 msgid "Show"
 msgstr "Εμφάνιση"
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:116
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:160
 msgid "Show account status"
 msgstr ""
 
@@ -13745,10 +14056,10 @@ msgstr ""
 msgid "Show item {0} of {count}"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:322
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:332
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:607
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:609
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:285
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:295
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:637
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:639
 msgid "Show less like this"
 msgstr "Εμφάνιση λιγότερων παρόμοιων"
 
@@ -13770,10 +14081,10 @@ msgstr ""
 msgid "Show more"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:307
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:317
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:599
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:601
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:270
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:280
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:629
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:631
 msgid "Show more like this"
 msgstr "Εμφάνιση περισσότερων σαν αυτό"
 
@@ -13808,8 +14119,8 @@ msgstr "Εμφάνιση απαντήσεων"
 msgid "Show replies as"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:687
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:697
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:717
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:727
 msgid "Show reply for everyone"
 msgstr "Εμφάνιση απάντησης για όλους"
 
@@ -13851,11 +14162,11 @@ msgstr ""
 msgid "Shows {0} notifications"
 msgstr ""
 
-#: src/screens/PostThread/components/PostViewCount.tsx:49
+#: src/screens/PostThread/components/PostViewCount.tsx:85
 msgid "Shows how view counts work"
 msgstr ""
 
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:631
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:645
 msgid "Shows information about when this post was created"
 msgstr ""
 
@@ -13929,8 +14240,8 @@ msgstr ""
 msgid "Sign in to request access to this group chat."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:585
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:587
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:615
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:617
 msgid "Sign in to view post"
 msgstr ""
 
@@ -14028,7 +14339,7 @@ msgid "Smaller"
 msgstr "Μικρότερο"
 
 #. Share target on Android that opens the phone’s text messaging app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:188
+#: src/components/ShareDialog/SharePlatformIcon.tsx:189
 msgid "SMS"
 msgstr ""
 
@@ -14049,7 +14360,7 @@ msgid "Social media you control."
 msgstr ""
 
 #. Name for a feature flag
-#: src/analytics/features/index.ts:96
+#: src/analytics/features/index.ts:112
 msgid "Social proofing on posts"
 msgstr ""
 
@@ -14057,11 +14368,11 @@ msgstr ""
 msgid "Software Dev"
 msgstr "Ανάπτυξη λογισμικού"
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:109
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:153
 msgid "Some account features may be restricted."
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:103
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:147
 msgid "Some account features may be restricted. Strikes come off your record over time."
 msgstr ""
 
@@ -14135,7 +14446,7 @@ msgstr ""
 msgid "Someone was removed from the group"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:154
+#: src/components/moderation/ReportDialog/index.tsx:156
 msgid "Something wasn't quite right with the data you're trying to report. Please contact support."
 msgstr ""
 
@@ -14146,7 +14457,7 @@ msgid "Something went wrong"
 msgstr "Κάτι πήγε στραβά"
 
 #: src/components/ageAssurance/AgeAssuranceInitDialog.tsx:141
-#: src/components/moderation/ReportDialog/index.tsx:373
+#: src/components/moderation/ReportDialog/index.tsx:378
 #: src/screens/Deactivated.tsx:92
 #: src/screens/Settings/components/DeactivateAccountDialog.tsx:60
 #: src/view/screens/Storybook/Admonitions.tsx:56
@@ -14156,7 +14467,7 @@ msgstr "Κάτι πήγε στραβά, παρακαλώ δοκιμάστε ξα
 #: src/screens/Moderation/index.tsx:114
 #: src/screens/Profile/Sections/Labels.tsx:185
 #: src/screens/Settings/BetaFeaturesSettings.tsx:87
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:99
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:108
 msgid "Something went wrong, please try again."
 msgstr "Κάτι πήγε στραβά, παρακαλώ δοκιμάστε ξανά."
 
@@ -14168,7 +14479,8 @@ msgstr "Κάτι πήγε στραβά!"
 msgid "Something went wrong. Please try again in a moment."
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:321
+#: src/components/moderation/ReportDialog/index.tsx:326
+#: src/features/editPost/EditPostComposer.tsx:242
 msgid "Something went wrong. Please try again."
 msgstr ""
 
@@ -14216,7 +14528,7 @@ msgid "Sports"
 msgstr "Αθλήματα"
 
 #. Description of a feature flag (Social proofing on posts)
-#: src/analytics/features/index.ts:102
+#: src/analytics/features/index.ts:118
 msgid "Spot posts your friends and follows have liked."
 msgstr ""
 
@@ -14247,12 +14559,12 @@ msgstr ""
 msgid "Start adding people!"
 msgstr ""
 
-#: src/components/dms/InitiateChatFlow.tsx:863
+#: src/components/dms/InitiateChatFlow.tsx:866
 msgid "Start chat"
 msgstr ""
 
 #: src/components/dialogs/SearchablePeopleList.tsx:453
-#: src/components/dms/InitiateChatFlow.tsx:1120
+#: src/components/dms/InitiateChatFlow.tsx:1123
 msgid "Start chat with {displayName}"
 msgstr "Έναρξη συνομιλίας με {displayName}"
 
@@ -14260,8 +14572,8 @@ msgstr "Έναρξη συνομιλίας με {displayName}"
 msgid "Start exploring here"
 msgstr ""
 
-#: src/Navigation.tsx:622
-#: src/Navigation.tsx:627
+#: src/Navigation.tsx:631
+#: src/Navigation.tsx:636
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:64
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:122
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:56
@@ -14305,7 +14617,7 @@ msgstr ""
 msgid "Starter Pack by you"
 msgstr ""
 
-#: src/screens/StarterPack/StarterPackScreen.tsx:848
+#: src/screens/StarterPack/StarterPackScreen.tsx:849
 msgid "Starter Pack is invalid"
 msgstr ""
 
@@ -14359,11 +14671,11 @@ msgid "Stored as part of a secure code for matching with others"
 msgstr ""
 
 #. Share menu tile with the Instagram logo that shares the post to an Instagram story
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:109
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:106
 msgid "Story"
 msgstr ""
 
-#: src/Navigation.tsx:380
+#: src/Navigation.tsx:389
 #: src/screens/Settings/Settings.tsx:488
 msgid "Storybook"
 msgstr ""
@@ -14387,7 +14699,7 @@ msgstr ""
 #: src/screens/Messages/components/ChatDisabled.tsx:172
 #: src/screens/Messages/components/ChatDisabled.tsx:174
 #: src/screens/ModerationInbox/Notice.tsx:438
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:173
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:189
 msgid "Submit"
 msgstr "Υποβολή"
 
@@ -14400,25 +14712,25 @@ msgstr ""
 msgid "Submit Appeal"
 msgstr ""
 
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:181
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:197
 msgid "Submit feedback"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:597
-#: src/components/moderation/ReportDialog/index.tsx:670
-#: src/components/moderation/ReportDialog/index.tsx:677
+#: src/components/moderation/ReportDialog/index.tsx:602
+#: src/components/moderation/ReportDialog/index.tsx:675
+#: src/components/moderation/ReportDialog/index.tsx:682
 msgid "Submit report"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:953
+#: src/components/moderation/ReportDialog/index.tsx:964
 msgctxt "english-only-resource"
 msgid "Submit your report through the Report non-consensual intimate imagery (NCII) form"
 msgstr ""
 
 #. Button that subscribes to a publication
 #. Button that subscribes to a publication
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:320
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:335
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:358
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:373
 #: src/screens/ProfileList/components/SubscribeMenu.tsx:75
 msgid "Subscribe"
 msgstr "Εγγραφή"
@@ -14435,7 +14747,7 @@ msgid "Subscribe to {publicationTitle} on {0}"
 msgstr ""
 
 #. Menu item on an article. {title} is the name of the publication it was published in.
-#: src/components/atmosphere/StandardSite/Document.tsx:249
+#: src/components/atmosphere/StandardSite/Document.tsx:258
 msgid "Subscribe to {title}"
 msgstr ""
 
@@ -14452,7 +14764,7 @@ msgstr ""
 msgid "Subscribe to Labeler"
 msgstr "Εγγραφείτε στον ετικετογράφο"
 
-#: src/components/atmosphere/StandardSite/Document.tsx:254
+#: src/components/atmosphere/StandardSite/Document.tsx:263
 msgid "Subscribe to publication"
 msgstr ""
 
@@ -14466,8 +14778,8 @@ msgstr "Εγγραφείτε σε αυτήν τη λίστα"
 
 #. Next to the name of a publication the viewer subscribes to
 #. On a button, once the viewer has subscribed to a publication
-#: src/components/atmosphere/StandardSite/Document.tsx:413
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:331
+#: src/components/atmosphere/StandardSite/Document.tsx:459
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:369
 msgid "Subscribed"
 msgstr ""
 
@@ -14490,7 +14802,7 @@ msgid "Successfully verified"
 msgstr ""
 
 #: src/components/dms/AddMembersFlow.tsx:243
-#: src/components/dms/InitiateChatFlow.tsx:462
+#: src/components/dms/InitiateChatFlow.tsx:464
 msgid "Suggested"
 msgstr ""
 
@@ -14504,8 +14816,8 @@ msgstr ""
 msgid "Suggested for you"
 msgstr "Προτεινόμενα για εσάς"
 
-#: src/view/com/composer/labels/LabelsBtn.tsx:125
-#: src/view/com/composer/labels/LabelsBtn.tsx:130
+#: src/view/com/composer/labels/LabelsBtn.tsx:149
+#: src/view/com/composer/labels/LabelsBtn.tsx:154
 msgid "Suggestive"
 msgstr "Προκλητικό"
 
@@ -14523,7 +14835,7 @@ msgctxt "Name of app icon variant"
 msgid "Sunset"
 msgstr ""
 
-#: src/Navigation.tsx:405
+#: src/Navigation.tsx:414
 #: src/view/screens/Support.tsx:25
 #: src/view/screens/Support.tsx:28
 msgid "Support"
@@ -14743,15 +15055,15 @@ msgstr ""
 msgid "Temporarily deactivate your account"
 msgstr ""
 
-#: src/view/shell/desktop/RightNav.tsx:125
-#: src/view/shell/desktop/RightNav.tsx:126
+#: src/view/shell/desktop/RightNav.tsx:146
+#: src/view/shell/desktop/RightNav.tsx:147
 msgid "Terms"
 msgstr "Όροι"
 
 #: src/components/dialogs/BirthDateSettings.tsx:181
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:31
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:98
-#: src/Navigation.tsx:415
+#: src/Navigation.tsx:424
 #: src/screens/Settings/AboutSettings.tsx:95
 #: src/screens/Settings/AboutSettings.tsx:98
 #: src/view/screens/TermsOfService.tsx:25
@@ -14790,7 +15102,7 @@ msgstr ""
 msgid "Thanks for helping keep Bluesky safe. We reviewed your report and took action. Read our <0>Community Guidelines</0>."
 msgstr ""
 
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:92
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:101
 msgid "Thanks for your feedback!"
 msgstr ""
 
@@ -14826,15 +15138,6 @@ msgstr ""
 
 #: src/screens/Signup/StepHandle/index.tsx:91
 msgid "That username is already taken"
-msgstr ""
-
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:75
-msgid "That’s all for now"
-msgstr ""
-
-#. Shown after the last livestream in a row of streams that are live now
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:248
-msgid "That’s all for now!"
 msgstr ""
 
 #: src/view/com/post-thread/PostQuotes.tsx:174
@@ -14956,8 +15259,12 @@ msgstr ""
 msgid "The member limit has been reached."
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:327
+#: src/components/moderation/ReportDialog/index.tsx:332
 msgid "The moderation service is temporarily unavailable. Please try again later."
+msgstr ""
+
+#: src/screens/Post/PostEditHistory.tsx:85
+msgid "The post may have been deleted."
 msgstr ""
 
 #: src/view/com/composer/select-language/SuggestedLanguage.tsx:403
@@ -15002,7 +15309,7 @@ msgstr ""
 msgid "The server appears to be experiencing issues. Please try again in a few moments."
 msgstr "Ο διακομιστής φαίνεται να αντιμετωπίζει προβλήματα. Παρακαλούμε δοκιμάστε ξανά σε λίγα λεπτά."
 
-#: src/screens/StarterPack/StarterPackScreen.tsx:858
+#: src/screens/StarterPack/StarterPackScreen.tsx:859
 msgid "The Starter Pack that you are trying to view is invalid. You may delete this Starter Pack instead."
 msgstr ""
 
@@ -15017,6 +15324,10 @@ msgstr "Η φόρμα υποστήριξης έχει μετακινηθεί. Ε
 #: src/view/screens/TermsOfService.tsx:29
 msgid "The Terms of Service have been moved to"
 msgstr "Οι Όροι Χρήσης έχουν μετακινηθεί στο"
+
+#: src/features/editPost/EditPostComposer.tsx:463
+msgid "The time for making edits has ended."
+msgstr ""
 
 #: src/components/Gallery/Storybook.tsx:816
 msgid "The two lines above should touch."
@@ -15039,6 +15350,10 @@ msgstr ""
 #: src/screens/Settings/AppearanceSettings.tsx:137
 msgid "Theme"
 msgstr "Θέμα"
+
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:115
+msgid "There are no restrictions on your account. Repeated or serious violations of our Community Guidelines will lead to suspension."
+msgstr ""
 
 #: src/components/dialogs/BirthDateSettings.tsx:106
 msgid "There is a limit to how often you can change your birthdate. You may need to wait a day or two before updating it again."
@@ -15108,6 +15423,11 @@ msgstr "Παρουσιάστηκε πρόβλημα λήψης των πληρο
 msgid "There was an issue removing this feed. Please check your internet connection and try again."
 msgstr "Παρουσιάστηκε πρόβλημα κατά την κατάργηση αυτής της ροής. Παρακαλούμε ελέγξτε τη σύνδεσή σας στο internet και δοκιμάστε ξανά."
 
+#: src/screens/PostThread/components/PostViewCount.tsx:47
+#: src/screens/Settings/ContentAndMediaSettings.tsx:57
+msgid "There was an issue saving your preference. Please try again."
+msgstr ""
+
 #: src/screens/CustomFeed/components/CustomFeedHeader.tsx:145
 #: src/view/com/posts/FeedShutdownMsg.tsx:53
 #: src/view/com/posts/FeedShutdownMsg.tsx:74
@@ -15115,9 +15435,9 @@ msgid "There was an issue updating your feeds, please check your internet connec
 msgstr "Παρουσιάστηκε πρόβλημα κατά την ενημέρωση των ροών σας, παρακαλούμε ελέγξτε τη σύνδεσή σας στο internet και δοκιμάστε ξανά."
 
 #. placeholder {0}: e.toString()
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:427
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:450
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:470
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:437
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:460
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:480
 #: src/screens/Messages/ConversationSettings/Member.tsx:71
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:114
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:127
@@ -15211,7 +15531,7 @@ msgid "This account has been marked as automated by its owner."
 msgstr ""
 
 #: src/components/dms/components/GroupChatProfileCard.tsx:34
-#: src/components/dms/InitiateChatFlow.tsx:1178
+#: src/components/dms/InitiateChatFlow.tsx:1181
 msgid "This account has blocked you and can’t be added."
 msgstr ""
 
@@ -15231,7 +15551,7 @@ msgstr "Αυτός ο λογαριασμός έχει αποκλειστεί α�
 msgid "This action can be undone at any time."
 msgstr ""
 
-#: src/screens/Atmosphere/activity/components/ActivityRow.tsx:97
+#: src/screens/Atmosphere/activity/components/ActivityRow.tsx:108
 msgid "This activity can’t be shown right now."
 msgstr ""
 
@@ -15471,7 +15791,7 @@ msgstr ""
 msgid "This message is hidden because you are blocking this user."
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:325
+#: src/components/moderation/ReportDialog/index.tsx:330
 msgid "This moderation service does not support that report reason. Please choose a different reason or moderation service."
 msgstr ""
 
@@ -15483,13 +15803,17 @@ msgstr "Η υπηρεσία διαχείρισης δεν είναι διαθέ�
 msgid "This person is blocking you"
 msgstr ""
 
-#: src/features/postImage/PostImageScreen.tsx:345
+#: src/features/postImage/PostImageScreen.tsx:346
 msgid "This post can’t be shared as an image."
+msgstr ""
+
+#: src/features/editPost/EditPostComposer.tsx:232
+msgid "This post changed since you started editing it. Close the editor and try again."
 msgstr ""
 
 #. placeholder {0}: niceDate(i18n, createdAt)
 #. placeholder {1}: niceDate(i18n, indexedAt)
-#: src/screens/PostThread/components/ThreadItemAnchor.tsx:671
+#: src/screens/PostThread/components/ThreadItemAnchor.tsx:685
 msgid "This post claims to have been created on <0>{0}</0>, but was first seen by Bluesky on <1>{1}</1>."
 msgstr ""
 
@@ -15497,7 +15821,7 @@ msgstr ""
 msgid "This post has an unknown type of threadgate on it. Your app may be out of date."
 msgstr ""
 
-#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:82
+#: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:79
 msgid "This post is only visible to logged-in users."
 msgstr ""
 
@@ -15505,7 +15829,7 @@ msgstr ""
 msgid "This post was deleted by its author"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:832
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:862
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr "Αυτή η ανάρτηση θα κρυφτεί από τις ροές και τα νήματα. Αυτό δεν μπορεί να αναιρεθεί."
 
@@ -15514,15 +15838,15 @@ msgstr "Αυτή η ανάρτηση θα κρυφτεί από τις ροές 
 msgid "This post's author has disabled quote posts."
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:619
+#: src/view/com/profile/ProfileMenu.tsx:620
 msgid "This profile is only visible to logged-in users."
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:627
+#: src/view/com/profile/ProfileMenu.tsx:628
 msgid "This profile is only visible to logged-in users. It won't be visible to people who aren't signed in."
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:868
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:899
 msgid "This reply will be sorted into a hidden section at the bottom of your thread and will mute notifications for subsequent replies - both for yourself and others."
 msgstr ""
 
@@ -15608,10 +15932,6 @@ msgstr ""
 msgid "This video can’t be previewed in your browser. It will still be uploaded."
 msgstr ""
 
-#: src/screens/PostThread/components/PostViewCount.tsx:22
-msgid "This view count estimates how often your post was seen in Bluesky’s apps. Only you can see this number."
-msgstr ""
-
 #: src/components/dialogs/lists/CreateListFromStarterPackDialog.tsx:155
 msgid "This will create a new list with the same name, description, and members as this Starter Pack."
 msgstr ""
@@ -15630,7 +15950,7 @@ msgstr ""
 msgid "This will remove @{0} from the quick access list."
 msgstr "Αυτό θα αφαιρέσει τον @{0} από τη λίστα γρήγορης πρόσβασης."
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:861
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:892
 msgid "This will remove your post from this quote post for all users, and replace it with a placeholder."
 msgstr ""
 
@@ -15639,8 +15959,8 @@ msgstr ""
 msgid "Thread options"
 msgstr ""
 
-#: src/screens/Settings/ContentAndMediaSettings.tsx:70
-#: src/screens/Settings/ContentAndMediaSettings.tsx:73
+#: src/screens/Settings/ContentAndMediaSettings.tsx:99
+#: src/screens/Settings/ContentAndMediaSettings.tsx:102
 msgid "Thread preferences"
 msgstr "Προτιμήσεις νήματος"
 
@@ -15653,7 +15973,7 @@ msgstr "Προτιμήσεις Νήματος"
 msgid "Threaded"
 msgstr ""
 
-#: src/Navigation.tsx:448
+#: src/Navigation.tsx:457
 msgid "Threads Preferences"
 msgstr "Προτιμήσεις Νημάτων"
 
@@ -15663,6 +15983,11 @@ msgstr ""
 
 #: src/components/Gallery/Storybook.tsx:726
 msgid "Three"
+msgstr ""
+
+#. placeholder {0}: formatTimeRemaining( timeRemaining, )
+#: src/features/editPost/EditPostComposer.tsx:313
+msgid "Time left to edit: {0}"
 msgstr ""
 
 #. placeholder {0}: Number(time) || 0
@@ -15758,7 +16083,7 @@ msgstr "Κορυφή"
 msgid "Top replies first"
 msgstr ""
 
-#: src/Navigation.tsx:575
+#: src/Navigation.tsx:584
 msgid "Topic"
 msgstr ""
 
@@ -15766,8 +16091,8 @@ msgstr ""
 #: src/components/dms/MessageContextMenu.tsx:193
 #: src/components/Post/Translated/index.tsx:147
 #: src/components/Post/Translated/index.tsx:154
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:562
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:568
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:592
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:598
 msgid "Translate"
 msgstr "Μετάφραση"
 
@@ -15779,8 +16104,8 @@ msgstr ""
 msgid "Translating"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:543
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:545
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:573
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:575
 msgid "Translating…"
 msgstr ""
 
@@ -15880,6 +16205,10 @@ msgstr ""
 msgid "Two"
 msgstr ""
 
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
+msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
+msgstr ""
+
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:67
 msgid "Two-factor authentication (2FA)"
 msgstr ""
@@ -15887,6 +16216,10 @@ msgstr ""
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:445
 msgid "Type:"
 msgstr "Τύπος:"
+
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
+msgid "Typo? Second thoughts? Fix it without deleting and starting over."
+msgstr ""
 
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:87
 msgid "Unable to access location. You'll need to visit your system settings to enable location services for Bluesky."
@@ -15910,7 +16243,7 @@ msgstr ""
 msgid "Unable to contact your service. Please check your Internet connection."
 msgstr "Αδυναμία επικοινωνίας με την υπηρεσία σας. Παρακαλούμε ελέγξτε τη σύνδεσή σας στο διαδίκτυο."
 
-#: src/screens/StarterPack/StarterPackScreen.tsx:731
+#: src/screens/StarterPack/StarterPackScreen.tsx:732
 msgid "Unable to delete"
 msgstr "Αδυναμία διαγραφής"
 
@@ -16019,8 +16352,8 @@ msgstr ""
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:268
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:360
 #: src/screens/StarterPack/StarterPackScreen.tsx:690
-#: src/screens/StarterPack/StarterPackScreen.tsx:782
-#: src/screens/StarterPack/StarterPackScreen.tsx:793
+#: src/screens/StarterPack/StarterPackScreen.tsx:783
+#: src/screens/StarterPack/StarterPackScreen.tsx:794
 msgid "Undo opt-out"
 msgstr ""
 
@@ -16030,7 +16363,7 @@ msgid "Undo opt-out from Starter Pack"
 msgstr ""
 
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:338
-#: src/screens/StarterPack/StarterPackScreen.tsx:757
+#: src/screens/StarterPack/StarterPackScreen.tsx:758
 msgid "Undo opt-out?"
 msgstr ""
 
@@ -16060,7 +16393,7 @@ msgstr ""
 msgid "Unfollows the user"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:581
+#: src/components/moderation/ReportDialog/index.tsx:586
 msgid "Unfortunately, none of your subscribed labelers supports this report type."
 msgstr ""
 
@@ -16118,13 +16451,13 @@ msgid "Unmute"
 msgstr ""
 
 #. placeholder {0}: isCashtag ? tag : `#${tag}`
-#: src/components/RichTextTag.tsx:153
-#: src/components/RichTextTag.tsx:169
+#: src/components/RichTextTag.tsx:187
+#: src/components/RichTextTag.tsx:203
 msgid "Unmute {0}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:752
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:758
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:782
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:788
 #: src/view/com/profile/ProfileMenu.tsx:481
 #: src/view/com/profile/ProfileMenu.tsx:487
 msgid "Unmute account"
@@ -16143,8 +16476,8 @@ msgstr ""
 msgid "Unmute this group chat"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:644
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:647
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:674
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:677
 msgid "Unmute thread"
 msgstr "Ακύρωση Σίγασης νήματος"
 
@@ -16169,8 +16502,8 @@ msgstr ""
 msgid "Unpin from home"
 msgstr "Αφαίρεση καρφιτσωμένου από την αρχική σελίδα"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:520
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:525
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:550
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:555
 msgid "Unpin from profile"
 msgstr "Αφαίρεση καρφιτσωμένου από το προφίλ"
 
@@ -16203,13 +16536,13 @@ msgid "Unsnooze email reminder"
 msgstr ""
 
 #. Button that unsubscribes from a publication
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:316
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:354
 #: src/screens/Profile/Header/ProfileHeaderLabeler.tsx:394
 msgid "Unsubscribe"
 msgstr "Απεγγραφή"
 
 #. Menu item on an article. {title} is the name of the publication it was published in.
-#: src/components/atmosphere/StandardSite/Document.tsx:241
+#: src/components/atmosphere/StandardSite/Document.tsx:250
 msgid "Unsubscribe from {title}"
 msgstr ""
 
@@ -16218,7 +16551,7 @@ msgstr ""
 msgid "Unsubscribe from list"
 msgstr "Απεγγραφή από τη λίστα"
 
-#: src/components/atmosphere/StandardSite/Document.tsx:246
+#: src/components/atmosphere/StandardSite/Document.tsx:255
 msgid "Unsubscribe from publication"
 msgstr ""
 
@@ -16290,16 +16623,16 @@ msgstr ""
 msgid "Update your location"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:67
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:124
 msgid "Updated"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:350
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:360
 msgctxt "toast"
 msgid "Updating quote attachment failed"
 msgstr "Η ενημέρωση της επισυναπτόμενης παράθεσης απέτυχε"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:399
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:409
 msgctxt "toast"
 msgid "Updating reply visibility failed"
 msgstr "Η ενημέρωση της ορατότητας της απάντησης απέτυχε"
@@ -16335,13 +16668,13 @@ msgstr "Ανεβάστε από τη βιβλιοθήκη"
 msgid "Uploading GIF..."
 msgstr ""
 
-#: src/lib/api/index.ts:337
-#: src/lib/api/index.ts:364
+#: src/lib/api/index.ts:341
+#: src/lib/api/index.ts:368
 msgid "Uploading images..."
 msgstr "Ανεβάζω εικόνες..."
 
-#: src/lib/api/index.ts:437
-#: src/lib/api/index.ts:461
+#: src/lib/api/index.ts:441
+#: src/lib/api/index.ts:465
 msgid "Uploading link thumbnail..."
 msgstr "Ανεβάζω μικρογραφία συνδέσμου..."
 
@@ -16362,8 +16695,8 @@ msgstr "Χρησιμοποιήστε τον προεπιλεγμένο πάρο�
 msgid "Use in-app browser"
 msgstr "Χρησιμοποιήστε το ενσωματωμένο πρόγραμμα περιήγησης"
 
-#: src/screens/Settings/ContentAndMediaSettings.tsx:104
-#: src/screens/Settings/ContentAndMediaSettings.tsx:110
+#: src/screens/Settings/ContentAndMediaSettings.tsx:153
+#: src/screens/Settings/ContentAndMediaSettings.tsx:159
 msgid "Use in-app browser to open links"
 msgstr "Χρησιμοποιήστε το ενσωματωμένο πρόγραμμα περιήγησης για να ανοίξετε συνδέσμους"
 
@@ -16498,7 +16831,7 @@ msgstr ""
 msgid "Verification settings"
 msgstr ""
 
-#: src/Navigation.tsx:265
+#: src/Navigation.tsx:267
 #: src/screens/Moderation/VerificationSettings.tsx:34
 msgid "Verification Settings"
 msgstr ""
@@ -16612,7 +16945,7 @@ msgstr "Βίντεο"
 msgid "Video failed to process"
 msgstr "Αποτυχία επεξεργασίας βίντεο"
 
-#: src/Navigation.tsx:643
+#: src/Navigation.tsx:652
 msgid "Video Feed"
 msgstr ""
 
@@ -16643,7 +16976,7 @@ msgstr ""
 msgid "Video not found."
 msgstr "Το βίντεο δεν βρέθηκε."
 
-#: src/view/com/composer/videos/SubtitleDialog.tsx:107
+#: src/view/com/composer/videos/SubtitleDialog.tsx:108
 msgid "Video settings"
 msgstr "Ρυθμίσεις βίντεο"
 
@@ -16673,7 +17006,8 @@ msgstr ""
 
 #. placeholder {0}: view.source.title
 #. placeholder {0}: view.title
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:72
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:70
+#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:54
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:354
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:694
 msgid "View {0}"
@@ -16711,16 +17045,15 @@ msgstr ""
 msgid "View {title} profile"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/Interstitial.tsx:78
 #: src/screens/Notifications/components/NotificationItem/Item/aggregate.tsx:127
 msgid "View all"
 msgstr ""
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:183
+#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:186
 msgid "View all activity"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:57
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:240
 msgid "View all apps"
 msgstr ""
 
@@ -16756,12 +17089,12 @@ msgstr ""
 msgid "View all support sites"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:157
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:155
 msgid "View article"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:352
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:359
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:315
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:322
 msgid "View author profile"
 msgstr ""
 
@@ -16817,7 +17150,7 @@ msgstr ""
 msgid "View information about these labels"
 msgstr "Προβολή πληροφοριών σχετικά με αυτές τις ετικέτες"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:187
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:185
 msgid "View livestream"
 msgstr ""
 
@@ -16828,17 +17161,21 @@ msgstr ""
 msgid "View more"
 msgstr ""
 
+#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:241
+msgid "View more apps"
+msgstr ""
+
 #: src/components/interstitials/TrendingVideos.tsx:229
 msgid "View more trending videos"
 msgstr ""
 
 #. Menu item that opens a photo gallery in the app it was posted with, e.g. “View on Grain”
 #. placeholder {0}: provider.name
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:167
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:165
 msgid "View on {0}"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:172
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:170
 msgid "View photo"
 msgstr ""
 
@@ -16851,8 +17188,8 @@ msgstr ""
 #: src/components/ProfileHoverCard/index.web.tsx:546
 #: src/screens/Atmosphere/components/AppCard/index.tsx:96
 #: src/view/com/posts/PostFeedErrorMessage.tsx:181
-#: src/view/com/util/PostMeta.tsx:93
-#: src/view/com/util/PostMeta.tsx:121
+#: src/view/com/util/PostMeta.tsx:96
+#: src/view/com/util/PostMeta.tsx:124
 msgid "View profile"
 msgstr "Προβολή προφίλ"
 
@@ -16860,14 +17197,19 @@ msgstr "Προβολή προφίλ"
 msgid "View profile banner"
 msgstr ""
 
-#: src/components/atmosphere/Gallery/GalleryCard.tsx:188
-#: src/components/atmosphere/StandardSite/Document.tsx:351
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:206
+#: src/components/atmosphere/PhotoCard/index.tsx:332
+#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:93
+#: src/components/atmosphere/StandardSite/Document.tsx:313
+#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:140
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:243
+#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:92
+#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:213
 msgid "View profile of {handle}"
 msgstr ""
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:180
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:72
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:178
+#: src/components/atmosphere/StandardSite/PublicationCard.tsx:70
+#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:54
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:354
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:470
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:501
@@ -16986,6 +17328,11 @@ msgstr ""
 msgid "Volume"
 msgstr ""
 
+#. placeholder {0}: option.text
+#: src/features/polls/PollCard.tsx:93
+msgid "Vote for {0}"
+msgstr ""
+
 #: src/components/moderation/LabelPreference.tsx:142
 #: src/lib/moderation/useLabelBehaviorDescription.ts:20
 #: src/lib/moderation/useLabelBehaviorDescription.ts:25
@@ -17015,6 +17362,10 @@ msgstr ""
 
 #: src/view/com/feeds/MissingFeed.tsx:147
 msgid "We could not find this list. It was probably deleted."
+msgstr ""
+
+#: src/features/editPost/EditPostComposer.tsx:237
+msgid "We couldn’t confirm your edit went through. Refresh in a moment to check whether it saved."
 msgstr ""
 
 #: src/screens/Login/LoginForm.tsx:344
@@ -17144,7 +17495,7 @@ msgstr "Θα σας ενημερώσουμε όταν ο λογαριασμός 
 msgid "We will notify you when we find your friends."
 msgstr ""
 
-#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:117
+#: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:127
 msgid "We’d love to hear about your experience testing beta features!"
 msgstr ""
 
@@ -17259,15 +17610,15 @@ msgstr ""
 msgid "We've confirmed your age assurance status. You can now close this dialog."
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:76
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:120
 msgid "We’ve taken action on your account for violating our Community Guidelines, and strikes have been added to your record. More violations will lead to stronger enforcement, including suspension."
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:60
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:99
 msgid "We’ve taken action on your account for violating our Community Guidelines. Your record now carries enough strikes that another violation could lead to permanent suspension."
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:82
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:126
 msgid "We’ve taken action on your account. See your notices for details."
 msgstr ""
 
@@ -17315,6 +17666,7 @@ msgstr ""
 msgid "what’s up"
 msgstr ""
 
+#: src/features/editPost/EditPostComposer.tsx:360
 #: src/view/com/auth/SplashScreen.web.tsx:98
 #: src/view/com/composer/Composer.tsx:1682
 #: src/view/com/feeds/ComposerPrompt.tsx:206
@@ -17479,8 +17831,8 @@ msgstr ""
 msgid "www.mylivestream.tv"
 msgstr ""
 
-#: src/components/moderation/ReportDialog/index.tsx:1006
-#: src/components/moderation/ReportDialog/index.tsx:1015
+#: src/components/moderation/ReportDialog/index.tsx:1017
+#: src/components/moderation/ReportDialog/index.tsx:1026
 msgctxt "Answer to a yes/no question"
 msgid "Yes"
 msgstr ""
@@ -17499,15 +17851,15 @@ msgstr "Ναι, απενεργοποίηση"
 msgid "Yes, delete my account"
 msgstr ""
 
-#: src/screens/StarterPack/StarterPackScreen.tsx:743
+#: src/screens/StarterPack/StarterPackScreen.tsx:744
 msgid "Yes, delete this Starter Pack"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:863
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:894
 msgid "Yes, detach"
 msgstr "Ναι, αποσύνδεση"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:870
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:901
 msgid "Yes, hide"
 msgstr "Ναι, απόκρυψη"
 
@@ -17615,7 +17967,7 @@ msgstr ""
 msgid "You can appeal once per decision. A different moderator will review the appeal."
 msgstr ""
 
-#: src/lib/hooks/useNotificationHandler.ts:158
+#: src/lib/hooks/useNotificationHandler.ts:192
 msgid "You can choose whether chat notifications have sound in the chat settings within the app"
 msgstr ""
 
@@ -17722,7 +18074,7 @@ msgid "You have been previously removed from this group and can’t join it usin
 msgstr ""
 
 #: src/components/dms/components/GroupChatProfileCard.tsx:32
-#: src/components/dms/InitiateChatFlow.tsx:1176
+#: src/components/dms/InitiateChatFlow.tsx:1179
 msgid "You have blocked this account and can’t add them."
 msgstr ""
 
@@ -17815,7 +18167,7 @@ msgstr ""
 msgid "You haven't muted any words or tags yet"
 msgstr "Δεν έχετε θέσει ακόμη σε σίγαση λέξεις ή ετικέτες"
 
-#: src/screens/ModerationInbox/index.tsx:232
+#: src/screens/ModerationInbox/index.tsx:246
 msgid "You haven’t reported anything yet"
 msgstr ""
 
@@ -17939,7 +18291,7 @@ msgid "You requested to join"
 msgstr ""
 
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:345
-#: src/screens/StarterPack/StarterPackScreen.tsx:764
+#: src/screens/StarterPack/StarterPackScreen.tsx:765
 msgid "You will be eligible to appear in this Starter Pack again."
 msgstr ""
 
@@ -17949,7 +18301,7 @@ msgid "You will be signed out of all your accounts."
 msgstr "Θα αποσυνδεθείτε από όλους τους λογαριασμούς σας."
 
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:349
-#: src/screens/StarterPack/StarterPackScreen.tsx:768
+#: src/screens/StarterPack/StarterPackScreen.tsx:769
 msgid "You will no longer appear in this Starter Pack. The creator will be able to see that you've opted out and remove you if they wish."
 msgstr ""
 
@@ -17958,11 +18310,11 @@ msgstr ""
 msgid "You will no longer receive notifications for {0}"
 msgstr ""
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:249
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:259
 msgid "You will no longer receive notifications for this thread"
 msgstr "Δεν θα λαμβάνετε πλέον ειδοποιήσεις για αυτό το νήμα"
 
-#: src/components/PostControls/PostMenu/PostMenuItems.tsx:240
+#: src/components/PostControls/PostMenu/PostMenuItems.tsx:250
 msgid "You will now receive notifications for this thread"
 msgstr "Τώρα θα λαμβάνετε ειδοποιήσεις για αυτό το νήμα"
 
@@ -18009,7 +18361,7 @@ msgstr ""
 msgid "You'll stay updated with these feeds"
 msgstr "Θα παραμένετε ενημερωμένοι με αυτές τις ροές"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:327
+#: src/screens/Atmosphere/ActivityTab/index.tsx:299
 msgid "You’re all caught up"
 msgstr ""
 
@@ -18096,12 +18448,12 @@ msgid "Your ability to submit reports was restricted"
 msgstr ""
 
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:97
-#: src/screens/ModerationInbox/index.tsx:117
+#: src/screens/ModerationInbox/index.tsx:128
 #: src/screens/Signup/index.tsx:191
 msgid "Your account"
 msgstr "Ο λογαριασμός σας"
 
-#: src/components/moderation/ReportDialog/index.tsx:323
+#: src/components/moderation/ReportDialog/index.tsx:328
 msgid "Your account cannot submit reports while it is suspended."
 msgstr ""
 
@@ -18113,25 +18465,29 @@ msgstr ""
 msgid "Your account has been deleted, see ya! ✌️"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:39
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:76
 #: src/screens/Takendown.tsx:143
 msgid "Your account has been suspended"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:48
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:87
 msgid "Your account has moderation actions"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:47
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:86
 msgid "Your account has strikes against it"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:98
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:142
 msgid "Your account has strikes against it. Strikes come off your record over time."
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:43
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:80
 msgid "Your account is at risk of permanent suspension"
+msgstr ""
+
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:84
+msgid "Your account is in good standing"
 msgstr ""
 
 #: src/view/com/composer/state/video.ts:533
@@ -18139,33 +18495,33 @@ msgid "Your account is not yet old enough to upload videos. Please try again lat
 msgstr "Ο λογαριασμός σας δεν είναι ακόμη αρκετά παλιός για να ανεβάσετε βίντεο. Παρακαλώ προσπαθήστε ξανά αργότερα."
 
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:57
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:23
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:29
 msgid "Your account is suspended"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:50
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:89
 msgid "Your account is suspended on Bluesky. See your notices for details and available appeal options."
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:41
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:78
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:59
-#: src/screens/ModerationInbox/components/YourAccountRow.tsx:25
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:31
 msgid "Your account is temporarily suspended"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:55
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:94
 msgid "Your account is temporarily suspended on Bluesky. See your notices for details and available appeal options."
 msgstr ""
 
-#: src/components/dms/InitiateChatFlow.tsx:868
+#: src/components/dms/InitiateChatFlow.tsx:871
 msgid "Your account is too new"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/AccountStatus.tsx:45
+#: src/screens/ModerationInbox/components/AccountStatus.tsx:82
 msgid "Your account may be suspended or at risk of suspension"
 msgstr ""
 
-#: src/components/dms/InitiateChatFlow.tsx:869
+#: src/components/dms/InitiateChatFlow.tsx:872
 msgid "Your account must be at least 7 days old to create a new group chat."
 msgstr ""
 
@@ -18183,6 +18539,7 @@ msgid "Your account was found to be in violation of the <0>Bluesky Social Terms 
 msgstr ""
 
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:60
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:89
 msgid "Your account was restored"
 msgstr ""
 
@@ -18234,6 +18591,7 @@ msgid "Your content was removed"
 msgstr ""
 
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:57
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:92
 msgid "Your content was restored"
 msgstr ""
 
@@ -18296,10 +18654,10 @@ msgstr ""
 msgid "Your hosting provider is detected automatically from the username you enter."
 msgstr ""
 
-#: src/Navigation.tsx:547
+#: src/Navigation.tsx:556
 #: src/screens/Search/modules/ExploreInterestsCard.tsx:62
-#: src/screens/Settings/ContentAndMediaSettings.tsx:94
-#: src/screens/Settings/ContentAndMediaSettings.tsx:97
+#: src/screens/Settings/ContentAndMediaSettings.tsx:123
+#: src/screens/Settings/ContentAndMediaSettings.tsx:126
 #: src/screens/Settings/InterestsSettings.tsx:51
 msgid "Your interests"
 msgstr ""
@@ -18337,6 +18695,10 @@ msgstr ""
 msgid "Your post"
 msgstr ""
 
+#: src/features/editPost/EditPostComposer.tsx:217
+msgid "Your post was edited"
+msgstr ""
+
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:49
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:84
 msgid "Your post was removed"
@@ -18348,6 +18710,10 @@ msgstr ""
 
 #: src/view/com/composer/Composer.tsx:1295
 msgid "Your post was sent"
+msgstr ""
+
+#: src/features/editPost/EditPostComposer.tsx:444
+msgid "Your post will stay as it was."
 msgstr ""
 
 #: src/view/com/composer/Composer.tsx:1292
@@ -18379,11 +18745,15 @@ msgstr ""
 msgid "Your recommendation is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
 msgstr ""
 
+#: src/screens/ModerationInbox/components/YourAccountRow.tsx:91
+msgid "Your removed post has been restored"
+msgstr ""
+
 #: src/view/com/composer/Composer.tsx:1294
 msgid "Your reply was sent"
 msgstr ""
 
-#: src/Navigation.tsx:231
+#: src/Navigation.tsx:233
 #: src/screens/ModerationInbox/Report.tsx:113
 msgid "Your report"
 msgstr ""
@@ -18393,11 +18763,11 @@ msgid "Your report has been resolved. Read our <0>Community Guidelines</0>."
 msgstr ""
 
 #. placeholder {0}: state.selectedLabeler?.creator.displayName
-#: src/components/moderation/ReportDialog/index.tsx:608
+#: src/components/moderation/ReportDialog/index.tsx:613
 msgid "Your report will be sent to <0>{0}</0>."
 msgstr ""
 
-#: src/screens/ModerationInbox/index.tsx:117
+#: src/screens/ModerationInbox/index.tsx:128
 msgid "Your reports"
 msgstr ""
 
