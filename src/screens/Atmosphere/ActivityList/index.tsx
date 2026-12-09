@@ -11,11 +11,12 @@ import {cleanError} from '#/lib/strings/errors'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {List} from '#/view/com/util/List'
 import {NotFoundScreen} from '#/view/screens/NotFound'
-import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider'
+import {ActivityContentHider} from '#/screens/Atmosphere/activity/components/ActivityContentHider'
 import {
   ActivityContentCard,
   ActivityWarning,
-} from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
+} from '#/screens/Atmosphere/activity/components/ActivityRow'
+import {parseActivityListUris} from '#/screens/Atmosphere/activity/links'
 import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
@@ -23,18 +24,17 @@ import {
   useLogContentImpression,
 } from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a} from '#/alf'
 import * as Layout from '#/components/Layout'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {useAnalytics} from '#/analytics'
-import {parseActivityListUris} from './links'
 import {
   type ActivityListItem as Item,
   useActivityListQuery,
 } from './useActivityListQuery'
 
-/** What every activity in an actor group targets ("View all"), as cards. */
+/** What every activity in an actor group targets, as cards. */
 export function AtmosphereActivityListScreen({
   route: {
     params: {uris},
@@ -149,14 +149,15 @@ function ActivityListContent({uris}: {uris: AtUriString[]}) {
         />
       }
       sideBorders={false}
+      // The default of 21 keeps about 10 screens of heavy cards mounted each way.
+      windowSize={9}
     />
   )
 }
 
 function ActivityListItem({item, position}: {item: Item; position: number}) {
-  const t = useTheme()
   return (
-    <View style={[a.p_lg, a.border_b, t.atoms.border_contrast_low]}>
+    <View style={[a.px_lg, a.py_sm, position === 0 && a.pt_lg]}>
       {item.content ? (
         <ActivityContentHider moderation={item.moderation}>
           <AtmosphereContentItem

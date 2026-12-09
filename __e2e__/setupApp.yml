@@ -24,6 +24,13 @@ appId: xyz.blueskyweb.app
       - launchApp:
           appId: "xyz.blueskyweb.app"
           clearState: true
+      # The "Open in “Bluesky”?" prompt from an openLink belongs to SpringBoard,
+      # so a flow that left it up would cover "Sign in" in every later flow.
+      - runFlow:
+          when:
+            visible: "Open in .*Bluesky.*"
+          commands:
+            - tapOn: "Cancel"
 - extendedWaitUntil:
     visible: "Sign in"
     timeout: 180000

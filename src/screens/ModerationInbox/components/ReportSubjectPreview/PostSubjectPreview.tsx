@@ -87,6 +87,7 @@ export function PostSubjectPreview({
   const moderation =
     post && moderationOpts ? moderatePost(post, moderationOpts) : undefined
   const canOpenPost =
+    currentAccount?.status !== 'takendown' &&
     post &&
     moderation &&
     postQuery.isSuccess &&

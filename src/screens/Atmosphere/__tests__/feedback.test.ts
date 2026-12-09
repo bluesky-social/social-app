@@ -3,15 +3,12 @@ import {
   gallery,
   livestream,
   publication,
-} from '#/screens/Atmosphere/ActivityTab/__tests__/fixtures'
-import {type ActivityContent} from '#/screens/Atmosphere/ActivityTab/rows'
+} from '#/screens/Atmosphere/activity/__tests__/fixtures'
 import {getAtmosphereFeedbackUri} from '#/screens/Atmosphere/feedback'
+import {type AtmosphereContent} from '#/components/atmosphere/content'
 
 jest.mock('#/features/feedFeedback', () => ({useFeedFeedbackCore: jest.fn()}))
-jest.mock('#/state/session', () => ({
-  useSession: () => ({hasSession: false}),
-}))
-jest.mock('#/alf', () => ({atoms: {p_lg: {padding: 16}}}))
+jest.mock('#/state/session', () => ({useSession: jest.fn()}))
 
 const DOCUMENT = 'at://did:web:author.test/site.standard.document/1'
 const PUBLICATION = 'at://did:web:author.test/site.standard.publication/1'
@@ -21,7 +18,7 @@ const LIVESTREAM = 'at://did:web:author.test/place.stream.livestream/1'
 /** Feedback requires a record URI, not the CID required by reporting. */
 function ref(uri: string) {
   return {uri, cid: 'invalid-cid'} as NonNullable<
-    ActivityContent['view']['associatedRefs']
+    AtmosphereContent['view']['associatedRefs']
   >[number]
 }
 
@@ -40,7 +37,7 @@ it.each([
           ...view,
           associatedRefs: [PUBLICATION, DOCUMENT, GALLERY, LIVESTREAM].map(ref),
         },
-      } as ActivityContent),
+      } as AtmosphereContent),
     ).toBe(uri)
   },
 )

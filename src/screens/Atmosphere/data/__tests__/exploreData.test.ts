@@ -1,17 +1,15 @@
 import {type ModerationOpts} from '@bsky/sdk/moderation'
 
 import {exploreResponseFixture} from '#/screens/Atmosphere/__tests__/fixtures/exploreResponse'
-import {livestreamPreviewFixture} from '#/screens/Atmosphere/__tests__/fixtures/livestreamPreview'
 import {
   getAtmosphereApps,
-  getAtmosphereArticles,
   getAtmosphereExploreApps,
-  getAtmosphereLivestreams,
-  getAtmospherePhotos,
   getAtmospherePublications,
+} from '#/screens/Atmosphere/data/exploreData'
+import {
   getGalleryImage,
   getGalleryImages,
-} from '#/screens/Atmosphere/data/exploreData'
+} from '#/components/atmosphere/content'
 import {app} from '#/lexicons'
 
 /* Moderation fixtures include backing records, which require real CID validation. */
@@ -53,12 +51,6 @@ const testProfile = {
   handle: 'test.bsky.social',
 }
 
-const testPublisher = {
-  uri: 'https://example.com/publication',
-  title: 'Test publication',
-  description: '',
-}
-
 const image = {
   $type: 'app.bsky.embed.external#viewGalleryImage',
   thumbnail: 'https://example.com/thumbnail.jpg',
@@ -82,8 +74,6 @@ describe('Atmosphere Explore response fixtures', () => {
     expect(fixtureData.photos.items[0].view.items[0].$type).toBe(
       'app.bsky.embed.external#viewGalleryImage',
     )
-    const photos = getAtmospherePhotos(fixtureData, moderationOpts)
-    expect(photos.map(photo => photo.photoCount)).toEqual([42, undefined])
     expect(fixtureData.photos.items[0].view.photoCount).toBe(42)
   })
 
@@ -103,64 +93,9 @@ describe('Atmosphere Explore response fixtures', () => {
       ).toThrow()
     },
   )
-
-  it('keeps algorithmic and curated articles and recommendation metadata', () => {
-    const items = [...fixtureData.articles.items]
-      .reverse()
-      .map((item, index) => ({
-        ...item,
-        featured: index !== 0,
-      }))
-    const data = parseData({
-      ...fixtureData,
-      articles: {items, recIdStr: '18446744073709551615'},
-    })
-
-    expect(data.articles.recIdStr).toBe('18446744073709551615')
-    expect(
-      getAtmosphereArticles(data, moderationOpts).map(article => article.uri),
-    ).toEqual(items.map(item => item.view.uri))
-    expect(data.articles.items.map(item => item.featured)).toEqual([
-      false,
-      true,
-    ])
-  })
-
-  it('validates gallery images and skips malformed images during selection', () => {
-    expect(app.bsky.embed.external.viewGalleryImage.parse(image)).toMatchObject(
-      image,
-    )
-    expect(() =>
-      app.bsky.embed.external.viewGalleryImage.parse({
-        ...image,
-        thumbnail: 'invalid',
-      }),
-    ).toThrow()
-    const photo = fixtureData.photos.items[0]
-    expect(
-      getAtmospherePhotos(
-        {
-          ...fixtureData,
-          photos: {
-            items: [
-              {
-                ...photo,
-                view: {
-                  ...photo.view,
-                  items: [{...image, thumbnail: 'invalid'} as never],
-                },
-              },
-            ],
-          },
-        },
-        moderationOpts,
-      ),
-    ).toEqual([])
-  })
-
-  it.each(['articles', 'publications'] as const)(
-    'selects at most five %s without mutating the response',
-    section => {
+  it('selects at most five publications without mutating the response', () => {
+    const section = 'publications'
+    {
       const item = fixtureData[section].items[0]
       const descriptions = [
         '',
@@ -189,93 +124,15 @@ describe('Atmosphere Explore response fixtures', () => {
       const before = JSON.stringify(data)
       Object.freeze(data[section].items)
 
-      const cards =
-        section === 'articles'
-          ? getAtmosphereArticles(data, moderationOpts)
-          : getAtmospherePublications(data, moderationOpts)
+      const cards = getAtmospherePublications(data, moderationOpts)
 
-      const expectedOrder =
-        section === 'publications' ? [3, 1, 4, 5, 0] : [0, 1, 2, 3, 4]
       expect(cards.map(card => card.uri)).toEqual(
-        expectedOrder.map(index => `https://example.com/${index}`),
+        [3, 1, 4, 5, 0].map(index => `https://example.com/${index}`),
       )
       expect(JSON.stringify(data)).toBe(before)
       expect(data[section].recIdStr).toBe('42')
-    },
-  )
-
-  it('keeps the first five articles in server order regardless of images', () => {
-    const item = fixtureData.articles.items[0]
-    const entries = [
-      {description: 'The longest description. '.repeat(10)},
-      {description: 'Short', image: 'https://example.com/short.jpg'},
-      {description: '', image: 'https://example.com/empty.jpg'},
-      {
-        description: 'An image article with a longer description',
-        image: 'https://example.com/long.jpg',
-      },
-      {description: 'Tiny'},
-      {description: 'Medium text', image: 'https://example.com/medium.jpg'},
-    ]
-    const data = parseData({
-      ...emptyData,
-      articles: {
-        items: entries.map(({description, image}, index) => ({
-          ...item,
-          view: {
-            ...item.view,
-            uri: `https://example.com/${index}`,
-            description,
-            image,
-          },
-        })),
-      },
-    })
-    const before = JSON.stringify(data)
-    Object.freeze(data.articles.items)
-
-    expect(
-      getAtmosphereArticles(data, moderationOpts).map(article => article.uri),
-    ).toEqual([0, 1, 2, 3, 4].map(index => `https://example.com/${index}`))
-    expect(JSON.stringify(data)).toBe(before)
+    }
   })
-
-  it('returns the original lexicon views without flattening fields or dropping metadata', () => {
-    const articles = getAtmosphereArticles(fixtureData, moderationOpts)
-    expect(articles[0]).toBe(fixtureData.articles.items[0].view)
-    expect(articles[1]).toBe(fixtureData.articles.items[1].view)
-    expect(articles[0].publisher?.logo).toBe('https://example.com/logo.jpg')
-
-    const photos = getAtmospherePhotos(fixtureData, moderationOpts)
-    expect(photos[0]).toBe(fixtureData.photos.items[0].view)
-    expect(photos[1]).toBe(fixtureData.photos.items[1].view)
-    expect(photos[0].associatedProfiles?.[0].handle).toBe('author.test')
-  })
-
-  it('caps articles after deduplication, keeping original views and response metadata', () => {
-    const items = Array.from({length: 6}, (_, index) => ({
-      ...fixtureData.articles.items[0],
-      view: {
-        ...fixtureData.articles.items[0].view,
-        uri: `https://example.com/article-${index}`,
-      },
-    }))
-    const data = parseData({
-      ...emptyData,
-      articles: {
-        items: [items[0], items[0], ...items.slice(1)],
-        recIdStr: '42',
-      },
-    })
-    const before = JSON.stringify(data)
-    Object.freeze(data.articles.items)
-
-    expect(getAtmosphereArticles(data, moderationOpts)).toEqual(
-      [0, 2, 3, 4, 5].map(index => data.articles.items[index].view),
-    )
-    expect(JSON.stringify(data)).toBe(before)
-  })
-
   describe('getAtmospherePublications', () => {
     const publicationView = fixtureData.publications.items[0].view
     const withPublications = (
@@ -352,12 +209,6 @@ describe('Atmosphere Explore response fixtures', () => {
   })
 
   describe('dedupes views by URI and apps by id', () => {
-    const [article] = fixtureData.articles.items
-    const [photo] = fixtureData.photos.items
-    const [livestream] = parseData({
-      ...emptyData,
-      livestreams: {items: livestreamPreviewFixture},
-    }).livestreams.items
     const [publication] = fixtureData.publications.items
     const firstApp = {
       id: 'app',
@@ -373,10 +224,7 @@ describe('Atmosphere Explore response fixtures', () => {
     }
 
     it.each([
-      ['articles', article, getAtmosphereArticles],
       ['publications', publication, getAtmospherePublications],
-      ['photos', photo, getAtmospherePhotos],
-      ['livestreams', livestream, getAtmosphereLivestreams],
     ] as const)('in %s, keeping the first occurrence', (name, item, adapt) => {
       const {first, second} = twoOf(item)
       const duplicate = {
@@ -555,213 +403,6 @@ describe('Atmosphere Explore response fixtures', () => {
       },
     )
   })
-
-  it('selects the active and ended local livestream previews', () => {
-    const previewData = parseData({
-      ...emptyData,
-      livestreams: {items: livestreamPreviewFixture},
-    })
-    const livestreams = getAtmosphereLivestreams(previewData)
-
-    expect(
-      livestreams.map(({title, active, uri}) => ({
-        title,
-        active,
-        uri,
-      })),
-    ).toEqual([
-      {
-        title: 'A look at open publishing',
-        active: true,
-        uri: 'https://example.com/livestreams/open-publishing',
-      },
-      {
-        title: 'Community Q&A',
-        active: false,
-        uri: 'https://example.com/livestreams/community-q-and-a',
-      },
-      {
-        title: 'Creative coding session',
-        active: true,
-        uri: 'https://example.com/livestreams/creative-coding',
-      },
-    ])
-    expect(
-      livestreamPreviewFixture.every(
-        item =>
-          item.featured &&
-          item.view.$type === 'app.bsky.embed.external#viewLivestream',
-      ),
-    ).toBe(true)
-    expect(livestreams[0].image).toBe(livestreamPreviewFixture[0].view.image)
-  })
-
-  it('drops articles without a publisher before limiting to five', () => {
-    const data = parseData({
-      ...emptyData,
-      articles: {
-        items: ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(id => ({
-          featured: false,
-          view: {
-            uri: `https://example.com/${id}`,
-            title: id,
-            description: '',
-            publisher: id === 'b' ? undefined : testPublisher,
-          },
-        })),
-      },
-    })
-
-    expect(
-      getAtmosphereArticles(data, moderationOpts).map(article => article.title),
-    ).toEqual(['a', 'c', 'd', 'e', 'f'])
-  })
-
-  it('safely handles absent optional data, empty arrays, and gallery variants', () => {
-    expect(getAtmosphereArticles(emptyData, moderationOpts)).toEqual([])
-    expect(getAtmosphereLivestreams(emptyData)).toEqual([])
-    expect(getAtmospherePhotos(emptyData, moderationOpts)).toEqual([])
-
-    const sparseData = parseData({
-      ...emptyData,
-      articles: {
-        items: [
-          {
-            featured: false,
-            view: {
-              uri: 'https://example.com/article',
-              title: 'Sparse article',
-              description: 'No optional card fields',
-              publisher: testPublisher,
-            },
-          },
-        ],
-      },
-      photos: {
-        items: [
-          {
-            featured: false,
-            view: {
-              uri: 'https://example.com/gallery',
-              title: 'Sparse gallery',
-              description: '',
-              items: [
-                {$type: 'app.bsky.embed.external#viewGalleryVideo'},
-                image,
-              ],
-              associatedProfiles: [testProfile],
-            },
-          },
-          {
-            featured: false,
-            view: {
-              uri: 'https://example.com/unsupported-gallery',
-              title: 'No supported image',
-              description: '',
-              items: [{$type: 'app.bsky.embed.external#viewGalleryVideo'}],
-              associatedProfiles: [testProfile],
-            },
-          },
-          {
-            featured: false,
-            view: {
-              uri: 'https://example.com/gallery-without-profile',
-              title: 'No profile',
-              description: '',
-              items: [image],
-            },
-          },
-        ],
-      },
-      livestreams: {
-        items: [
-          {
-            featured: false,
-            view: {
-              uri: 'https://example.com/livestream-without-profile',
-              title: 'No profile',
-              description: '',
-              active: true,
-            },
-          },
-        ],
-      },
-    })
-
-    expect(getAtmosphereArticles(sparseData, moderationOpts)[0]).toBe(
-      sparseData.articles.items[0].view,
-    )
-    expect(getAtmospherePhotos(sparseData, moderationOpts)).toEqual([
-      sparseData.photos.items[0].view,
-    ])
-    expect(getAtmosphereLivestreams(sparseData)).toEqual([])
-  })
-
-  it('keeps associated profiles that omit $type and drops invalid ones', () => {
-    const {$type: _, ...implicitProfile} = testProfile
-    const data = parseData({
-      ...emptyData,
-      articles: {
-        items: [
-          {
-            featured: true,
-            view: {
-              uri: 'https://example.com/article',
-              title: 'Article',
-              description: '',
-            },
-          },
-        ],
-      },
-      photos: {
-        items: [
-          {
-            featured: true,
-            view: {
-              uri: 'https://example.com/gallery',
-              title: 'Gallery',
-              description: '',
-              items: [image],
-              associatedProfiles: [implicitProfile],
-            },
-          },
-        ],
-      },
-      livestreams: {
-        items: [
-          {
-            featured: true,
-            view: {
-              uri: 'https://example.com/livestream',
-              title: 'Livestream',
-              description: '',
-              active: true,
-              associatedProfiles: [implicitProfile],
-            },
-          },
-        ],
-      },
-    })
-
-    expect(getAtmospherePhotos(data, moderationOpts)).toHaveLength(1)
-    expect(getAtmosphereLivestreams(data)).toHaveLength(1)
-
-    const invalidProfile = {
-      ...data.photos.items[0].view,
-      associatedProfiles: [{did: 'nope'}],
-    }
-    expect(
-      getAtmospherePhotos(
-        {
-          ...data,
-          photos: {items: [{featured: true, view: invalidProfile as never}]},
-        },
-        moderationOpts,
-      ),
-    ).toEqual([])
-    expect(getAtmosphereLivestreams({livestreams: {items: []}})).toEqual([])
-  })
-
   it('validates the live response contract', () => {
     expect(() =>
       parseData({...emptyData, apps: [{url: 'not a uri'}]}),
@@ -791,11 +432,7 @@ describe('Explore moderation', () => {
     cts: '2026-01-01T00:00:00.000Z',
   })
 
-  it.each([
-    ['articles', getAtmosphereArticles],
-    ['photos', getAtmospherePhotos],
-    ['publications', getAtmospherePublications],
-  ] as const)(
+  it.each([['publications', getAtmospherePublications]] as const)(
     'filters %s before deduplication and leaves the response intact',
     (section, select) => {
       const original = fixtureData[section].items[0]
@@ -870,10 +507,7 @@ describe('Explore moderation', () => {
     },
   )
 
-  it.each([
-    ['articles', getAtmosphereArticles],
-    ['publications', getAtmospherePublications],
-  ] as const)(
+  it.each([['publications', getAtmospherePublications]] as const)(
     'applies moderation before the five-item limit for %s',
     (section, select) => {
       const original = fixtureData[section].items[0]
@@ -893,53 +527,6 @@ describe('Explore moderation', () => {
       expect(select(data, opts).map(view => view.uri)).toEqual(
         [2, 3, 4, 5, 6].map(index => `https://example.com/${index}`),
       )
-    },
-  )
-
-  it.each(['labels', 'owner mute', 'muted words'])(
-    'omits an own article when its separately owned publisher fails %s moderation',
-    cause => {
-      const article = fixtureData.articles.items[0]
-      const publisher = fixtureData.publications.items[0].view
-      const data = parseData({
-        ...emptyData,
-        articles: {
-          items: [
-            {
-              ...article,
-              view: {
-                ...article.view,
-                associatedRefs: [
-                  {
-                    uri: 'at://did:web:viewer.test/site.standard.document/1',
-                    cid: 'bafyreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti',
-                  },
-                ],
-                publisher: {
-                  ...publisher,
-                  title:
-                    cause === 'muted words' ? 'A spoiler' : publisher.title,
-                  labels: cause === 'labels' ? [label('porn')] : [],
-                  associatedRefs: [
-                    {
-                      uri: 'at://did:web:publisher.test/site.standard.publication/1',
-                      cid: 'bafyreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti',
-                    },
-                  ],
-                  associatedProfiles: [
-                    {
-                      did: 'did:web:publisher.test',
-                      handle: 'publisher.test',
-                      viewer: {muted: cause === 'owner mute'},
-                    },
-                  ],
-                },
-              },
-            },
-          ],
-        },
-      })
-      expect(getAtmosphereArticles(data, opts)).toEqual([])
     },
   )
 })

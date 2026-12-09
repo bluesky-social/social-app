@@ -54,6 +54,19 @@ describe('getInstalledSharePlatforms', () => {
     ])
   })
 
+  it('shows Germ on iOS only when the account has a Germ declaration', async () => {
+    mockOS = 'ios'
+    mockHandledSchemes(['whatsapp'])
+    await expect(getInstalledSharePlatforms()).resolves.toEqual(['whatsapp'])
+    await expect(
+      getInstalledSharePlatforms({
+        associated: {
+          germ: {messageMeUrl: 'https://landing.ger.mx', showButtonTo: 'none'},
+        },
+      }),
+    ).resolves.toEqual(['whatsapp', 'germ'])
+  })
+
   it('checks packages and system schemes on Android', async () => {
     mockOS = 'android'
     mockHandledSchemes(['mailto'])

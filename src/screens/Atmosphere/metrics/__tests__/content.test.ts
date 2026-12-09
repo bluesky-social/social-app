@@ -6,7 +6,7 @@ const OTHER = 'did:plc:ifn645rwvsuolxg7o3w7ouo4'
 const ref = (did: string, collection: string) => ({
   uri: `at://${did}/${collection}/3k`,
 })
-const rest = {position: 1, section: 'articles'} as const
+const rest = {position: 1, section: 'publications'} as const
 
 it("takes the URI from the card's own record, not related ones", () => {
   const view = {
