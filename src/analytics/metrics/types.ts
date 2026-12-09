@@ -521,6 +521,37 @@ export type Events = {
     postCount: number
     isReply: boolean
   }
+  'post:edit:open': {
+    uri: string
+    logContext: 'FeedItem' | 'PostThreadItem' | 'Post' | 'ImmersiveVideo'
+    timeRemainingMs: number
+  }
+  'post:edit:save': {
+    uri: string
+    textChanged: boolean
+    langsChanged: boolean
+    altTextChanged: boolean
+    labelsAdded: boolean
+    timeRemainingMs: number
+    durationMs: number
+  }
+  'post:edit:error': {
+    uri: string
+    reason: 'PostChanged' | 'NotConfirmed' | 'Unknown'
+  }
+  'post:edit:cancel': {
+    uri: string
+    hadChanges: boolean
+  }
+  'post:edit:timeUp': {
+    uri: string
+    hadChanges: boolean
+  }
+  'post:editHistory:view': {
+    uri: string
+    versionCount: number
+    isAuthor: boolean
+  }
   'post:like': {
     uri: string
     authorDid: string
