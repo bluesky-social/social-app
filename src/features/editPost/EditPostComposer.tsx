@@ -199,6 +199,9 @@ function Inner({
 
   const onPressSave = () => {
     if (!canSave) return
+    // Saving waits for the AppView, so take the timings from when Save was
+    // pressed
+    const sessionMetric = getSessionMetric()
     editPost(
       {
         post,
@@ -209,13 +212,13 @@ function Inner({
       },
       {
         onSuccess: () => {
-          ax.metric('post:edit:save', getSessionMetric())
+          ax.metric('post:edit:save', sessionMetric)
           Toast.show(l`Your post was edited`, {type: 'success'})
           close()
         },
         onError: err => {
           ax.metric('post:edit:error', {
-            ...getSessionMetric(),
+            ...sessionMetric,
             reason:
               err instanceof PostChangedError
                 ? 'PostChanged'
