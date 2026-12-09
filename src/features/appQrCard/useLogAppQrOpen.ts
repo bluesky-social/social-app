@@ -1,12 +1,12 @@
 import {useEffect, useEffectEvent} from 'react'
 
 import {useAnalytics} from '#/analytics'
+import {IS_NATIVE} from '#/env'
 import {getAppQrOpenType} from './urls'
 
 /**
  * Logs `appQrCard:open` when the app is opened, via a universal/app link, from
- * a URL encoded in the QR card. Phones without the app are redirected to their
- * app store by bskyweb and never get here.
+ * a URL encoded in the QR card. Web page loads are not counted as app opens.
  */
 export function useLogAppQrOpen(linkingUrl: string | null) {
   const ax = useAnalytics()
@@ -17,6 +17,6 @@ export function useLogAppQrOpen(linkingUrl: string | null) {
   })
 
   useEffect(() => {
-    if (linkingUrl) log(linkingUrl)
+    if (IS_NATIVE && linkingUrl) log(linkingUrl)
   }, [linkingUrl])
 }
