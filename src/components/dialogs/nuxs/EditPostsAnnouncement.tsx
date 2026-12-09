@@ -3,6 +3,7 @@ import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {atoms as a, web} from '#/alf'
+import {themes} from '#/alf/themes'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {useNuxDialogContext} from '#/components/dialogs/nuxs'
@@ -38,7 +39,8 @@ export function EditPostsAnnouncement() {
       control={control}
       onClose={() => nuxDialogs.dismissActiveNux()}
       nativeOptions={{preventExpansion: true}}>
-      <Dialog.Handle />
+      {/* The illustration has a light background in every theme */}
+      <Dialog.Handle fill={themes.lightPalette.contrast_200} />
       <Dialog.ScrollableInner
         label={l`Introducing post editing`}
         style={[web({maxWidth: 440})]}
