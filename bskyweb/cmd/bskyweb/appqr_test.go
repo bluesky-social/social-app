@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -15,11 +16,12 @@ const (
 	testDesktopUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15"
 )
 
-func appQrTestRequest(target, ua string) *httptest.ResponseRecorder {
+func appQrTestRequest(target, ua string, events *eventsClient) *httptest.ResponseRecorder {
 	e := echo.New()
+	server := &Server{events: events}
 	page := func(c echo.Context) error { return c.String(http.StatusOK, "page") }
-	e.GET("/profile/:handleOrDID", page, AppQrStoreRedirect)
-	e.GET("/profile/:handleOrDID/post/:rkey", page, AppQrStoreRedirect)
+	e.GET("/profile/:handleOrDID", page, server.AppQrStoreRedirect)
+	e.GET("/profile/:handleOrDID/post/:rkey", page, server.AppQrStoreRedirect)
 
 	req := httptest.NewRequest(http.MethodGet, target, nil)
 	req.Header.Set("User-Agent", ua)
@@ -29,7 +31,7 @@ func appQrTestRequest(target, ua string) *httptest.ResponseRecorder {
 }
 
 func TestAppQrStoreRedirectIOS(t *testing.T) {
-	rec := appQrTestRequest("/profile/alice.com?ref=web_qr", testIPhoneUA)
+	rec := appQrTestRequest("/profile/alice.com?ref=web_qr", testIPhoneUA, nil)
 	if rec.Code != http.StatusFound {
 		t.Fatalf("status = %d, want 302", rec.Code)
 	}
@@ -44,7 +46,7 @@ func TestAppQrStoreRedirectIOS(t *testing.T) {
 
 func TestAppQrStoreRedirectAndroid(t *testing.T) {
 	path := "/profile/did:plc:abc/post/3abc"
-	rec := appQrTestRequest(path+"?ref=web_qr", testAndroidUA)
+	rec := appQrTestRequest(path+"?ref=web_qr", testAndroidUA, nil)
 	if rec.Code != http.StatusFound {
 		t.Fatalf("status = %d, want 302", rec.Code)
 	}
@@ -85,9 +87,48 @@ func TestAppQrStoreRedirectFallsThrough(t *testing.T) {
 		{name: "phone with other ref", target: "/profile/alice.com/post/3abc?ref=other", ua: testAndroidUA},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			rec := appQrTestRequest(tc.target, tc.ua)
+			rec := appQrTestRequest(tc.target, tc.ua, nil)
 			if rec.Code != http.StatusOK || rec.Body.String() != "page" {
 				t.Fatalf("got %d %q, want the page", rec.Code, rec.Body.String())
+			}
+		})
+	}
+}
+
+func TestAppQrStoreRedirectEvents(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		target  string
+		ua      string
+		context string
+		store   string
+	}{
+		{name: "iOS profile", target: "/profile/alice.com?ref=web_qr", ua: testIPhoneUA, context: "profile", store: "appStore"},
+		{name: "iOS post", target: "/profile/alice.com/post/3abc?ref=web_qr", ua: testIPhoneUA, context: "post", store: "appStore"},
+		{name: "Android profile", target: "/profile/alice.com?ref=web_qr", ua: testAndroidUA, context: "profile", store: "playStore"},
+		{name: "Android post", target: "/profile/alice.com/post/3abc?ref=web_qr", ua: testAndroidUA, context: "post", store: "playStore"},
+		{name: "desktop", target: "/profile/alice.com?ref=web_qr", ua: testDesktopUA},
+		{name: "untagged phone", target: "/profile/alice.com", ua: testIPhoneUA},
+		{name: "other ref", target: "/profile/alice.com/post/3abc?ref=other", ua: testAndroidUA},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			events := &eventsClient{flush: make(chan struct{}, 1)}
+			rec := appQrTestRequest(tc.target, tc.ua, events)
+			if tc.store == "" {
+				if len(events.queue) != 0 {
+					t.Fatal("fallthrough emitted an event")
+				}
+				return
+			}
+			if rec.Code != http.StatusFound || len(events.queue) != 1 {
+				t.Fatalf("status = %d, events = %d; want 302 and one event", rec.Code, len(events.queue))
+			}
+			var event recordedServerEvent
+			if err := json.Unmarshal(events.queue[0], &event); err != nil {
+				t.Fatal(err)
+			}
+			if event.Event != "appQrCard:storeRedirect" || len(event.Payload) != 2 || event.Payload["context"] != tc.context || event.Payload["store"] != tc.store {
+				t.Fatalf("unexpected redirect event: %+v", event)
 			}
 		})
 	}

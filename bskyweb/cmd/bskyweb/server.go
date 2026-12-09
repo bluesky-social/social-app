@@ -52,6 +52,7 @@ type Server struct {
 
 	ipccClient   http.Client
 	featureGates *featureGateCache
+	events       *eventsClient
 
 	// sitemapClient is used for fetching sitemaps from the appview. It has
 	// DisableCompression set to true so that gzipped responses are passed
@@ -379,7 +380,7 @@ func serve(cctx *cli.Context) error {
 	e.GET("/messages/:conversation/requests", server.WebGenericNoindex)
 
 	// profile endpoints; only first populates info
-	e.GET("/profile/:handleOrDID", server.WebProfile, AppQrStoreRedirect)
+	e.GET("/profile/:handleOrDID", server.WebProfile, server.AppQrStoreRedirect)
 	e.GET("/profile/:handleOrDID/follows", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/followers", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/known-followers", server.WebGeneric)
@@ -393,7 +394,7 @@ func serve(cctx *cli.Context) error {
 	e.GET("/profile/:ident/rss", server.WebProfileRSS)
 
 	// post endpoints; only first populates info
-	e.GET("/profile/:handleOrDID/post/:rkey", server.WebPost, AppQrStoreRedirect)
+	e.GET("/profile/:handleOrDID/post/:rkey", server.WebPost, server.AppQrStoreRedirect)
 	e.GET("/profile/:handleOrDID/post/:rkey/liked-by", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/post/:rkey/reposted-by", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/post/:rkey/quotes", server.WebGeneric)
@@ -430,6 +431,10 @@ func serve(cctx *cli.Context) error {
 		return err
 	}
 	server.metricsHttpd = metricsHttpd
+	server.events, err = newEventsClient(cctx.String("events-api-host"))
+	if err != nil {
+		log.Warnf("server analytics disabled: %s", err)
+	}
 
 	log.Infof("starting metrics server address=%s", metricsAddress)
 	go func() {
@@ -505,8 +510,9 @@ func (srv *Server) Shutdown() error {
 		}
 	}
 
-	if err := srv.httpd.Shutdown(ctx); err != nil {
-		return errors.Join(shutdownErr, err)
+	shutdownErr = errors.Join(shutdownErr, srv.httpd.Shutdown(ctx))
+	if err := srv.events.Close(ctx); err != nil {
+		shutdownErr = errors.Join(shutdownErr, fmt.Errorf("flushing analytics events: %w", err))
 	}
 
 	return shutdownErr
@@ -590,18 +596,20 @@ func appQrPlayStoreURL(path string) string {
 // installs can be attributed to the card. A phone with the app installed opens
 // these links in the app and never makes this request, so a phone that gets
 // here does not have it. Everything else falls through to the normal page.
-func AppQrStoreRedirect(next echo.HandlerFunc) echo.HandlerFunc {
+func (srv *Server) AppQrStoreRedirect(next echo.HandlerFunc) echo.HandlerFunc {
 	return func(c echo.Context) error {
 		if c.QueryParam("ref") != appQrRef {
 			return next(c)
 		}
 
-		var target string
+		var target, store string
 		ua := c.Request().UserAgent()
 		if isAndroidUA(ua) {
 			target = appQrPlayStoreURL(c.Request().URL.Path)
+			store = "playStore"
 		} else if isIOSUA(ua) {
 			target = appQrAppStoreURL
+			store = "appStore"
 		} else {
 			return next(c)
 		}
@@ -609,7 +617,18 @@ func AppQrStoreRedirect(next echo.HandlerFunc) echo.HandlerFunc {
 		// The response depends on the user agent, so keep caches from serving
 		// it to other devices.
 		c.Response().Header().Set("Cache-Control", "no-store")
-		return c.Redirect(http.StatusFound, target)
+		if err := c.Redirect(http.StatusFound, target); err != nil {
+			return err
+		}
+		qrContext := "profile"
+		if c.Param("rkey") != "" {
+			qrContext = "post"
+		}
+		srv.events.Track("appQrCard:storeRedirect", map[string]string{
+			"context": qrContext,
+			"store":   store,
+		})
+		return nil
 	}
 }
 
