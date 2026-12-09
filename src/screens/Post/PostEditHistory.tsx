@@ -1,3 +1,4 @@
+import {useEffect, useRef} from 'react'
 import {View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {moderatePost} from '@bsky/sdk/moderation'
@@ -16,6 +17,7 @@ import {makeRecordUri} from '#/lib/strings/url-helpers'
 import {matchXrpcError} from '#/lib/xrpc-error'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {usePostVersionsQuery} from '#/state/queries/post-versions'
+import {useSession} from '#/state/session'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme} from '#/alf'
@@ -32,6 +34,7 @@ import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
 import {RichText} from '#/components/RichText'
 import {Text} from '#/components/Typography'
+import {useAnalytics} from '#/analytics'
 import {Features, isOnForBetaUser} from '#/analytics/features'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -46,6 +49,7 @@ export function PostEditHistoryScreen({route}: Props) {
   const {data, error, isLoading, refetch} = usePostVersionsQuery({uri})
   const versions = data?.versions ?? []
   useSetPostTitle(versions[0]?.author)
+  useViewMetric(uri, versions)
 
   const notFound =
     matchXrpcError(error, app.bsky.feed.getPostVersions) === 'NotFound'
@@ -102,6 +106,22 @@ export function PostEditHistoryScreen({route}: Props) {
       )}
     </Layout.Screen>
   )
+}
+
+function useViewMetric(uri: string, versions: app.bsky.feed.defs.PostView[]) {
+  const ax = useAnalytics()
+  const {currentAccount} = useSession()
+  const hasLogged = useRef(false)
+  const author = versions[0]?.author.did
+  useEffect(() => {
+    if (hasLogged.current || !author) return
+    hasLogged.current = true
+    ax.metric('post:editHistory:view', {
+      uri,
+      versionCount: versions.length,
+      isAuthor: author === currentAccount?.did,
+    })
+  }, [ax, uri, author, versions.length, currentAccount?.did])
 }
 
 /**
