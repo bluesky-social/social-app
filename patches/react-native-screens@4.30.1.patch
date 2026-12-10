@@ -31,6 +31,35 @@ index 2f2133bf28c8e7e0fe0d63f71ba34c6b070ae06e..ed685e27a0e491bfea04344d76e5ef3c
                      startTransitionRecursive(child)
                  }
              }
+diff --git a/android/src/main/java/com/swmansion/rnscreens/ScreenStack.kt b/android/src/main/java/com/swmansion/rnscreens/ScreenStack.kt
+index 2372cac68d83deeb0a384d56c69b814c3bed9673..9893719f9ece7e2e13144fa9b18976877cdb55e4 100644
+--- a/android/src/main/java/com/swmansion/rnscreens/ScreenStack.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/ScreenStack.kt
+@@ -421,7 +421,23 @@ class ScreenStack(
+     private fun performDraw(op: DrawingOp) {
+         // Canvas parameter can not be null here https://developer.android.com/reference/android/view/ViewGroup#drawChild(android.graphics.Canvas,%20android.view.View,%20long)
+         // So if we are passing null here, we would crash anyway
+-        super.drawChild(op.canvas!!, op.child, op.drawingTime)
++        val child = op.child!!
++        try {
++            super.drawChild(op.canvas!!, child, op.drawingTime)
++        } catch (exception: NullPointerException) {
++            // Deferred draws can outlive a child's attachment. Android 8.1 can then dereference
++            // cleared attachment state while applying the child's legacy animation.
++            val topFrame = exception.stackTrace.firstOrNull()
++            val isDetachedViewLegacyAnimationCrash =
++                Build.VERSION.SDK_INT == Build.VERSION_CODES.O_MR1 &&
++                    !child.isAttachedToWindow &&
++                    topFrame?.className == View::class.java.name &&
++                    topFrame.methodName == "applyLegacyAnimation"
++
++            if (!isDetachedViewLegacyAnimationCrash) {
++                throw exception
++            }
++        }
+     }
+ 
+     // Can't use `drawingOpPool.removeLast` here due to issues with static name resolution in Android SDK 35+.
 diff --git a/ios/RNSScreen.mm b/ios/RNSScreen.mm
 index 049fd22427b2bde17fd7ca59b8de65d0ee07b4b5..a1597db71b69de1c2db87ddf9f825aa51850f2e7 100644
 --- a/ios/RNSScreen.mm
