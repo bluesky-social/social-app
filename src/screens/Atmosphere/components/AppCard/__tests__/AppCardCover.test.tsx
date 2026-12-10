@@ -19,6 +19,10 @@ jest.mock('#/screens/Atmosphere/metrics/context', () => ({
 }))
 jest.mock('expo-image', () => ({Image: () => null}))
 jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+const mockTint = jest.fn<string | undefined, [string | undefined]>()
+jest.mock('#/components/atmosphere/edgeColor', () => ({
+  useImageTintColor: (uri: string | undefined) => mockTint(uri),
+}))
 jest.mock('#/components/atmosphere/AtmosphereBackground', () => ({
   AtmosphereGlowBackground: () => null,
 }))
@@ -162,4 +166,38 @@ it('renders nothing for an app without a title', () => {
   render(<AppCardCover metric={metric} app={{...app, title: ''}} />)
 
   expect(screen.queryByTestId('appCardCover')).toBeNull()
+})
+
+/* The backdrop is decoration, so it's hidden from accessibility. */
+function hidden(testID: string) {
+  return screen.getByTestId(testID, {includeHiddenElements: true})
+}
+
+it('takes its color from the logo and blends the banner into it', () => {
+  mockTint.mockReturnValue('#3a1206')
+  render(
+    <AppCardCover
+      metric={metric}
+      app={{...app, logo: 'https://example.com/logo.png'}}
+    />,
+  )
+
+  expect(mockTint).toHaveBeenCalledWith('https://example.com/logo.png')
+  expect(hidden('appCardCoverBanner')).toHaveStyle({
+    opacity: 0.6,
+    mixBlendMode: 'luminosity',
+  })
+  expect(hidden('appCardCoverBackdrop')).toHaveStyle({
+    backgroundColor: '#3a1206',
+  })
+  expect(screen.getByTestId('appCardCover')).toHaveStyle({minHeight: 280})
+})
+
+it('stays dark until the logo color is read', () => {
+  mockTint.mockReturnValue(undefined)
+  render(<AppCardCover metric={metric} app={app} />)
+
+  expect(hidden('appCardCoverBackdrop')).toHaveStyle({
+    backgroundColor: '#000000',
+  })
 })

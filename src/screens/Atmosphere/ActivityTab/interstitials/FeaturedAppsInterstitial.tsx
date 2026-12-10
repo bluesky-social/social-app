@@ -24,7 +24,7 @@ import {InterstitialFrame, InterstitialViewMoreCard} from './Interstitial'
 const CARD_WIDTH = 320
 const VIEW_MORE_CARD_WIDTH = 240
 /** Matches the minimum height of `AppCardCover`. */
-const CARD_MIN_HEIGHT = 300
+const CARD_MIN_HEIGHT = 280
 const PREVIEW_LOGO_SIZE = 48
 const PREVIEW_LOGO_COUNT = 6
 

@@ -51,6 +51,9 @@ jest.mock('#/alf', () => ({
   utils: {alpha: (color: string) => color},
 }))
 jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+jest.mock('#/components/atmosphere/edgeColor', () => ({
+  useImageTintColor: () => undefined,
+}))
 jest.mock('#/components/atmosphere/AtmosphereBackground', () => ({
   AtmosphereGlowBackground: () => null,
 }))

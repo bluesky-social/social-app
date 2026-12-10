@@ -8,6 +8,7 @@ import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
 import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
+import {useImageTintColor} from '#/components/atmosphere/edgeColor'
 import {ButtonText} from '#/components/Button'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Link} from '#/components/Link'
@@ -19,11 +20,22 @@ import {AppFollowers} from './AppCardParts'
 import {useAtmosphereAppCategories} from './appCategories'
 
 const LOGO_SIZE = 48
+const LOGO_SHADOW = '0 2px 8px rgba(0, 0, 0, 0.3)'
+const MIN_HEIGHT = 280
+/**
+ * Profile banners are 3:1. The box is a little deeper than that, trimming the
+ * banner's sides slightly, so it reaches down behind the logo and name.
+ */
+const BANNER_ASPECT_RATIO = 2
+/** How strongly the banner shows through the card's color. */
+const BANNER_OPACITY = 0.6
 
 /**
  * An app card laid out like a gallery's `PhotoCard`: the banner fills the card
- * and the details sit over it. The logo and name open the app's profile, and
- * one button opens the app.
+ * and the details sit over it. The card is a dark tint of the logo's color,
+ * and the banner only lends it light and shade, so banners of every kind end
+ * up looking like they belong to their app. The logo and name open the app's
+ * profile, and one button opens the app.
  */
 export function AppCardCover({
   app,
@@ -52,13 +64,36 @@ export function AppCardCover({
     ax.metric(event, {...metricContext, ...metric, source: 'featuredCard'})
   }
   const {title, url, profile} = app
+  const tint = useImageTintColor(app.logo)
+  /* Until the logo's color is read, and for an app without a logo. */
+  const base = tint ?? t.atoms.bg.backgroundColor
 
   if (!title) return null
+
+  /*
+   * Translucent white, so the quieter labels take on the card's color. The
+   * theme's grey reads as a cold blue on a warm tint.
+   */
+  const subtleColor = utils.alpha(t.palette.white, 0.7)
+
+  const bannerBox = {
+    top: 0,
+    left: 0,
+    right: 0,
+    aspectRatio: BANNER_ASPECT_RATIO,
+  }
 
   const identity = (
     <View style={[a.flex_row, a.align_center, a.gap_md]}>
       {app.logo ? (
-        <View style={[a.relative, {width: LOGO_SIZE, height: LOGO_SIZE}]}>
+        <View
+          testID="appCardCoverLogo"
+          style={[
+            a.relative,
+            a.rounded_md,
+            /* Lifts the logo off a card tinted with the logo's own color. */
+            {width: LOGO_SIZE, height: LOGO_SIZE, boxShadow: LOGO_SHADOW},
+          ]}>
           <Image
             source={app.logo}
             contentFit="cover"
@@ -83,11 +118,7 @@ export function AppCardCover({
         {category ? (
           <Text
             numberOfLines={1}
-            style={[
-              a.text_sm,
-              a.leading_snug,
-              {color: t.palette.contrast_800},
-            ]}>
+            style={[a.text_sm, a.leading_snug, {color: subtleColor}]}>
             {category}
           </Text>
         ) : undefined}
@@ -108,19 +139,36 @@ export function AppCardCover({
           a.border,
           appTheme.atoms.bg_contrast_25,
           appTheme.atoms.border_contrast_low,
-          {minHeight: 300},
+          {minHeight: MIN_HEIGHT},
         ]}>
         <View
+          testID="appCardCoverBackdrop"
           accessible={false}
           importantForAccessibility="no-hide-descendants"
-          style={[a.absolute, a.inset_0]}>
-          <AtmosphereGlowBackground fadeDots={false} />
+          style={[a.absolute, a.inset_0, {backgroundColor: base}]}>
+          {tint ? undefined : <AtmosphereGlowBackground fadeDots={false} />}
           {app.banner ? (
-            <Image
-              source={app.banner}
-              contentFit="cover"
-              accessibilityIgnoresInvertColors
-              style={[a.absolute, a.inset_0]}
+            <View
+              testID="appCardCoverBanner"
+              style={[
+                a.absolute,
+                bannerBox,
+                {opacity: BANNER_OPACITY, mixBlendMode: 'luminosity'},
+              ]}>
+              <Image
+                source={app.banner}
+                contentFit="cover"
+                accessibilityIgnoresInvertColors
+                style={[a.absolute, a.inset_0]}
+              />
+            </View>
+          ) : undefined}
+          {app.banner ? (
+            /* Melts the banner's lower edge into the card's color. */
+            <LinearGradient
+              colors={[utils.alpha(base, 0), base]}
+              locations={[0.7, 1]}
+              style={[a.absolute, bannerBox]}
             />
           ) : undefined}
         </View>
@@ -128,16 +176,20 @@ export function AppCardCover({
         <View>
           <View
             pointerEvents="none"
-            style={[a.absolute, a.inset_0, {top: -96}]}>
+            style={[a.absolute, a.inset_0, {top: -32}]}>
             <LinearGradient
               colors={[
-                utils.alpha(t.atoms.bg.backgroundColor, 0),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.15),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.55),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.85),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.96),
+                utils.alpha(base, 0),
+                utils.alpha(base, 0.15),
+                utils.alpha(base, 0.55),
+                utils.alpha(base, 0.9),
+                base,
               ]}
-              locations={[0, 0.2, 0.45, 0.75, 1]}
+              /*
+               * Light behind the logo and name, where the banner shows
+               * through, and close to solid by the description.
+               */
+              locations={[0, 0.3, 0.5, 0.7, 1]}
               style={[a.absolute, a.inset_0]}
             />
           </View>
@@ -167,7 +219,7 @@ export function AppCardCover({
             ) : undefined}
             <View style={[a.flex_row, a.align_center, a.gap_md]}>
               <View style={[a.flex_1]}>
-                <AppFollowers profile={profile} />
+                <AppFollowers profile={profile} color={subtleColor} />
               </View>
               {url ? (
                 <Link
