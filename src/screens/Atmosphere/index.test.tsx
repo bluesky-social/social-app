@@ -54,15 +54,11 @@ jest.mock('#/view/screens/NotFound', () => {
   const {View} = jest.requireActual('react-native')
   return {NotFoundScreen: () => <View testID="notFoundScreen" />}
 })
-jest.mock('./FollowingTab', () => {
-  const {View} = jest.requireActual('react-native')
-  return {FollowingTab: () => <View testID="followingTab" />}
-})
-jest.mock('./DiscoverTab', () => {
+jest.mock('./ActivityTab', () => {
   const {Pressable, Text, View} = jest.requireActual('react-native')
   return {
-    DiscoverTab: ({onPressSeeMoreApps}: {onPressSeeMoreApps?: () => void}) => (
-      <View testID="discoverTab">
+    ActivityTab: ({onPressSeeMoreApps}: {onPressSeeMoreApps?: () => void}) => (
+      <View testID="activityFeedTab">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="See more apps"
@@ -278,7 +274,7 @@ describe('AtmosphereScreen', () => {
     expect(mockMetric).not.toHaveBeenCalled()
   })
 
-  it.each(['Following', 'Discover', 'Apps'])(
+  it.each(['Activity', 'Apps'])(
     'opens, closes, and reopens the existing About dialog from %s',
     tab => {
       const screen = renderScreen()
@@ -312,8 +308,7 @@ describe('AtmosphereScreen', () => {
   )
 
   it.each([
-    ['Following', 'following'],
-    ['Discover', 'discover'],
+    ['Activity', 'combined'],
     ['Apps', 'apps'],
   ])('opens beta feedback locked to Atmosphere from %s', (tab, metricTab) => {
     const screen = renderScreen()
@@ -336,41 +331,36 @@ describe('AtmosphereScreen', () => {
     })
   })
 
-  it('defaults to Following and switches between tabs', () => {
+  it('defaults to Activity and switches between tabs', () => {
     const screen = renderScreen()
 
     expect(
       screen.getAllByRole('tab').map(tab => tab.props.accessibilityLabel),
-    ).toEqual(['Following', 'Discover', 'Apps'])
+    ).toEqual(['Activity', 'Apps'])
     expect(
-      screen.getByRole('tab', {name: 'Following'}).props.accessibilityState,
+      screen.getByRole('tab', {name: 'Activity'}).props.accessibilityState,
     ).toEqual({selected: true})
-    expect(screen.getByTestId('followingTab')).toBeTruthy()
+    expect(screen.getByTestId('activityFeedTab')).toBeTruthy()
 
-    fireEvent.press(screen.getByRole('tab', {name: 'Discover'}))
-    expect(screen.getByTestId('discoverTab')).toBeTruthy()
-    expect(screen.queryByTestId('followingTab')).toBeNull()
-
-    // Discover's "View all apps" jumps to the Apps tab.
+    // Activity's "View all apps" jumps to the Apps tab.
     fireEvent.press(screen.getByRole('button', {name: 'See more apps'}))
     expect(
       screen.getByRole('tab', {name: 'Apps'}).props.accessibilityState,
     ).toEqual({selected: true})
     expect(screen.getByTestId('atmosphereAppsTab')).toBeTruthy()
-    expect(screen.queryByTestId('discoverTab')).toBeNull()
+    expect(screen.queryByTestId('activityFeedTab')).toBeNull()
 
-    fireEvent.press(screen.getByRole('tab', {name: 'Following'}))
-    expect(screen.getByTestId('followingTab')).toBeTruthy()
+    fireEvent.press(screen.getByRole('tab', {name: 'Activity'}))
+    expect(screen.getByTestId('activityFeedTab')).toBeTruthy()
 
     expect(
       mockMetric.mock.calls
         .filter(([event]) => event === 'atmosphere:tab:displayed')
         .map(([, payload]) => payload),
     ).toEqual([
-      {tab: 'following', reason: 'focus'},
-      {tab: 'discover', previousTab: 'following', reason: 'tap'},
-      {tab: 'apps', previousTab: 'discover', reason: 'seeMoreApps'},
-      {tab: 'following', previousTab: 'apps', reason: 'tap'},
+      {tab: 'combined', reason: 'focus'},
+      {tab: 'apps', previousTab: 'combined', reason: 'seeMoreApps'},
+      {tab: 'combined', previousTab: 'apps', reason: 'tap'},
     ])
   })
 })

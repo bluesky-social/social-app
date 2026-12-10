@@ -34,10 +34,9 @@ import {findAllProfilesInQueryData as findAllProfilesInSuggestedUsersForExploreQ
 import {findAllProfilesInQueryData as findAllProfilesInSuggestedUsersForSeeMoreQueryData} from '#/state/queries/trending/useGetSuggestedUsersForSeeMoreQuery'
 import {findAllProfilesInQueryData as findAllProfilesInPostThreadV2QueryData} from '#/state/queries/usePostThread/queryCache'
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityListQueryData} from '#/screens/Atmosphere/ActivityList/useActivityListQuery'
+import {findAllProfilesInQueryData as findAllProfilesInAtmospherePublicationsQueryData} from '#/screens/Atmosphere/ActivityTab/interstitials/useRecommendedPublicationsQuery'
+import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityFeedQueryData} from '#/screens/Atmosphere/ActivityTab/useActivityFeedQuery'
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereExploreQueryData} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
-import {findAllProfilesInQueryData as findAllProfilesInAtmospherePublicationsQueryData} from '#/screens/Atmosphere/DiscoverTab/interstitials/useRecommendedPublicationsQuery'
-import {findAllProfilesInQueryData as findAllProfilesInAtmosphereDiscoverFeedQueryData} from '#/screens/Atmosphere/DiscoverTab/useDiscoverFeedQuery'
-import {findAllProfilesInQueryData as findAllProfilesInAtmosphereFollowingFeedQueryData} from '#/screens/Atmosphere/FollowingTab/useFollowingFeedQuery'
 import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 import {castAsShadow, type Shadow} from './types'
@@ -346,8 +345,7 @@ function* findProfilesInCache(
   did: string,
 ): Generator<bsky.profile.AnyProfileView, void> {
   yield* findAllProfilesInAtmosphereActivityListQueryData(queryClient, did)
-  yield* findAllProfilesInAtmosphereFollowingFeedQueryData(queryClient, did)
-  yield* findAllProfilesInAtmosphereDiscoverFeedQueryData(queryClient, did)
+  yield* findAllProfilesInAtmosphereActivityFeedQueryData(queryClient, did)
   yield* findAllProfilesInAtmospherePublicationsQueryData(queryClient, did)
   yield* findAllProfilesInAtmosphereExploreQueryData(queryClient, did)
   yield* findAllProfilesInListMembersQueryData(queryClient, did)

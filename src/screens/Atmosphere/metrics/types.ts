@@ -3,10 +3,10 @@
  */
 
 /**
- * The Atmosphere screen's tabs. `'combined'` was the former Activity tab, which
- * Following and Discover replaced; it is kept so older events still type check.
+ * The Atmosphere screen's tabs. `'combined'` is the Activity tab, named after
+ * the feed it replaced; the value is kept so analytics stay comparable.
  */
-export type AtmosphereTab = 'combined' | 'following' | 'discover' | 'apps'
+export type AtmosphereTab = 'combined' | 'apps'
 
 /**
  * Where in Atmosphere an event happened:
@@ -49,8 +49,7 @@ export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
 
 /**
  * Groups of content outside the feed's own rows: the featured sections the
- * Discover feed's interstitials show, and the live now row above the
- * Following feed.
+ * Activity feed's interstitials show, and the live now row above the feed.
  */
 type AtmosphereSection = 'apps' | 'publications' | 'liveNow'
 
@@ -85,13 +84,13 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
    */
   activityReferrerGrouping?: 'single' | 'actorGroup' | 'subjectGroup'
   /**
-   * Recommendations only, so it's unset on activity: `mixed` when mixed into
-   * activity, `tail` when filling the feed after activity runs out (both from
-   * the former Activity tab), or `discover` on the Discover tab.
+   * Activity tab recommendations only, so it's unset on activity: `mixed`
+   * when mixed into activity, or `tail` when filling the feed after activity
+   * runs out.
    */
-  recommendationPlacement?: 'mixed' | 'tail' | 'discover'
+  recommendationPlacement?: 'mixed' | 'tail'
   /**
-   * Recommendations only: the source that picked it, e.g.
+   * Activity tab recommendations only: the source that picked it, e.g.
    * `atmosphere_friends`. This is the server's `feedContext` up to its first
    * colon, which leaves out details such as topic and language. Unset when
    * the server didn't say.
@@ -110,5 +109,5 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
 export type AtmosphereProfilePressSource =
   'activityHeader' | 'cardAuthor' | 'cardMenu' | 'liveNowRow'
 
-/** The Discover feed's interstitials, which show featured content between rows. */
+/** The Activity feed's interstitials, which show featured content between rows. */
 export type AtmosphereInterstitial = 'featuredApps' | 'recommendedPublications'

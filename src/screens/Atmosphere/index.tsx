@@ -20,9 +20,8 @@ import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {ActivityTab} from './ActivityTab'
 import {AtmosphereAppsTab} from './AppsTab'
-import {DiscoverTab} from './DiscoverTab'
-import {FollowingTab} from './FollowingTab'
 import {AtmosphereMetricsScope} from './metrics/context'
 import {type AtmosphereTab} from './metrics/types'
 import {useTabMetrics} from './metrics/useTabMetrics'
@@ -30,7 +29,7 @@ import {useTabMetrics} from './metrics/useTabMetrics'
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'Atmosphere'>
 
 /** In pager order, matching the sections below. */
-const TABS: AtmosphereTab[] = ['following', 'discover', 'apps']
+const TABS: AtmosphereTab[] = ['combined', 'apps']
 const APPS_TAB_INDEX = TABS.indexOf('apps')
 
 export function AtmosphereScreen({}: Props) {
@@ -56,11 +55,10 @@ function AtmosphereScreenInner() {
   ]
 
   const sections = [
-    {title: l`Following`, component: <FollowingTab />},
     {
-      title: l`Discover`,
+      title: l`Activity`,
       component: (
-        <DiscoverTab
+        <ActivityTab
           onPressSeeMoreApps={() => {
             tabMetrics.onSeeMoreApps(APPS_TAB_INDEX)
             pagerRef.current?.setPage(APPS_TAB_INDEX)

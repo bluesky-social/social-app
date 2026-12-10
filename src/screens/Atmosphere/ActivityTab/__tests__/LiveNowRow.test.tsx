@@ -3,7 +3,7 @@ import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
 import {LiveNowRow} from '../LiveNowRow'
-import {type Livestream} from '../useFollowingFeedQuery'
+import {type Livestream} from '../useActivityFeedQuery'
 
 const mockMetric = jest.fn()
 const mockContentPress = jest.fn()

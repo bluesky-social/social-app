@@ -7,7 +7,10 @@ import {cleanError} from '#/lib/strings/errors'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {List} from '#/view/com/util/List'
 import {ActivityContentHider} from '#/screens/Atmosphere/activity/components/ActivityContentHider'
-import {ActivityContentCard} from '#/screens/Atmosphere/activity/components/ActivityRow'
+import {
+  ActivityContentCard,
+  ActivityRow,
+} from '#/screens/Atmosphere/activity/components/ActivityRow'
 import {
   type AtmosphereFeedback,
   AtmosphereFeedbackProvider,
@@ -20,6 +23,8 @@ import {
 } from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {atoms as a, useTheme} from '#/alf'
+import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
+import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {GalleryViewerScope} from '#/components/atmosphere/GalleryViewer/scope'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
@@ -27,26 +32,58 @@ import {Text} from '#/components/Typography'
 import {type app} from '#/lexicons'
 import {FeaturedAppsInterstitial} from './interstitials/FeaturedAppsInterstitial'
 import {RecommendedPublicationsInterstitial} from './interstitials/RecommendedPublicationsInterstitial'
-import {type DiscoverFeedRow, type RecommendedItem} from './mix'
+import {LiveNowRow} from './LiveNowRow'
+import {type ActivityFeedRow, type RecommendedItem} from './mix'
 import {RecommendedEyebrow} from './RecommendedEyebrow'
-import {useDiscoverFeedQuery} from './useDiscoverFeedQuery'
+import {useActivityFeedQuery} from './useActivityFeedQuery'
 import {useRecommendationFeedback} from './useRecommendationFeedback'
 
-/** Recommended content from across the Atmosphere. */
-export function DiscoverTab({
+/**
+ * How many items an actor group lists below its card. Mirrors
+ * `MAX_LIST_ITEMS` in `ActivityGroupList`.
+ */
+const GROUP_LIST_ITEMS = 2
+
+/**
+ * The viewer's activity in time order, with recommended activity mixed in and
+ * then filling the feed once activity runs out.
+ */
+export function ActivityTab({
   onPressSeeMoreApps,
 }: {
-  /** Called when an interstitial's "View all apps" is pressed. */
   onPressSeeMoreApps?: () => void
 }) {
   const {t: l} = useLingui()
-  const {data, error, isError, refetch} = useDiscoverFeedQuery()
+  const {
+    data,
+    error,
+    isError,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useActivityFeedQuery()
   const [isPTRing, setIsPTRing] = useState(false)
-  const rows = data?.rows ?? []
+  const rows = data?.pages.flat() ?? []
   const feedback = useRecommendationFeedback(data?.recommendations)
   const logImpression = useLogContentImpression(rows, (row, position) => {
-    if (row.kind !== 'recommended' || row.item.moderation.blur) return
-    return getRecommendedMetricContext(row.item, position)
+    if (row.kind === 'activity') {
+      const {row: activity} = row
+      if (activity.kind !== 'card' || activity.moderation.blur) return
+      return getContentMetricContextProps(
+        activity.content.type,
+        activity.content.view,
+        {
+          position,
+          activityReferrerCollection: activity.collection,
+          activityReferrerGrouping: activity.grouping,
+        },
+      )
+    }
+    if (row.kind === 'recommended') {
+      if (row.item.moderation.blur) return
+      return getRecommendedMetricContext(row.item, row.eyebrow, position)
+    }
   })
   const logInterstitialSeen = useLogInterstitialSeen(rows, row =>
     row.kind === 'interstitial'
@@ -54,7 +91,7 @@ export function DiscoverTab({
       : undefined,
   )
   const onItemSeen = useNonReactiveCallback(
-    (row: DiscoverFeedRow, position: number | undefined) => {
+    (row: ActivityFeedRow, position: number | undefined) => {
       logImpression(row, position)
       logInterstitialSeen(row, position)
       if (row.kind === 'recommended') {
@@ -66,6 +103,7 @@ export function DiscoverTab({
     hasData: !!data,
     isError,
     itemCount: rows.length,
+    pages: data?.pages,
   })
 
   async function onRefresh() {
@@ -78,17 +116,22 @@ export function DiscoverTab({
     }
   }
 
+  async function onEndReached() {
+    if (isFetchingNextPage || !hasNextPage || isError) return
+    await fetchNextPage()
+  }
+
   if (!data) {
     return isError ? (
       <ErrorMessage
-        message={l`Could not load recommendations. Please try again.`}
+        message={l`Could not load activity. Please try again.`}
         onPressTryAgain={() => {
           void refetch()
         }}
       />
     ) : (
       <View
-        testID="discoverFeedLoading"
+        testID="activityFeedLoading"
         style={[a.align_center, a.justify_center, a.py_5xl]}>
         <Loader size="xl" />
       </View>
@@ -98,14 +141,14 @@ export function DiscoverTab({
   return (
     <GalleryViewerScope galleries={getGalleries(rows)}>
       <List
-        testID="discoverFeedList"
+        testID="activityFeedList"
         data={rows}
-        keyExtractor={(row: DiscoverFeedRow) => row.key}
-        renderItem={({item, index}: {item: DiscoverFeedRow; index: number}) => (
-          <DiscoverFeedItem
+        keyExtractor={(row: ActivityFeedRow) => row.key}
+        renderItem={({item, index}: {item: ActivityFeedRow; index: number}) => (
+          <ActivityFeedItem
             row={item}
             position={index}
-            startsRun={rows[index - 1]?.kind !== 'recommended'}
+            previous={rows[index - 1]}
             onPressSeeMoreApps={onPressSeeMoreApps}
             feedback={
               item.kind === 'recommended'
@@ -117,13 +160,16 @@ export function DiscoverTab({
         onItemSeen={onItemSeen}
         refreshing={isPTRing}
         onRefresh={() => void onRefresh()}
+        onEndReached={() => void onEndReached()}
+        onEndReachedThreshold={4}
+        ListHeaderComponent={<LiveNowRow livestreams={data.livestreams} />}
         ListEmptyComponent={<EmptyState />}
         ListFooterComponent={
           <ListFooter
-            hasNextPage={false}
-            // A refresh that failed after an earlier load.
+            isFetchingNextPage={isFetchingNextPage}
+            hasNextPage={hasNextPage}
             error={isError ? cleanError(error) : undefined}
-            onRetry={() => refetch()}
+            onRetry={() => fetchNextPage()}
           />
         }
         sideBorders={false}
@@ -135,47 +181,69 @@ export function DiscoverTab({
 }
 
 /**
- * The galleries the viewer pages through, in feed order. Blurred ones are left
- * out so the viewer can't show them past their blur.
+ * The galleries the viewer can page through, in feed order: each card's own
+ * gallery, those listed below it in an actor group, and recommended ones.
+ * Blurred ones are left out, so the viewer never shows them past their blur.
  */
-function getGalleries(rows: DiscoverFeedRow[]) {
+function getGalleries(rows: ActivityFeedRow[]) {
   const galleries: app.bsky.embed.external.ViewGallery[] = []
+  const seen = new Set<string>()
+  function add(content: AtmosphereContent, blur: boolean) {
+    if (content.type !== 'gallery' || blur || seen.has(content.view.uri)) {
+      return
+    }
+    seen.add(content.view.uri)
+    galleries.push(content.view)
+  }
   for (const row of rows) {
-    if (
-      row.kind === 'recommended' &&
-      row.item.content.type === 'gallery' &&
-      !row.item.moderation.blur
-    ) {
-      galleries.push(row.item.content.view)
+    if (row.kind === 'recommended') {
+      add(row.item.content, row.item.moderation.blur)
+    } else if (row.kind === 'activity' && row.row.kind === 'card') {
+      const card = row.row
+      add(card.content, card.moderation.blur)
+      // The first group item is the card itself.
+      for (const item of card.groupItems?.slice(1, 1 + GROUP_LIST_ITEMS) ??
+        []) {
+        add(item.content, item.moderation.blur)
+      }
     }
   }
   return galleries
 }
 
-function DiscoverFeedItem({
+function ActivityFeedItem({
   row,
   position,
-  startsRun,
+  previous,
   feedback,
   onPressSeeMoreApps,
 }: {
-  row: DiscoverFeedRow
+  row: ActivityFeedRow
   /** 0-based, in the list. */
   position: number
-  /** Whether the row before this one is something other than a recommendation. */
-  startsRun: boolean
+  /** The row above, if any. */
+  previous: ActivityFeedRow | undefined
   feedback: AtmosphereFeedback | undefined
   onPressSeeMoreApps?: () => void
 }) {
+  // Interstitials already provide a border separating them from the header.
+  const headerDivider = !!previous && previous.kind !== 'interstitial'
+
   switch (row.kind) {
+    case 'activity':
+      return <ActivityRow row={row.row} position={position} divider={false} />
     case 'recommended':
       return (
         <RecommendedRow
           item={row.item}
+          eyebrow={row.eyebrow}
           position={position}
-          showEyebrow={startsRun}
           feedback={feedback}
         />
+      )
+    case 'recommendedHeader':
+      return (
+        <RecommendedHeader caughtUp={row.caughtUp} divider={headerDivider} />
       )
     case 'interstitial':
       switch (row.interstitial.type) {
@@ -191,43 +259,45 @@ function DiscoverFeedItem({
 
 /**
  * A recommendation's metric context, marked with where it sits and the source
- * that picked it.
+ * that picked it. `eyebrow` is set on recommendations mixed into activity.
  */
 function getRecommendedMetricContext(
   {content, feedContext}: RecommendedItem,
+  eyebrow: boolean,
   position: number,
 ) {
   return getContentMetricContextProps(content.type, content.view, {
     position,
-    recommendationPlacement: 'discover',
+    recommendationPlacement: eyebrow ? 'mixed' : 'tail',
     recommendationSource: feedContext?.split(':')[0] || undefined,
   })
 }
 
 function RecommendedRow({
   item,
+  eyebrow,
   position,
-  showEyebrow,
   feedback,
 }: {
   item: RecommendedItem
+  eyebrow: boolean
   position: number
-  /**
-   * Every row here is a recommendation, so only the first of a run says so.
-   * Repeating it on each card costs height and says nothing new.
-   */
-  showEyebrow: boolean
   feedback: AtmosphereFeedback | undefined
 }) {
-  const {content, moderation} = item
+  const {content, moderation, feedContext} = item
   return (
     <View
-      testID="discoverFeedRecommendedRow"
-      style={[a.gap_md, a.px_lg, showEyebrow ? a.py_md : a.pb_md]}>
-      {showEyebrow && <RecommendedEyebrow />}
+      testID="activityFeedRecommendedRow"
+      style={[a.gap_md, a.px_lg, a.py_md]}>
+      {eyebrow && (
+        <RecommendedEyebrow
+          contentType={content.type}
+          feedContext={feedContext}
+        />
+      )}
       <ActivityContentHider moderation={moderation}>
         <AtmosphereContentItem
-          item={getRecommendedMetricContext(item, position)}>
+          item={getRecommendedMetricContext(item, eyebrow, position)}>
           <AtmosphereFeedbackProvider value={feedback}>
             <ActivityContentCard content={content} />
           </AtmosphereFeedbackProvider>
@@ -237,11 +307,52 @@ function RecommendedRow({
   )
 }
 
+/**
+ * Where activity ends and the remaining recommendations begin, over the
+ * Atmosphere's glow and dots.
+ */
+function RecommendedHeader({
+  caughtUp,
+  divider,
+}: {
+  /** Whether there was activity above, so the viewer is caught up. */
+  caughtUp: boolean
+  /**
+   * Whether to separate it from the row above with a border. Not needed for
+   * the first row, or below a row with its own border.
+   */
+  divider: boolean
+}) {
+  const t = useTheme()
+  return (
+    <View
+      testID="activityFeedRecommendedHeader"
+      style={[
+        a.gap_2xs,
+        a.px_lg,
+        a.pb_xs,
+        divider
+          ? [a.mt_md, a.pt_4xl, a.border_t, t.atoms.border_contrast_low]
+          : a.pt_2xl,
+      ]}>
+      <AtmosphereGlowBackground />
+      {caughtUp && (
+        <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+          <Trans>You’re all caught up</Trans>
+        </Text>
+      )}
+      <Text role="heading" style={[a.text_xl, a.font_bold, t.atoms.text]}>
+        <Trans>Recommended for you</Trans>
+      </Text>
+    </View>
+  )
+}
+
 function EmptyState() {
   const t = useTheme()
   return (
     <View
-      testID="discoverFeedEmpty"
+      testID="activityFeedEmpty"
       style={[a.align_center, a.px_xl, a.py_5xl]}>
       <Text style={[a.text_md, a.text_center, t.atoms.text_contrast_medium]}>
         <Trans>Nothing here yet. Check back soon.</Trans>
