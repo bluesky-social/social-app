@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {View} from 'react-native'
+import {useWindowDimensions, View} from 'react-native'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
@@ -21,8 +21,14 @@ import {
 import {AppLanguageDropdown} from '#/components/AppLanguageDropdown'
 import {CENTER_COLUMN_OFFSET} from '#/components/Layout'
 import {InlineLinkText} from '#/components/Link'
+import {Portal} from '#/components/Portal'
 import {ProgressGuideList} from '#/components/ProgressGuide/List'
 import {Text} from '#/components/Typography'
+import {
+  APP_QR_CARD_MARGIN,
+  APP_QR_CARD_WIDTH,
+  AppQrCard,
+} from '#/features/appQrCard'
 import {SidebarLiveEventFeedsBanner} from '#/features/liveEvents/components/SidebarLiveEventFeedsBanner'
 
 function useWebQueryParams() {
@@ -42,7 +48,13 @@ function useWebQueryParams() {
   return params
 }
 
-export function DesktopRightNav({routeName}: {routeName: string}) {
+export function DesktopRightNav({
+  routeName,
+  routeParams,
+}: {
+  routeName: string
+  routeParams?: object
+}) {
   const t = useTheme()
   const {_} = useLingui()
   const {hasSession, currentAccount} = useSession()
@@ -56,15 +68,29 @@ export function DesktopRightNav({routeName}: {routeName: string}) {
     !isSearchScreen || (isSearchScreen && !!searchQuery)
   const {rightNavVisible, centerColumnOffset, leftNavMinimal} =
     useLayoutBreakpoints()
+  const {width: windowWidth} = useWindowDimensions()
+  const [height, setHeight] = useState(0)
 
   if (!rightNavVisible || isMessagesRelatedScreen) {
     return null
   }
 
   const width = centerColumnOffset ? 250 : 300
+  const translateX = 300 + (centerColumnOffset ? CENTER_COLUMN_OFFSET : 0)
+  const outerWidth = width + gutters.paddingLeft + 2
+
+  /*
+   * The app QR card is fixed to the viewport corner. When it's horizontally
+   * over this sidebar it must fit below the sidebar's content. Ignores the
+   * scrollbar offset, which is only non-zero while a modal is open.
+   */
+  const right = windowWidth / 2 + translateX + outerWidth
+  const qrCardOverlaps =
+    windowWidth - APP_QR_CARD_MARGIN - APP_QR_CARD_WIDTH < right
 
   return (
     <View
+      onLayout={e => setHeight(e.nativeEvent.layout.height)}
       style={[
         gutters,
         a.gap_lg,
@@ -72,16 +98,11 @@ export function DesktopRightNav({routeName}: {routeName: string}) {
         web({
           position: 'fixed',
           left: '50%',
-          transform: [
-            {
-              translateX: 300 + (centerColumnOffset ? CENTER_COLUMN_OFFSET : 0),
-            },
-            ...a.scrollbar_offset.transform,
-          ],
+          transform: [{translateX}, ...a.scrollbar_offset.transform],
           /**
            * Compensate for the right padding above (2px) to retain intended width.
            */
-          width: width + gutters.paddingLeft + 2,
+          width: outerWidth,
           maxHeight: '100vh',
         }),
       ]}>
@@ -152,6 +173,16 @@ export function DesktopRightNav({routeName}: {routeName: string}) {
           <AppLanguageDropdown />
         </View>
       )}
+
+      {/* Portaled out of this view, whose transform would anchor `fixed` */}
+      <Portal>
+        <AppQrCard
+          routeName={routeName}
+          routeParams={routeParams}
+          avoidTop={qrCardOverlaps ? height - gutters.paddingBottom : 0}
+          aboveBottomBar={leftNavMinimal}
+        />
+      </Portal>
     </View>
   )
 }

@@ -49,7 +49,13 @@ export type OnPostSuccessData =
   | undefined
 
 export type ComposerLogContext =
-  'Fab' | 'PostReply' | 'QuotePost' | 'ProfileFeed' | 'Deeplink' | 'Other'
+  | 'Fab'
+  | 'PostReply'
+  | 'QuotePost'
+  | 'ProfileFeed'
+  | 'Deeplink'
+  | 'Hashtag'
+  | 'Other'
 
 export interface ComposerOpts {
   replyTo?: ComposerOptsPostRef

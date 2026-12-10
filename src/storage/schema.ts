@@ -62,6 +62,16 @@ export type Device = {
   threadgateNudged?: boolean
   inviteFriendsFollowersPromoDismissed?: boolean
   /**
+   * When the logged-out "get the app" QR card was last dismissed (ms since
+   * epoch). The card stays hidden for a while after this.
+   */
+  appQrCardDismissedAt?: number
+  /**
+   * Whether `appQrCard:install` was already logged for this install, so it's
+   * only sent once (Android).
+   */
+  appQrCardInstallLogged?: boolean
+  /**
    * Whether the trending topics widget was installed the last time we checked,
    * so `trendingWidget:installed` and `trendingWidget:uninstalled` are only
    * logged when that changes.
