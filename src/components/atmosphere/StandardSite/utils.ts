@@ -27,46 +27,6 @@ export function isStandardSiteEmbed(
   return view.associatedRefs?.some(ref => isStandardSiteUri(ref))
 }
 
-/**
- * Paths of links that share a quoted passage. These platforms render the
- * quote into the link's og:image, so it beats the article's cover image.
- * Matched on path alone, since all of them support custom domains.
- */
-const QUOTE_LINK_PATHS = [
-  // Leaflet: /<document>/l-quote/<range>
-  /\/l-quote\//,
-  // Offprint: /a/<article>/q/<range>
-  /\/q\/[^/]+\/?$/,
-  // pckt: /<post>/<startOffset>/<endOffset>
-  /\/\d+\/\d+\/?$/,
-]
-
-/** Post links whose thumbnail should replace the article's own image. */
-function prefersPostLinkThumb(url: string) {
-  let pathname: string
-  try {
-    pathname = new URL(url).pathname
-  } catch {
-    return false
-  }
-  return QUOTE_LINK_PATHS.some(pattern => pattern.test(pathname))
-}
-
-/**
- * Articles show the document's own image (or none), except that a quote link
- * (see `prefersPostLinkThumb`) with a thumbnail shows that thumbnail instead.
- * Returns the same view when nothing changes, so callers can tell whether the
- * image was borrowed.
- */
-export function withPostLinkThumb(
-  view: app.bsky.embed.external.ViewArticle,
-  link: app.bsky.embed.external.ViewExternal,
-): app.bsky.embed.external.ViewArticle {
-  const {thumb, uri} = link
-  if (!thumb || thumb === view.image || !prefersPostLinkThumb(uri)) return view
-  return {...view, image: thumb}
-}
-
 /** Normalizes to opaque hex so contrast checks match the rendered colors. */
 export function getPublicationTheme(
   view: app.bsky.embed.external.ViewArticlePublication,
