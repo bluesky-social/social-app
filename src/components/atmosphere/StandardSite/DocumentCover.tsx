@@ -11,25 +11,26 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {STALE} from '#/state/queries'
+import {useProfileQuery} from '#/state/queries/profile'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
+import {useImageEdgeColor} from '#/components/atmosphere/edgeColor'
 import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
+import {getPublicationCardTheme} from '#/components/atmosphere/StandardSite/cardTheme'
 import {
   DocumentMenu,
   type DocumentRecommenders,
 } from '#/components/atmosphere/StandardSite/Document'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
-import {
-  getLegiblePublicationTheme,
-  isLightColor,
-} from '#/components/atmosphere/StandardSite/utils'
+import {isLightColor} from '#/components/atmosphere/StandardSite/utils'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {PageText_Stroke2_Corner0_Rounded as ArticleIcon} from '#/components/icons/Page'
 import {InlineLinkText, Link} from '#/components/Link'
@@ -37,12 +38,24 @@ import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {type app} from '#/lexicons'
 
+/** The shape of a link preview image, which is what articles' images are. */
+const IMAGE_ASPECT_RATIO = 1.91
+/** How much of the image, from its bottom up, fades into the body. */
+const IMAGE_FADE_HEIGHT = '30%'
 /**
- * An article card laid out like a gallery's `PhotoCard`: one surface, read
- * top to bottom as title, description, who wrote it, then actions on the left
- * and the app it's on on the right. The article's image fills the card when it
- * has one. Otherwise the card takes the publication's colors, when they're
- * legible, with the publication's icon in the corner.
+ * Gives a card in its publication's colors room to show them. A plain card
+ * has nothing to fill the space with, so it stays as tall as its text.
+ */
+const COLOR_CARD_MIN_HEIGHT = 260
+
+/**
+ * An article card: one surface, read top to bottom as title, description, who
+ * wrote it, then actions on the left and the app it's on on the right. The
+ * article's image sits above them and fades into the body, which continues
+ * the color along the image's bottom edge. An article without an image
+ * borrows its author's profile banner. Failing that the card takes the
+ * publication's colors, when they're legible, with the publication's icon in
+ * the corner. With none of those it's a plain card, as tall as its text.
  */
 export function DocumentCover({
   view,
@@ -65,28 +78,32 @@ export function DocumentCover({
   const provider = getAtmosphereProvider(
     view.providerId ?? publication?.providerId,
   )
-  const publicationTheme =
-    publication && getLegiblePublicationTheme(publication)
-  const hasImage = !!view.image
+  const publicationTheme = publication && getPublicationCardTheme(publication)
+  const banner = useAuthorBanner(view.image ? undefined : author)
+  const image = view.image || banner
+  const hasImage = !!image
+  const isColorCard = !hasImage && !!publicationTheme
+  const edgeColor = useImageEdgeColor(image)
   const description = view.description.trim()
   const label = view.title || l`Open link to ${toNiceDomain(view.uri)}`
 
   /*
-   * The details sit on the image or the publication's color, so the controls
-   * use whichever theme reads on it. A plain card follows the app's theme.
+   * The details sit on the image's edge color or the publication's color, so
+   * the controls use whichever theme reads on it. A plain card follows the
+   * app's theme. Until the edge color is read the body is dark.
    */
   let themeName = appTheme.name
   if (hasImage) {
-    themeName = 'dark'
+    themeName = edgeColor && isLightColor(edgeColor) ? 'light' : 'dark'
   } else if (publicationTheme) {
     themeName = isLightColor(publicationTheme.accentForeground)
       ? 'dark'
       : 'light'
   }
   const t = useTheme(themeName)
+  const bodyColor = edgeColor ?? t.atoms.bg_contrast_25.backgroundColor
   let color = t.atoms.text.color
-  if (hasImage) color = t.palette.white
-  else if (publicationTheme) color = publicationTheme.accentForeground
+  if (!hasImage && publicationTheme) color = publicationTheme.accentForeground
   const subtleColor = utils.alpha(color, 0.75)
 
   const linkProps = {
@@ -126,9 +143,11 @@ export function DocumentCover({
           a.border,
           appTheme.atoms.bg_contrast_25,
           appTheme.atoms.border_contrast_low,
-          hasImage && {aspectRatio: 1, minHeight: 320},
-          !hasImage &&
-            publicationTheme && {backgroundColor: publicationTheme.accent},
+          hasImage && {backgroundColor: bodyColor},
+          isColorCard && {
+            minHeight: COLOR_CARD_MIN_HEIGHT,
+            backgroundColor: publicationTheme.accent,
+          },
           style,
         ]}>
         {hasImage && (
@@ -136,14 +155,32 @@ export function DocumentCover({
             {...linkProps}
             testID="documentCoverImage"
             label={label}
-            style={[a.absolute, a.inset_0]}>
+            style={[a.w_full, {aspectRatio: IMAGE_ASPECT_RATIO}]}>
             <Image
-              source={{uri: view.image}}
+              source={{uri: image}}
               contentFit="cover"
               accessibilityIgnoresInvertColors
               loading="lazy"
               useAppleWebpCodec
               style={[a.absolute, a.inset_0]}
+            />
+            <LinearGradient
+              testID="documentCoverGradient"
+              pointerEvents="none"
+              colors={[
+                utils.alpha(bodyColor, 0),
+                utils.alpha(bodyColor, 0.45),
+                utils.alpha(bodyColor, 0.85),
+                bodyColor,
+              ]}
+              locations={[0, 0.45, 0.8, 1]}
+              style={[
+                a.absolute,
+                a.left_0,
+                a.right_0,
+                // Past the edge, so no line of the image shows under it.
+                {bottom: -1, height: IMAGE_FADE_HEIGHT},
+              ]}
             />
           </Link>
         )}
@@ -166,34 +203,13 @@ export function DocumentCover({
           </View>
         )}
 
-        <View
-          style={[
-            a.pointer_events_box_none,
-            hasImage && [a.absolute, a.bottom_0, a.left_0, a.right_0],
-          ]}>
-          {hasImage && (
-            <View
-              pointerEvents="none"
-              style={[a.absolute, a.inset_0, {top: -120}]}>
-              <LinearGradient
-                testID="documentCoverGradient"
-                colors={[
-                  utils.alpha(t.atoms.bg.backgroundColor, 0),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.15),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.55),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.85),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.96),
-                ]}
-                locations={[0, 0.2, 0.45, 0.75, 1]}
-                style={[a.absolute, a.inset_0]}
-              />
-            </View>
-          )}
+        <View style={[a.pointer_events_box_none, !hasImage && a.flex_1]}>
           <View
             style={[
               a.gap_sm,
               a.p_lg,
               a.pointer_events_box_none,
+              !hasImage && a.flex_1,
               /* Room under the logo in the corner, when there is one. */
               !hasImage && !!publication?.logo && {paddingTop: 32},
             ]}>
@@ -224,7 +240,14 @@ export function DocumentCover({
               color={color}
               subtleColor={subtleColor}
             />
-            <View style={[a.flex_row, a.align_center, a.gap_lg]}>
+            <View
+              style={[
+                a.flex_row,
+                a.align_center,
+                a.gap_lg,
+                // At the bottom of a card held open by its min height.
+                isColorCard && a.mt_auto,
+              ]}>
               <View style={[a.flex_row, a.align_center, a.gap_sm]}>
                 <LikeButton
                   view={view}
@@ -271,6 +294,27 @@ export function DocumentCover({
       </View>
     </ThemeProvider>
   )
+}
+
+/**
+ * The author's profile banner, for an article with no image of its own. The
+ * article's view only carries the author's basic profile, so this loads the
+ * full one. Pass no author to skip it.
+ */
+function useAuthorBanner(author?: app.bsky.actor.defs.ProfileViewBasic) {
+  const moderationOpts = useModerationOpts()
+  const {data: profile} = useProfileQuery({
+    did: author?.did,
+    staleTime: STALE.MINUTES.FIVE,
+  })
+  if (!author || !profile?.banner) return undefined
+  if (
+    moderationOpts &&
+    moderateProfile(profile, moderationOpts).ui('banner').blur
+  ) {
+    return undefined
+  }
+  return profile.banner
 }
 
 /**

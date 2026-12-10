@@ -9,6 +9,11 @@ import {DocumentCover} from '../DocumentCover'
 let mockIsNative = false
 const mockLongPresses: (() => void)[] = []
 const mockThemes: string[] = []
+let mockEdgeColor: string | undefined
+let mockBanner: string | undefined
+const mockProfileQuery = jest.fn((_opts: {did?: string}) => ({
+  data: mockBanner ? {banner: mockBanner} : undefined,
+}))
 
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
@@ -40,6 +45,13 @@ jest.mock('#/lib/haptics', () => ({
 jest.mock('#/lib/sharing', () => ({shareUrl: jest.fn()}))
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => undefined,
+}))
+jest.mock('#/state/queries', () => ({STALE: {MINUTES: {FIVE: 0}}}))
+jest.mock('#/state/queries/profile', () => ({
+  useProfileQuery: (opts: {did?: string}) => mockProfileQuery(opts),
+}))
+jest.mock('#/components/atmosphere/edgeColor', () => ({
+  useImageEdgeColor: (uri?: string) => (uri ? mockEdgeColor : undefined),
 }))
 jest.mock('#/view/com/util/UserAvatar', () => ({
   PreviewableUserAvatar: () => null,
@@ -129,16 +141,18 @@ const author = {
 } satisfies app.bsky.actor.defs.ProfileViewBasic
 
 /** A dark accent with light text, as a publication would set it. */
-const theme = {accent: '#142878', accentForeground: '#ffffff'}
+const theme = {accent: '#1f2a52', accentForeground: '#ffffff'}
 
 beforeEach(() => {
   jest.clearAllMocks()
   mockIsNative = false
   mockLongPresses.length = 0
   mockThemes.length = 0
+  mockEdgeColor = undefined
+  mockBanner = undefined
 })
 
-it('fills the card with the article image and reads title, description, byline', () => {
+it('puts the article image above the title, description and byline', () => {
   render(
     <DocumentCover
       view={{...view, associatedProfiles: [author], publisher}}
@@ -155,8 +169,66 @@ it('fills the card with the article image and reads title, description, byline',
   expect(screen.getByTestId('documentCoverPublication')).toHaveTextContent(
     'Publication',
   )
-  /* Controls over an image are always dark-themed. */
+  /* The body is dark until the image's edge color is read. */
   expect(mockThemes).toEqual(['dark'])
+  /* An article with its own image doesn't load the author's profile. */
+  expect(mockProfileQuery).toHaveBeenCalledWith(
+    expect.objectContaining({did: undefined}),
+  )
+})
+
+it.each([
+  ['#f4efe2', 'light'],
+  ['#14301c', 'dark'],
+])(
+  'continues the image edge color %s into the body, themed %s',
+  (edgeColor, themeName) => {
+    mockEdgeColor = edgeColor
+    render(<DocumentCover view={view} onPressCallback={() => {}} />)
+
+    expect(screen.getByTestId('documentCover')).toHaveStyle({
+      backgroundColor: edgeColor,
+    })
+    expect(mockThemes).toEqual([themeName])
+  },
+)
+
+it('borrows the author’s profile banner when the article has no image', () => {
+  mockBanner = 'https://example.com/banner.png'
+  mockEdgeColor = '#14301c'
+  render(
+    <DocumentCover
+      view={{
+        ...view,
+        image: undefined,
+        associatedProfiles: [author],
+        publisher: {...publisher, theme, logo: 'https://example.com/logo.png'},
+      }}
+      onPressCallback={() => {}}
+    />,
+  )
+
+  expect(mockProfileQuery).toHaveBeenCalledWith(
+    expect.objectContaining({did: author.did}),
+  )
+  expect(screen.getByTestId('documentCoverImage')).toBeTruthy()
+  /* The banner takes over from the publication's colors and corner logo. */
+  expect(screen.queryByTestId('documentCoverPublicationIcon')).toBeNull()
+  expect(screen.getByTestId('documentCover')).toHaveStyle({
+    backgroundColor: '#14301c',
+  })
+})
+
+it('keeps a card with no image, banner or colors as tall as its text', () => {
+  render(
+    <DocumentCover
+      view={{...view, image: undefined, associatedProfiles: [author]}}
+      onPressCallback={() => {}}
+    />,
+  )
+
+  expect(screen.queryByTestId('documentCoverImage')).toBeNull()
+  expect(screen.getByTestId('documentCover')).not.toHaveStyle({minHeight: 260})
 })
 
 it('takes the publication colors when there is no image', () => {
@@ -176,6 +248,7 @@ it('takes the publication colors when there is no image', () => {
   expect(screen.getByTestId('documentCoverPublicationIcon')).toBeTruthy()
   expect(screen.getByTestId('documentCover')).toHaveStyle({
     backgroundColor: theme.accent,
+    minHeight: 260,
   })
   /* Light text on the accent, so the controls use the dark theme. */
   expect(mockThemes).toEqual(['dark'])

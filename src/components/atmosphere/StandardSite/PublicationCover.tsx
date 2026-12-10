@@ -8,22 +8,21 @@ import {shareUrl} from '#/lib/sharing'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
+import {PreviewableUserAvatar, UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
+import {getPublicationCardTheme} from '#/components/atmosphere/StandardSite/cardTheme'
 import {
   getPublicationAuthor,
   SubscribeButton,
-  Subscribers,
+  useSubscriberDetails,
+  useSubscriberProfiles,
 } from '#/components/atmosphere/StandardSite/PublicationCard'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
-import {
-  getLegiblePublicationTheme,
-  isLightColor,
-} from '#/components/atmosphere/StandardSite/utils'
+import {isLightColor} from '#/components/atmosphere/StandardSite/utils'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Newspaper_Stroke2_Corner2_Rounded as PublicationLabelIcon} from '#/components/icons/Newspaper'
@@ -35,12 +34,29 @@ import {type app, site} from '#/lexicons'
 type PublicationView = app.bsky.embed.external.ViewArticlePublication
 type Profile = app.bsky.actor.defs.ProfileViewBasic
 
+const LOGO_SIZE = 40
+const FACE_SIZE = 18
+/** Where each subscriber's face sits, by how many there are. */
+const FACE_LAYOUTS: Record<number, {x: number; y: number}[]> = {
+  2: [
+    {x: 0, y: 0},
+    {x: 15, y: 0},
+  ],
+  3: [
+    {x: 0, y: 0},
+    {x: 18, y: 0},
+    {x: 9, y: 15},
+  ],
+}
+
 /**
- * A publication card laid out like `DocumentCover`: one surface in the
- * publication's colors, when they're legible, read top to bottom as name,
- * description, who writes it and who subscribes, then the subscribe button on
- * the left and the app it's on on the right. Only the logo and name open the
- * publication, leaving the rest free for other actions.
+ * A publication card laid out like `DocumentCover`, but quieter: one surface
+ * in the publication's colors, when they're legible. The logo, when there is
+ * one, sits beside the name and the line saying who writes it and how many
+ * subscribe, with a cluster of subscribers' faces in the corner. The
+ * description runs the card's width below, then the subscribe
+ * button bottom left and the app it's on bottom right. Only the logo and name
+ * open the publication.
  */
 export function PublicationCover({
   view,
@@ -57,10 +73,12 @@ export function PublicationCover({
   const {t: l} = useLingui()
   const appTheme = useTheme()
   const haptics = useHaptics()
-  const publicationTheme = getLegiblePublicationTheme(view)
+  const publicationTheme = getPublicationCardTheme(view)
   const author = getPublicationAuthor(view)
   const provider = getAtmosphereProvider(view.providerId)
   const description = view.description?.trim()
+  const subscriberDetails = useSubscriberDetails(view)
+  const subscribers = useSubscriberProfiles(view, 3)
   const label = view.title ? l`View ${view.title}` : l`View publication`
 
   /*
@@ -74,7 +92,12 @@ export function PublicationCover({
     : appTheme.name
   const t = useTheme(themeName)
   const color = publicationTheme?.accentForeground ?? t.atoms.text.color
-  const subtleColor = utils.alpha(color, 0.75)
+  /*
+   * Three steps of the one text color, so the name leads, the description
+   * follows and the counts and labels sit back.
+   */
+  const bodyColor = utils.alpha(color, 0.85)
+  const subtleColor = utils.alpha(color, 0.65)
 
   const linkProps = {
     to: view.uri,
@@ -115,42 +138,70 @@ export function PublicationCover({
           },
           style,
         ]}>
-        {/* Only a real logo earns a place. The letter placeholder adds nothing. */}
-        {view.logo ? (
-          <View style={[a.flex_row, a.pb_sm]}>
+        <View style={[a.flex_row, a.align_center, a.gap_md]}>
+          {/* Only a real logo earns a place. The letter placeholder adds nothing. */}
+          {view.logo ? (
             <Link
               {...linkProps}
               testID="publicationCoverIcon"
-              style={a.rounded_sm}>
-              <PublicationIcon view={view} size={32} />
+              style={[a.self_start, a.rounded_sm]}>
+              <PublicationIcon view={view} size={LOGO_SIZE} />
             </Link>
+          ) : undefined}
+          <View testID="publicationCoverText" style={[a.flex_1, a.gap_xs]}>
+            <Link
+              {...linkProps}
+              testID="publicationCoverTitle"
+              ref={focusProps?.focusRef}
+              tabIndex={focusProps?.tabIndex}
+              onFocus={focusProps?.onFocus}>
+              <Text
+                emoji
+                numberOfLines={2}
+                style={[a.text_lg, a.font_bold, a.leading_tight, {color}]}>
+                {view.title}
+              </Text>
+            </Link>
+            {author ? (
+              <Author
+                author={author}
+                /* One image is enough beside the name. */
+                showAvatar={!view.logo}
+                details={subscriberDetails}
+                color={color}
+                subtleColor={subtleColor}
+              />
+            ) : subscriberDetails ? (
+              <Text
+                numberOfLines={1}
+                style={[a.text_sm, a.leading_snug, {color: subtleColor}]}>
+                {subscriberDetails}
+              </Text>
+            ) : undefined}
           </View>
-        ) : undefined}
-        <Link
-          {...linkProps}
-          testID="publicationCoverTitle"
-          ref={focusProps?.focusRef}
-          tabIndex={focusProps?.tabIndex}
-          onFocus={focusProps?.onFocus}>
-          <Text
-            emoji
-            numberOfLines={2}
-            style={[a.text_xl, a.font_bold, a.leading_tight, {color}]}>
-            {view.title}
-          </Text>
-        </Link>
+          {/* One face alone would read as a second logo. */}
+          {subscribers.length > 1 ? (
+            <View
+              testID="publicationCoverSubscribers"
+              accessible={false}
+              pointerEvents="none"
+              style={a.self_start}>
+              <SubscriberFaces
+                profiles={subscribers}
+                borderColor={utils.alpha(color, 0.3)}
+              />
+            </View>
+          ) : undefined}
+        </View>
         {description ? (
           <Text
             emoji
+            testID="publicationCoverDescription"
             numberOfLines={3}
-            style={[a.text_sm, a.leading_snug, {color}]}>
+            style={[a.text_sm, a.leading_snug, {color: bodyColor}]}>
             {description}
           </Text>
         ) : undefined}
-        {author ? (
-          <Author author={author} color={color} subtleColor={subtleColor} />
-        ) : undefined}
-        <Subscribers view={view} color={subtleColor} />
         <View
           style={[
             a.flex_row,
@@ -160,7 +211,20 @@ export function PublicationCover({
             // At the bottom when stretched, as in a gallery.
             a.mt_auto,
           ]}>
-          <SubscribeButton view={view} inverted />
+          <SubscribeButton
+            view={view}
+            inverted
+            /*
+             * On the publication's color the button swaps its two colors, so
+             * it reads as the publication's own.
+             */
+            colors={
+              publicationTheme && {
+                background: publicationTheme.accentForeground,
+                foreground: publicationTheme.accent,
+              }
+            }
+          />
           <AtmosphereCardMenu
             inline
             transparent
@@ -171,8 +235,14 @@ export function PublicationCover({
           />
           {provider ? (
             <Text
+              testID="publicationCoverApp"
               numberOfLines={1}
-              style={[a.flex_shrink, a.ml_auto, a.text_sm, {color}]}>
+              style={[
+                a.flex_shrink,
+                a.ml_auto,
+                a.text_sm,
+                {color: subtleColor},
+              ]}>
               <Trans comment='The app a publication is on, e.g. "on Leaflet". The app name includes its icon.'>
                 on{' '}
                 <AppName app={provider} color={color}>
@@ -202,13 +272,21 @@ export function PublicationCover({
   )
 }
 
-/** The publication's owner: avatar, name and handle, opening their profile. */
+/**
+ * The publication's owner, opening their profile, then how many subscribe,
+ * e.g. “Riley · 31 subscribers”.
+ */
 function Author({
   author,
+  showAvatar,
+  details,
   color,
   subtleColor,
 }: {
   author: Profile
+  showAvatar: boolean
+  /** Shown after the name. */
+  details: string
   color: string
   subtleColor: string
 }) {
@@ -226,13 +304,15 @@ function Author({
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-      <PreviewableUserAvatar
-        type="user"
-        size={24}
-        profile={author}
-        moderation={moderation?.ui('avatar')}
-        onBeforePress={() => onAuthorPress(author.did)}
-      />
+      {showAvatar ? (
+        <PreviewableUserAvatar
+          type="user"
+          size={20}
+          profile={author}
+          moderation={moderation?.ui('avatar')}
+          onBeforePress={() => onAuthorPress(author.did)}
+        />
+      ) : undefined}
       <Text
         emoji
         numberOfLines={1}
@@ -249,11 +329,61 @@ function Author({
           label={l`View profile of ${handle}`}
           accessibilityHint=""
           emoji
-          style={[a.text_md, a.font_bold, a.leading_snug, {color}]}>
+          style={[a.text_sm, a.font_semi_bold, a.leading_snug, {color}]}>
           {name}
         </InlineLinkText>
-        {author.displayName ? ` ${handle}` : undefined}
+        {details ? ` · ${details}` : undefined}
       </Text>
+    </View>
+  )
+}
+
+/**
+ * Two or three subscribers' faces, all one size, side by side or stacked in
+ * a triangle. Each has a hairline so a dark avatar shows on a dark card.
+ */
+function SubscriberFaces({
+  profiles,
+  borderColor,
+}: {
+  profiles: Profile[]
+  borderColor: string
+}) {
+  const moderationOpts = useModerationOpts()
+  const layout = FACE_LAYOUTS[profiles.length] ?? FACE_LAYOUTS[3]
+  /* The hairline sits outside each face. */
+  const outer = FACE_SIZE + 2
+  const last = layout[layout.length - 1]
+
+  return (
+    <View
+      style={{
+        width: Math.max(...layout.map(face => face.x)) + outer,
+        height: last.y + outer,
+      }}>
+      {layout.map((face, i) => (
+        <View
+          key={profiles[i].did}
+          style={[
+            a.absolute,
+            a.rounded_full,
+            a.border,
+            {left: face.x, top: face.y, borderColor},
+          ]}>
+          <UserAvatar
+            type="user"
+            size={FACE_SIZE}
+            avatar={profiles[i].avatar}
+            moderation={
+              moderationOpts
+                ? moderateProfile(profiles[i], moderationOpts).ui('avatar')
+                : undefined
+            }
+            hideLiveBadge
+            noBorder
+          />
+        </View>
+      ))}
     </View>
   )
 }

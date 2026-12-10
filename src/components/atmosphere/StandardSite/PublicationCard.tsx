@@ -276,44 +276,12 @@ export function Subscribers({
   /** Text color when rendered on a publication-colored surface. */
   color?: string
 }) {
-  const {t: l, i18n} = useLingui()
   const t = useTheme()
-  const moderationOpts = useModerationOpts()
-  const {currentAccount} = useSession()
-  const count = useAtmosphereLikeCount(toSubscribableView(view), 'subscribe')
-  const knownCount = view.viewer?.knownSubscriberCount ?? 0
+  const details = useSubscriberDetails(view)
 
-  const known = view.viewer?.knownSubscribers ?? []
-  const profiles = (known.length ? known : (view.subscribers ?? []))
-    .filter(
-      profile =>
-        profile.did !== currentAccount?.did &&
-        !!moderationOpts &&
-        !isActorHidden(profile, moderationOpts),
-    )
-    .slice(0, 3)
+  const profiles = useSubscriberProfiles(view, 3)
 
-  if (!count && !profiles.length) return null
-
-  const details = [
-    count > 0 &&
-      l({
-        message: plural(count, {
-          one: `${formatCount(i18n, count)} subscriber`,
-          other: `${formatCount(i18n, count)} subscribers`,
-        }),
-        comment: 'Number of people subscribed to a publication.',
-      }),
-    knownCount > 0 &&
-      l({
-        message: plural(knownCount, {
-          one: `${formatCount(i18n, knownCount)} you follow`,
-          other: `${formatCount(i18n, knownCount)} you follow`,
-        }),
-        comment:
-          'How many of a publication’s subscribers the viewer follows, after the number of subscribers, e.g. “31 subscribers · 2 you follow”.',
-      }),
-  ].filter(Boolean)
+  if (!details && !profiles.length) return null
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
@@ -331,10 +299,60 @@ export function Subscribers({
           t.atoms.text_contrast_medium,
           color && {color},
         ]}>
-        {details.join(' · ')}
+        {details}
       </Text>
     </View>
   )
+}
+
+/**
+ * A few of a publication's subscribers to show as avatars, preferring people
+ * the viewer follows. Leaves out the viewer and anyone they've hidden.
+ */
+export function useSubscriberProfiles(view: PublicationView, max: number) {
+  const moderationOpts = useModerationOpts()
+  const {currentAccount} = useSession()
+  const known = view.viewer?.knownSubscribers ?? []
+  return (known.length ? known : (view.subscribers ?? []))
+    .filter(
+      profile =>
+        profile.did !== currentAccount?.did &&
+        !!moderationOpts &&
+        !isActorHidden(profile, moderationOpts),
+    )
+    .slice(0, max)
+}
+
+/**
+ * How many people subscribe to a publication and how many of them the viewer
+ * follows, e.g. “31 subscribers · 2 you follow”. Empty when nobody does.
+ */
+export function useSubscriberDetails(view: PublicationView) {
+  const {t: l, i18n} = useLingui()
+  const count = useAtmosphereLikeCount(toSubscribableView(view), 'subscribe')
+  const knownCount = view.viewer?.knownSubscriberCount ?? 0
+
+  return [
+    count > 0 &&
+      l({
+        message: plural(count, {
+          one: `${formatCount(i18n, count)} subscriber`,
+          other: `${formatCount(i18n, count)} subscribers`,
+        }),
+        comment: 'Number of people subscribed to a publication.',
+      }),
+    knownCount > 0 &&
+      l({
+        message: plural(knownCount, {
+          one: `${formatCount(i18n, knownCount)} you follow`,
+          other: `${formatCount(i18n, knownCount)} you follow`,
+        }),
+        comment:
+          'How many of a publication’s subscribers the viewer follows, after the number of subscribers, e.g. “31 subscribers · 2 you follow”.',
+      }),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 /**
@@ -345,10 +363,16 @@ export function Subscribers({
 export function SubscribeButton({
   view,
   inverted = false,
+  colors,
 }: {
   view: PublicationView
   /** For a button on an image or a colored surface, where it needs to stand out. */
   inverted?: boolean
+  /**
+   * The publication's own colors, for the button before the viewer has
+   * subscribed. Once they have, it falls back to the quieter `inverted` look.
+   */
+  colors?: {background: string; foreground: string}
 }) {
   const {t: l} = useLingui()
   const {
@@ -385,9 +409,22 @@ export function SubscribeButton({
             ? 'primary_subtle'
             : 'secondary'
       }
-      onPress={toggle}>
-      <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
-      <ButtonText>
+      onPress={toggle}
+      style={
+        colors && !isSubscribed
+          ? {backgroundColor: colors.background}
+          : undefined
+      }>
+      {colors && !isSubscribed ? (
+        // `ButtonIcon` takes its color from the button's variant.
+        <PlusIcon size="sm" fill={colors.foreground} />
+      ) : (
+        <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
+      )}
+      <ButtonText
+        style={
+          colors && !isSubscribed ? {color: colors.foreground} : undefined
+        }>
         {isSubscribed ? (
           <Trans comment="On a button, once the viewer has subscribed to a publication">
             Subscribed
