@@ -38,9 +38,38 @@ jest.mock('#/components/Typography', () => {
     jest.requireActual<typeof import('react-native')>('react-native')
   return {Text}
 })
-jest.mock('#/components/Button', () => ({
-  ButtonText: ({children}: {children: React.ReactNode}) => children,
+jest.mock('#/components/Button', () => {
+  const {Pressable, Text} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    Button: ({
+      label,
+      testID,
+      onPress,
+      children,
+    }: {
+      label: string
+      testID?: string
+      onPress?: () => void
+      children?: React.ReactNode
+    }) => (
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint=""
+        onPress={onPress}>
+        {typeof children === 'string' ? <Text>{children}</Text> : children}
+      </Pressable>
+    ),
+    ButtonText: ({children}: {children: React.ReactNode}) => children,
+  }
+})
+const mockOpen = jest.fn()
+jest.mock('#/components/Dialog', () => ({
+  useDialogControl: () => ({open: mockOpen}),
 }))
+jest.mock('../AppDialog', () => ({AppDialog: () => null}))
 jest.mock('#/components/Link', () => {
   const {Pressable, Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
@@ -123,34 +152,29 @@ it('shows the name, category, description and followers', () => {
   expect(screen.getByText('42 followers on Bluesky')).toBeTruthy()
 })
 
-it('opens the profile from the name and the app from one button', () => {
+it('opens the profile from the name and the details sheet from one button', () => {
   render(<AppCardCover metric={metric} app={app} focusProps={focusProps} />)
 
   const profile = screen.getByTestId('featuredAppProfile')
-  const visit = screen.getByTestId('featuredAppVisit')
+  const details = screen.getByTestId('featuredAppDetails')
   expect(profile).toHaveTextContent(/Test app/)
   expect(profile.props.accessibilityValue).toEqual({text: '/profile/app.test'})
-  expect(visit).toHaveTextContent('Open')
-  expect(visit.props.accessibilityValue).toEqual({text: app.url})
+  expect(details).toHaveTextContent('Details')
 
-  fireEvent.press(visit)
+  fireEvent.press(details)
   fireEvent.press(profile)
-  const context = {
-    tab: 'combined',
-    surface: 'tab',
-    ...metric,
-    source: 'featuredCard',
-  }
+  expect(mockOpen).toHaveBeenCalledTimes(1)
+  const context = {tab: 'combined', surface: 'tab', ...metric}
   expect(mockMetric.mock.calls).toEqual([
-    ['atmosphere:app:websitePressed', context],
-    ['atmosphere:app:profilePressed', context],
+    ['atmosphere:app:detailsOpened', context],
+    ['atmosphere:app:profilePressed', {...context, source: 'featuredCard'}],
   ])
 })
 
-it('hides the button when the app has no website', () => {
+it('keeps the details button when the app has no website', () => {
   render(<AppCardCover metric={metric} app={{...app, url: undefined}} />)
 
-  expect(screen.queryByTestId('featuredAppVisit')).toBeNull()
+  expect(screen.getByTestId('featuredAppDetails')).toBeTruthy()
   expect(screen.getByTestId('featuredAppProfile')).toBeTruthy()
 })
 
@@ -159,7 +183,7 @@ it('keeps the name unlinked when the app has no profile', () => {
 
   expect(screen.getByText('Test app')).toBeTruthy()
   expect(screen.queryByTestId('featuredAppProfile')).toBeNull()
-  expect(screen.getByTestId('featuredAppVisit')).toBeTruthy()
+  expect(screen.getByTestId('featuredAppDetails')).toBeTruthy()
 })
 
 it('renders nothing for an app without a title', () => {

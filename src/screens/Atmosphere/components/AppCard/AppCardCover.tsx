@@ -9,7 +9,8 @@ import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
 import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 import {useImageTintColor} from '#/components/atmosphere/edgeColor'
-import {ButtonText} from '#/components/Button'
+import {Button, ButtonText} from '#/components/Button'
+import {useDialogControl} from '#/components/Dialog'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Link} from '#/components/Link'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
@@ -18,6 +19,7 @@ import {useAnalytics} from '#/analytics'
 import {type app} from '#/lexicons'
 import {AppFollowers} from './AppCardParts'
 import {useAtmosphereAppCategories} from './appCategories'
+import {AppDialog} from './AppDialog'
 
 const LOGO_SIZE = 48
 const LOGO_SHADOW = '0 2px 8px rgba(0, 0, 0, 0.3)'
@@ -35,7 +37,7 @@ const BANNER_OPACITY = 0.6
  * and the details sit over it. The card is a dark tint of the logo's color,
  * and the banner only lends it light and shade, so banners of every kind end
  * up looking like they belong to their app. The logo and name open the app's
- * profile, and one button opens the app.
+ * profile, and one button opens the app's detail sheet.
  */
 export function AppCardCover({
   app,
@@ -57,13 +59,22 @@ export function AppCardCover({
   const metricContext = useAtmosphereMetricContext()
   const categories = useAtmosphereAppCategories()
   const category = categories.find(({key}) => key === app.category)?.label
-  const logPress = (
-    event: 'atmosphere:app:websitePressed' | 'atmosphere:app:profilePressed',
-  ) => {
+  const control = useDialogControl()
+  const logProfilePress = () => {
     if (!metricContext) return
-    ax.metric(event, {...metricContext, ...metric, source: 'featuredCard'})
+    ax.metric('atmosphere:app:profilePressed', {
+      ...metricContext,
+      ...metric,
+      source: 'featuredCard',
+    })
   }
-  const {title, url, profile} = app
+  const openDetails = () => {
+    if (metricContext) {
+      ax.metric('atmosphere:app:detailsOpened', {...metricContext, ...metric})
+    }
+    control.open()
+  }
+  const {title, profile} = app
   const tint = useImageTintColor(app.logo)
   /* Until the logo's color is read, and for an app without a logo. */
   const base = tint ?? t.atoms.bg.backgroundColor
@@ -200,8 +211,7 @@ export function AppCardCover({
                 to={makeProfileLink(profile)}
                 label={l`View ${title} profile`}
                 accessibilityHint=""
-                onPress={() => logPress('atmosphere:app:profilePressed')}
-                ref={url ? undefined : focusProps?.focusRef}
+                onPress={logProfilePress}
                 tabIndex={focusProps?.tabIndex}
                 onFocus={focusProps?.onFocus}>
                 {identity}
@@ -221,30 +231,28 @@ export function AppCardCover({
               <View style={[a.flex_1]}>
                 <AppFollowers profile={profile} color={subtleColor} />
               </View>
-              {url ? (
-                <Link
-                  testID="featuredAppVisit"
-                  to={url}
-                  label={l`Visit the ${title} website`}
-                  size="small"
-                  color="secondary_inverted"
-                  onPress={() => logPress('atmosphere:app:websitePressed')}
-                  ref={focusProps?.focusRef}
-                  tabIndex={focusProps?.tabIndex}
-                  onFocus={focusProps?.onFocus}>
-                  <ButtonText>
-                    {l({
-                      message: 'Open',
-                      comment:
-                        'Button on a featured app that opens the app’s website. Keep it short.',
-                    })}
-                  </ButtonText>
-                </Link>
-              ) : undefined}
+              <Button
+                testID="featuredAppDetails"
+                label={l`View details for ${title}`}
+                size="small"
+                color="secondary_inverted"
+                onPress={openDetails}
+                ref={focusProps?.focusRef}
+                tabIndex={focusProps?.tabIndex}
+                onFocus={focusProps?.onFocus}>
+                <ButtonText>
+                  {l({
+                    message: 'Details',
+                    comment:
+                      'Button on a featured app that opens a sheet with the app’s details and website. Keep it short.',
+                  })}
+                </ButtonText>
+              </Button>
             </View>
           </View>
         </View>
       </View>
+      <AppDialog control={control} app={app} metric={metric} />
     </ThemeProvider>
   )
 }
