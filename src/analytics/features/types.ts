@@ -27,6 +27,7 @@ export enum Features {
   PostImageEnable = 'post_image:enable',
   WebListVirtualizationEnable = 'web_list:virtualization:enable',
   PostEditingEnable = 'post_editing:enable',
+  PollsEnable = 'polls:enable',
 
   // values
   StarterPacksConfig = 'starter_packs:config',

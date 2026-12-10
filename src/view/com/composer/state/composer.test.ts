@@ -1,4 +1,4 @@
-import {composerReducer, createComposerState} from './composer'
+import {composerReducer, createComposerState, type PostAction} from './composer'
 
 jest.mock('#/state/gallery', () => ({
   createInitialImages: jest.fn(),
@@ -55,6 +55,40 @@ describe('composerReducer', () => {
       expect(nextState.thread.posts[2].id).not.toBe(lastPostId)
       expect(nextState.thread.posts[3].id).toBe(lastPostId)
       expect(nextState.mutableNeedsFocusActive).toBe(true)
+    })
+  })
+
+  describe('poll', () => {
+    function updatePost(
+      state: ReturnType<typeof createState>,
+      postAction: PostAction,
+    ) {
+      return composerReducer(state, {
+        type: 'update_post',
+        postId: state.thread.posts[0].id,
+        postAction,
+      })
+    }
+
+    it('ignores embeds added while a poll is attached', () => {
+      let state = updatePost(createState(), {type: 'poll_add'})
+      state = updatePost(state, {
+        type: 'embed_add_uri',
+        uri: 'https://example.com',
+      })
+
+      expect(state.thread.posts[0].poll).toBeDefined()
+      expect(state.thread.posts[0].embed.link).toBeUndefined()
+    })
+
+    it('does not add a poll to a post with an embed', () => {
+      let state = updatePost(createState(), {
+        type: 'embed_add_uri',
+        uri: 'https://example.com',
+      })
+      state = updatePost(state, {type: 'poll_add'})
+
+      expect(state.thread.posts[0].poll).toBeUndefined()
     })
   })
 })
