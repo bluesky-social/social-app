@@ -7875,8 +7875,8 @@ msgid "If you have your own domain, you can use that as your handle. This lets y
 msgstr "Om du har en egen domän kan du använda den som ditt användarnamn. Det gör det möjligt för dig att själv verifiera din identitet. <0>Läs mer här.</0>"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:113
-msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>content and media</0> settings."
-msgstr ""
+msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
+msgstr "Om du vill kan du inaktivera visningsantalen nedan. Du kan återaktivera dem när som helst i dina inställningar för <0>Innehåll och media</0>."
 
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
 msgid "If you need to update your email, <0>click here</0>."

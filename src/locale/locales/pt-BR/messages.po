@@ -8,7 +8,7 @@ msgstr ""
 "Language: pt\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-10 18:19\n"
+"PO-Revision-Date: 2026-12-10 19:04\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese, Brazilian\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -453,7 +453,7 @@ msgstr "{0}, {1} e {memberCount, plural, one {mais #} other {mais #}} adicionado
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:94
 msgid "{0}, {percentLabel}"
-msgstr ""
+msgstr "{0}, {percentLabel}"
 
 #. placeholder {0}: feed.displayName
 #. placeholder {1}: sanitizeHandle(feed.creatorHandle, '@')
@@ -563,17 +563,17 @@ msgstr "{accountCount, plural, one {# conta} other {# contas}}, {feedCount, plur
 #. Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.
 #: src/components/atmosphere/Likes/LikeButton.tsx:166
 msgid "{action}, {countLabel}"
-msgstr ""
+msgstr "{action}, {countLabel}"
 
 #. Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:58
 msgid "{actor} and {secondActor} recommended an article"
-msgstr ""
+msgstr "{actor} e {secondActor} recomendaram um artigo"
 
 #. Two people subscribed to a publication, e.g. "Eric and Dan subscribed to a publication". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:96
 msgid "{actor} and {secondActor} subscribed to a publication"
-msgstr ""
+msgstr "{actor} e {secondActor} se inscreveram em uma publicação"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:65
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
@@ -7875,7 +7875,7 @@ msgid "If you have your own domain, you can use that as your handle. This lets y
 msgstr "Se você tem um domínio próprio, você pode usá-lo como seu nome de usuário. Isso permite que você auto-verifique a sua identidade. <0>Saiba mais aqui.</0>"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:113
-msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>content and media</0> settings."
+msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
 msgstr ""
 
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
