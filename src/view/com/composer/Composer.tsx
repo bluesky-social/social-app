@@ -1865,6 +1865,9 @@ let ComposerPost = memo(function ComposerPost({
           onChangeOption={(optionId, text) =>
             dispatchPost({type: 'poll_update_option', optionId, text})
           }
+          onReorderOptions={optionIds =>
+            dispatchPost({type: 'poll_reorder_options', optionIds})
+          }
           onRemove={() => dispatchPost({type: 'poll_remove'})}
         />
       )}

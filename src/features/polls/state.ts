@@ -44,6 +44,21 @@ export function updatePollOption(
   }
 }
 
+/**
+ * Options missing from `ids` keep their place at the end, since a drag can
+ * commit after an option was added or removed.
+ */
+export function reorderPollOptions(poll: PollDraft, ids: string[]): PollDraft {
+  const byId = new Map(poll.options.map(o => [o.id, o]))
+  const listed = new Set(ids)
+  return {
+    options: [
+      ...ids.flatMap(id => byId.get(id) ?? []),
+      ...poll.options.filter(o => !listed.has(o.id)),
+    ],
+  }
+}
+
 export function hasPollContent(poll: PollDraft) {
   return poll.options.some(o => o.text.trim().length > 0)
 }
