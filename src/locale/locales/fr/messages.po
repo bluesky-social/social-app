@@ -8,7 +8,7 @@ msgstr ""
 "Language: fr\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-09 20:55\n"
+"PO-Revision-Date: 2026-12-10 18:19\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -110,7 +110,7 @@ msgstr "(post cité)"
 #. placeholder {0}: poll.totalVotes
 #: src/features/polls/PollCard.tsx:152
 msgid "{0, plural, one {{formattedVotes} vote} other {{formattedVotes} votes}}"
-msgstr ""
+msgstr "{0, plural, one {{formattedVotes} vote} other {{formattedVotes} votes}}"
 
 #. placeholder {0}: labels.length
 #: src/components/moderation/LabelsOnMe.tsx:57
@@ -453,7 +453,7 @@ msgstr "{0}, {1} et {memberCount, plural, one {# autre} other {# autres}} ajout�
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:94
 msgid "{0}, {percentLabel}"
-msgstr ""
+msgstr "{0}, {percentLabel}"
 
 #. placeholder {0}: feed.displayName
 #. placeholder {1}: sanitizeHandle(feed.creatorHandle, '@')
@@ -730,7 +730,7 @@ msgstr "{date} à {time}"
 
 #: src/features/polls/PollCard.tsx:191
 msgid "{daysLeft, plural, one {# day left} other {# days left}}"
-msgstr ""
+msgstr "{daysLeft, plural, one {# jour restant} other {# jours restants}}"
 
 #: src/features/editPost/EditPostMenuItem.tsx:66
 msgid "{daysLeft, plural, one {You can edit posts in # day} other {You can edit posts in # days}}"
@@ -818,7 +818,7 @@ msgstr "{hours, plural, one {# heure} other {# heures}}"
 
 #: src/features/polls/PollCard.tsx:194
 msgid "{hoursLeft, plural, one {# hour left} other {# hours left}}"
-msgstr ""
+msgstr "{hoursLeft, plural, one {# heure restante} other {# heures restantes}}"
 
 #. Badge indicating post count in a thread, e.g., the 3rd post of 5 total is '3/5'
 #: src/screens/PostThread/components/ThreadItemPostNumber.tsx:145
@@ -2311,7 +2311,7 @@ msgstr "Une erreur s’est produite. {0}"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:108
 msgid "An estimate of how many times people saw your post on Bluesky. No one else can see this number."
-msgstr ""
+msgstr "Une estimation d’à quel point votre post a été vu sur les applis de Bluesky. Personne d’autre ne peut voir ce compteur."
 
 #: src/components/contacts/components/HeroImage.tsx:28
 #: src/components/dialogs/nuxs/FindContactsAnnouncement.tsx:79
@@ -4038,11 +4038,11 @@ msgstr "Fermer le menu"
 #: src/features/polls/PollCard.tsx:169
 #: src/features/polls/PollCard.tsx:179
 msgid "Close poll"
-msgstr ""
+msgstr "Clore le sondage"
 
 #: src/features/polls/PollCard.tsx:177
 msgid "Close poll?"
-msgstr ""
+msgstr "Clore le sondage ?"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:171
 msgid "Close scanner"
@@ -4414,7 +4414,7 @@ msgstr "Copier"
 
 #: src/components/RichTextTag.tsx:62
 msgid "Copy {display}"
-msgstr ""
+msgstr "Copier {display}"
 
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:197
 msgid "Copy App Password"
@@ -5645,7 +5645,7 @@ msgstr "Édition des posts"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
 msgid "Edit Posts"
-msgstr ""
+msgstr "Éditer des posts"
 
 #: src/screens/Profile/Header/EditProfileDialog.tsx:372
 #: src/screens/Profile/Header/EditProfileDialog.tsx:379
@@ -5865,7 +5865,7 @@ msgstr "FINIE"
 
 #: src/features/polls/PollCard.tsx:163
 msgid "Ends voting now and shows the final results"
-msgstr ""
+msgstr "Met fin au vote maintenant et affiche les résultats finaux"
 
 #: src/view/com/composer/videos/SubtitleDialog.tsx:200
 msgid "Ensure you have selected a language for each caption file."
@@ -6682,7 +6682,7 @@ msgstr "Filtres"
 
 #: src/features/polls/PollCard.tsx:157
 msgid "Final results"
-msgstr ""
+msgstr "Résultats finaux"
 
 #: src/screens/Onboarding/StepFinished/index.tsx:341
 msgid "Finalizing"
@@ -6691,7 +6691,7 @@ msgstr "Finalisation"
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
 msgctxt "edit posts announcement"
 msgid "Finally"
-msgstr ""
+msgstr "Enfin"
 
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:146
 msgid "Finally!"
@@ -7261,7 +7261,7 @@ msgstr "C’est parti"
 
 #: src/features/appQrCard/index.tsx:203
 msgid "Get the Bluesky app"
-msgstr ""
+msgstr "Télécharger l’appli. Bluesky"
 
 #: src/components/MediaPreview.tsx:188
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
@@ -7876,7 +7876,7 @@ msgstr "Si vous possédez votre propre domaine, vous pouvez l’utiliser comme p
 
 #: src/screens/PostThread/components/PostViewCount.tsx:113
 msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
-msgstr ""
+msgstr "Si vous préférez, vous pouvez désactiver les compteurs de vues ci-dessous. Vous pouvez les réactiver à tout moment depuis vos paramètres <0>Contenu et médias</0>."
 
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
 msgid "If you need to update your email, <0>click here</0>."
@@ -8168,7 +8168,7 @@ msgstr "Et voici les discussions de groupe"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
 msgid "Introducing post editing"
-msgstr ""
+msgstr "Voici l’édition de posts"
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:38
 msgid "Introducing saved posts AKA bookmarks"
@@ -8628,7 +8628,7 @@ msgstr "devant vous dans la file."
 
 #: src/features/polls/PollCard.tsx:196
 msgid "Less than an hour left"
-msgstr ""
+msgstr "Moins d’une heure restante"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:352
 msgid "Let me choose"
@@ -10093,7 +10093,7 @@ msgstr "Personne ne peut envoyer de message"
 
 #: src/features/polls/PollCard.tsx:178
 msgid "No one will be able to vote once it’s closed. Everyone will be able to see the final results."
-msgstr ""
+msgstr "Plus personne ne pourra voter une fois le sondage clos. Tout le monde pourra voir les résultats finaux."
 
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:22
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:27
@@ -10899,7 +10899,7 @@ msgstr "Ouvre ce profil"
 
 #: src/screens/Post/PostEditHistory.tsx:70
 msgid "Opens your beta features settings"
-msgstr ""
+msgstr "Ouvre les paramètres des fonctionnalités bêta"
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
 msgid "Opt out"
@@ -11460,7 +11460,7 @@ msgstr "Politique"
 
 #: src/features/polls/PollCard.tsx:75
 msgid "Poll options"
-msgstr ""
+msgstr "Options du sondage"
 
 #. Recommendation reason: this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:110
@@ -11639,7 +11639,7 @@ msgstr "Post désépinglé"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:105
 msgid "Post view count"
-msgstr ""
+msgstr "Compteur de vues du post"
 
 #. Name for a feature flag
 #: src/analytics/features/index.ts:148
@@ -11652,7 +11652,7 @@ msgstr "Le post a été édité après avoir été cité"
 
 #: src/components/RichTextTag.tsx:61
 msgid "Post with {display}"
-msgstr ""
+msgstr "Poster avec {display}"
 
 #. Shown in place of the text of a post that has no text, only images, video, a link or a quoted post
 #: src/screens/Notifications/components/NotificationItem/Item/post.tsx:214
@@ -11918,7 +11918,7 @@ msgstr "Code QR a été téléchargé !"
 
 #: src/features/appQrCard/index.tsx:209
 msgid "QR code linking to this page in the Bluesky app"
-msgstr ""
+msgstr "QR code renvoyant vers cette page dans l’appli. Bluesky"
 
 #: src/components/StarterPack/QrCodeDialog.tsx:116
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:99
@@ -13220,7 +13220,7 @@ msgstr "Scanner un QR code"
 
 #: src/features/appQrCard/index.tsx:210
 msgid "Scan with your phone camera to open this page on your phone"
-msgstr ""
+msgstr "Scannez ce code avec votre appareil photo pour ouvrir cette page sur votre téléphone"
 
 #. placeholder {0}: i18n.date(new Date(enforcement.expiresAt), { dateStyle: 'medium', timeStyle: 'short', })
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:132
@@ -13440,7 +13440,7 @@ msgstr "Voir ce guide"
 #: src/screens/Settings/ContentAndMediaSettings.tsx:135
 #: src/screens/Settings/ContentAndMediaSettings.tsx:142
 msgid "See view counts on your posts"
-msgstr ""
+msgstr "Voir les compteurs de vues sous vos posts"
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/Scrubber.tsx:196
 msgid "Seek slider. Use the arrow keys to seek forwards and backwards, and space to play/pause"
@@ -15426,7 +15426,7 @@ msgstr "Il y a eu un problème lors de la suppression de ce fil d’actu. Vérif
 #: src/screens/PostThread/components/PostViewCount.tsx:47
 #: src/screens/Settings/ContentAndMediaSettings.tsx:57
 msgid "There was an issue saving your preference. Please try again."
-msgstr ""
+msgstr "Un problème est survenu lors de l’enregistrement de votre préférence. Veuillez réessayer."
 
 #: src/screens/CustomFeed/components/CustomFeedHeader.tsx:145
 #: src/view/com/posts/FeedShutdownMsg.tsx:53
@@ -16207,7 +16207,7 @@ msgstr "Deux"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
-msgstr ""
+msgstr "Deux mains qui tiennent un post imprimé. Une main en barre une ligne avec un crayon rouge tandis qu’elle écrit une nouvelle ligne en dessous."
 
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:67
 msgid "Two-factor authentication (2FA)"
@@ -16219,7 +16219,7 @@ msgstr "Type :"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
-msgstr ""
+msgstr "Une faute de frappe ? Un changement d’avis de dernière minute ? Corrigez ça sans devoir supprimer et reprendre de zéro."
 
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:87
 msgid "Unable to access location. You'll need to visit your system settings to enable location services for Bluesky."
@@ -17331,7 +17331,7 @@ msgstr "Volume"
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:93
 msgid "Vote for {0}"
-msgstr ""
+msgstr "Voter pour {0}"
 
 #: src/components/moderation/LabelPreference.tsx:142
 #: src/lib/moderation/useLabelBehaviorDescription.ts:20

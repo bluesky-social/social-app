@@ -8,7 +8,7 @@ msgstr ""
 "Language: hu\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-09 20:55\n"
+"PO-Revision-Date: 2026-12-10 18:19\n"
 "Last-Translator: \n"
 "Language-Team: Hungarian\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -4414,7 +4414,7 @@ msgstr "Másolás"
 
 #: src/components/RichTextTag.tsx:62
 msgid "Copy {display}"
-msgstr ""
+msgstr "A(z) {display} címke másolása"
 
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:197
 msgid "Copy App Password"
@@ -5645,7 +5645,7 @@ msgstr "Bejegyzések szerkesztése"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
 msgid "Edit Posts"
-msgstr ""
+msgstr "Bejegyzések szerkesztése"
 
 #: src/screens/Profile/Header/EditProfileDialog.tsx:372
 #: src/screens/Profile/Header/EditProfileDialog.tsx:379
@@ -6691,7 +6691,7 @@ msgstr "Befejezés folyamatban…"
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
 msgctxt "edit posts announcement"
 msgid "Finally"
-msgstr ""
+msgstr "Végre!"
 
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:146
 msgid "Finally!"
@@ -7261,7 +7261,7 @@ msgstr "Rendben"
 
 #: src/features/appQrCard/index.tsx:203
 msgid "Get the Bluesky app"
-msgstr ""
+msgstr "A Bluesky alkalmazás letöltése"
 
 #: src/components/MediaPreview.tsx:188
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
@@ -8168,7 +8168,7 @@ msgstr "Bemutatjuk a csoportbeszélgetéseket"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
 msgid "Introducing post editing"
-msgstr ""
+msgstr "Mostantól lehetséges bejegyzéseket szerkeszteni"
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:38
 msgid "Introducing saved posts AKA bookmarks"
@@ -11224,7 +11224,7 @@ msgstr "Kitűzés a kezdőoldalra"
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:550
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:555
 msgid "Pin to your profile"
-msgstr "Kitűzés a profilodra"
+msgstr "Kitűzés a saját profilra"
 
 #: src/view/com/posts/PostFeedReason.tsx:118
 msgid "Pinned"
@@ -11652,7 +11652,7 @@ msgstr "Ezt a bejegyzést idézés után szerkesztették"
 
 #: src/components/RichTextTag.tsx:61
 msgid "Post with {display}"
-msgstr ""
+msgstr "Bejegyzés létrehozása a(z) {display} címkével"
 
 #. Shown in place of the text of a post that has no text, only images, video, a link or a quoted post
 #: src/screens/Notifications/components/NotificationItem/Item/post.tsx:214
@@ -11918,7 +11918,7 @@ msgstr "A QR-kód letöltése megtörtént"
 
 #: src/features/appQrCard/index.tsx:209
 msgid "QR code linking to this page in the Bluesky app"
-msgstr ""
+msgstr "QR-kód, amely erre az oldalra mutat a Bluesky alkalmazásban"
 
 #: src/components/StarterPack/QrCodeDialog.tsx:116
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:99
@@ -13220,7 +13220,7 @@ msgstr "QR-kód beolvasása"
 
 #: src/features/appQrCard/index.tsx:210
 msgid "Scan with your phone camera to open this page on your phone"
-msgstr ""
+msgstr "Olvasd be a mobiltelefonod kamerájával ezt a vonalkódot, hogy megnyithasd rajta ezt az oldalt"
 
 #. placeholder {0}: i18n.date(new Date(enforcement.expiresAt), { dateStyle: 'medium', timeStyle: 'short', })
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:132
@@ -16209,7 +16209,7 @@ msgstr "Kettő"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
-msgstr ""
+msgstr "Egy kézben tartott, kinyomtatott bejegyzés, amelyen piros ceruzával ki van húzva egy sor szöveg és egy új sor van alá írva."
 
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:67
 msgid "Two-factor authentication (2FA)"
@@ -16221,7 +16221,7 @@ msgstr "Típus:"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
-msgstr ""
+msgstr "Elírtál valamit? Pontosítanál? Javíts törlés vagy újrakezdés nélkül!"
 
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:87
 msgid "Unable to access location. You'll need to visit your system settings to enable location services for Bluesky."
@@ -16507,7 +16507,7 @@ msgstr "Kitűzés feloldása a kezdőoldalról"
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:550
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:555
 msgid "Unpin from profile"
-msgstr "Kitűzés feloldása a profilodról"
+msgstr "Kitűzés feloldása a saját profilról"
 
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:285
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:288

@@ -68,7 +68,7 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
     flags.isDeclaredUnderAdultAge ||
     count === undefined ||
     !Number.isSafeInteger(count) ||
-    count < 100
+    count < 1
   ) {
     return null
   }

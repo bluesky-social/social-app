@@ -8,7 +8,7 @@ msgstr ""
 "Language: pt\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-09 20:55\n"
+"PO-Revision-Date: 2026-12-10 19:04\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese, Brazilian\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -125,7 +125,7 @@ msgstr "{0, plural, one {# dia} other {# dias}}"
 #. placeholder {0}: profile.followersCount
 #: src/screens/Atmosphere/components/AppCard/AppCardParts.tsx:114
 msgid "{0, plural, one {# follower on Bluesky} other {# followers on Bluesky}}"
-msgstr ""
+msgstr "{0, plural, one {# seguidor no Bluesky} other {# seguidores no Bluesky}}"
 
 #. placeholder {0}: knownFollowers.count
 #: src/screens/Atmosphere/components/AppCard/AppKnownFollowers.tsx:49
@@ -221,7 +221,7 @@ msgstr "{0, plural, one {# item não lido} other {# itens não lidos}}"
 #. placeholder {0}: Math.floor(count / 10) * 10
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:228
 msgid "{0, plural, one {#+ app in the Atmosphere} other {#+ apps in the Atmosphere}}"
-msgstr ""
+msgstr "{0, plural, one {#+ aplicativo na Atmosfera} other {#+ aplicativos na Atmosfera}}"
 
 #. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
 #. placeholder {0}: view.readingTime
@@ -453,7 +453,7 @@ msgstr "{0}, {1} e {memberCount, plural, one {mais #} other {mais #}} adicionado
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:94
 msgid "{0}, {percentLabel}"
-msgstr ""
+msgstr "{0}, {percentLabel}"
 
 #. placeholder {0}: feed.displayName
 #. placeholder {1}: sanitizeHandle(feed.creatorHandle, '@')
@@ -563,17 +563,17 @@ msgstr "{accountCount, plural, one {# conta} other {# contas}}, {feedCount, plur
 #. Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.
 #: src/components/atmosphere/Likes/LikeButton.tsx:166
 msgid "{action}, {countLabel}"
-msgstr ""
+msgstr "{action}, {countLabel}"
 
 #. Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:58
 msgid "{actor} and {secondActor} recommended an article"
-msgstr ""
+msgstr "{actor} e {secondActor} recomendaram um artigo"
 
 #. Two people subscribed to a publication, e.g. "Eric and Dan subscribed to a publication". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:96
 msgid "{actor} and {secondActor} subscribed to a publication"
-msgstr ""
+msgstr "{actor} e {secondActor} se inscreveram em uma publicação"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:65
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
@@ -764,7 +764,7 @@ msgstr ""
 #. Screen reader summary of a photo gallery, e.g. “3 favorites, 12 photos”. Both counts are already translated.
 #: src/components/atmosphere/Gallery/GalleryCountPills.tsx:44
 msgid "{favorites}, {photos}"
-msgstr ""
+msgstr "{favorites}, {photos}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:83
 msgid "{feedCount, plural, one {# feed} other {# feeds}}"
@@ -11491,12 +11491,12 @@ msgstr "Molduras retrato, quadrada e paisagem como filhos simples. As molduras, 
 
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:36
 msgid "Post"
-msgstr "Postar"
+msgstr "Postagem"
 
 #: src/view/com/composer/Composer.tsx:1973
 msgctxt "action"
 msgid "Post"
-msgstr "Postar"
+msgstr ""
 
 #: src/screens/PostThread/index.tsx:578
 msgctxt "description"
