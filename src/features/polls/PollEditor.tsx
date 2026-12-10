@@ -4,6 +4,7 @@ import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {countGraphemes, splitGraphemes} from 'unicode-segmenter/grapheme'
 
+import {isIMEComposing} from '#/lib/ime'
 import {textInputWebEmitter} from '#/view/com/composer/text-input/textInputWebEmitter'
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
@@ -195,9 +196,12 @@ function PollOptionRow({
               IS_WEB
                 ? e => {
                     // Match the post text field's publish shortcut
-                    const {key, metaKey, ctrlKey} =
-                      e.nativeEvent as unknown as KeyboardEvent
-                    if (key === 'Enter' && (metaKey || ctrlKey)) {
+                    const event = e.nativeEvent as unknown as KeyboardEvent
+                    if (isIMEComposing(event)) return
+                    if (
+                      event.key === 'Enter' &&
+                      (event.metaKey || event.ctrlKey)
+                    ) {
                       textInputWebEmitter.emit('publish')
                     }
                   }
