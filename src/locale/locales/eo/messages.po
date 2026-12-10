@@ -8,7 +8,7 @@ msgstr ""
 "Language: eo\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-10 19:04\n"
+"PO-Revision-Date: 2026-12-10 18:31\n"
 "Last-Translator: \n"
 "Language-Team: Esperanto\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -7875,8 +7875,8 @@ msgid "If you have your own domain, you can use that as your handle. This lets y
 msgstr "Se vi havas vian propran domajnon, vi povas uzi ĝin kiel vian identigilon. Ĉi tio permesas al vi aŭtentikigi vin mem. <0>Eksciu pli.</0>"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:113
-msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
-msgstr "Vi povas laŭvole malŝalti la vid-nombron ĉi-sube. Vi povas reŝalti ĝin ĉe viaj agordoj pri <0>Enhavo kaj aŭdvidaĵoj</0>."
+msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>content and media</0> settings."
+msgstr ""
 
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
 msgid "If you need to update your email, <0>click here</0>."
@@ -8168,7 +8168,7 @@ msgstr "Ni prezentas grupajn babilejojn"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
 msgid "Introducing post editing"
-msgstr "Ni enkondukas la eblon redakti afiŝojn"
+msgstr ""
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:38
 msgid "Introducing saved posts AKA bookmarks"
@@ -11652,7 +11652,7 @@ msgstr "La afiŝo estis redaktita post ĝi estis citita"
 
 #: src/components/RichTextTag.tsx:61
 msgid "Post with {display}"
-msgstr "Afiŝo kun {display}"
+msgstr ""
 
 #. Shown in place of the text of a post that has no text, only images, video, a link or a quoted post
 #: src/screens/Notifications/components/NotificationItem/Item/post.tsx:214
@@ -11918,7 +11918,7 @@ msgstr "QR-kodo estis elŝutita!"
 
 #: src/features/appQrCard/index.tsx:209
 msgid "QR code linking to this page in the Bluesky app"
-msgstr "QR-kodo kondukos vin al ĉi tiu paĝo en la apo Bluesky"
+msgstr ""
 
 #: src/components/StarterPack/QrCodeDialog.tsx:116
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:99
@@ -13220,7 +13220,7 @@ msgstr "Skani QR-kodon"
 
 #: src/features/appQrCard/index.tsx:210
 msgid "Scan with your phone camera to open this page on your phone"
-msgstr "Skanu per la kamerao por malfermi ĉi tiun paĝon en via telefono"
+msgstr ""
 
 #. placeholder {0}: i18n.date(new Date(enforcement.expiresAt), { dateStyle: 'medium', timeStyle: 'short', })
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:132
@@ -16207,7 +16207,7 @@ msgstr "Du"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
-msgstr "Du manoj tenantaj printitan afiŝon. Unu mano trastrekas linion de la afiŝo per ruĝa krajono kaj skribas novan linion sube."
+msgstr ""
 
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:67
 msgid "Two-factor authentication (2FA)"

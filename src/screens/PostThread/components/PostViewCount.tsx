@@ -118,7 +118,7 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
                 label={l`Content and media`}
                 style={[a.text_md, a.leading_snug]}
                 {...createStaticClickIfUnmodified(onOpenSettings)}>
-                Content and media
+                content and media
               </InlineLinkText>{' '}
               settings.
             </Trans>
