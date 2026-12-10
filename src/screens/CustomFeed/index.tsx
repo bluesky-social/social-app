@@ -31,7 +31,7 @@ import {ErrorScreen} from '#/view/com/util/error/ErrorScreen'
 import {FAB} from '#/view/com/util/fab/FAB'
 import {type ListRef} from '#/view/com/util/List'
 import {LoadLatestBtn} from '#/view/com/util/load-latest/LoadLatestBtn'
-import {useTheme} from '#/alf'
+import {atoms as a, native, useTheme} from '#/alf'
 import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons/EditBig'
 import {HashtagWide_Stroke1_Corner0_Rounded as HashtagWideIcon} from '#/components/icons/Hashtag'
 import * as Layout from '#/components/Layout'
@@ -190,6 +190,7 @@ export function CustomFeedScreenInner({
       <FeedFeedbackProvider value={feedFeedback}>
         <PostFeed
           enabled
+          style={native(a.flex_1)}
           description={isTrending ? feedInfo.description : undefined}
           feed={feed}
           feedParams={feedParams}
