@@ -8,7 +8,7 @@ msgstr ""
 "Language: ca\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-09 20:55\n"
+"PO-Revision-Date: 2026-12-10 18:19\n"
 "Last-Translator: \n"
 "Language-Team: Catalan\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -110,7 +110,7 @@ msgstr "(publicació citada)"
 #. placeholder {0}: poll.totalVotes
 #: src/features/polls/PollCard.tsx:152
 msgid "{0, plural, one {{formattedVotes} vote} other {{formattedVotes} votes}}"
-msgstr ""
+msgstr "{0, plural, one {{formattedVotes} vot} other {{formattedVotes} vots}}"
 
 #. placeholder {0}: labels.length
 #: src/components/moderation/LabelsOnMe.tsx:57
@@ -453,7 +453,7 @@ msgstr "{0}, {1} i {memberCount, plural, one {# altre} other {# altres}} s'han a
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:94
 msgid "{0}, {percentLabel}"
-msgstr ""
+msgstr "{0}, {percentLabel}"
 
 #. placeholder {0}: feed.displayName
 #. placeholder {1}: sanitizeHandle(feed.creatorHandle, '@')
@@ -730,11 +730,11 @@ msgstr "{date} a {time}"
 
 #: src/features/polls/PollCard.tsx:191
 msgid "{daysLeft, plural, one {# day left} other {# days left}}"
-msgstr ""
+msgstr "{daysLeft, plural, one {Queda # dia} other {Queden # dies}}"
 
 #: src/features/editPost/EditPostMenuItem.tsx:66
 msgid "{daysLeft, plural, one {You can edit posts in # day} other {You can edit posts in # days}}"
-msgstr ""
+msgstr "{daysLeft, plural, one {Pots editar les publicacions en # dia} other {Pots editar les publicacions en # dies}}"
 
 #: src/screens/ModerationInbox/Notice.tsx:411
 msgid "{detailsLength} of {MAX_REPORT_REASON_GRAPHEME_LENGTH} characters used"
@@ -818,7 +818,7 @@ msgstr "{hours, plural, one {# hora} other {# hores}}"
 
 #: src/features/polls/PollCard.tsx:194
 msgid "{hoursLeft, plural, one {# hour left} other {# hours left}}"
-msgstr ""
+msgstr "{hoursLeft, plural, one {# hora restant} other {# hores restants}}"
 
 #. Badge indicating post count in a thread, e.g., the 3rd post of 5 total is '3/5'
 #: src/screens/PostThread/components/ThreadItemPostNumber.tsx:145
@@ -1109,11 +1109,11 @@ msgstr "{replierDisplayName} t'ha respost"
 
 #: src/screens/Post/PostEditHistory.tsx:280
 msgid "{replyCount, plural, one {# reply} other {# replies}}"
-msgstr ""
+msgstr "{replyCount, plural, one {# resposta} other {# respostes}}"
 
 #: src/screens/Post/PostEditHistory.tsx:286
 msgid "{repostCount, plural, one {# repost} other {# reposts}}"
-msgstr ""
+msgstr "{repostCount, plural, one {# republicació} other {# republicacions}}"
 
 #. The number of requests to join a group chat.
 #: src/screens/Messages/ConversationSettings/MembersAndRequests.tsx:61
@@ -1678,7 +1678,7 @@ msgstr "Compte suspès"
 
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:94
 msgid "Account suspension unchanged"
-msgstr ""
+msgstr "Suspensió del compte sense canvis"
 
 #: src/screens/ModerationInbox/components/util/reportActionLabel.ts:32
 #: src/screens/ModerationInbox/components/util/reportedSubjectStatus.ts:18
@@ -2216,7 +2216,7 @@ msgstr "El text alternatiu descriu les imatges per a les persones cegues o amb p
 
 #: src/screens/Post/PostEditHistory.tsx:223
 msgid "ALT text edited"
-msgstr ""
+msgstr "S'ha editat el text alternatiu"
 
 #. placeholder {0}: i18n.number(MAX_ALT_TEXT)
 #: src/view/com/composer/GifAltText.tsx:221
@@ -2311,7 +2311,7 @@ msgstr "S'ha produït un error. {0}"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:108
 msgid "An estimate of how many times people saw your post on Bluesky. No one else can see this number."
-msgstr ""
+msgstr "Una estimació de quantes vegades la gent ha vist la teva publicació a Bluesky. Ningú més pot veure aquest número."
 
 #: src/components/contacts/components/HeroImage.tsx:28
 #: src/components/dialogs/nuxs/FindContactsAnnouncement.tsx:79
@@ -2523,7 +2523,7 @@ msgstr "Apel·lació resolta"
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:78
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:96
 msgid "Appeal reviewed"
-msgstr ""
+msgstr "Apel·lació revisada"
 
 #: src/screens/ModerationInbox/Notice.tsx:404
 msgid "Appeal submitted"
@@ -2710,7 +2710,7 @@ msgstr "Nuesa artística o no eròtica."
 #. Share menu item that turns the post into a picture to share or save
 #: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:123
 msgid "As image"
-msgstr ""
+msgstr "Com a imatge"
 
 #: src/screens/Settings/components/PwiOptOut.tsx:90
 #: src/screens/Settings/components/PwiOptOut.tsx:94
@@ -2746,7 +2746,7 @@ msgstr "Atmosphere"
 #: src/analytics/features/index.ts:96
 #: src/screens/Atmosphere/index.tsx:54
 msgid "Atmosphere Screen"
-msgstr ""
+msgstr "Pantalla Atmosphere"
 
 #: src/screens/Atmosphere/components/AppCard/appCategories.ts:16
 msgid "Audio"
@@ -4038,11 +4038,11 @@ msgstr "Tanca el menú"
 #: src/features/polls/PollCard.tsx:169
 #: src/features/polls/PollCard.tsx:179
 msgid "Close poll"
-msgstr ""
+msgstr "Tanca l'enquesta"
 
 #: src/features/polls/PollCard.tsx:177
 msgid "Close poll?"
-msgstr ""
+msgstr "Vols tancar l'enquesta?"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:171
 msgid "Close scanner"
@@ -4074,7 +4074,7 @@ msgstr "Tanca l'editor de la publicació i descarta l'esborrany"
 
 #: src/features/editPost/EditPostComposer.tsx:295
 msgid "Closes the editor and discards your changes"
-msgstr ""
+msgstr "Tanca l'editor i descarta els canvis"
 
 #: src/screens/Notifications/components/NotificationItem/Item/group.tsx:286
 #: src/screens/Notifications/components/NotificationItem/Item/group.tsx:493
@@ -4414,7 +4414,7 @@ msgstr "Copia"
 
 #: src/components/RichTextTag.tsx:62
 msgid "Copy {display}"
-msgstr ""
+msgstr "Copia {display}"
 
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:197
 msgid "Copy App Password"
@@ -5527,7 +5527,7 @@ msgstr "Edita {0}"
 
 #: src/features/editPost/EditPostComposer.tsx:565
 msgid "Edit alt text"
-msgstr ""
+msgstr "Edita el text alternatiu"
 
 #: src/view/com/util/UserAvatar.tsx:465
 #: src/view/com/util/UserBanner.tsx:132
@@ -5545,7 +5545,7 @@ msgstr "Edita el nom del grup"
 
 #: src/screens/Post/PostEditHistory.tsx:64
 msgid "Edit history"
-msgstr ""
+msgstr "Historial d'edicions"
 
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:86
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:90
@@ -5617,12 +5617,12 @@ msgstr "Edita les persones"
 #: src/features/editPost/EditPostMenuItem.tsx:39
 #: src/features/editPost/EditPostMenuItem.tsx:48
 msgid "Edit post"
-msgstr ""
+msgstr "Edita la publicació"
 
 #: src/features/editPost/EditPostComposer.tsx:332
 msgctxt "action"
 msgid "Edit post"
-msgstr ""
+msgstr "Edita la publicació"
 
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:113
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:262
@@ -5631,21 +5631,21 @@ msgstr "Edita les preferències de les interaccions a la publicació"
 
 #: src/features/editPost/EditPostComposer.tsx:372
 msgid "Edit post text"
-msgstr ""
+msgstr "Edita el text de la publicació"
 
 #. placeholder {0}: formatTimeRemaining(state.timeRemaining)
 #: src/features/editPost/EditPostMenuItem.tsx:18
 msgid "Edit post, {0} left"
-msgstr ""
+msgstr "Edita la publicació, en queden {0}"
 
 #. Name for a feature flag
 #: src/analytics/features/index.ts:164
 msgid "Edit posts"
-msgstr ""
+msgstr "Edita les publicacions"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
 msgid "Edit Posts"
-msgstr ""
+msgstr "Edita les publicacions"
 
 #: src/screens/Profile/Header/EditProfileDialog.tsx:372
 #: src/screens/Profile/Header/EditProfileDialog.tsx:379
@@ -5695,12 +5695,12 @@ msgstr "Edita el teu Starter Pack"
 #: src/components/Post/Edited.tsx:102
 #: src/screens/Post/PostEditHistory.tsx:98
 msgid "Edited"
-msgstr ""
+msgstr "Editat"
 
 #: src/components/Post/Edited.tsx:51
 #: src/components/Post/Edited.tsx:78
 msgid "Edited, view edit history"
-msgstr ""
+msgstr "Editat, mostra l'historial d'edicions"
 
 #: src/lib/interests.ts:59
 msgid "Education"
@@ -5865,7 +5865,7 @@ msgstr "FINALITZAT"
 
 #: src/features/polls/PollCard.tsx:163
 msgid "Ends voting now and shows the final results"
-msgstr ""
+msgstr "Finalitza la votació ara i mostra els resultats finals"
 
 #: src/view/com/composer/videos/SubtitleDialog.tsx:200
 msgid "Ensure you have selected a language for each caption file."
@@ -6115,7 +6115,7 @@ msgstr "Explora"
 #. Description of a feature flag (Atmosphere Screen)
 #: src/analytics/features/index.ts:102
 msgid "Explore apps and activity from across the Atmosphere."
-msgstr ""
+msgstr "Explora aplicacions i activitat de tota l'Atmosphere."
 
 #: src/components/WelcomeModal.tsx:170
 #: src/components/WelcomeModal.tsx:179
@@ -6682,7 +6682,7 @@ msgstr "Filtres"
 
 #: src/features/polls/PollCard.tsx:157
 msgid "Final results"
-msgstr ""
+msgstr "Resultats finals"
 
 #: src/screens/Onboarding/StepFinished/index.tsx:341
 msgid "Finalizing"
@@ -6691,7 +6691,7 @@ msgstr "Finalitzant"
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
 msgctxt "edit posts announcement"
 msgid "Finally"
-msgstr ""
+msgstr "Per fi"
 
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:146
 msgid "Finally!"
@@ -6780,7 +6780,7 @@ msgstr "Finalitza"
 #. Description of a feature flag (Edit posts)
 #: src/analytics/features/index.ts:170
 msgid "Fix a typo or add alt text in the first five minutes after posting."
-msgstr ""
+msgstr "Corregeix errors o afegeix text alternatiu en els primers cinc minuts d'haver publicat."
 
 #: src/screens/Settings/AppIconSettings/useAppIconSets.ts:149
 msgctxt "Name of app icon variant"
@@ -7261,7 +7261,7 @@ msgstr "Comença"
 
 #: src/features/appQrCard/index.tsx:203
 msgid "Get the Bluesky app"
-msgstr ""
+msgstr "Aconsegueix l'aplicació de Bluesky"
 
 #: src/components/MediaPreview.tsx:188
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
@@ -7578,7 +7578,7 @@ msgstr "Tens un codi?<0>Clica aquí.</0>"
 
 #: src/screens/Atmosphere/index.tsx:174
 msgid "Have some thoughts about the new Atmosphere screens? Share it here!"
-msgstr ""
+msgstr "Tens alguna opinió sobre les noves pantalles d'Atmosphere? Comparteix-la aquí!"
 
 #: src/screens/Signup/StepInfo/index.tsx:338
 msgid "Have we got your location wrong? <0>Tap here to update your location with GPS.</0>"
@@ -7875,7 +7875,7 @@ msgid "If you have your own domain, you can use that as your handle. This lets y
 msgstr "Si tens el teu propi domini, pots utilitzar-lo com a identificador. Això et permet autoverificar la teva identitat – <0>més informació</0>."
 
 #: src/screens/PostThread/components/PostViewCount.tsx:113
-msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
+msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>content and media</0> settings."
 msgstr ""
 
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
@@ -8168,7 +8168,7 @@ msgstr "Presentem els xats de grup"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
 msgid "Introducing post editing"
-msgstr ""
+msgstr "Presentem l'edició de publicacions"
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:38
 msgid "Introducing saved posts AKA bookmarks"
@@ -8429,7 +8429,7 @@ msgstr "Les etiquetes són anotacions sobre els usuaris i el contingut. Poden se
 
 #: src/view/com/composer/labels/LabelsBtn.tsx:130
 msgid "Labels can be added when editing a post, but not removed."
-msgstr ""
+msgstr "Es poden afegir etiquetes en editar una publicació, però no eliminar-les."
 
 #: src/components/moderation/LabelsOnMeDialog.tsx:76
 msgid "Labels on your account"
@@ -8445,7 +8445,7 @@ msgstr "Idioma"
 
 #: src/screens/Post/PostEditHistory.tsx:230
 msgid "Language changed"
-msgstr ""
+msgstr "S'ha canviat l'idioma"
 
 #: src/Navigation.tsx:279
 msgid "Language Settings"
@@ -8628,7 +8628,7 @@ msgstr "queda."
 
 #: src/features/polls/PollCard.tsx:196
 msgid "Less than an hour left"
-msgstr ""
+msgstr "Queda menys d'una hora"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:352
 msgid "Let me choose"
@@ -10093,7 +10093,7 @@ msgstr "Ningú pot enviar missatges"
 
 #: src/features/polls/PollCard.tsx:178
 msgid "No one will be able to vote once it’s closed. Everyone will be able to see the final results."
-msgstr ""
+msgstr "En tancar l'enquesta, ja no es podrà votar i es faran públics els resultats."
 
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:22
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:27
@@ -10788,7 +10788,7 @@ msgstr "Obre un diàleg amb més informació sobre l'Atmosphere"
 
 #: src/screens/Atmosphere/index.tsx:114
 msgid "Opens a feedback form"
-msgstr ""
+msgstr "Obre un formulari de comentaris"
 
 #: src/features/inviteFriends/components/ThemePicker.tsx:40
 msgid "Opens a list of color themes for the QR card"
@@ -10899,7 +10899,7 @@ msgstr "Obre aquest perfil"
 
 #: src/screens/Post/PostEditHistory.tsx:70
 msgid "Opens your beta features settings"
-msgstr ""
+msgstr "Obre la configuració de les funcions beta"
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
 msgid "Opt out"
@@ -10951,7 +10951,7 @@ msgstr "O inicia sessió en un altre dels teus comptes."
 
 #: src/screens/Post/PostEditHistory.tsx:96
 msgid "Original"
-msgstr ""
+msgstr "Original"
 
 #: src/components/OTAChannelNotice.tsx:84
 msgid "OTA channel"
@@ -11460,7 +11460,7 @@ msgstr "Política"
 
 #: src/features/polls/PollCard.tsx:75
 msgid "Poll options"
-msgstr ""
+msgstr "Opcions de l'enquesta"
 
 #. Recommendation reason: this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:110
@@ -11639,7 +11639,7 @@ msgstr "Publicació sense fixar"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:105
 msgid "Post view count"
-msgstr ""
+msgstr "Recompte de visualitzacions de la publicació"
 
 #. Name for a feature flag
 #: src/analytics/features/index.ts:148
@@ -11648,11 +11648,11 @@ msgstr "Recompte de visualitzacions de publicacions"
 
 #: src/components/Post/Embed/index.tsx:442
 msgid "Post was edited after being quoted"
-msgstr ""
+msgstr "La publicació s'ha editat després de ser citada"
 
 #: src/components/RichTextTag.tsx:61
 msgid "Post with {display}"
-msgstr ""
+msgstr "Publicació amb {display}"
 
 #. Shown in place of the text of a post that has no text, only images, video, a link or a quoted post
 #: src/screens/Notifications/components/NotificationItem/Item/post.tsx:214
@@ -11742,7 +11742,7 @@ msgstr "Apel·lació prèvia resolta"
 
 #: src/screens/Post/PostEditHistory.tsx:100
 msgid "Previous edit"
-msgstr ""
+msgstr "Edició prèvia"
 
 #: src/components/Lightbox/Lightbox.web.tsx:203
 msgid "Previous image"
@@ -11918,7 +11918,7 @@ msgstr "Codi QR descarregat!"
 
 #: src/features/appQrCard/index.tsx:209
 msgid "QR code linking to this page in the Bluesky app"
-msgstr ""
+msgstr "Codi QR que enllaça amb aquesta pàgina a l'aplicació Bluesky"
 
 #: src/components/StarterPack/QrCodeDialog.tsx:116
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:99
@@ -13125,7 +13125,7 @@ msgstr "Vols desar l'esborrany?"
 
 #: src/features/editPost/EditPostComposer.tsx:326
 msgid "Save edited post"
-msgstr ""
+msgstr "Desa l'edició"
 
 #: src/components/Lightbox/chrome/ImageMenu.tsx:142
 #: src/components/MediaPreview.tsx:237
@@ -13220,7 +13220,7 @@ msgstr "Escaneja el codi QR"
 
 #: src/features/appQrCard/index.tsx:210
 msgid "Scan with your phone camera to open this page on your phone"
-msgstr ""
+msgstr "Escaneja amb la càmera del teu telèfon per obrir aquesta pàgina al teu telèfon"
 
 #. placeholder {0}: i18n.date(new Date(enforcement.expiresAt), { dateStyle: 'medium', timeStyle: 'short', })
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:132
@@ -13440,7 +13440,7 @@ msgstr "Consulta aquesta guia"
 #: src/screens/Settings/ContentAndMediaSettings.tsx:135
 #: src/screens/Settings/ContentAndMediaSettings.tsx:142
 msgid "See view counts on your posts"
-msgstr ""
+msgstr "Mostra el recompte de visualitzacions a les teves publicacions"
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/Scrubber.tsx:196
 msgid "Seek slider. Use the arrow keys to seek forwards and backwards, and space to play/pause"
@@ -13877,7 +13877,7 @@ msgstr "Comparteix comentaris"
 
 #: src/screens/Atmosphere/index.tsx:113
 msgid "Share feedback about the Atmosphere"
-msgstr ""
+msgstr "Comparteix comentaris sobre l'Atmosphere"
 
 #: src/components/Lightbox/chrome/ImageMenu.tsx:137
 #: src/components/Lightbox/Lightbox.web.tsx:287
@@ -15265,7 +15265,7 @@ msgstr "El servei de moderació no està disponible temporalment. Torna-ho a pro
 
 #: src/screens/Post/PostEditHistory.tsx:85
 msgid "The post may have been deleted."
-msgstr ""
+msgstr "És possible que la publicació s'hagi esborrat."
 
 #: src/view/com/composer/select-language/SuggestedLanguage.tsx:403
 msgid "The post you’re replying to was marked as being written in {suggestedLanguageName} by its author. Would you like to reply in <0>{suggestedLanguageName}</0>?"
@@ -15327,7 +15327,7 @@ msgstr "Les condicions del servei han estat traslladades a"
 
 #: src/features/editPost/EditPostComposer.tsx:463
 msgid "The time for making edits has ended."
-msgstr ""
+msgstr "S'ha acabat el temps per a fer edicions."
 
 #: src/components/Gallery/Storybook.tsx:816
 msgid "The two lines above should touch."
@@ -15426,7 +15426,7 @@ msgstr "S'ha produït un problema en eliminar aquest canal. Comprova la teva con
 #: src/screens/PostThread/components/PostViewCount.tsx:47
 #: src/screens/Settings/ContentAndMediaSettings.tsx:57
 msgid "There was an issue saving your preference. Please try again."
-msgstr ""
+msgstr "S'ha produït un problema en desar la teva preferència. Torna-ho a provar."
 
 #: src/screens/CustomFeed/components/CustomFeedHeader.tsx:145
 #: src/view/com/posts/FeedShutdownMsg.tsx:53
@@ -15809,7 +15809,7 @@ msgstr "Aquesta publicació no es pot compartir com a imatge."
 
 #: src/features/editPost/EditPostComposer.tsx:232
 msgid "This post changed since you started editing it. Close the editor and try again."
-msgstr ""
+msgstr "Aquesta publicació ha canviat des que vas començar a editar-la. Tanca l'editor i torna-ho a provar."
 
 #. placeholder {0}: niceDate(i18n, createdAt)
 #. placeholder {1}: niceDate(i18n, indexedAt)
@@ -15988,7 +15988,7 @@ msgstr "Tres"
 #. placeholder {0}: formatTimeRemaining( timeRemaining, )
 #: src/features/editPost/EditPostComposer.tsx:313
 msgid "Time left to edit: {0}"
-msgstr ""
+msgstr "Temps restant per editar: {0}"
 
 #. placeholder {0}: Number(time) || 0
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/TimeIndicator.tsx:34
@@ -16207,7 +16207,7 @@ msgstr "Dos"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
-msgstr ""
+msgstr "Dues mans sostenint una publicació impresa. Una mà ratlla una línia de la publicació amb un llapis vermell i escriu una línia nova a sota."
 
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:67
 msgid "Two-factor authentication (2FA)"
@@ -16219,7 +16219,7 @@ msgstr "Tipus:"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
-msgstr ""
+msgstr "Alguna errada? T'ho has repensat? Arregla-ho sense haver-ho d'eliminar i començar de nou."
 
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:87
 msgid "Unable to access location. You'll need to visit your system settings to enable location services for Bluesky."
@@ -17331,7 +17331,7 @@ msgstr "Volum"
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:93
 msgid "Vote for {0}"
-msgstr ""
+msgstr "Vota per {0}"
 
 #: src/components/moderation/LabelPreference.tsx:142
 #: src/lib/moderation/useLabelBehaviorDescription.ts:20
@@ -17366,7 +17366,7 @@ msgstr "No hem pogut trobar aquesta llista. Probablement s'ha suprimit."
 
 #: src/features/editPost/EditPostComposer.tsx:237
 msgid "We couldn’t confirm your edit went through. Refresh in a moment to check whether it saved."
-msgstr ""
+msgstr "No hem pogut confirmar que la teva edició s'hagi aplicat. Actualitza d'aquí a un moment per comprovar si s'ha desat."
 
 #: src/screens/Login/LoginForm.tsx:344
 msgid "We couldn't find an account with that username. Please check that you've typed it correctly, or <0>set your hosting provider manually</0>."
@@ -18697,7 +18697,7 @@ msgstr "La teva publicació"
 
 #: src/features/editPost/EditPostComposer.tsx:217
 msgid "Your post was edited"
-msgstr ""
+msgstr "S'ha editat la publicació"
 
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:49
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:84
@@ -18714,7 +18714,7 @@ msgstr "La teva publicació s'ha enviat"
 
 #: src/features/editPost/EditPostComposer.tsx:444
 msgid "Your post will stay as it was."
-msgstr ""
+msgstr "La teva publicació es mantindrà tal com era."
 
 #: src/view/com/composer/Composer.tsx:1292
 msgid "Your posts were sent"
@@ -18747,7 +18747,7 @@ msgstr "La teva recomanació es desa al teu compte, no a Bluesky. Altres aplicac
 
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:91
 msgid "Your removed post has been restored"
-msgstr ""
+msgstr "La teva publicació eliminada s'ha restaurat"
 
 #: src/view/com/composer/Composer.tsx:1294
 msgid "Your reply was sent"

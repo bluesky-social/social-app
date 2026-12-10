@@ -8,7 +8,7 @@ msgstr ""
 "Language: ja\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-09 20:55\n"
+"PO-Revision-Date: 2026-12-10 18:19\n"
 "Last-Translator: \n"
 "Language-Team: Japanese\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -4414,7 +4414,7 @@ msgstr "コピー"
 
 #: src/components/RichTextTag.tsx:62
 msgid "Copy {display}"
-msgstr ""
+msgstr "{display} をコピー"
 
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:197
 msgid "Copy App Password"
@@ -5645,7 +5645,7 @@ msgstr "投稿を編集"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
 msgid "Edit Posts"
-msgstr ""
+msgstr "投稿を編集"
 
 #: src/screens/Profile/Header/EditProfileDialog.tsx:372
 #: src/screens/Profile/Header/EditProfileDialog.tsx:379
@@ -6691,7 +6691,7 @@ msgstr "最後に"
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
 msgctxt "edit posts announcement"
 msgid "Finally"
-msgstr ""
+msgstr "ついに"
 
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:146
 msgid "Finally!"
@@ -7261,7 +7261,7 @@ msgstr "開始"
 
 #: src/features/appQrCard/index.tsx:203
 msgid "Get the Bluesky app"
-msgstr ""
+msgstr "Blueskyアプリを入手"
 
 #: src/components/MediaPreview.tsx:188
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
@@ -7875,8 +7875,8 @@ msgid "If you have your own domain, you can use that as your handle. This lets y
 msgstr "自分のドメインを持っていれば、ハンドルとして利用できます。これによりあなたのアイデンティティを自己証明できます。<0>詳しくはこちら。</0>"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:113
-msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
-msgstr "ご希望の場合、以下から表示回数を無効にできます。いつでも<0>コンテンツとメディア</0>設定から再度有効にできます。"
+msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>content and media</0> settings."
+msgstr ""
 
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
 msgid "If you need to update your email, <0>click here</0>."
@@ -8168,7 +8168,7 @@ msgstr "グループチャットのご紹介"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
 msgid "Introducing post editing"
-msgstr ""
+msgstr "投稿の編集のご紹介"
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:38
 msgid "Introducing saved posts AKA bookmarks"
@@ -11652,7 +11652,7 @@ msgstr "投稿は引用された後に編集されました"
 
 #: src/components/RichTextTag.tsx:61
 msgid "Post with {display}"
-msgstr ""
+msgstr "{display} 付きで投稿"
 
 #. Shown in place of the text of a post that has no text, only images, video, a link or a quoted post
 #: src/screens/Notifications/components/NotificationItem/Item/post.tsx:214
@@ -11918,7 +11918,7 @@ msgstr "QRコードをダウンロードしました！"
 
 #: src/features/appQrCard/index.tsx:209
 msgid "QR code linking to this page in the Bluesky app"
-msgstr ""
+msgstr "BlueskyアプリのこのページにリンクするQRコード"
 
 #: src/components/StarterPack/QrCodeDialog.tsx:116
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:99
@@ -13220,7 +13220,7 @@ msgstr "QRコードをスキャン"
 
 #: src/features/appQrCard/index.tsx:210
 msgid "Scan with your phone camera to open this page on your phone"
-msgstr ""
+msgstr "スマートフォンのカメラでスキャンして、このページをスマートフォンで開きます"
 
 #. placeholder {0}: i18n.date(new Date(enforcement.expiresAt), { dateStyle: 'medium', timeStyle: 'short', })
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:132
@@ -16207,7 +16207,7 @@ msgstr "2"
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
-msgstr ""
+msgstr "印刷された投稿を持つ2つの手。一方の手が赤い鉛筆で投稿の一行を取り消し線で消し、その下に新しい行を書いている。"
 
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:67
 msgid "Two-factor authentication (2FA)"
@@ -16219,7 +16219,7 @@ msgstr "タイプ："
 
 #: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
-msgstr ""
+msgstr "誤字ですか？考え直しましたか？削除してやり直すことなく修正できます。"
 
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:87
 msgid "Unable to access location. You'll need to visit your system settings to enable location services for Bluesky."

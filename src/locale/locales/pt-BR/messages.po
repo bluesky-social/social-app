@@ -8,7 +8,7 @@ msgstr ""
 "Language: pt\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-09 20:55\n"
+"PO-Revision-Date: 2026-12-10 18:19\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese, Brazilian\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -125,7 +125,7 @@ msgstr "{0, plural, one {# dia} other {# dias}}"
 #. placeholder {0}: profile.followersCount
 #: src/screens/Atmosphere/components/AppCard/AppCardParts.tsx:114
 msgid "{0, plural, one {# follower on Bluesky} other {# followers on Bluesky}}"
-msgstr ""
+msgstr "{0, plural, one {# seguidor no Bluesky} other {# seguidores no Bluesky}}"
 
 #. placeholder {0}: knownFollowers.count
 #: src/screens/Atmosphere/components/AppCard/AppKnownFollowers.tsx:49
@@ -221,7 +221,7 @@ msgstr "{0, plural, one {# item não lido} other {# itens não lidos}}"
 #. placeholder {0}: Math.floor(count / 10) * 10
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:228
 msgid "{0, plural, one {#+ app in the Atmosphere} other {#+ apps in the Atmosphere}}"
-msgstr ""
+msgstr "{0, plural, one {#+ aplicativo na Atmosfera} other {#+ aplicativos na Atmosfera}}"
 
 #. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
 #. placeholder {0}: view.readingTime
@@ -764,7 +764,7 @@ msgstr ""
 #. Screen reader summary of a photo gallery, e.g. “3 favorites, 12 photos”. Both counts are already translated.
 #: src/components/atmosphere/Gallery/GalleryCountPills.tsx:44
 msgid "{favorites}, {photos}"
-msgstr ""
+msgstr "{favorites}, {photos}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:83
 msgid "{feedCount, plural, one {# feed} other {# feeds}}"
@@ -7875,7 +7875,7 @@ msgid "If you have your own domain, you can use that as your handle. This lets y
 msgstr "Se você tem um domínio próprio, você pode usá-lo como seu nome de usuário. Isso permite que você auto-verifique a sua identidade. <0>Saiba mais aqui.</0>"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:113
-msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
+msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>content and media</0> settings."
 msgstr ""
 
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
@@ -11491,12 +11491,12 @@ msgstr "Molduras retrato, quadrada e paisagem como filhos simples. As molduras, 
 
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:36
 msgid "Post"
-msgstr "Postar"
+msgstr "Postagem"
 
 #: src/view/com/composer/Composer.tsx:1973
 msgctxt "action"
 msgid "Post"
-msgstr "Postar"
+msgstr ""
 
 #: src/screens/PostThread/index.tsx:578
 msgctxt "description"
