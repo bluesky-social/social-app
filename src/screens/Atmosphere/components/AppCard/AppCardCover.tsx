@@ -7,6 +7,7 @@ import {makeProfileLink} from '#/lib/routes/links'
 import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
+import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 import {useImageTintColor} from '#/components/atmosphere/edgeColor'
 import {Button, ButtonText} from '#/components/Button'
@@ -252,7 +253,10 @@ export function AppCardCover({
           </View>
         </View>
       </View>
-      <AppDialog control={control} app={app} metric={metric} />
+      {/* The sheet leaves the card, so it takes the app's own theme. */}
+      <AppThemeProvider>
+        <AppDialog control={control} app={app} metric={metric} />
+      </AppThemeProvider>
     </ThemeProvider>
   )
 }

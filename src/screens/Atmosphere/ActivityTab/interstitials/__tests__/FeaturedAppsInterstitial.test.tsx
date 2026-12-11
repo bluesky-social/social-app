@@ -38,6 +38,10 @@ jest.mock('expo-image', () => ({Image: () => null}))
 jest.mock('#/components/AvatarStack', () => ({
   AvatarStack: jest.fn(() => null),
 }))
+jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
+  AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
+}))
+
 jest.mock('#/alf', () => ({
   atoms: new Proxy(
     {text_sm: {fontSize: 14}},
