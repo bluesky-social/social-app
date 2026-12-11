@@ -45,6 +45,7 @@ import * as Menu from '#/components/Menu'
 import {ReportDialog} from '#/components/moderation/ReportDialog'
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
+import {IS_NATIVE} from '#/env'
 import type * as bsky from '#/types/bsky'
 
 let ConvoMenu = ({
@@ -119,9 +120,10 @@ let ConvoMenu = ({
     <>
       {/*
        * Native menus can only open from their trigger, so the chat list's
-       * long-press menu, which has none, stays a sheet.
+       * long-press menu, which has none, stays a sheet. On web every chat
+       * list row has a trigger, so the dropdown keeps its lazy content.
        */}
-      {trigger ? (
+      {trigger && IS_NATIVE ? (
         <InlineConvoMenu
           control={control}
           trigger={trigger}
@@ -129,6 +131,7 @@ let ConvoMenu = ({
         />
       ) : (
         <Menu.Root control={control}>
+          {trigger}
           <Menu.Outer>
             <MenuContent {...contentProps} />
           </Menu.Outer>
@@ -225,8 +228,8 @@ function InlineConvoMenu({
 }
 
 /**
- * Sheet menus only mount their content while open, so a chat list row doesn't
- * fetch its convo until its menu opens.
+ * `Menu` only mounts its content while open, so a chat list row doesn't fetch
+ * its convo until its menu opens.
  */
 function MenuContent(props: MenuContentProps) {
   const sections = useConvoMenuSections(props)
@@ -258,8 +261,8 @@ type ConvoMenuItem = {
 }
 
 /**
- * The menu's items, in sections. The header renders them as an inline menu,
- * and the chat list's long-press sheet as a regular one.
+ * The menu's items, in sections. The native header renders them as an inline
+ * menu, and the chat list's long-press sheet and web as a regular one.
  */
 function useConvoMenuSections({
   convo: initialConvo,
