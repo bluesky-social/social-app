@@ -57,7 +57,7 @@ it.each(['', 'abc', 'L00000', makeHash(0x808080).slice(0, 5) + ' '])(
   },
 )
 
-it('tints with the colorful pixels over the grey ones', () => {
+it('tints with the colorful pixels over the gray ones', () => {
   const tint = tintFromPixels([
     [255, 255, 255],
     [255, 255, 255],

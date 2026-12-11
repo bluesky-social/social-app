@@ -127,14 +127,14 @@ export function tintColorFromBlurhash(hash: string): string | undefined {
 }
 
 /**
- * Light enough to stay recognisably the color it came from, dark enough
+ * Light enough to stay recognizably the color it came from, dark enough
  * for white text to read comfortably on it (about 6.5:1).
  */
 const TINT_MAX_LUMINANCE = 0.11
 
 /** How many slices the color wheel is cut into to find the main hue. */
 const HUE_BUCKETS = 12
-/** Below this saturation, from 0 to 1, a pixel counts as grey. */
+/** Below this saturation, from 0 to 1, a pixel counts as gray. */
 const MIN_SATURATION = 0.2
 
 /**
@@ -161,7 +161,7 @@ export function darkenForWhiteText(hex: string): string {
  * The main color of an image's pixels (sRGB, 0 to 255), as hex. It's the
  * color that covers the most of the image, not a mix of all of them, so a
  * logo of red, green and blue comes out as whichever it has most of rather
- * than a muddy average. Grey, white and black pixels only count when there
+ * than a muddy average. Gray, white and black pixels only count when there
  * is no color at all.
  */
 export function mainColorFromPixels(pixels: number[][]): string {
@@ -201,7 +201,7 @@ export function mainColorFromPixels(pixels: number[][]): string {
   return toHex(color)
 }
 
-/** Hue in degrees, or undefined for a pixel too grey or dark to have one. */
+/** Hue in degrees, or undefined for a pixel too gray or dark to have one. */
 function hueOf([r, g, b]: number[]) {
   const max = Math.max(r, g, b)
   const delta = max - Math.min(r, g, b)

@@ -24,7 +24,7 @@ export function RecommendationHeader({
   const t = useTheme()
   const reason = useRecommendationReason(feedContext)
   return (
-    // Both lines are kept to one line, so the icon and menu can centre on them.
+    // Both lines are kept to one line, so the icon and menu can center on them.
     <View
       testID="recommendationHeader"
       style={[a.flex_row, a.align_center, a.gap_md]}>

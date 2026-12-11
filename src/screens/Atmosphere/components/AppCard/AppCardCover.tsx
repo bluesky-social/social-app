@@ -83,7 +83,7 @@ export function AppCardCover({
 
   /*
    * Translucent white, so the quieter labels take on the card's color. The
-   * theme's grey reads as a cold blue on a warm tint.
+   * theme's gray reads as a cold blue on a warm tint.
    */
   const subtleColor = utils.alpha(t.palette.white, 0.7)
 

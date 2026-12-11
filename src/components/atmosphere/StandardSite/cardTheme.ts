@@ -58,8 +58,8 @@ export function toDeepTone(hex: string) {
 
 /** OKLCH lightness from which a yellow logo's color stays light. */
 const LIGHT_LOGO_LIGHTNESS = 0.7
-/** Below this OKLCH chroma a logo's color reads as grey, not yellow. */
-const GREY_CHROMA = 0.04
+/** Below this OKLCH chroma a logo's color reads as gray, not yellow. */
+const GRAY_CHROMA = 0.04
 
 /**
  * Colors for a card that takes its color from a publication's logo, given
@@ -73,7 +73,7 @@ export function getLogoCardTheme(hex: string) {
     const [l, c, h] = rgbToOklch(rgb.r, rgb.g, rgb.b)
     const degrees = ((h * 180) / Math.PI + 360) % 360
     const isYellow = degrees >= KEPT_HUES[0] && degrees <= KEPT_HUES[1]
-    if (isYellow && c > GREY_CHROMA && l >= LIGHT_LOGO_LIGHTNESS) {
+    if (isYellow && c > GRAY_CHROMA && l >= LIGHT_LOGO_LIGHTNESS) {
       const text = rgbToHex(...oklchToRgb(0.3, Math.min(c, 0.08), h))
       return {
         accent: hex,
@@ -97,7 +97,7 @@ const BODY_TEXT_CONTRAST = 4.5
  * The color of an article card's body, continuing its image's bottom edge.
  * A light edge stays as it is, under black text. Anything darker is deepened,
  * keeping its hue, until white text reads on it: under black text a mid-tone
- * edge turns into a muddy grey-brown card.
+ * edge turns into a muddy gray-brown card.
  */
 export function getImageBodyColor(hex: string) {
   const rgb = hexToRgb(hex)
