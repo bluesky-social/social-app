@@ -25,8 +25,11 @@ import {
 } from '#/screens/Atmosphere/ActivityTab/useActivityFeedQuery'
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {AppCardCompact} from '#/screens/Atmosphere/components/AppCard/AppCardCompact'
-import {useAtmosphereAppsQuery} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
-import {useAtmosphereExploreQuery} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
+import {
+  type AtmosphereApp,
+  useAtmosphereAppsQuery,
+  useAtmosphereFeaturedAppsQuery,
+} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, useTheme} from '#/alf'
 import {
@@ -61,8 +64,6 @@ type Article = app.bsky.embed.external.ViewArticle
 type Publication = app.bsky.embed.external.ViewArticlePublication
 type Gallery = app.bsky.embed.external.ViewGallery
 type LivestreamView = app.bsky.embed.external.ViewLivestream
-type FeaturedApp = app.bsky.unspecced.getAtmosphereExploreTab.AppCard
-type ListedApp = app.bsky.unspecced.getAtmosphereApps.AppCard
 type PostView = app.bsky.feed.defs.PostView
 
 type Section =
@@ -217,17 +218,17 @@ function rowTags(row: ActivityCardRow): Tags {
   return [tags, details]
 }
 
-function featuredAppTags(item: FeaturedApp): Tags {
+function featuredAppTags(item: AtmosphereApp): Tags {
   const details: string[] = []
   if (!item.description) details.push('no description')
   if (!item.logo) details.push('no logo')
   if (shouldShowKnownFollowers(item.profile?.viewer?.knownFollowers)) {
     details.push('known followers')
   }
-  return [[item.backgroundImage ? 'banner' : 'no banner'], details]
+  return [[item.banner ? 'banner' : 'no banner'], details]
 }
 
-function listedAppTags(item: ListedApp): Tags {
+function listedAppTags(item: AtmosphereApp): Tags {
   const tags = [
     item.description ? 'description' : 'no description',
     item.logo ? 'logo' : 'no logo',
@@ -460,7 +461,7 @@ function livestreamEdits(view: LivestreamView) {
 function useCandidates() {
   const moderationOpts = useModerationOpts()
   const {data: activity} = useActivityFeedQuery()
-  const {data: explore} = useAtmosphereExploreQuery()
+  const {data: featuredApps} = useAtmosphereFeaturedAppsQuery()
   const {data: apps} = useAtmosphereAppsQuery()
   const {data: recommendedPublications} = useRecommendedPublicationsQuery()
   const posts = useCachedAtmospherePosts()
@@ -569,28 +570,25 @@ function useCandidates() {
     }
   }
 
-  explore?.apps.forEach((item, position) => {
+  featuredApps?.forEach((item, position) => {
     const metric = getAppMetric({app: item, position})
     candidates.push({
       section: 'featuredApp',
       ...withTags(featuredAppTags(item)),
       render: () => (
         <CarouselCard>
-          <AppCard
-            app={{...item, $type: undefined, banner: item.backgroundImage}}
-            metric={metric}
-          />
+          <AppCard app={item} metric={metric} />
         </CarouselCard>
       ),
     })
   })
-  const firstFeatured = explore?.apps[0]
+  const firstFeatured = featuredApps?.[0]
   if (firstFeatured) {
     const metric = getAppMetric({app: firstFeatured, position: 0})
-    const edits: {changed: string; item: FeaturedApp}[] = [
+    const edits: {changed: string; item: AtmosphereApp}[] = [
       {
         changed: 'banner removed',
-        item: {...firstFeatured, backgroundImage: undefined},
+        item: {...firstFeatured, banner: undefined},
       },
       {
         changed: 'description cleared',
@@ -604,17 +602,14 @@ function useCandidates() {
         changed,
         render: () => (
           <CarouselCard>
-            <AppCard
-              app={{...item, $type: undefined, banner: item.backgroundImage}}
-              metric={metric}
-            />
+            <AppCard app={item} metric={metric} />
           </CarouselCard>
         ),
       })
     }
   }
 
-  apps?.apps.forEach((item, position) => {
+  apps?.forEach((item, position) => {
     const metric = getAppMetric({app: item, position})
     candidates.push({
       section: 'listedApp',
@@ -626,10 +621,10 @@ function useCandidates() {
       ),
     })
   })
-  const firstListed = apps?.apps[0]
+  const firstListed = apps?.[0]
   if (firstListed) {
     const metric = getAppMetric({app: firstListed, position: 0})
-    const edits: {changed: string; item: ListedApp}[] = [
+    const edits: {changed: string; item: AtmosphereApp}[] = [
       {changed: 'description cleared', item: {...firstListed, description: ''}},
       {changed: 'logo removed', item: {...firstListed, logo: undefined}},
     ]
@@ -647,12 +642,8 @@ function useCandidates() {
     }
   }
 
-  const publications = [
-    ...(recommendedPublications?.items.map(item => item.content.view) ?? []),
-    ...(explore?.publications.items.map(item => item.view) ?? []).filter(view =>
-      bsky.isType(app.bsky.embed.external.viewArticlePublication, view),
-    ),
-  ] as Publication[]
+  const publications =
+    recommendedPublications?.items.map(item => item.content.view) ?? []
   for (const view of publications) {
     contents.push({type: 'publication', view})
     candidates.push({
@@ -737,7 +728,7 @@ function useCandidates() {
 
   return {
     variants: group(candidates),
-    isLoading: !activity || !explore || !apps,
+    isLoading: !activity || !featuredApps || !apps,
   }
 }
 

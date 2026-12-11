@@ -3,7 +3,10 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query'
 import {act, renderHook, waitFor} from '@testing-library/react-native'
 
 import {useAppviewClient} from '#/state/session'
-import {useAtmosphereAppsQuery} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+import {
+  useAtmosphereAppsQuery,
+  useAtmosphereFeaturedAppsQuery,
+} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {app} from '#/lexicons'
 
 /* Reverses instead of shuffling so the order is deterministic. */
@@ -60,7 +63,7 @@ describe('useAtmosphereAppsQuery', () => {
     const {result} = renderHook(() => useAtmosphereAppsQuery(), {wrapper})
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
 
-    expect(result.current.data).toEqual(data)
+    expect(result.current.data).toEqual(data.apps)
     expect(client.call).toHaveBeenCalledTimes(1)
     expect(client.call).toHaveBeenCalledWith(
       app.bsky.unspecced.getAtmosphereApps,
@@ -85,10 +88,38 @@ describe('useAtmosphereAppsQuery', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
 
     const shuffled = result.current.data
-    expect(shuffled?.apps.map(a => a.id)).toEqual(['b', 'a'])
+    expect(shuffled?.map(a => a.id)).toEqual(['b', 'a'])
     rerender({})
     expect(result.current.data).toBe(shuffled)
     expect(queryClient.getQueryCache().getAll()[0].state.data).toBe(catalog)
+  })
+
+  it('selects apps cards can render, keeping the first of each id', async () => {
+    const {client, wrapper} = setup()
+    const url = 'https://a.test'
+    const profile = {
+      did: 'did:plc:6ayddqghxhciedbaofoxkcbs',
+      handle: 'a.test',
+    } as const
+    client.call.mockResolvedValue({
+      apps: [
+        {id: 'website', title: 'Website', url},
+        {id: 'profile', title: 'Profile', profile},
+        {id: 'neither', title: 'Neither'},
+        {id: 'untitled', title: '', url},
+        {title: 'No id', url},
+        {id: 'website', title: 'Duplicate', url},
+      ],
+    } satisfies app.bsky.unspecced.getAtmosphereApps.$OutputBody)
+
+    const {result} = renderHook(() => useAtmosphereAppsQuery(), {wrapper})
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+
+    /* Reversed by the shuffle mock. */
+    expect(result.current.data).toEqual([
+      {id: 'profile', title: 'Profile', profile},
+      {id: 'website', title: 'Website', url},
+    ])
   })
 
   it('shares an in-flight request and refetches cached data on remount', async () => {
@@ -100,12 +131,12 @@ describe('useAtmosphereAppsQuery', () => {
       {wrapper},
     )
     await waitFor(() => expect(first.result.current[0].isSuccess).toBe(true))
-    expect(first.result.current[1].data).toEqual(data)
+    expect(first.result.current[1].data).toEqual(data.apps)
     expect(client.call).toHaveBeenCalledTimes(1)
     first.unmount()
 
     const second = renderHook(() => useAtmosphereAppsQuery(), {wrapper})
-    expect(second.result.current.data).toEqual(data)
+    expect(second.result.current.data).toEqual(data.apps)
     await waitFor(() => expect(client.call).toHaveBeenCalledTimes(2))
     expect(queryClient.getQueryCache().getAll()).toHaveLength(1)
   })
@@ -146,7 +177,7 @@ describe('useAtmosphereAppsQuery', () => {
     client.call.mockResolvedValue(data)
     await refetchAndFlush(result.current.refetch)
 
-    expect(result.current.data).toEqual(data)
+    expect(result.current.data).toEqual(data.apps)
     expect(client.call).toHaveBeenCalledTimes(3)
   })
 
@@ -161,13 +192,47 @@ describe('useAtmosphereAppsQuery', () => {
     await waitFor(() => expect(result.current[0].isSuccess).toBe(true))
 
     await refetchAndFlush(result.current[0].refetch)
-    expect(result.current[0].data).toEqual(refreshed)
-    expect(result.current[1].data).toEqual(refreshed)
+    expect(result.current[0].data).toEqual(refreshed.apps)
+    expect(result.current[1].data).toEqual(refreshed.apps)
 
     client.call.mockRejectedValue(new Error('offline'))
     await refetchAndFlush(result.current[1].refetch)
     expect(result.current[0].isError).toBe(true)
-    expect(result.current[0].data).toEqual(refreshed)
-    expect(result.current[1].data).toEqual(refreshed)
+    expect(result.current[0].data).toEqual(refreshed.apps)
+    expect(result.current[1].data).toEqual(refreshed.apps)
+  })
+})
+
+describe('useAtmosphereFeaturedAppsQuery', () => {
+  it('requests featured apps and selects renderable ones in curated order', async () => {
+    const {client, wrapper} = setup()
+    const banner = 'https://banner.test/image.jpg'
+    const [a, b] = [
+      {id: 'a', title: 'A', url: 'https://a.test', banner},
+      {id: 'b', title: 'B', url: 'https://b.test', banner},
+    ] as const
+    const featured: app.bsky.unspecced.getAtmosphereApps.$OutputBody = {
+      apps: [a, {id: 'no-banner', title: 'C', url: 'https://c.test'}, b],
+    }
+    client.call.mockResolvedValue(featured)
+
+    const {result} = renderHook(
+      () => [useAtmosphereFeaturedAppsQuery(), useAtmosphereAppsQuery()],
+      {wrapper},
+    )
+    await waitFor(() => expect(result.current[0].isSuccess).toBe(true))
+
+    expect(result.current[0].data).toEqual([a, b])
+    expect(client.call).toHaveBeenCalledWith(
+      app.bsky.unspecced.getAtmosphereApps,
+      {category: 'featured'},
+      {signal: expect.any(AbortSignal)},
+    )
+    // Separate cache entries, so the catalog doesn't get the featured subset.
+    expect(client.call).toHaveBeenCalledWith(
+      app.bsky.unspecced.getAtmosphereApps,
+      {},
+      {signal: expect.any(AbortSignal)},
+    )
   })
 })

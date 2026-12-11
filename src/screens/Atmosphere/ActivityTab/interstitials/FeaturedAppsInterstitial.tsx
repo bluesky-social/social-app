@@ -6,11 +6,9 @@ import {useLingui} from '@lingui/react/macro'
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {
   type FeaturedApp,
-  getAtmosphereApps,
-  getAtmosphereExploreApps,
-} from '#/screens/Atmosphere/data/exploreData'
-import {useAtmosphereAppsQuery} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
-import {useAtmosphereExploreQuery} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
+  useAtmosphereAppsQuery,
+  useAtmosphereFeaturedAppsQuery,
+} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
@@ -28,8 +26,7 @@ const PREVIEW_LOGO_SIZE = 48
 const PREVIEW_LOGO_COUNT = 6
 
 /**
- * Featured apps, with a skeleton while they load. Uses the Explore query for
- * now, shared with the other interstitials. With `onPressSeeMore`, the
+ * Featured apps, with a skeleton while they load. With `onPressSeeMore`, the
  * carousel ends with a card linking to the full catalog.
  */
 export function FeaturedAppsInterstitial({
@@ -40,8 +37,7 @@ export function FeaturedAppsInterstitial({
   const {t: l} = useLingui()
   const ax = useAnalytics()
   const metricContext = useAtmosphereMetricContext()
-  const {data, isPending} = useAtmosphereExploreQuery()
-  const apps = data ? getAtmosphereExploreApps(data) : []
+  const {data: apps = [], isPending} = useAtmosphereFeaturedAppsQuery()
   const onPressSeeMoreWithMetric =
     onPressSeeMore &&
     (() => {
@@ -157,11 +153,7 @@ function FeaturedApps({
                 <View style={[a.flex_grow]}>
                   <View style={[a.flex_grow, {width: CARD_WIDTH}]}>
                     <AppCard
-                      app={{
-                        ...app,
-                        $type: undefined,
-                        banner: app.backgroundImage,
-                      }}
+                      app={app}
                       metric={metric}
                       focusProps={focusProps}
                     />
@@ -204,10 +196,9 @@ function ViewMoreApps({
   focusProps: Gallery.ItemFocusProps
 }) {
   const {t: l} = useLingui()
-  const {data, isPending} = useAtmosphereAppsQuery()
-  const catalog = data ? getAtmosphereApps(data) : []
+  const {data: catalog = [], isPending} = useAtmosphereAppsQuery()
   const withLogos = catalog.flatMap(app =>
-    app.id && app.logo ? [{id: app.id, uri: app.logo}] : [],
+    app.logo ? [{id: app.id, uri: app.logo}] : [],
   )
   const logos = [
     ...withLogos.filter(logo => !featuredIds.includes(logo.id)),
