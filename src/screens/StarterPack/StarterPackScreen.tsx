@@ -622,7 +622,7 @@ function OverflowMenu({
                   })
                 }}>
                 <InlineMenu.ItemText>{l`Edit`}</InlineMenu.ItemText>
-                <InlineMenu.ItemIcon icon={Pencil} position="right" />
+                <InlineMenu.ItemIcon icon={Pencil} />
               </InlineMenu.Item>
               <InlineMenu.Item
                 label={l`Delete Starter Pack`}
@@ -631,7 +631,7 @@ function OverflowMenu({
                   deleteDialogControl.open()
                 }}>
                 <InlineMenu.ItemText>{l`Delete`}</InlineMenu.ItemText>
-                <InlineMenu.ItemIcon icon={Trash} position="right" />
+                <InlineMenu.ItemIcon icon={Trash} />
               </InlineMenu.Item>
               <InlineMenu.Item
                 label={l`Create a list from this Starter Pack`}
@@ -642,7 +642,7 @@ function OverflowMenu({
                 <InlineMenu.ItemText>
                   {l`Create list from members`}
                 </InlineMenu.ItemText>
-                <InlineMenu.ItemIcon icon={ListSparkle} position="right" />
+                <InlineMenu.ItemIcon icon={ListSparkle} />
               </InlineMenu.Item>
             </>
           ) : (
@@ -656,7 +656,6 @@ function OverflowMenu({
                 </InlineMenu.ItemText>
                 <InlineMenu.ItemIcon
                   icon={IS_WEB ? ChainLinkIcon : ArrowOutOfBoxIcon}
-                  position="right"
                 />
               </InlineMenu.Item>
               <InlineMenu.Divider />
@@ -666,7 +665,7 @@ function OverflowMenu({
                 <InlineMenu.ItemText>
                   {l`Report Starter Pack`}
                 </InlineMenu.ItemText>
-                <InlineMenu.ItemIcon icon={CircleInfo} position="right" />
+                <InlineMenu.ItemIcon icon={CircleInfo} />
               </InlineMenu.Item>
               {starterPack.list ? (
                 <InlineMenu.Item
@@ -688,7 +687,6 @@ function OverflowMenu({
                         ? ArrowRotateCounterClockwiseIcon
                         : ArrowBoxLeftIcon
                     }
-                    position="right"
                   />
                 </InlineMenu.Item>
               ) : null}
