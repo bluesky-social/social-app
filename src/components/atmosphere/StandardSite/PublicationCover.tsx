@@ -13,6 +13,7 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {PreviewableUserAvatar, UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
+import {ActionChips} from '#/components/atmosphere/ActionChips'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {useImageMainColor} from '#/components/atmosphere/edgeColor'
@@ -346,14 +347,16 @@ export function PublicationCover({
                */
               colors={{background: color, foreground: fill}}
             />
-            <AtmosphereCardMenu
-              inline
-              transparent
-              type="publication"
-              item={view}
-              reportableTypes={[site.standard.publication.$type]}
-              author={author}
-            />
+            {/* A chip in the same colors as Subscribe, beside it. */}
+            <ActionChips color={fill} backgroundColor={color}>
+              <AtmosphereCardMenu
+                inline
+                type="publication"
+                item={view}
+                reportableTypes={[site.standard.publication.$type]}
+                author={author}
+              />
+            </ActionChips>
           </View>
         </View>
       </View>

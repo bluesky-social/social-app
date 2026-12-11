@@ -80,8 +80,15 @@ jest.mock('#/components/Typography', () => {
 })
 const mockSubscriberDetails = jest.fn(() => '')
 const mockMenu = jest.fn((_props: object) => null)
+const mockMenuChip = jest.fn((_chip: unknown) => {})
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
-  AtmosphereCardMenu: (props: object) => mockMenu(props),
+  AtmosphereCardMenu: (props: object) => {
+    const {useActionChip} = jest.requireActual<
+      typeof import('#/components/atmosphere/ActionChips')
+    >('#/components/atmosphere/ActionChips')
+    mockMenuChip(useActionChip())
+    return mockMenu(props)
+  },
 }))
 jest.mock('#/components/atmosphere/AppName', () => ({
   AppName: ({children}: {children: React.ReactNode}) => children,
@@ -191,6 +198,13 @@ it('takes the publication colors when they are legible', () => {
   expect(mockSubscribeButton).toHaveBeenCalledWith(
     expect.objectContaining({
       colors: {background: theme.accentForeground, foreground: theme.accent},
+    }),
+  )
+  /* The menu beside it is a chip in the same colors. */
+  expect(mockMenuChip).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      backgroundColor: theme.accentForeground,
+      color: theme.accent,
     }),
   )
   /* Light text on the accent, so the controls use the dark theme. */

@@ -6,8 +6,8 @@ import {useLingui} from '@lingui/react/macro'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme, web} from '#/alf'
 import {
+  CHIP_HEIGHT,
   CHIP_PADDING_X,
-  CHIP_PADDING_Y,
   useActionChip,
 } from '#/components/atmosphere/ActionChips'
 import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
@@ -222,7 +222,7 @@ function LikePill({
           a.rounded_full,
           {
             paddingHorizontal: CHIP_PADDING_X,
-            paddingVertical: CHIP_PADDING_Y,
+            height: CHIP_HEIGHT,
             backgroundColor: highlighted
               ? chip.activeBackgroundColor
               : chip.backgroundColor,

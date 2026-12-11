@@ -2,13 +2,12 @@ import {View} from 'react-native'
 
 import {EDGE_HEADER_STYLE} from '#/screens/Atmosphere/activity/components/ActivityRow'
 import {atoms as a, useTheme} from '#/alf'
-import {CHIP_PADDING_Y} from '#/components/atmosphere/ActionChips'
+import {CHIP_HEIGHT} from '#/components/atmosphere/ActionChips'
 import {IMAGE_ASPECT_RATIO as ARTICLE_IMAGE_ASPECT_RATIO} from '#/components/atmosphere/StandardSite/DocumentCover'
 import * as Layout from '#/components/Layout'
 import * as Skeleton from '#/components/Skeleton'
 
 /** A small icon and the action chips' padding. */
-const CHIP_HEIGHT = 16 + CHIP_PADDING_Y * 2
 
 /** A gallery card's photo, as `PhotoCard` sizes it. */
 const GALLERY_IMAGE_STYLE = {aspectRatio: 9 / 10, minHeight: 360}

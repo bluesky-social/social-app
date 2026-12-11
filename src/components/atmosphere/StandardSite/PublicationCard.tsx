@@ -11,6 +11,7 @@ import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
+import {CHIP_HEIGHT, CHIP_PADDING_X} from '#/components/atmosphere/ActionChips'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {
@@ -413,11 +414,14 @@ export function SubscribeButton({
             : 'secondary'
       }
       onPress={toggle}
-      style={
-        colors && !isSubscribed
-          ? {backgroundColor: colors.background}
-          : undefined
-      }>
+      style={[
+        /* The same height and padding as the action chips beside it. */
+        size === 'tiny' && [
+          a.gap_xs,
+          {height: CHIP_HEIGHT, paddingHorizontal: CHIP_PADDING_X + 2},
+        ],
+        colors && !isSubscribed && {backgroundColor: colors.background},
+      ]}>
       {colors && !isSubscribed ? (
         // `ButtonIcon` takes its color from the button's variant.
         <PlusIcon size="sm" fill={colors.foreground} />
@@ -425,9 +429,10 @@ export function SubscribeButton({
         <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
       )}
       <ButtonText
-        style={
-          colors && !isSubscribed ? {color: colors.foreground} : undefined
-        }>
+        style={[
+          size === 'tiny' && [a.text_sm, a.font_semi_bold],
+          colors && !isSubscribed && {color: colors.foreground},
+        ]}>
         {isSubscribed ? (
           <Trans comment="On a button, once the viewer has subscribed to a publication">
             Subscribed

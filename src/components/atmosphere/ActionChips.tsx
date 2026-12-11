@@ -11,9 +11,13 @@ type ActionChip = {
   activeBackgroundColor: string
 }
 
-/** Padding inside a chip, around its icon and count. */
+/** Padding inside a chip, either side of its icon and count. */
 export const CHIP_PADDING_X = 10
-export const CHIP_PADDING_Y = 6
+/**
+ * Every chip on a card is this tall, with or without a count, and so is a
+ * button that sits beside them, like Subscribe.
+ */
+export const CHIP_HEIGHT = 28
 
 const Context = createContext<ActionChip | undefined>(undefined)
 Context.displayName = 'ActionChipsContext'
@@ -26,24 +30,36 @@ Context.displayName = 'ActionChipsContext'
 export function ActionChips({
   color,
   overPhoto = false,
+  backgroundColor,
   children,
 }: {
   /** The card's text color, used for the icons and counts. */
   color: string
   overPhoto?: boolean
+  /**
+   * A solid fill for the chips, e.g. to match a button beside them. By
+   * default they're a light wash of `color`.
+   */
+  backgroundColor?: string
   children: React.ReactNode
 }) {
-  const value: ActionChip = overPhoto
+  const value: ActionChip = backgroundColor
     ? {
         color,
-        backgroundColor: 'rgba(255, 255, 255, 0.18)',
-        activeBackgroundColor: 'rgba(255, 255, 255, 0.3)',
+        backgroundColor,
+        activeBackgroundColor: utils.alpha(backgroundColor, 0.85),
       }
-    : {
-        color,
-        backgroundColor: utils.alpha(color, 0.12),
-        activeBackgroundColor: utils.alpha(color, 0.22),
-      }
+    : overPhoto
+      ? {
+          color,
+          backgroundColor: 'rgba(255, 255, 255, 0.18)',
+          activeBackgroundColor: 'rgba(255, 255, 255, 0.3)',
+        }
+      : {
+          color,
+          backgroundColor: utils.alpha(color, 0.12),
+          activeBackgroundColor: utils.alpha(color, 0.22),
+        }
   return <Context.Provider value={value}>{children}</Context.Provider>
 }
 

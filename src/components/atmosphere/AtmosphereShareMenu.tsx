@@ -5,8 +5,8 @@ import {useLingui} from '@lingui/react/macro'
 import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme, web} from '#/alf'
 import {
+  CHIP_HEIGHT,
   CHIP_PADDING_X,
-  CHIP_PADDING_Y,
   useActionChip,
 } from '#/components/atmosphere/ActionChips'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
@@ -84,7 +84,7 @@ function SharePill({count, hovered}: {count?: string; hovered: boolean}) {
           a.rounded_full,
           {
             paddingHorizontal: CHIP_PADDING_X,
-            paddingVertical: CHIP_PADDING_Y,
+            height: CHIP_HEIGHT,
             backgroundColor: hovered
               ? chip.activeBackgroundColor
               : chip.backgroundColor,

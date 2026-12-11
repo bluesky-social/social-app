@@ -13,10 +13,7 @@ import {
   useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
-import {
-  CHIP_PADDING_Y,
-  useActionChip,
-} from '#/components/atmosphere/ActionChips'
+import {CHIP_HEIGHT, useActionChip} from '#/components/atmosphere/ActionChips'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
@@ -46,7 +43,6 @@ import {useDevMode} from '#/storage/hooks/dev-mode'
 const BUTTON_VISUAL_ADJUSTMENT = 4
 
 /** A round chip as tall as the like and share chips: a small icon and their padding. */
-const CHIP_SIZE = 16 + CHIP_PADDING_Y * 2
 
 /**
  * The records behind a card whose AT URIs dev mode can copy. An article's
@@ -253,8 +249,8 @@ export function AtmosphereCardMenu({
               style={[
                 transparent && a.bg_transparent,
                 chip && {
-                  width: CHIP_SIZE,
-                  height: CHIP_SIZE,
+                  width: CHIP_HEIGHT,
+                  height: CHIP_HEIGHT,
                   backgroundColor: chip.backgroundColor,
                 },
               ]}
