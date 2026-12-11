@@ -11,6 +11,7 @@ import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
+import {CHIP_HEIGHT, CHIP_PADDING_X} from '#/components/atmosphere/ActionChips'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {
@@ -268,27 +269,71 @@ function Byline({
  * Up to three subscribers' avatars, preferring people the viewer follows,
  * then the total and how many of them the viewer follows.
  */
-function Subscribers({view}: {view: PublicationView}) {
-  const {t: l, i18n} = useLingui()
+export function Subscribers({
+  view,
+  color,
+}: {
+  view: PublicationView
+  /** Text color when rendered on a publication-colored surface. */
+  color?: string
+}) {
   const t = useTheme()
+  const details = useSubscriberDetails(view)
+
+  const profiles = useSubscriberProfiles(view, 3)
+
+  if (!details && !profiles.length) return null
+
+  return (
+    <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+      {profiles.length > 0 && (
+        <View accessible={false} pointerEvents="none">
+          <AvatarStack profiles={profiles} size={20} overlap={6} />
+        </View>
+      )}
+      <Text
+        numberOfLines={1}
+        style={[
+          a.flex_1,
+          a.text_sm,
+          a.leading_snug,
+          t.atoms.text_contrast_medium,
+          color && {color},
+        ]}>
+        {details}
+      </Text>
+    </View>
+  )
+}
+
+/**
+ * A few of a publication's subscribers to show as avatars, preferring people
+ * the viewer follows. Leaves out the viewer and anyone they've hidden.
+ */
+export function useSubscriberProfiles(view: PublicationView, max: number) {
   const moderationOpts = useModerationOpts()
   const {currentAccount} = useSession()
-  const count = useAtmosphereLikeCount(toSubscribableView(view), 'subscribe')
-  const knownCount = view.viewer?.knownSubscriberCount ?? 0
-
   const known = view.viewer?.knownSubscribers ?? []
-  const profiles = (known.length ? known : (view.subscribers ?? []))
+  return (known.length ? known : (view.subscribers ?? []))
     .filter(
       profile =>
         profile.did !== currentAccount?.did &&
         !!moderationOpts &&
         !isActorHidden(profile, moderationOpts),
     )
-    .slice(0, 3)
+    .slice(0, max)
+}
 
-  if (!count && !profiles.length) return null
+/**
+ * How many people subscribe to a publication and how many of them the viewer
+ * follows, e.g. “31 subscribers · 2 you follow”. Empty when nobody does.
+ */
+export function useSubscriberDetails(view: PublicationView) {
+  const {t: l, i18n} = useLingui()
+  const count = useAtmosphereLikeCount(toSubscribableView(view), 'subscribe')
+  const knownCount = view.viewer?.knownSubscriberCount ?? 0
 
-  const details = [
+  return [
     count > 0 &&
       l({
         message: plural(count, {
@@ -306,27 +351,9 @@ function Subscribers({view}: {view: PublicationView}) {
         comment:
           'How many of a publication’s subscribers the viewer follows, after the number of subscribers, e.g. “31 subscribers · 2 you follow”.',
       }),
-  ].filter(Boolean)
-
-  return (
-    <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-      {profiles.length > 0 && (
-        <View accessible={false} pointerEvents="none">
-          <AvatarStack profiles={profiles} size={20} overlap={6} />
-        </View>
-      )}
-      <Text
-        numberOfLines={1}
-        style={[
-          a.flex_1,
-          a.text_sm,
-          a.leading_snug,
-          t.atoms.text_contrast_medium,
-        ]}>
-        {details.join(' · ')}
-      </Text>
-    </View>
-  )
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 /**
@@ -334,7 +361,23 @@ function Subscribers({view}: {view: PublicationView}) {
  * publication record to subscribe to, or the viewer's subscription is
  * unknown, since subscribing then could create a duplicate.
  */
-function SubscribeButton({view}: {view: PublicationView}) {
+export function SubscribeButton({
+  view,
+  inverted = false,
+  colors,
+  size = 'small',
+}: {
+  view: PublicationView
+  /** `tiny` matches the action chips on a card. */
+  size?: 'small' | 'tiny'
+  /** For a button on an image or a colored surface, where it needs to stand out. */
+  inverted?: boolean
+  /**
+   * The publication's own colors, for the button before the viewer has
+   * subscribed. Once they have, it falls back to the quieter `inverted` look.
+   */
+  colors?: {background: string; foreground: string}
+}) {
   const {t: l} = useLingui()
   const {
     canLike,
@@ -360,11 +403,36 @@ function SubscribeButton({view}: {view: PublicationView}) {
               comment: 'Button that subscribes to a publication',
             })
       }
-      size="small"
-      color={isSubscribed ? 'primary_subtle' : 'secondary'}
-      onPress={toggle}>
-      <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
-      <ButtonText>
+      size={size}
+      color={
+        inverted
+          ? isSubscribed
+            ? 'secondary'
+            : 'secondary_inverted'
+          : isSubscribed
+            ? 'primary_subtle'
+            : 'secondary'
+      }
+      onPress={toggle}
+      style={[
+        /* The same height and padding as the action chips beside it. */
+        size === 'tiny' && [
+          a.gap_xs,
+          {height: CHIP_HEIGHT, paddingHorizontal: CHIP_PADDING_X + 2},
+        ],
+        colors && !isSubscribed && {backgroundColor: colors.background},
+      ]}>
+      {colors && !isSubscribed ? (
+        // `ButtonIcon` takes its color from the button's variant.
+        <PlusIcon size="sm" fill={colors.foreground} />
+      ) : (
+        <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
+      )}
+      <ButtonText
+        style={[
+          size === 'tiny' && [a.text_sm, a.font_semi_bold],
+          colors && !isSubscribed && {color: colors.foreground},
+        ]}>
         {isSubscribed ? (
           <Trans comment="On a button, once the viewer has subscribed to a publication">
             Subscribed

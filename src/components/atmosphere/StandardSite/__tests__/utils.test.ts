@@ -5,7 +5,6 @@ import {
   isStandardSiteDocumentUri,
   isStandardSiteEmbed,
   isStandardSitePublicationUri,
-  withPostLinkThumb,
 } from '../utils'
 
 const CID = 'bafyreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti'
@@ -121,58 +120,4 @@ describe('getPublicationTheme', () => {
       )
     },
   )
-})
-
-describe('withPostLinkThumb', () => {
-  const thumb = 'https://cdn.example.com/thumb.jpg'
-  const cover = 'https://cdn.example.com/cover.jpg'
-  const link = (uri: string) =>
-    ({
-      uri,
-      title: '',
-      description: '',
-      thumb,
-    }) as app.bsky.embed.external.ViewExternal
-
-  it.each([
-    'https://blog.cosmik.network/sose-keynote-tim/l-quote/2.1_197-2.1_226#2.1_197',
-    'https://news.offprint.app/a/3my6obmsl6t23-a-new-editor/q/2:0-40',
-    'https://news.offprint.app/a/3my6obmsl6t23-a-new-editor/q/2:0-3:12',
-    'https://mikes-input.pckt.blog/developing-my-first-game-6g3gkgj/699/1105',
-    'https://airjohnpro.com/1997-think-really-different-zcxcdj6/1779/2114/',
-  ])('prefers the thumbnail of a quote link: %s', uri => {
-    expect(
-      withPostLinkThumb(makeArticle({image: cover}), link(uri)).image,
-    ).toBe(thumb)
-  })
-
-  it.each([
-    'https://mikes-input.pckt.blog/developing-my-first-game-6g3gkgj',
-    'https://news.offprint.app/a/3my6obmsl6t23-a-new-editor',
-    'https://example.com/2024/quote',
-    'not a url',
-  ])('keeps the article image, or lack of one, for other links: %s', uri => {
-    for (const view of [makeArticle({image: cover}), makeArticle()]) {
-      expect(withPostLinkThumb(view, link(uri))).toBe(view)
-    }
-  })
-
-  it('uses the thumbnail of a quote link when the article has no image', () => {
-    expect(
-      withPostLinkThumb(
-        makeArticle(),
-        link('https://news.offprint.app/a/3my6obmsl6t23/q/2:0-40'),
-      ).image,
-    ).toBe(thumb)
-  })
-
-  it('keeps the article image for a quote link without a thumbnail', () => {
-    const view = makeArticle({image: cover})
-    expect(
-      withPostLinkThumb(view, {
-        ...link('https://news.offprint.app/a/3my6obmsl6t23/q/2:0-40'),
-        thumb: undefined,
-      }),
-    ).toBe(view)
-  })
 })

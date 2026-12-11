@@ -14,9 +14,8 @@ import {
   getGalleryImage,
 } from '#/components/atmosphere/content'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {Document} from '#/components/atmosphere/StandardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
-import {withPostLinkThumb} from '#/components/atmosphere/StandardSite/utils'
+import {DocumentCover} from '#/components/atmosphere/StandardSite/DocumentCover'
+import {PublicationCover} from '#/components/atmosphere/StandardSite/PublicationCover'
 import {ContentHider} from '#/components/moderation/ContentHider'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -27,18 +26,13 @@ type Content = Exclude<AtmosphereContent, {type: 'livestream'}>
 /** Unsupported or unusable data leaves the existing external card in place. */
 export function getAtmosphereEmbedContent({
   data,
-  external: link,
 }: app.bsky.embed.external.View): Content | undefined {
   const external = app.bsky.embed.external
   if (
     bsky.isType(external.viewArticle, data) &&
     bsky.matches(external.viewArticle, data)
   ) {
-    /*
-     * The post's moderation already covers its link card thumbnail, so a
-     * borrowed image needs nothing extra.
-     */
-    return {type: 'article', view: withPostLinkThumb(data, link)}
+    return {type: 'article', view: data}
   }
   if (
     bsky.isType(external.viewArticlePublication, data) &&
@@ -95,9 +89,9 @@ export function AtmosphereEmbed({
         onKeyDown={false}
         style={[a.mt_sm, web({cursor: 'default'}), style]}>
         {content.type === 'article' ? (
-          <Document view={content.view} onPressCallback={onOpen} />
+          <DocumentCover view={content.view} onPressCallback={onOpen} />
         ) : content.type === 'publication' ? (
-          <PublicationCard view={content.view} onPressCallback={onOpen} />
+          <PublicationCover view={content.view} onPressCallback={onOpen} />
         ) : (
           <PhotoCard view={content.view} onPressCallback={onOpen} />
         )}

@@ -1,6 +1,5 @@
 import {
   mergeModUIResults,
-  moderatePost,
   moderateProfile,
   ModerationDecision,
   type ModerationOpts,
@@ -9,7 +8,6 @@ import {
 
 import {moderateExternalView} from '#/lib/moderation/moderateExternalView'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
-import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 
 /**
@@ -20,8 +18,6 @@ export function moderateActivity(
   content: AtmosphereContent,
   actor: bsky.profile.AnyProfileView | undefined,
   opts: ModerationOpts,
-  /** The post whose image the card borrows, if any. */
-  imagePost?: app.bsky.feed.defs.PostView,
 ): ModerationUI {
   const decision = ModerationDecision.merge(
     moderateExternalView(content.view, opts),
@@ -33,7 +29,5 @@ export function moderateActivity(
   return mergeModUIResults(
     decision.ui('contentList'),
     decision.ui('contentMedia'),
-    // Only the image is borrowed, so the post's text moderation doesn't apply.
-    imagePost && moderatePost(imagePost, opts).ui('contentMedia'),
   )
 }

@@ -60,6 +60,11 @@ export type Device = {
   demoMode: boolean
   activitySubscriptionsNudged?: boolean
   threadgateNudged?: boolean
+  /**
+   * How the Atmosphere's Activity feed draws its cards: inset with rounded
+   * corners, or full width under a header.
+   */
+  atmosphereCardLayout?: 'inset' | 'edge'
   inviteFriendsFollowersPromoDismissed?: boolean
   /**
    * When the logged-out "get the app" QR card was last dismissed (ms since

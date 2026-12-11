@@ -90,8 +90,11 @@ export function AppIdentity({
 
 export function AppFollowers({
   profile,
+  color,
 }: {
   profile?: app.bsky.actor.defs.ProfileViewDetailed
+  /** Text color when rendered on a colored surface. */
+  color?: string
 }) {
   const t = useTheme()
   const followers = profile?.viewer?.knownFollowers?.followers ?? []
@@ -110,6 +113,7 @@ export function AppFollowers({
             a.text_xs,
             a.leading_snug,
             t.atoms.text_contrast_medium,
+            color && {color},
           ]}>
           <Plural
             value={profile.followersCount}

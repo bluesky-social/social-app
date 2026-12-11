@@ -323,7 +323,7 @@ describe('toActivityRows moderation', () => {
   })
 })
 
-describe('toActivityRows post images', () => {
+describe('toActivityRows article images', () => {
   const DOCUMENT = recordUri(paul, NSID.document)
   const THUMB = 'https://cdn.example.com/link-card.jpg'
   const COVER = 'https://cdn.example.com/cover.jpg' as const
@@ -377,57 +377,20 @@ describe('toActivityRows post images', () => {
     return row
   }
 
-  it('uses the linked post card image for a quote link', () => {
-    const row = cardWithPost(linkPost(), article(undefined, {image: COVER}))
-    expect(row.content.view).toMatchObject({image: THUMB})
-  })
-
   it.each([COVER, undefined])(
-    'keeps the article image (%s) and ignores the post moderation for other links',
+    'keeps the article image (%s) and never borrows the post link card image',
     image => {
-      const row = cardWithPost(
-        linkPost({
-          labels: ['graphic-media'],
-          link: 'https://debbie.leaflet.pub/post',
-        }),
-        article(undefined, {image}),
-      )
-      expect(row.content.view).toEqual(expect.objectContaining({image}))
-      expect(row.moderation.blur).toBe(false)
+      for (const link of [
+        'https://debbie.leaflet.pub/post/l-quote/1_0-1_20',
+        'https://debbie.leaflet.pub/post',
+      ]) {
+        const row = cardWithPost(
+          linkPost({labels: ['graphic-media'], link}),
+          article(undefined, {image}),
+        )
+        expect(row.content.view).toHaveProperty('image', image)
+        expect(row.moderation.blur).toBe(false)
+      }
     },
   )
-
-  it.each([
-    [
-      'links another document',
-      linkPost({refs: [recordUri(paul, NSID.document, '2')]}),
-    ],
-    ['has no associated refs', linkPost({refs: []})],
-    [
-      'has no link card',
-      linkPost({
-        embed: {$type: 'app.bsky.embed.images#view', images: []},
-      }),
-    ],
-  ])('ignores a post that %s', (_, post) => {
-    expect(cardWithPost(post).content.view).not.toHaveProperty('image')
-  })
-
-  it('applies only the post media moderation to a borrowed image', () => {
-    const opts = {
-      ...moderationOpts,
-      prefs: {
-        ...moderationOpts.prefs,
-        adultContentEnabled: true,
-        labels: {'graphic-media': 'warn' as const},
-      },
-    }
-    const rowOf = (post: app.bsky.feed.defs.PostView) =>
-      cardWithPost(post, article(), opts)
-
-    expect(rowOf(linkPost({labels: ['graphic-media']})).moderation.blur).toBe(
-      true,
-    )
-    expect(rowOf(linkPost({labels: ['!warn']})).moderation.blur).toBe(false)
-  })
 })

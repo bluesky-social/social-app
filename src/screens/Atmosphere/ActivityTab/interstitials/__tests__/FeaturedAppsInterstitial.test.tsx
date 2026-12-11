@@ -35,12 +35,13 @@ jest.mock('#/screens/Atmosphere/metrics/apps', () => ({
   }),
 }))
 jest.mock('expo-image', () => ({Image: () => null}))
-jest.mock('#/screens/Atmosphere/components/AppCard/AppBanner', () => ({
-  AppBanner: () => null,
-}))
 jest.mock('#/components/AvatarStack', () => ({
   AvatarStack: jest.fn(() => null),
 }))
+jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
+  AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
+}))
+
 jest.mock('#/alf', () => ({
   atoms: new Proxy(
     {text_sm: {fontSize: 14}},
@@ -50,6 +51,18 @@ jest.mock('#/alf', () => ({
     atoms: new Proxy({}, {get: () => ({})}),
     palette: {primary_500: '#0085ff'},
   }),
+  ThemeProvider: ({children}: {children: React.ReactNode}) => children,
+  utils: {alpha: (color: string) => color},
+}))
+jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+jest.mock('#/components/atmosphere/edgeColor', () => ({
+  useImageTintColor: () => undefined,
+}))
+jest.mock('#/components/atmosphere/AtmosphereBackground', () => ({
+  AtmosphereGlowBackground: () => null,
+}))
+jest.mock('#/components/MediaInsetBorder', () => ({
+  MediaInsetBorder: () => null,
 }))
 jest.mock('#/components/Gallery', () => {
   const {View} =
@@ -103,6 +116,7 @@ jest.mock('#/components/Link', () => {
       onPress,
       onFocus,
       tabIndex,
+      children,
     }: {
       to: string
       label: string
@@ -110,6 +124,7 @@ jest.mock('#/components/Link', () => {
       onPress?: () => void
       onFocus?: () => void
       tabIndex?: -1 | 0
+      children?: React.ReactNode
     }) => (
       <Pressable
         testID={testID}
@@ -119,8 +134,9 @@ jest.mock('#/components/Link', () => {
         accessibilityValue={{text: to}}
         tabIndex={tabIndex}
         onFocus={onFocus}
-        onPress={onPress}
-      />
+        onPress={onPress}>
+        {children}
+      </Pressable>
     ),
   }
 })
@@ -133,25 +149,40 @@ jest.mock('#/components/Button', () => {
       label,
       testID,
       onPress,
+      onFocus,
+      tabIndex,
     }: {
-      children: (state: {hovered: boolean}) => React.ReactNode
+      children:
+        React.ReactNode | ((state: {hovered: boolean}) => React.ReactNode)
       label: string
       testID?: string
       onPress: () => void
+      onFocus?: () => void
+      tabIndex?: -1 | 0
     }) => (
       <Pressable
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint=""
+        tabIndex={tabIndex}
+        onFocus={onFocus}
         onPress={onPress}>
-        {children({hovered: false})}
+        {typeof children === 'function' ? children({hovered: false}) : children}
       </Pressable>
     ),
     ButtonText: ({children}: {children: React.ReactNode}) => children,
     ButtonIcon: () => null,
   }
 })
+
+const mockOpen = jest.fn()
+jest.mock('#/components/Dialog', () => ({
+  useDialogControl: () => ({open: mockOpen}),
+}))
+jest.mock('#/screens/Atmosphere/components/AppCard/AppDialog', () => ({
+  AppDialog: () => null,
+}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
 
@@ -225,27 +256,29 @@ it('preserves card content, links, focus, and metrics', () => {
     size: 18,
   })
 
-  const website = screen.getByRole('link', {name: 'Visit the Test app website'})
+  const details = screen.getByRole('button', {
+    name: 'View details for Test app',
+  })
   const profile = screen.getByRole('link', {name: 'View Test app profile'})
-  expect(website.props.accessibilityValue).toEqual({text: app.url})
+  expect(details).toHaveTextContent('Details')
   expect(profile.props.accessibilityValue).toEqual({text: '/profile/app.test'})
-  expect(website.props.tabIndex).toBe(0)
+  expect(details.props.tabIndex).toBe(0)
   expect(profile.props.tabIndex).toBe(0)
-  fireEvent(website, 'focus')
+  fireEvent(details, 'focus')
   expect(mockGalleryFocus.onFocus).toHaveBeenCalledTimes(1)
 
-  fireEvent.press(website)
+  fireEvent.press(details)
   fireEvent.press(profile)
+  expect(mockOpen).toHaveBeenCalledTimes(1)
   const context = {
     tab: 'combined',
     surface: 'tab',
     position: 0,
     hasSocialProof: true,
-    source: 'featuredCard',
   }
   expect(mockMetric.mock.calls).toEqual([
-    ['atmosphere:app:websitePressed', context],
-    ['atmosphere:app:profilePressed', context],
+    ['atmosphere:app:detailsOpened', context],
+    ['atmosphere:app:profilePressed', {...context, source: 'featuredCard'}],
   ])
 })
 
@@ -253,7 +286,7 @@ it('omits View all without a navigation callback', () => {
   renderInterstitial()
 
   expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
-  expect(screen.queryByRole('button')).toBeNull()
+  expect(screen.queryByRole('button', {name: 'View all apps'})).toBeNull()
 })
 
 it('hides an empty loaded interstitial', () => {

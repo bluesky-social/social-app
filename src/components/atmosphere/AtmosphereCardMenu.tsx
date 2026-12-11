@@ -13,6 +13,7 @@ import {
   useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
+import {CHIP_HEIGHT, useActionChip} from '#/components/atmosphere/ActionChips'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
@@ -112,6 +113,7 @@ export function AtmosphereCardMenu({
    */
   children?: React.ReactNode
 }) {
+  const chip = useActionChip()
   const {t: l} = useLingui()
   const navigation = useNavigation<NavigationProp>()
   const openLink = useOpenLink({preferNativeApp: type === 'photo'})
@@ -242,14 +244,25 @@ export function AtmosphereCardMenu({
               shape="round"
               color="secondary"
               variant="ghost"
-              style={transparent && a.bg_transparent}
+              style={[
+                transparent && a.bg_transparent,
+                chip && {
+                  width: CHIP_HEIGHT,
+                  height: CHIP_HEIGHT,
+                  backgroundColor: chip.backgroundColor,
+                },
+              ]}
               hitSlop={8}
               tabIndex={focusProps?.tabIndex}
               onFocus={() => {
                 props.onFocus()
                 focusProps?.onFocus()
               }}>
-              <ButtonIcon icon={EllipsisIcon} size="sm" />
+              {chip ? (
+                <EllipsisIcon size="sm" fill={chip.color} />
+              ) : (
+                <ButtonIcon icon={EllipsisIcon} size="sm" />
+              )}
             </Button>
           )}
         </Menu.Trigger>
