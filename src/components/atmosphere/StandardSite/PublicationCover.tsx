@@ -1,4 +1,6 @@
-import {type StyleProp, View, type ViewStyle} from 'react-native'
+import {type StyleProp, StyleSheet, View, type ViewStyle} from 'react-native'
+import {Image} from 'expo-image'
+import {LinearGradient} from 'expo-linear-gradient'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
@@ -12,8 +14,16 @@ import {PreviewableUserAvatar, UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
+import {useImageMainColor} from '#/components/atmosphere/edgeColor'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
-import {getPublicationCardTheme} from '#/components/atmosphere/StandardSite/cardTheme'
+import {
+  getLogoCardTheme,
+  getPublicationCardTheme,
+} from '#/components/atmosphere/StandardSite/cardTheme'
+import {
+  type LatestDocument,
+  useLatestPublicationDocuments,
+} from '#/components/atmosphere/StandardSite/latestDocuments'
 import {
   getPublicationAuthor,
   SubscribeButton,
@@ -26,6 +36,7 @@ import {isLightColor} from '#/components/atmosphere/StandardSite/utils'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Newspaper_Stroke2_Corner2_Rounded as PublicationLabelIcon} from '#/components/icons/Newspaper'
+import {SquareArrowTopRight_Stroke2_Corner0_Rounded as OutboundIcon} from '#/components/icons/SquareArrowTopRight'
 import {InlineLinkText, Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
@@ -34,8 +45,17 @@ import {type app, site} from '#/lexicons'
 type PublicationView = app.bsky.embed.external.ViewArticlePublication
 type Profile = app.bsky.actor.defs.ProfileViewBasic
 
-const LOGO_SIZE = 40
+const MARK_SIZE = 32
 const FACE_SIZE = 18
+/** The card's least height, so a short publication still reads as a cover. */
+const MIN_HEIGHT = 176
+/** The logo ghosted in the top right corner, larger than the card's top half. */
+const WATERMARK = {size: 200, offset: -20, radius: 36, opacity: 0.22}
+/**
+ * A faint white light along the top, fading out down the card, so a flat
+ * fill reads with some depth. Faint enough to keep text contrast.
+ */
+const SHEEN = {opacity: 0.18, reach: 0.75}
 /** Where each subscriber's face sits, by how many there are. */
 const FACE_LAYOUTS: Record<number, {x: number; y: number}[]> = {
   2: [
@@ -50,13 +70,12 @@ const FACE_LAYOUTS: Record<number, {x: number; y: number}[]> = {
 }
 
 /**
- * A publication card laid out like `DocumentCover`, but quieter: one surface
- * in the publication's colors, when they're legible. The logo, when there is
- * one, sits beside the name and the line saying who writes it and how many
- * subscribe, with a cluster of subscribers' faces in the corner. The
- * description runs the card's width below, then the app it's on bottom left
- * and the subscribe button and menu bottom right, as on article cards. Only
- * the logo and name open the publication.
+ * A publication card built like an article cover: a field of the
+ * publication's color with its logo ghosted in the corner, who writes it and
+ * how many subscribe along the top, then the name large and low, the
+ * description, and the app it's on beside the subscribe button and menu.
+ * The color is the publisher's when it's legible, else the logo's, else a
+ * dark slate, so the card always fills. Only the name opens the publication.
  */
 export function PublicationCover({
   view,
@@ -65,36 +84,44 @@ export function PublicationCover({
   style,
   focusProps,
   edgeToEdge = false,
+  showLatestArticles = false,
 }: ssTypes.PublicApiProps & {
   view: PublicationView
   style?: StyleProp<ViewStyle>
   /** Full width with square corners, for an edge-to-edge feed. */
   edgeToEdge?: boolean
+  /**
+   * Lists the publication's newest articles, read from its author's PDS. Off
+   * by default, so a card in a post embed doesn't make those requests.
+   */
+  showLatestArticles?: boolean
   /** In a gallery, makes the name the slide's focus target. */
   focusProps?: ItemFocusProps
 }) {
   const {t: l} = useLingui()
-  const appTheme = useTheme()
   const haptics = useHaptics()
   const publicationTheme = getPublicationCardTheme(view)
+  /* Only needed when the publisher set no colors that read. */
+  const logoColor = useImageMainColor(publicationTheme ? undefined : view.logo)
+  const logoTheme = logoColor ? getLogoCardTheme(logoColor) : undefined
+  const slate = useTheme('dark').atoms.bg_contrast_25.backgroundColor
   const author = getPublicationAuthor(view)
   const provider = getAtmosphereProvider(view.providerId)
-  const description = view.description?.trim()
+  /* Blank lines would spend one of the description's two lines on nothing. */
+  const description = view.description?.trim().replace(/\s*\n+\s*/g, ' ')
   const subscriberDetails = useSubscriberDetails(view)
   const subscribers = useSubscriberProfiles(view, 3)
   const label = view.title ? l`View ${view.title}` : l`View publication`
+  const latest = useLatestPublicationDocuments(view, showLatestArticles)
 
-  /*
-   * On the publication's color the controls use whichever theme reads on it.
-   * A plain card follows the app's theme.
-   */
-  const themeName = publicationTheme
-    ? isLightColor(publicationTheme.accentForeground)
-      ? 'dark'
-      : 'light'
-    : appTheme.name
-  const t = useTheme(themeName)
-  const color = publicationTheme?.accentForeground ?? t.atoms.text.color
+  const fill = publicationTheme?.accent ?? logoTheme?.accent ?? slate
+  /* The slate is dark enough for white text. */
+  const color =
+    publicationTheme?.accentForeground ??
+    logoTheme?.accentForeground ??
+    '#ffffff'
+  /* The controls use whichever theme reads on the card's color. */
+  const themeName = isLightColor(color) ? 'dark' : 'light'
   /*
    * Three steps of the one text color, so the name leads, the description
    * follows and the counts and labels sit back.
@@ -128,139 +155,199 @@ export function PublicationCover({
         testID="publicationCover"
         style={[
           a.w_full,
-          a.gap_sm,
-          a.p_lg,
           a.overflow_hidden,
           !edgeToEdge && [a.rounded_lg, a.border],
-          appTheme.atoms.bg_contrast_25,
-          appTheme.atoms.border_contrast_low,
-          publicationTheme && {
-            backgroundColor: publicationTheme.accent,
-            borderColor: publicationTheme.accent,
-          },
+          {backgroundColor: fill, borderColor: fill},
           style,
         ]}>
-        <View style={[a.flex_row, a.align_center, a.gap_md]}>
-          {/* Only a real logo earns a place. The letter placeholder adds nothing. */}
-          {view.logo ? (
-            <Link
-              {...linkProps}
-              testID="publicationCoverIcon"
-              style={[a.self_start, a.rounded_sm]}>
-              <PublicationIcon view={view} size={LOGO_SIZE} />
-            </Link>
-          ) : undefined}
-          <View testID="publicationCoverText" style={[a.flex_1, a.gap_xs]}>
-            <Link
-              {...linkProps}
-              testID="publicationCoverTitle"
-              ref={focusProps?.focusRef}
-              tabIndex={focusProps?.tabIndex}
-              onFocus={focusProps?.onFocus}>
-              <Text
-                emoji
-                numberOfLines={2}
-                style={[a.text_lg, a.font_bold, a.leading_tight, {color}]}>
-                {view.title}
-              </Text>
-            </Link>
-            {author ? (
-              <Author
-                author={author}
-                /* One image is enough beside the name. */
-                showAvatar={!view.logo}
-                details={subscriberDetails}
-                color={color}
-                subtleColor={subtleColor}
-              />
-            ) : subscriberDetails ? (
-              <Text
-                numberOfLines={1}
-                style={[a.text_sm, a.leading_snug, {color: subtleColor}]}>
-                {subscriberDetails}
-              </Text>
-            ) : undefined}
-          </View>
-          {/* One face alone would read as a second logo. */}
-          {subscribers.length > 1 ? (
+        {view.logo ? (
+          <View
+            testID="publicationCoverWatermark"
+            pointerEvents="none"
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+            style={[
+              a.absolute,
+              {
+                top: WATERMARK.offset,
+                right: WATERMARK.offset,
+                width: WATERMARK.size,
+                height: WATERMARK.size,
+              },
+            ]}>
             <View
-              testID="publicationCoverSubscribers"
-              accessible={false}
-              pointerEvents="none"
-              style={a.self_start}>
-              <SubscriberFaces
-                profiles={subscribers}
-                borderColor={utils.alpha(color, 0.3)}
+              style={[
+                a.absolute,
+                a.inset_0,
+                a.overflow_hidden,
+                {
+                  borderRadius: WATERMARK.radius,
+                  opacity: WATERMARK.opacity,
+                  mixBlendMode: 'luminosity',
+                },
+              ]}>
+              <Image
+                source={view.logo}
+                contentFit="cover"
+                accessible={false}
+                accessibilityIgnoresInvertColors
+                style={[a.absolute, a.inset_0]}
               />
             </View>
-          ) : undefined}
-        </View>
-        {description ? (
-          <Text
-            emoji
-            testID="publicationCoverDescription"
-            numberOfLines={3}
-            style={[a.text_sm, a.leading_snug, {color: bodyColor}]}>
-            {description}
-          </Text>
-        ) : undefined}
-        <View
-          style={[
-            a.flex_row,
-            a.align_center,
-            a.gap_sm,
-            a.pt_xs,
-            // At the bottom when stretched, as in a gallery.
-            a.mt_auto,
-          ]}>
-          {/* The app it's on, or what it is, quieter than the name. */}
-          <View style={[a.flex_1, a.flex_row, a.align_center]}>
-            {provider ? (
-              <View testID="publicationCoverApp">
-                <AppName app={provider} color={subtleColor}>
-                  {provider.name}
-                </AppName>
-              </View>
-            ) : (
-              /*
-               * Without a known app to name, say what this is, so the card
-               * isn't mistaken for an article.
-               */
-              <View
-                testID="publicationCoverLabel"
-                style={[a.flex_row, a.align_center, a.gap_xs]}>
-                <PublicationLabelIcon size="sm" style={{color: subtleColor}} />
-                <Text
-                  style={[a.text_sm, a.font_semi_bold, {color: subtleColor}]}>
-                  <Trans comment="Label in the corner of a publication card when the app it is published on is not known. A publication is a blog or newsletter.">
-                    Publication
-                  </Trans>
-                </Text>
-              </View>
-            )}
+            {/*
+             * Fades the logo's left and bottom edges into the card, so only
+             * its top right corner shows. Its other two edges are off the
+             * card.
+             */}
+            <LinearGradient
+              colors={[fill, utils.alpha(fill, 0)]}
+              locations={[0, 0.65]}
+              start={{x: 0, y: 0}}
+              end={{x: 1, y: 0}}
+              style={[a.absolute, a.inset_0]}
+            />
+            <LinearGradient
+              colors={[utils.alpha(fill, 0), fill]}
+              locations={[0.35, 1]}
+              style={[a.absolute, a.inset_0]}
+            />
           </View>
-          <SubscribeButton
-            view={view}
-            inverted
-            /*
-             * On the publication's color the button swaps its two colors, so
-             * it reads as the publication's own.
-             */
-            colors={
-              publicationTheme && {
-                background: publicationTheme.accentForeground,
-                foreground: publicationTheme.accent,
-              }
-            }
-          />
-          <AtmosphereCardMenu
-            inline
-            transparent
-            type="publication"
-            item={view}
-            reportableTypes={[site.standard.publication.$type]}
-            author={author}
-          />
+        ) : undefined}
+        <LinearGradient
+          testID="publicationCoverSheen"
+          pointerEvents="none"
+          colors={[
+            'rgba(255, 255, 255, ' + SHEEN.opacity + ')',
+            'rgba(255, 255, 255, 0)',
+          ]}
+          locations={[0, SHEEN.reach]}
+          style={[a.absolute, a.inset_0]}
+        />
+        <View style={[a.flex_grow, a.gap_sm, a.p_lg, {minHeight: MIN_HEIGHT}]}>
+          <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+            <View testID="publicationCoverText" style={a.flex_1}>
+              {author ? (
+                <Author
+                  author={author}
+                  details={subscriberDetails}
+                  color={color}
+                  subtleColor={subtleColor}
+                />
+              ) : (
+                <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+                  {view.logo ? (
+                    <View testID="publicationCoverIcon">
+                      <PublicationIcon view={view} size={MARK_SIZE} />
+                    </View>
+                  ) : undefined}
+                  {subscriberDetails ? (
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        a.flex_shrink,
+                        a.text_sm,
+                        a.leading_snug,
+                        {color: subtleColor},
+                      ]}>
+                      {subscriberDetails}
+                    </Text>
+                  ) : undefined}
+                </View>
+              )}
+            </View>
+            {/* One face alone would read as a second avatar. */}
+            {subscribers.length > 1 ? (
+              <View
+                testID="publicationCoverSubscribers"
+                accessible={false}
+                pointerEvents="none">
+                <SubscriberFaces
+                  profiles={subscribers}
+                  borderColor={utils.alpha(color, 0.3)}
+                />
+              </View>
+            ) : undefined}
+          </View>
+          {/* Pushes the name down, so it sits low as on an article cover. */}
+          <View style={a.flex_1} />
+          <Link
+            {...linkProps}
+            testID="publicationCoverTitle"
+            ref={focusProps?.focusRef}
+            tabIndex={focusProps?.tabIndex}
+            onFocus={focusProps?.onFocus}>
+            <Text
+              emoji
+              numberOfLines={3}
+              style={[a.text_3xl, a.font_bold, a.leading_tight, {color}]}>
+              {view.title}
+            </Text>
+          </Link>
+          {description ? (
+            <Text
+              emoji
+              testID="publicationCoverDescription"
+              numberOfLines={2}
+              style={[a.text_sm, a.leading_snug, {color: bodyColor}]}>
+              {description}
+            </Text>
+          ) : undefined}
+          {latest.length ? (
+            <LatestArticles
+              documents={latest}
+              color={color}
+              subtleColor={subtleColor}
+            />
+          ) : undefined}
+          <View style={[a.flex_row, a.align_center, a.gap_sm, a.pt_xs]}>
+            {/* The app it's on, or what it is, quieter than the name. */}
+            <View style={[a.flex_1, a.flex_row, a.align_center]}>
+              {provider ? (
+                <View testID="publicationCoverApp">
+                  <AppName app={provider} color={subtleColor}>
+                    {provider.name}
+                  </AppName>
+                </View>
+              ) : (
+                /*
+                 * Without a known app to name, say what this is, so the card
+                 * isn't mistaken for an article.
+                 */
+                <View
+                  testID="publicationCoverLabel"
+                  style={[a.flex_row, a.align_center, a.gap_xs]}>
+                  <PublicationLabelIcon
+                    size="sm"
+                    style={{color: subtleColor}}
+                  />
+                  <Text
+                    style={[a.text_sm, a.font_semi_bold, {color: subtleColor}]}>
+                    <Trans comment="Label in the corner of a publication card when the app it is published on is not known. A publication is a blog or newsletter.">
+                      Publication
+                    </Trans>
+                  </Text>
+                </View>
+              )}
+            </View>
+            <SubscribeButton
+              view={view}
+              inverted
+              size="tiny"
+              /*
+               * The button swaps the card's two colors, so it reads as the
+               * publication's own.
+               */
+              colors={{background: color, foreground: fill}}
+            />
+            <AtmosphereCardMenu
+              inline
+              transparent
+              type="publication"
+              item={view}
+              reportableTypes={[site.standard.publication.$type]}
+              author={author}
+            />
+          </View>
         </View>
       </View>
     </ThemeProvider>
@@ -273,13 +360,11 @@ export function PublicationCover({
  */
 function Author({
   author,
-  showAvatar,
   details,
   color,
   subtleColor,
 }: {
   author: Profile
-  showAvatar: boolean
   /** Shown after the name. */
   details: string
   color: string
@@ -299,15 +384,13 @@ function Author({
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-      {showAvatar ? (
-        <PreviewableUserAvatar
-          type="user"
-          size={20}
-          profile={author}
-          moderation={moderation?.ui('avatar')}
-          onBeforePress={() => onAuthorPress(author.did)}
-        />
-      ) : undefined}
+      <PreviewableUserAvatar
+        type="user"
+        size={MARK_SIZE}
+        profile={author}
+        moderation={moderation?.ui('avatar')}
+        onBeforePress={() => onAuthorPress(author.did)}
+      />
       <Text
         emoji
         numberOfLines={1}
@@ -379,6 +462,83 @@ function SubscriberFaces({
           />
         </View>
       ))}
+    </View>
+  )
+}
+
+/**
+ * The publication's newest articles, one line each with its date, split by
+ * hairlines in the card's text color. Each leads with an outbound-link icon
+ * and opens the article on the publication's site when the record says where
+ * it lives.
+ */
+function LatestArticles({
+  documents,
+  color,
+  subtleColor,
+}: {
+  documents: LatestDocument[]
+  color: string
+  subtleColor: string
+}) {
+  const {i18n} = useLingui()
+  const thisYear = new Date().getFullYear()
+  return (
+    <View testID="publicationCoverLatest" style={a.w_full}>
+      {documents.map((doc, index) => {
+        const date = new Date(doc.publishedAt)
+        const row = (
+          <View
+            style={[
+              a.w_full,
+              a.flex_row,
+              a.align_center,
+              a.gap_sm,
+              {paddingVertical: 5},
+              index > 0 && {
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderColor: utils.alpha(color, 0.2),
+              },
+            ]}>
+            {/* Only on rows that open the article. */}
+            {doc.url ? <OutboundIcon size="sm" fill={subtleColor} /> : null}
+            <Text
+              emoji
+              numberOfLines={1}
+              style={[
+                a.flex_1,
+                a.text_sm,
+                a.font_semi_bold,
+                a.leading_snug,
+                {color},
+              ]}>
+              {doc.title}
+            </Text>
+            <Text style={[a.text_xs, {color: subtleColor}]}>
+              {i18n.date(date, {
+                month: 'short',
+                day: 'numeric',
+                year: date.getFullYear() === thisYear ? undefined : 'numeric',
+              })}
+            </Text>
+          </View>
+        )
+        return doc.url ? (
+          <Link
+            key={doc.uri}
+            to={doc.url}
+            shouldProxy
+            label={doc.title}
+            accessibilityHint=""
+            style={a.w_full}>
+            {row}
+          </Link>
+        ) : (
+          <View key={doc.uri} style={a.w_full}>
+            {row}
+          </View>
+        )
+      })}
     </View>
   )
 }

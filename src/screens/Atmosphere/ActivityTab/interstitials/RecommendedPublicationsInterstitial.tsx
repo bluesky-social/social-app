@@ -103,6 +103,7 @@ function RecommendedPublication({
       }}
       focusProps={focusProps}
       style={a.flex_grow}
+      showLatestArticles
     />
   )
 }

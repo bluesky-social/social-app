@@ -18,7 +18,10 @@ jest.mock('#/alf', () => ({
   useAlf: () => ({fonts: {scaleMultiplier: 1}}),
   useTheme: () => ({
     name: 'light',
-    atoms: new Proxy({}, {get: () => ({color: '#111111'})}),
+    atoms: new Proxy(
+      {},
+      {get: () => ({color: '#111111', backgroundColor: '#1c2736'})},
+    ),
   }),
   ThemeProvider: ({
     theme,
@@ -30,9 +33,22 @@ jest.mock('#/alf', () => ({
     mockThemes.push(theme)
     return children
   },
-  utils: {alpha: (color: string) => color},
+  utils: {alpha: (color: string, _alpha: number) => color},
 }))
 jest.mock('#/env', () => ({IS_NATIVE: false}))
+jest.mock('expo-image', () => ({Image: () => null}))
+jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+const mockTint = jest.fn((_uri?: string): string | undefined => undefined)
+const mockLatest = jest.fn(
+  (_view: unknown, _enabled?: boolean): unknown[] => [],
+)
+jest.mock('#/components/atmosphere/StandardSite/latestDocuments', () => ({
+  useLatestPublicationDocuments: (view: unknown, enabled?: boolean) =>
+    mockLatest(view, enabled),
+}))
+jest.mock('#/components/atmosphere/edgeColor', () => ({
+  useImageMainColor: (uri?: string) => mockTint(uri),
+}))
 jest.mock('#/lib/haptics', () => ({
   useHaptics: () => ({tap: jest.fn(), longPress: jest.fn()}),
 }))
@@ -91,6 +107,11 @@ jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
 jest.mock('#/components/icons/Newspaper', () => ({
   Newspaper_Stroke2_Corner2_Rounded: () => null,
 }))
+const mockOutboundIcon = jest.fn((_props: object) => null)
+jest.mock('#/components/icons/SquareArrowTopRight', () => ({
+  SquareArrowTopRight_Stroke2_Corner0_Rounded: (props: object) =>
+    mockOutboundIcon(props),
+}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
 const render = (ui: React.ReactElement) =>
@@ -114,7 +135,9 @@ const theme = {accent: '#1f2a52', accentForeground: '#ffffff'}
 beforeEach(() => {
   jest.clearAllMocks()
   mockSubscriberDetails.mockReturnValue('')
+  mockTint.mockReturnValue(undefined)
   mockThemes.length = 0
+  mockLatest.mockReturnValue([])
 })
 
 it('reads name, description and author, with an inverted subscribe button', () => {
@@ -136,7 +159,11 @@ it('reads name, description and author, with an inverted subscribe button', () =
   expect(mockMenu).toHaveBeenCalledWith(
     expect.objectContaining({type: 'publication'}),
   )
-  expect(mockThemes).toEqual(['light'])
+  /* Without the publisher's colors the card is slate, under white text. */
+  expect(screen.getByTestId('publicationCover')).toHaveStyle({
+    backgroundColor: '#1c2736',
+  })
+  expect(mockThemes).toEqual(['dark'])
 })
 
 it('puts the subscriber count after the author, or alone without one', () => {
@@ -170,9 +197,13 @@ it('takes the publication colors when they are legible', () => {
   expect(mockThemes).toEqual(['dark'])
 })
 
-it('shows the logo only when the publication has one', () => {
+it('ghosts the logo behind the card only when the publication has one', () => {
   const {rerender} = render(<PublicationCover view={view} />)
-  expect(screen.queryByTestId('publicationCoverIcon')).toBeNull()
+  expect(
+    screen.queryByTestId('publicationCoverWatermark', {
+      includeHiddenElements: true,
+    }),
+  ).toBeNull()
 
   rerender(
     <I18nProvider i18n={i18n}>
@@ -181,7 +212,113 @@ it('shows the logo only when the publication has one', () => {
       />
     </I18nProvider>,
   )
+  expect(
+    screen.getByTestId('publicationCoverWatermark', {
+      includeHiddenElements: true,
+    }),
+  ).toBeTruthy()
+})
+
+it("fills with the logo's color when the publisher set none that reads", () => {
+  mockTint.mockReturnValue('#3b2a6b')
+  render(
+    <PublicationCover view={{...view, logo: 'https://example.com/logo.png'}} />,
+  )
+  expect(mockTint).toHaveBeenLastCalledWith('https://example.com/logo.png')
+  expect(screen.getByTestId('publicationCover')).toHaveStyle({
+    backgroundColor: '#3b2a6b',
+  })
+  expect(mockSubscribeButton).toHaveBeenCalledWith(
+    expect.objectContaining({
+      size: 'tiny',
+      colors: {background: '#ffffff', foreground: '#3b2a6b'},
+    }),
+  )
+})
+
+it('keeps a light yellow logo color, under dark text', () => {
+  mockTint.mockReturnValue('#f2c55c')
+  render(
+    <PublicationCover view={{...view, logo: 'https://example.com/logo.png'}} />,
+  )
+  expect(screen.getByTestId('publicationCover')).toHaveStyle({
+    backgroundColor: '#f2c55c',
+  })
+  /* Dark text, so the controls use the light theme. */
+  expect(mockThemes).toEqual(['light'])
+})
+
+it("doesn't read the logo's color when the publisher's colors are used", () => {
+  render(
+    <PublicationCover
+      view={{...view, theme, logo: 'https://example.com/logo.png'}}
+    />,
+  )
+  expect(mockTint).toHaveBeenLastCalledWith(undefined)
+})
+
+it('leads with the author, or the logo when there is no author', () => {
+  const logo = 'https://example.com/logo.png'
+  const {rerender} = render(
+    <PublicationCover view={{...view, logo, associatedProfiles: [author]}} />,
+  )
+  expect(screen.getByTestId('publicationCoverAuthor')).toBeTruthy()
+  expect(screen.queryByTestId('publicationCoverIcon')).toBeNull()
+
+  rerender(
+    <I18nProvider i18n={i18n}>
+      <PublicationCover view={{...view, logo}} />
+    </I18nProvider>,
+  )
   expect(screen.getByTestId('publicationCoverIcon')).toBeTruthy()
+})
+
+it('folds blank lines in the description into one line', () => {
+  render(
+    <PublicationCover
+      view={{...view, description: 'read it like a book\n\nturn pages'}}
+    />,
+  )
+  expect(screen.getByTestId('publicationCoverDescription')).toHaveTextContent(
+    'read it like a book turn pages',
+  )
+})
+
+it('lists the newest articles only when asked to', () => {
+  mockLatest.mockImplementation((_view, enabled) =>
+    enabled
+      ? [
+          {
+            uri: 'at://did:plc:author/site.standard.document/a',
+            title: 'Spring fling',
+            publishedAt: '2026-12-10T00:00:00Z',
+            url: 'https://example.com/spring',
+          },
+          {
+            uri: 'at://did:plc:author/site.standard.document/b',
+            title: 'Wrap-up',
+            publishedAt: '2025-12-01T00:00:00Z',
+          },
+        ]
+      : [],
+  )
+  const {rerender} = render(<PublicationCover view={view} />)
+  expect(mockLatest).toHaveBeenLastCalledWith(view, false)
+  expect(screen.queryByTestId('publicationCoverLatest')).toBeNull()
+
+  rerender(
+    <I18nProvider i18n={i18n}>
+      <PublicationCover view={view} showLatestArticles />
+    </I18nProvider>,
+  )
+  const list = screen.getByTestId('publicationCoverLatest')
+  expect(list).toHaveTextContent(/Spring fling/)
+  expect(list).toHaveTextContent(/Wrap-up/)
+  // Only an older year spells out the year.
+  expect(list).toHaveTextContent(/2025/)
+  expect(list).not.toHaveTextContent(/2026/)
+  // Only the row with a link leads with the outbound icon.
+  expect(mockOutboundIcon).toHaveBeenCalledTimes(1)
 })
 
 it('shows the mark of the app, or of a publication when it is not known', () => {
@@ -206,7 +343,7 @@ it('shows the mark of the app, or of a publication when it is not known', () => 
   )
 })
 
-it('keeps the author beside the logo and the description below', () => {
+it('keeps the author along the top and the description below', () => {
   render(
     <PublicationCover
       view={{

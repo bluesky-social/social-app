@@ -1,5 +1,5 @@
 import {mergeModUIResults} from '@bsky/sdk/moderation'
-import {type QueryClient, useQuery} from '@tanstack/react-query'
+import {type QueryClient, useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {
   aggregateUserInterests,
@@ -20,6 +20,7 @@ import {
 } from '#/screens/Atmosphere/data/mapProfiles'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {isModerationHidden} from '#/components/atmosphere/moderation'
+import {prefetchLatestPublicationDocuments} from '#/components/atmosphere/StandardSite/latestDocuments'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {type RecommendedItem} from '../mix'
@@ -42,6 +43,7 @@ export function useRecommendedPublicationsQuery() {
   const userInterests = aggregateUserInterests(preferences)
   const applyProfileShadow = useApplyProfileShadow()
   const moderationOpts = useModerationOpts()
+  const queryClient = useQueryClient()
 
   return useQuery({
     queryKey: createQueryKey(useRecommendedPublicationsQueryRoot, {
@@ -53,22 +55,35 @@ export function useRecommendedPublicationsQuery() {
     retry: 1,
     staleTime: STALE.SECONDS.FIFTEEN,
     queryFn: ({signal}) =>
-      client.call(
-        app.bsky.unspecced.getAtmosphereRecommendations,
-        {
-          kind: 'publications',
-          limit: 5,
-          ...(contentLanguages.length ? {langs: contentLanguages} : {}),
-        },
-        {
-          signal,
-          headers: {
-            ...createBskyAppviewHeaders(),
-            ...createBskyTopicsHeader(userInterests),
-            'Accept-Language': acceptLanguage,
+      client
+        .call(
+          app.bsky.unspecced.getAtmosphereRecommendations,
+          {
+            kind: 'publications',
+            limit: 5,
+            ...(contentLanguages.length ? {langs: contentLanguages} : {}),
           },
-        },
-      ),
+          {
+            signal,
+            headers: {
+              ...createBskyAppviewHeaders(),
+              ...createBskyTopicsHeader(userInterests),
+              'Accept-Language': acceptLanguage,
+            },
+          },
+        )
+        .then(data => {
+          // Cards list their newest articles; start loading them now.
+          void prefetchLatestPublicationDocuments(
+            queryClient,
+            data.items.flatMap(({view}) =>
+              bsky.isType(app.bsky.embed.external.viewArticlePublication, view)
+                ? [view]
+                : [],
+            ),
+          )
+          return data
+        }),
     select: data => {
       const seen = new Set<string>()
       const items: RecommendedPublication[] = []

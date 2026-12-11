@@ -31,6 +31,31 @@ export function* getTimelineViews(feed: TimelineEntry[]): Generator<View> {
 }
 
 /**
+ * The publications on a timeline page that show as a card of their own, so
+ * list their newest articles. A group of several is a card with others
+ * stacked under it, which doesn't list them.
+ */
+export function* getStandalonePublicationViews(
+  feed: TimelineEntry[],
+): Generator<app.bsky.embed.external.ViewArticlePublication> {
+  for (const entry of feed) {
+    const views = bsky.isType(timeline.activityItem, entry)
+      ? [entry.subject.view]
+      : bsky.isType(timeline.activityActorGroup, entry) &&
+          entry.subjects.length === 1
+        ? [entry.subjects[0].view]
+        : bsky.isType(timeline.activitySubjectGroup, entry)
+          ? [entry.subject.view]
+          : []
+    for (const view of views) {
+      if (bsky.isType(app.bsky.embed.external.viewArticlePublication, view)) {
+        yield view
+      }
+    }
+  }
+}
+
+/**
  * The authors whose banners these views' article cards would borrow: articles
  * without an image of their own, by authors whose profile isn't cached yet.
  */

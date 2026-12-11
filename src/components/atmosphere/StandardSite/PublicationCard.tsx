@@ -364,8 +364,11 @@ export function SubscribeButton({
   view,
   inverted = false,
   colors,
+  size = 'small',
 }: {
   view: PublicationView
+  /** `tiny` matches the action chips on a card. */
+  size?: 'small' | 'tiny'
   /** For a button on an image or a colored surface, where it needs to stand out. */
   inverted?: boolean
   /**
@@ -399,7 +402,7 @@ export function SubscribeButton({
               comment: 'Button that subscribes to a publication',
             })
       }
-      size="small"
+      size={size}
       color={
         inverted
           ? isSubscribed
