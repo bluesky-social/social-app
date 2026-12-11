@@ -55,6 +55,39 @@ export function toDeepTone(hex: string) {
   return rgbToHex(r, g, b)
 }
 
+/**
+ * OKLCH lightness from which an image's edge color counts as light, like
+ * paper or a white background, and keeps black text.
+ */
+const LIGHT_BODY_LIGHTNESS = 0.8
+/** The contrast white text needs on a card body. */
+const BODY_TEXT_CONTRAST = 4.5
+
+/**
+ * The color of an article card's body, continuing its image's bottom edge.
+ * A light edge stays as it is, under black text. Anything darker is deepened,
+ * keeping its hue, until white text reads on it: under black text a mid-tone
+ * edge turns into a muddy grey-brown card.
+ */
+export function getImageBodyColor(hex: string) {
+  const rgb = hexToRgb(hex)
+  if (!rgb) return {color: hex, isLight: false}
+  const [l, c, h] = rgbToOklch(rgb.r, rgb.g, rgb.b)
+  if (l >= LIGHT_BODY_LIGHTNESS) return {color: hex, isLight: true}
+  if ((contrastRatio(hex, '#ffffff') ?? 0) >= BODY_TEXT_CONTRAST) {
+    return {color: hex, isLight: false}
+  }
+  const chroma = Math.min(c, MAX_CHROMA)
+  /* The lightest step that passes, so the body still reads as the image's. */
+  for (let lightness = l; lightness > 0; lightness -= 0.01) {
+    const color = rgbToHex(...oklchToRgb(lightness, chroma, h))
+    if ((contrastRatio(color, '#ffffff') ?? 0) >= BODY_TEXT_CONTRAST) {
+      return {color, isLight: false}
+    }
+  }
+  return {color: '#000000', isLight: false}
+}
+
 function srgbToLinear(value: number) {
   const v = value / 255
   return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)

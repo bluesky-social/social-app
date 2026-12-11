@@ -1,6 +1,10 @@
 import {contrastRatio} from '#/alf/util/colorGeneration'
 import {type app} from '#/lexicons'
-import {getPublicationCardTheme, toDeepTone} from '../cardTheme'
+import {
+  getImageBodyColor,
+  getPublicationCardTheme,
+  toDeepTone,
+} from '../cardTheme'
 
 const view = (
   accent: string,
@@ -62,4 +66,37 @@ it('keeps the publisher’s text color when it still reads', () => {
 
 it('has no colors when the published ones are not legible', () => {
   expect(getPublicationCardTheme(view('#777777', '#888888'))).toBeUndefined()
+})
+
+describe('getImageBodyColor', () => {
+  it('keeps a near-white edge light, under black text', () => {
+    expect(getImageBodyColor('#ecedec')).toEqual({
+      color: '#ecedec',
+      isLight: true,
+    })
+  })
+
+  it('keeps an edge that already reads under white text', () => {
+    expect(getImageBodyColor('#1a1a1d')).toEqual({
+      color: '#1a1a1d',
+      isLight: false,
+    })
+  })
+
+  it.each(['#8f8288', '#a4a5a8', '#6d6d4f', '#8b9798'])(
+    'deepens the mid-tone %s until white text reads on it',
+    edge => {
+      const body = getImageBodyColor(edge)
+      expect(body.isLight).toBe(false)
+      expect(contrastRatio(body.color, '#ffffff')).toBeGreaterThanOrEqual(4.5)
+      /* No darker than it has to be, so it still continues the image. */
+      expect(contrastRatio(body.color, '#ffffff')).toBeLessThan(5.5)
+    },
+  )
+
+  it('keeps the hue of a warm brown', () => {
+    const [r, g, b] = channels(getImageBodyColor('#a08060').color)
+    expect(r).toBeGreaterThan(g)
+    expect(g).toBeGreaterThan(b)
+  })
 })
