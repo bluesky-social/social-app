@@ -5,6 +5,11 @@ import {useLingui} from '@lingui/react/macro'
 
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme, web} from '#/alf'
+import {
+  CHIP_PADDING_X,
+  CHIP_PADDING_Y,
+  useActionChip,
+} from '#/components/atmosphere/ActionChips'
 import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
 import {useAtmosphereLike} from '#/components/atmosphere/Likes/useAtmosphereLike'
 import {Button} from '#/components/Button'
@@ -203,9 +208,40 @@ function LikePill({
 }) {
   const t = useTheme()
   const reducedMotion = useReducedMotion()
+  const chip = useActionChip()
   const highlighted = liked || hovered
   const config = KINDS[kind]
   const Icon = liked ? config.activeIcon : config.icon
+  if (chip) {
+    return (
+      <View
+        style={[
+          a.flex_row,
+          a.align_center,
+          a.gap_xs,
+          a.rounded_full,
+          {
+            paddingHorizontal: CHIP_PADDING_X,
+            paddingVertical: CHIP_PADDING_Y,
+            backgroundColor: highlighted
+              ? chip.activeBackgroundColor
+              : chip.backgroundColor,
+          },
+        ]}>
+        <Icon size="sm" fill={chip.color} />
+        {count && (
+          <Text
+            style={[
+              a.text_sm,
+              a.font_semi_bold,
+              {color: chip.color, fontVariant: ['tabular-nums']},
+            ]}>
+            {count}
+          </Text>
+        )}
+      </View>
+    )
+  }
   const color = highlighted
     ? t.palette.primary_700
     : t.atoms.text_contrast_medium.color

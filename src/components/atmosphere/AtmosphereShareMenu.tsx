@@ -4,6 +4,11 @@ import {useLingui} from '@lingui/react/macro'
 
 import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme, web} from '#/alf'
+import {
+  CHIP_PADDING_X,
+  CHIP_PADDING_Y,
+  useActionChip,
+} from '#/components/atmosphere/ActionChips'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
 import {Button} from '#/components/Button'
@@ -68,6 +73,37 @@ export function AtmosphereShareMenu({item}: {item: {uri: string}}) {
 function SharePill({count, hovered}: {count?: string; hovered: boolean}) {
   const t = useTheme()
   const reducedMotion = useReducedMotion()
+  const chip = useActionChip()
+  if (chip) {
+    return (
+      <View
+        style={[
+          a.flex_row,
+          a.align_center,
+          a.gap_xs,
+          a.rounded_full,
+          {
+            paddingHorizontal: CHIP_PADDING_X,
+            paddingVertical: CHIP_PADDING_Y,
+            backgroundColor: hovered
+              ? chip.activeBackgroundColor
+              : chip.backgroundColor,
+          },
+        ]}>
+        <ShareIcon size="sm" fill={chip.color} />
+        {count && (
+          <Text
+            style={[
+              a.text_sm,
+              a.font_semi_bold,
+              {color: chip.color, fontVariant: ['tabular-nums']},
+            ]}>
+            {count}
+          </Text>
+        )}
+      </View>
+    )
+  }
   const color = hovered
     ? t.palette.primary_700
     : t.atoms.text_contrast_medium.color

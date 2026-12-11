@@ -13,6 +13,10 @@ import {
   useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
+import {
+  CHIP_PADDING_Y,
+  useActionChip,
+} from '#/components/atmosphere/ActionChips'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
@@ -40,6 +44,9 @@ import {type app, place, site, social} from '#/lexicons'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 
 const BUTTON_VISUAL_ADJUSTMENT = 4
+
+/** A round chip as tall as the like and share chips: a small icon and their padding. */
+const CHIP_SIZE = 16 + CHIP_PADDING_Y * 2
 
 /**
  * The records behind a card whose AT URIs dev mode can copy. An article's
@@ -112,6 +119,7 @@ export function AtmosphereCardMenu({
    */
   children?: React.ReactNode
 }) {
+  const chip = useActionChip()
   const {t: l} = useLingui()
   const navigation = useNavigation<NavigationProp>()
   const openLink = useOpenLink({preferNativeApp: type === 'photo'})
@@ -242,14 +250,25 @@ export function AtmosphereCardMenu({
               shape="round"
               color="secondary"
               variant="ghost"
-              style={transparent && a.bg_transparent}
+              style={[
+                transparent && a.bg_transparent,
+                chip && {
+                  width: CHIP_SIZE,
+                  height: CHIP_SIZE,
+                  backgroundColor: chip.backgroundColor,
+                },
+              ]}
               hitSlop={8}
               tabIndex={focusProps?.tabIndex}
               onFocus={() => {
                 props.onFocus()
                 focusProps?.onFocus()
               }}>
-              <ButtonIcon icon={EllipsisIcon} size="sm" />
+              {chip ? (
+                <EllipsisIcon size="sm" fill={chip.color} />
+              ) : (
+                <ButtonIcon icon={EllipsisIcon} size="sm" />
+              )}
             </Button>
           )}
         </Menu.Trigger>
