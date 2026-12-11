@@ -91,7 +91,6 @@ function AtmosphereScreenInner() {
                   <Layout.Header.TitleText style={a.flex_shrink}>
                     <Trans>Atmosphere</Trans>
                   </Layout.Header.TitleText>
-                  <CardLayoutToggle />
                   <View
                     testID="atmosphereBetaBadge"
                     style={[
@@ -114,6 +113,9 @@ function AtmosphereScreenInner() {
                 </View>
               </Layout.Header.Content>
               <Layout.Header.Slot>
+                <CardLayoutToggle />
+              </Layout.Header.Slot>
+              <Layout.Header.Slot>
                 <Button
                   testID="atmosphereFeedbackButton"
                   label={l`Share feedback about the Atmosphere`}
@@ -121,7 +123,7 @@ function AtmosphereScreenInner() {
                   color="secondary"
                   size="small"
                   shape="round"
-                  hitSlop={{...HITSLOP_10, right: 4}}
+                  hitSlop={{...HITSLOP_10, left: 4, right: 4}}
                   style={a.bg_transparent}
                   onPress={() => {
                     ax.metric('atmosphere:feedback:open', {
@@ -185,7 +187,8 @@ function AtmosphereScreenInner() {
 
 /**
  * Switches the Activity feed between inset cards with rounded corners and
- * cards that run full width under a header.
+ * cards that run full width under a header. Sized and colored like the other
+ * header buttons.
  */
 function CardLayoutToggle() {
   const {t: l} = useLingui()
@@ -208,12 +211,12 @@ function CardLayoutToggle() {
             })
       }
       color="secondary"
-      size="tiny"
+      size="small"
       shape="round"
-      hitSlop={HITSLOP_10}
+      hitSlop={{...HITSLOP_10, right: 4}}
       style={a.bg_transparent}
       onPress={() => setLayout(isEdge ? 'inset' : 'edge')}>
-      <ButtonIcon icon={isEdge ? InsetIcon : EdgeToEdgeIcon} size="sm" />
+      <ButtonIcon icon={isEdge ? InsetIcon : EdgeToEdgeIcon} size="lg" />
     </Button>
   )
 }
