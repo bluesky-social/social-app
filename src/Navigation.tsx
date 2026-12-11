@@ -163,6 +163,7 @@ import {
 import {useAnalytics} from '#/analytics'
 import {setNavigationMetadata} from '#/analytics/metadata'
 import {IS_ANDROID, IS_LIQUID_GLASS, IS_NATIVE, IS_WEB} from '#/env'
+import {useLogAppQrOpen} from '#/features/appQrCard/useLogAppQrOpen'
 import {HomeScreen} from '#/features/followingV2/home'
 import {InviteScannerScreen} from '#/features/inviteFriends'
 import {PostImageScreen} from '#/features/postImage'
@@ -1003,6 +1004,7 @@ function RoutesContainer({
   const emailDialogControl = useEmailDialogControl()
   const closeAllActiveElements = useCloseAllActiveElements()
   const linkingUrl = Linking.useLinkingURL()
+  useLogAppQrOpen(linkingUrl)
 
   /**
    * Handle navigation to the messages tab, or prepares for account switch.

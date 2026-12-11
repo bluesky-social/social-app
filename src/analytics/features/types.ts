@@ -27,6 +27,8 @@ export enum Features {
   PostImageEnable = 'post_image:enable',
   WebListVirtualizationEnable = 'web_list:virtualization:enable',
   PostEditingEnable = 'post_editing:enable',
+  PostEditingNuxEnable = 'post_editing:nux:enable',
+  WebAppQrCardEnable = 'web_app_qr_card:enable',
 
   // values
   StarterPacksConfig = 'starter_packs:config',

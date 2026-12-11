@@ -38,6 +38,17 @@ export type BookmarkEntryPoint = 'BookmarkButton' | 'PostMenu' | 'ShareMenu'
  */
 type ShareSubjectField = {subjectType?: ShareSubjectType}
 
+/** The state of the edit composer when it's saved or closed. */
+type EditPostComposerSession = {
+  uri: string
+  textChanged: boolean
+  langsChanged: boolean
+  altTextChanged: boolean
+  labelsAdded: boolean
+  timeRemainingMs: number
+  durationMs: number
+}
+
 export type Events = {
   // App events
   init: {
@@ -460,7 +471,13 @@ export type Events = {
   }
   'composer:open': {
     logContext:
-      'Fab' | 'PostReply' | 'QuotePost' | 'ProfileFeed' | 'Deeplink' | 'Other'
+      | 'Fab'
+      | 'PostReply'
+      | 'QuotePost'
+      | 'ProfileFeed'
+      | 'Deeplink'
+      | 'Hashtag'
+      | 'Other'
     isReply: boolean
     hasQuote: boolean
     hasDraft: boolean
@@ -520,6 +537,23 @@ export type Events = {
   'thread:create': {
     postCount: number
     isReply: boolean
+  }
+  'post:edit:open': {
+    uri: string
+    logContext: 'FeedItem' | 'PostThreadItem' | 'Post' | 'ImmersiveVideo'
+    timeRemainingMs: number
+  }
+  'post:edit:save': EditPostComposerSession
+  'post:edit:error': EditPostComposerSession & {
+    reason: 'PostChanged' | 'NotConfirmed' | 'Unknown'
+  }
+  'post:edit:cancel': EditPostComposerSession
+  'post:edit:timeUp': EditPostComposerSession
+  'post:editHistory:view': {
+    uri: string
+    authorDid: string
+    versionCount: number
+    isAuthor: boolean
   }
   'post:like': {
     uri: string
@@ -960,6 +994,13 @@ export type Events = {
   'tmd:share': {}
   'tmd:download': {}
   'tmd:post': {}
+
+  'postViewCounts:show': {
+    context: 'settings' | 'interstitial'
+  }
+  'postViewCounts:hide': {
+    context: 'settings' | 'interstitial'
+  }
 
   'trendingTopics:show': {
     context: 'settings'
@@ -2045,6 +2086,28 @@ export type Events = {
   'invite:followersPromo:press': {}
   // user dismissed the empty-followers promo banner
   'invite:followersPromo:dismiss': {}
+
+  // logged-out desktop "get the app" QR card was shown
+  'appQrCard:seen': {
+    context: 'post' | 'profile'
+  }
+  // user dismissed the QR card
+  'appQrCard:dismiss': {
+    context: 'post' | 'profile'
+  }
+  // a URL encoded in the QR card was opened
+  'appQrCard:open': {
+    context: 'post' | 'profile'
+  }
+  /** Emitted by bskyweb, not the app, when a QR card request redirects to an app store. */
+  'appQrCard:storeRedirect': {
+    context: 'post' | 'profile'
+    store: 'appStore' | 'playStore'
+  }
+  // first launch of an Android install that came from scanning the QR card
+  'appQrCard:install': {
+    context: 'post' | 'profile'
+  }
 
   /**
    * Fired when a video fails terminally during playback: unreachable (404),
