@@ -195,10 +195,7 @@ export function MoreOptionsMenu({
             <InlineMenu.ItemText>
               {IS_WEB ? l`Copy link to list` : l`Share via...`}
             </InlineMenu.ItemText>
-            <InlineMenu.ItemIcon
-              position="right"
-              icon={IS_WEB ? ChainLink : ShareIcon}
-            />
+            <InlineMenu.ItemIcon icon={IS_WEB ? ChainLink : ShareIcon} />
           </InlineMenu.Item>
           {savedFeedConfig && (
             <InlineMenu.Item
@@ -207,7 +204,7 @@ export function MoreOptionsMenu({
               <InlineMenu.ItemText>
                 {l`Remove from my feeds`}
               </InlineMenu.ItemText>
-              <InlineMenu.ItemIcon position="right" icon={TrashIcon} />
+              <InlineMenu.ItemIcon icon={TrashIcon} />
             </InlineMenu.Item>
           )}
           <InlineMenu.Divider />
@@ -220,13 +217,13 @@ export function MoreOptionsMenu({
                 <InlineMenu.ItemText>
                   {l`Edit list details`}
                 </InlineMenu.ItemText>
-                <InlineMenu.ItemIcon position="right" icon={PencilLineIcon} />
+                <InlineMenu.ItemIcon icon={PencilLineIcon} />
               </InlineMenu.Item>
               <InlineMenu.Item
                 label={l`Delete list`}
                 onPress={deleteListPromptControl.open}>
                 <InlineMenu.ItemText>{l`Delete list`}</InlineMenu.ItemText>
-                <InlineMenu.ItemIcon position="right" icon={TrashIcon} />
+                <InlineMenu.ItemIcon icon={TrashIcon} />
               </InlineMenu.Item>
             </>
           ) : (
@@ -235,7 +232,7 @@ export function MoreOptionsMenu({
                 label={l`Report list`}
                 onPress={reportDialogControl.open}>
                 <InlineMenu.ItemText>{l`Report list`}</InlineMenu.ItemText>
-                <InlineMenu.ItemIcon position="right" icon={WarningIcon} />
+                <InlineMenu.ItemIcon icon={WarningIcon} />
               </InlineMenu.Item>
               {isReferenceList ? (
                 <>
