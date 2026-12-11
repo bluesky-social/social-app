@@ -1,7 +1,7 @@
 import {StyleSheet} from 'react-native'
 import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
-import {render as baseRender, screen} from '@testing-library/react-native'
+import {act, render as baseRender, screen} from '@testing-library/react-native'
 
 import {shareUrl} from '#/lib/sharing'
 import {contrastRatio} from '#/alf/util/colorGeneration'
@@ -52,8 +52,12 @@ jest.mock('#/state/queries', () => ({STALE: {MINUTES: {FIVE: 0}}}))
 jest.mock('#/state/queries/profile', () => ({
   useProfileQuery: (opts: {did?: string}) => mockProfileQuery(opts),
 }))
+const mockEdgeColorOptions = jest.fn((_options?: {enabled?: boolean}) => {})
 jest.mock('#/components/atmosphere/edgeColor', () => ({
-  useImageEdgeColor: (uri?: string) => (uri ? mockEdgeColor : undefined),
+  useImageEdgeColor: (uri?: string, options?: {enabled?: boolean}) => {
+    mockEdgeColorOptions(options)
+    return uri ? mockEdgeColor : undefined
+  },
 }))
 jest.mock('#/view/com/util/UserAvatar', () => ({
   PreviewableUserAvatar: () => null,
@@ -61,7 +65,13 @@ jest.mock('#/view/com/util/UserAvatar', () => ({
 jest.mock('#/screens/Atmosphere/metrics/context', () => ({
   useLogContentPress: () => () => {},
 }))
-jest.mock('expo-image', () => ({Image: () => null}))
+let mockOnImageLoad: (() => void) | undefined
+jest.mock('expo-image', () => ({
+  Image: ({onLoad}: {onLoad?: () => void}) => {
+    mockOnImageLoad = onLoad
+    return null
+  },
+}))
 jest.mock('expo-linear-gradient', () => {
   const {View} =
     jest.requireActual<typeof import('react-native')>('react-native')
@@ -174,6 +184,14 @@ it('puts the article image above the title, description and byline', () => {
   expect(mockProfileQuery).toHaveBeenCalledWith(
     expect.objectContaining({did: undefined}),
   )
+})
+
+it('reads the edge color only once its image has loaded', () => {
+  render(<DocumentCover view={view} onPressCallback={() => {}} />)
+  expect(mockEdgeColorOptions).toHaveBeenLastCalledWith({enabled: false})
+
+  act(() => mockOnImageLoad?.())
+  expect(mockEdgeColorOptions).toHaveBeenLastCalledWith({enabled: true})
 })
 
 it.each([

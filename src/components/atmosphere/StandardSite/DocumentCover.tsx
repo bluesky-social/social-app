@@ -1,3 +1,4 @@
+import {useState} from 'react'
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {Image, type ImageProps} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -97,7 +98,9 @@ export function DocumentCover({
   const image = view.image || banner
   const hasImage = !!image
   const isColorCard = !hasImage && !!publicationTheme
-  const edgeColor = useImageEdgeColor(image)
+  // Read once the card's own image has loaded; see `useImageEdgeColor`.
+  const [imageLoaded, setImageLoaded] = useState(false)
+  const edgeColor = useImageEdgeColor(image, {enabled: imageLoaded})
   const edgeBody = edgeColor ? getImageBodyColor(edgeColor) : undefined
   const description = view.description.trim()
   const label = view.title || l`Open link to ${toNiceDomain(view.uri)}`
@@ -179,6 +182,7 @@ export function DocumentCover({
               priority={imagePriority}
               transition={IMAGE_TRANSITION}
               useAppleWebpCodec
+              onLoad={() => setImageLoaded(true)}
               style={[a.absolute, a.inset_0]}
             />
             <LinearGradient

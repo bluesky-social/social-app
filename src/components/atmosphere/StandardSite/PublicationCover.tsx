@@ -1,3 +1,4 @@
+import {useState} from 'react'
 import {type StyleProp, StyleSheet, View, type ViewStyle} from 'react-native'
 import {Image} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
@@ -102,7 +103,12 @@ export function PublicationCover({
   const haptics = useHaptics()
   const publicationTheme = getPublicationCardTheme(view)
   /* Only needed when the publisher set no colors that read. */
-  const logoColor = useImageMainColor(publicationTheme ? undefined : view.logo)
+  // Read once the ghosted logo has loaded; see `useImageMainColor`.
+  const [logoLoaded, setLogoLoaded] = useState(false)
+  const logoColor = useImageMainColor(
+    publicationTheme ? undefined : view.logo,
+    {enabled: logoLoaded},
+  )
   const logoTheme = logoColor ? getLogoCardTheme(logoColor) : undefined
   const slate = useTheme('dark').atoms.bg_contrast_25.backgroundColor
   const author = getPublicationAuthor(view)
@@ -191,6 +197,7 @@ export function PublicationCover({
                 contentFit="cover"
                 accessible={false}
                 accessibilityIgnoresInvertColors
+                onLoad={() => setLogoLoaded(true)}
                 style={[a.absolute, a.inset_0]}
               />
             </View>
