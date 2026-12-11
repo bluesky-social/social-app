@@ -5,7 +5,7 @@ import {EventStopper} from '#/view/com/util/EventStopper'
 import {useTheme} from '#/alf'
 import {CloseQuote_Stroke2_Corner1_Rounded as QuoteIcon} from '#/components/icons/Quote'
 import {Repost_Stroke2_Corner2_Rounded as RepostIcon} from '#/components/icons/Repost'
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
 import {
   PostControlButton,
@@ -20,7 +20,6 @@ export interface RepostButtonProps {
   onQuote: () => void
   big?: boolean
   embeddingDisabled: boolean
-  longPressToQuote?: boolean
 }
 
 export function RepostButtonMenu({
@@ -30,7 +29,6 @@ export function RepostButtonMenu({
   onQuote,
   big,
   embeddingDisabled,
-  longPressToQuote = false,
 }: RepostButtonProps): React.ReactNode {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -40,8 +38,8 @@ export function RepostButtonMenu({
 
   return hasSession ? (
     <EventStopper onKeyDown={false}>
-      <Menu.Root>
-        <Menu.Trigger label={l`Repost or quote post`}>
+      <InlineMenu.Root>
+        <InlineMenu.Trigger label={l`Repost or quote post`}>
           {({props}) => (
             <PostControlButton
               testID="repostBtn"
@@ -49,19 +47,7 @@ export function RepostButtonMenu({
               activeColor={t.palette.positive_500}
               label={props.accessibilityLabel}
               big={big}
-              {...props}
-              onLongPress={
-                longPressToQuote
-                  ? () =>
-                      requireAuth(() => {
-                        if (embeddingDisabled) {
-                          props.onPress()
-                        } else {
-                          onQuote()
-                        }
-                      })
-                  : undefined
-              }>
+              {...props}>
               <PostControlButtonIcon icon={RepostIcon} />
               {typeof repostCount !== 'undefined' && repostCount > 0 && (
                 <PostControlButtonText testID="repostCount">
@@ -70,39 +56,35 @@ export function RepostButtonMenu({
               )}
             </PostControlButton>
           )}
-        </Menu.Trigger>
-        <Menu.Outer style={{minWidth: 170}}>
-          <Menu.Group>
-            <Menu.Item
-              label={
-                isReposted
-                  ? l`Undo repost`
-                  : l({message: `Repost`, context: 'action'})
-              }
-              testID="repostDropdownRepostBtn"
-              onPress={onRepost}>
-              <Menu.ItemText>
-                {isReposted
-                  ? l`Undo repost`
-                  : l({message: `Repost`, context: 'action'})}
-              </Menu.ItemText>
-              <Menu.ItemIcon icon={RepostIcon} position="right" />
-            </Menu.Item>
-            <Menu.Item
-              disabled={embeddingDisabled}
-              label={
-                embeddingDisabled ? l`Quote posts disabled` : l`Quote post`
-              }
-              testID="repostDropdownQuoteBtn"
-              onPress={onQuote}>
-              <Menu.ItemText>
-                {embeddingDisabled ? l`Quote posts disabled` : l`Quote post`}
-              </Menu.ItemText>
-              <Menu.ItemIcon icon={QuoteIcon} position="right" />
-            </Menu.Item>
-          </Menu.Group>
-        </Menu.Outer>
-      </Menu.Root>
+        </InlineMenu.Trigger>
+        <InlineMenu.Outer style={{minWidth: 170}}>
+          <InlineMenu.Item
+            label={
+              isReposted
+                ? l`Undo repost`
+                : l({message: `Repost`, context: 'action'})
+            }
+            testID="repostDropdownRepostBtn"
+            onPress={onRepost}>
+            <InlineMenu.ItemText>
+              {isReposted
+                ? l`Undo repost`
+                : l({message: `Repost`, context: 'action'})}
+            </InlineMenu.ItemText>
+            <InlineMenu.ItemIcon icon={RepostIcon} />
+          </InlineMenu.Item>
+          <InlineMenu.Item
+            disabled={embeddingDisabled}
+            label={embeddingDisabled ? l`Quote posts disabled` : l`Quote post`}
+            testID="repostDropdownQuoteBtn"
+            onPress={onQuote}>
+            <InlineMenu.ItemText>
+              {embeddingDisabled ? l`Quote posts disabled` : l`Quote post`}
+            </InlineMenu.ItemText>
+            <InlineMenu.ItemIcon icon={QuoteIcon} />
+          </InlineMenu.Item>
+        </InlineMenu.Outer>
+      </InlineMenu.Root>
     </EventStopper>
   ) : (
     <PostControlButton

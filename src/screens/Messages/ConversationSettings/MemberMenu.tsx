@@ -21,7 +21,7 @@ import {
   PersonCheck_Stroke2_Corner0_Rounded as PersonCheck,
   PersonX_Stroke2_Corner0_Rounded as PersonXIcon,
 } from '#/components/icons/Person'
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {BlockDialog} from '#/components/moderation/BlockDialog'
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
@@ -54,9 +54,10 @@ export function MemberMenu({
   const removeMemberPrompt = Prompt.usePromptControl()
 
   const [menuDidOpen, setMenuDidOpen] = useState(false)
-  const {data: convoAvailability} = useGetConvoAvailabilityQuery(profile.did, {
-    enabled: menuDidOpen,
-  })
+  const {data: prefetchedAvailability, refetch: fetchAvailability} =
+    useGetConvoAvailabilityQuery(profile.did, {
+      enabled: menuDidOpen,
+    })
   const {mutate: initiateConvo} = useGetConvoForMembers({
     onSuccess: ({convo}) => {
       ax.metric('chat:open', {logContext: 'ConvoSettings'})
@@ -78,7 +79,7 @@ export function MemberMenu({
   })
   const [queueBlock, queueUnblock] = useProfileBlockMutationQueue(profile)
 
-  const messageMember = () => {
+  const openChat = (convoAvailability: typeof prefetchedAvailability) => {
     if (!convoAvailability?.canChat) {
       return
     }
@@ -91,6 +92,19 @@ export function MemberMenu({
     } else {
       ax.metric('chat:create', {logContext: 'ConvoSettings'})
       initiateConvo([profile.did])
+    }
+  }
+
+  const messageMember = () => {
+    if (prefetchedAvailability) {
+      openChat(prefetchedAvailability)
+    } else {
+      /*
+       * The trigger prefetches this, but on iOS its onPress only runs when
+       * the menu first opens, and the badge trigger's never does, since its
+       * onPress is nested in `pressableProps`.
+       */
+      void fetchAvailability().then(({data}) => openChat(data))
     }
   }
 
@@ -138,8 +152,9 @@ export function MemberMenu({
 
   return (
     <>
-      <Menu.Root>
-        <Menu.Trigger label={l`Open chat member options for ${displayName}`}>
+      <InlineMenu.Root>
+        <InlineMenu.Trigger
+          label={l`Open chat member options for ${displayName}`}>
           {({props, state, control: menuControl}) => {
             const isActive =
               state.hovered || state.pressed || menuControl.isOpen
@@ -181,67 +196,59 @@ export function MemberMenu({
               </Pressable>
             )
           }}
-        </Menu.Trigger>
-        <Menu.Outer>
-          <Menu.Group>
-            <Menu.Item
-              label={l`View ${displayName}’s profile`}
-              onPress={() => {
-                navigation.navigate('Profile', {name: profile.did})
-              }}>
-              <Menu.ItemIcon icon={PersonIcon} />
-              <Menu.ItemText>
-                <Trans>Go to profile</Trans>
-              </Menu.ItemText>
-            </Menu.Item>
-            {canMessageMember ? (
-              <Menu.Item
-                label={l`Message ${displayName}`}
-                onPress={handleMessageMember}>
-                <Menu.ItemIcon icon={MessageIcon} />
-                <Menu.ItemText>
-                  <Trans context="action">Message</Trans>
-                </Menu.ItemText>
-              </Menu.Item>
-            ) : null}
-          </Menu.Group>
-          <Menu.Divider />
-          <Menu.Group>
-            {canBlockMember ? (
-              <Menu.Item
-                destructive
-                label={
-                  profile.viewer?.blocking
-                    ? l`Unblock ${displayName}`
-                    : l`Block ${displayName}`
-                }
-                onPress={
-                  profile.viewer?.blocking
-                    ? handleBlockMember
-                    : blockMemberPrompt.open
-                }>
-                <Menu.ItemIcon
-                  icon={profile.viewer?.blocking ? PersonCheck : PersonXIcon}
-                />
-                <Menu.ItemText>
-                  {profile.viewer?.blocking ? l`Unblock` : l`Block`}
-                </Menu.ItemText>
-              </Menu.Item>
-            ) : null}
-            {canRemoveMember ? (
-              <Menu.Item
-                destructive
-                label={l`Remove ${displayName} from this group chat`}
-                onPress={removeMemberPrompt.open}>
-                <Menu.ItemIcon icon={ArrowBoxLeftIcon} />
-                <Menu.ItemText>
-                  <Trans>Remove from chat</Trans>
-                </Menu.ItemText>
-              </Menu.Item>
-            ) : null}
-          </Menu.Group>
-        </Menu.Outer>
-      </Menu.Root>
+        </InlineMenu.Trigger>
+        <InlineMenu.Outer>
+          <InlineMenu.Item
+            label={l`View ${displayName}’s profile`}
+            onPress={() => {
+              navigation.navigate('Profile', {name: profile.did})
+            }}>
+            <InlineMenu.ItemIcon icon={PersonIcon} />
+            <InlineMenu.ItemText>{l`Go to profile`}</InlineMenu.ItemText>
+          </InlineMenu.Item>
+          {canMessageMember ? (
+            <InlineMenu.Item
+              label={l`Message ${displayName}`}
+              onPress={handleMessageMember}>
+              <InlineMenu.ItemIcon icon={MessageIcon} />
+              <InlineMenu.ItemText>
+                {l({message: 'Message', context: 'action'})}
+              </InlineMenu.ItemText>
+            </InlineMenu.Item>
+          ) : null}
+          <InlineMenu.Divider />
+          {canBlockMember ? (
+            <InlineMenu.Item
+              destructive
+              label={
+                profile.viewer?.blocking
+                  ? l`Unblock ${displayName}`
+                  : l`Block ${displayName}`
+              }
+              onPress={
+                profile.viewer?.blocking
+                  ? handleBlockMember
+                  : blockMemberPrompt.open
+              }>
+              <InlineMenu.ItemIcon
+                icon={profile.viewer?.blocking ? PersonCheck : PersonXIcon}
+              />
+              <InlineMenu.ItemText>
+                {profile.viewer?.blocking ? l`Unblock` : l`Block`}
+              </InlineMenu.ItemText>
+            </InlineMenu.Item>
+          ) : null}
+          {canRemoveMember ? (
+            <InlineMenu.Item
+              destructive
+              label={l`Remove ${displayName} from this group chat`}
+              onPress={removeMemberPrompt.open}>
+              <InlineMenu.ItemIcon icon={ArrowBoxLeftIcon} />
+              <InlineMenu.ItemText>{l`Remove from chat`}</InlineMenu.ItemText>
+            </InlineMenu.Item>
+          ) : null}
+        </InlineMenu.Outer>
+      </InlineMenu.Root>
       <BlockDialog
         control={blockMemberPrompt}
         profile={profile}
