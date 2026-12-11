@@ -29,6 +29,7 @@ export enum Features {
   PostEditingEnable = 'post_editing:enable',
   PostEditingNuxEnable = 'post_editing:nux:enable',
   WebAppQrCardEnable = 'web_app_qr_card:enable',
+  NativeMenusEnable = 'native_menus:enable',
 
   // values
   StarterPacksConfig = 'starter_packs:config',
