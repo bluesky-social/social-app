@@ -1,12 +1,10 @@
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
-import {Trans} from '@lingui/react/macro'
+import {useLingui} from '@lingui/react/macro'
 
 import {HITSLOP_10} from '#/lib/constants'
 import {type ThreadPreferences} from '#/state/queries/preferences/useThreadPreferences'
 import {Button, ButtonIcon} from '#/components/Button'
 import {SettingsSliderVertical_Stroke2_Corner0_Rounded as SettingsSlider} from '#/components/icons/SettingsSlider'
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {useAnalytics} from '#/analytics'
 
 export function HeaderDropdown({
@@ -19,13 +17,13 @@ export function HeaderDropdown({
   'sort' | 'setSort' | 'view' | 'setView'
 >): React.ReactNode {
   const ax = useAnalytics()
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   return (
-    <Menu.Root>
-      <Menu.Trigger label={_(msg`Thread options`)}>
+    <InlineMenu.Root>
+      <InlineMenu.Trigger label={l`Thread options`}>
         {({props: {onPress, ...props}}) => (
           <Button
-            label={_(msg`Thread options`)}
+            label={l`Thread options`}
             size="small"
             variant="ghost"
             color="secondary"
@@ -39,70 +37,37 @@ export function HeaderDropdown({
             <ButtonIcon icon={SettingsSlider} size="md" />
           </Button>
         )}
-      </Menu.Trigger>
-      <Menu.Outer>
-        <Menu.LabelText>
-          <Trans>Show replies as</Trans>
-        </Menu.LabelText>
-        <Menu.Group>
-          <Menu.Item
-            label={_(msg`Linear`)}
-            onPress={() => {
-              setView('linear')
-            }}>
-            <Menu.ItemText>
-              <Trans>Linear</Trans>
-            </Menu.ItemText>
-            <Menu.ItemRadio selected={view === 'linear'} />
-          </Menu.Item>
-          <Menu.Item
-            label={_(msg`Threaded`)}
-            onPress={() => {
-              setView('tree')
-            }}>
-            <Menu.ItemText>
-              <Trans>Threaded</Trans>
-            </Menu.ItemText>
-            <Menu.ItemRadio selected={view === 'tree'} />
-          </Menu.Item>
-        </Menu.Group>
-        <Menu.Divider />
-        <Menu.LabelText>
-          <Trans>Reply sorting</Trans>
-        </Menu.LabelText>
-        <Menu.Group>
-          <Menu.Item
-            label={_(msg`Top replies first`)}
-            onPress={() => {
-              setSort('top')
-            }}>
-            <Menu.ItemText>
-              <Trans>Top replies first</Trans>
-            </Menu.ItemText>
-            <Menu.ItemRadio selected={sort === 'top'} />
-          </Menu.Item>
-          <Menu.Item
-            label={_(msg`Oldest replies first`)}
-            onPress={() => {
-              setSort('oldest')
-            }}>
-            <Menu.ItemText>
-              <Trans>Oldest replies first</Trans>
-            </Menu.ItemText>
-            <Menu.ItemRadio selected={sort === 'oldest'} />
-          </Menu.Item>
-          <Menu.Item
-            label={_(msg`Newest replies first`)}
-            onPress={() => {
-              setSort('newest')
-            }}>
-            <Menu.ItemText>
-              <Trans>Newest replies first</Trans>
-            </Menu.ItemText>
-            <Menu.ItemRadio selected={sort === 'newest'} />
-          </Menu.Item>
-        </Menu.Group>
-      </Menu.Outer>
-    </Menu.Root>
+      </InlineMenu.Trigger>
+      <InlineMenu.Outer>
+        <InlineMenu.LabelText>{l`Show replies as`}</InlineMenu.LabelText>
+        <InlineMenu.Item label={l`Linear`} onPress={() => setView('linear')}>
+          <InlineMenu.ItemText>{l`Linear`}</InlineMenu.ItemText>
+          <InlineMenu.ItemRadio selected={view === 'linear'} />
+        </InlineMenu.Item>
+        <InlineMenu.Item label={l`Threaded`} onPress={() => setView('tree')}>
+          <InlineMenu.ItemText>{l`Threaded`}</InlineMenu.ItemText>
+          <InlineMenu.ItemRadio selected={view === 'tree'} />
+        </InlineMenu.Item>
+        <InlineMenu.LabelText>{l`Reply sorting`}</InlineMenu.LabelText>
+        <InlineMenu.Item
+          label={l`Top replies first`}
+          onPress={() => setSort('top')}>
+          <InlineMenu.ItemText>{l`Top replies first`}</InlineMenu.ItemText>
+          <InlineMenu.ItemRadio selected={sort === 'top'} />
+        </InlineMenu.Item>
+        <InlineMenu.Item
+          label={l`Oldest replies first`}
+          onPress={() => setSort('oldest')}>
+          <InlineMenu.ItemText>{l`Oldest replies first`}</InlineMenu.ItemText>
+          <InlineMenu.ItemRadio selected={sort === 'oldest'} />
+        </InlineMenu.Item>
+        <InlineMenu.Item
+          label={l`Newest replies first`}
+          onPress={() => setSort('newest')}>
+          <InlineMenu.ItemText>{l`Newest replies first`}</InlineMenu.ItemText>
+          <InlineMenu.ItemRadio selected={sort === 'newest'} />
+        </InlineMenu.Item>
+      </InlineMenu.Outer>
+    </InlineMenu.Root>
   )
 }

@@ -48,10 +48,10 @@ import {
   MessagePlus_Stroke2_Corner0_Rounded as NewChatIcon,
 } from '#/components/icons/Message'
 import {SettingsGear2_Stroke2_Corner0_Rounded as SettingsIcon} from '#/components/icons/SettingsGear2'
+import * as InlineMenu from '#/components/InlineMenu'
 import * as Layout from '#/components/Layout'
 import {Link} from '#/components/Link'
 import {ListFooter} from '#/components/Lists'
-import * as Menu from '#/components/Menu'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAgeAssurance} from '#/ageAssurance'
@@ -623,7 +623,7 @@ function ChatSettingsMenu({
   children,
 }: {
   action: 'navigate' | 'push'
-  children: React.ComponentProps<typeof Menu.Trigger>['children']
+  children: React.ComponentProps<typeof InlineMenu.Trigger>['children']
 }) {
   const {t: l} = useLingui()
   const navigation = useNavigation<NavigationProp>()
@@ -647,42 +647,38 @@ function ChatSettingsMenu({
   })
 
   return (
-    <Menu.Root>
-      <Menu.Trigger label={l`Chat options`}>{children}</Menu.Trigger>
-      <Menu.Outer>
-        <Menu.Group>
-          <Menu.Item
-            label={l`Mark all chats as read`}
-            onPress={() => markAllChatsRead()}>
-            <Menu.ItemIcon icon={CircleCheckIcon} />
-            <Menu.ItemText>
-              <Trans>Mark all chats as read</Trans>
-            </Menu.ItemText>
-          </Menu.Item>
-          <Menu.Item
-            label={l`Mark all requests as read`}
-            onPress={() => markAllRequestsRead()}>
-            <Menu.ItemIcon icon={InboxIcon} />
-            <Menu.ItemText>
-              <Trans>Mark all requests as read</Trans>
-            </Menu.ItemText>
-          </Menu.Item>
-          <Menu.Item
-            label={l`Chat settings`}
-            onPress={() => {
-              if (action === 'navigate') {
-                navigation.navigate('MessagesSettings')
-              } else {
-                navigation.push('MessagesSettings')
-              }
-            }}>
-            <Menu.ItemIcon icon={SettingsIcon} />
-            <Menu.ItemText>
-              <Trans>Chat settings</Trans>
-            </Menu.ItemText>
-          </Menu.Item>
-        </Menu.Group>
-      </Menu.Outer>
-    </Menu.Root>
+    <InlineMenu.Root>
+      <InlineMenu.Trigger label={l`Chat options`}>
+        {children}
+      </InlineMenu.Trigger>
+      <InlineMenu.Outer>
+        <InlineMenu.Item
+          label={l`Mark all chats as read`}
+          onPress={() => markAllChatsRead()}>
+          <InlineMenu.ItemIcon icon={CircleCheckIcon} />
+          <InlineMenu.ItemText>{l`Mark all chats as read`}</InlineMenu.ItemText>
+        </InlineMenu.Item>
+        <InlineMenu.Item
+          label={l`Mark all requests as read`}
+          onPress={() => markAllRequestsRead()}>
+          <InlineMenu.ItemIcon icon={InboxIcon} />
+          <InlineMenu.ItemText>
+            {l`Mark all requests as read`}
+          </InlineMenu.ItemText>
+        </InlineMenu.Item>
+        <InlineMenu.Item
+          label={l`Chat settings`}
+          onPress={() => {
+            if (action === 'navigate') {
+              navigation.navigate('MessagesSettings')
+            } else {
+              navigation.push('MessagesSettings')
+            }
+          }}>
+          <InlineMenu.ItemIcon icon={SettingsIcon} />
+          <InlineMenu.ItemText>{l`Chat settings`}</InlineMenu.ItemText>
+        </InlineMenu.Item>
+      </InlineMenu.Outer>
+    </InlineMenu.Root>
   )
 }
