@@ -1,6 +1,3 @@
-import {cloneElement, isValidElement} from 'react'
-import flattenReactChildren from 'react-keyed-flatten-children'
-
 import {getSections, MenuOuter} from '#/components/InlineMenu/sections'
 import {
   type ItemIconProps,
@@ -13,7 +10,6 @@ import {
   type TriggerProps,
 } from '#/components/InlineMenu/types'
 import * as Menu from '#/components/Menu'
-import {type ItemIconProps as MenuItemIconProps} from '#/components/Menu/types'
 
 export {type MenuControlProps, useMenuControl} from '#/components/Menu'
 
@@ -34,32 +30,6 @@ export const LabelText: (props: LabelTextProps) => React.ReactNode =
 export const Divider: () => React.ReactNode = Menu.Divider
 
 export function Outer({children, ...props}: OuterProps) {
-  const sections = getSections(children, {LabelText, Divider}).map(section => ({
-    ...section,
-    items: section.items.map(item =>
-      isValidElement<ItemProps>(item) && item.type === Item
-        ? cloneElement(item, {
-            children: positionIcons(item.props.children),
-          })
-        : item,
-    ),
-  }))
+  const sections = getSections(children, {LabelText, Divider})
   return <MenuOuter {...props} sections={sections} Item={Item} />
-}
-
-/*
- * `Menu.ItemIcon` takes a `position` for its spacing in the row, but its
- * place in the row comes from where it sits among the item's children, so
- * derive one from the other.
- */
-function positionIcons(children: React.ReactNode) {
-  let afterText = false
-  return flattenReactChildren(children).map(child => {
-    if (!isValidElement(child)) return child
-    if (child.type === ItemText) afterText = true
-    if (child.type !== ItemIcon) return child
-    return cloneElement(child as React.ReactElement<MenuItemIconProps>, {
-      position: afterText ? 'right' : 'left',
-    })
-  })
 }
