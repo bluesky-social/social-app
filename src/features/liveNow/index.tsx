@@ -25,6 +25,7 @@ import {useAnalytics} from '#/analytics'
 import {
   getLiveNowHost,
   getLiveServiceNames,
+  isAllowedLiveNowHost,
   isStatusStillActive,
 } from '#/features/liveNow/utils'
 import {app, com} from '#/lexicons'
@@ -169,8 +170,13 @@ export function isStatusValidForViewers(
     if (bsky.isType(app.bsky.embed.external.view, status.embed)) {
       const host = getLiveNowHost(status.embed.external.uri)
       const exception = config.allowedHostsExceptionsByDid.get(liveDid)
-      const isValidException = exception ? exception.has(host) : false
-      const isValidForAnyone = config.defaultAllowedHosts.has(host)
+      const isValidException = exception
+        ? isAllowedLiveNowHost(host, exception)
+        : false
+      const isValidForAnyone = isAllowedLiveNowHost(
+        host,
+        config.defaultAllowedHosts,
+      )
       return isValidException || isValidForAnyone
     } else {
       return false
@@ -190,7 +196,9 @@ export function useLiveLinkMetaQuery(url: string | null) {
     queryFn: async () => {
       if (!url) return undefined
       const host = getLiveNowHost(url)
-      if (!liveNowConfig.currentAccountAllowedHosts.has(host)) {
+      if (
+        !isAllowedLiveNowHost(host, liveNowConfig.currentAccountAllowedHosts)
+      ) {
         const {formatted} = getLiveServiceNames(
           liveNowConfig.currentAccountAllowedHosts,
         )

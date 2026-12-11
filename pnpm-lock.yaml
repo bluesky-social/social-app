@@ -608,9 +608,6 @@ importers:
       normalize-url:
         specifier: ^8.0.0
         version: 8.1.1
-      psl:
-        specifier: 1.9.0
-        version: 1.9.0
       radix-ui:
         specifier: ^1.4.3
         version: 1.4.3(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -777,9 +774,6 @@ importers:
       '@types/lodash.shuffle':
         specifier: ^4.2.7
         version: 4.2.9
-      '@types/psl':
-        specifier: 1.1.1
-        version: 1.1.1
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
@@ -4502,9 +4496,6 @@ packages:
 
   '@types/node@24.12.4':
     resolution: {integrity: sha512-GUUEShf+PBCGW2KaXwcIt3Yk+e3pkKwWKb9GSyM9WQVE+ep2jzmHdGsHzu4wgcZy5fN9FBdVzjpBQsYlpfpgLA==}
-
-  '@types/psl@1.1.1':
-    resolution: {integrity: sha512-nHPbucWhAfVSuJ+xVc4AjjtM/y6U/eLHeXxyjzPHzKVr+j8uHvGg2wlXjmReSE2p851ltEWKGNQOtBK0beF/Eg==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -8371,9 +8362,6 @@ packages:
     resolution: {integrity: sha512-O+D2eU7fO9wVLqrohvt9V/9fwMadnJQ4jxwiK+LeNEqhMx8JYx4xQHkArDCJFAdPPOp/pQq6z5L37eBvAoc8jw==}
     engines: {node: '>=16.0.0'}
     hasBin: true
-
-  psl@1.9.0:
-    resolution: {integrity: sha512-E/ZsdU4HLs/68gYzgGTkMicWTLPdAftJLfJFlLUAAKZGkStNU72sZjT66SnMDVOfOWY/YAoiD7Jxa9iHvngcag==}
 
   punycode.js@2.3.1:
     resolution: {integrity: sha512-uxFIHU0YlHYhDQtV4R9J6a52SLx28BCjT+4ieh7IGbgwVJWO+km431c4yRlREUAsAmt/uMjQUyQHNEPf0M39CA==}
@@ -14132,8 +14120,6 @@ snapshots:
     dependencies:
       undici-types: 7.16.0
 
-  '@types/psl@1.1.1': {}
-
   '@types/react-dom@19.3.0(@types/react@19.3.0)':
     dependencies:
       '@types/react': 19.3.0
@@ -18469,8 +18455,6 @@ snapshots:
   pseudolocale@2.2.0:
     dependencies:
       commander: 10.0.1
-
-  psl@1.9.0: {}
 
   punycode.js@2.3.1: {}
 
