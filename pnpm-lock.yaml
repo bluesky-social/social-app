@@ -190,7 +190,7 @@ patchedDependencies:
   expo@58.0.23: 928cb4167c53b38ce825fa72af267d9faa046b83e189c8cbee672a7d45c2f089
   metro-runtime@0.87.1: 4a386cd6f62275a31620c3b0cb489d818359125e5c94f6144933de2dea7e4d98
   metro@0.87.1: 15eec39e654a1ba09b4d6e582cda194f1331621f0f2b7e55db9a3a0364a9ebc3
-  react-native-nano-icons@1.0.1: 266457e86a516b83c44c4622ad93b034c5694595b7b51bed1e225b9cc22b02d0
+  react-native-nano-icons@1.0.1: e2f8a24e850ea602f2c7add86084050cb9c267c6ab54e5bc1650714fd3184921
   react-native-pager-view@9.0.11: 41db87b051f5bad7b513f0b65af5eeb02a843349e0d02fa11e8be28d1b9a74fd
   react-native-screens@4.31.0: 85985e9c5fa2b1d3a5dfbc657464bc132328483f7c9e06dc0b3e25d8d80f8838
   react-native-svg@15.16.2: ff404c031ff8a5d4ae26dcd41c3b59ddbad9953e4fabfc1df7368cb969e5032e
@@ -649,7 +649,7 @@ importers:
         version: 3.3.3(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react-native-nano-icons:
         specifier: 1.0.1
-        version: 1.0.1(patch_hash=266457e86a516b83c44c4622ad93b034c5694595b7b51bed1e225b9cc22b02d0)(@expo/config@58.0.11(@typescript/typescript6@6.0.2)(supports-color@8.1.1))(@typescript/typescript6@6.0.2)(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
+        version: 1.0.1(patch_hash=e2f8a24e850ea602f2c7add86084050cb9c267c6ab54e5bc1650714fd3184921)(@expo/config@58.0.11(@typescript/typescript6@6.0.2)(supports-color@8.1.1))(@typescript/typescript6@6.0.2)(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       react-native-pager-view:
         specifier: 9.0.11
         version: 9.0.11(patch_hash=41db87b051f5bad7b513f0b65af5eeb02a843349e0d02fa11e8be28d1b9a74fd)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -18618,7 +18618,7 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
 
-  react-native-nano-icons@1.0.1(patch_hash=266457e86a516b83c44c4622ad93b034c5694595b7b51bed1e225b9cc22b02d0)(@expo/config@58.0.11(@typescript/typescript6@6.0.2)(supports-color@8.1.1))(@typescript/typescript6@6.0.2)(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1):
+  react-native-nano-icons@1.0.1(patch_hash=e2f8a24e850ea602f2c7add86084050cb9c267c6ab54e5bc1650714fd3184921)(@expo/config@58.0.11(@typescript/typescript6@6.0.2)(supports-color@8.1.1))(@typescript/typescript6@6.0.2)(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1):
     dependencies:
       '@expo/config-plugins': 57.0.9(@typescript/typescript6@6.0.2)(supports-color@8.1.1)
       '@xmldom/xmldom': 0.9.10
