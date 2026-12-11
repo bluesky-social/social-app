@@ -208,12 +208,10 @@ export function withNanoGlyph(
 
     return (
       /*
-       * The a11y rule wants an accessibilityHint alongside accessibilityLabel,
-       * but a hint would be exactly wrong here: the label is empty precisely
-       * to remove this glyph from the accessibility tree, and a hint would
-       * put content back into it. See the accessibilityLabel comment below.
+       * With no accessibilityLabel, nano-icons (1.1.0+) hides the glyph from
+       * screen readers, like the SVG icons. These sit inside buttons that
+       * carry their own label.
        */
-      // oxlint-disable-next-line react-native-a11y/has-accessibility-hint
       <NanoIconSet
         name={name}
         size={resolvedSize}
