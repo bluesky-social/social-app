@@ -375,6 +375,13 @@ module.exports = function (_config) {
               inputDir: `./assets/icons/${lane}`,
               outputDir: './assets/nano-icons/symbols',
               name: `icons-${lane}`,
+              /*
+               * Size by the viewBox, padding included, like the font icons.
+               * Android menus expect Material's padded 24dp box, and
+               * `@expo/ui` ignores the translating `<group>` a content fit
+               * needs.
+               */
+              fit: 'viewBox',
             })),
           },
         ],

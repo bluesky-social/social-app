@@ -241,22 +241,6 @@ export function withNanoGlyph(
          * system font setting, so opt out to keep layout identical.
          */
         allowFontScaling={false}
-        /*
-         * Also matches the SVG icons: these sit inside buttons that carry
-         * their own label, so the glyph itself must stay invisible to screen
-         * readers.
-         *
-         * The empty label is load-bearing. Nano Icons falls back to
-         * `accessibilityLabel ?? name`, so without it every glyph is
-         * announced by its icon name on top of the button's own label
-         * ("Reply, button" then "reply, image"). `importantForAccessibility`
-         * alone does not suppress it - the native view still exposes a
-         * contentDescription.
-         */
-        accessibilityLabel=""
-        accessible={false}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
       />
     )
   }) as IconWithSvgMeta
