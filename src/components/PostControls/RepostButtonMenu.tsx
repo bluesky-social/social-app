@@ -71,7 +71,7 @@ export function RepostButtonMenu({
                 ? l`Undo repost`
                 : l({message: `Repost`, context: 'action'})}
             </InlineMenu.ItemText>
-            <InlineMenu.ItemIcon icon={RepostIcon} position="right" />
+            <InlineMenu.ItemIcon icon={RepostIcon} />
           </InlineMenu.Item>
           <InlineMenu.Item
             disabled={embeddingDisabled}
@@ -81,7 +81,7 @@ export function RepostButtonMenu({
             <InlineMenu.ItemText>
               {embeddingDisabled ? l`Quote posts disabled` : l`Quote post`}
             </InlineMenu.ItemText>
-            <InlineMenu.ItemIcon icon={QuoteIcon} position="right" />
+            <InlineMenu.ItemIcon icon={QuoteIcon} />
           </InlineMenu.Item>
         </InlineMenu.Outer>
       </InlineMenu.Root>

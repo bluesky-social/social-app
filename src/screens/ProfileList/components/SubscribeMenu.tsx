@@ -76,13 +76,13 @@ export function SubscribeMenu({list}: {list: app.bsky.graph.defs.ListView}) {
             label={l`Mute accounts`}
             onPress={subscribeMutePromptControl.open}>
             <InlineMenu.ItemText>{l`Mute accounts`}</InlineMenu.ItemText>
-            <InlineMenu.ItemIcon position="right" icon={MuteIcon} />
+            <InlineMenu.ItemIcon icon={MuteIcon} />
           </InlineMenu.Item>
           <InlineMenu.Item
             label={l`Block accounts`}
             onPress={subscribeBlockPromptControl.open}>
             <InlineMenu.ItemText>{l`Block accounts`}</InlineMenu.ItemText>
-            <InlineMenu.ItemIcon position="right" icon={PersonXIcon} />
+            <InlineMenu.ItemIcon icon={PersonXIcon} />
           </InlineMenu.Item>
         </InlineMenu.Outer>
       </InlineMenu.Root>
