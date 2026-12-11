@@ -6,8 +6,10 @@ import {useLingui} from '@lingui/react/macro'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {AppCardCompact} from '#/screens/Atmosphere/components/AppCard/AppCardCompact'
 import {useAtmosphereAppCategories} from '#/screens/Atmosphere/components/AppCard/appCategories'
-import {getAtmosphereApps} from '#/screens/Atmosphere/data/exploreData'
-import {useAtmosphereAppsQuery} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+import {
+  type AtmosphereApp,
+  useAtmosphereAppsQuery,
+} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
@@ -17,6 +19,14 @@ import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+
+/**
+ * The apps in a category tab. All includes apps with a missing or unknown
+ * category.
+ */
+function filterByCategory(apps: AtmosphereApp[], key: string) {
+  return key === 'all' ? apps : apps.filter(app => app.category === key)
+}
 
 export function AtmosphereAppsTab() {
   const t = useTheme()
@@ -30,20 +40,16 @@ export function AtmosphereAppsTab() {
   const metrics = useLoadMetrics({
     hasData: !!data,
     isError,
-    itemCount: data ? getAtmosphereApps(data).length : 0,
+    itemCount: data?.length ?? 0,
   })
 
   const categoryDefinitions = [
     {key: 'all', label: l`All`},
     ...useAtmosphereAppCategories(),
   ]
-  /*
-   * Only show categories with at least one renderable app. All is always
-   * shown and keeps apps with a missing or unknown category.
-   */
+  // Only show categories with at least one app. All is always shown.
   const categories = categoryDefinitions.filter(
-    ({key}) =>
-      key === 'all' || (data && getAtmosphereApps(data, key).length > 0),
+    ({key}) => key === 'all' || data?.some(app => app.category === key),
   )
   const selectedIndex = categories.findIndex(({key}) => key === selectedKey)
 
@@ -110,10 +116,7 @@ export function AtmosphereAppsTab() {
   }
 
   const activeKey = selectedIndex === -1 ? 'all' : selectedKey
-  const apps = getAtmosphereApps(
-    data,
-    activeKey === 'all' ? undefined : activeKey,
-  )
+  const apps = filterByCategory(data, activeKey)
 
   return (
     <Layout.Content
@@ -134,10 +137,7 @@ export function AtmosphereAppsTab() {
                 ...metricContext,
                 category: key,
                 previousCategory: activeKey,
-                resultCount: getAtmosphereApps(
-                  data,
-                  key === 'all' ? undefined : key,
-                ).length,
+                resultCount: filterByCategory(data, key).length,
               })
             }
             setSelectedKey(key)

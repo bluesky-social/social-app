@@ -28,9 +28,11 @@ The `app.bsky.unspecced` namespace is intentionally unpublished (it is a DNS
 carveout upstream, and resolving it is a CI violation there), so the installer
 cannot fetch it. These schemas are files only, with no `lexicons.json` entry.
 The `getAtmosphere*` schemas are copied from `lexicons/app/bsky/unspecced/` in
-bluesky-social/bsky `main` at `d92c6fe74100d33b5250f076b767e6bb8cea9026`. Only
-the schemas the app calls are copied; `getAtmosphereTimeline` (v1) is
-intentionally omitted in favor of `getAtmosphereTimelineV2`.
+bluesky-social/bsky `main` at `d92c6fe74100d33b5250f076b767e6bb8cea9026`,
+except `getAtmosphereApps`, which is from `95b1771fc89195d8f537c6580ae648a0354c43c7`
+(it adds the `featured` category). Only the schemas the app calls are copied;
+`getAtmosphereTimeline` (v1) and `getAtmosphereExploreTab` are intentionally
+omitted.
 
 `getAtmosphereRecommendedActivity` also includes the optional per-item
 `feedContext` field from [atproto PR 6087](https://github.com/bluesky-social/atproto/pull/6087),
@@ -48,8 +50,9 @@ The authenticated Activity timeline (`getAtmosphereTimelineV2`) uses the
 session's appview client. Its feed contains activity items, actor groups, and
 subject groups, with actor profiles in `relatedViews`. “View all” on an actor
 group hydrates the subjects of the group's activities through
-`getAtmosphereRecordViews`, 25 at a time. The Apps tab follows Explore;
-Explore's app gallery opens it with “See more”.
+`getAtmosphereRecordViews`, 25 at a time. The Apps tab lists the full
+`getAtmosphereApps` catalog; the Activity tab's featured apps carousel requests
+the `featured` category and opens the Apps tab with “See more”.
 
 ## Exception: `place.stream.badge.defs`
 

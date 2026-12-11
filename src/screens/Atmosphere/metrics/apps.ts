@@ -16,9 +16,7 @@ export function getAppMetric({
   position,
   selectedCategory,
 }: {
-  app:
-    | app.bsky.unspecced.getAtmosphereApps.AppCard
-    | app.bsky.unspecced.getAtmosphereExploreTab.AppCard
+  app: app.bsky.unspecced.getAtmosphereApps.AppCard
   position: number
   selectedCategory?: string
 }): AppMetric {

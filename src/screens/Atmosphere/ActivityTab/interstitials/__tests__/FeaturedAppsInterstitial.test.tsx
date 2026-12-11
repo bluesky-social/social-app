@@ -2,14 +2,14 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {type FeaturedApp} from '#/screens/Atmosphere/data/exploreData'
+import {type AtmosphereApp} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {AvatarStack} from '#/components/AvatarStack'
 import {FeaturedAppsInterstitial} from '../FeaturedAppsInterstitial'
 
 const mockMetric = jest.fn()
 const mockGalleryFocus = {focusRef: jest.fn(), tabIndex: 0, onFocus: jest.fn()}
 let mockIsPending = false
-let mockApps: FeaturedApp[] = []
+let mockApps: AtmosphereApp[] = []
 
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: mockMetric}),
@@ -17,16 +17,18 @@ jest.mock('#/analytics', () => ({
 jest.mock('#/screens/Atmosphere/metrics/context', () => ({
   useAtmosphereMetricContext: () => ({tab: 'combined', surface: 'tab'}),
 }))
-jest.mock('#/screens/Atmosphere/data/useAtmosphereExploreQuery', () => ({
-  useAtmosphereExploreQuery: () => ({data: {}, isPending: mockIsPending}),
-}))
 jest.mock('#/screens/Atmosphere/data/useAtmosphereAppsQuery', () => ({
-  useAtmosphereAppsQuery: () => ({data: {}, isPending: false}),
-}))
-jest.mock('#/screens/Atmosphere/data/exploreData', () => ({
-  getAtmosphereExploreApps: () => mockApps,
-  getAtmosphereApps: () =>
-    Array.from({length: 97}, (_, i) => ({id: `app${i}`, title: `App ${i}`})),
+  useAtmosphereFeaturedAppsQuery: () => ({
+    data: mockIsPending ? undefined : mockApps,
+    isPending: mockIsPending,
+  }),
+  useAtmosphereAppsQuery: () => ({
+    data: Array.from({length: 97}, (_, i) => ({
+      id: `app${i}`,
+      title: `App ${i}`,
+    })),
+    isPending: false,
+  }),
 }))
 jest.mock('#/screens/Atmosphere/metrics/apps', () => ({
   getAppMetric: ({position}: {position: number}) => ({
@@ -163,11 +165,11 @@ function renderInterstitial(onPressSeeMore?: () => void) {
   )
 }
 
-const app: FeaturedApp = {
+const app: AtmosphereApp = {
   id: 'app',
   title: 'Test app',
   url: 'https://example.com/app',
-  backgroundImage: 'https://example.com/bg.jpg',
+  banner: 'https://example.com/bg.jpg',
   profile: {
     did: 'did:plc:6ayddqghxhciedbaofoxkcbs',
     handle: 'app.test',
