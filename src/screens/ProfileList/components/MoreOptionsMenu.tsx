@@ -1,6 +1,5 @@
 import {AtUri} from '@atproto/syntax'
-import {useLingui} from '@lingui/react/macro'
-import {Trans} from '@lingui/react/macro'
+import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
 import {getHomeNavigationAction} from '#/lib/routes/navigation'
@@ -28,7 +27,7 @@ import {Pin_Stroke2_Corner0_Rounded as PinIcon} from '#/components/icons/Pin'
 import {SpeakerVolumeFull_Stroke2_Corner0_Rounded as UnmuteIcon} from '#/components/icons/Speaker'
 import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
 import {Warning_Stroke2_Corner0_Rounded as WarningIcon} from '#/components/icons/Warning'
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {
   ReportDialog,
   useReportDialogControl,
@@ -175,8 +174,8 @@ export function MoreOptionsMenu({
 
   return (
     <>
-      <Menu.Root>
-        <Menu.Trigger label={l`More options`}>
+      <InlineMenu.Root>
+        <InlineMenu.Trigger label={l`More options`}>
           {({props}) => (
             <Button
               label={props.accessibilityLabel}
@@ -188,90 +187,73 @@ export function MoreOptionsMenu({
               <ButtonIcon icon={DotGridIcon} />
             </Button>
           )}
-        </Menu.Trigger>
-        <Menu.Outer showCancel>
-          <Menu.Group>
-            <Menu.Item
-              label={IS_WEB ? l`Copy link to list` : l`Share via...`}
-              onPress={onPressShare}>
-              <Menu.ItemText>
-                {IS_WEB ? (
-                  <Trans>Copy link to list</Trans>
-                ) : (
-                  <Trans>Share via...</Trans>
-                )}
-              </Menu.ItemText>
-              <Menu.ItemIcon
-                position="right"
-                icon={IS_WEB ? ChainLink : ShareIcon}
-              />
-            </Menu.Item>
-            {savedFeedConfig && (
-              <Menu.Item
-                label={l`Remove from my feeds`}
-                onPress={() => void onRemoveFromSavedFeeds()}>
-                <Menu.ItemText>
-                  <Trans>Remove from my feeds</Trans>
-                </Menu.ItemText>
-                <Menu.ItemIcon position="right" icon={TrashIcon} />
-              </Menu.Item>
-            )}
-          </Menu.Group>
-
-          <Menu.Divider />
+        </InlineMenu.Trigger>
+        <InlineMenu.Outer showCancel>
+          <InlineMenu.Item
+            label={IS_WEB ? l`Copy link to list` : l`Share via...`}
+            onPress={onPressShare}>
+            <InlineMenu.ItemText>
+              {IS_WEB ? l`Copy link to list` : l`Share via...`}
+            </InlineMenu.ItemText>
+            <InlineMenu.ItemIcon
+              position="right"
+              icon={IS_WEB ? ChainLink : ShareIcon}
+            />
+          </InlineMenu.Item>
+          {savedFeedConfig && (
+            <InlineMenu.Item
+              label={l`Remove from my feeds`}
+              onPress={() => void onRemoveFromSavedFeeds()}>
+              <InlineMenu.ItemText>
+                {l`Remove from my feeds`}
+              </InlineMenu.ItemText>
+              <InlineMenu.ItemIcon position="right" icon={TrashIcon} />
+            </InlineMenu.Item>
+          )}
+          <InlineMenu.Divider />
 
           {isOwner ? (
-            <Menu.Group>
-              <Menu.Item
+            <>
+              <InlineMenu.Item
                 label={l`Edit list details`}
                 onPress={editListDialogControl.open}>
-                <Menu.ItemText>
-                  <Trans>Edit list details</Trans>
-                </Menu.ItemText>
-                <Menu.ItemIcon position="right" icon={PencilLineIcon} />
-              </Menu.Item>
-              <Menu.Item
+                <InlineMenu.ItemText>
+                  {l`Edit list details`}
+                </InlineMenu.ItemText>
+                <InlineMenu.ItemIcon position="right" icon={PencilLineIcon} />
+              </InlineMenu.Item>
+              <InlineMenu.Item
                 label={l`Delete list`}
                 onPress={deleteListPromptControl.open}>
-                <Menu.ItemText>
-                  <Trans>Delete list</Trans>
-                </Menu.ItemText>
-                <Menu.ItemIcon position="right" icon={TrashIcon} />
-              </Menu.Item>
-            </Menu.Group>
+                <InlineMenu.ItemText>{l`Delete list`}</InlineMenu.ItemText>
+                <InlineMenu.ItemIcon position="right" icon={TrashIcon} />
+              </InlineMenu.Item>
+            </>
           ) : (
             <>
-              <Menu.Group>
-                <Menu.Item
-                  label={l`Report list`}
-                  onPress={reportDialogControl.open}>
-                  <Menu.ItemText>
-                    <Trans>Report list</Trans>
-                  </Menu.ItemText>
-                  <Menu.ItemIcon position="right" icon={WarningIcon} />
-                </Menu.Item>
-              </Menu.Group>
+              <InlineMenu.Item
+                label={l`Report list`}
+                onPress={reportDialogControl.open}>
+                <InlineMenu.ItemText>{l`Report list`}</InlineMenu.ItemText>
+                <InlineMenu.ItemIcon position="right" icon={WarningIcon} />
+              </InlineMenu.Item>
               {isReferenceList ? (
                 <>
-                  <Menu.Divider />
-                  <Menu.Group>
-                    <Menu.Item
-                      label={
-                        referenceListOptOut
-                          ? l`Undo opt-out from Starter Pack`
-                          : l`Opt out of Starter Pack`
-                      }
-                      disabled={isOptOutPending}
-                      onPress={optOutDialogControl.open}>
-                      <Menu.ItemText>
-                        {referenceListOptOut ? (
-                          <Trans>Undo opt-out</Trans>
-                        ) : (
-                          <Trans>Opt out of Starter Pack</Trans>
-                        )}
-                      </Menu.ItemText>
-                    </Menu.Item>
-                  </Menu.Group>
+                  <InlineMenu.Divider />
+                  <InlineMenu.Item
+                    label={
+                      referenceListOptOut
+                        ? l`Undo opt-out from Starter Pack`
+                        : l`Opt out of Starter Pack`
+                    }
+                    disabled={isOptOutPending}
+                    onPress={optOutDialogControl.open}>
+                    <InlineMenu.ItemText>
+                      {referenceListOptOut
+                        ? l`Undo opt-out`
+                        : l`Opt out of Starter Pack`}
+                    </InlineMenu.ItemText>
+                  </InlineMenu.Item>
                 </>
               ) : null}
             </>
@@ -279,49 +261,41 @@ export function MoreOptionsMenu({
 
           {isModList && isPinned && (
             <>
-              <Menu.Divider />
-              <Menu.Group>
-                <Menu.Item
-                  label={l`Unpin moderation list`}
-                  onPress={() => void onUnpinModList()}>
-                  <Menu.ItemText>
-                    <Trans>Unpin moderation list</Trans>
-                  </Menu.ItemText>
-                  <Menu.ItemIcon icon={PinIcon} />
-                </Menu.Item>
-              </Menu.Group>
+              <InlineMenu.Divider />
+              <InlineMenu.Item
+                label={l`Unpin moderation list`}
+                onPress={() => void onUnpinModList()}>
+                <InlineMenu.ItemText>
+                  {l`Unpin moderation list`}
+                </InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={PinIcon} />
+              </InlineMenu.Item>
             </>
           )}
 
           {isCurateList && (isBlocking || isMuting) && (
             <>
-              <Menu.Divider />
-              <Menu.Group>
-                {isBlocking && (
-                  <Menu.Item
-                    label={l`Unblock list`}
-                    onPress={() => void onUnsubscribeBlock()}>
-                    <Menu.ItemText>
-                      <Trans>Unblock list</Trans>
-                    </Menu.ItemText>
-                    <Menu.ItemIcon icon={PersonCheckIcon} />
-                  </Menu.Item>
-                )}
-                {isMuting && (
-                  <Menu.Item
-                    label={l`Unmute list`}
-                    onPress={() => void onUnsubscribeMute()}>
-                    <Menu.ItemText>
-                      <Trans>Unmute list</Trans>
-                    </Menu.ItemText>
-                    <Menu.ItemIcon icon={UnmuteIcon} />
-                  </Menu.Item>
-                )}
-              </Menu.Group>
+              <InlineMenu.Divider />
+              {isBlocking && (
+                <InlineMenu.Item
+                  label={l`Unblock list`}
+                  onPress={() => void onUnsubscribeBlock()}>
+                  <InlineMenu.ItemText>{l`Unblock list`}</InlineMenu.ItemText>
+                  <InlineMenu.ItemIcon icon={PersonCheckIcon} />
+                </InlineMenu.Item>
+              )}
+              {isMuting && (
+                <InlineMenu.Item
+                  label={l`Unmute list`}
+                  onPress={() => void onUnsubscribeMute()}>
+                  <InlineMenu.ItemText>{l`Unmute list`}</InlineMenu.ItemText>
+                  <InlineMenu.ItemIcon icon={UnmuteIcon} />
+                </InlineMenu.Item>
+              )}
             </>
           )}
-        </Menu.Outer>
-      </Menu.Root>
+        </InlineMenu.Outer>
+      </InlineMenu.Root>
       <CreateOrEditListDialog control={editListDialogControl} list={list} />
       <Prompt.Basic
         control={deleteListPromptControl}
