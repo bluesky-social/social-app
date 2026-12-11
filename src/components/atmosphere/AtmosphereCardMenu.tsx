@@ -42,8 +42,6 @@ import {useDevMode} from '#/storage/hooks/dev-mode'
 
 const BUTTON_VISUAL_ADJUSTMENT = 4
 
-/** A round chip as tall as the like and share chips: a small icon and their padding. */
-
 /**
  * The records behind a card whose AT URIs dev mode can copy. An article's
  * view also lists its publication; a gallery's lists its photos, which we skip.

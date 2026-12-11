@@ -32,10 +32,10 @@ import {InlineLinkText, Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {type app, social} from '#/lexicons'
 
-/** A gallery cover with a static photo stack and readable, overlaid details. */
 /** Fades a loaded image in over the card's color, instead of popping it in. */
 const IMAGE_TRANSITION = 200
 
+/** A gallery cover with a static photo stack and readable, overlaid details. */
 export function PhotoCard({
   view,
   blur = true,

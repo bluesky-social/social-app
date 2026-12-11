@@ -536,7 +536,11 @@ describe('ActivityRow', () => {
     edgeToEdge => {
       renderRow(
         rowOf(
-          item({actor: debbie, collection: NSID.document, view: article()}),
+          item({
+            actor: debbie,
+            collection: NSID.document,
+            view: article(undefined, {associatedProfiles: [debbie]}),
+          }),
         ),
         undefined,
         edgeToEdge,
@@ -547,6 +551,22 @@ describe('ActivityRow', () => {
       )
     },
   )
+
+  it('keeps the byline when someone else recommends the article', () => {
+    renderRow(
+      rowOf(
+        item({
+          actor: eric,
+          collection: NSID.recommend,
+          view: article(undefined, {associatedProfiles: [debbie]}),
+        }),
+      ),
+    )
+    expectHeader('Eric recommended an article')
+    expect(mockDocumentCard).toHaveBeenLastCalledWith(
+      expect.objectContaining({hideByline: false, hideMenu: true}),
+    )
+  })
 
   it('runs a gallery full width under its header', () => {
     renderRow(

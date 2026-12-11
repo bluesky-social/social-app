@@ -83,7 +83,7 @@ function useRecommendationReason(feedContext: string | undefined) {
       return l({
         message: 'Based on people you follow',
         comment:
-          'Recommendation reason in the Discover feed: the content was posted by someone the viewer follows.',
+          'Recommendation reason: the content was posted by someone the viewer follows.',
       })
     case 'atmosphere_friends':
       return l({

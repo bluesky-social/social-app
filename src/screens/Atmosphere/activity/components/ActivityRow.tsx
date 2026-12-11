@@ -123,7 +123,16 @@ function ActivityCard({
             content={row.content}
             imagePriority={getImagePriority(position)}
             edgeToEdge={edgeToEdge}
-            underHeader="activity"
+            /*
+             * The header names the author only when they did the activity.
+             * Someone else's recommend keeps the card's byline.
+             */
+            underHeader={
+              row.actor.did ===
+              getAssociatedProfile(row.content.view.associatedProfiles)?.did
+                ? 'activity'
+                : 'recommendation'
+            }
             showLatestArticles={!row.groupItems}
             recommenders={
               row.related.find(
@@ -202,9 +211,10 @@ export function ActivityContentCard({
   /** Full width with square corners, for an edge-to-edge feed. */
   edgeToEdge?: boolean
   /**
-   * The header above the card. Under an activity header, which names the
-   * author, articles and galleries drop their byline. Under either, their
-   * menu is in the header (see `ActivityContentMenu`).
+   * The header above the card. Under `activity`, a header that names the
+   * author, articles and galleries drop their byline. Under `recommendation`,
+   * any other header, they keep it. Under either, their menu is in the
+   * header (see `ActivityContentMenu`).
    */
   underHeader?: 'activity' | 'recommendation'
   /**

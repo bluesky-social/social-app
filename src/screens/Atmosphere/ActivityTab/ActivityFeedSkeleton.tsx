@@ -7,8 +7,6 @@ import {IMAGE_ASPECT_RATIO as ARTICLE_IMAGE_ASPECT_RATIO} from '#/components/atm
 import * as Layout from '#/components/Layout'
 import * as Skeleton from '#/components/Skeleton'
 
-/** A small icon and the action chips' padding. */
-
 /** A gallery card's photo, as `PhotoCard` sizes it. */
 const GALLERY_IMAGE_STYLE = {aspectRatio: 9 / 10, minHeight: 360}
 
