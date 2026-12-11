@@ -116,16 +116,26 @@ function ActivityCard({
           menu={<ActivityContentMenu content={row.content} />}
         />
       </View>
-      <ActivityContentHider moderation={row.moderation}>
-        <ActivityContentCard
-          content={row.content}
-          imagePriority={getImagePriority(position)}
-          edgeToEdge={edgeToEdge}
-          underHeader="activity"
-        />
-      </ActivityContentHider>
+      {/* Above the list below, whose line starts behind the card. */}
+      <View style={row.groupItems && {zIndex: 1}}>
+        <ActivityContentHider moderation={row.moderation}>
+          <ActivityContentCard
+            content={row.content}
+            imagePriority={getImagePriority(position)}
+            edgeToEdge={edgeToEdge}
+            underHeader="activity"
+            showLatestArticles={!row.groupItems}
+          />
+        </ActivityContentHider>
+      </View>
       {row.groupItems && (
-        <View style={edgeToEdge && [a.px_lg, a.pt_md, a.pb_lg]}>
+        <View
+          style={
+            edgeToEdge
+              ? [a.pl_sm, a.pr_lg, a.pt_md, a.pb_lg]
+              : // Clear of the card's rounded corner, which the line drops from.
+                a.pl_sm
+          }>
           <ActivityGroupList
             row={row}
             groupItems={row.groupItems}
@@ -178,6 +188,7 @@ export function ActivityContentCard({
   imagePriority = 'normal',
   edgeToEdge = false,
   underHeader,
+  showLatestArticles = true,
 }: {
   content: AtmosphereContent
   imagePriority?: ImageProps['priority']
@@ -189,6 +200,11 @@ export function ActivityContentCard({
    * menu is in the header (see `ActivityContentMenu`).
    */
   underHeader?: 'activity' | 'recommendation'
+  /**
+   * Whether a publication card lists its newest articles. Off when other
+   * items are stacked under the card, which would make two lists in a row.
+   */
+  showLatestArticles?: boolean
 }) {
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
@@ -217,6 +233,7 @@ export function ActivityContentCard({
           onPressCallback={onPress}
           onShareCallback={onShare}
           edgeToEdge={edgeToEdge}
+          showLatestArticles={showLatestArticles}
         />
       )
     case 'gallery':

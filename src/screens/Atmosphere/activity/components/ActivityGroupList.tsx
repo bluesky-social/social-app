@@ -1,5 +1,4 @@
 import {View} from 'react-native'
-import {LinearGradient} from 'expo-linear-gradient'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
@@ -25,12 +24,21 @@ import {ActivityContentHider} from './ActivityContentHider'
 
 /** How many of a group's items list under its newest card. */
 const MAX_LIST_ITEMS = 2
-const LINE_WIDTH = 2
-const LINE_X = 0
-/** The space for the line, left of the list. */
-const RAIL_WIDTH = 18
-/** How far the line extends past the list items, fading in and out there. */
-const LINE_OVERHANG = 12
+const LINE_WIDTH = 1
+/** The line's inset from the card's edge. */
+const LINE_X = 10
+/** The space for the line and its branches, left of the list. */
+const RAIL_WIDTH = 26
+/**
+ * How far each branch runs under its item's thumbnail, so it meets the image
+ * with no gap whatever the image's corner radius.
+ */
+const BRANCH_OVERLAP = 4
+/**
+ * How far the line reaches up above the list, behind the card it hangs from,
+ * so it starts under the card at any spacing.
+ */
+const LINE_REACH = 28
 const CURVE_RADIUS = 8
 /** The space between list items. */
 const ITEM_GAP = 10
@@ -39,8 +47,10 @@ const FIRST_ITEM_OFFSET = 2
 
 /**
  * The rest of an actor group, below its newest card: up to two items, then a
- * link to any others. A line fades in under the card and runs alongside the
- * items, then fades out, or curves into the link.
+ * link to any others. A line comes out from behind the card and runs down
+ * the items, branching into each one's thumbnail. It ends at the last branch,
+ * or curves into the link. The card must draw above the list (see
+ * `ActivityCard`) for the line to start behind it.
  */
 export function ActivityGroupList({
   row,
@@ -54,7 +64,6 @@ export function ActivityGroupList({
 }) {
   const t = useTheme()
   const lineColor = t.atoms.border_contrast_low.borderColor
-  const fadeColor = t.atoms.bg.backgroundColor
   const [lead, ...rest] = groupItems
   const items = rest.slice(0, MAX_LIST_ITEMS)
   const shown = new Set([lead, ...items].map(item => item.uri))
@@ -66,29 +75,6 @@ export function ActivityGroupList({
   return (
     <View testID="activityGroupList">
       <View>
-        <View
-          style={[
-            a.absolute,
-            {
-              top: FIRST_ITEM_OFFSET - LINE_OVERHANG,
-              // Ends in the curve below instead when there's more.
-              bottom: hasMore ? 0 : -LINE_OVERHANG,
-              left: LINE_X,
-              width: LINE_WIDTH,
-            },
-          ]}>
-          <LinearGradient
-            colors={[fadeColor, lineColor]}
-            style={{height: LINE_OVERHANG}}
-          />
-          <View style={[a.flex_1, {backgroundColor: lineColor}]} />
-          {!hasMore && (
-            <LinearGradient
-              colors={[lineColor, fadeColor]}
-              style={{height: LINE_OVERHANG}}
-            />
-          )}
-        </View>
         {items.map((item, index) => (
           <View
             key={item.uri}
@@ -96,6 +82,11 @@ export function ActivityGroupList({
               marginTop: index === 0 ? FIRST_ITEM_OFFSET : ITEM_GAP,
               paddingLeft: RAIL_WIDTH,
             }}>
+            <ItemLine
+              lineColor={lineColor}
+              top={index === 0 ? -(FIRST_ITEM_OFFSET + LINE_REACH) : -ITEM_GAP}
+              isEnd={index === items.length - 1 && !hasMore}
+            />
             <ActivityContentHider moderation={item.moderation}>
               <AtmosphereContentItem
                 item={getContentMetricContextProps(
@@ -155,6 +146,78 @@ export function ActivityGroupList({
         </View>
       )}
     </View>
+  )
+}
+
+/**
+ * The line beside one list item, coming down from the item above (or from
+ * behind the card) with a branch into the item's thumbnail. Through the
+ * last item it turns into the thumbnail in a rounded corner and stops.
+ * Drawn before the item, so the thumbnail covers the branch's end.
+ */
+function ItemLine({
+  lineColor,
+  top,
+  isEnd,
+}: {
+  lineColor: string
+  top: number
+  isEnd: boolean
+}) {
+  const branchWidth = RAIL_WIDTH - LINE_X + BRANCH_OVERLAP
+  if (isEnd) {
+    return (
+      <View
+        testID="activityGroupListBranch"
+        style={[
+          a.absolute,
+          {top, bottom: '50%', left: LINE_X, marginBottom: -LINE_WIDTH / 2},
+        ]}>
+        <View
+          style={[a.flex_1, {width: LINE_WIDTH, backgroundColor: lineColor}]}
+        />
+        <View
+          style={{
+            width: branchWidth,
+            height: CURVE_RADIUS,
+            borderLeftWidth: LINE_WIDTH,
+            borderBottomWidth: LINE_WIDTH,
+            borderBottomLeftRadius: CURVE_RADIUS,
+            borderColor: lineColor,
+          }}
+        />
+      </View>
+    )
+  }
+  return (
+    <>
+      <View
+        style={[
+          a.absolute,
+          {
+            top,
+            bottom: 0,
+            left: LINE_X,
+            width: LINE_WIDTH,
+            backgroundColor: lineColor,
+          },
+        ]}
+      />
+      <View
+        testID="activityGroupListBranch"
+        style={[
+          a.absolute,
+          {
+            top: '50%',
+            left: LINE_X,
+            width: branchWidth,
+            height: LINE_WIDTH,
+            marginTop: -LINE_WIDTH / 2,
+            backgroundColor: lineColor,
+          },
+        ]}
+      />
+    </>
   )
 }
 
