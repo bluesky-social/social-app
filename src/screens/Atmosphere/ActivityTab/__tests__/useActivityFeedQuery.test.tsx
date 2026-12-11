@@ -22,6 +22,9 @@ jest.mock('#/state/preferences/languages', () => ({
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => mockModerationOpts,
 }))
+jest.mock('#/state/queries/profile', () => ({
+  RQKEY: (did: string) => ['profile', did],
+}))
 jest.mock('#/state/queries/preferences', () => ({
   usePreferencesQuery: () => ({data: undefined}),
 }))

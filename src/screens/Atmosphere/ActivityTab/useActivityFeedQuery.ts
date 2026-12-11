@@ -4,6 +4,7 @@ import {
   type InfiniteData,
   type QueryClient,
   useInfiniteQuery,
+  useQueryClient,
 } from '@tanstack/react-query'
 
 import {
@@ -39,6 +40,7 @@ import {
 import {isModerationHidden} from '#/components/atmosphere/moderation'
 import {app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
+import {getTimelineViews, preloadAuthorBanners} from './authorBanners'
 import {
   type ActivityFeedInterstitial,
   mixActivityFeed,
@@ -84,6 +86,7 @@ type SelectArgs = {
  */
 export function useActivityFeedQuery() {
   const client = useAppviewClient()
+  const queryClient = useQueryClient()
   const {currentAccount} = useSession()
   const viewer = currentAccount?.did
   const {contentLanguages} = useLanguagePrefs()
@@ -136,12 +139,26 @@ export function useActivityFeedQuery() {
         {cursor: pageParam},
         {signal},
       )
-      if (pageParam) return {timeline: await timelineRequest}
+      /*
+       * Article cards without an image borrow their author's banner, so those
+       * profiles load with the page and the cards render at their final size.
+       */
+      const preload = (page: ActivityFeedPage) =>
+        preloadAuthorBanners({
+          views: [
+            ...getTimelineViews(page.timeline.feed),
+            ...(page.recommendations?.items.map(item => item.view) ?? []),
+          ],
+          client,
+          queryClient,
+          signal,
+        }).then(() => page)
+      if (pageParam) return preload({timeline: await timelineRequest})
       const [timeline, recommendations] = await Promise.all([
         timelineRequest,
         fetchRecommendations(signal).catch(() => undefined),
       ])
-      return {timeline, recommendations}
+      return preload({timeline, recommendations})
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: page => page.timeline.cursor,
