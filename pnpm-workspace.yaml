@@ -47,7 +47,7 @@ patchedDependencies:
   expo@58.0.23: patches/expo@58.0.23.patch
   'metro-runtime@0.87.1': patches/metro-runtime@0.87.1.patch
   'metro@0.87.1': patches/metro@0.87.1.patch
-  react-native-nano-icons@1.0.1: patches/react-native-nano-icons@1.0.1.patch
+  react-native-nano-icons@1.1.0: patches/react-native-nano-icons@1.1.0.patch
   react-native-pager-view@9.0.11: patches/react-native-pager-view@9.0.11.patch
   react-native-reanimated@4.7.1: patches/react-native-reanimated@4.7.1.patch
   react-native-screens@4.30.1: patches/react-native-screens@4.30.1.patch
@@ -58,7 +58,7 @@ minimumReleaseAgeExclude:
   - '@atproto-labs/*'
   - '@bsky.app/*'
   - '@bsky/*'
-  - react-native-nano-icons@1.0.1
+  - react-native-nano-icons@1.1.0
   - '@expo/cli@58.1.19'
   - '@expo/config-plugins@58.0.12'
   - '@expo/config@58.0.11'
