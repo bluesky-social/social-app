@@ -164,7 +164,7 @@ describe('InlineMenu', () => {
         <InlineMenu.Outer>
           <InlineMenu.Item label="Notify" onPress={onPress} testID="notifyBtn">
             <InlineMenu.ItemText>Notify me</InlineMenu.ItemText>
-            <InlineMenu.ItemIcon icon={BellIcon} position="right" />
+            <InlineMenu.ItemIcon icon={BellIcon} />
           </InlineMenu.Item>
           <InlineMenu.Item label="Linear" onPress={() => {}}>
             <InlineMenu.ItemText>Linear</InlineMenu.ItemText>

@@ -41,8 +41,6 @@ export type ItemIconProps = {
    * render as nano-icons glyphs show up there.
    */
   icon: React.ComponentType<SVGIconProps> & {glyph?: NanoGlyphName}
-  /** Only applies to the sheet and web dropdown. */
-  position?: 'left' | 'right'
 }
 
 export type ItemRadioProps = {
