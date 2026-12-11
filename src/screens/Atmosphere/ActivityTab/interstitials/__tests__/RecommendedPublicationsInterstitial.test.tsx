@@ -102,9 +102,11 @@ function renderInterstitial() {
 
 beforeEach(() => {
   jest.clearAllMocks()
-  jest
-    .mocked(useFeedFeedbackCore)
-    .mockReturnValue({enabled: true, sendInteraction: mockSendInteraction})
+  jest.mocked(useFeedFeedbackCore).mockReturnValue({
+    enabled: true,
+    sendInteraction: mockSendInteraction,
+    sendVideoWatch: jest.fn(),
+  })
   jest.mocked(useRecommendedPublicationsQuery).mockReturnValue({
     data: {items: [item], recIdStr: item.reqId, ...destination},
     isPending: false,

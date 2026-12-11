@@ -137,7 +137,7 @@
     "@bsky.app/react-native-uitextview": "^2.7.3",
     "@bsky.app/sift": "^0.4.3",
     "@bsky.app/tapper": "^0.8.0",
-    "@bsky.app/video": "0.4.2",
+    "@bsky.app/video": "0.5.0",
     "@bsky.app/video-compressor": "0.3.3",
     "@bsky/sdk": "1.7.0",
     "@emoji-mart/data": "^1.2.1",
