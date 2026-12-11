@@ -22,8 +22,8 @@ const GalleryViewerContext = createContext<InternalContextValue | undefined>(
 GalleryViewerContext.displayName = 'GalleryViewerContext'
 
 /**
- * Lets gallery cards inside it open a full-screen viewer that pages through
- * `galleries` in order. Native only: on web, cards keep following their link.
+ * Lets gallery cards inside it open a full-screen viewer on any of
+ * `galleries`. Native only: on web, cards keep following their link.
  */
 export function GalleryViewerScope({
   galleries,
@@ -52,12 +52,18 @@ export function GalleryViewerScope({
    * The gallery may leave the feed while the viewer is open, e.g. after a
    * refresh. Close rather than land on some other gallery.
    */
-  const isOpen = !!value && !!openUri && canOpen(openUri)
+  const openGallery =
+    value && openUri
+      ? galleries.find(
+          gallery =>
+            gallery.uri === openUri && getGalleryImages(gallery).length > 0,
+        )
+      : undefined
 
   return (
     <GalleryViewerContext.Provider value={value}>
       {children}
-      {isOpen && (
+      {openGallery && (
         /*
          * A native modal, so touches can't reach the feed and pager
          * underneath the viewer.
@@ -69,8 +75,7 @@ export function GalleryViewerScope({
           statusBarTranslucent
           onRequestClose={() => setOpenUri(undefined)}>
           <GalleryViewer
-            galleries={galleries}
-            initialUri={openUri}
+            gallery={openGallery}
             onClose={() => setOpenUri(undefined)}
           />
         </Modal>

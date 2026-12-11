@@ -20,17 +20,14 @@ jest.mock('#/components/atmosphere/GalleryViewer', () => {
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
     GalleryViewer: ({
-      galleries,
-      initialUri,
+      gallery,
       onClose,
     }: {
-      galleries: {uri: string}[]
-      initialUri: string
+      gallery: {uri: string}
       onClose: () => void
     }) => (
       <MockPressable testID="galleryViewer" onPress={onClose}>
-        <MockText testID="galleryViewerInitialUri">{initialUri}</MockText>
-        <MockText testID="galleryViewerCount">{galleries.length}</MockText>
+        <MockText testID="galleryViewerUri">{gallery.uri}</MockText>
       </MockPressable>
     ),
   }
@@ -103,10 +100,7 @@ describe('useGalleryViewer', () => {
     expect(screen.queryByTestId('galleryViewer')).toBeNull()
 
     act(() => viewer?.open(second.uri))
-    expect(screen.getByTestId('galleryViewerInitialUri')).toHaveTextContent(
-      second.uri,
-    )
-    expect(screen.getByTestId('galleryViewerCount')).toHaveTextContent('2')
+    expect(screen.getByTestId('galleryViewerUri')).toHaveTextContent(second.uri)
 
     fireEvent.press(screen.getByTestId('galleryViewer'))
     expect(screen.queryByTestId('galleryViewer')).toBeNull()
@@ -169,8 +163,6 @@ describe('useOpenGalleryViewer', () => {
       </GalleryViewerScope>,
     )
     fireEvent.press(screen.getByTestId(`open:${first.uri}`))
-    expect(screen.getByTestId('galleryViewerInitialUri')).toHaveTextContent(
-      first.uri,
-    )
+    expect(screen.getByTestId('galleryViewerUri')).toHaveTextContent(first.uri)
   })
 })

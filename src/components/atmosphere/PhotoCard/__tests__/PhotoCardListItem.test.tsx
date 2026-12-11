@@ -70,8 +70,8 @@ jest.mock('#/components/atmosphere/GalleryViewer', () => {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
-    GalleryViewer: ({initialUri}: {initialUri: string}) => (
-      <Text testID="galleryViewer">{initialUri}</Text>
+    GalleryViewer: ({gallery}: {gallery: {uri: string}}) => (
+      <Text testID="galleryViewer">{gallery.uri}</Text>
     ),
   }
 })

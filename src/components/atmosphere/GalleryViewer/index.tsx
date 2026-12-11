@@ -33,38 +33,18 @@ import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {type app} from '#/lexicons'
 
-/** How many galleries either side of the current one keep their photos. */
-const RENDER_WINDOW = 1
-/** The vertical pager indicator's track length. */
-const INDICATOR_LENGTH = 48
-const INDICATOR_WIDTH = 3
-
 /**
- * A full-screen takeover for a feed's galleries. Swiping sideways pages
- * through the current gallery's photos; swiping up and down moves between
- * `galleries`, in order, starting from `initialUri`. Galleries without photos
- * are skipped.
+ * A full-screen takeover for one gallery. Swiping sideways pages through its
+ * photos.
  */
 export function GalleryViewer({
-  galleries,
-  initialUri,
+  gallery,
   onClose,
 }: {
-  galleries: app.bsky.embed.external.ViewGallery[]
-  initialUri: string
+  gallery: app.bsky.embed.external.ViewGallery
   onClose: () => void
 }) {
   const appTheme = useTheme()
-  const viewable = galleries.filter(
-    gallery => getGalleryImages(gallery).length > 0,
-  )
-  const [initialIndex] = useState(() =>
-    Math.max(
-      0,
-      viewable.findIndex(gallery => gallery.uri === initialUri),
-    ),
-  )
-  const [activeIndex, setActiveIndex] = useState(initialIndex)
 
   useEffect(() => {
     // Added after the shell's listener, so it runs first.
@@ -83,46 +63,13 @@ export function GalleryViewer({
     return () => setSystemUITheme('theme', appTheme)
   }, [appTheme])
 
-  if (!viewable.length) return null
+  if (!getGalleryImages(gallery).length) return null
 
   return (
     <ThemeProvider theme="dark">
       <GalleryViewerFrame>
         <StatusBar animated style="light" />
-        <PagerView
-          testID="galleryViewerPager"
-          orientation="vertical"
-          initialPage={initialIndex}
-          scrollEnabled={viewable.length > 1}
-          overdrag={viewable.length > 1}
-          onPageSelected={e => {
-            e.stopPropagation()
-            setActiveIndex(e.nativeEvent.position)
-          }}
-          onPageScroll={stopPagerEvent}
-          onPageScrollStateChanged={stopPagerEvent}
-          style={a.flex_1}>
-          {viewable.map((gallery, index) => (
-            <View
-              key={`${index}:${gallery.uri}`}
-              collapsable={false}
-              style={a.flex_1}>
-              {Math.abs(index - activeIndex) <= RENDER_WINDOW && (
-                <GalleryPage
-                  gallery={gallery}
-                  isActive={index === activeIndex}
-                  onClose={onClose}
-                />
-              )}
-            </View>
-          ))}
-        </PagerView>
-        {viewable.length > 1 && (
-          <GalleryPagerIndicator
-            count={viewable.length}
-            activeIndex={activeIndex}
-          />
-        )}
+        <GalleryPage gallery={gallery} onClose={onClose} />
       </GalleryViewerFrame>
     </ThemeProvider>
   )
@@ -130,9 +77,9 @@ export function GalleryViewer({
 
 /*
  * Pager events bubble through the React tree, and the modal the viewer is
- * shown in keeps its place in that tree. Without this, paging here would also
- * drive the pager of the screen the viewer was opened from, e.g. switching
- * Atmosphere tabs.
+ * shown in keeps its place in that tree. Without this, paging photos would
+ * also drive the pager of the screen the viewer was opened from, e.g.
+ * switching Atmosphere tabs.
  */
 function stopPagerEvent(e: {stopPropagation: () => void}) {
   e.stopPropagation()
@@ -152,15 +99,12 @@ function GalleryViewerFrame({children}: {children: React.ReactNode}) {
   )
 }
 
-/** One gallery: its photos side by side, with chrome over the top. */
+/** The gallery's photos side by side, with chrome over the top. */
 function GalleryPage({
   gallery,
-  isActive,
   onClose,
 }: {
   gallery: app.bsky.embed.external.ViewGallery
-  /** Whether this is the gallery on screen, rather than a neighbor. */
-  isActive: boolean
   onClose: () => void
 }) {
   const {t: l} = useLingui()
@@ -169,11 +113,7 @@ function GalleryPage({
   const total = images.length
 
   return (
-    <View
-      testID={isActive ? 'galleryViewerActivePage' : undefined}
-      accessibilityElementsHidden={!isActive}
-      importantForAccessibility={isActive ? 'auto' : 'no-hide-descendants'}
-      style={a.flex_1}>
+    <View testID="galleryViewerActivePage" style={a.flex_1}>
       <PagerView
         testID="galleryViewerPhotos"
         initialPage={0}
@@ -183,6 +123,8 @@ function GalleryPage({
           e.stopPropagation()
           setPhotoIndex(e.nativeEvent.position)
         }}
+        onPageScroll={stopPagerEvent}
+        onPageScrollStateChanged={stopPagerEvent}
         style={a.flex_1}>
         {images.map((image, index) => {
           const position = index + 1
@@ -495,59 +437,5 @@ function PostedMeta({
         </Text>
       )}
     </TimeElapsed>
-  )
-}
-
-/**
- * A short track on the right edge with a thumb for the current gallery, so
- * any number of galleries fits.
- */
-function GalleryPagerIndicator({
-  count,
-  activeIndex,
-}: {
-  count: number
-  activeIndex: number
-}) {
-  const t = useTheme()
-  const insets = useSafeAreaInsets()
-  const thumbLength = Math.max(INDICATOR_LENGTH / count, 8)
-  const thumbOffset =
-    ((INDICATOR_LENGTH - thumbLength) * activeIndex) / Math.max(count - 1, 1)
-
-  return (
-    <View
-      testID="galleryViewerPagerIndicator"
-      pointerEvents="none"
-      accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[
-        a.absolute,
-        a.rounded_full,
-        a.overflow_hidden,
-        {
-          top: '50%',
-          right: insets.right + tokens.space.xs,
-          width: INDICATOR_WIDTH,
-          height: INDICATOR_LENGTH,
-          marginTop: -INDICATOR_LENGTH / 2,
-          backgroundColor: utils.alpha(t.palette.white, 0.3),
-        },
-      ]}>
-      <View
-        style={[
-          a.absolute,
-          a.left_0,
-          a.right_0,
-          a.rounded_full,
-          {
-            top: thumbOffset,
-            height: thumbLength,
-            backgroundColor: t.palette.white,
-          },
-        ]}
-      />
-    </View>
   )
 }

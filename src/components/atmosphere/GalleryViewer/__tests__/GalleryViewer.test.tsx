@@ -129,14 +129,8 @@ function activePage() {
 }
 
 it('shows progress and the count for a gallery with several photos', () => {
-  const galleries = [gallery('first', 3), gallery('second', 2)]
-  render(
-    <GalleryViewer
-      galleries={galleries}
-      initialUri={galleries[1].uri}
-      onClose={onClose}
-    />,
-  )
+  const second = gallery('second', 2)
+  render(<GalleryViewer gallery={second} onClose={onClose} />)
 
   expect(activePage().getByTestId('galleryViewerCount')).toHaveTextContent(
     '1 / 2',
@@ -154,24 +148,44 @@ it('shows progress and the count for a gallery with several photos', () => {
   )
   expect(activePage().getByText('Open in Grain')).toBeTruthy()
   expect(activePage().getByTestId('galleryViewerOpen').props.to).toBe(
-    galleries[1].uri,
+    second.uri,
   )
-  expect(
-    screen.getByTestId('galleryViewerPagerIndicator', {
-      includeHiddenElements: true,
-    }),
-  ).toBeTruthy()
 })
 
-it('shows no paging affordances for one gallery with one photo', () => {
+it('shows only the one gallery, with no paging to other galleries', () => {
+  render(<GalleryViewer gallery={gallery('only', 2)} onClose={onClose} />)
+
+  expect(screen.queryByTestId('galleryViewerPager')).toBeNull()
+  expect(
+    screen.queryByTestId('galleryViewerPagerIndicator', {
+      includeHiddenElements: true,
+    }),
+  ).toBeNull()
+})
+
+it('keeps photo paging from reaching pagers behind the viewer', () => {
+  render(<GalleryViewer gallery={gallery('only', 2)} onClose={onClose} />)
+  const photos = screen.getByTestId('galleryViewerPhotos')
+
+  for (const handler of ['onPageScroll', 'onPageScrollStateChanged']) {
+    const stopPropagation = jest.fn()
+    const onEvent = photos.props[handler] as (e: {
+      stopPropagation: () => void
+    }) => void
+    onEvent({stopPropagation})
+    expect(stopPropagation).toHaveBeenCalled()
+  }
+})
+
+it('shows nothing for a gallery without photos', () => {
+  render(<GalleryViewer gallery={gallery('empty', 0)} onClose={onClose} />)
+
+  expect(screen.queryByTestId('galleryViewer')).toBeNull()
+})
+
+it('shows no paging affordances for a gallery with one photo', () => {
   const only = gallery('only', 1)
-  render(
-    <GalleryViewer
-      galleries={[only]}
-      initialUri={only.uri}
-      onClose={onClose}
-    />,
-  )
+  render(<GalleryViewer gallery={only} onClose={onClose} />)
 
   expect(screen.queryByTestId('galleryViewerCount')).toBeNull()
   expect(
@@ -179,48 +193,14 @@ it('shows no paging affordances for one gallery with one photo', () => {
       includeHiddenElements: true,
     }),
   ).toBeNull()
-  expect(
-    screen.queryByTestId('galleryViewerPagerIndicator', {
-      includeHiddenElements: true,
-    }),
-  ).toBeNull()
-  expect(screen.getByTestId('galleryViewerPager').props.scrollEnabled).toBe(
-    false,
-  )
   expect(screen.getByTestId('galleryViewerPhotos').props.scrollEnabled).toBe(
     false,
   )
 })
 
-it('skips galleries without photos', () => {
-  const galleries = [gallery('empty', 0), gallery('full', 2)]
-  render(
-    <GalleryViewer
-      galleries={galleries}
-      initialUri={galleries[1].uri}
-      onClose={onClose}
-    />,
-  )
-
-  expect(activePage().getByTestId('galleryViewerCaption')).toHaveTextContent(
-    'full title',
-  )
-  expect(
-    screen.queryByTestId('galleryViewerPagerIndicator', {
-      includeHiddenElements: true,
-    }),
-  ).toBeNull()
-})
-
 it('closes from the close button', () => {
   const only = gallery('only', 2)
-  render(
-    <GalleryViewer
-      galleries={[only]}
-      initialUri={only.uri}
-      onClose={onClose}
-    />,
-  )
+  render(<GalleryViewer gallery={only} onClose={onClose} />)
 
   fireEvent.press(screen.getByLabelText('Close gallery'))
   expect(onClose).toHaveBeenCalledTimes(1)
@@ -229,13 +209,7 @@ it('closes from the close button', () => {
 it('closes on Android back, and stops the back press there', () => {
   const addEventListener = jest.spyOn(BackHandler, 'addEventListener')
   const only = gallery('only', 2)
-  render(
-    <GalleryViewer
-      galleries={[only]}
-      initialUri={only.uri}
-      onClose={onClose}
-    />,
-  )
+  render(<GalleryViewer gallery={only} onClose={onClose} />)
 
   const [event, handler] = addEventListener.mock.calls.at(-1)!
   expect(event).toBe('hardwareBackPress')
