@@ -136,7 +136,7 @@ export function ActivityTab({
         }}
       />
     ) : (
-      <ActivityFeedSkeleton />
+      <ActivityFeedSkeleton edgeToEdge={edgeToEdge} />
     )
   }
 
