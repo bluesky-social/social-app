@@ -58,9 +58,6 @@ jest.mock('#/screens/Atmosphere/metrics/context', () => ({
 jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
   useCardAuthorPress: () => mockAuthorPress,
 }))
-jest.mock('#/components/atmosphere/Likes/KnownLikers', () => ({
-  KnownLikers: () => null,
-}))
 jest.mock('#/components/atmosphere/Likes/LikeButton', () => ({
   LikeButton: () => null,
 }))

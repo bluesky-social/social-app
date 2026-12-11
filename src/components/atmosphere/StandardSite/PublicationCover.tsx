@@ -54,9 +54,9 @@ const FACE_LAYOUTS: Record<number, {x: number; y: number}[]> = {
  * in the publication's colors, when they're legible. The logo, when there is
  * one, sits beside the name and the line saying who writes it and how many
  * subscribe, with a cluster of subscribers' faces in the corner. The
- * description runs the card's width below, then the subscribe
- * button bottom left and the app it's on bottom right. Only the logo and name
- * open the publication.
+ * description runs the card's width below, then the app it's on bottom left
+ * and the subscribe button and menu bottom right, as on article cards. Only
+ * the logo and name open the publication.
  */
 export function PublicationCover({
   view,
@@ -64,9 +64,12 @@ export function PublicationCover({
   onShareCallback,
   style,
   focusProps,
+  edgeToEdge = false,
 }: ssTypes.PublicApiProps & {
   view: PublicationView
   style?: StyleProp<ViewStyle>
+  /** Full width with square corners, for an edge-to-edge feed. */
+  edgeToEdge?: boolean
   /** In a gallery, makes the name the slide's focus target. */
   focusProps?: ItemFocusProps
 }) {
@@ -128,8 +131,7 @@ export function PublicationCover({
           a.gap_sm,
           a.p_lg,
           a.overflow_hidden,
-          a.rounded_lg,
-          a.border,
+          !edgeToEdge && [a.rounded_lg, a.border],
           appTheme.atoms.bg_contrast_25,
           appTheme.atoms.border_contrast_low,
           publicationTheme && {
@@ -211,6 +213,32 @@ export function PublicationCover({
             // At the bottom when stretched, as in a gallery.
             a.mt_auto,
           ]}>
+          {/* The app it's on, or what it is, quieter than the name. */}
+          <View style={[a.flex_1, a.flex_row, a.align_center]}>
+            {provider ? (
+              <View testID="publicationCoverApp">
+                <AppName app={provider} color={subtleColor}>
+                  {provider.name}
+                </AppName>
+              </View>
+            ) : (
+              /*
+               * Without a known app to name, say what this is, so the card
+               * isn't mistaken for an article.
+               */
+              <View
+                testID="publicationCoverLabel"
+                style={[a.flex_row, a.align_center, a.gap_xs]}>
+                <PublicationLabelIcon size="sm" style={{color: subtleColor}} />
+                <Text
+                  style={[a.text_sm, a.font_semi_bold, {color: subtleColor}]}>
+                  <Trans comment="Label in the corner of a publication card when the app it is published on is not known. A publication is a blog or newsletter.">
+                    Publication
+                  </Trans>
+                </Text>
+              </View>
+            )}
+          </View>
           <SubscribeButton
             view={view}
             inverted
@@ -233,39 +261,6 @@ export function PublicationCover({
             reportableTypes={[site.standard.publication.$type]}
             author={author}
           />
-          {provider ? (
-            <Text
-              testID="publicationCoverApp"
-              numberOfLines={1}
-              style={[
-                a.flex_shrink,
-                a.ml_auto,
-                a.text_sm,
-                {color: subtleColor},
-              ]}>
-              <Trans comment='The app a publication is on, e.g. "on Leaflet". The app name includes its icon.'>
-                on{' '}
-                <AppName app={provider} color={color}>
-                  {provider.name}
-                </AppName>
-              </Trans>
-            </Text>
-          ) : (
-            /*
-             * Without a known app to name, say what this is, so the card
-             * isn't mistaken for an article.
-             */
-            <View
-              testID="publicationCoverLabel"
-              style={[a.flex_row, a.align_center, a.gap_xs, a.ml_auto]}>
-              <PublicationLabelIcon size="sm" style={{color}} />
-              <Text style={[a.text_sm, a.font_semi_bold, {color}]}>
-                <Trans comment="Label in the corner of a publication card when the app it is published on is not known. A publication is a blog or newsletter.">
-                  Publication
-                </Trans>
-              </Text>
-            </View>
-          )}
         </View>
       </View>
     </ThemeProvider>

@@ -1,11 +1,11 @@
 import {useState} from 'react'
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {useReducedMotion} from 'react-native-reanimated'
-import {Image} from 'expo-image'
+import {Image, type ImageProps} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {plural} from '@lingui/core/macro'
-import {Trans, useLingui} from '@lingui/react/macro'
+import {useLingui} from '@lingui/react/macro'
 
 import {makeProfileLink} from '#/lib/routes/links'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
@@ -15,6 +15,7 @@ import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, native, ThemeProvider, useTheme, utils, web} from '#/alf'
+import {ActionChips} from '#/components/atmosphere/ActionChips'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
@@ -23,7 +24,6 @@ import {
   getGalleryImages,
 } from '#/components/atmosphere/content'
 import {useOpenGalleryViewer} from '#/components/atmosphere/GalleryViewer/scope'
-import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
@@ -33,13 +33,31 @@ import {Text} from '#/components/Typography'
 import {type app, social} from '#/lexicons'
 
 /** A gallery cover with a static photo stack and readable, overlaid details. */
+/** Fades a loaded image in over the card's color, instead of popping it in. */
+const IMAGE_TRANSITION = 200
+
 export function PhotoCard({
   view,
   blur = true,
   onPressCallback,
+  imagePriority = 'normal',
+  edgeToEdge = false,
+  hideAuthor = false,
+  hideMenu = false,
   style,
 }: {
   view: app.bsky.embed.external.ViewGallery
+  /**
+   * Full width with square corners and no border, and a tighter body, for a
+   * feed where a header above each card separates them.
+   */
+  edgeToEdge?: boolean
+  /** For a card under a header that already names its author. */
+  hideAuthor?: boolean
+  /** For a card under a header that holds its menu. */
+  hideMenu?: boolean
+  /** Set 'high' for cards near the top of a feed, so they load first. */
+  imagePriority?: ImageProps['priority']
   /** Set false to use the gradient-only fallback. Web only; native never blurs. */
   blur?: boolean
   /** Called when the gallery's primary link is pressed. */
@@ -99,8 +117,7 @@ export function PhotoCard({
         style={[
           a.w_full,
           a.overflow_hidden,
-          a.rounded_lg,
-          a.border,
+          !edgeToEdge && [a.rounded_lg, a.border],
           appTheme.atoms.bg_contrast_25,
           appTheme.atoms.border_contrast_low,
           {aspectRatio: 9 / 10, minHeight: 360},
@@ -120,6 +137,8 @@ export function PhotoCard({
               source={{uri: images[0].thumbnail}}
               contentFit="cover"
               accessibilityIgnoresInvertColors
+              priority={imagePriority}
+              transition={IMAGE_TRANSITION}
               style={[a.absolute, a.inset_0]}
             />
             <PhotoStack images={images} photoCount={photoCount} />
@@ -153,8 +172,15 @@ export function PhotoCard({
               style={[a.absolute, a.inset_0]}
             />
           </View>
-          <View style={[a.gap_sm, a.p_lg, a.pointer_events_box_none]}>
-            <Author profile={author} />
+          <View
+            style={[
+              a.gap_sm,
+              a.px_lg,
+              a.pt_lg,
+              edgeToEdge ? {gap: 6, paddingBottom: 12} : {paddingBottom: 20},
+              a.pointer_events_box_none,
+            ]}>
+            {!hideAuthor && <Author profile={author} />}
             {!!caption && (
               <Text
                 emoji
@@ -163,41 +189,41 @@ export function PhotoCard({
                 {caption}
               </Text>
             )}
-            <View style={[a.flex_row, a.align_center, a.gap_lg]}>
-              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+            <View
+              style={[
+                a.flex_row,
+                a.align_center,
+                a.gap_sm,
+                {marginTop: edgeToEdge ? 4 : 8},
+              ]}>
+              {/* The app it's on, quieter than the caption. */}
+              <View style={[a.flex_1, a.flex_row, a.align_center]}>
+                {provider && (
+                  <AppName
+                    app={provider}
+                    color={utils.alpha(t.palette.white, 0.65)}>
+                    {provider.name}
+                  </AppName>
+                )}
+              </View>
+              <ActionChips color={t.palette.white} overPhoto>
                 <LikeButton
                   view={view}
                   kind="favorite"
                   testID="photoCardFavorite"
                 />
-                <KnownLikers view={view} />
-              </View>
-              <AtmosphereShareMenu item={view} />
-              <AtmosphereCardMenu
-                inline
-                transparent
-                type="photo"
-                item={view}
-                reportableTypes={[social.grain.gallery.$type]}
-                author={author}
-              />
-              {provider && (
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    a.flex_shrink,
-                    a.ml_auto,
-                    a.text_sm,
-                    {color: t.palette.white},
-                  ]}>
-                  <Trans comment='The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.'>
-                    on{' '}
-                    <AppName app={provider} color={t.palette.white}>
-                      {provider.name}
-                    </AppName>
-                  </Trans>
-                </Text>
-              )}
+                <AtmosphereShareMenu item={view} />
+                {!hideMenu && (
+                  <AtmosphereCardMenu
+                    inline
+                    transparent
+                    type="photo"
+                    item={view}
+                    reportableTypes={[social.grain.gallery.$type]}
+                    author={author}
+                  />
+                )}
+              </ActionChips>
             </View>
           </View>
         </View>

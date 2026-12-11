@@ -9,6 +9,7 @@ import {
 } from '#/screens/Atmosphere/feedback'
 import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
+import {PublicationCover} from '#/components/atmosphere/StandardSite/PublicationCover'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
 import {InlineLinkText} from '#/components/Link'
 import {ActivityRow} from '../components/ActivityRow'
@@ -160,6 +161,9 @@ jest.mock('#/components/icons/Arrow', () => ({
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => undefined,
 }))
+jest.mock('#/components/atmosphere/StandardSite/Document', () => ({
+  DocumentMenu: () => null,
+}))
 jest.mock('#/components/atmosphere/StandardSite/DocumentCover', () => {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
@@ -183,7 +187,7 @@ jest.mock('#/components/atmosphere/StandardSite/DocumentCover', () => {
   }
 })
 jest.mock('#/components/atmosphere/StandardSite/PublicationCover', () => ({
-  PublicationCover: () => null,
+  PublicationCover: jest.fn(() => null),
 }))
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: () => null,
@@ -201,11 +205,15 @@ jest.mock('../components/LivestreamCard', () => ({
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
 
-function renderRow(row: ActivityRowModel, feedback?: AtmosphereFeedback) {
+function renderRow(
+  row: ActivityRowModel,
+  feedback?: AtmosphereFeedback,
+  edgeToEdge = false,
+) {
   return render(
     <I18nProvider i18n={i18n}>
       <AtmosphereFeedbackProvider value={feedback}>
-        <ActivityRow row={row} position={0} />
+        <ActivityRow row={row} position={0} edgeToEdge={edgeToEdge} />
       </AtmosphereFeedbackProvider>
     </I18nProvider>,
   )
@@ -269,7 +277,7 @@ describe('ActivityRow', () => {
     expect(screen.getByTestId('documentCard')).toBeTruthy()
   })
 
-  it('renders a published article with its recommends', () => {
+  it('renders a published article without a face pile of its recommenders', () => {
     renderEntry(
       item({
         actor: debbie,
@@ -279,14 +287,8 @@ describe('ActivityRow', () => {
       }),
     )
     expectHeader('Debbie Ridpath Ohi published an article', 'Leaflet')
-    // The card names them in its social proof.
     expect(mockDocumentCard).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        recommenders: expect.objectContaining({
-          actors: [danielle, caelin, paul],
-          actorCount: 3,
-        }),
-      }),
+      expect.not.objectContaining({recommenders: expect.anything()}),
     )
     expect(screen.queryByTestId('activityGroupLink')).toBeNull()
   })
@@ -520,6 +522,51 @@ describe('ActivityRow', () => {
     renderEntry(item({actor: manton, collection: NSID.gallery, view}))
     expectHeader('Manton Reece posted a gallery', 'Grain')
     expect(jest.mocked(PhotoCard).mock.calls[0]?.[0].view).toBe(view)
+  })
+
+  it.each([true, false])(
+    'moves the card byline and menu into the header, edge to edge: %s',
+    edgeToEdge => {
+      renderRow(
+        rowOf(
+          item({actor: debbie, collection: NSID.document, view: article()}),
+        ),
+        undefined,
+        edgeToEdge,
+      )
+      expectHeader('Debbie Ridpath Ohi published an article', 'Leaflet')
+      expect(mockDocumentCard).toHaveBeenLastCalledWith(
+        expect.objectContaining({edgeToEdge, hideByline: true, hideMenu: true}),
+      )
+    },
+  )
+
+  it('runs a gallery full width under its header', () => {
+    renderRow(
+      rowOf(item({actor: manton, collection: NSID.gallery, view: gallery()})),
+      undefined,
+      true,
+    )
+    expect(jest.mocked(PhotoCard).mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({
+        edgeToEdge: true,
+        hideAuthor: true,
+        hideMenu: true,
+      }),
+    )
+  })
+
+  it('runs a publication full width under its header', () => {
+    renderRow(
+      rowOf(
+        item({actor: eric, collection: NSID.subscription, view: publication()}),
+      ),
+      undefined,
+      true,
+    )
+    expect(jest.mocked(PublicationCover).mock.calls[0]?.[0]).toEqual(
+      expect.objectContaining({edgeToEdge: true}),
+    )
   })
 
   it('renders a warning for unrenderable entries', () => {

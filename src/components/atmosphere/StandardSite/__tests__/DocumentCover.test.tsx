@@ -1,8 +1,10 @@
+import {StyleSheet} from 'react-native'
 import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {render as baseRender, screen} from '@testing-library/react-native'
 
 import {shareUrl} from '#/lib/sharing'
+import {contrastRatio} from '#/alf/util/colorGeneration'
 import {type app} from '#/lexicons'
 import {DocumentCover} from '../DocumentCover'
 
@@ -98,9 +100,6 @@ jest.mock('#/components/atmosphere/AppName', () => {
 jest.mock('#/components/atmosphere/Likes/LikeButton', () => ({
   LikeButton: () => null,
 }))
-jest.mock('#/components/atmosphere/Likes/KnownLikers', () => ({
-  KnownLikers: () => null,
-}))
 jest.mock('#/components/atmosphere/StandardSite/Document', () => ({
   DocumentMenu: () => null,
 }))
@@ -193,6 +192,18 @@ it.each([
   },
 )
 
+it('deepens a mid-tone edge color so the body takes white text', () => {
+  mockEdgeColor = '#8f8288'
+  render(<DocumentCover view={view} onPressCallback={() => {}} />)
+
+  const {backgroundColor} = StyleSheet.flatten(
+    screen.getByTestId('documentCover').props.style,
+  )
+  expect(backgroundColor).not.toBe('#8f8288')
+  expect(contrastRatio(backgroundColor, '#ffffff')).toBeGreaterThanOrEqual(4.5)
+  expect(mockThemes).toEqual(['dark'])
+})
+
 it('borrows the author’s profile banner when the article has no image', () => {
   mockBanner = 'https://example.com/banner.png'
   mockEdgeColor = '#14301c'
@@ -276,7 +287,8 @@ it('names the app the article is on', () => {
     />,
   )
 
-  expect(screen.getByText(/on\s*Leaflet/)).toBeTruthy()
+  expect(screen.getByText(/Leaflet/)).toBeTruthy()
+  expect(screen.queryByText(/on\s*Leaflet/)).toBeNull()
   expect(screen.queryByTestId('documentCoverArticleLabel')).toBeNull()
 })
 

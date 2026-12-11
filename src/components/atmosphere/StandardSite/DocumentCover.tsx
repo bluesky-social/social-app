@@ -1,5 +1,5 @@
 import {type StyleProp, View, type ViewStyle} from 'react-native'
-import {Image} from 'expo-image'
+import {Image, type ImageProps} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
@@ -16,18 +16,18 @@ import {useProfileQuery} from '#/state/queries/profile'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
+import {ActionChips} from '#/components/atmosphere/ActionChips'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
 import {useImageEdgeColor} from '#/components/atmosphere/edgeColor'
-import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
-import {getPublicationCardTheme} from '#/components/atmosphere/StandardSite/cardTheme'
 import {
-  DocumentMenu,
-  type DocumentRecommenders,
-} from '#/components/atmosphere/StandardSite/Document'
+  getImageBodyColor,
+  getPublicationCardTheme,
+} from '#/components/atmosphere/StandardSite/cardTheme'
+import {DocumentMenu} from '#/components/atmosphere/StandardSite/Document'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {isLightColor} from '#/components/atmosphere/StandardSite/utils'
@@ -39,7 +39,9 @@ import {IS_NATIVE} from '#/env'
 import {type app} from '#/lexicons'
 
 /** The shape of a link preview image, which is what articles' images are. */
-const IMAGE_ASPECT_RATIO = 1.91
+export const IMAGE_ASPECT_RATIO = 1.91
+/** Fades a loaded image in over the card's color, instead of popping it in. */
+const IMAGE_TRANSITION = 200
 /** How much of the image, from its bottom up, fades into the body. */
 const IMAGE_FADE_HEIGHT = '30%'
 /**
@@ -59,14 +61,26 @@ const COLOR_CARD_MIN_HEIGHT = 260
  */
 export function DocumentCover({
   view,
-  recommenders,
   onPressCallback,
   onShareCallback,
+  imagePriority = 'normal',
+  edgeToEdge = false,
+  hideByline = false,
+  hideMenu = false,
   style,
 }: ssTypes.PublicApiProps & {
   view: app.bsky.embed.external.ViewArticle
-  /** Shown ahead of the view's `knownLikers`. */
-  recommenders?: DocumentRecommenders
+  /**
+   * Full width with square corners and no border, and a tighter body, for a
+   * feed where a header above each card separates them.
+   */
+  edgeToEdge?: boolean
+  /** For a card under a header that already names its author. */
+  hideByline?: boolean
+  /** For a card under a header that holds its menu. */
+  hideMenu?: boolean
+  /** Set 'high' for cards near the top of a feed, so they load first. */
+  imagePriority?: ImageProps['priority']
   style?: StyleProp<ViewStyle>
 }) {
   const {t: l} = useLingui()
@@ -84,6 +98,7 @@ export function DocumentCover({
   const hasImage = !!image
   const isColorCard = !hasImage && !!publicationTheme
   const edgeColor = useImageEdgeColor(image)
+  const edgeBody = edgeColor ? getImageBodyColor(edgeColor) : undefined
   const description = view.description.trim()
   const label = view.title || l`Open link to ${toNiceDomain(view.uri)}`
 
@@ -94,17 +109,18 @@ export function DocumentCover({
    */
   let themeName = appTheme.name
   if (hasImage) {
-    themeName = edgeColor && isLightColor(edgeColor) ? 'light' : 'dark'
+    themeName = edgeBody?.isLight ? 'light' : 'dark'
   } else if (publicationTheme) {
     themeName = isLightColor(publicationTheme.accentForeground)
       ? 'dark'
       : 'light'
   }
   const t = useTheme(themeName)
-  const bodyColor = edgeColor ?? t.atoms.bg_contrast_25.backgroundColor
+  const bodyColor = edgeBody?.color ?? t.atoms.bg_contrast_25.backgroundColor
   let color = t.atoms.text.color
   if (!hasImage && publicationTheme) color = publicationTheme.accentForeground
   const subtleColor = utils.alpha(color, 0.75)
+  const labelColor = utils.alpha(color, 0.65)
 
   const linkProps = {
     to: view.uri,
@@ -139,8 +155,7 @@ export function DocumentCover({
         style={[
           a.w_full,
           a.overflow_hidden,
-          a.rounded_lg,
-          a.border,
+          !edgeToEdge && [a.rounded_lg, a.border],
           appTheme.atoms.bg_contrast_25,
           appTheme.atoms.border_contrast_low,
           hasImage && {backgroundColor: bodyColor},
@@ -161,6 +176,8 @@ export function DocumentCover({
               contentFit="cover"
               accessibilityIgnoresInvertColors
               loading="lazy"
+              priority={imagePriority}
+              transition={IMAGE_TRANSITION}
               useAppleWebpCodec
               style={[a.absolute, a.inset_0]}
             />
@@ -207,7 +224,14 @@ export function DocumentCover({
           <View
             style={[
               a.gap_sm,
-              a.p_lg,
+              a.px_lg,
+              /*
+               * The actions sit a little apart from the text above them, and
+               * the card gives them as much room again below.
+               */
+              edgeToEdge
+                ? {gap: 6, paddingTop: 10, paddingBottom: 12}
+                : {paddingTop: 12, paddingBottom: 20},
               a.pointer_events_box_none,
               !hasImage && a.flex_1,
               /* Room under the logo in the corner, when there is one. */
@@ -232,62 +256,60 @@ export function DocumentCover({
                 {description}
               </Text>
             )}
-            <Byline
-              author={author}
-              publication={publication}
-              publicationLabel={publicationLabel}
-              showPublicationIcon={hasImage && !!publication?.logo}
-              color={color}
-              subtleColor={subtleColor}
-            />
+            {!hideByline && (
+              <Byline
+                author={author}
+                publication={publication}
+                publicationLabel={publicationLabel}
+                showPublicationIcon={hasImage && !!publication?.logo}
+                color={color}
+                subtleColor={subtleColor}
+              />
+            )}
             <View
               style={[
                 a.flex_row,
                 a.align_center,
-                a.gap_lg,
+                a.gap_sm,
+                {marginTop: edgeToEdge ? 4 : 8},
                 // At the bottom of a card held open by its min height.
                 isColorCard && a.mt_auto,
               ]}>
-              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+              {/* The app it's on, or what it is, quieter than the title. */}
+              <View style={[a.flex_1, a.flex_row, a.align_center]}>
+                {provider ? (
+                  <AppName app={provider} color={labelColor}>
+                    {provider.name}
+                  </AppName>
+                ) : (
+                  <View
+                    testID="documentCoverArticleLabel"
+                    style={[a.flex_row, a.align_center, a.gap_xs]}>
+                    <ArticleIcon size="sm" style={{color: labelColor}} />
+                    <Text
+                      style={[
+                        a.text_sm,
+                        a.font_semi_bold,
+                        {color: labelColor},
+                      ]}>
+                      <Trans comment="Label in the corner of an article card when the app it was published on is not known.">
+                        Article
+                      </Trans>
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <ActionChips color={color}>
                 <LikeButton
                   view={view}
                   kind="recommend"
                   testID="documentCoverRecommend"
                 />
-                <KnownLikers
-                  view={view}
-                  leadingProfiles={recommenders?.actors}
-                />
-              </View>
-              <AtmosphereShareMenu item={view} />
-              <DocumentMenu view={view} author={author} transparent />
-              {provider ? (
-                <Text
-                  numberOfLines={1}
-                  style={[a.flex_shrink, a.ml_auto, a.text_sm, {color}]}>
-                  <Trans comment='The app an article is on, e.g. "on Leaflet". The app name includes its icon.'>
-                    on{' '}
-                    <AppName app={provider} color={color}>
-                      {provider.name}
-                    </AppName>
-                  </Trans>
-                </Text>
-              ) : (
-                /*
-                 * Without a known app to name, say what this is, so the card
-                 * isn't mistaken for a post or a link.
-                 */
-                <View
-                  testID="documentCoverArticleLabel"
-                  style={[a.flex_row, a.align_center, a.gap_xs, a.ml_auto]}>
-                  <ArticleIcon size="sm" style={{color}} />
-                  <Text style={[a.text_sm, a.font_semi_bold, {color}]}>
-                    <Trans comment="Label in the corner of an article card when the app it was published on is not known.">
-                      Article
-                    </Trans>
-                  </Text>
-                </View>
-              )}
+                <AtmosphereShareMenu item={view} />
+                {!hideMenu && (
+                  <DocumentMenu view={view} author={author} transparent />
+                )}
+              </ActionChips>
             </View>
           </View>
         </View>

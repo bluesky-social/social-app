@@ -188,7 +188,11 @@ it('shows the mark of the app, or of a publication when it is not known', () => 
   const {rerender} = render(
     <PublicationCover view={{...view, providerId: 'pckt.blog'}} />,
   )
-  expect(screen.getByTestId('publicationCoverApp')).toHaveTextContent('on pckt')
+  /* Just the app's mark and name, as on article cards. */
+  expect(screen.getByTestId('publicationCoverApp')).toHaveTextContent('pckt')
+  expect(screen.getByTestId('publicationCoverApp')).not.toHaveTextContent(
+    /on\s*pckt/,
+  )
   expect(screen.queryByTestId('publicationCoverLabel')).toBeNull()
 
   rerender(
