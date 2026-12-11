@@ -1,15 +1,18 @@
-import {useState} from 'react'
-import {View} from 'react-native'
+import {Fragment, useState} from 'react'
+import {AccessibilityInfo, View} from 'react-native'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {countGraphemes, splitGraphemes} from 'unicode-segmenter/grapheme'
 
 import {isIMEComposing} from '#/lib/ime'
+import {useA11y} from '#/state/a11y'
 import {textInputWebEmitter} from '#/view/com/composer/text-input/textInputWebEmitter'
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {SortableList} from '#/components/DraggableList'
 import * as TextField from '#/components/forms/TextField'
+import {DotGrid2x3_Stroke2_Corner0_Rounded as GripIcon} from '#/components/icons/DotGrid'
 import {PlusSmall_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
@@ -35,6 +38,7 @@ export function PollEditor({
   onAddOption,
   onRemoveOption,
   onChangeOption,
+  onReorderOptions,
   onRemove,
 }: {
   poll: PollDraft
@@ -43,17 +47,64 @@ export function PollEditor({
   onAddOption: () => void
   onRemoveOption: (optionId: string) => void
   onChangeOption: (optionId: string, text: string) => void
+  onReorderOptions: (optionIds: string[]) => void
   onRemove: () => void
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
   const removePromptControl = Prompt.usePromptControl()
+  const {screenReaderEnabled} = useA11y()
   const canRemoveOption = poll.options.length > POLL_MIN_OPTIONS
   const [initialOptionIds] = useState(
     () => new Set(poll.options.map(o => o.id)),
   )
   const [focusedOptionId, setFocusedOptionId] = useState<string | null>(null)
   const focusedIndex = poll.options.findIndex(o => o.id === focusedOptionId)
+  const [rowHeights, setRowHeights] = useState<Record<string, number>>({})
+  const measuredHeights = poll.options.flatMap(o => rowHeights[o.id] ?? [])
+  // The list needs one height for every row, so fit the tallest
+  const rowHeight = measuredHeights.length ? Math.max(...measuredHeights) : 56
+
+  /** Moves an option one place, for screen reader actions. */
+  const moveOption = (optionId: string, offset: -1 | 1) => {
+    const ids = poll.options.map(o => o.id)
+    const from = ids.indexOf(optionId)
+    const to = from + offset
+    if (to < 0 || to >= ids.length) return
+    ids.splice(from, 1)
+    ids.splice(to, 0, optionId)
+    onReorderOptions(ids)
+    AccessibilityInfo.announceForAccessibility(l`Moved to position ${to + 1}`)
+  }
+
+  const renderOption = (
+    option: PollOptionDraft,
+    dragHandle: React.ReactNode,
+  ) => {
+    const index = poll.options.indexOf(option)
+    return (
+      <PollOptionRow
+        option={option}
+        position={index + 1}
+        canRemove={canRemoveOption}
+        dragHandle={dragHandle}
+        // Options added after mount came from "Add option"
+        autoFocus={
+          initialOptionIds.has(option.id) ? hasQuestion && index === 0 : true
+        }
+        onChangeText={text => onChangeOption(option.id, text)}
+        onRemove={() => onRemoveOption(option.id)}
+        onMove={offset => moveOption(option.id, offset)}
+        onFocus={() => setFocusedOptionId(option.id)}
+        onBlur={() => setFocusedOptionId(id => (id === option.id ? null : id))}
+        onMeasure={height =>
+          setRowHeights(prev =>
+            prev[option.id] === height ? prev : {...prev, [option.id]: height},
+          )
+        }
+      />
+    )
+  }
 
   const error = (() => {
     if (!hasPollContent(poll)) return
@@ -108,24 +159,33 @@ export function PollEditor({
         </Button>
       </View>
 
-      {poll.options.map((option, index) => (
-        <PollOptionRow
-          key={option.id}
-          option={option}
-          position={index + 1}
-          canRemove={canRemoveOption}
-          // Options added after mount came from "Add option"
-          autoFocus={
-            initialOptionIds.has(option.id) ? hasQuestion && index === 0 : true
-          }
-          onChangeText={text => onChangeOption(option.id, text)}
-          onRemove={() => onRemoveOption(option.id)}
-          onFocus={() => setFocusedOptionId(option.id)}
-          onBlur={() =>
-            setFocusedOptionId(id => (id === option.id ? null : id))
-          }
-        />
-      ))}
+      {/* Rows carry the gap below them, so pull the next sibling back up */}
+      <View style={{marginBottom: -a.gap_sm.gap}}>
+        {/* Screen readers follow the view tree, where native drag rows are out of order */}
+        {screenReaderEnabled ? (
+          poll.options.map(option => (
+            <Fragment key={option.id}>
+              {renderOption(
+                option,
+                <View style={[a.px_sm, a.py_md]}>
+                  <GripIcon
+                    size="lg"
+                    fill={t.atoms.text_contrast_medium.color}
+                  />
+                </View>,
+              )}
+            </Fragment>
+          ))
+        ) : (
+          <SortableList
+            data={poll.options}
+            keyExtractor={option => option.id}
+            itemHeight={rowHeight}
+            onReorder={options => onReorderOptions(options.map(o => o.id))}
+            renderItem={renderOption}
+          />
+        )}
+      </View>
 
       {poll.options.length < POLL_MAX_OPTIONS && (
         <Button
@@ -159,28 +219,59 @@ function PollOptionRow({
   option,
   position,
   canRemove,
+  dragHandle,
   autoFocus,
   onChangeText,
   onRemove,
+  onMove,
   onFocus,
   onBlur,
+  onMeasure,
 }: {
   option: PollOptionDraft
   /** 1-based, for labels. */
   position: number
   canRemove: boolean
+  dragHandle: React.ReactNode
   autoFocus: boolean
   onChangeText: (text: string) => void
   onRemove: () => void
+  /** Moves the option one place; does nothing past either end. */
+  onMove: (offset: -1 | 1) => void
   onFocus: () => void
   onBlur: () => void
+  /** Reports the row's height, including the gap below it. */
+  onMeasure: (height: number) => void
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
   const remaining = POLL_OPTION_MAX_GRAPHEMES - countGraphemes(option.text)
 
   return (
-    <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+    <View
+      style={[a.flex_row, a.align_center, a.gap_xs, a.pb_sm, t.atoms.bg]}
+      onLayout={e => onMeasure(Math.ceil(e.nativeEvent.layout.height))}>
+      {IS_WEB ? (
+        // Web has no accessibility actions, so the handle is pointer-only
+        <View testID={`pollOptionReorder-${position}`}>{dragHandle}</View>
+      ) : (
+        <View
+          testID={`pollOptionReorder-${position}`}
+          accessible
+          accessibilityLabel={l`Reorder option ${position}`}
+          accessibilityHint={l`Changes where this option appears in the poll`}
+          // Fixed, since iOS keeps showing a view's old actions after they change
+          accessibilityActions={[
+            {name: 'moveUp', label: l`Move up`},
+            {name: 'moveDown', label: l`Move down`},
+          ]}
+          onAccessibilityAction={e => {
+            if (e.nativeEvent.actionName === 'moveUp') onMove(-1)
+            if (e.nativeEvent.actionName === 'moveDown') onMove(1)
+          }}>
+          {dragHandle}
+        </View>
+      )}
       <View style={[a.flex_1]}>
         <TextField.Root>
           <TextField.Input
