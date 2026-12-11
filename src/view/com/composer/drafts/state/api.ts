@@ -6,7 +6,7 @@ import {AtUri} from '@atproto/syntax'
 import {RichText} from '@bsky/sdk/richtext'
 import {nanoid} from 'nanoid/non-secure'
 
-import {type LinkResolvers, resolveLink} from '#/lib/api/resolve'
+import {getFileSlug, type LinkResolvers, resolveLink} from '#/lib/api/resolve'
 import {getDeviceName} from '#/lib/deviceName'
 import {getImageDim} from '#/lib/media/manip'
 import {mimeToExt} from '#/lib/media/video/util'
@@ -249,7 +249,9 @@ async function serializeVideo(
 
 /**
  * Serialize GIF to server format as external embed.
- * URL format: https://media.tenor.com/{id}/{filename}.gif?hh=HEIGHT&ww=WIDTH&alt=ALT_TEXT
+ * URL format:
+ * - Tenor: https://media.tenor.com/{id}/{filename}.gif?hh=HEIGHT&ww=WIDTH&alt=ALT_TEXT
+ * - Klipy: https://static.klipy.com/ii/{id}/{a}/{b}/{filename}.gif?hh=HEIGHT&ww=WIDTH&alt=ALT_TEXT&mp4=MP4_SLUG&webm=WEBM_SLUG
  */
 function serializeGif(gifMedia: {
   type: 'gif'
@@ -263,7 +265,7 @@ function serializeGif(gifMedia: {
     return undefined
   }
 
-  // Build URL with dimensions and alt text in query params
+  // Build URL with dimensions, alt text, and Klipy video slugs in query params
   const url = new URL(gifFormat.url)
   if (gifFormat.dims) {
     url.searchParams.set('ww', String(gifFormat.dims[0]))
@@ -272,6 +274,21 @@ function serializeGif(gifMedia: {
   // Store alt text if present
   if (gifMedia.alt) {
     url.searchParams.set('alt', gifMedia.alt)
+  }
+  /*
+   * Klipy uses distinct filename slugs per format, so persist the video slugs
+   * alongside the GIF URL so restored drafts still resolve playable web video
+   * sources in both the composer preview and published posts.
+   */
+  if (url.hostname === KLIPY_HOSTNAME) {
+    const mp4Slug = getFileSlug(gif.media_formats.mp4?.url)
+    const webmSlug = getFileSlug(gif.media_formats.webm?.url)
+    if (mp4Slug) {
+      url.searchParams.set('mp4', mp4Slug)
+    }
+    if (webmSlug) {
+      url.searchParams.set('webm', webmSlug)
+    }
   }
 
   return {
@@ -420,7 +437,12 @@ export function draftViewToSummary({
         if (gifData) {
           meta.mediaCount++
           meta.hasMedia = true
-          gif = gifData
+          gif = {
+            url: gifData.url,
+            width: gifData.width,
+            height: gifData.height,
+            alt: gifData.alt,
+          }
         }
       }
     }
@@ -453,13 +475,54 @@ export function draftViewToSummary({
   }
 }
 
+type ParsedDraftGif = {
+  url: string
+  width: number
+  height: number
+  alt: string
+  mp4Slug?: string
+  webmSlug?: string
+}
+
 /**
- * Parse GIF data from a Tenor URL.
- * URL format: https://media.tenor.com/{id}/{filename}.gif?hh=HEIGHT&ww=WIDTH&alt=ALT_TEXT
+ * Validate a Klipy filename slug from a draft query parameter so it cannot
+ * alter directory segments when reconstructing video format URLs.
  */
-function parseGifFromUrl(
-  uri: string,
-): {url: string; width: number; height: number; alt: string} | undefined {
+function parseKlipySlug(value: string | null): string | undefined {
+  if (!value) return undefined
+  if (
+    value === '.' ||
+    value === '..' ||
+    value.includes('/') ||
+    value.includes('\\')
+  ) {
+    return undefined
+  }
+  return value
+}
+
+/**
+ * Build a Klipy video format URL in the same directory as the base GIF URL.
+ */
+function buildKlipyVideoUrl(
+  baseGifUrl: string,
+  slug: string,
+  ext: 'mp4' | 'webm',
+): string {
+  const url = new URL(baseGifUrl)
+  const parts = url.pathname.split('/')
+  parts[parts.length - 1] = `${slug}.${ext}`
+  url.pathname = parts.join('/')
+  return url.toString()
+}
+
+/**
+ * Parse GIF data from a Tenor or Klipy draft external embed URL.
+ * URL formats:
+ * - Tenor: https://media.tenor.com/{id}/{filename}.gif?hh=HEIGHT&ww=WIDTH&alt=ALT_TEXT
+ * - Klipy: https://static.klipy.com/ii/{id}/{a}/{b}/{filename}.gif?hh=HEIGHT&ww=WIDTH&alt=ALT_TEXT&mp4=MP4_SLUG&webm=WEBM_SLUG
+ */
+function parseGifFromUrl(uri: string): ParsedDraftGif | undefined {
   try {
     const url = new URL(uri)
     if (url.hostname !== TENOR_HOSTNAME && url.hostname !== KLIPY_HOSTNAME) {
@@ -474,6 +537,14 @@ function parseGifFromUrl(
       return undefined
     }
 
+    const isKlipy = url.hostname === KLIPY_HOSTNAME
+    const mp4Slug = isKlipy
+      ? parseKlipySlug(url.searchParams.get('mp4'))
+      : undefined
+    const webmSlug = isKlipy
+      ? parseKlipySlug(url.searchParams.get('webm'))
+      : undefined
+
     // Strip our custom params to get clean base URL
     // This prevents double query strings when resolveGif() adds params again
     url.searchParams.delete('ww')
@@ -482,7 +553,14 @@ function parseGifFromUrl(
     url.searchParams.delete('mp4')
     url.searchParams.delete('webm')
 
-    return {url: url.toString(), width, height, alt}
+    return {
+      url: url.toString(),
+      width,
+      height,
+      alt,
+      mp4Slug,
+      webmSlug,
+    }
   } catch {
     return undefined
   }
@@ -552,6 +630,23 @@ export async function draftToComposerPosts(
               duration: 0,
               size: 0,
             }
+            const mediaFormats: Gif['media_formats'] = {
+              gif: mediaObject,
+              tinygif: mediaObject,
+              preview: mediaObject,
+            }
+            if (gifData.mp4Slug) {
+              mediaFormats.mp4 = {
+                ...mediaObject,
+                url: buildKlipyVideoUrl(gifData.url, gifData.mp4Slug, 'mp4'),
+              }
+            }
+            if (gifData.webmSlug) {
+              mediaFormats.webm = {
+                ...mediaObject,
+                url: buildKlipyVideoUrl(gifData.url, gifData.webmSlug, 'webm'),
+              }
+            }
             embed.media = {
               type: 'gif',
               gif: {
@@ -565,11 +660,7 @@ export async function draftToComposerPosts(
                 content_description: gifData.alt || '',
                 itemurl: '',
                 url: gifData.url, // Required for useResolveGifQuery
-                media_formats: {
-                  gif: mediaObject,
-                  tinygif: mediaObject,
-                  preview: mediaObject,
-                },
+                media_formats: mediaFormats,
               },
               alt: gifData.alt,
             }

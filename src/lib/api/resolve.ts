@@ -267,9 +267,18 @@ export async function resolveGif(gif: Gif): Promise<ResolvedExternalLink> {
   }
 }
 
-function getFileSlug(url: string | undefined): string | undefined {
+/**
+ * Extract the filename stem (without extension) from a media URL.
+ */
+export function getFileSlug(url: string | undefined): string | undefined {
   if (!url) return undefined
-  const filename = url.split('/').pop()
+  let pathname = url
+  try {
+    pathname = new URL(url).pathname
+  } catch {
+    pathname = url.split(/[?#]/)[0]
+  }
+  const filename = pathname.split('/').pop()
   if (!filename) return undefined
   const dotIndex = filename.lastIndexOf('.')
   return dotIndex > 0 ? filename.slice(0, dotIndex) : undefined
