@@ -103,7 +103,7 @@ export function Menus() {
           <InlineMenu.Outer>
             <InlineMenu.Item label="Search" onPress={() => {}}>
               <InlineMenu.ItemText>Search</InlineMenu.ItemText>
-              <InlineMenu.ItemIcon icon={Search} position="right" />
+              <InlineMenu.ItemIcon icon={Search} />
             </InlineMenu.Item>
             <InlineMenu.Item label="Disabled" onPress={() => {}} disabled>
               <InlineMenu.ItemText>Disabled</InlineMenu.ItemText>
@@ -124,7 +124,7 @@ export function Menus() {
 
             <InlineMenu.Item label="Delete" onPress={() => {}} destructive>
               <InlineMenu.ItemText>Delete</InlineMenu.ItemText>
-              <InlineMenu.ItemIcon icon={Trash} position="right" />
+              <InlineMenu.ItemIcon icon={Trash} />
             </InlineMenu.Item>
           </InlineMenu.Outer>
         </InlineMenu.Root>

@@ -257,10 +257,10 @@ export function ItemText({children}: ItemTextProps) {
   return <Menu.ItemText>{children}</Menu.ItemText>
 }
 
-export function ItemIcon({icon, position}: ItemIconProps) {
+export function ItemIcon({icon}: ItemIconProps) {
   const context = useInlineMenuContext()
   if (context.inline) return null
-  return <Menu.ItemIcon icon={icon} position={position} />
+  return <Menu.ItemIcon icon={icon} />
 }
 
 export function ItemRadio({selected}: ItemRadioProps) {
