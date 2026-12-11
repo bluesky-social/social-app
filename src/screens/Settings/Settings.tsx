@@ -64,9 +64,9 @@ import {
 } from '#/components/icons/Person'
 import {RaisingHand4Finger_Stroke2_Corner2_Rounded as HandIcon} from '#/components/icons/RaisingHand'
 import {Window_Stroke2_Corner2_Rounded as WindowIcon} from '#/components/icons/Window'
+import * as InlineMenu from '#/components/InlineMenu'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
-import * as Menu from '#/components/Menu'
 import {ID as PolicyUpdate202508} from '#/components/PolicyUpdateOverlay/updates/202508/config'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import * as Prompt from '#/components/Prompt'
@@ -664,35 +664,37 @@ function AccountRow({
         </SettingsList.ItemText>
         {pendingDid === account.did && <SettingsList.ItemIcon icon={Loader} />}
       </SettingsList.PressableItem>
+      {/*
+       * An inline menu hosts its trigger in a native view, so position the
+       * whole menu over the row rather than the trigger inside it.
+       */}
       {!pendingDid && (
-        <Menu.Root>
-          <Menu.Trigger label={l`Account options`}>
-            {({props, state}) => (
-              <Pressable
-                {...props}
-                hitSlop={HITSLOP_10}
-                style={[
-                  a.absolute,
-                  {top: 10, right: tokens.space.lg},
-                  a.p_xs,
-                  a.rounded_full,
-                  (state.hovered || state.pressed) && t.atoms.bg_contrast_25,
-                ]}>
-                <DotsHorizontal size="md" style={t.atoms.text} />
-              </Pressable>
-            )}
-          </Menu.Trigger>
-          <Menu.Outer showCancel>
-            <Menu.Item
-              label={l`Remove account`}
-              onPress={() => removePromptControl.open()}>
-              <Menu.ItemText>
-                <Trans>Remove account</Trans>
-              </Menu.ItemText>
-              <Menu.ItemIcon icon={PersonXIcon} />
-            </Menu.Item>
-          </Menu.Outer>
-        </Menu.Root>
+        <View style={[a.absolute, {top: 10, right: tokens.space.lg}]}>
+          <InlineMenu.Root>
+            <InlineMenu.Trigger label={l`Account options`}>
+              {({props, state}) => (
+                <Pressable
+                  {...props}
+                  hitSlop={HITSLOP_10}
+                  style={[
+                    a.p_xs,
+                    a.rounded_full,
+                    (state.hovered || state.pressed) && t.atoms.bg_contrast_25,
+                  ]}>
+                  <DotsHorizontal size="md" style={t.atoms.text} />
+                </Pressable>
+              )}
+            </InlineMenu.Trigger>
+            <InlineMenu.Outer showCancel>
+              <InlineMenu.Item
+                label={l`Remove account`}
+                onPress={() => removePromptControl.open()}>
+                <InlineMenu.ItemText>{l`Remove account`}</InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={PersonXIcon} />
+              </InlineMenu.Item>
+            </InlineMenu.Outer>
+          </InlineMenu.Root>
+        </View>
       )}
 
       <Prompt.Basic

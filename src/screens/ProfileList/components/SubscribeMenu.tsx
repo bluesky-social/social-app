@@ -1,21 +1,19 @@
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
-import {Trans} from '@lingui/react/macro'
+import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useListBlockMutation, useListMuteMutation} from '#/state/queries/list'
 import {atoms as a} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {Mute_Stroke2_Corner0_Rounded as MuteIcon} from '#/components/icons/Mute'
 import {PersonX_Stroke2_Corner0_Rounded as PersonXIcon} from '#/components/icons/Person'
+import * as InlineMenu from '#/components/InlineMenu'
 import {Loader} from '#/components/Loader'
-import * as Menu from '#/components/Menu'
 import * as Prompt from '#/components/Prompt'
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {type app} from '#/lexicons'
 
 export function SubscribeMenu({list}: {list: app.bsky.graph.defs.ListView}) {
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const ax = useAnalytics()
   const subscribeMutePromptControl = Prompt.usePromptControl()
   const subscribeBlockPromptControl = Prompt.usePromptControl()
@@ -30,13 +28,11 @@ export function SubscribeMenu({list}: {list: app.bsky.graph.defs.ListView}) {
   const onSubscribeMute = async () => {
     try {
       await muteList({uri: list.uri, mute: true})
-      Toast.show(_(msg({message: 'List muted', context: 'toast'})))
+      Toast.show(l({message: 'List muted', context: 'toast'}))
       ax.metric('moderation:subscribedToList', {listType: 'mute'})
     } catch {
       Toast.show(
-        _(
-          msg`There was an issue. Please check your internet connection and try again.`,
-        ),
+        l`There was an issue. Please check your internet connection and try again.`,
         {type: 'error'},
       )
     }
@@ -45,13 +41,11 @@ export function SubscribeMenu({list}: {list: app.bsky.graph.defs.ListView}) {
   const onSubscribeBlock = async () => {
     try {
       await blockList({uri: list.uri, block: true})
-      Toast.show(_(msg({message: 'List blocked', context: 'toast'})))
+      Toast.show(l({message: 'List blocked', context: 'toast'}))
       ax.metric('moderation:subscribedToList', {listType: 'block'})
     } catch {
       Toast.show(
-        _(
-          msg`There was an issue. Please check your internet connection and try again.`,
-        ),
+        l`There was an issue. Please check your internet connection and try again.`,
         {type: 'error'},
       )
     }
@@ -59,8 +53,8 @@ export function SubscribeMenu({list}: {list: app.bsky.graph.defs.ListView}) {
 
   return (
     <>
-      <Menu.Root>
-        <Menu.Trigger label={_(msg`Subscribe to this list`)}>
+      <InlineMenu.Root>
+        <InlineMenu.Trigger label={l`Subscribe to this list`}>
           {({props}) => (
             <Button
               label={props.accessibilityLabel}
@@ -76,47 +70,37 @@ export function SubscribeMenu({list}: {list: app.bsky.graph.defs.ListView}) {
               </ButtonText>
             </Button>
           )}
-        </Menu.Trigger>
-        <Menu.Outer showCancel>
-          <Menu.Group>
-            <Menu.Item
-              label={_(msg`Mute accounts`)}
-              onPress={subscribeMutePromptControl.open}>
-              <Menu.ItemText>
-                <Trans>Mute accounts</Trans>
-              </Menu.ItemText>
-              <Menu.ItemIcon position="right" icon={MuteIcon} />
-            </Menu.Item>
-            <Menu.Item
-              label={_(msg`Block accounts`)}
-              onPress={subscribeBlockPromptControl.open}>
-              <Menu.ItemText>
-                <Trans>Block accounts</Trans>
-              </Menu.ItemText>
-              <Menu.ItemIcon position="right" icon={PersonXIcon} />
-            </Menu.Item>
-          </Menu.Group>
-        </Menu.Outer>
-      </Menu.Root>
+        </InlineMenu.Trigger>
+        <InlineMenu.Outer showCancel>
+          <InlineMenu.Item
+            label={l`Mute accounts`}
+            onPress={subscribeMutePromptControl.open}>
+            <InlineMenu.ItemText>{l`Mute accounts`}</InlineMenu.ItemText>
+            <InlineMenu.ItemIcon position="right" icon={MuteIcon} />
+          </InlineMenu.Item>
+          <InlineMenu.Item
+            label={l`Block accounts`}
+            onPress={subscribeBlockPromptControl.open}>
+            <InlineMenu.ItemText>{l`Block accounts`}</InlineMenu.ItemText>
+            <InlineMenu.ItemIcon position="right" icon={PersonXIcon} />
+          </InlineMenu.Item>
+        </InlineMenu.Outer>
+      </InlineMenu.Root>
 
       <Prompt.Basic
         control={subscribeMutePromptControl}
-        title={_(msg`Mute these accounts?`)}
-        description={_(
-          msg`Muting is private. Muted accounts can interact with you, but you will not see their posts or receive notifications from them.`,
-        )}
+        title={l`Mute these accounts?`}
+        description={l`Muting is private. Muted accounts can interact with you, but you will not see their posts or receive notifications from them.`}
         onConfirm={onSubscribeMute}
-        confirmButtonCta={_(msg`Mute list`)}
+        confirmButtonCta={l`Mute list`}
       />
 
       <Prompt.Basic
         control={subscribeBlockPromptControl}
-        title={_(msg`Block these accounts?`)}
-        description={_(
-          msg`Blocking is public. Blocked accounts cannot reply in your threads, mention you, or otherwise interact with you.`,
-        )}
+        title={l`Block these accounts?`}
+        description={l`Blocking is public. Blocked accounts cannot reply in your threads, mention you, or otherwise interact with you.`}
         onConfirm={onSubscribeBlock}
-        confirmButtonCta={_(msg`Block list`)}
+        confirmButtonCta={l`Block list`}
         confirmButtonColor="negative"
       />
     </>
