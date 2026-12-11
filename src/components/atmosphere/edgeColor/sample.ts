@@ -1,6 +1,6 @@
 import {Image} from 'expo-image'
 
-import {bottomColorFromBlurhash, tintColorFromBlurhash} from './blurhash'
+import {bottomColorFromBlurhash, mainColorFromBlurhash} from './blurhash'
 
 /**
  * The longest side, in pixels, of the copy of an image that's encoded. The
@@ -48,10 +48,10 @@ export async function sampleImageEdgeColor(uri: string) {
 const TINT_COMPONENTS: [number, number] = [6, 6]
 
 /**
- * A dark tint in an image's main color, as hex, or null when it can't be
- * read.
+ * An image's main color, as hex, or null when it can't be read. See
+ * `mainColorFromPixels`.
  */
-export async function sampleImageTintColor(uri: string) {
+export async function sampleImageMainColor(uri: string) {
   const hash = await blurhashOf(uri, TINT_COMPONENTS)
-  return (hash && tintColorFromBlurhash(hash)) || null
+  return (hash && mainColorFromBlurhash(hash)) || null
 }

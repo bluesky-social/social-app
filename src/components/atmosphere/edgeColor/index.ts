@@ -2,7 +2,8 @@ import {useQuery} from '@tanstack/react-query'
 
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
-import {sampleImageEdgeColor, sampleImageTintColor} from './sample'
+import {darkenForWhiteText} from './blurhash'
+import {sampleImageEdgeColor, sampleImageMainColor} from './sample'
 
 const useImageEdgeColorQueryKeyRoot = 'useImageEdgeColorQuery'
 
@@ -22,7 +23,23 @@ export function useImageEdgeColor(uri: string | undefined) {
   return data ?? undefined
 }
 
-const useImageTintColorQueryKeyRoot = 'useImageTintColorQuery'
+const useImageMainColorQueryKeyRoot = 'useImageMainColorQuery'
+
+/**
+ * The color that covers the most of an image, e.g. a logo, as hex. Undefined
+ * until it's read, and when it can't be.
+ */
+export function useImageMainColor(uri: string | undefined) {
+  const {data} = useQuery({
+    queryKey: createQueryKey(useImageMainColorQueryKeyRoot, {uri: uri ?? ''}),
+    queryFn: () => sampleImageMainColor(uri ?? ''),
+    enabled: !!uri,
+    // An image's pixels don't change.
+    staleTime: STALE.INFINITY,
+    retry: false,
+  })
+  return data ?? undefined
+}
 
 /**
  * A dark tint in an image's main color, as hex, for a surface that takes its
@@ -30,13 +47,6 @@ const useImageTintColorQueryKeyRoot = 'useImageTintColorQuery'
  * and when it can't be.
  */
 export function useImageTintColor(uri: string | undefined) {
-  const {data} = useQuery({
-    queryKey: createQueryKey(useImageTintColorQueryKeyRoot, {uri: uri ?? ''}),
-    queryFn: () => sampleImageTintColor(uri ?? ''),
-    enabled: !!uri,
-    // An image's pixels don't change.
-    staleTime: STALE.INFINITY,
-    retry: false,
-  })
-  return data ?? undefined
+  const main = useImageMainColor(uri)
+  return main && darkenForWhiteText(main)
 }

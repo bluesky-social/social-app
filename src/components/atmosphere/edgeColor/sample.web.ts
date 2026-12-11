@@ -1,7 +1,26 @@
-import {tintFromPixels} from './blurhash'
+import {LINK_IMAGE_PROXY} from '#/lib/constants'
+import {mainColorFromPixels} from './blurhash'
 
 const EDGE_SIZE = 16
 const TINT_SIZE = 24
+
+const BSKY_CDN = 'https://cdn.bsky.app/img/'
+
+/**
+ * Where to read an image's pixels from. The Bluesky CDN sends no CORS
+ * headers, so a canvas can't read its images; those go through the
+ * link-preview proxy, which does. They ask for the feed thumbnail, which
+ * keeps the image's shape (so its bottom edge) at a fraction of the size.
+ * Other hosts are read directly, which works when they allow it.
+ */
+export function getReadableImageUri(uri: string) {
+  if (!uri.startsWith(BSKY_CDN)) return uri
+  const thumbnail = uri.replace(
+    /^(https:\/\/cdn\.bsky\.app\/img\/)(banner|feed_fullsize)\//,
+    '$1feed_thumbnail/',
+  )
+  return `${LINK_IMAGE_PROXY()}${encodeURIComponent(thumbnail)}`
+}
 
 /**
  * An image's pixels drawn at `size` square, or null when they can't be read,
@@ -24,7 +43,7 @@ function readPixels(uri: string, size: number) {
         resolve(null)
       }
     }
-    image.src = uri
+    image.src = getReadableImageUri(uri)
   })
 }
 
@@ -54,10 +73,10 @@ export async function sampleImageEdgeColor(uri: string) {
 }
 
 /**
- * A dark tint in an image's main color, as hex, or null when it can't be
- * read.
+ * An image's main color, as hex, or null when it can't be read. See
+ * `mainColorFromPixels`.
  */
-export async function sampleImageTintColor(uri: string) {
+export async function sampleImageMainColor(uri: string) {
   const data = await readPixels(uri, TINT_SIZE)
   if (!data) return null
   const pixels: number[][] = []
@@ -66,5 +85,5 @@ export async function sampleImageTintColor(uri: string) {
     if (data[i + 3] < 128) continue
     pixels.push([data[i], data[i + 1], data[i + 2]])
   }
-  return pixels.length ? tintFromPixels(pixels) : null
+  return pixels.length ? mainColorFromPixels(pixels) : null
 }

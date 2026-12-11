@@ -2,6 +2,7 @@ import {contrastRatio} from '#/alf/util/colorGeneration'
 import {type app} from '#/lexicons'
 import {
   getImageBodyColor,
+  getLogoCardTheme,
   getPublicationCardTheme,
   toDeepTone,
 } from '../cardTheme'
@@ -98,5 +99,24 @@ describe('getImageBodyColor', () => {
     const [r, g, b] = channels(getImageBodyColor('#a08060').color)
     expect(r).toBeGreaterThan(g)
     expect(g).toBeGreaterThan(b)
+  })
+})
+
+describe('getLogoCardTheme', () => {
+  it('darkens a logo color for white text', () => {
+    const {accent, accentForeground} = getLogoCardTheme('#3a8ee6')
+    expect(accentForeground).toBe('#ffffff')
+    expect(contrastRatio(accent, '#ffffff')).toBeGreaterThanOrEqual(6)
+  })
+
+  it('keeps a light yellow, under dark text in its own hue', () => {
+    const {accent, accentForeground} = getLogoCardTheme('#f2c55c')
+    expect(accent).toBe('#f2c55c')
+    expect(accentForeground).not.toBe('#000000')
+    expect(contrastRatio(accent, accentForeground)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('darkens a yellow that is already deep, like an ochre', () => {
+    expect(getLogoCardTheme('#8a6a12').accentForeground).toBe('#ffffff')
   })
 })

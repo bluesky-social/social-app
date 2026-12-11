@@ -102,10 +102,10 @@ export function bottomColorFromBlurhash(hash: string): string | undefined {
 const TINT_GRID = 12
 
 /**
- * A dark tint in the main color of the image a Blurhash was made from, as
- * hex. See `tintFromPixels`. Returns undefined for a hash that can't be read.
+ * The main color of the image a Blurhash was made from, as hex. See
+ * `mainColorFromPixels`. Returns undefined for a hash that can't be read.
  */
-export function tintColorFromBlurhash(hash: string): string | undefined {
+export function mainColorFromBlurhash(hash: string): string | undefined {
   const parsed = parseBlurhash(hash)
   if (!parsed) return undefined
   const pixels: Rgb[] = []
@@ -114,7 +114,16 @@ export function tintColorFromBlurhash(hash: string): string | undefined {
       pixels.push(colorAt(parsed, (x + 0.5) / TINT_GRID, (y + 0.5) / TINT_GRID))
     }
   }
-  return tintFromPixels(pixels)
+  return mainColorFromPixels(pixels)
+}
+
+/**
+ * A dark tint in the main color of the image a Blurhash was made from, as
+ * hex. See `tintFromPixels`. Returns undefined for a hash that can't be read.
+ */
+export function tintColorFromBlurhash(hash: string): string | undefined {
+  const main = mainColorFromBlurhash(hash)
+  return main && darkenForWhiteText(main)
 }
 
 /**
@@ -129,13 +138,33 @@ const HUE_BUCKETS = 12
 const MIN_SATURATION = 0.2
 
 /**
- * A dark tint from an image's pixels (sRGB, 0 to 255), as hex. The tint is
- * the color that covers the most of the image, not a mix of all of them, so
- * a logo of red, green and blue comes out as whichever it has most of rather
- * than a muddy average. Grey, white and black pixels only count when there
- * is no color at all. The result is darkened to sit under white text.
+ * A dark tint from an image's pixels (sRGB, 0 to 255), as hex: its main
+ * color (see `mainColorFromPixels`), darkened to sit under white text.
  */
 export function tintFromPixels(pixels: number[][]): string {
+  return darkenForWhiteText(mainColorFromPixels(pixels))
+}
+
+/**
+ * Darkens a hex color, keeping its proportions, until white text reads
+ * comfortably on it. A color that's already dark enough is left as it is.
+ */
+export function darkenForWhiteText(hex: string): string {
+  let color = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
+  while (luminance(color) > TINT_MAX_LUMINANCE) {
+    color = color.map(c => c * 0.93)
+  }
+  return toHex(color)
+}
+
+/**
+ * The main color of an image's pixels (sRGB, 0 to 255), as hex. It's the
+ * color that covers the most of the image, not a mix of all of them, so a
+ * logo of red, green and blue comes out as whichever it has most of rather
+ * than a muddy average. Grey, white and black pixels only count when there
+ * is no color at all.
+ */
+export function mainColorFromPixels(pixels: number[][]): string {
   const buckets = Array.from({length: HUE_BUCKETS}, () => ({
     count: 0,
     sum: [0, 0, 0],
@@ -163,15 +192,12 @@ export function tintFromPixels(pixels: number[][]): string {
   const count = main
     ? main.reduce((n, b) => n + b.count, 0)
     : pixels.length || 1
-  let color = [0, 1, 2].map(
+  const color = [0, 1, 2].map(
     i =>
       (main
         ? main.reduce((n, b) => n + b.sum[i], 0)
         : pixels.reduce((n, p) => n + p[i], 0)) / count,
   )
-  while (luminance(color) > TINT_MAX_LUMINANCE) {
-    color = color.map(c => c * 0.93)
-  }
   return toHex(color)
 }
 

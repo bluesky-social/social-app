@@ -1,6 +1,6 @@
 import {Image} from 'expo-image'
 
-import {sampleImageEdgeColor, sampleImageTintColor} from '../sample'
+import {sampleImageEdgeColor, sampleImageMainColor} from '../sample'
 
 jest.mock('expo-image', () => ({
   Image: {loadAsync: jest.fn(), generateBlurhashAsync: jest.fn()},
@@ -32,7 +32,7 @@ it('releases the native image when encoding fails', async () => {
   generateBlurhashAsync.mockRejectedValue(new Error('failed'))
 
   await expect(
-    sampleImageTintColor('https://example.com/logo.png'),
+    sampleImageMainColor('https://example.com/logo.png'),
   ).rejects.toThrow('failed')
   expect(generateBlurhashAsync).toHaveBeenCalledWith(ref, [6, 6])
   expect(release).toHaveBeenCalledTimes(1)

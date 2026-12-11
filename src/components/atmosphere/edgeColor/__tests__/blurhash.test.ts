@@ -1,5 +1,7 @@
 import {
   bottomColorFromBlurhash,
+  darkenForWhiteText,
+  mainColorFromPixels,
   tintColorFromBlurhash,
   tintFromPixels,
 } from '../blurhash'
@@ -88,6 +90,16 @@ it('darkens a tint until white text reads on it', () => {
   expect(parseInt(tint.slice(1, 3), 16)).toBeLessThan(0x80)
   /* Already dark, so left as it is. */
   expect(tintFromPixels([[20, 10, 40]])).toBe('#140a28')
+})
+
+it('reads the main color as it is, without darkening it', () => {
+  const yellow = [242, 197, 92]
+  expect(mainColorFromPixels([yellow, yellow, yellow, [110, 170, 60]])).toBe(
+    '#f2c55c',
+  )
+  expect(darkenForWhiteText('#f2c55c')).toBe(
+    tintFromPixels([yellow, yellow, yellow, [110, 170, 60]]),
+  )
 })
 
 it('tints from a hash of any size', () => {
