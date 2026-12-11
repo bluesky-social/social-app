@@ -144,6 +144,9 @@ import {
   IS_WEB_SAFARI,
 } from '#/env'
 import {type Gif} from '#/features/gifPicker/types'
+import {PollButton} from '#/features/polls/PollButton'
+import {PollEditor} from '#/features/polls/PollEditor'
+import {isPollValid} from '#/features/polls/state'
 import {app, chat} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -886,7 +889,8 @@ export const ComposePost = ({
       post =>
         post.richtext.text.trim().length > 0 ||
         post.embed.media ||
-        post.embed.link,
+        post.embed.link ||
+        post.poll,
     )
     ax.metric('draft:discard', {
       logContext: 'ComposerClose',
@@ -910,6 +914,7 @@ export const ComposePost = ({
     if (firstPost.embed.quote) return false
     // Has link
     if (firstPost.embed.link) return false
+    if (firstPost.poll) return false
 
     return true
   }, [thread.posts])
@@ -941,7 +946,10 @@ export const ComposePost = ({
 
     const hasContent = thread.posts.some(
       post =>
-        post.shortenedGraphemeLength > 0 || post.embed.media || post.embed.link,
+        post.shortenedGraphemeLength > 0 ||
+        post.embed.media ||
+        post.embed.link ||
+        post.poll,
     )
 
     // Show discard prompt if there's content AND either:
@@ -1039,6 +1047,8 @@ export const ComposePost = ({
       post =>
         isEmptyPost(post) ||
         (post.shortenedGraphemeLength <= MAX_GRAPHEME_LENGTH &&
+          (!post.poll ||
+            (post.richtext.text.trim().length > 0 && isPollValid(post.poll))) &&
           !(
             post.embed.media?.type === 'video' &&
             post.embed.media.video.status === 'error'
@@ -1673,13 +1683,19 @@ let ComposerPost = memo(function ComposerPost({
   const {t: l} = useLingui()
   const {data: currentProfile} = useProfileQuery({did: currentDid})
   const richtext = post.richtext
-  const isTextOnly = !post.embed.link && !post.embed.quote && !post.embed.media
+  const isTextOnly =
+    !post.embed.link && !post.embed.quote && !post.embed.media && !post.poll
   const forceMinHeight = IS_WEB && isTextOnly && isActive
-  const selectTextInputPlaceholder = isReply
-    ? isFirstPost
-      ? l`Write your reply`
-      : l`Add another post`
-    : l`What's up?`
+  const selectTextInputPlaceholder = post.poll
+    ? l({
+        message: 'Ask a question…',
+        comment: 'Post composer placeholder when a poll is attached',
+      })
+    : isReply
+      ? isFirstPost
+        ? l`Write your reply`
+        : l`Add another post`
+      : l`What's up?`
   const discardPromptControl = Prompt.usePromptControl()
 
   const dispatchPost = useCallback(
@@ -1708,6 +1724,7 @@ let ComposerPost = memo(function ComposerPost({
 
   const onPhotoPasted = useCallback(
     async (uri: string) => {
+      if (post.poll) return
       if (
         uri.startsWith('data:video/') ||
         (IS_WEB && uri.startsWith('data:image/gif'))
@@ -1730,7 +1747,7 @@ let ComposerPost = memo(function ComposerPost({
         onImageAdd([res])
       }
     },
-    [post.id, onSelectVideo, onImageAdd, l],
+    [post.id, post.poll, onSelectVideo, onImageAdd, l],
   )
 
   useHideKeyboardOnBackground()
@@ -1801,7 +1818,8 @@ let ComposerPost = memo(function ComposerPost({
                 post.shortenedGraphemeLength > 0 ||
                 post.embed.media ||
                 post.embed.link ||
-                post.embed.quote
+                post.embed.quote ||
+                post.poll
               ) {
                 discardPromptControl.open()
               } else {
@@ -1836,6 +1854,20 @@ let ComposerPost = memo(function ComposerPost({
         clearVideo={() => onClearVideo(post.id)}
         isActivePost={isActive}
       />
+      {post.poll && (
+        <PollEditor
+          poll={post.poll}
+          hasQuestion={richtext.text.trim().length > 0}
+          onAddOption={() => dispatchPost({type: 'poll_add_option'})}
+          onRemoveOption={optionId =>
+            dispatchPost({type: 'poll_remove_option', optionId})
+          }
+          onChangeOption={(optionId, text) =>
+            dispatchPost({type: 'poll_update_option', optionId, text})
+          }
+          onRemove={() => dispatchPost({type: 'poll_remove'})}
+        />
+      )}
     </View>
   )
 })
@@ -2206,7 +2238,10 @@ function ComposerFooter({
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
+  const ax = useAnalytics()
   const {gtPhone} = useBreakpoints()
+  const isPollsEnabled = ax.features.enabled(ax.features.PollsEnable)
+  const hasPoll = !!post.poll
   /*
    * Once we've allowed a certain type of asset to be selected, we don't allow
    * other types of media to be selected.
@@ -2232,7 +2267,7 @@ function ComposerFooter({
     isMediaSelectionDisabled = isMaxVideos
     selectedAssetsCount = 1
   } else {
-    isMediaSelectionDisabled = !!media
+    isMediaSelectionDisabled = !!media || hasPoll
   }
 
   const onImageAdd = useAddImagesWithCap(images.length, dispatch)
@@ -2321,11 +2356,31 @@ function ComposerFooter({
                 disabled={
                   media?.type === 'images' || media?.type === 'gallery'
                     ? isMaxImages
-                    : !!media
+                    : !!media || hasPoll
                 }
                 onAdd={onImageAdd}
               />
-              <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
+              <SelectGifBtn
+                onSelectGif={onSelectGif}
+                disabled={!!media || hasPoll}
+              />
+              {isPollsEnabled && (
+                <PollButton
+                  onPress={() => {
+                    dispatch({type: 'poll_add'})
+                    // PollEditor focuses the first option once there's a question
+                    if (post.richtext.text.trim().length === 0) {
+                      textInputRef.current?.focus()
+                    }
+                  }}
+                  disabled={
+                    hasPoll ||
+                    !!media ||
+                    !!post.embed.quote ||
+                    !!post.embed.link
+                  }
+                />
+              )}
               {IS_WEB && gtPhone ? (
                 <EmojiPicker.Root nextFocusRef={textInputRef}>
                   <EmojiPicker.Trigger label={l`Open emoji picker`}>
@@ -2565,7 +2620,8 @@ function isEmptyPost(post: PostDraft) {
     post.richtext.text.trim().length === 0 &&
     !post.embed.media &&
     !post.embed.link &&
-    !post.embed.quote
+    !post.embed.quote &&
+    !post.poll
   )
 }
 
