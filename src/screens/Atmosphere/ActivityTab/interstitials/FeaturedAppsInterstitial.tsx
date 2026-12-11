@@ -5,7 +5,7 @@ import {useLingui} from '@lingui/react/macro'
 
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {
-  type FeaturedApp,
+  type AtmosphereApp,
   useAtmosphereAppsQuery,
   useAtmosphereFeaturedAppsQuery,
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
@@ -126,7 +126,7 @@ function FeaturedApps({
   apps,
   onPressSeeMore,
 }: {
-  apps: FeaturedApp[]
+  apps: AtmosphereApp[]
   onPressSeeMore?: () => void
 }) {
   const {t: l} = useLingui()

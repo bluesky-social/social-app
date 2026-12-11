@@ -1,6 +1,4 @@
-import {type UriString} from '@atproto/lex'
 import {useQuery} from '@tanstack/react-query'
-import shuffle from 'lodash.shuffle'
 
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient} from '#/state/session'
@@ -17,40 +15,22 @@ export type AtmosphereApp = app.bsky.unspecced.getAtmosphereApps.AppCard & {
   title: string
 }
 
-/** An app with the banner the featured card is built around. */
-export type FeaturedApp = AtmosphereApp & {banner: UriString}
-
 /**
- * The apps cards can render, in server order: they need an id, a title, and
- * a website or a profile to link to. Keeps the first app for each id.
+ * The apps cards can render, in server order. Every app card field is
+ * optional, and the appview only checks CMS entries against that schema, so
+ * an app needs an id (the list key) and a title. Apps without a website or a
+ * profile render without buttons. Module-level so its identity is stable as a
+ * `select`.
  */
-function getValidApps(data: AppsResponse): AtmosphereApp[] {
-  const seen = new Set<string>()
-  return data.apps.filter((app): app is AtmosphereApp => {
-    if (!app.id || !app.title || !(app.url || app.profile)) return false
-    if (seen.has(app.id)) return false
-    seen.add(app.id)
-    return true
-  })
-}
-
-/*
- * The selects are module-level so their identity is stable: they rerun only
- * when the fetched data changes, not on every render, and the cache keeps the
- * raw response.
- */
-
 function selectApps(data: AppsResponse): AtmosphereApp[] {
-  return shuffle(getValidApps(data))
-}
-
-function selectFeaturedApps(data: AppsResponse): FeaturedApp[] {
-  return getValidApps(data).filter((app): app is FeaturedApp => !!app.banner)
+  return data.apps.filter(
+    (app): app is AtmosphereApp => !!(app.id && app.title),
+  )
 }
 
 /**
- * Fetches the full curated apps catalog, in a random order per observer. The
- * endpoint also accepts a `category`, but we omit it and filter in memory
+ * Fetches the full curated apps catalog, in the order the server returns it.
+ * The endpoint also accepts a `category`, but we omit it and filter in memory
  * instead. Featured apps are the exception, see
  * `useAtmosphereFeaturedAppsQuery`.
  */
@@ -85,6 +65,6 @@ export function useAtmosphereFeaturedAppsQuery() {
         {category: 'featured'},
         {signal},
       ),
-    select: selectFeaturedApps,
+    select: selectApps,
   })
 }

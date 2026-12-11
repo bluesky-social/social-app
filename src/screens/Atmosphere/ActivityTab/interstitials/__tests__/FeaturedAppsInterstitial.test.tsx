@@ -2,14 +2,14 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {type FeaturedApp} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+import {type AtmosphereApp} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {AvatarStack} from '#/components/AvatarStack'
 import {FeaturedAppsInterstitial} from '../FeaturedAppsInterstitial'
 
 const mockMetric = jest.fn()
 const mockGalleryFocus = {focusRef: jest.fn(), tabIndex: 0, onFocus: jest.fn()}
 let mockIsPending = false
-let mockApps: FeaturedApp[] = []
+let mockApps: AtmosphereApp[] = []
 
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: mockMetric}),
@@ -165,7 +165,7 @@ function renderInterstitial(onPressSeeMore?: () => void) {
   )
 }
 
-const app: FeaturedApp = {
+const app: AtmosphereApp = {
   id: 'app',
   title: 'Test app',
   url: 'https://example.com/app',

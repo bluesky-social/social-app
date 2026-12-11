@@ -9,11 +9,6 @@ import {
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {app} from '#/lexicons'
 
-/* Reverses instead of shuffling so the order is deterministic. */
-jest.mock('lodash.shuffle', () => ({
-  __esModule: true,
-  default: <T,>(items: T[]) => [...items].reverse(),
-}))
 jest.mock('#/state/session', () => ({
   useAppviewClient: jest.fn(),
 }))
@@ -72,53 +67,24 @@ describe('useAtmosphereAppsQuery', () => {
     )
   })
 
-  it('shuffles apps once per fetch without touching the cached response', async () => {
-    const {client, queryClient, wrapper} = setup()
-    const catalog: app.bsky.unspecced.getAtmosphereApps.$OutputBody = {
-      apps: [
-        {id: 'a', title: 'A', url: 'https://a.test', category: 'social'},
-        {id: 'b', title: 'B', url: 'https://b.test', category: 'dev'},
-      ],
-    }
-    client.call.mockResolvedValue(catalog)
-
-    const {result, rerender} = renderHook(() => useAtmosphereAppsQuery(), {
-      wrapper,
-    })
-    await waitFor(() => expect(result.current.isSuccess).toBe(true))
-
-    const shuffled = result.current.data
-    expect(shuffled?.map(a => a.id)).toEqual(['b', 'a'])
-    rerender({})
-    expect(result.current.data).toBe(shuffled)
-    expect(queryClient.getQueryCache().getAll()[0].state.data).toBe(catalog)
-  })
-
-  it('selects apps cards can render, keeping the first of each id', async () => {
+  it('selects apps cards can render, in server order', async () => {
     const {client, wrapper} = setup()
     const url = 'https://a.test'
-    const profile = {
-      did: 'did:plc:6ayddqghxhciedbaofoxkcbs',
-      handle: 'a.test',
-    } as const
     client.call.mockResolvedValue({
       apps: [
-        {id: 'website', title: 'Website', url},
-        {id: 'profile', title: 'Profile', profile},
-        {id: 'neither', title: 'Neither'},
+        {id: 'b', title: 'B', url},
         {id: 'untitled', title: '', url},
         {title: 'No id', url},
-        {id: 'website', title: 'Duplicate', url},
+        {id: 'a', title: 'A'},
       ],
     } satisfies app.bsky.unspecced.getAtmosphereApps.$OutputBody)
 
     const {result} = renderHook(() => useAtmosphereAppsQuery(), {wrapper})
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
 
-    /* Reversed by the shuffle mock. */
     expect(result.current.data).toEqual([
-      {id: 'profile', title: 'Profile', profile},
-      {id: 'website', title: 'Website', url},
+      {id: 'b', title: 'B', url},
+      {id: 'a', title: 'A'},
     ])
   })
 
@@ -206,13 +172,12 @@ describe('useAtmosphereAppsQuery', () => {
 describe('useAtmosphereFeaturedAppsQuery', () => {
   it('requests featured apps and selects renderable ones in curated order', async () => {
     const {client, wrapper} = setup()
-    const banner = 'https://banner.test/image.jpg'
     const [a, b] = [
-      {id: 'a', title: 'A', url: 'https://a.test', banner},
-      {id: 'b', title: 'B', url: 'https://b.test', banner},
+      {id: 'a', title: 'A', url: 'https://a.test'},
+      {id: 'b', title: 'B', url: 'https://b.test'},
     ] as const
     const featured: app.bsky.unspecced.getAtmosphereApps.$OutputBody = {
-      apps: [a, {id: 'no-banner', title: 'C', url: 'https://c.test'}, b],
+      apps: [a, {id: 'untitled', title: ''}, b],
     }
     client.call.mockResolvedValue(featured)
 

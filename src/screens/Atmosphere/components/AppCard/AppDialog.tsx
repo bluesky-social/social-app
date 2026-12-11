@@ -100,41 +100,43 @@ function AppDialogInner({
           </Text>
         ) : undefined}
         <AppFollowers profile={profile} />
-        <View style={[a.flex_row, a.flex_wrap, a.gap_sm]}>
-          {url ? (
-            <Link
-              testID="appDialogVisit"
-              to={url}
-              label={l`Visit the ${app.title} website`}
-              color="primary"
-              size="large"
-              style={[a.flex_1, a.justify_center, {minWidth: 130}]}
-              onPress={e => {
-                logPress('atmosphere:app:websitePressed')
-                return closeThen(e, () => openLink(url))
-              }}>
-              <ButtonText>{l`Website`}</ButtonText>
-              <ButtonIcon icon={ArrowIcon} position="right" />
-            </Link>
-          ) : undefined}
-          {profile ? (
-            <Link
-              testID="appDialogProfile"
-              to={makeProfileLink(profile)}
-              label={l`View Bluesky profile`}
-              color="secondary"
-              size="large"
-              style={[a.flex_1, a.justify_center, {minWidth: 180}]}
-              onPress={e => {
-                logPress('atmosphere:app:profilePressed')
-                return closeThen(e, () =>
-                  navigation.navigate('Profile', {name: profile.did}),
-                )
-              }}>
-              <ButtonText>{l`View Bluesky profile`}</ButtonText>
-            </Link>
-          ) : undefined}
-        </View>
+        {url || profile ? (
+          <View style={[a.flex_row, a.flex_wrap, a.gap_sm]}>
+            {url ? (
+              <Link
+                testID="appDialogVisit"
+                to={url}
+                label={l`Visit the ${app.title} website`}
+                color="primary"
+                size="large"
+                style={[a.flex_1, a.justify_center, {minWidth: 130}]}
+                onPress={e => {
+                  logPress('atmosphere:app:websitePressed')
+                  return closeThen(e, () => openLink(url))
+                }}>
+                <ButtonText>{l`Website`}</ButtonText>
+                <ButtonIcon icon={ArrowIcon} position="right" />
+              </Link>
+            ) : undefined}
+            {profile ? (
+              <Link
+                testID="appDialogProfile"
+                to={makeProfileLink(profile)}
+                label={l`View Bluesky profile`}
+                color="secondary"
+                size="large"
+                style={[a.flex_1, a.justify_center, {minWidth: 180}]}
+                onPress={e => {
+                  logPress('atmosphere:app:profilePressed')
+                  return closeThen(e, () =>
+                    navigation.navigate('Profile', {name: profile.did}),
+                  )
+                }}>
+                <ButtonText>{l`View Bluesky profile`}</ButtonText>
+              </Link>
+            ) : undefined}
+          </View>
+        ) : undefined}
       </View>
     </View>
   )

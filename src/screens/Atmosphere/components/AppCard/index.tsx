@@ -64,39 +64,41 @@ export function AppCard({
         </Text>
       ) : undefined}
       <AppFollowers profile={profile} />
-      <View style={[a.flex_row, a.gap_sm, a.mt_auto]}>
-        {url ? (
-          <Link
-            testID="featuredAppVisit"
-            to={url}
-            label={l`Visit the ${title} website`}
-            size="small"
-            color="secondary_inverted"
-            style={[a.flex_1, a.justify_center]}
-            onPress={() => logPress('atmosphere:app:websitePressed')}
-            ref={focusProps?.focusRef}
-            tabIndex={focusProps?.tabIndex}
-            onFocus={focusProps?.onFocus}>
-            <ButtonText>{l`Website`}</ButtonText>
-            <ButtonIcon icon={ExternalLinkIcon} position="right" />
-          </Link>
-        ) : undefined}
-        {profile ? (
-          <Link
-            testID="featuredAppProfile"
-            to={makeProfileLink(profile)}
-            label={l`View ${title} profile`}
-            size="small"
-            color="secondary"
-            style={[a.flex_1, a.justify_center]}
-            onPress={() => logPress('atmosphere:app:profilePressed')}
-            ref={url ? undefined : focusProps?.focusRef}
-            tabIndex={focusProps?.tabIndex}
-            onFocus={focusProps?.onFocus}>
-            <ButtonText>{l`View profile`}</ButtonText>
-          </Link>
-        ) : undefined}
-      </View>
+      {url || profile ? (
+        <View style={[a.flex_row, a.gap_sm, a.mt_auto]}>
+          {url ? (
+            <Link
+              testID="featuredAppVisit"
+              to={url}
+              label={l`Visit the ${title} website`}
+              size="small"
+              color="secondary_inverted"
+              style={[a.flex_1, a.justify_center]}
+              onPress={() => logPress('atmosphere:app:websitePressed')}
+              ref={focusProps?.focusRef}
+              tabIndex={focusProps?.tabIndex}
+              onFocus={focusProps?.onFocus}>
+              <ButtonText>{l`Website`}</ButtonText>
+              <ButtonIcon icon={ExternalLinkIcon} position="right" />
+            </Link>
+          ) : undefined}
+          {profile ? (
+            <Link
+              testID="featuredAppProfile"
+              to={makeProfileLink(profile)}
+              label={l`View ${title} profile`}
+              size="small"
+              color="secondary"
+              style={[a.flex_1, a.justify_center]}
+              onPress={() => logPress('atmosphere:app:profilePressed')}
+              ref={url ? undefined : focusProps?.focusRef}
+              tabIndex={focusProps?.tabIndex}
+              onFocus={focusProps?.onFocus}>
+              <ButtonText>{l`View profile`}</ButtonText>
+            </Link>
+          ) : undefined}
+        </View>
+      ) : undefined}
     </View>
   )
 }
