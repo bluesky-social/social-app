@@ -106,7 +106,7 @@ index 8448ad3fa53872d81a765cb8f3428fbf25b2b1da..0382abbdd19fa72a80f28d95616c0476
    }
  
 diff --git a/lib/module/component/LayoutAnimationConfig.js b/lib/module/component/LayoutAnimationConfig.js
-index 7752495970a895d5d75bceed62c92c56d6f6656d..521d1f407263d5599e0fc598727b8b6d06163b9c 100644
+index 7752495970a895d5d75bceed62c92c56d6f6656d..5bb1c73f7d18544fd7111a15401e0a638310de36 100644
 --- a/lib/module/component/LayoutAnimationConfig.js
 +++ b/lib/module/component/LayoutAnimationConfig.js
 @@ -1,6 +1,7 @@
@@ -140,7 +140,17 @@ index 7752495970a895d5d75bceed62c92c56d6f6656d..521d1f407263d5599e0fc598727b8b6d
    _setChildInstance = instance => {
      this._childInstance = instance;
    };
-@@ -78,13 +87,24 @@ export class LayoutAnimationConfig extends Component {
+@@ -54,7 +63,8 @@ export class LayoutAnimationConfig extends Component {
+     return getViewTagFromInstance(this._childInstance) ?? -1;
+   }
+   getMaybeWrappedChildren() {
+-    return Children.count(this.props.children) > 1 && this.props.skipExiting ? Children.map(this.props.children, child => /*#__PURE__*/_jsx(LayoutAnimationConfig, {
++    // On web, `SkipExitingContext` reaches every child, so they need no wrappers.
++    return !IS_WEB && Children.count(this.props.children) > 1 && this.props.skipExiting ? Children.map(this.props.children, child => /*#__PURE__*/_jsx(LayoutAnimationConfig, {
+       skipExiting: true,
+       children: child
+     })) : this.getMaybeRefTrackedChild();
+@@ -78,13 +88,26 @@ export class LayoutAnimationConfig extends Component {
        }
      }
    }
@@ -157,7 +167,9 @@ index 7752495970a895d5d75bceed62c92c56d6f6656d..521d1f407263d5599e0fc598727b8b6d
    render() {
 -    const children = this.getMaybeWrappedChildren();
 +    let children = this.getMaybeWrappedChildren();
-+    if (IS_WEB && this.props.skipExiting !== undefined) {
++    if (IS_WEB) {
++      // Rendered even without `skipExiting`, so that setting it later doesn't
++      // remount the children.
 +      children = /*#__PURE__*/_jsx(SkipExitingContext, {
 +        value: this._shouldSkipExiting,
 +        children: children
@@ -214,7 +226,7 @@ index c61c8dd2b55f1b00247e2d3441277594d1a466c7..0c0ed81d0f66d90359a531df38a004a7
  //# sourceMappingURL=AnimatedComponent.js.map
 \ No newline at end of file
 diff --git a/src/component/LayoutAnimationConfig.tsx b/src/component/LayoutAnimationConfig.tsx
-index 5cadf2fddd004e42a09dde4c4798857cf0334312..c3fc444241653712c7929deb8a34770f39550438 100644
+index 5cadf2fddd004e42a09dde4c4798857cf0334312..85e3b209df3c958afcb9a3ec4dfdf0cad4b66901 100644
 --- a/src/component/LayoutAnimationConfig.tsx
 +++ b/src/component/LayoutAnimationConfig.tsx
 @@ -11,6 +11,7 @@ import {
@@ -250,7 +262,19 @@ index 5cadf2fddd004e42a09dde4c4798857cf0334312..c3fc444241653712c7929deb8a34770f
    _mergedRef?: RefCallback<InstanceWithViewTag>;
    _mergedRefSource?: Ref<InstanceWithViewTag>;
  
-@@ -113,14 +124,28 @@ export class LayoutAnimationConfig extends Component<LayoutAnimationConfigProps>
+@@ -80,7 +91,10 @@ export class LayoutAnimationConfig extends Component<LayoutAnimationConfigProps>
+   }
+ 
+   getMaybeWrappedChildren() {
+-    return Children.count(this.props.children) > 1 && this.props.skipExiting
++    // On web, `SkipExitingContext` reaches every child, so they need no wrappers.
++    return !IS_WEB &&
++      Children.count(this.props.children) > 1 &&
++      this.props.skipExiting
+       ? Children.map(this.props.children, (child) => (
+           <LayoutAnimationConfig skipExiting>{child}</LayoutAnimationConfig>
+         ))
+@@ -113,14 +127,30 @@ export class LayoutAnimationConfig extends Component<LayoutAnimationConfigProps>
      }
    }
  
@@ -270,7 +294,9 @@ index 5cadf2fddd004e42a09dde4c4798857cf0334312..c3fc444241653712c7929deb8a34770f
 -    const children = this.getMaybeWrappedChildren();
 +    let children = this.getMaybeWrappedChildren();
 +
-+    if (IS_WEB && this.props.skipExiting !== undefined) {
++    if (IS_WEB) {
++      // Rendered even without `skipExiting`, so that setting it later doesn't
++      // remount the children.
 +      children = (
 +        <SkipExitingContext value={this._shouldSkipExiting}>
 +          {children}
