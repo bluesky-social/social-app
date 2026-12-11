@@ -1,7 +1,7 @@
-import {memo, useCallback} from 'react'
+import {Fragment, memo} from 'react'
 import {Keyboard, View} from 'react-native'
 import {type ModerationCause} from '@bsky/sdk/moderation'
-import {Trans, useLingui} from '@lingui/react/macro'
+import {useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
 
@@ -30,6 +30,7 @@ import {
 } from '#/components/dms/util'
 import {ArrowBoxLeft_Stroke2_Corner0_Rounded as ArrowBoxLeftIcon} from '#/components/icons/ArrowBoxLeft'
 import {Bubble_Stroke2_Corner2_Rounded as BubbleIcon} from '#/components/icons/Bubble'
+import {type Props as SVGIconProps} from '#/components/icons/common'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as DotsHorizontalIcon} from '#/components/icons/DotGrid'
 import {Flag_Stroke2_Corner0_Rounded as Flag} from '#/components/icons/Flag'
 import {Mute_Stroke2_Corner0_Rounded as Mute} from '#/components/icons/Mute'
@@ -39,6 +40,7 @@ import {
   PersonX_Stroke2_Corner0_Rounded as PersonX,
 } from '#/components/icons/Person'
 import {SpeakerVolumeFull_Stroke2_Corner0_Rounded as Unmute} from '#/components/icons/Speaker'
+import * as InlineMenu from '#/components/InlineMenu'
 import * as Menu from '#/components/Menu'
 import {ReportDialog} from '#/components/moderation/ReportDialog'
 import * as Prompt from '#/components/Prompt'
@@ -80,45 +82,58 @@ let ConvoMenu = ({
 
   const reportSubject = getConvoReportSubject(convo, currentAccount?.did)
 
+  const trigger = hideTrigger ? null : (
+    <InlineMenu.Trigger label={l`Chat settings`}>
+      {({props}) => (
+        <View style={[style]}>
+          <Button
+            label={props.accessibilityLabel}
+            {...props}
+            onPress={() => {
+              Keyboard.dismiss()
+              props.onPress()
+            }}
+            size="small"
+            color="secondary"
+            shape="round"
+            variant="ghost"
+            style={[a.bg_transparent]}>
+            <ButtonIcon icon={DotsHorizontalIcon} size="md" />
+          </Button>
+        </View>
+      )}
+    </InlineMenu.Trigger>
+  )
+  const contentProps = {
+    profile,
+    showMarkAsRead,
+    blockInfo,
+    convo,
+    canReport: !!reportSubject,
+    leaveConvoControl,
+    reportControl,
+    blockedByListControl,
+  }
+
   return (
     <>
-      <Menu.Root control={control}>
-        {!hideTrigger && (
-          <View style={[style]}>
-            <Menu.Trigger label={l`Chat settings`}>
-              {({props}) => (
-                <Button
-                  label={props.accessibilityLabel}
-                  {...props}
-                  onPress={() => {
-                    Keyboard.dismiss()
-                    props.onPress()
-                  }}
-                  size="small"
-                  color="secondary"
-                  shape="round"
-                  variant="ghost"
-                  style={[a.bg_transparent]}>
-                  <ButtonIcon icon={DotsHorizontalIcon} size="md" />
-                </Button>
-              )}
-            </Menu.Trigger>
-          </View>
-        )}
-
-        <Menu.Outer>
-          <MenuContent
-            profile={profile}
-            showMarkAsRead={showMarkAsRead}
-            blockInfo={blockInfo}
-            convo={convo}
-            canReport={!!reportSubject}
-            leaveConvoControl={leaveConvoControl}
-            reportControl={reportControl}
-            blockedByListControl={blockedByListControl}
-          />
-        </Menu.Outer>
-      </Menu.Root>
+      {/*
+       * Native menus can only open from their trigger, so the chat list's
+       * long-press menu, which has none, stays a sheet.
+       */}
+      {trigger ? (
+        <InlineConvoMenu
+          control={control}
+          trigger={trigger}
+          {...contentProps}
+        />
+      ) : (
+        <Menu.Root control={control}>
+          <Menu.Outer>
+            <MenuContent {...contentProps} />
+          </Menu.Outer>
+        </Menu.Root>
+      )}
       <LeaveConvoPrompt
         control={leaveConvoControl}
         convoId={convo.view.id}
@@ -162,16 +177,7 @@ let ConvoMenu = ({
 }
 ConvoMenu = memo(ConvoMenu)
 
-function MenuContent({
-  convo: initialConvo,
-  profile,
-  canReport,
-  showMarkAsRead,
-  blockInfo,
-  leaveConvoControl,
-  reportControl,
-  blockedByListControl,
-}: {
+type MenuContentProps = {
   convo: ConvoWithDetails
   profile: Shadow<bsky.profile.AnyProfileView>
   canReport: boolean
@@ -183,7 +189,88 @@ function MenuContent({
   leaveConvoControl: Prompt.PromptControlProps
   reportControl: Prompt.PromptControlProps
   blockedByListControl: Prompt.PromptControlProps
+}
+
+function InlineConvoMenu({
+  control,
+  trigger,
+  ...props
+}: MenuContentProps & {
+  control?: InlineMenu.MenuControlProps
+  trigger: React.ReactElement
 }) {
+  const sections = useConvoMenuSections(props)
+  return (
+    <InlineMenu.Root control={control}>
+      {trigger}
+      <InlineMenu.Outer>
+        {sections.map((items, i) => (
+          <Fragment key={i}>
+            {i > 0 && <InlineMenu.Divider />}
+            {items.map(item => (
+              <InlineMenu.Item
+                key={item.text}
+                label={item.label}
+                onPress={item.onPress}
+                destructive={item.destructive}>
+                <InlineMenu.ItemIcon icon={item.icon} />
+                <InlineMenu.ItemText>{item.text}</InlineMenu.ItemText>
+              </InlineMenu.Item>
+            ))}
+          </Fragment>
+        ))}
+      </InlineMenu.Outer>
+    </InlineMenu.Root>
+  )
+}
+
+/**
+ * Sheet menus only mount their content while open, so a chat list row doesn't
+ * fetch its convo until its menu opens.
+ */
+function MenuContent(props: MenuContentProps) {
+  const sections = useConvoMenuSections(props)
+  return sections.map((items, i) => (
+    <Fragment key={i}>
+      {i > 0 && <Menu.Divider />}
+      <Menu.Group>
+        {items.map(item => (
+          <Menu.Item
+            key={item.text}
+            label={item.label}
+            onPress={item.onPress}
+            destructive={item.destructive}>
+            <Menu.ItemIcon icon={item.icon} />
+            <Menu.ItemText>{item.text}</Menu.ItemText>
+          </Menu.Item>
+        ))}
+      </Menu.Group>
+    </Fragment>
+  ))
+}
+
+type ConvoMenuItem = {
+  text: string
+  label: string
+  icon: React.ComponentType<SVGIconProps>
+  onPress: () => void
+  destructive?: boolean
+}
+
+/**
+ * The menu's items, in sections. The header renders them as an inline menu,
+ * and the chat list's long-press sheet as a regular one.
+ */
+function useConvoMenuSections({
+  convo: initialConvo,
+  profile,
+  canReport,
+  showMarkAsRead,
+  blockInfo,
+  leaveConvoControl,
+  reportControl,
+  blockedByListControl,
+}: MenuContentProps): ConvoMenuItem[][] {
   const navigation = useNavigation<NavigationProp>()
   const {t: l} = useLingui()
   const {mutate: markAsRead} = useMarkAsReadMutation()
@@ -195,10 +282,6 @@ function MenuContent({
 
   const convoId = initialConvo.view.id
   const {data: convo} = useConvoQuery({convoId})
-
-  const onNavigateToProfile = useCallback(() => {
-    navigation.navigate('Profile', {name: profile.did})
-  }, [navigation, profile.did])
 
   const {mutate: muteConvo} = useMuteConvo(convoId, {
     onSuccess: data => {
@@ -217,7 +300,7 @@ function MenuContent({
 
   const [queueBlock, queueUnblock] = useProfileBlockMutationQueue(profile)
 
-  const toggleBlock = useCallback(() => {
+  const toggleBlock = () => {
     if (listBlocks.length) {
       blockedByListControl.open()
       return
@@ -228,93 +311,65 @@ function MenuContent({
     } else {
       void queueBlock()
     }
-  }, [userBlock, listBlocks, blockedByListControl, queueBlock, queueUnblock])
+  }
 
-  return isDeletedAccount ? (
-    <Menu.Item
-      destructive
-      label={l`Leave conversation`}
-      onPress={leaveConvoControl.open}>
-      <Menu.ItemIcon icon={ArrowBoxLeftIcon} />
-      <Menu.ItemText>
-        <Trans>Leave conversation</Trans>
-      </Menu.ItemText>
-    </Menu.Item>
-  ) : (
-    <>
-      <Menu.Group>
-        {showMarkAsRead && (
-          <Menu.Item
-            label={l`Mark as read`}
-            onPress={() => markAsRead({convoId})}>
-            <Menu.ItemIcon icon={BubbleIcon} />
-            <Menu.ItemText>
-              <Trans>Mark as read</Trans>
-            </Menu.ItemText>
-          </Menu.Item>
-        )}
-        {isGroupConvo ? null : (
-          <Menu.Item
-            label={l`Go to user's profile`}
-            onPress={onNavigateToProfile}>
-            <Menu.ItemIcon icon={Person} />
-            <Menu.ItemText>
-              <Trans>Go to profile</Trans>
-            </Menu.ItemText>
-          </Menu.Item>
-        )}
-        <Menu.Item
-          label={l`Mute conversation`}
-          onPress={() => muteConvo({mute: !convo?.muted})}>
-          <Menu.ItemIcon icon={convo?.muted ? Unmute : Mute} />
-          <Menu.ItemText>
-            {convo?.muted ? (
-              <Trans>Unmute conversation</Trans>
-            ) : (
-              <Trans>Mute conversation</Trans>
-            )}
-          </Menu.ItemText>
-        </Menu.Item>
-      </Menu.Group>
-      <Menu.Divider />
-      <Menu.Group>
-        {isGroupConvo ? null : (
-          <Menu.Item
-            destructive
-            label={isBlocking ? l`Unblock account` : l`Block account`}
-            onPress={toggleBlock}>
-            <Menu.ItemIcon icon={isBlocking ? PersonCheck : PersonX} />
-            <Menu.ItemText>
-              {isBlocking ? l`Unblock account` : l`Block account`}
-            </Menu.ItemText>
-          </Menu.Item>
-        )}
-        {canReport && (
-          <Menu.Item
-            destructive
-            label={l`Report conversation`}
-            onPress={reportControl.open}>
-            <Menu.ItemIcon icon={Flag} />
-            <Menu.ItemText>
-              <Trans>Report conversation</Trans>
-            </Menu.ItemText>
-          </Menu.Item>
-        )}
-      </Menu.Group>
-      <Menu.Divider />
-      <Menu.Group>
-        <Menu.Item
-          destructive
-          label={l`Leave conversation`}
-          onPress={leaveConvoControl.open}>
-          <Menu.ItemIcon icon={ArrowBoxLeftIcon} />
-          <Menu.ItemText>
-            <Trans>Leave conversation</Trans>
-          </Menu.ItemText>
-        </Menu.Item>
-      </Menu.Group>
-    </>
-  )
+  const leave: ConvoMenuItem = {
+    text: l`Leave conversation`,
+    label: l`Leave conversation`,
+    icon: ArrowBoxLeftIcon,
+    onPress: () => leaveConvoControl.open(),
+    destructive: true,
+  }
+
+  if (isDeletedAccount) {
+    return [[leave]]
+  }
+
+  const general: ConvoMenuItem[] = []
+  if (showMarkAsRead) {
+    general.push({
+      text: l`Mark as read`,
+      label: l`Mark as read`,
+      icon: BubbleIcon,
+      onPress: () => markAsRead({convoId}),
+    })
+  }
+  if (!isGroupConvo) {
+    general.push({
+      text: l`Go to profile`,
+      label: l`Go to user's profile`,
+      icon: Person,
+      onPress: () => navigation.navigate('Profile', {name: profile.did}),
+    })
+  }
+  general.push({
+    text: convo?.muted ? l`Unmute conversation` : l`Mute conversation`,
+    label: l`Mute conversation`,
+    icon: convo?.muted ? Unmute : Mute,
+    onPress: () => muteConvo({mute: !convo?.muted}),
+  })
+
+  const moderation: ConvoMenuItem[] = []
+  if (!isGroupConvo) {
+    moderation.push({
+      text: isBlocking ? l`Unblock account` : l`Block account`,
+      label: isBlocking ? l`Unblock account` : l`Block account`,
+      icon: isBlocking ? PersonCheck : PersonX,
+      onPress: toggleBlock,
+      destructive: true,
+    })
+  }
+  if (canReport) {
+    moderation.push({
+      text: l`Report conversation`,
+      label: l`Report conversation`,
+      icon: Flag,
+      onPress: () => reportControl.open(),
+      destructive: true,
+    })
+  }
+
+  return [general, moderation, [leave]].filter(items => items.length > 0)
 }
 
 export {ConvoMenu}
