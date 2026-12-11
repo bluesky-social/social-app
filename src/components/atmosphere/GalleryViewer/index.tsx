@@ -260,6 +260,11 @@ function TopChrome({
   )
 }
 
+/** How far above the bottom text the photo starts to fade to black. */
+const FADE_HEIGHT = 160
+/** How dark the fade gets, behind the author, caption and buttons. */
+const FADE_OPACITY = 0.82
+
 /**
  * Over a dark gradient: who posted the gallery and where, its caption, the
  * favorite button, and a link out to the app it's on.
@@ -291,17 +296,34 @@ function BottomChrome({
     <View
       pointerEvents="box-none"
       style={[a.absolute, a.bottom_0, a.left_0, a.right_0]}>
-      <View pointerEvents="none" style={[a.absolute, a.inset_0, {top: -96}]}>
+      {/*
+       * A fixed-height fade above the text, so the photo darkens the same
+       * way whatever the caption's length, and the author row always sits on
+       * near-black even over a light photo.
+       */}
+      <View
+        pointerEvents="none"
+        style={[a.absolute, a.left_0, a.right_0, {top: -FADE_HEIGHT}]}>
         <LinearGradient
           colors={[
             utils.alpha(t.palette.black, 0),
-            utils.alpha(t.palette.black, 0.5),
-            utils.alpha(t.palette.black, 0.85),
+            utils.alpha(t.palette.black, 0.12),
+            utils.alpha(t.palette.black, 0.35),
+            utils.alpha(t.palette.black, 0.6),
+            utils.alpha(t.palette.black, FADE_OPACITY),
           ]}
-          locations={[0, 0.35, 1]}
-          style={[a.absolute, a.inset_0]}
+          locations={[0, 0.25, 0.5, 0.75, 1]}
+          style={{height: FADE_HEIGHT}}
         />
       </View>
+      <View
+        pointerEvents="none"
+        style={[
+          a.absolute,
+          a.inset_0,
+          {backgroundColor: utils.alpha(t.palette.black, FADE_OPACITY)},
+        ]}
+      />
       <View
         pointerEvents="box-none"
         style={[
