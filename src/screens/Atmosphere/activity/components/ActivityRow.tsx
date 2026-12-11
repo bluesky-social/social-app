@@ -19,7 +19,7 @@ import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {DocumentMenu} from '#/components/atmosphere/StandardSite/Document'
 import {DocumentCover} from '#/components/atmosphere/StandardSite/DocumentCover'
 import {PublicationCover} from '#/components/atmosphere/StandardSite/PublicationCover'
-import {social} from '#/lexicons'
+import {type app, site, social} from '#/lexicons'
 import {
   type ActivityCardRow,
   type ActivityRow as ActivityRowModel,
@@ -125,6 +125,12 @@ function ActivityCard({
             edgeToEdge={edgeToEdge}
             underHeader="activity"
             showLatestArticles={!row.groupItems}
+            recommenders={
+              row.related.find(
+                related =>
+                  related.collection === site.standard.graph.recommend.$type,
+              )?.actors
+            }
           />
         </ActivityContentHider>
       </View>
@@ -189,6 +195,7 @@ export function ActivityContentCard({
   edgeToEdge = false,
   underHeader,
   showLatestArticles = true,
+  recommenders,
 }: {
   content: AtmosphereContent
   imagePriority?: ImageProps['priority']
@@ -205,6 +212,11 @@ export function ActivityContentCard({
    * items are stacked under the card, which would make two lists in a row.
    */
   showLatestArticles?: boolean
+  /**
+   * People in this stretch of the feed who recommended the article, already
+   * moderated, shown first among its recommenders' faces.
+   */
+  recommenders?: app.bsky.actor.defs.ProfileViewBasic[]
 }) {
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
@@ -224,6 +236,7 @@ export function ActivityContentCard({
           edgeToEdge={edgeToEdge}
           hideByline={underHeader === 'activity'}
           hideMenu={!!underHeader}
+          recommenders={recommenders}
         />
       )
     case 'publication':

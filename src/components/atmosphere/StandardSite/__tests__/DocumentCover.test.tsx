@@ -45,8 +45,19 @@ jest.mock('#/lib/haptics', () => ({
   useHaptics: () => ({tap: jest.fn(), longPress: jest.fn()}),
 }))
 jest.mock('#/lib/sharing', () => ({shareUrl: jest.fn()}))
+jest.mock('#/state/session', () => ({
+  useSession: () => ({currentAccount: {did: 'did:plc:me'}}),
+}))
+jest.mock('#/components/atmosphere/moderation', () => ({
+  isActorHidden: (profile: {did: string}) => profile.did === 'did:plc:hidden',
+}))
+let mockModerationOpts: object | undefined
+const mockAvatarStack = jest.fn((_props: object) => null)
+jest.mock('#/components/AvatarStack', () => ({
+  AvatarStack: (props: object) => mockAvatarStack(props),
+}))
 jest.mock('#/state/preferences/moderation-opts', () => ({
-  useModerationOpts: () => undefined,
+  useModerationOpts: () => mockModerationOpts,
 }))
 jest.mock('#/state/queries', () => ({STALE: {MINUTES: {FIVE: 0}}}))
 jest.mock('#/state/queries/profile', () => ({
@@ -85,13 +96,15 @@ jest.mock('#/components/Link', () => {
     children,
     onLongPress,
     testID,
+    style,
   }: {
     children: React.ReactNode
     onLongPress?: () => void
     testID?: string
+    style?: object
   }) => {
     if (onLongPress) mockLongPresses.push(onLongPress)
-    return createElement(View, {testID}, children)
+    return createElement(View, {testID, style}, children)
   }
   return {Link: MockLink, InlineLinkText: MockLink}
 })
@@ -159,6 +172,7 @@ beforeEach(() => {
   mockThemes.length = 0
   mockEdgeColor = undefined
   mockBanner = undefined
+  mockModerationOpts = undefined
 })
 
 it('puts the article image above the title, description and byline', () => {
@@ -169,7 +183,9 @@ it('puts the article image above the title, description and byline', () => {
     />,
   )
 
-  expect(screen.getByTestId('documentCoverImage')).toBeTruthy()
+  expect(screen.getByTestId('documentCoverImage')).toHaveStyle({
+    aspectRatio: 1.91,
+  })
   expect(screen.getByTestId('documentCoverGradient')).toBeTruthy()
   expect(screen.queryByTestId('documentCoverPublicationIcon')).toBeNull()
   expect(screen.getByTestId('documentCoverTitle')).toHaveTextContent('Title')
@@ -240,7 +256,10 @@ it('borrows the author’s profile banner when the article has no image', () => 
   expect(mockProfileQuery).toHaveBeenCalledWith(
     expect.objectContaining({did: author.did}),
   )
-  expect(screen.getByTestId('documentCoverImage')).toBeTruthy()
+  /* A banner keeps its own wide shape, so the card stays short. */
+  expect(screen.getByTestId('documentCoverImage')).toHaveStyle({
+    aspectRatio: 3,
+  })
   /* The banner takes over from the publication's colors and corner logo. */
   expect(screen.queryByTestId('documentCoverPublicationIcon')).toBeNull()
   expect(screen.getByTestId('documentCover')).toHaveStyle({
@@ -258,6 +277,11 @@ it('keeps a card with no image, banner or colors as tall as its text', () => {
 
   expect(screen.queryByTestId('documentCoverImage')).toBeNull()
   expect(screen.getByTestId('documentCover')).not.toHaveStyle({minHeight: 200})
+  /* With no image above, the text gets the same room on top as below. */
+  expect(screen.getByTestId('documentCoverBody')).toHaveStyle({
+    paddingTop: 20,
+    paddingBottom: 20,
+  })
 })
 
 it('takes the publication colors when there is no image', () => {
@@ -295,6 +319,65 @@ it('follows the app theme without an image or publication colors', () => {
   expect(screen.queryByTestId('documentCoverAuthor')).toBeNull()
   expect(screen.queryByTestId('documentCoverPublication')).toBeNull()
   expect(mockThemes).toEqual(['light'])
+})
+
+it('shows who recommended it beside the label, followed people first', () => {
+  mockModerationOpts = {}
+  const profile = (name: string) =>
+    ({
+      did: `did:plc:${name}`,
+      handle: `${name}.test`,
+    }) as app.bsky.actor.defs.ProfileViewBasic
+  const known = profile('known')
+  const other = profile('other')
+  render(
+    <DocumentCover
+      view={{
+        ...view,
+        viewer: {knownLikers: [known]},
+        likers: [profile('me'), profile('hidden'), known, other],
+      }}
+      onPressCallback={() => {}}
+    />,
+  )
+
+  expect(screen.getByTestId('documentCoverRecommenders')).toBeTruthy()
+  /* Not the viewer, not a hidden actor, and nobody twice. */
+  expect(mockAvatarStack).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      profiles: [known, other],
+    }),
+  )
+})
+
+it('puts recommenders from the feed first', () => {
+  mockModerationOpts = {}
+  const fromFeed = {
+    did: 'did:plc:feed',
+    handle: 'feed.test',
+  } as app.bsky.actor.defs.ProfileViewBasic
+  const known = {
+    did: 'did:plc:known',
+    handle: 'known.test',
+  } as app.bsky.actor.defs.ProfileViewBasic
+  render(
+    <DocumentCover
+      view={{...view, viewer: {knownLikers: [known]}}}
+      recommenders={[fromFeed]}
+      onPressCallback={() => {}}
+    />,
+  )
+
+  expect(mockAvatarStack).toHaveBeenLastCalledWith(
+    expect.objectContaining({profiles: [fromFeed, known]}),
+  )
+})
+
+it('shows no faces when nobody it can show recommended it', () => {
+  mockModerationOpts = {}
+  render(<DocumentCover view={view} onPressCallback={() => {}} />)
+
+  expect(screen.queryByTestId('documentCoverRecommenders')).toBeNull()
 })
 
 it('names the app the article is on', () => {

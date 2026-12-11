@@ -277,7 +277,7 @@ describe('ActivityRow', () => {
     expect(screen.getByTestId('documentCard')).toBeTruthy()
   })
 
-  it('renders a published article without a face pile of its recommenders', () => {
+  it("passes a published article's recommenders to its card", () => {
     renderEntry(
       item({
         actor: debbie,
@@ -287,8 +287,15 @@ describe('ActivityRow', () => {
       }),
     )
     expectHeader('Debbie Ridpath Ohi published an article', 'Leaflet')
+    /* Shown as faces beside the card's label. */
     expect(mockDocumentCard).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({recommenders: expect.anything()}),
+      expect.objectContaining({
+        recommenders: [
+          expect.objectContaining({did: danielle.did}),
+          expect.objectContaining({did: caelin.did}),
+          expect.objectContaining({did: paul.did}),
+        ],
+      }),
     )
     expect(screen.queryByTestId('activityGroupLink')).toBeNull()
   })

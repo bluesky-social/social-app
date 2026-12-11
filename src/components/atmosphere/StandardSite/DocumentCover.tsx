@@ -14,6 +14,7 @@ import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
 import {useProfileQuery} from '#/state/queries/profile'
+import {useSession} from '#/state/session'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
@@ -23,6 +24,7 @@ import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
 import {useImageEdgeColor} from '#/components/atmosphere/edgeColor'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
+import {isActorHidden} from '#/components/atmosphere/moderation'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {
   getImageBodyColor,
@@ -33,6 +35,7 @@ import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationI
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {isLightColor} from '#/components/atmosphere/StandardSite/utils'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
+import {AvatarStack} from '#/components/AvatarStack'
 import {PageText_Stroke2_Corner0_Rounded as ArticleIcon} from '#/components/icons/Page'
 import {InlineLinkText, Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
@@ -41,6 +44,11 @@ import {type app} from '#/lexicons'
 
 /** The shape of a link preview image, which is what articles' images are. */
 export const IMAGE_ASPECT_RATIO = 1.91
+/**
+ * A profile banner's own shape. A card that borrows one keeps it, so the
+ * banner isn't cropped and the card stays short.
+ */
+const BANNER_ASPECT_RATIO = 3
 /** Fades a loaded image in over the card's color, instead of popping it in. */
 const IMAGE_TRANSITION = 200
 /** How much of the image, from its bottom up, fades into the body. */
@@ -68,6 +76,7 @@ export function DocumentCover({
   edgeToEdge = false,
   hideByline = false,
   hideMenu = false,
+  recommenders = [],
   style,
 }: ssTypes.PublicApiProps & {
   view: app.bsky.embed.external.ViewArticle
@@ -80,6 +89,11 @@ export function DocumentCover({
   hideByline?: boolean
   /** For a card under a header that holds its menu. */
   hideMenu?: boolean
+  /**
+   * People known to have recommended it, e.g. from the feed around it,
+   * already moderated. Shown first among its recommenders' faces.
+   */
+  recommenders?: app.bsky.actor.defs.ProfileViewBasic[]
   /** Set 'high' for cards near the top of a feed, so they load first. */
   imagePriority?: ImageProps['priority']
   style?: StyleProp<ViewStyle>
@@ -120,6 +134,10 @@ export function DocumentCover({
   }
   const t = useTheme(themeName)
   const bodyColor = edgeBody?.color ?? t.atoms.bg_contrast_25.backgroundColor
+  /* What the footer sits on, for the ring around the recommenders' faces. */
+  const cardColor = hasImage
+    ? bodyColor
+    : (publicationTheme?.accent ?? t.atoms.bg_contrast_25.backgroundColor)
   let color = t.atoms.text.color
   if (!hasImage && publicationTheme) color = publicationTheme.accentForeground
   const subtleColor = utils.alpha(color, 0.75)
@@ -173,7 +191,14 @@ export function DocumentCover({
             {...linkProps}
             testID="documentCoverImage"
             label={label}
-            style={[a.w_full, {aspectRatio: IMAGE_ASPECT_RATIO}]}>
+            style={[
+              a.w_full,
+              {
+                aspectRatio: view.image
+                  ? IMAGE_ASPECT_RATIO
+                  : BANNER_ASPECT_RATIO,
+              },
+            ]}>
             <Image
               source={{uri: image}}
               contentFit="cover"
@@ -226,6 +251,7 @@ export function DocumentCover({
 
         <View style={[a.pointer_events_box_none, !hasImage && a.flex_1]}>
           <View
+            testID="documentCoverBody"
             style={[
               a.gap_sm,
               a.px_lg,
@@ -238,8 +264,13 @@ export function DocumentCover({
                 : {paddingTop: 12, paddingBottom: 20},
               a.pointer_events_box_none,
               !hasImage && a.flex_1,
-              /* Room under the logo in the corner, when there is one. */
-              !hasImage && !!publication?.logo && {paddingTop: 32},
+              /*
+               * With no image above it, the text gets as much room on top as
+               * the actions get below, or more under a logo in the corner.
+               */
+              !hasImage && {
+                paddingTop: publication?.logo ? 32 : edgeToEdge ? 12 : 20,
+              },
             ]}>
             {/*
              * A card held open by its min height keeps its spare room above
@@ -307,6 +338,11 @@ export function DocumentCover({
                     </Text>
                   </View>
                 )}
+                <Recommenders
+                  view={view}
+                  leading={recommenders}
+                  ringColor={cardColor}
+                />
               </View>
               <ActionChips color={color}>
                 <LikeButton
@@ -324,6 +360,60 @@ export function DocumentCover({
         </View>
       </View>
     </ThemeProvider>
+  )
+}
+
+/**
+ * Up to three faces of people who recommended the article, beside the label
+ * in the footer: the ones passed in first, then people the viewer follows,
+ * then anyone the view previews. Leaves out the viewer and moderated actors.
+ */
+function Recommenders({
+  view,
+  leading,
+  ringColor,
+}: {
+  view: app.bsky.embed.external.ViewArticle
+  leading: app.bsky.actor.defs.ProfileViewBasic[]
+  ringColor: string
+}) {
+  const moderationOpts = useModerationOpts()
+  const {currentAccount} = useSession()
+  if (!moderationOpts) return null
+
+  const seen = new Set<string>()
+  const profiles = [
+    ...leading,
+    ...(view.viewer?.knownLikers ?? []),
+    ...(view.likers ?? []),
+  ]
+    .filter(profile => {
+      if (
+        profile.did === currentAccount?.did ||
+        seen.has(profile.did) ||
+        isActorHidden(profile, moderationOpts)
+      ) {
+        return false
+      }
+      seen.add(profile.did)
+      return true
+    })
+    .slice(0, 3)
+  if (!profiles.length) return null
+
+  return (
+    <View
+      testID="documentCoverRecommenders"
+      accessible={false}
+      pointerEvents="none"
+      style={a.ml_sm}>
+      <AvatarStack
+        profiles={profiles}
+        size={20}
+        overlap={6}
+        backgroundColor={ringColor}
+      />
+    </View>
   )
 }
 
