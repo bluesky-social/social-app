@@ -239,7 +239,7 @@ it('keeps a card with no image, banner or colors as tall as its text', () => {
   )
 
   expect(screen.queryByTestId('documentCoverImage')).toBeNull()
-  expect(screen.getByTestId('documentCover')).not.toHaveStyle({minHeight: 260})
+  expect(screen.getByTestId('documentCover')).not.toHaveStyle({minHeight: 200})
 })
 
 it('takes the publication colors when there is no image', () => {
@@ -259,7 +259,7 @@ it('takes the publication colors when there is no image', () => {
   expect(screen.getByTestId('documentCoverPublicationIcon')).toBeTruthy()
   expect(screen.getByTestId('documentCover')).toHaveStyle({
     backgroundColor: theme.accent,
-    minHeight: 260,
+    minHeight: 200,
   })
   /* Light text on the accent, so the controls use the dark theme. */
   expect(mockThemes).toEqual(['dark'])

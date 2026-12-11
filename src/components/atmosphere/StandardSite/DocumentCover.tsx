@@ -48,7 +48,7 @@ const IMAGE_FADE_HEIGHT = '30%'
  * Gives a card in its publication's colors room to show them. A plain card
  * has nothing to fill the space with, so it stays as tall as its text.
  */
-const COLOR_CARD_MIN_HEIGHT = 260
+const COLOR_CARD_MIN_HEIGHT = 200
 
 /**
  * An article card: one surface, read top to bottom as title, description, who
@@ -237,6 +237,13 @@ export function DocumentCover({
               /* Room under the logo in the corner, when there is one. */
               !hasImage && !!publication?.logo && {paddingTop: 32},
             ]}>
+            {/*
+             * A card held open by its min height keeps its spare room above
+             * the title, so the text sits low with the actions, not apart.
+             */}
+            {isColorCard && (
+              <View testID="documentCoverSpacer" style={a.flex_1} />
+            )}
             {!!view.title && (
               <InlineLinkText
                 {...linkProps}
@@ -272,8 +279,6 @@ export function DocumentCover({
                 a.align_center,
                 a.gap_sm,
                 {marginTop: edgeToEdge ? 4 : 8},
-                // At the bottom of a card held open by its min height.
-                isColorCard && a.mt_auto,
               ]}>
               {/* The app it's on, or what it is, quieter than the title. */}
               <View style={[a.flex_1, a.flex_row, a.align_center]}>
