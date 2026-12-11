@@ -18,7 +18,7 @@ import {type ActivityCardRow} from '#/screens/Atmosphere/activity/rows'
 import {useRecommendedPublicationsQuery} from '#/screens/Atmosphere/ActivityTab/interstitials/useRecommendedPublicationsQuery'
 import {LiveNowRow} from '#/screens/Atmosphere/ActivityTab/LiveNowRow'
 import {type ActivityFeedRow} from '#/screens/Atmosphere/ActivityTab/mix'
-import {RecommendedEyebrow} from '#/screens/Atmosphere/ActivityTab/RecommendedEyebrow'
+import {RecommendationHeader} from '#/screens/Atmosphere/ActivityTab/RecommendationHeader'
 import {
   type Livestream,
   useActivityFeedQuery,
@@ -318,10 +318,7 @@ function ContentCard({
         content={content}
         recommenders={
           hasRecommenders && content.type === 'article'
-            ? {
-                actors: content.view.associatedProfiles?.slice(0, 1) ?? [],
-                actorCount: 1,
-              }
+            ? content.view.associatedProfiles?.slice(0, 1)
             : undefined
         }
       />
@@ -508,7 +505,7 @@ function useCandidates() {
         render: () => (
           <View style={[a.gap_md, a.px_lg, a.py_md]}>
             {eyebrow && (
-              <RecommendedEyebrow
+              <RecommendationHeader
                 contentType={item.content.type}
                 feedContext={item.feedContext}
               />
