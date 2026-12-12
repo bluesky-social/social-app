@@ -87,6 +87,9 @@ describe('useEnhancer', () => {
     expect(alice.display.handle).toBe(sanitizeHandle('alice.test', '@'))
     expect(alice.display.name).toBe('alice.test')
     expect(Object.keys({...alice})).toEqual(['did', 'handle', 'viewer'])
+    const spread = {...alice}
+    // @ts-expect-error spreading drops the methods, and the type agrees
+    expect(spread.follow).toBeUndefined()
     // so a shadow hook given the enhanced profile releases the same fields
     expect(getFetchedAt(alice)).toBeDefined()
     await alice.follow({logContext: 'ProfileCard'})

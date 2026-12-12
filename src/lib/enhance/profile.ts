@@ -16,7 +16,7 @@ import {
 } from '#/state/queries/profile'
 import type * as bsky from '#/types/bsky'
 
-export type ProfileEnhancements = {
+type ProfileEnhancements = {
   readonly display: {
     /** Sanitized, with a leading `@`. */
     readonly handle: string
@@ -29,10 +29,15 @@ export type ProfileEnhancements = {
   unfollow(options: FollowOptions): Promise<string | undefined>
 }
 
+/**
+ * Built on the class rather than {@link ProfileEnhancements}: TypeScript drops
+ * a class's methods and getters from spreads, so `{...profile}` isn't typed as
+ * having `follow()` or `moderation`, which it doesn't have at runtime either.
+ */
 export type EnhancedProfile<
   TProfileView extends bsky.profile.AnyProfileView =
     bsky.profile.AnyProfileView,
-> = Shadow<TProfileView> & ProfileEnhancements
+> = Shadow<TProfileView> & EnhancedProfileImpl
 
 export type EnhanceContext = {
   moderationOpts: ModerationOpts | undefined
