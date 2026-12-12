@@ -1,7 +1,6 @@
 import {type DidString} from '@atproto/syntax'
 import {
   type InfiniteData,
-  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
 } from '@tanstack/react-query'
@@ -37,27 +36,4 @@ export function useProfileKnownFollowersQuery(did: string | undefined) {
     getNextPageParam: lastPage => lastPage.cursor,
     enabled: !!did,
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileView, void> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.graph.getKnownFollowers.$OutputBody>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const follow of page.followers) {
-        if (follow.did === did) {
-          yield follow
-        }
-      }
-    }
-  }
 }

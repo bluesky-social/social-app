@@ -8,7 +8,6 @@ import {
 import {useAppviewClient} from '#/state/session'
 import {type Match} from '#/components/contacts/state'
 import {app} from '#/lexicons'
-import type * as bsky from '#/types/bsky'
 import {STALE} from '.'
 
 const RQ_KEY_ROOT = 'find-contacts'
@@ -85,41 +84,4 @@ export function useMatchesPassthroughQuery(matches: Match[]) {
     },
   })
   return data ?? matches
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<bsky.profile.AnyProfileView, void> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.contact.getMatches.$OutputBody>
-  >({
-    queryKey: findContactsGetMatchesQueryKey,
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const match of page.matches) {
-        if (match.did === did) {
-          yield match
-        }
-      }
-    }
-  }
-
-  const passthroughQueryDatas = queryClient.getQueriesData<Match[]>({
-    queryKey: [RQ_KEY_ROOT, 'passthrough'],
-  })
-  for (const [_queryKey, queryData] of passthroughQueryDatas) {
-    if (!queryData) {
-      continue
-    }
-    for (const match of queryData) {
-      if (match.profile.did === did) {
-        yield match.profile
-      }
-    }
-  }
 }

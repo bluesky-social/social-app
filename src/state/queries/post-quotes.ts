@@ -120,33 +120,6 @@ export async function fetchNextNonEmptyPage(
   }
 }
 
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileViewBasic, void> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.feed.getQuotes.$OutputBody>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const item of page.posts) {
-        if (item.author.did === did) {
-          yield item.author
-        }
-        const quotedPost = getEmbeddedPost(item.embed)
-        if (quotedPost?.author.did === did) {
-          yield quotedPost.author
-        }
-      }
-    }
-  }
-}
-
 export function* findAllPostsInQueryData(
   queryClient: QueryClient,
   uri: string,

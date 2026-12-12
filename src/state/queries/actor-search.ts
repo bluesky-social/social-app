@@ -1,7 +1,6 @@
 import {
   type InfiniteData,
   keepPreviousData,
-  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
 } from '@tanstack/react-query'
@@ -68,26 +67,5 @@ function select(data: InfiniteData<app.bsky.actor.searchActors.$OutputBody>) {
         return true
       }),
     })),
-  }
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-) {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.actor.searchActors.$OutputBody>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData) {
-      continue
-    }
-    for (const actor of queryData.pages.flatMap(page => page.actors)) {
-      if (actor.did === did) {
-        yield actor
-      }
-    }
   }
 }

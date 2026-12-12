@@ -1,18 +1,10 @@
 import {useCallback, useMemo} from 'react'
 import {type DidString} from '@atproto/syntax'
-import {
-  type InfiniteData,
-  type QueryClient,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import {useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {STALE} from '#/state/queries'
 import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
-import type * as bsky from '#/types/bsky'
-
-const suggestedFollowsQueryKeyRoot = 'suggested-follows'
 
 const suggestedFollowsByActorQueryKeyRoot = 'suggested-follows-by-actor'
 export const suggestedFollowsByActorQueryKey = (did: string) => [
@@ -96,58 +88,5 @@ export function useSuggestedFollowsByActorWithDismiss({
     onDismiss,
     isLoading,
     error,
-  }
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileView, void> {
-  yield* findAllProfilesInSuggestedFollowsQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedFollowsByActorQueryData(queryClient, did)
-}
-
-function* findAllProfilesInSuggestedFollowsQueryData(
-  queryClient: QueryClient,
-  did: string,
-) {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.actor.getSuggestions.$OutputBody>
-  >({
-    queryKey: [suggestedFollowsQueryKeyRoot],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const actor of page.actors) {
-        if (actor.did === did) {
-          yield actor
-        }
-      }
-    }
-  }
-}
-
-function* findAllProfilesInSuggestedFollowsByActorQueryData(
-  queryClient: QueryClient,
-  did: string,
-) {
-  const queryDatas =
-    queryClient.getQueriesData<app.bsky.graph.getSuggestedFollowsByActor.$OutputBody>(
-      {
-        queryKey: [suggestedFollowsByActorQueryKeyRoot],
-      },
-    )
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData) {
-      continue
-    }
-    for (const suggestion of queryData.suggestions) {
-      if (suggestion.did === did) {
-        yield suggestion
-      }
-    }
   }
 }

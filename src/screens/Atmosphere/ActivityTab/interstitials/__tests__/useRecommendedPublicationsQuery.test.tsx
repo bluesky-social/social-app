@@ -16,10 +16,7 @@ import {
   publication,
 } from '#/screens/Atmosphere/activity/__tests__/fixtures'
 import {app} from '#/lexicons'
-import {
-  findAllProfilesInQueryData,
-  useRecommendedPublicationsQuery,
-} from '../useRecommendedPublicationsQuery'
+import {useRecommendedPublicationsQuery} from '../useRecommendedPublicationsQuery'
 
 jest.mock('#/state/cache/profile-shadow', () => ({
   useApplyProfileShadow: jest.fn(),
@@ -184,14 +181,13 @@ it('waits for moderation options before loading', async () => {
   await waitFor(() => expect(result.current.isSuccess).toBe(true))
 })
 
-it('applies profile shadows without mutating the response and exposes cached profiles', async () => {
-  const {queryClient, wrapper} = setup()
+it('applies profile shadows without mutating the response', async () => {
+  const {wrapper} = setup()
   const {result, rerender} = renderHook(
     () => useRecommendedPublicationsQuery(),
     {wrapper},
   )
   await waitFor(() => expect(result.current.isSuccess).toBe(true))
-  expect([...findAllProfilesInQueryData(queryClient, paul.did)]).toEqual([paul])
 
   jest.mocked(useApplyProfileShadow).mockReturnValue(profile =>
     castAsShadow({

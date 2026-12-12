@@ -718,38 +718,6 @@ async function whenAppViewReady(
   )
 }
 
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileViewDetailed, void> {
-  const profileQueryDatas =
-    queryClient.getQueriesData<app.bsky.actor.defs.ProfileViewDetailed>({
-      queryKey: [RQKEY_ROOT],
-    })
-  for (const [_queryKey, queryData] of profileQueryDatas) {
-    if (!queryData) {
-      continue
-    }
-    if (queryData.did === did) {
-      yield queryData
-    }
-  }
-  const profilesQueryDatas =
-    queryClient.getQueriesData<app.bsky.actor.getProfiles.$OutputBody>({
-      queryKey: [profilesQueryKeyRoot],
-    })
-  for (const [_queryKey, queryData] of profilesQueryDatas) {
-    if (!queryData) {
-      continue
-    }
-    for (let profile of queryData.profiles) {
-      if (profile.did === did) {
-        yield profile
-      }
-    }
-  }
-}
-
 export function findProfileQueryData(
   queryClient: QueryClient,
   did: string,

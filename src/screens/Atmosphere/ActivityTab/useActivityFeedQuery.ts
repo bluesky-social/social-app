@@ -1,10 +1,6 @@
 import {useCallback, useMemo} from 'react'
 import {type ModerationOpts} from '@bsky/sdk/moderation'
-import {
-  type InfiniteData,
-  type QueryClient,
-  useInfiniteQuery,
-} from '@tanstack/react-query'
+import {type InfiniteData, useInfiniteQuery} from '@tanstack/react-query'
 
 import {
   aggregateUserInterests,
@@ -26,7 +22,6 @@ import {
   toViewContent,
 } from '#/screens/Atmosphere/activity/rows'
 import {
-  findProfiles,
   mapTimelinePageProfiles,
   mapViewProfiles,
   type ProfileMapper,
@@ -38,7 +33,6 @@ import {
 } from '#/components/atmosphere/content'
 import {isModerationHidden} from '#/components/atmosphere/moderation'
 import {app} from '#/lexicons'
-import type * as bsky from '#/types/bsky'
 import {
   type ActivityFeedInterstitial,
   mixActivityFeed,
@@ -266,23 +260,4 @@ function getLivestreams(rows: ActivityRow[]) {
     }
   }
   return livestreams
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<bsky.profile.AnyProfileView, void> {
-  const queryDatas = queryClient.getQueriesData<InfiniteData<ActivityFeedPage>>(
-    {queryKey: [useActivityFeedQueryRoot]},
-  )
-  for (const [, data] of queryDatas) {
-    for (const page of data?.pages ?? []) {
-      yield* findProfiles(did, map =>
-        mapTimelinePageProfiles(page.timeline, map),
-      )
-      for (const {view} of page.recommendations?.items ?? []) {
-        yield* findProfiles(did, map => mapViewProfiles(view, map))
-      }
-    }
-  }
 }
