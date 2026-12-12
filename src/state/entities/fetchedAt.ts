@@ -11,6 +11,16 @@ export function getFetchedAt(value: object): number | undefined {
 }
 
 /**
+ * For objects derived from fetched data outside a query (e.g. a PostView built
+ * from a quote embed), so they age like the data they came from.
+ */
+export function inheritFetchedAt<T extends object>(from: object, to: T): T {
+  const at = fetchedAt.get(from)
+  if (at !== undefined) fetchedAt.set(to, at)
+  return to
+}
+
+/**
  * Stamps every object reachable from `data` with `at`. Already-stamped objects
  * are skipped along with their subtrees, so an infinite query only walks the
  * page it just fetched - earlier pages keep their original timestamps.
