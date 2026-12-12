@@ -10,8 +10,8 @@ import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {type NavigationProp} from '#/lib/routes/types'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
+import {snapshotProfile} from '#/state/entities'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {unstableCacheProfileView} from '#/state/queries/profile'
 import {android, atoms as a, platform, tokens, useTheme, web} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
@@ -219,7 +219,7 @@ export function LiveStatus({
               variant="solid"
               onPress={() => {
                 ax.metric('live:card:openProfile', {subject: profile.did})
-                unstableCacheProfileView(queryClient, profile)
+                snapshotProfile(queryClient, profile)
                 onPressOpenProfile()
               }}>
               <ButtonText>

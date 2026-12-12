@@ -1,12 +1,9 @@
-import {useCallback} from 'react'
 import {View} from 'react-native'
 import {type ModerationOpts} from '@bsky/sdk/moderation'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {makeProfileLink} from '#/lib/routes/links'
-import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 import {atoms as a, useTheme} from '#/alf'
 import {Link} from '#/components/Link'
 import * as ProfileCard from '#/components/ProfileCard'
@@ -15,7 +12,7 @@ import type * as bsky from '#/types/bsky'
 export function SearchProfileCard({
   profile,
   moderationOpts,
-  onPress: onPressInner,
+  onPress,
 }: {
   profile: bsky.profile.AnyProfileView
   moderationOpts: ModerationOpts
@@ -23,12 +20,6 @@ export function SearchProfileCard({
 }) {
   const t = useTheme()
   const {_} = useLingui()
-  const qc = useQueryClient()
-
-  const onPress = useCallback(() => {
-    unstableCacheProfileView(qc, profile)
-    onPressInner?.()
-  }, [qc, profile, onPressInner])
 
   return (
     <Link

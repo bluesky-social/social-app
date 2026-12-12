@@ -1,9 +1,8 @@
-import {memo, useCallback} from 'react'
+import {memo} from 'react'
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {makeProfileLink} from '#/lib/routes/links'
 import {forceLTR} from '#/lib/strings/bidi'
@@ -12,7 +11,6 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {niceDate} from '#/lib/strings/time'
 import {useProfileShadow} from '#/state/cache/profile-shadow'
-import {unstableCacheProfileView} from '#/state/queries/profile'
 import {atoms as a, useTheme, web} from '#/alf'
 import {WebOnlyInlineLinkText} from '#/components/Link'
 import {EditedIcon} from '#/components/Post/Edited'
@@ -47,15 +45,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
   const displayName = author.displayName || author.handle
   const handle = author.handle
   const profileLink = makeProfileLink(author)
-  const queryClient = useQueryClient()
   const onOpenAuthor = opts.onOpenAuthor
-  const onBeforePressAuthor = useCallback(() => {
-    unstableCacheProfileView(queryClient, author)
-    onOpenAuthor?.()
-  }, [queryClient, author, onOpenAuthor])
-  const onBeforePressPost = useCallback(() => {
-    unstableCacheProfileView(queryClient, author)
-  }, [queryClient, author])
 
   const timestampLabel = niceDate(i18n, opts.timestamp)
   const {isActive: live} = useActorStatus(author)
@@ -95,7 +85,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
               to={profileLink}
               label={_(msg`View profile`)}
               disableMismatchWarning
-              onPress={opts.linkDisabled ? undefined : onBeforePressAuthor}
+              onPress={opts.linkDisabled ? undefined : onOpenAuthor}
               style={[
                 a.text_md,
                 a.font_semi_bold,
@@ -124,7 +114,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
               label={_(msg`View profile`)}
               disableMismatchWarning
               disableUnderline
-              onPress={opts.linkDisabled ? undefined : onBeforePressAuthor}
+              onPress={opts.linkDisabled ? undefined : onOpenAuthor}
               style={[
                 a.text_md,
                 t.atoms.text_contrast_medium,
@@ -144,7 +134,6 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
               title={timestampLabel}
               disableMismatchWarning
               disableUnderline
-              onPress={opts.linkDisabled ? undefined : onBeforePressPost}
               style={[
                 a.pl_xs,
                 a.text_md,

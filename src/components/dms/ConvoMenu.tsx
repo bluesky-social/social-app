@@ -7,15 +7,13 @@ import {useQueryClient} from '@tanstack/react-query'
 
 import {type NavigationProp} from '#/lib/routes/types'
 import {type Shadow} from '#/state/cache/types'
+import {snapshotProfile} from '#/state/entities'
 import {
   useConvoQuery,
   useMarkAsReadMutation,
 } from '#/state/queries/messages/conversation'
 import {useMuteConvo} from '#/state/queries/messages/mute-conversation'
-import {
-  unstableCacheProfileView,
-  useProfileBlockMutationQueue,
-} from '#/state/queries/profile'
+import {useProfileBlockMutationQueue} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import {type ViewStyleProp} from '#/alf'
 import {atoms as a} from '#/alf'
@@ -129,7 +127,7 @@ let ConvoMenu = ({
           subject={reportSubject}
           control={reportControl}
           onAfterSubmit={() => {
-            unstableCacheProfileView(queryClient, profile)
+            snapshotProfile(queryClient, profile)
             afterReportControl.open()
           }}
         />

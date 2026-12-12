@@ -2,11 +2,9 @@ import {View} from 'react-native'
 import {plural} from '@lingui/core/macro'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {makeProfileLink} from '#/lib/routes/links'
 import {type NavigationProp} from '#/lib/routes/types'
-import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 import {useSession} from '#/state/session'
 import {atoms as a} from '#/alf'
 import {Contacts_Filled_Corner2_Rounded as ContactsIcon} from '#/components/icons/Contacts'
@@ -15,18 +13,8 @@ import {
   NotificationStarterPackSmall_Filled_Corner0_Rounded as StarterPackIcon,
   NotificationVerifiedSmall_Filled_Corner0_Rounded as CheckIcon,
 } from '#/components/icons/Notification'
-import type * as bsky from '#/types/bsky'
 import * as Item from '../Item'
 import {type NotificationOf} from '../types'
-
-/**
- * Caches a profile view before navigating to it, so the profile screen can
- * render immediately.
- */
-function useCacheProfile(profile: bsky.profile.AnyProfileView) {
-  const queryClient = useQueryClient()
-  return () => unstableCacheProfileView(queryClient, profile)
-}
 
 /**
  * Someone, or a group of people, followed the viewer.
@@ -55,7 +43,6 @@ function SingleFollowNotification({
 }) {
   const {starterPack} = notification
   const [actor] = notification.actors
-  const cacheProfile = useCacheProfile(actor)
 
   return (
     <Item.Root
@@ -63,7 +50,6 @@ function SingleFollowNotification({
       isRead={notification.isRead}
       // Lets screen readers reach the follow button
       accessible={false}
-      onBeforePress={cacheProfile}
       testID={`notification-follow-${notification.id}`}>
       <Item.Avatar profile={actor} icon={PersonPlusIcon} tone="follow" />
       <Item.Content>
@@ -181,7 +167,6 @@ export function FollowBackNotification({
   const {t: l} = useLingui()
   const {actor, starterPack} = notification
   const name = Item.useDisplayName(actor)
-  const cacheProfile = useCacheProfile(actor)
   const starterPackName = starterPack
     ? Item.getStarterPackName(starterPack)
     : undefined
@@ -195,7 +180,6 @@ export function FollowBackNotification({
           ? l`${name} followed you back via starter pack ${starterPackName}`
           : l`${name} followed you back`
       }
-      onBeforePress={cacheProfile}
       style={a.align_center}
       testID={`notification-followBack-${notification.id}`}>
       <Item.Avatar profile={actor} icon={PersonPlusIcon} tone="follow" />
@@ -224,14 +208,12 @@ export function VerifiedNotification({
   const {t: l} = useLingui()
   const {actor} = notification
   const name = Item.useDisplayName(actor)
-  const cacheProfile = useCacheProfile(actor)
 
   return (
     <Item.Root
       href={makeProfileLink(actor)}
       isRead={notification.isRead}
       label={l`${name} verified you`}
-      onBeforePress={cacheProfile}
       style={a.align_center}
       testID={`notification-verified-${notification.id}`}>
       <Item.Avatar profile={actor} icon={CheckIcon} tone="follow" />
@@ -259,14 +241,12 @@ export function UnverifiedNotification({
   const {t: l} = useLingui()
   const {actor} = notification
   const name = Item.useDisplayName(actor)
-  const cacheProfile = useCacheProfile(actor)
 
   return (
     <Item.Root
       href={makeProfileLink(actor)}
       isRead={notification.isRead}
       label={l`${name} removed their verification from your account`}
-      onBeforePress={cacheProfile}
       style={a.align_center}
       testID={`notification-unverified-${notification.id}`}>
       <Item.Avatar profile={actor} icon={CheckIcon} tone="neutral" />
@@ -293,7 +273,6 @@ export function StarterPackJoinedNotification({
   notification: NotificationOf<'starterPackJoined'>
 }) {
   const {actor, starterPack} = notification
-  const cacheProfile = useCacheProfile(actor)
 
   return (
     <Item.Root
@@ -301,7 +280,6 @@ export function StarterPackJoinedNotification({
       isRead={notification.isRead}
       // Lets screen readers reach the button and the starter pack card
       accessible={false}
-      onBeforePress={cacheProfile}
       testID={`notification-starterPackJoined-${notification.id}`}>
       <Item.Avatar profile={actor} icon={StarterPackIcon} tone="follow" />
       <Item.Content style={a.gap_sm}>
@@ -330,7 +308,6 @@ export function ContactMatchNotification({
   notification: NotificationOf<'contactMatch'>
 }) {
   const {actor} = notification
-  const cacheProfile = useCacheProfile(actor)
 
   return (
     <Item.Root
@@ -338,7 +315,6 @@ export function ContactMatchNotification({
       isRead={notification.isRead}
       // Lets screen readers reach the follow button
       accessible={false}
-      onBeforePress={cacheProfile}
       style={a.align_center}
       testID={`notification-contactMatch-${notification.id}`}>
       {/* There's no small contacts icon yet, so this is the full-size one */}

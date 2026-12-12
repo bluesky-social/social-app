@@ -2,14 +2,12 @@ import {useMemo} from 'react'
 import {AtUri} from '@atproto/syntax'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {makeProfileLink} from '#/lib/routes/links'
 import {type NavigationProp} from '#/lib/routes/types'
 import {simpleShareText} from '#/lib/sharing'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {useProfileShadow} from '#/state/cache/profile-shadow'
-import {precachePost} from '#/state/queries/post'
 import {useSession} from '#/state/session'
 import {
   Bookmark_Filled_Corner0_Rounded as BookmarkFilledIcon,
@@ -47,7 +45,6 @@ export function ShareSheetItems({
   const {hasSession} = useSession()
   const {t: l} = useLingui()
   const [devModeEnabled] = useDevMode()
-  const queryClient = useQueryClient()
   const navigation = useNavigation<NavigationProp>()
   const ax = useAnalytics()
 
@@ -172,8 +169,7 @@ export function ShareSheetItems({
       subject={subject}
       actions={actions}
       appTiles={appTiles}
-      onShare={onShare}
-      onBeforeSendToChat={() => precachePost(queryClient, postUri, post)}>
+      onShare={onShare}>
       {devModeEnabled && (
         <Menu.Group>
           <Menu.Item

@@ -3,7 +3,6 @@ import {type StyleProp, StyleSheet, View, type ViewStyle} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {moderatePost, type ModerationDecision} from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {MAX_POST_LINES} from '#/lib/constants'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
@@ -16,7 +15,6 @@ import {
   usePostShadow,
 } from '#/state/cache/post-shadow'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {unstableCacheProfileView} from '#/state/queries/profile'
 import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
@@ -103,7 +101,7 @@ function PostInner({
   showReplyLine,
   hideTopBorder,
   style,
-  onBeforePress: outerOnBeforePress,
+  onBeforePress,
 }: {
   post: Shadow<app.bsky.feed.defs.PostView>
   record: app.bsky.feed.post.Main
@@ -114,7 +112,6 @@ function PostInner({
   style?: StyleProp<ViewStyle>
   onBeforePress?: () => void
 }) {
-  const queryClient = useQueryClient()
   const t = useTheme()
   const {openComposer} = useOpenComposer()
   const [limitLines, setLimitLines] = useState(
@@ -146,11 +143,6 @@ function PostInner({
   const onPressShowMore = useCallback(() => {
     setLimitLines(false)
   }, [setLimitLines])
-
-  const onBeforePress = useCallback(() => {
-    unstableCacheProfileView(queryClient, post.author)
-    outerOnBeforePress?.()
-  }, [queryClient, post.author, outerOnBeforePress])
 
   const [hover, setHover] = useState(false)
 

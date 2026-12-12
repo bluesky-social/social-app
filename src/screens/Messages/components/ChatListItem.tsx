@@ -25,7 +25,6 @@ import {
   useMarkAsReadMutation,
 } from '#/state/queries/messages/conversation'
 import {JOIN_REQUESTS_THRESHOLD} from '#/state/queries/messages/list-join-requests'
-import {unstableCacheProfileView} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
@@ -416,9 +415,6 @@ function BaseChatItem({
 
   const onPress = useCallback(
     (e: GestureResponderEvent) => {
-      for (const member of convo.view.members) {
-        unstableCacheProfileView(queryClient, member)
-      }
       precacheConvoQuery(queryClient, convo.view)
       void decrementBadgeCount(convo.view.unreadCount)
       if (isDeletedAccount) {

@@ -3,7 +3,6 @@ import {StyleSheet, View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {type ReasonFeedSource} from '#/lib/api/feed/types'
 import {type FeedPostNumbering} from '#/lib/api/feed-manip'
@@ -18,7 +17,6 @@ import {
   type Shadow,
   usePostShadow,
 } from '#/state/cache/post-shadow'
-import {unstableCacheProfileView} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {Link} from '#/view/com/util/Link'
@@ -186,7 +184,6 @@ let FeedItemInner = ({
   onShowLess?: (interaction: app.bsky.feed.defs.Interaction) => void
 }): React.ReactNode => {
   const ax = useAnalytics()
-  const queryClient = useQueryClient()
   const {openComposer} = useOpenComposer()
   const pal = usePalette('default')
   const t = useTheme()
@@ -274,7 +271,6 @@ let FeedItemInner = ({
       logContext: 'FeedItem',
       feedDescriptor,
     })
-    unstableCacheProfileView(queryClient, post.author)
     stashPostSource({
       feedSourceInfo,
       post: {

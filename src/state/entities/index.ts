@@ -2,9 +2,15 @@ import {type QueryClient, useQueryClient} from '@tanstack/react-query'
 
 import {type PostShadow} from '#/state/cache/post-shadow'
 import {type ProfileShadow} from '#/state/cache/profile-shadow'
+import type * as bsky from '#/types/bsky'
 import {trackFetchedAt} from './fetchedAt'
 import {ShadowTable} from './ShadowTable'
-import {createSnapshots, ingest, type Snapshots} from './snapshots'
+import {
+  createSnapshots,
+  ingest,
+  ingestProfile,
+  type Snapshots,
+} from './snapshots'
 import {ToggleQueue} from './ToggleQueue'
 
 export type EntityStore = {
@@ -48,4 +54,17 @@ export function getEntityStore(queryClient: QueryClient): EntityStore {
 
 export function useEntityStore() {
   return getEntityStore(useQueryClient())
+}
+
+/**
+ * For profiles that didn't come from a query (e.g. chat members from the convo
+ * agent), so their profile screen has something to show while it loads. Query
+ * data is snapshotted automatically. Never replaces a fetched copy, since it
+ * carries no fetch time.
+ */
+export function snapshotProfile(
+  queryClient: QueryClient,
+  profile: bsky.profile.AnyProfileView,
+) {
+  ingestProfile(getEntityStore(queryClient).snapshots, profile)
 }

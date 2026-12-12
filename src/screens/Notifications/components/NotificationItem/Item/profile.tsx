@@ -9,7 +9,6 @@ import Animated, {FadeIn, useReducedMotion} from 'react-native-reanimated'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {HITSLOP_10} from '#/lib/constants'
 import {useRequireEmailVerification} from '#/lib/hooks/useRequireEmailVerification'
@@ -21,7 +20,6 @@ import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useGetConvoForMembers} from '#/state/queries/messages/get-convo-for-members'
 import {useProfileFollowMutationQueue} from '#/state/queries/profile'
-import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 import {useSession} from '#/state/session'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, tokens, useTheme} from '#/alf'
@@ -599,7 +597,6 @@ export function ActorListItem({
   const t = useTheme()
   const {hover, hoverProps, setSuppressed} = useRowHover()
   const {t: l} = useLingui()
-  const queryClient = useQueryClient()
   const moderationOpts = useModerationOpts()
   const moderation = moderationOpts
     ? moderateProfile(profile, moderationOpts)
@@ -639,10 +636,7 @@ export function ActorListItem({
           accessibilityRole="link"
           accessibilityLabel={l`Go to ${name}’s profile`}
           accessibilityHint=""
-          onPress={event => {
-            unstableCacheProfileView(queryClient, profile)
-            onPress(event)
-          }}
+          onPress={onPress}
           style={[a.flex_1, a.flex_row, a.align_center, a.gap_sm]}>
           <PreviewableUserAvatar
             size={ACTOR_AVATAR_SIZE}

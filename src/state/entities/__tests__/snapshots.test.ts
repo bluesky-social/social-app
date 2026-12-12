@@ -2,7 +2,7 @@ import {QueryClient} from '@tanstack/react-query'
 
 import {type app} from '#/lexicons'
 import {getFetchedAt, stampFetchedAt} from '../fetchedAt'
-import {getEntityStore} from '../index'
+import {getEntityStore, snapshotProfile} from '../index'
 import {getPostSnapshot, getProfileSnapshot} from '../snapshots'
 
 const URI = 'at://did:plc:alice/app.bsky.feed.post/1'
@@ -88,5 +88,27 @@ describe('snapshots', () => {
     }
     expect(snapshots.posts.get('at://x/app.bsky.feed.post/1')).toBeUndefined()
     expect(snapshots.posts.get('at://x/app.bsky.feed.post/3')).toBeDefined()
+  })
+
+  it('fills gaps with profiles from outside queries without replacing fetched ones', () => {
+    const {queryClient, snapshots} = setup()
+    snapshotProfile(queryClient, {did: 'did:plc:carol', handle: 'carol.test'})
+    expect(getProfileSnapshot(snapshots, 'carol.test')?.did).toBe(
+      'did:plc:carol',
+    )
+
+    queryClient.setQueryData(['profile'], {
+      did: 'did:plc:alice',
+      handle: 'alice.test',
+      displayName: 'Fetched',
+    })
+    snapshotProfile(queryClient, {
+      did: 'did:plc:alice',
+      handle: 'alice.test',
+      displayName: 'From chat',
+    })
+    expect(getProfileSnapshot(snapshots, 'did:plc:alice')?.displayName).toBe(
+      'Fetched',
+    )
   })
 })
