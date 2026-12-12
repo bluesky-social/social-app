@@ -111,4 +111,13 @@ describe('snapshots', () => {
       'Fetched',
     )
   })
+
+  it('stops resolving a handle once its account moves to another', () => {
+    const {queryClient, snapshots} = setup()
+    queryClient.setQueryData(['a'], {did: 'did:plc:alice', handle: 'old.test'})
+    queryClient.setQueryData(['b'], {did: 'did:plc:alice', handle: 'new.test'})
+
+    expect(getProfileSnapshot(snapshots, 'old.test')).toBeUndefined()
+    expect(getProfileSnapshot(snapshots, 'new.test')?.did).toBe('did:plc:alice')
+  })
 })

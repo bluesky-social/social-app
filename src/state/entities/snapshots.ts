@@ -44,8 +44,26 @@ export function ingestProfile(
   snapshots: Snapshots,
   profile: bsky.profile.AnyProfileView,
 ) {
-  snapshots.profiles.put(profile.did, profile)
-  snapshots.handles.set(profile.handle, profile.did)
+  const stored = snapshots.profiles.put(profile.did, profile)
+  const {handles} = snapshots
+  handles.delete(stored.handle)
+  handles.set(stored.handle, stored.did)
+  if (handles.size > HANDLES_LIMIT) {
+    const oldest = handles.keys().next().value
+    if (oldest !== undefined) handles.delete(oldest)
+  }
+}
+
+const HANDLES_LIMIT = 2000
+
+/*
+ * Handles move between accounts, so a mapping only counts while the stored
+ * profile for that DID still has the handle.
+ */
+function resolveHandle(snapshots: Snapshots, handle: string) {
+  const did = snapshots.handles.get(handle)
+  if (!did) return undefined
+  return snapshots.profiles.get(did)?.handle === handle ? did : undefined
 }
 
 export function getPostSnapshot(snapshots: Snapshots, uri: string) {
@@ -56,7 +74,7 @@ export function getPostSnapshot(snapshots: Snapshots, uri: string) {
     return undefined
   }
   if (!urip.host.startsWith('did:')) {
-    const did = snapshots.handles.get(urip.host)
+    const did = resolveHandle(snapshots, urip.host)
     if (!did) return undefined
     urip.host = did as typeof urip.host
   }
@@ -66,7 +84,7 @@ export function getPostSnapshot(snapshots: Snapshots, uri: string) {
 export function getProfileSnapshot(snapshots: Snapshots, didOrHandle: string) {
   const did = didOrHandle.startsWith('did:')
     ? didOrHandle
-    : snapshots.handles.get(didOrHandle)
+    : resolveHandle(snapshots, didOrHandle)
   return did ? snapshots.profiles.get(did) : undefined
 }
 
