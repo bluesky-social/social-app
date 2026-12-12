@@ -125,17 +125,22 @@ describe('fetchedAt', () => {
     expect(getFetchedAt(newPage.posts[0])).toBe(2)
   })
 
-  it('stamps query results with their dataUpdatedAt', async () => {
+  it('stamps query results with when the request started', async () => {
+    let now = 1000
+    const spy = jest.spyOn(Date, 'now').mockImplementation(() => now)
     const queryClient = new QueryClient()
     trackFetchedAt(queryClient)
     const post = {uri: 'at://post', author: {did: 'did:plc:a'}}
     await queryClient.fetchQuery({
       queryKey: ['feed'],
-      queryFn: () => ({posts: [post]}),
+      queryFn: () => {
+        now = 2000
+        return {posts: [post]}
+      },
     })
-    const {dataUpdatedAt} = queryClient.getQueryState(['feed'])!
-    expect(getFetchedAt(post)).toBe(dataUpdatedAt)
-    expect(getFetchedAt(post.author)).toBe(dataUpdatedAt)
+    spy.mockRestore()
+    expect(getFetchedAt(post)).toBe(1000)
+    expect(getFetchedAt(post.author)).toBe(1000)
   })
 
   it('stamps responses with when the request started, not when it landed', async () => {
