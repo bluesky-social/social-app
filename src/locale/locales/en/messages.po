@@ -802,11 +802,11 @@ msgstr "{handle} can’t be messaged"
 msgid "{hiddenCount, plural, one {See # more} other {See # more}}"
 msgstr "{hiddenCount, plural, one {See # more} other {See # more}}"
 
-#: src/features/liveNow/utils.ts:40
+#: src/features/liveNow/utils.ts:39
 msgid "{hours, plural, one {# hour {minutesString}} other {# hours {minutesString}}}"
 msgstr ""
 
-#: src/features/liveNow/utils.ts:44
+#: src/features/liveNow/utils.ts:43
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:84
 msgid "{hours, plural, one {# hour} other {# hours}}"
 msgstr ""
@@ -907,7 +907,7 @@ msgstr "{MAX_PRONOUNS, plural, other {Pronouns can be up to # characters.}}"
 msgid "{memberCount}/{memberLimit}"
 msgstr "{memberCount}/{memberLimit}"
 
-#: src/features/liveNow/utils.ts:35
+#: src/features/liveNow/utils.ts:34
 msgid "{minutes, plural, one {# minute} other {# minutes}}"
 msgstr ""
 
@@ -7276,8 +7276,8 @@ msgstr ""
 msgid "Glorification of violence"
 msgstr ""
 
-#: src/components/dialogs/LinkWarning.tsx:127
-#: src/components/dialogs/LinkWarning.tsx:133
+#: src/components/dialogs/LinkWarning.tsx:128
+#: src/components/dialogs/LinkWarning.tsx:134
 #: src/components/Layout/Header/index.tsx:146
 #: src/components/moderation/ScreenHider.tsx:158
 #: src/components/moderation/ScreenHider.tsx:169
@@ -8604,8 +8604,8 @@ msgstr "Leave group chat"
 msgid "Leave this group chat"
 msgstr "Leave this group chat"
 
-#: src/components/dialogs/LinkWarning.tsx:83
-#: src/components/dialogs/LinkWarning.tsx:91
+#: src/components/dialogs/LinkWarning.tsx:84
+#: src/components/dialogs/LinkWarning.tsx:92
 msgid "Leaving Bluesky"
 msgstr ""
 
@@ -9117,7 +9117,7 @@ msgstr "Make narrow"
 msgid "Make one for me"
 msgstr ""
 
-#: src/components/dialogs/LinkWarning.tsx:101
+#: src/components/dialogs/LinkWarning.tsx:102
 msgid "Make sure this is where you intend to go!"
 msgstr ""
 
@@ -10851,7 +10851,7 @@ msgid "Opens image picker"
 msgstr ""
 
 #. placeholder {0}: link?.href ?? ''
-#: src/components/dialogs/LinkWarning.tsx:113
+#: src/components/dialogs/LinkWarning.tsx:114
 msgid "Opens link {0}"
 msgstr ""
 
@@ -11687,11 +11687,11 @@ msgstr ""
 msgid "Posts, Replies"
 msgstr "Posts, Replies"
 
-#: src/components/dialogs/LinkWarning.tsx:89
+#: src/components/dialogs/LinkWarning.tsx:90
 msgid "Potentially misleading link"
 msgstr ""
 
-#: src/components/dialogs/LinkWarning.tsx:82
+#: src/components/dialogs/LinkWarning.tsx:83
 msgid "Potentially misleading link warning"
 msgstr ""
 
@@ -13884,8 +13884,8 @@ msgstr "Share image"
 msgid "Share invite link"
 msgstr "Share invite link"
 
-#: src/components/dialogs/LinkWarning.tsx:112
-#: src/components/dialogs/LinkWarning.tsx:120
+#: src/components/dialogs/LinkWarning.tsx:113
+#: src/components/dialogs/LinkWarning.tsx:121
 #: src/components/StarterPack/ShareDialog.tsx:116
 #: src/components/StarterPack/ShareDialog.tsx:125
 #: src/features/inviteFriends/components/ActionButtons.tsx:28
@@ -15755,7 +15755,7 @@ msgstr ""
 msgid "This link can’t be added. It goes to a site that’s blocked on Bluesky."
 msgstr "This link can’t be added. It goes to a site that’s blocked on Bluesky."
 
-#: src/components/dialogs/LinkWarning.tsx:95
+#: src/components/dialogs/LinkWarning.tsx:96
 msgid "This link is taking you to the following website:"
 msgstr ""
 
@@ -15854,7 +15854,7 @@ msgstr "This screen is only available for group conversations."
 msgid "This service has not provided terms of service or a privacy policy."
 msgstr ""
 
-#: src/features/liveNow/index.tsx:199
+#: src/features/liveNow/index.tsx:207
 msgid "This service is not supported while the Live feature is in beta. Allowed services: {formatted}."
 msgstr ""
 
@@ -17299,8 +17299,8 @@ msgstr ""
 msgid "Visit {0} on {1}"
 msgstr "Visit {0} on {1}"
 
-#: src/components/dialogs/LinkWarning.tsx:112
-#: src/components/dialogs/LinkWarning.tsx:122
+#: src/components/dialogs/LinkWarning.tsx:113
+#: src/components/dialogs/LinkWarning.tsx:123
 #: src/components/Post/Embed/AtCard/index.tsx:185
 msgid "Visit site"
 msgstr ""
@@ -17909,7 +17909,7 @@ msgstr ""
 msgid "You are Live"
 msgstr ""
 
-#: src/features/liveNow/index.tsx:377
+#: src/features/liveNow/index.tsx:385
 msgid "You are no longer live"
 msgstr ""
 
@@ -17921,7 +17921,7 @@ msgstr ""
 msgid "You are not following anyone yet"
 msgstr ""
 
-#: src/features/liveNow/index.tsx:320
+#: src/features/liveNow/index.tsx:328
 msgid "You are now live!"
 msgstr ""
 
