@@ -105,3 +105,255 @@ index 8448ad3fa53872d81a765cb8f3428fbf25b2b1da..0382abbdd19fa72a80f28d95616c0476
      };
    }
  
+diff --git a/lib/module/component/LayoutAnimationConfig.js b/lib/module/component/LayoutAnimationConfig.js
+index 7752495970a895d5d75bceed62c92c56d6f6656d..5bb1c73f7d18544fd7111a15401e0a638310de36 100644
+--- a/lib/module/component/LayoutAnimationConfig.js
++++ b/lib/module/component/LayoutAnimationConfig.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ import { Children, cloneElement, Component, createContext, Fragment, isValidElement, useEffect, useRef } from 'react';
++import { IS_WEB } from "../common/index.js";
+ import { setShouldAnimateExitingForTag } from "../core.js";
+ import { getViewTagFromInstance } from "../createAnimatedComponent/getViewInfo.js";
+ import { findNodeHandle } from '../platformFunctions/findNodeHandle';
+@@ -8,6 +9,11 @@ import { mergeRefs } from "../reactUtils.js";
+ import { jsx as _jsx } from "react/jsx-runtime";
+ export const SkipEnteringContext = /*#__PURE__*/createContext(null);
+ 
++// Web only. Tells whether a `LayoutAnimationConfig` with `skipExiting` above
++// the component is being unmounted. It unmounts before its descendants, so they
++// can check this when they unmount.
++export const SkipExitingContext = /*#__PURE__*/createContext(null);
++
+ // skipEntering - don't animate entering of children on wrapper mount
+ // skipExiting - don't animate exiting of children on wrapper unmount
+ 
+@@ -39,7 +45,10 @@ function SkipEntering(props) {
+  * @see https://docs.swmansion.com/react-native-reanimated/docs/layout-animations/layout-animation-config/
+  */
+ export class LayoutAnimationConfig extends Component {
++  static contextType = SkipExitingContext;
+   _childInstance = null;
++  _isUnmountingWithSkipExiting = false;
++  _shouldSkipExiting = () => this._isUnmountingWithSkipExiting || (this.context?.() ?? false);
+   _setChildInstance = instance => {
+     this._childInstance = instance;
+   };
+@@ -54,7 +63,8 @@ export class LayoutAnimationConfig extends Component {
+     return getViewTagFromInstance(this._childInstance) ?? -1;
+   }
+   getMaybeWrappedChildren() {
+-    return Children.count(this.props.children) > 1 && this.props.skipExiting ? Children.map(this.props.children, child => /*#__PURE__*/_jsx(LayoutAnimationConfig, {
++    // On web, `SkipExitingContext` reaches every child, so they need no wrappers.
++    return !IS_WEB && Children.count(this.props.children) > 1 && this.props.skipExiting ? Children.map(this.props.children, child => /*#__PURE__*/_jsx(LayoutAnimationConfig, {
+       skipExiting: true,
+       children: child
+     })) : this.getMaybeRefTrackedChild();
+@@ -78,13 +88,26 @@ export class LayoutAnimationConfig extends Component {
+       }
+     }
+   }
++  componentDidMount() {
++    // StrictMode unmounts and mounts again on the first mount.
++    this._isUnmountingWithSkipExiting = false;
++  }
+   componentWillUnmount() {
+     if (this.props.skipExiting !== undefined) {
++      this._isUnmountingWithSkipExiting = this.props.skipExiting;
+       this.setShouldAnimateExiting();
+     }
+   }
+   render() {
+-    const children = this.getMaybeWrappedChildren();
++    let children = this.getMaybeWrappedChildren();
++    if (IS_WEB) {
++      // Rendered even without `skipExiting`, so that setting it later doesn't
++      // remount the children.
++      children = /*#__PURE__*/_jsx(SkipExitingContext, {
++        value: this._shouldSkipExiting,
++        children: children
++      });
++    }
+     if (this.props.skipEntering === undefined) {
+       return children;
+     }
+diff --git a/lib/module/createAnimatedComponent/AnimatedComponent.js b/lib/module/createAnimatedComponent/AnimatedComponent.js
+index c61c8dd2b55f1b00247e2d3441277594d1a466c7..0c0ed81d0f66d90359a531df38a004a7d4b8f8eb 100644
+--- a/lib/module/createAnimatedComponent/AnimatedComponent.js
++++ b/lib/module/createAnimatedComponent/AnimatedComponent.js
+@@ -4,7 +4,7 @@ import { Fragment } from 'react';
+ import { maybeBuild } from "../animationBuilder.js";
+ import { logger } from "../common/index.js";
+ import { LayoutAnimationType } from "../commonTypes.js";
+-import { SkipEnteringContext } from "../component/LayoutAnimationConfig.js";
++import { SkipEnteringContext, SkipExitingContext } from "../component/LayoutAnimationConfig.js";
+ import ReanimatedAnimatedComponent from '../css/component/AnimatedComponent';
+ import { getStaticFeatureFlag } from "../featureFlags/index.js";
+ import { SharedTransition } from "../layoutReanimation/SharedTransition.js";
+@@ -34,6 +34,7 @@ export default class AnimatedComponent extends ReanimatedAnimatedComponent {
+   };
+   _InlinePropManager = new InlinePropManager();
+   _PropsFilter = new PropsFilter();
++  _shouldSkipExiting = null;
+   static contextType = SkipEnteringContext;
+   reanimatedID = id++;
+   constructor(ChildComponent, props, displayName, options) {
+@@ -96,6 +97,9 @@ export default class AnimatedComponent extends ReanimatedAnimatedComponent {
+     }
+     const exiting = this.props.exiting;
+     if (this._componentDOMRef && exiting) {
++      if (this._shouldSkipExiting?.()) {
++        return;
++      }
+       if (getReducedMotionFromConfig(exiting)) {
+         exiting.callbackV?.(true);
+         return;
+@@ -273,7 +277,13 @@ export default class AnimatedComponent extends ReanimatedAnimatedComponent {
+       forwardedRef: _forwardedRef,
+       ...childProps
+     } = filteredProps;
+-    return super.render(childProps);
++    // A class can only have one `contextType`, which is `SkipEnteringContext`.
++    return /*#__PURE__*/_jsx(SkipExitingContext.Consumer, {
++      children: shouldSkipExiting => {
++        this._shouldSkipExiting = shouldSkipExiting;
++        return super.render(childProps);
++      }
++    });
+   }
+ }
+ //# sourceMappingURL=AnimatedComponent.js.map
+\ No newline at end of file
+diff --git a/src/component/LayoutAnimationConfig.tsx b/src/component/LayoutAnimationConfig.tsx
+index 5cadf2fddd004e42a09dde4c4798857cf0334312..85e3b209df3c958afcb9a3ec4dfdf0cad4b66901 100644
+--- a/src/component/LayoutAnimationConfig.tsx
++++ b/src/component/LayoutAnimationConfig.tsx
+@@ -11,6 +11,7 @@ import {
+   useRef,
+ } from 'react';
+ 
++import { IS_WEB } from '../common';
+ import { setShouldAnimateExitingForTag } from '../core';
+ import type { InstanceWithViewTag } from '../createAnimatedComponent/getViewInfo';
+ import { getViewTagFromInstance } from '../createAnimatedComponent/getViewInfo';
+@@ -20,6 +21,11 @@ import { mergeRefs } from '../reactUtils';
+ export const SkipEnteringContext =
+   createContext<React.RefObject<boolean> | null>(null);
+ 
++// Web only. Tells whether a `LayoutAnimationConfig` with `skipExiting` above
++// the component is being unmounted. It unmounts before its descendants, so they
++// can check this when they unmount.
++export const SkipExitingContext = createContext<(() => boolean) | null>(null);
++
+ // skipEntering - don't animate entering of children on wrapper mount
+ // skipExiting - don't animate exiting of children on wrapper unmount
+ interface LayoutAnimationConfigProps {
+@@ -59,7 +65,12 @@ function SkipEntering(props: { shouldSkip: boolean; children: ReactNode }) {
+  * @see https://docs.swmansion.com/react-native-reanimated/docs/layout-animations/layout-animation-config/
+  */
+ export class LayoutAnimationConfig extends Component<LayoutAnimationConfigProps> {
++  static contextType = SkipExitingContext;
++  context!: React.ContextType<typeof SkipExitingContext>;
+   _childInstance: InstanceWithViewTag | null = null;
++  _isUnmountingWithSkipExiting = false;
++  _shouldSkipExiting = () =>
++    this._isUnmountingWithSkipExiting || (this.context?.() ?? false);
+   _mergedRef?: RefCallback<InstanceWithViewTag>;
+   _mergedRefSource?: Ref<InstanceWithViewTag>;
+ 
+@@ -80,7 +91,10 @@ export class LayoutAnimationConfig extends Component<LayoutAnimationConfigProps>
+   }
+ 
+   getMaybeWrappedChildren() {
+-    return Children.count(this.props.children) > 1 && this.props.skipExiting
++    // On web, `SkipExitingContext` reaches every child, so they need no wrappers.
++    return !IS_WEB &&
++      Children.count(this.props.children) > 1 &&
++      this.props.skipExiting
+       ? Children.map(this.props.children, (child) => (
+           <LayoutAnimationConfig skipExiting>{child}</LayoutAnimationConfig>
+         ))
+@@ -113,14 +127,30 @@ export class LayoutAnimationConfig extends Component<LayoutAnimationConfigProps>
+     }
+   }
+ 
++  componentDidMount(): void {
++    // StrictMode unmounts and mounts again on the first mount.
++    this._isUnmountingWithSkipExiting = false;
++  }
++
+   componentWillUnmount(): void {
+     if (this.props.skipExiting !== undefined) {
++      this._isUnmountingWithSkipExiting = this.props.skipExiting;
+       this.setShouldAnimateExiting();
+     }
+   }
+ 
+   render(): ReactNode {
+-    const children = this.getMaybeWrappedChildren();
++    let children = this.getMaybeWrappedChildren();
++
++    if (IS_WEB) {
++      // Rendered even without `skipExiting`, so that setting it later doesn't
++      // remount the children.
++      children = (
++        <SkipExitingContext value={this._shouldSkipExiting}>
++          {children}
++        </SkipExitingContext>
++      );
++    }
+ 
+     if (this.props.skipEntering === undefined) {
+       return children;
+diff --git a/src/createAnimatedComponent/AnimatedComponent.tsx b/src/createAnimatedComponent/AnimatedComponent.tsx
+index b77b1830b1014c7b77d80aa232223ec9d9a983af..d7634c01d556f3c85e511cd9db59be82cdf4685e 100644
+--- a/src/createAnimatedComponent/AnimatedComponent.tsx
++++ b/src/createAnimatedComponent/AnimatedComponent.tsx
+@@ -6,7 +6,10 @@ import { maybeBuild } from '../animationBuilder';
+ import { logger } from '../common';
+ import type { StyleProps } from '../commonTypes';
+ import { LayoutAnimationType } from '../commonTypes';
+-import { SkipEnteringContext } from '../component/LayoutAnimationConfig';
++import {
++  SkipEnteringContext,
++  SkipExitingContext,
++} from '../component/LayoutAnimationConfig';
+ import ReanimatedAnimatedComponent from '../css/component/AnimatedComponent';
+ import { getStaticFeatureFlag } from '../featureFlags';
+ import { type BaseAnimationBuilder } from '../layoutReanimation';
+@@ -69,6 +72,7 @@ export default class AnimatedComponent
+   _PropsFilter = new PropsFilter();
+   _NativeEventsManager?: INativeEventsManager;
+   _hasWarnedAboutLayoutAnimationStyleOverwriting?: boolean;
++  _shouldSkipExiting: React.ContextType<typeof SkipExitingContext> = null;
+   static contextType = SkipEnteringContext;
+   context!: React.ContextType<typeof SkipEnteringContext>;
+   reanimatedID = id++;
+@@ -164,6 +168,10 @@ export default class AnimatedComponent
+     const exiting = this.props.exiting;
+ 
+     if (this._componentDOMRef && exiting) {
++      if (this._shouldSkipExiting?.()) {
++        return;
++      }
++
+       if (getReducedMotionFromConfig(exiting as CustomConfig)) {
+         (exiting as BaseAnimationBuilder).callbackV?.(true);
+         return;
+@@ -434,6 +442,14 @@ export default class AnimatedComponent
+ 
+     const { forwardedRef: _forwardedRef, ...childProps } = filteredProps;
+ 
+-    return super.render(childProps);
++    // A class can only have one `contextType`, which is `SkipEnteringContext`.
++    return (
++      <SkipExitingContext.Consumer>
++        {(shouldSkipExiting) => {
++          this._shouldSkipExiting = shouldSkipExiting;
++          return super.render(childProps);
++        }}
++      </SkipExitingContext.Consumer>
++    );
+   }
+ }

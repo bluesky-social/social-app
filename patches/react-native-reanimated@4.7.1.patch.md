@@ -44,3 +44,31 @@ The changelog fragment from the PR is left out, because it is not part of the
 published package.
 
 Remove once we upgrade to a Reanimated release that includes the PR.
+
+## Web: honor `LayoutAnimationConfig` `skipExiting`
+
+Backports https://github.com/software-mansion/react-native-reanimated/pull/11808.
+Repro: https://github.com/mozzius/reanimated-web-skip-exiting-repro
+
+On web, `skipExiting` did nothing: `setShouldAnimateExitingForTag` is a no-op
+there, so children still ran their exiting animations when the config
+unmounted. Each one clones its element into its `offsetParent` and reads layout
+during unmount. In the feed, the suggested follows interstitial wraps its cards
+in `<LayoutAnimationConfig skipExiting>`, and the web list virtualizer unmounts
+it while scrolling, which made the feed jump (APP-4203).
+
+The fix passes a `SkipExitingContext` down from the config. The config unmounts
+before its descendants, so an animated component checks the context in its own
+`componentWillUnmount` and skips the exiting animation.
+
+The patch touches both `src/` and `lib/module/`, because Metro web resolves the
+compiled `lib/module` through the `module` field, while Jest and native use
+`src`:
+
+- `component/LayoutAnimationConfig`
+- `createAnimatedComponent/AnimatedComponent`
+
+The changelog fragment and the tests from the PR are left out, because they
+are not part of the published package.
+
+Remove once we upgrade to a Reanimated release that includes the PR.
