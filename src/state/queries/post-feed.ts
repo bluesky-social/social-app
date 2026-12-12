@@ -375,9 +375,15 @@ function buildFeedPostSlice(
   for (let i = 0; i < posts.length; i++) {
     const ignoreFilter = posts[i].author.did === ignoreFilterFor
     if (ignoreFilter) {
-      // remove mutes to avoid confused UIs
-      moderations[i].causes = moderations[i].causes.filter(
-        cause => cause.type !== 'muted',
+      /*
+       * Remove mutes to avoid confused UIs. A copy, because the decision is
+       * cached on the enhanced post.
+       */
+      const decision = moderations[i]
+      moderations[i] = Object.assign(
+        Object.create(Object.getPrototypeOf(decision)) as ModerationDecision,
+        decision,
+        {causes: decision.causes.filter(cause => cause.type !== 'muted')},
       )
     }
     if (!ignoreFilter && moderations[i].ui('contentList').filter) {
