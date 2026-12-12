@@ -421,6 +421,16 @@ is a good canonical reference (it uses `createQueryKey`, matching key roots,
   handle typed XRPC errors specifically (e.g. `err instanceof SomeNsid.SomeError`),
   and send unexpected errors to `logger.error('...', {safeMessage: error})`.
 
+### Posts and Profiles (Enhancer)
+
+Read posts and profiles through `useEnhancer()` from `#/lib/enhance`. Pass
+`select: enhance.profile` (or `enhance.posts`, `enhance.paginated.posts`...)
+to the query. You get objects with the viewer's likes, follows and mutes
+applied, `moderation` attached, and actions as methods (`post.like()`,
+`profile.follow()`). Don't use `usePostShadow`, `useProfileShadow` or the
+`use*MutationQueue` hooks in new code (lint blocks them). Never spread an
+enhanced object. Recipes and rules: `src/lib/enhance/README.md`.
+
 ### Preferences (React Context)
 
 Boolean/simple UI preferences are exposed as paired hooks from `#/state/preferences`,
