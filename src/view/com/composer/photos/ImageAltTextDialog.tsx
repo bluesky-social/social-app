@@ -6,6 +6,7 @@ import {useLingui} from '@lingui/react'
 import {Plural, Trans} from '@lingui/react/macro'
 
 import {MAX_ALT_TEXT} from '#/lib/constants'
+import {isIMEComposing} from '#/lib/ime'
 import {enforceLen} from '#/lib/strings/helpers'
 import {type ComposerImage} from '#/state/gallery'
 import {AltTextCounterWrapper} from '#/view/com/composer/AltTextCounterWrapper'
@@ -84,8 +85,6 @@ const ImageAltTextInner = ({
 
   return (
     <Dialog.ScrollableInner label={_(msg`Add alt text`)}>
-      <Dialog.Close />
-
       <View>
         {/* vertical space is too precious - gets scrolled out of the way anyway */}
         {IS_WEB && (
@@ -125,6 +124,23 @@ const ImageAltTextInner = ({
                 multiline
                 autoFocus
                 scrollEnabled={false}
+                onKeyPress={e => {
+                  const {nativeEvent} = e
+                  if (IS_WEB && isIMEComposing(nativeEvent)) {
+                    return
+                  }
+
+                  if (
+                    IS_WEB &&
+                    nativeEvent.key === 'Enter' &&
+                    (('ctrlKey' in nativeEvent && nativeEvent.ctrlKey) ||
+                      ('metaKey' in nativeEvent && nativeEvent.metaKey))
+                  ) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    control.close()
+                  }
+                }}
               />
             </TextField.Root>
           </View>
@@ -167,6 +183,7 @@ const ImageAltTextInner = ({
           </Button>
         </AltTextCounterWrapper>
       </View>
+      <Dialog.Close />
     </Dialog.ScrollableInner>
   )
 }

@@ -10,6 +10,7 @@ import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {makeProfileLink} from '#/lib/routes/links'
 import {countLines} from '#/lib/strings/helpers'
 import {
+  getShadowedPostRecord,
   POST_TOMBSTONE,
   type Shadow,
   usePostShadow,
@@ -51,12 +52,13 @@ export function Post({
   onBeforePress?: () => void
 }) {
   const moderationOpts = useModerationOpts()
-  const record = useMemo<app.bsky.feed.post.Main | undefined>(
-    () =>
-      bsky.matches(app.bsky.feed.post, post.record) ? post.record : undefined,
-    [post],
-  )
   const postShadowed = usePostShadow(post)
+  const record = useMemo<app.bsky.feed.post.Main | undefined>(() => {
+    if (!bsky.matches(app.bsky.feed.post, post.record)) return undefined
+    return postShadowed === POST_TOMBSTONE
+      ? post.record
+      : getShadowedPostRecord(postShadowed, post.record)
+  }, [post, postShadowed])
   const richText = useMemo(
     () =>
       record
@@ -206,7 +208,9 @@ function PostInner({
               author={post.author}
               moderation={moderation}
               timestamp={post.indexedAt}
+              editedAt={post.editedAt}
               postHref={itemHref}
+              postUri={post.uri}
             />
             {replyAuthorDid !== '' && (
               <PostRepliedTo parentAuthor={replyAuthorDid} />

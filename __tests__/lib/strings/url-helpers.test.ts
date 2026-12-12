@@ -1,4 +1,5 @@
 import {describe, expect, it} from '@jest/globals'
+import * as tldts from 'tldts'
 
 import {
   getChatInviteCodeFromUrl,
@@ -140,12 +141,18 @@ describe('splitApexDomain', () => {
     ['foo.example.nonsense', '', 'foo.example.nonsense'],
     ['foo.bar.example.nonsense', '', 'foo.bar.example.nonsense'],
     ['example.com.example.com', 'example.com.', 'example.com'],
+    ['foo.github.io', '', 'foo.github.io'],
+    ['a.b.foo.github.io', 'a.b.', 'foo.github.io'],
+    ['paypal.com.evil.co.uk', 'paypal.com.', 'evil.co.uk'],
+    ['www.xn--n3h.com', 'www.', 'xn--n3h.com'],
+    ['127.0.0.1', '', '127.0.0.1'],
+    ['localhost', '', 'localhost'],
   ]
 
   it.each(cases)(
     'given input uri %p, returns %p,%p',
     (str, expected1, expected2) => {
-      const output = splitApexDomain(str)
+      const output = splitApexDomain(str, tldts)
       expect(output[0]).toEqual(expected1)
       expect(output[1]).toEqual(expected2)
     },

@@ -17,8 +17,9 @@ import {findProfiles, mapExploreProfiles} from './mapProfiles'
 export const useAtmosphereExploreQueryRoot = 'useAtmosphereExploreQuery'
 
 /**
- * The Explore tab's data, with profile shadows applied in `select` so mutes
- * and blocks made elsewhere re-filter it without a refetch.
+ * The Explore endpoint's data, which feeds the Activity tab's interstitials.
+ * Profile shadows apply in `select`, so mutes and blocks made elsewhere
+ * re-filter it without a refetch.
  */
 export function useAtmosphereExploreQuery() {
   const client = useAppviewClient()

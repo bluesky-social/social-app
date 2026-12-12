@@ -49,7 +49,13 @@ export type OnPostSuccessData =
   | undefined
 
 export type ComposerLogContext =
-  'Fab' | 'PostReply' | 'QuotePost' | 'ProfileFeed' | 'Deeplink' | 'Other'
+  | 'Fab'
+  | 'PostReply'
+  | 'QuotePost'
+  | 'ProfileFeed'
+  | 'Deeplink'
+  | 'Hashtag'
+  | 'Other'
 
 export interface ComposerOpts {
   replyTo?: ComposerOptsPostRef
@@ -68,6 +74,11 @@ export interface ComposerOpts {
   videoUri?: {uri: string; width: number; height: number}
   openGallery?: boolean
   logContext?: ComposerLogContext
+  /**
+   * A post of the viewer's to edit. Opens the edit composer instead, and the
+   * other options are ignored.
+   */
+  editPost?: app.bsky.feed.defs.PostView
 }
 
 type StateContext = ComposerOpts | undefined

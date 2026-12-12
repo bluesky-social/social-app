@@ -2,18 +2,19 @@
  * Types only, so `#/analytics/metrics/types` can import them.
  */
 
-/** The Atmosphere screen's tabs, in pager order. */
-export type AtmosphereTab = 'discover' | 'following' | 'explore' | 'apps'
+/**
+ * The Atmosphere screen's tabs. `'combined'` is the Activity tab, named after
+ * the feed it replaced; the value is kept so analytics stay comparable.
+ */
+export type AtmosphereTab = 'combined' | 'apps'
 
 /**
  * Where in Atmosphere an event happened:
  * - `tab`: one of the Atmosphere screen's tabs.
- * - `activityList`: the activity list opened from a card's "View all".
- * - `photoDialog`: the photo dialog opened from a gallery card.
+ * - `activityList`: the activity list opened from a grouped content count.
  * - `appDialog`: the details dialog opened from an Apps tab card.
  */
-export type AtmosphereSurface =
-  'tab' | 'activityList' | 'photoDialog' | 'appDialog'
+export type AtmosphereSurface = 'tab' | 'activityList' | 'appDialog'
 
 export type AtmosphereMetricContext = {
   /**
@@ -25,7 +26,7 @@ export type AtmosphereMetricContext = {
 }
 
 /**
- * Details for Explore's featured apps and the Apps directory. App cards do
+ * Details for the featured apps interstitial and the Apps directory. App cards do
  * not log impressions; these events count actions, not people who saw the card.
  */
 export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
@@ -35,20 +36,22 @@ export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
   appUrl?: string
   /** The app's own category key, e.g. `writing`, if any. */
   appCategory?: string
-  /** 0-based, in Explore's featured apps or the Apps tab's filtered list. */
+  /** 0-based, in the featured apps or the Apps tab's filtered list. */
   position: number
   /**
-   * Whether the card shows social proof: people you follow who also follow the
-   * app's Bluesky profile.
+   * Whether the card shows social proof: the app's follower count and/or
+   * people you follow who also follow its Bluesky profile.
    */
   hasSocialProof: boolean
   /** Apps tab only: the category filter in use, e.g. `all`. */
   selectedCategory?: string
 }
 
-/** Explore's sections of featured apps and content. */
-export type AtmosphereExploreTabSection =
-  'apps' | 'articles' | 'livestreams' | 'photos' | 'publications'
+/**
+ * Groups of content outside the feed's own rows: the featured sections the
+ * Activity feed's interstitials show, and the live now row above the feed.
+ */
+type AtmosphereSection = 'apps' | 'publications' | 'liveNow'
 
 /** One content card, as reported by Atmosphere's content events. */
 export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
@@ -63,21 +66,48 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
   /** The DID in `uri`: whoever owns the content. */
   authorDid: string
   /**
-   * 0-based, in its list or, on Explore, its section. Can differ between events
-   * for the same content.
+   * 0-based, in its list or its section. Can differ between events for the
+   * same content.
    */
   position: number
-  /** Explore's section the card is in. */
-  section?: Exclude<AtmosphereExploreTabSection, 'apps'>
+  /** The featured section or row the card is in. */
+  section?: Exclude<AtmosphereSection, 'apps'>
   /**
-   * Following only: the collection (record NSID) of the activity that got the
+   * Activity only: the collection (record NSID) of the activity that got the
    * content shown, e.g. a recommend, which can differ from `collection`.
    */
   activityReferrerCollection?: string
   /**
-   * Following only: one activity, one actor's activities on several records
+   * Activity only: one activity, one actor's activities on several records
    * (`actorGroup`), or several actors' activity on one record
    * (`subjectGroup`).
    */
   activityReferrerGrouping?: 'single' | 'actorGroup' | 'subjectGroup'
+  /**
+   * Activity tab recommendations only, so it's unset on activity: `mixed`
+   * when mixed into activity, or `tail` when filling the feed after activity
+   * runs out.
+   */
+  recommendationPlacement?: 'mixed' | 'tail'
+  /**
+   * Activity tab recommendations only: the source that picked it, e.g.
+   * `atmosphere_friends`. This is the server's `feedContext` up to its first
+   * colon, which leaves out details such as topic and language. Unset when
+   * the server didn't say.
+   */
+  recommendationSource?: string
 }
+
+/**
+ * Where a profile link was pressed:
+ * - `activityHeader`: an actor named above activity.
+ * - `cardAuthor`: a content card's author, e.g. a gallery's author or an
+ *   article's byline.
+ * - `cardMenu`: a card menu's "View author profile".
+ * - `liveNowRow`: a livestream's handle in the live now row.
+ */
+export type AtmosphereProfilePressSource =
+  'activityHeader' | 'cardAuthor' | 'cardMenu' | 'liveNowRow'
+
+/** The Activity feed's interstitials, which show featured content between rows. */
+export type AtmosphereInterstitial = 'featuredApps' | 'recommendedPublications'

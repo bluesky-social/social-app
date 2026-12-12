@@ -166,6 +166,9 @@ overrides:
   body-parser@<1.20.9: ^1.20.9
   body-parser@>=2.0.0 <2.4.0: ^2.4.0
 
+patchedDependencies:
+  satori@0.40.0: e7b2b097ebb6d5813aa69220c1e384e794942b2accc03028c83b7fe093d4a4bc
+
 importers:
 
   .:
@@ -202,7 +205,7 @@ importers:
         version: 19.2.6
       satori:
         specifier: ^0.40.0
-        version: 0.40.0
+        version: 0.40.0(patch_hash=e7b2b097ebb6d5813aa69220c1e384e794942b2accc03028c83b7fe093d4a4bc)
       twemoji:
         specifier: ^14.0.2
         version: 14.0.2
@@ -1917,7 +1920,7 @@ snapshots:
 
   safer-buffer@2.1.2: {}
 
-  satori@0.40.0:
+  satori@0.40.0(patch_hash=e7b2b097ebb6d5813aa69220c1e384e794942b2accc03028c83b7fe093d4a4bc):
     dependencies:
       '@shuding/opentype.js': 1.4.0-beta.0
       css-background-parser: 0.1.0

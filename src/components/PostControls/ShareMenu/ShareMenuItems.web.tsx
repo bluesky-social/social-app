@@ -24,6 +24,7 @@ import {useAgeAssurance} from '#/ageAssurance'
 import {useAnalytics} from '#/analytics'
 import {IS_WEB} from '#/env'
 import {useDevMode} from '#/storage/hooks/dev-mode'
+import {isPostLoggedInOnly} from '../util'
 import {type ShareMenuItemsProps} from './ShareMenuItems.types'
 
 let ShareMenuItems = ({
@@ -51,11 +52,7 @@ let ShareMenuItems = ({
     return makeProfileLink(postAuthor, 'post', urip.rkey)
   }, [postUri, postAuthor])
 
-  const hideInPWI = useMemo(() => {
-    return !!postAuthor.labels?.find(
-      label => label.val === '!no-unauthenticated',
-    )
-  }, [postAuthor])
+  const hideInPWI = isPostLoggedInOnly(post)
 
   const onCopyLink = () => {
     ax.metric('share:press:copyLink', {uri: postUri})
@@ -83,10 +80,7 @@ let ShareMenuItems = ({
    * has one (e.g. Safari, and Chrome on Mac and Windows; not desktop Firefox).
    */
   const canShareVia =
-    IS_WEB &&
-    gtMobile &&
-    typeof navigator?.share === 'function' &&
-    ax.features.enabled(ax.features.ShareDestinationsEnable)
+    IS_WEB && gtMobile && typeof navigator?.share === 'function'
 
   const onShareVia = () => {
     ax.metric('share:press:nativeShare', {

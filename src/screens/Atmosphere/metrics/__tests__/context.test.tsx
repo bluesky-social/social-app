@@ -7,6 +7,7 @@ import {
   useAtmosphereMetricsSnapshot,
   useLogContentImpression,
   useLogContentPress,
+  useLogInterstitialSeen,
 } from '../context'
 
 const mockMetric = jest.fn()
@@ -36,7 +37,7 @@ describe('useLogContentImpression', () => {
     let isActive = false
     const items = [ITEM, SECOND, THIRD]
     const wrapper = ({children}: {children: React.ReactNode}) => (
-      <AtmosphereMetricsScope tab="following" surface="tab" isActive={isActive}>
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive={isActive}>
         {children}
       </AtmosphereMetricsScope>
     )
@@ -55,7 +56,7 @@ describe('useLogContentImpression', () => {
     expect(mockMetric.mock.calls).toEqual([
       [
         'atmosphere:content:impression',
-        {tab: 'following', surface: 'tab', ...ITEM, position: 0},
+        {tab: 'combined', surface: 'tab', ...ITEM, position: 0},
       ],
     ])
 
@@ -70,7 +71,7 @@ describe('useLogContentImpression', () => {
     callback(SECOND, 1)
     expect(mockMetric).toHaveBeenLastCalledWith(
       'atmosphere:content:impression',
-      {tab: 'following', surface: 'tab', ...SECOND, position: 1},
+      {tab: 'combined', surface: 'tab', ...SECOND, position: 1},
     )
     unmount()
     callback(THIRD, 2)
@@ -81,7 +82,7 @@ describe('useLogContentImpression', () => {
     let isActive = false
     let items: Row[] = [ITEM, SECOND, THIRD]
     const wrapper = ({children}: {children: React.ReactNode}) => (
-      <AtmosphereMetricsScope tab="discover" surface="tab" isActive={isActive}>
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive={isActive}>
         {children}
       </AtmosphereMetricsScope>
     )
@@ -99,7 +100,7 @@ describe('useLogContentImpression', () => {
     expect(mockMetric.mock.calls).toEqual([
       [
         'atmosphere:content:impression',
-        {tab: 'discover', surface: 'tab', ...ITEM, position: 1},
+        {tab: 'combined', surface: 'tab', ...ITEM, position: 1},
       ],
     ])
 
@@ -117,7 +118,7 @@ describe('useLogContentImpression', () => {
   it('rejects missing and stale positions without attributing the wrong row', () => {
     let items = [ITEM, SECOND]
     const wrapper = ({children}: {children: React.ReactNode}) => (
-      <AtmosphereMetricsScope tab="following" surface="tab" isActive>
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
         {children}
       </AtmosphereMetricsScope>
     )
@@ -138,7 +139,7 @@ describe('useLogContentImpression', () => {
     result.current(ITEM, 1)
     expect(mockMetric).toHaveBeenLastCalledWith(
       'atmosphere:content:impression',
-      {tab: 'following', surface: 'tab', ...ITEM, position: 1},
+      {tab: 'combined', surface: 'tab', ...ITEM, position: 1},
     )
     expect(mockMetric).toHaveBeenCalledTimes(1)
   })
@@ -147,6 +148,47 @@ describe('useLogContentImpression', () => {
     const {result} = renderHook(() => useLogContentImpression([ITEM], getItem))
     result.current(ITEM, 0)
     expect(mockMetric).not.toHaveBeenCalled()
+  })
+})
+
+describe('useLogInterstitialSeen', () => {
+  it('logs each interstitial slot once, ignoring other rows', () => {
+    type FeedRow =
+      | {kind: 'activity'; key: string}
+      | {kind: 'interstitial'; key: string; type: 'featuredApps'}
+    const rows: FeedRow[] = [
+      {kind: 'activity', key: 'a1'},
+      {kind: 'interstitial', key: 'apps', type: 'featuredApps'},
+    ]
+    const wrapper = ({children}: {children: React.ReactNode}) => (
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
+        {children}
+      </AtmosphereMetricsScope>
+    )
+    const {result} = renderHook(
+      () =>
+        useLogInterstitialSeen(rows, row =>
+          row.kind === 'interstitial'
+            ? {key: row.key, interstitial: row.type}
+            : undefined,
+        ),
+      {wrapper},
+    )
+
+    result.current(rows[0], 0)
+    result.current(rows[1], 1)
+    result.current(rows[1], 1)
+    expect(mockMetric.mock.calls).toEqual([
+      [
+        'atmosphere:interstitial:seen',
+        {
+          tab: 'combined',
+          surface: 'tab',
+          interstitial: 'featuredApps',
+          position: 1,
+        },
+      ],
+    ])
   })
 })
 
@@ -160,24 +202,25 @@ describe('content attribution', () => {
     function Dialog() {
       const snapshot = useAtmosphereMetricsSnapshot()
       return (
-        <AtmosphereMetricsRestore snapshot={snapshot} surface="photoDialog">
+        <AtmosphereMetricsRestore snapshot={snapshot} surface="appDialog">
           <Card />
         </AtmosphereMetricsRestore>
       )
     }
     render(
-      <AtmosphereMetricsScope tab="following" surface="tab" isActive>
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
         <AtmosphereContentItem item={ITEM}>
           <Dialog />
         </AtmosphereContentItem>
       </AtmosphereMetricsScope>,
     )
-    logPress?.('photoDialog')
+    logPress?.()
     expect(mockMetric).toHaveBeenCalledWith('atmosphere:content:press', {
-      tab: 'following',
-      surface: 'photoDialog',
+      tab: 'combined',
+      surface: 'appDialog',
       ...ITEM,
-      destination: 'photoDialog',
+      destination: 'external',
+      source: 'card',
     })
   })
 })

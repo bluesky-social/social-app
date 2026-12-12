@@ -17,6 +17,7 @@ import {
   ProgressGuideAction,
   useProgressGuideControls,
 } from '#/state/shell/progress-guide'
+import {type ThreadItemPostNumbering} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import {Reply_Stroke2_Corner0_Rounded as Bubble} from '#/components/icons/Reply'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
@@ -45,6 +46,7 @@ let PostControls = ({
   onPostReply,
   logContext,
   threadgateRecord,
+  postNumbering,
   onShowLess,
   variant,
   forceGoogleTranslate = false,
@@ -58,6 +60,8 @@ let PostControls = ({
   onPostReply?: (postUri: string | undefined) => void
   logContext: 'FeedItem' | 'PostThreadItem' | 'Post' | 'ImmersiveVideo'
   threadgateRecord?: app.bsky.feed.threadgate.Main
+  /** Where the post sits in its author's thread, for sharing it as an image. */
+  postNumbering?: ThreadItemPostNumbering
   onShowLess?: (interaction: app.bsky.feed.defs.Interaction) => void
   variant?: 'compact' | 'normal' | 'large'
   forceGoogleTranslate?: boolean
@@ -299,6 +303,7 @@ let PostControls = ({
           richText={richText}
           timestamp={post.indexedAt}
           threadgateRecord={threadgateRecord}
+          postNumbering={postNumbering}
           onShare={onShare}
           hitSlop={{
             left: secondaryControlSpacingStyles.gap / 2,

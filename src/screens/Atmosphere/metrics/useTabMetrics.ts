@@ -12,7 +12,7 @@ import {type Metrics} from '#/analytics/metrics'
 /**
  * Logs `atmosphere:tab:displayed` and `atmosphere:tab:duration` for the
  * Atmosphere pager. Wire the returned handlers to the pager, and call
- * `onSeeMoreApps` just before switching pages for Explore's "See more".
+ * `onSeeMoreApps` just before switching pages for "View all apps".
  * Also returns the tab in view and whether it's showing, for the tabs'
  * metrics scopes.
  */

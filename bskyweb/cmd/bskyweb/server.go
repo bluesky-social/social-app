@@ -52,6 +52,7 @@ type Server struct {
 
 	ipccClient   http.Client
 	featureGates *featureGateCache
+	events       *eventsClient
 
 	// sitemapClient is used for fetching sitemaps from the appview. It has
 	// DisableCompression set to true so that gzipped responses are passed
@@ -379,7 +380,7 @@ func serve(cctx *cli.Context) error {
 	e.GET("/messages/:conversation/requests", server.WebGenericNoindex)
 
 	// profile endpoints; only first populates info
-	e.GET("/profile/:handleOrDID", server.WebProfile)
+	e.GET("/profile/:handleOrDID", server.WebProfile, server.AppQrStoreRedirect)
 	e.GET("/profile/:handleOrDID/follows", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/followers", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/known-followers", server.WebGeneric)
@@ -393,10 +394,11 @@ func serve(cctx *cli.Context) error {
 	e.GET("/profile/:ident/rss", server.WebProfileRSS)
 
 	// post endpoints; only first populates info
-	e.GET("/profile/:handleOrDID/post/:rkey", server.WebPost)
+	e.GET("/profile/:handleOrDID/post/:rkey", server.WebPost, server.AppQrStoreRedirect)
 	e.GET("/profile/:handleOrDID/post/:rkey/liked-by", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/post/:rkey/reposted-by", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/post/:rkey/quotes", server.WebGeneric)
+	e.GET("/profile/:handleOrDID/post/:rkey/edit-history", server.WebGeneric)
 
 	// starter packs
 	e.GET("/starter-pack/:handleOrDID/:rkey", server.WebStarterPack)
@@ -429,6 +431,10 @@ func serve(cctx *cli.Context) error {
 		return err
 	}
 	server.metricsHttpd = metricsHttpd
+	server.events, err = newEventsClient(cctx.String("events-api-host"))
+	if err != nil {
+		log.Warnf("server analytics disabled: %s", err)
+	}
 
 	log.Infof("starting metrics server address=%s", metricsAddress)
 	go func() {
@@ -504,8 +510,9 @@ func (srv *Server) Shutdown() error {
 		}
 	}
 
-	if err := srv.httpd.Shutdown(ctx); err != nil {
-		return errors.Join(shutdownErr, err)
+	shutdownErr = errors.Join(shutdownErr, srv.httpd.Shutdown(ctx))
+	if err := srv.events.Close(ctx); err != nil {
+		shutdownErr = errors.Join(shutdownErr, fmt.Errorf("flushing analytics events: %w", err))
 	}
 
 	return shutdownErr
@@ -539,18 +546,90 @@ func (srv *Server) errorHandler(err error, c echo.Context) {
 	}
 }
 
+func isAndroidUA(ua string) bool {
+	return strings.Contains(ua, "Android")
+}
+
+func isIOSUA(ua string) bool {
+	return strings.Contains(ua, "iPhone") || strings.Contains(ua, "iPad") || strings.Contains(ua, "iPod")
+}
+
 // Handler for redirecting to the download page.
 func (srv *Server) Download(c echo.Context) error {
 	ua := c.Request().UserAgent()
-	if strings.Contains(ua, "Android") {
+	if isAndroidUA(ua) {
 		return c.Redirect(http.StatusFound, "https://play.google.com/store/apps/details?id=xyz.blueskyweb.app")
 	}
 
-	if strings.Contains(ua, "iPhone") || strings.Contains(ua, "iPad") || strings.Contains(ua, "iPod") {
+	if isIOSUA(ua) {
 		return c.Redirect(http.StatusFound, "https://apps.apple.com/tr/app/bluesky-social/id6444370199")
 	}
 
 	return c.Redirect(http.StatusFound, "/")
+}
+
+// Value of the `ref` query param on links encoded in the web app's logged-out
+// QR card. Must match APP_QR_REF in src/features/appQrCard/urls.ts.
+const appQrRef = "web_qr"
+
+// App Store campaign link. `pt` is our provider token and `ct` the campaign,
+// which App Store Connect reports installs under.
+const appQrAppStoreURL = "https://apps.apple.com/app/apple-store/id6444370199?pt=125740344&ct=" + appQrRef + "&mt=8"
+
+// Play Store link whose install referrer carries the campaign and the scanned
+// path. Play Console reports installs by the UTM values, and the app reads the
+// referrer on first launch to attribute the install.
+func appQrPlayStoreURL(path string) string {
+	referrer := url.Values{}
+	referrer.Set("utm_source", appQrRef)
+	referrer.Set("utm_medium", "qr")
+	referrer.Set("utm_campaign", appQrRef)
+	referrer.Set("utm_content", path)
+
+	query := url.Values{}
+	query.Set("id", "xyz.blueskyweb.app")
+	query.Set("referrer", referrer.Encode())
+	return "https://play.google.com/store/apps/details?" + query.Encode()
+}
+
+// Sends phones that scanned the web app's QR card to their app store, tagged so
+// installs can be attributed to the card. A phone with the app installed opens
+// these links in the app and never makes this request, so a phone that gets
+// here does not have it. Everything else falls through to the normal page.
+func (srv *Server) AppQrStoreRedirect(next echo.HandlerFunc) echo.HandlerFunc {
+	return func(c echo.Context) error {
+		if c.QueryParam("ref") != appQrRef {
+			return next(c)
+		}
+
+		var target, store string
+		ua := c.Request().UserAgent()
+		if isAndroidUA(ua) {
+			target = appQrPlayStoreURL(c.Request().URL.Path)
+			store = "playStore"
+		} else if isIOSUA(ua) {
+			target = appQrAppStoreURL
+			store = "appStore"
+		} else {
+			return next(c)
+		}
+
+		// The response depends on the user agent, so keep caches from serving
+		// it to other devices.
+		c.Response().Header().Set("Cache-Control", "no-store")
+		if err := c.Redirect(http.StatusFound, target); err != nil {
+			return err
+		}
+		qrContext := "profile"
+		if c.Param("rkey") != "" {
+			qrContext = "post"
+		}
+		srv.events.Track("appQrCard:storeRedirect", map[string]string{
+			"context": qrContext,
+			"store":   store,
+		})
+		return nil
+	}
 }
 
 // Handler for proxying top-level paths to link service, which ends up serving a redirect

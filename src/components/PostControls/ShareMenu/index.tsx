@@ -10,12 +10,12 @@ import {shareUrl} from '#/lib/sharing'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {type Shadow} from '#/state/cache/post-shadow'
 import {EventStopper} from '#/view/com/util/EventStopper'
-import {native, useBreakpoints} from '#/alf'
+import {type ThreadItemPostNumbering} from '#/screens/PostThread/components/ThreadItemPostNumber'
+import {native} from '#/alf'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ArrowShareRightIcon} from '#/components/icons/ArrowShareRight'
 import * as Menu from '#/components/Menu'
 import {useMenuControl} from '#/components/Menu'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
 import {useFeedFeedbackContext} from '#/features/feedFeedback'
 import {type app} from '#/lexicons'
 import {PostControlButton, PostControlButtonIcon} from '../PostControlButton'
@@ -29,6 +29,7 @@ let ShareMenuButton = ({
   richText,
   timestamp,
   threadgateRecord,
+  postNumbering,
   onShare,
   hitSlop,
   logContext,
@@ -40,6 +41,7 @@ let ShareMenuButton = ({
   richText: RichTextAPI
   timestamp: string
   threadgateRecord?: app.bsky.feed.threadgate.Main
+  postNumbering?: ThreadItemPostNumbering
   onShare: () => void
   hitSlop?: Insets
   logContext: 'FeedItem' | 'PostThreadItem' | 'Post' | 'ImmersiveVideo'
@@ -47,15 +49,6 @@ let ShareMenuButton = ({
   const ax = useAnalytics()
   const {_} = useLingui()
   const {feedDescriptor} = useFeedFeedbackContext()
-  const {gtMobile} = useBreakpoints()
-
-  /*
-   * Where `share_destinations:enable` changes the menu: the new sheet on
-   * native, and "Share via…" on desktop browsers with a share sheet (see
-   * `canShareVia` in ShareMenuItems.web.tsx).
-   */
-  const isShareDestinationsEligible =
-    IS_NATIVE || (gtMobile && typeof navigator?.share === 'function')
 
   const menuControl = useMenuControl()
   const [hasBeenOpen, setHasBeenOpen] = useState(false)
@@ -67,15 +60,6 @@ let ShareMenuButton = ({
         // HACK. We need the state update to be flushed by the time
         // menuControl.open() fires but RN doesn't expose flushSync.
         setTimeout(() => menuControl.open(options))
-
-        /*
-         * Checking the flag logs the experiment exposure. The menu checks it
-         * too, but only once it mounts, after `post:share`, so check it here
-         * first so this open counts as exposed.
-         */
-        if (isShareDestinationsEligible) {
-          ax.features.enabled(ax.features.ShareDestinationsEnable)
-        }
 
         ax.metric('post:share', {
           uri: post.uri,
@@ -89,7 +73,6 @@ let ShareMenuButton = ({
     [
       ax,
       menuControl,
-      isShareDestinationsEligible,
       setHasBeenOpen,
       big,
       logContext,
@@ -148,6 +131,7 @@ let ShareMenuButton = ({
             richText={richText}
             timestamp={timestamp}
             threadgateRecord={threadgateRecord}
+            postNumbering={postNumbering}
             onShare={onShare}
             logContext={logContext}
           />

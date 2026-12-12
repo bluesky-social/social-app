@@ -1,10 +1,14 @@
+import {useEffect, useEffectEvent, useRef} from 'react'
 import {Pressable, View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useUpdateModerationInboxSeenMutation} from '#/state/queries/moderation-inbox'
 import {atoms as a, useTheme} from '#/alf'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
-import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfoIcon} from '#/components/icons/Circle'
+import {
+  CircleCheck_Stroke2_Corner0_Rounded as CircleCheckIcon,
+  CircleInfo_Stroke2_Corner0_Rounded as CircleInfoIcon,
+} from '#/components/icons/Circle'
 import {ExclamationCircle_Stroke2_Corner0_Rounded as ExclamationCircleIcon} from '#/components/icons/ExclamationCircle'
 import * as Prompt from '#/components/Prompt'
 import {Text} from '#/components/Typography'
@@ -15,10 +19,14 @@ export function AccountStatus({
   status,
   enforcement,
   hasActiveStrikes,
+  autoOpen = false,
+  onAutoOpen,
 }: {
   status: 'good' | 'warning' | 'atRisk'
   enforcement?: AccountEnforcement
   hasActiveStrikes?: boolean
+  autoOpen?: boolean
+  onAutoOpen?: () => void
 }) {
   const t = useTheme()
   const {i18n, t: l} = useLingui()
@@ -26,14 +34,43 @@ export function AccountStatus({
   const markSeen = useUpdateModerationInboxSeenMutation({silent: true})
 
   const control = Prompt.usePromptControl()
+  const didAutoOpen = useRef(false)
+
+  const onPress = () => {
+    ax.metric('moderation:inbox:viewAccountStatus', {status})
+    control.open()
+    markSeen.mutate({sections: ['accountStatus']})
+  }
+
+  const openFromLink = useEffectEvent(() => {
+    onPress()
+    onAutoOpen?.()
+  })
+
+  useEffect(() => {
+    if (!autoOpen) {
+      didAutoOpen.current = false
+      return
+    }
+    if (didAutoOpen.current) return
+    didAutoOpen.current = true
+    openFromLink()
+  }, [autoOpen])
 
   const isTakenDown = enforcement?.state === 'takendown'
   const isSuspended = enforcement?.state === 'suspended'
-  if (status === 'good') return null
-
   const isSerious = status === 'atRisk' || isTakenDown || isSuspended
-  const Icon = isSerious ? ExclamationCircleIcon : CircleInfoIcon
-  const iconColor = isSerious ? t.palette.negative_500 : t.palette.yellow
+  const isGood = status === 'good' && !isSerious
+  const Icon = isSerious
+    ? ExclamationCircleIcon
+    : isGood
+      ? CircleCheckIcon
+      : CircleInfoIcon
+  const iconColor = isSerious
+    ? t.palette.negative_500
+    : isGood
+      ? t.palette.positive_500
+      : t.palette.yellow
 
   const title = isTakenDown
     ? l`Your account has been suspended`
@@ -43,9 +80,11 @@ export function AccountStatus({
         ? l`Your account is at risk of permanent suspension`
         : status === 'atRisk'
           ? l`Your account may be suspended or at risk of suspension`
-          : hasActiveStrikes
-            ? l`Your account has strikes against it`
-            : l`Your account has moderation actions`
+          : isGood
+            ? l`Your account is in good standing`
+            : hasActiveStrikes
+              ? l`Your account has strikes against it`
+              : l`Your account has moderation actions`
   const description = isTakenDown ? (
     <Trans>
       Your account is suspended on Bluesky. See your notices for details and
@@ -72,6 +111,11 @@ export function AccountStatus({
       Your account may already be suspended or at risk of suspension. See your
       notices for details.
     </Trans>
+  ) : isGood ? (
+    <Trans>
+      There are no restrictions on your account. Repeated or serious violations
+      of our Community Guidelines will lead to suspension.
+    </Trans>
   ) : hasActiveStrikes ? (
     <Trans>
       We’ve taken action on your account for violating our Community Guidelines,
@@ -93,7 +137,7 @@ export function AccountStatus({
         })}
       </Trans>
     ) : null
-  const disclaimer = hasActiveStrikes ? (
+  const disclaimer = isGood ? null : hasActiveStrikes ? (
     isTakenDown || isSuspended ? (
       <Trans>
         Your account has strikes against it. Strikes come off your record over
@@ -115,11 +159,7 @@ export function AccountStatus({
         accessibilityRole="button"
         accessibilityLabel={l`Show account status`}
         accessibilityHint=""
-        onPress={() => {
-          ax.metric('moderation:inbox:viewAccountStatus', {status})
-          control.open()
-          markSeen.mutate({sections: ['accountStatus']})
-        }}
+        onPress={onPress}
         style={[
           a.p_lg,
           a.flex_row,

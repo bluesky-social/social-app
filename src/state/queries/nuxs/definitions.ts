@@ -8,6 +8,7 @@ export enum Nux {
   InitialVerificationAnnouncement = 'InitialVerificationAnnouncement',
   ActivitySubscriptions = 'ActivitySubscriptions',
   AtmosphereNux = 'AtmosphereNux',
+  AtmosphereFirstActionWelcomeDialog = 'AtmosphereFirstActionWelcomeDialog',
   AgeAssuranceDismissibleNotice = 'AgeAssuranceDismissibleNotice',
   AgeAssuranceDismissibleFeedBanner = 'AgeAssuranceDismissibleFeedBanner',
   BookmarksAnnouncement = 'BookmarksAnnouncement',
@@ -18,6 +19,7 @@ export enum Nux {
   GroupChatsAnnouncement = 'GroupChatsAnnouncement',
   InviteFriendsAnnouncement = 'InviteFriendsAnnouncement',
   IPadBetaAnnouncement = 'IPadBetaAnnouncement',
+  EditPostsAnnouncement = 'EditPostsAnnouncement',
 
   /*
    * Blocking announcements. New IDs are required for each new announcement.
@@ -46,6 +48,10 @@ export type AppNux = BaseNux<
     }
   | {
       id: Nux.AtmosphereNux
+      data: undefined
+    }
+  | {
+      id: Nux.AtmosphereFirstActionWelcomeDialog
       data: undefined
     }
   | {
@@ -92,6 +98,10 @@ export type AppNux = BaseNux<
       id: Nux.IPadBetaAnnouncement
       data: undefined
     }
+  | {
+      id: Nux.EditPostsAnnouncement
+      data: undefined
+    }
 >
 
 export const NuxSchemas: Record<Nux, zod.ZodObject<any> | undefined> = {
@@ -100,6 +110,7 @@ export const NuxSchemas: Record<Nux, zod.ZodObject<any> | undefined> = {
   [Nux.InitialVerificationAnnouncement]: undefined,
   [Nux.ActivitySubscriptions]: undefined,
   [Nux.AtmosphereNux]: undefined,
+  [Nux.AtmosphereFirstActionWelcomeDialog]: undefined,
   [Nux.AgeAssuranceDismissibleNotice]: undefined,
   [Nux.AgeAssuranceDismissibleFeedBanner]: undefined,
   [Nux.PolicyUpdate202508]: undefined,
@@ -111,4 +122,5 @@ export const NuxSchemas: Record<Nux, zod.ZodObject<any> | undefined> = {
   [Nux.GroupChatsAnnouncement]: undefined,
   [Nux.InviteFriendsAnnouncement]: undefined,
   [Nux.IPadBetaAnnouncement]: undefined,
+  [Nux.EditPostsAnnouncement]: undefined,
 }

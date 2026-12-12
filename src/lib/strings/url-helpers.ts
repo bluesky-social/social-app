@@ -1,6 +1,6 @@
 import {type AtIdentifierString, AtUri} from '@atproto/syntax'
-import {parse} from 'psl'
 import TLDs from 'tlds'
+import type * as tldts from 'tldts'
 
 import {BSKY_SERVICE} from '#/lib/constants'
 import {isInvalidHandle} from '#/lib/strings/handles'
@@ -384,15 +384,20 @@ export function isPossiblyAUrl(str: string): boolean {
   return isValidDomain(firstWord)
 }
 
-export function splitApexDomain(hostname: string): [string, string] {
-  const hostnamep = parse(hostname)
-  if (hostnamep.error || !hostnamep.listed || !hostnamep.domain) {
+/**
+ * Splits a hostname into its subdomain (with trailing dot) and registrable
+ * domain. Hostnames without a known public suffix come back whole as the
+ * domain. Takes `tldts` as an argument so callers can load it lazily.
+ */
+export function splitApexDomain(
+  hostname: string,
+  dynamicTldts: typeof tldts,
+): [string, string] {
+  const parsed = dynamicTldts.parse(hostname, {allowPrivateDomains: true})
+  if (!parsed.domain || !(parsed.isIcann || parsed.isPrivate)) {
     return ['', hostname]
   }
-  return [
-    hostnamep.subdomain ? `${hostnamep.subdomain}.` : '',
-    hostnamep.domain,
-  ]
+  return [parsed.subdomain ? `${parsed.subdomain}.` : '', parsed.domain]
 }
 
 export function createBskyAppAbsoluteUrl(path: string): string {

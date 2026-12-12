@@ -53,7 +53,8 @@ updates:
       time: "09:00"
       timezone: America/Los_Angeles
     cooldown:
-      default-days: 3
+      # Docker has no expedited security updates; keep base-image fixes timely.
+      default-days: 3 # zizmor: ignore[dependabot-cooldown]
     open-pull-requests-limit: 5
     groups:
       docker-base-images:

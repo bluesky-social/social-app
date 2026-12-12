@@ -1,7 +1,7 @@
 import {
   type TimelineEntry,
   type TimelinePage,
-} from '#/screens/Atmosphere/ActivityTab/rows'
+} from '#/screens/Atmosphere/activity/rows'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
@@ -13,8 +13,8 @@ import * as bsky from '#/types/bsky'
  */
 
 type Profile = bsky.profile.AnyProfileView
-type ExploreTab = app.bsky.unspecced.getAtmosphereExploreTab.$OutputBody
-type ExploreSection = ExploreTab[
+type ExploreData = app.bsky.unspecced.getAtmosphereExploreTab.$OutputBody
+type ExploreSection = ExploreData[
   'articles' | 'publications' | 'photos' | 'livestreams']
 
 /** Every lexicon view `mapViewProfiles` accepts. */
@@ -44,11 +44,11 @@ export function mapTimelinePageProfiles<Page extends TimelinePage>(
   }
 }
 
-/** The Explore tab's data with every profile in its views mapped. */
+/** The Explore endpoint's data with every profile in its views mapped. */
 export function mapExploreProfiles(
-  data: ExploreTab,
+  data: ExploreData,
   map: ProfileMapper,
-): ExploreTab {
+): ExploreData {
   function mapSection<S extends {items: {view: MappableView}[]}>(
     section: S,
   ): S {
@@ -70,8 +70,8 @@ export function mapExploreProfiles(
 }
 
 /**
- * A view with its profiles mapped: owners, likers and subscribers, and the
- * same for an article's publisher.
+ * A view with its profiles mapped: owners, subscribers, and the viewer's
+ * known likers and subscribers, and the same for an article's publisher.
  */
 export function mapViewProfiles<V extends MappableView | undefined>(
   view: V,
@@ -101,19 +101,28 @@ export function findProfiles(
 /** The parts of an external view that hold profiles. */
 type OwnedView = {
   associatedProfiles?: Profile[]
-  likers?: Profile[]
   subscribers?: Profile[]
+  viewer?: {knownLikers?: Profile[]; knownSubscribers?: Profile[]}
   publisher?: OwnedView
 }
 
 function mapOwnedView(view: OwnedView, map: ProfileMapper): OwnedView {
+  const viewer = view.viewer
   return {
     ...view,
     ...(view.associatedProfiles && {
       associatedProfiles: view.associatedProfiles.map(map),
     }),
-    ...(view.likers && {likers: view.likers.map(map)}),
     ...(view.subscribers && {subscribers: view.subscribers.map(map)}),
+    ...(viewer && {
+      viewer: {
+        ...viewer,
+        ...(viewer.knownLikers && {knownLikers: viewer.knownLikers.map(map)}),
+        ...(viewer.knownSubscribers && {
+          knownSubscribers: viewer.knownSubscribers.map(map),
+        }),
+      },
+    }),
     ...(view.publisher && {publisher: mapOwnedView(view.publisher, map)}),
   }
 }
