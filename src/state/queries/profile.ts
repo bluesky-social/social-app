@@ -9,7 +9,7 @@ import {
 } from '@atproto/syntax'
 import {
   deleteFollow,
-  follow,
+  follow as followRecord,
   muteActor,
   unmuteActor,
   upsertProfile,
@@ -28,6 +28,7 @@ import {until} from '#/lib/async/until'
 import {useToggleMutationQueue} from '#/lib/hooks/useToggleMutationQueue'
 import {updateProfileShadow} from '#/state/cache/profile-shadow'
 import {type Shadow} from '#/state/cache/types'
+import {useEntityStore} from '#/state/entities'
 import {type ImageMeta} from '#/state/gallery'
 import {STALE} from '#/state/queries'
 import {resetProfilePostsQueries} from '#/state/queries/post-feed'
@@ -66,16 +67,22 @@ export const profilesQueryKey = (handles: string[]) => [
   handles,
 ]
 
-export function useProfileQuery({
+export function useProfileQuery<
+  TData = app.bsky.actor.defs.ProfileViewDetailed,
+>({
   did,
   staleTime = STALE.SECONDS.FIFTEEN,
+  select,
 }: {
   did: string | undefined
   staleTime?: number
+  /** e.g. `enhance.profile` from `useEnhancer()` */
+  select?: (data: app.bsky.actor.defs.ProfileViewDetailed) => TData
 }) {
   const client = useAppviewClient()
   const {getUnstableProfile} = useUnstableProfileViewCache()
-  return useQuery<app.bsky.actor.defs.ProfileViewDetailed>({
+  return useQuery<app.bsky.actor.defs.ProfileViewDetailed, Error, TData>({
+    select,
     // WARNING
     // this staleTime is load-bearing
     // if you remove it, the UI infinite-loops
@@ -272,176 +279,164 @@ export function useProfileUpdateMutation() {
   })
 }
 
+/**
+ * Everything the profile actions need from React context, gathered once so
+ * the actions themselves are plain functions that non-hook callers (e.g.
+ * enhanced profiles) can use too.
+ */
+export function useProfileActionContext() {
+  return {
+    queryClient: useQueryClient(),
+    store: useEntityStore(),
+    pdsClient: usePdsClient(),
+    appviewClient: useAppviewClient(),
+    ax: useAnalytics(),
+    currentAccount: useSession().currentAccount,
+    captureAction: useProgressGuideControls().captureAction,
+  }
+}
+
+export type ProfileActionContext = ReturnType<typeof useProfileActionContext>
+
+export type FollowOptions = {
+  logContext: Metrics['profile:follow']['logContext']
+  position?: number
+  contextProfileDid?: string
+}
+
+export function followProfile(
+  ctx: ProfileActionContext,
+  profile: bsky.profile.AnyProfileView,
+  options: FollowOptions,
+) {
+  updateProfileShadow(ctx.queryClient, profile.did, {followingUri: 'pending'})
+  return toggleFollow(ctx, profile, true, options)
+}
+
+export function unfollowProfile(
+  ctx: ProfileActionContext,
+  profile: bsky.profile.AnyProfileView,
+  options: FollowOptions,
+) {
+  updateProfileShadow(ctx.queryClient, profile.did, {followingUri: undefined})
+  return toggleFollow(ctx, profile, false, options)
+}
+
+function toggleFollow(
+  ctx: ProfileActionContext,
+  profile: bsky.profile.AnyProfileView,
+  shouldFollow: boolean,
+  {logContext, position, contextProfileDid}: FollowOptions,
+) {
+  const {queryClient, pdsClient, appviewClient, ax, currentAccount} = ctx
+  const did = profile.did
+  return ctx.store
+    .queue<string | undefined>(`follow:${did}`)
+    .toggle(shouldFollow, {
+      serverState: profile.viewer?.following,
+      run: async (prevFollowingUri, follow) => {
+        if (follow) {
+          const ownProfile = currentAccount
+            ? findProfileQueryData(queryClient, currentAccount.did)
+            : undefined
+          ctx.captureAction(ProgressGuideAction.Follow)
+          ax.metric('profile:follow', {
+            logContext,
+            didBecomeMutual: profile.viewer
+              ? Boolean(profile.viewer.followedBy)
+              : undefined,
+            followeeClout:
+              'followersCount' in profile
+                ? toClout(profile.followersCount)
+                : undefined,
+            followeeDid: did,
+            followerClout: toClout(ownProfile?.followersCount),
+            position,
+            contextProfileDid,
+          })
+          const {uri} = await pdsClient.call(followRecord, {did})
+          userActionHistory.follow([did])
+          return uri
+        }
+        if (prevFollowingUri) {
+          ax.metric('profile:unfollow', {logContext})
+          await pdsClient.call(deleteFollow, prevFollowingUri as AtUriString)
+          userActionHistory.unfollow([did])
+        }
+        return undefined
+      },
+      onSettled: finalFollowingUri => {
+        updateProfileShadow(queryClient, did, {
+          followingUri: finalFollowingUri,
+        })
+
+        // Optimistically update profile follows cache for avatar displays
+        if (currentAccount?.did) {
+          type FollowsQueryData =
+            InfiniteData<app.bsky.graph.getFollows.$OutputBody>
+          queryClient.setQueryData<FollowsQueryData>(
+            PROFILE_FOLLOWS_RQKEY(currentAccount.did),
+            old => {
+              if (!old?.pages?.[0]) return old
+              if (finalFollowingUri) {
+                // Add the followed profile to the beginning
+                const alreadyExists = old.pages[0].follows.some(
+                  f => f.did === did,
+                )
+                if (alreadyExists) return old
+                return {
+                  ...old,
+                  pages: [
+                    {
+                      ...old.pages[0],
+                      follows: [
+                        profile as app.bsky.actor.defs.ProfileView,
+                        ...old.pages[0].follows,
+                      ],
+                    },
+                    ...old.pages.slice(1),
+                  ],
+                }
+              } else {
+                // Remove the unfollowed profile
+                return {
+                  ...old,
+                  pages: old.pages.map(page => ({
+                    ...page,
+                    follows: page.follows.filter(f => f.did !== did),
+                  })),
+                }
+              }
+            },
+          )
+        }
+
+        if (finalFollowingUri) {
+          void appviewClient
+            .call(app.bsky.graph.getSuggestedFollowsByActor, {actor: did})
+            .then(res => {
+              const dids = res.suggestions
+                .filter(a => !a.viewer?.following)
+                .map(a => a.did)
+                .slice(0, 8)
+              userActionHistory.followSuggestion(dids)
+            })
+        }
+      },
+    })
+}
+
 export function useProfileFollowMutationQueue(
   profile: Shadow<bsky.profile.AnyProfileView>,
   logContext: Metrics['profile:follow']['logContext'],
   position?: number,
   contextProfileDid?: string,
 ) {
-  const client = useAppviewClient()
-  const queryClient = useQueryClient()
-  const {currentAccount} = useSession()
-  const did = profile.did
-  const initialFollowingUri = profile.viewer?.following
-  const followMutation = useProfileFollowMutation(
-    logContext,
-    profile,
-    position,
-    contextProfileDid,
-  )
-  const unfollowMutation = useProfileUnfollowMutation(logContext)
-
-  const queueToggle = useToggleMutationQueue({
-    initialState: initialFollowingUri,
-    runMutation: async (prevFollowingUri, shouldFollow) => {
-      if (shouldFollow) {
-        const {uri} = await followMutation.mutateAsync({
-          did,
-        })
-        userActionHistory.follow([did])
-        return uri
-      } else {
-        if (prevFollowingUri) {
-          await unfollowMutation.mutateAsync({
-            did,
-            followUri: prevFollowingUri,
-          })
-          userActionHistory.unfollow([did])
-        }
-        return undefined
-      }
-    },
-    onSuccess(finalFollowingUri) {
-      // finalize
-      updateProfileShadow(queryClient, did, {
-        followingUri: finalFollowingUri,
-      })
-
-      // Optimistically update profile follows cache for avatar displays
-      if (currentAccount?.did) {
-        type FollowsQueryData =
-          InfiniteData<app.bsky.graph.getFollows.$OutputBody>
-        queryClient.setQueryData<FollowsQueryData>(
-          PROFILE_FOLLOWS_RQKEY(currentAccount.did),
-          old => {
-            if (!old?.pages?.[0]) return old
-            if (finalFollowingUri) {
-              // Add the followed profile to the beginning
-              const alreadyExists = old.pages[0].follows.some(
-                f => f.did === profile.did,
-              )
-              if (alreadyExists) return old
-              return {
-                ...old,
-                pages: [
-                  {
-                    ...old.pages[0],
-                    follows: [
-                      profile as app.bsky.actor.defs.ProfileView,
-                      ...old.pages[0].follows,
-                    ],
-                  },
-                  ...old.pages.slice(1),
-                ],
-              }
-            } else {
-              // Remove the unfollowed profile
-              return {
-                ...old,
-                pages: old.pages.map(page => ({
-                  ...page,
-                  follows: page.follows.filter(f => f.did !== profile.did),
-                })),
-              }
-            }
-          },
-        )
-      }
-
-      if (finalFollowingUri) {
-        void client
-          .call(app.bsky.graph.getSuggestedFollowsByActor, {
-            actor: did,
-          })
-          .then(res => {
-            const dids = res.suggestions
-              .filter(a => !a.viewer?.following)
-              .map(a => a.did)
-              .slice(0, 8)
-            userActionHistory.followSuggestion(dids)
-          })
-      }
-    },
-  })
-
-  const queueFollow = useCallback(() => {
-    // optimistically update
-    updateProfileShadow(queryClient, did, {
-      followingUri: 'pending',
-    })
-    return queueToggle(true)
-  }, [queryClient, did, queueToggle])
-
-  const queueUnfollow = useCallback(() => {
-    // optimistically update
-    updateProfileShadow(queryClient, did, {
-      followingUri: undefined,
-    })
-    return queueToggle(false)
-  }, [queryClient, did, queueToggle])
-
+  const ctx = useProfileActionContext()
+  const options = {logContext, position, contextProfileDid}
+  const queueFollow = () => followProfile(ctx, profile, options)
+  const queueUnfollow = () => unfollowProfile(ctx, profile, options)
   return [queueFollow, queueUnfollow] as const
-}
-
-function useProfileFollowMutation(
-  logContext: Metrics['profile:follow']['logContext'],
-  profile: Shadow<bsky.profile.AnyProfileView>,
-  position?: number,
-  contextProfileDid?: string,
-) {
-  const ax = useAnalytics()
-  const {currentAccount} = useSession()
-  const pdsClient = usePdsClient()
-  const queryClient = useQueryClient()
-  const {captureAction} = useProgressGuideControls()
-
-  return useMutation<{uri: AtUriString; cid: string}, Error, {did: string}>({
-    mutationFn: async ({did}) => {
-      let ownProfile: app.bsky.actor.defs.ProfileViewDetailed | undefined
-      if (currentAccount) {
-        ownProfile = findProfileQueryData(queryClient, currentAccount.did)
-      }
-      captureAction(ProgressGuideAction.Follow)
-      ax.metric('profile:follow', {
-        logContext,
-        didBecomeMutual: profile.viewer
-          ? Boolean(profile.viewer.followedBy)
-          : undefined,
-        followeeClout:
-          'followersCount' in profile
-            ? toClout(profile.followersCount)
-            : undefined,
-        followeeDid: did,
-        followerClout: toClout(ownProfile?.followersCount),
-        position,
-        contextProfileDid,
-      })
-      return await pdsClient.call(follow, {did: did as DidString})
-    },
-  })
-}
-
-function useProfileUnfollowMutation(
-  logContext: Metrics['profile:unfollow']['logContext'],
-) {
-  const ax = useAnalytics()
-  const pdsClient = usePdsClient()
-  return useMutation<void, Error, {did: string; followUri: string}>({
-    mutationFn: async ({followUri}) => {
-      ax.metric('profile:unfollow', {logContext})
-      return await pdsClient.call(deleteFollow, followUri as AtUriString)
-    },
-  })
 }
 
 export function useProfileMuteMutationQueue(
