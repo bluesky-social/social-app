@@ -1199,6 +1199,12 @@ let PostFeed = ({
         onEndReachedThreshold={2} // screen heights from the end, not posts
         removeClippedSubviews={true}
         extraData={extraData}
+        /*
+         * Without this, FlatList passes its cells a new renderItem on every
+         * render, so a like (which re-runs the feed's select and re-renders
+         * this list) re-renders every cell instead of just the changed row.
+         */
+        strictMode
         desktopFixedHeight={
           desktopFixedHeightOffset ? desktopFixedHeightOffset : true
         }
