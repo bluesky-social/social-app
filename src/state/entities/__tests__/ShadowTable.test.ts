@@ -181,4 +181,35 @@ describe('fetchedAt', () => {
     const data = queryClient.getQueryData<{posts: object[]}>(['persisted'])!
     expect(getFetchedAt(data.posts[0])).toBe(42)
   })
+
+  it('stamps hand-written updates with the last fetch, not now', async () => {
+    let now = 1_000
+    const spy = jest.spyOn(Date, 'now').mockImplementation(() => now)
+    try {
+      const queryClient = new QueryClient()
+      trackFetchedAt(queryClient)
+      await queryClient.fetchQuery({
+        queryKey: ['feed'],
+        queryFn: () => ({posts: [{uri: 'at://post', likeCount: 1}]}),
+      })
+
+      now = 60_000
+      queryClient.setQueryData<{posts: {uri: string; likeCount: number}[]}>(
+        ['feed'],
+        data => ({posts: data!.posts.map(post => ({...post, likeCount: 2}))}),
+      )
+      const data = queryClient.getQueryData<{posts: object[]}>(['feed'])!
+      expect(getFetchedAt(data.posts[0])).toBe(1_000)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  it('stamps hand-written data in a never-fetched query as oldest', () => {
+    const queryClient = new QueryClient()
+    trackFetchedAt(queryClient)
+    const post = {uri: 'at://post'}
+    queryClient.setQueryData(['precached'], {post})
+    expect(getFetchedAt(post)).toBe(0)
+  })
 })

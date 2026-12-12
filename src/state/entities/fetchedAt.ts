@@ -46,29 +46,43 @@ export function stampFetchedAt(data: unknown, at: number) {
  * was requested before a write reflects the server from before that write, no
  * matter how late it lands. Hydrated queries keep their original
  * dataUpdatedAt, which is what we want.
+ *
+ * A hand-written update (setQueryData) brings no news from the server, so the
+ * objects it creates - usually copies of fetched ones with a field changed -
+ * are stamped with the query's last fetch, or 0 (unknown age, treated as
+ * oldest) if it never fetched. Stamping them "now" would make old server
+ * values look fresh and drop local changes early.
  */
 export function trackFetchedAt(queryClient: QueryClient) {
   const requestStartedAt = new WeakMap<object, number>()
+  const lastFetchedAt = new WeakMap<object, number>()
   return queryClient.getQueryCache().subscribe(event => {
     if (event.type === 'added') {
       const {data, dataUpdatedAt} = event.query.state
-      if (data !== undefined) stampFetchedAt(data, dataUpdatedAt)
+      if (data !== undefined) {
+        lastFetchedAt.set(event.query, dataUpdatedAt)
+        stampFetchedAt(data, dataUpdatedAt)
+      }
     } else if (event.type === 'updated') {
       const {action, query} = event
       if (action.type === 'fetch') {
         requestStartedAt.set(query, Date.now())
+      } else if (action.type === 'success' && action.manual) {
+        // May land mid-fetch, so leave that fetch's start time in place.
+        const {data} = query.state
+        if (data !== undefined) {
+          stampFetchedAt(data, lastFetchedAt.get(query) ?? 0)
+        }
       } else if (action.type === 'success' || action.type === 'setState') {
         // setState is how hydrate() restores a query that already exists
         const {data, dataUpdatedAt} = query.state
-        let startedAt: number | undefined
-        // A manual setQueryData can land mid-fetch; leave that fetch's start.
-        if (action.type === 'success' && !action.manual) {
-          startedAt = requestStartedAt.get(query)
+        let at = dataUpdatedAt
+        if (action.type === 'success') {
+          at = requestStartedAt.get(query) ?? dataUpdatedAt
           requestStartedAt.delete(query)
         }
-        if (data !== undefined) {
-          stampFetchedAt(data, startedAt ?? dataUpdatedAt)
-        }
+        lastFetchedAt.set(query, at)
+        if (data !== undefined) stampFetchedAt(data, at)
       } else if (action.type === 'error') {
         requestStartedAt.delete(query)
       }
