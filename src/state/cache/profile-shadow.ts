@@ -5,6 +5,7 @@ import {EventEmitter} from 'eventemitter3'
 
 import {batchedUpdates} from '#/lib/batchedUpdates'
 import {getEntityStore, useEntityStore} from '#/state/entities'
+import {inheritFetchedAt} from '#/state/entities/fetchedAt'
 import {resolveShadow, type ShadowTable} from '#/state/entities/ShadowTable'
 import {type FeedPage} from '#/state/queries/post-feed'
 import {type app} from '#/lexicons'
@@ -231,7 +232,8 @@ export function mergeShadow<TProfileView extends bsky.profile.AnyProfileView>(
   profile: TProfileView,
   shadow: Partial<ProfileShadow>,
 ): Shadow<TProfileView> {
-  return castAsShadow({
+  // See the note in post-shadow's mergeShadow.
+  const merged = inheritFetchedAt(profile, {
     ...profile,
     viewer: {
       ...(profile.viewer || {}),
@@ -262,4 +264,5 @@ export function mergeShadow<TProfileView extends bsky.profile.AnyProfileView>(
           ? profile.status
           : undefined,
   })
+  return castAsShadow(merged)
 }

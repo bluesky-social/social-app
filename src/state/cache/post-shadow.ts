@@ -3,6 +3,7 @@ import {type AtUriString} from '@atproto/syntax'
 import {type QueryClient} from '@tanstack/react-query'
 
 import {getEntityStore, useEntityStore} from '#/state/entities'
+import {inheritFetchedAt} from '#/state/entities/fetchedAt'
 import {resolveShadow} from '#/state/entities/ShadowTable'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -129,7 +130,11 @@ function mergeShadow(
    */
   const edit = shadow.edit && !post.editedAt ? shadow.edit : undefined
 
-  return castAsShadow({
+  /*
+   * Inherits the fetch time so that passing the merged post into another
+   * `usePostShadow` releases the same fields instead of reapplying them all.
+   */
+  const merged = inheritFetchedAt(post, {
     ...post,
     ...(edit && {
       cid: edit.cid,
@@ -157,6 +162,7 @@ function mergeShadow(
         'bookmarked' in shadow ? shadow.bookmarked : post.viewer?.bookmarked,
     },
   })
+  return castAsShadow(merged)
 }
 
 /**

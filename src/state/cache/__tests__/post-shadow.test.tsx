@@ -6,6 +6,7 @@ import {
   updatePostShadow,
   usePostShadow,
 } from '#/state/cache/post-shadow'
+import {getEntityStore} from '#/state/entities'
 import {stampFetchedAt} from '#/state/entities/fetchedAt'
 import {APPVIEW_LAG_GRACE_MS} from '#/state/entities/ShadowTable'
 import {type app} from '#/lexicons'
@@ -84,6 +85,29 @@ describe('usePostShadow', () => {
     stampFetchedAt(authoritative, now + APPVIEW_LAG_GRACE_MS + 1_000)
     rerender({post: authoritative})
     expect(liked(result.current)).toEqual({like: undefined, likeCount: 3})
+  })
+
+  it('releases the same fields when a merged post is shadowed again', () => {
+    const {queryClient, wrapper} = setup()
+    const now = Date.now()
+    const {posts} = getEntityStore(queryClient)
+    posts.update(URI, {likeUri: LIKE}, now)
+    posts.update(URI, {bookmarked: true}, now + APPVIEW_LAG_GRACE_MS * 2)
+    // fresh enough to release the like, but not the bookmark
+    const post = postView()
+    stampFetchedAt(post, now + APPVIEW_LAG_GRACE_MS + 1_000)
+
+    const outer = renderHook(() => usePostShadow(post), {wrapper})
+    const merged = outer.result.current
+    if (merged === POST_TOMBSTONE) throw new Error('unexpected tombstone')
+    expect(merged.viewer?.bookmarked).toBe(true)
+
+    // e.g. a parent passing its shadowed post down to a child
+    const inner = renderHook(() => usePostShadow(merged), {wrapper})
+    expect(liked(inner.result.current)).toEqual({
+      like: undefined,
+      likeCount: 3,
+    })
   })
 
   it('does not leak between accounts', () => {
