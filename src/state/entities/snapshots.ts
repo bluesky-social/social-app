@@ -1,0 +1,104 @@
+import {AtUri} from '@atproto/syntax'
+
+import {embedViewRecordToPostView} from '#/state/queries/util'
+import {type app} from '#/lexicons'
+import type * as bsky from '#/types/bsky'
+import {SnapshotTable} from './SnapshotTable'
+
+export type Snapshots = {
+  posts: SnapshotTable<app.bsky.feed.defs.PostView>
+  profiles: SnapshotTable<bsky.profile.AnyProfileView>
+  /** handle -> did, for URIs and routes that use a handle. */
+  handles: Map<string, string>
+}
+
+export function createSnapshots(): Snapshots {
+  return {
+    posts: new SnapshotTable({
+      // Quoted posts (built from embed records) come without counts.
+      completeness: post => (post.likeCount != null ? 1 : 0),
+    }),
+    profiles: new SnapshotTable({
+      completeness: profile =>
+        'followersCount' in profile ? 2 : 'description' in profile ? 1 : 0,
+    }),
+    handles: new Map(),
+  }
+}
+
+/**
+ * Called for every object a query fetches (see trackFetchedAt). Duck-typed
+ * because responses don't reliably carry `$type`.
+ */
+export function ingest(snapshots: Snapshots, value: object) {
+  if (isPostView(value)) {
+    snapshots.posts.put(value.uri, value)
+  } else if (isViewRecord(value)) {
+    snapshots.posts.put(value.uri, embedViewRecordToPostView(value))
+  } else if (isProfileView(value)) {
+    ingestProfile(snapshots, value)
+  }
+}
+
+export function ingestProfile(
+  snapshots: Snapshots,
+  profile: bsky.profile.AnyProfileView,
+) {
+  snapshots.profiles.put(profile.did, profile)
+  snapshots.handles.set(profile.handle, profile.did)
+}
+
+export function getPostSnapshot(snapshots: Snapshots, uri: string) {
+  let urip: AtUri
+  try {
+    urip = new AtUri(uri)
+  } catch {
+    return undefined
+  }
+  if (!urip.host.startsWith('did:')) {
+    const did = snapshots.handles.get(urip.host)
+    if (!did) return undefined
+    urip.host = did as typeof urip.host
+  }
+  return snapshots.posts.get(urip.toString())
+}
+
+export function getProfileSnapshot(snapshots: Snapshots, didOrHandle: string) {
+  const did = didOrHandle.startsWith('did:')
+    ? didOrHandle
+    : snapshots.handles.get(didOrHandle)
+  return did ? snapshots.profiles.get(did) : undefined
+}
+
+function isPostView(v: object): v is app.bsky.feed.defs.PostView {
+  const post = v as Partial<app.bsky.feed.defs.PostView>
+  return (
+    typeof post.uri === 'string' &&
+    typeof post.cid === 'string' &&
+    typeof post.indexedAt === 'string' &&
+    'record' in post &&
+    typeof post.author?.did === 'string'
+  )
+}
+
+function isViewRecord(v: object): v is app.bsky.embed.record.ViewRecord {
+  const record = v as Partial<app.bsky.embed.record.ViewRecord>
+  return (
+    typeof record.uri === 'string' &&
+    typeof record.cid === 'string' &&
+    typeof record.indexedAt === 'string' &&
+    'value' in record &&
+    typeof record.author?.did === 'string' &&
+    // only quoted posts, not quoted lists, feeds etc.
+    record.uri.includes('/app.bsky.feed.post/')
+  )
+}
+
+function isProfileView(v: object): v is bsky.profile.AnyProfileView {
+  const profile = v as Partial<bsky.profile.AnyProfileView>
+  return (
+    typeof profile.did === 'string' &&
+    profile.did.startsWith('did:') &&
+    typeof profile.handle === 'string'
+  )
+}

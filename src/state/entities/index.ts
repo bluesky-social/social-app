@@ -4,6 +4,7 @@ import {type PostShadow} from '#/state/cache/post-shadow'
 import {type ProfileShadow} from '#/state/cache/profile-shadow'
 import {trackFetchedAt} from './fetchedAt'
 import {ShadowTable} from './ShadowTable'
+import {createSnapshots, ingest, type Snapshots} from './snapshots'
 import {ToggleQueue} from './ToggleQueue'
 
 export type EntityStore = {
@@ -11,6 +12,8 @@ export type EntityStore = {
   profiles: ShadowTable<ProfileShadow>
   /** One queue per entity and action, e.g. `follow:did:plc:...`. */
   queue<TState>(key: string): ToggleQueue<TState>
+  /** The best server copy seen of each post and profile. */
+  snapshots: Snapshots
 }
 
 /*
@@ -22,9 +25,11 @@ const stores = new WeakMap<QueryClient, EntityStore>()
 export function getEntityStore(queryClient: QueryClient): EntityStore {
   let store = stores.get(queryClient)
   if (!store) {
-    trackFetchedAt(queryClient)
+    const snapshots = createSnapshots()
+    trackFetchedAt(queryClient, value => ingest(snapshots, value))
     const queues = new Map<string, ToggleQueue<unknown>>()
     store = {
+      snapshots,
       posts: new ShadowTable(),
       profiles: new ShadowTable(),
       queue<TState>(key: string) {
