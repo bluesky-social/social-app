@@ -39,6 +39,18 @@ function quoting(quoted: {likeCount?: number}) {
   })
 }
 
+/** A real fetch, one second after the last: hand-written data has no age. */
+let clock = 1_000
+async function fetchInto(queryClient: QueryClient, key: string, data: object) {
+  clock += 1_000
+  const spy = jest.spyOn(Date, 'now').mockReturnValue(clock)
+  try {
+    await queryClient.fetchQuery({queryKey: [key], queryFn: () => data})
+  } finally {
+    spy.mockRestore()
+  }
+}
+
 function setup() {
   const queryClient = new QueryClient()
   const {snapshots} = getEntityStore(queryClient)
@@ -55,10 +67,10 @@ describe('snapshots', () => {
     expect(getProfileSnapshot(snapshots, 'bob.test')?.did).toBe('did:plc:bob')
   })
 
-  it('keeps the newer copy', () => {
+  it('keeps the newer copy', async () => {
     const {queryClient, snapshots} = setup()
-    queryClient.setQueryData(['a'], postView({likeCount: 1}))
-    queryClient.setQueryData(['b'], postView({likeCount: 5}))
+    await fetchInto(queryClient, 'a', postView({likeCount: 1}))
+    await fetchInto(queryClient, 'b', postView({likeCount: 5}))
     expect(getPostSnapshot(snapshots, URI)?.likeCount).toBe(5)
 
     const older = postView({likeCount: 2})
@@ -90,14 +102,14 @@ describe('snapshots', () => {
     expect(snapshots.posts.get('at://x/app.bsky.feed.post/3')).toBeDefined()
   })
 
-  it('fills gaps with profiles from outside queries without replacing fetched ones', () => {
+  it('fills gaps with profiles from outside queries without replacing fetched ones', async () => {
     const {queryClient, snapshots} = setup()
     snapshotProfile(queryClient, {did: 'did:plc:carol', handle: 'carol.test'})
     expect(getProfileSnapshot(snapshots, 'carol.test')?.did).toBe(
       'did:plc:carol',
     )
 
-    queryClient.setQueryData(['profile'], {
+    await fetchInto(queryClient, 'profile', {
       did: 'did:plc:alice',
       handle: 'alice.test',
       displayName: 'Fetched',
