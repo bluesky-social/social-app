@@ -8,6 +8,7 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {type Shadow} from '#/state/cache/types'
 import {inheritFetchedAt} from '#/state/entities/fetchedAt'
+import {type PostActionContext} from '#/state/queries/post'
 import {
   type FollowOptions,
   followProfile,
@@ -42,7 +43,7 @@ export type EnhancedProfile<
 export type EnhanceContext = {
   moderationOpts: ModerationOpts | undefined
   /** Read at call time, so methods use the latest clients and analytics. */
-  actions: {current: ProfileActionContext}
+  actions: {current: ProfileActionContext & PostActionContext}
 }
 
 type Internals = {
