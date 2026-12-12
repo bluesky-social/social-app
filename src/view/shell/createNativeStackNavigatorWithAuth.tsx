@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react'
+import {Activity, useEffect, useRef} from 'react'
 import {View} from 'react-native'
 // Based on @react-navigation/native-stack/src/navigators/createNativeStackNavigator.ts
 // MIT License
@@ -173,11 +173,24 @@ function NativeStackNavigator({
     // Evicted screens get a lightweight placeholder instead of their full tree
     finalDescriptors = {}
     for (const key in descriptors) {
+      const descriptor = descriptors[key]
       if (mountSet.has(key)) {
-        finalDescriptors[key] = descriptors[key]
+        /*
+         * Hidden screens keep their state and DOM, but their effects are
+         * cleaned up (timers, subscriptions, observers) and their re-renders
+         * drop to idle priority, so they stop competing with the visible one.
+         */
+        finalDescriptors[key] = {
+          ...descriptor,
+          render: () => (
+            <Activity mode={key === focusedKey ? 'visible' : 'hidden'}>
+              {descriptor.render()}
+            </Activity>
+          ),
+        }
       } else {
         finalDescriptors[key] = {
-          ...descriptors[key],
+          ...descriptor,
           render: () => <View />,
         }
       }

@@ -60,6 +60,7 @@ export function HomeScreen(props: Props) {
   const {data: pinnedFeedInfos, isLoading: isPinnedFeedsLoading} =
     usePinnedFeedsInfos()
 
+  const didRedirectToStarterPack = useRef(false)
   useEffect(() => {
     if (IS_WEB && !currentAccount) {
       const getParams = new URLSearchParams(window.location.search)
@@ -72,11 +73,14 @@ export function HomeScreen(props: Props) {
 
     const params = props.route.params
     if (
+      !didRedirectToStarterPack.current &&
       currentAccount &&
       props.route.name === 'Start' &&
       params?.name &&
       params?.rkey
     ) {
+      // Only once, or going back to this screen would redirect again
+      didRedirectToStarterPack.current = true
       props.navigation.navigate('StarterPack', {
         rkey: params.rkey,
         name: params.name,

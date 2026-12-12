@@ -29,7 +29,7 @@ import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
 import {usePostAuthorShadowFilter} from '#/state/cache/profile-shadow'
-import {listenPostCreated} from '#/state/events'
+import {useOnPostCreated} from '#/state/events'
 import {useTrendingSettings} from '#/state/preferences/trending'
 import {STALE} from '#/state/queries'
 import {
@@ -378,9 +378,7 @@ let PostFeed = ({
       void queryClient.invalidateQueries({queryKey: RQKEY(feed)})
     }
   }, [queryClient, feed, myDid])
-  useEffect(() => {
-    return listenPostCreated(onPostCreated)
-  }, [onPostCreated])
+  useOnPostCreated(onPostCreated)
 
   useEffect(() => {
     if (enabled && !disablePoll) {

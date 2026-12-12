@@ -31,7 +31,7 @@ import {ScrollProvider} from '#/lib/ScrollContext'
 import {cleanError, isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
 import {usePostAuthorShadowFilter} from '#/state/cache/profile-shadow'
-import {listenPostCreated} from '#/state/events'
+import {useOnPostCreated} from '#/state/events'
 import {useTrendingSettings} from '#/state/preferences/trending'
 import {STALE} from '#/state/queries'
 import {truncateAndInvalidate} from '#/state/queries/util'
@@ -562,9 +562,7 @@ let PostFeed = ({
       }
     }
   }, [queryClient, feed, myDid, enabled, refreshToTop])
-  useEffect(() => {
-    return listenPostCreated(onPostCreated)
-  }, [onPostCreated])
+  useOnPostCreated(onPostCreated)
 
   useEffect(() => {
     if (enabled && !disablePoll) {
