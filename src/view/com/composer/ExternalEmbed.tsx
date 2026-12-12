@@ -2,6 +2,8 @@ import {useMemo} from 'react'
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {type UriString} from '@atproto/lex'
 
+import {parseAltFromGIFDescription} from '#/lib/gif-alt-text'
+import {parseEmbedPlayerFromUrl} from '#/lib/strings/embed-player'
 import {cleanError} from '#/lib/strings/errors'
 import {
   useResolveGifQuery,
@@ -9,6 +11,7 @@ import {
 } from '#/state/queries/resolve-link'
 import {ExternalEmbedRemoveBtn} from '#/view/com/composer/ExternalEmbedRemoveBtn'
 import {atoms as a, useTheme} from '#/alf'
+import {ConstrainedImage} from '#/components/images/AutoSizedImage'
 import {Loader} from '#/components/Loader'
 import {AtCard} from '#/components/Post/Embed/AtCard'
 import {getAtCardProvider} from '#/components/Post/Embed/AtCard/providers'
@@ -17,6 +20,7 @@ import {
   getAtmosphereEmbedContent,
 } from '#/components/Post/Embed/AtmosphereEmbed'
 import {ExternalEmbed} from '#/components/Post/Embed/ExternalEmbed'
+import {GifEmbed} from '#/components/Post/Embed/ExternalEmbed/Gif'
 import {ModeratedFeedEmbed} from '#/components/Post/Embed/FeedEmbed'
 import {JoinRequestEmbed} from '#/components/Post/Embed/JoinRequestEmbed'
 import {ModeratedListEmbed} from '#/components/Post/Embed/ListEmbed'
@@ -47,38 +51,70 @@ export const ExternalEmbedGif = ({
     [data],
   )
 
-  const loadingStyle: ViewStyle = {
-    aspectRatio: (() => {
-      const dims = gif.media_formats.gif?.dims
-      if (dims && dims[0] > 0 && dims[1] > 0) {
-        return dims[0] / dims[1]
-      }
-      return 16 / 9 // Default aspect ratio
-    })(),
-    width: '100%',
-  }
+  const gifEmbed = useMemo(() => {
+    if (!linkInfo) return undefined
+    const params = parseEmbedPlayerFromUrl(linkInfo.uri)
+    if (params?.source !== 'tenor' && params?.source !== 'klipy') {
+      return undefined
+    }
+    const parsedAlt = parseAltFromGIFDescription(linkInfo.description)
+    return {
+      params,
+      altText: parsedAlt.alt,
+      isPreferredAltText: parsedAlt.isPreferred,
+    }
+  }, [linkInfo])
+
+  const loadingAspectRatio = (() => {
+    const dims = gif.media_formats.gif?.dims
+    if (dims && dims[0] > 0 && dims[1] > 0) {
+      return Math.max(dims[0] / dims[1], 1 / 2)
+    }
+    return 16 / 9
+  })()
 
   return (
     <View style={[a.overflow_hidden, t.atoms.border_contrast_medium]}>
-      {linkInfo ? (
+      {linkInfo && gifEmbed ? (
         <View style={{pointerEvents: 'auto'}}>
-          <ExternalEmbed link={linkInfo} hideAlt />
+          <GifEmbed
+            params={gifEmbed.params}
+            thumb={linkInfo.thumb}
+            altText={gifEmbed.altText}
+            isPreferredAltText={gifEmbed.isPreferredAltText}
+            hideAlt>
+            <ExternalEmbedRemoveBtn onRemove={onRemove} />
+          </GifEmbed>
         </View>
+      ) : linkInfo ? (
+        <>
+          <View style={{pointerEvents: 'auto'}}>
+            <ExternalEmbed link={linkInfo} hideAlt />
+          </View>
+          <ExternalEmbedRemoveBtn onRemove={onRemove} />
+        </>
       ) : error ? (
-        <Container style={[a.align_start, a.p_md, a.gap_xs]}>
-          <Text numberOfLines={1} style={t.atoms.text_contrast_high}>
-            {gif.url}
-          </Text>
-          <Text numberOfLines={2} style={[{color: t.palette.negative_400}]}>
-            {cleanError(error)}
-          </Text>
-        </Container>
+        <>
+          <Container style={[a.align_start, a.p_md, a.gap_xs]}>
+            <Text numberOfLines={1} style={t.atoms.text_contrast_high}>
+              {gif.url}
+            </Text>
+            <Text numberOfLines={2} style={[{color: t.palette.negative_400}]}>
+              {cleanError(error)}
+            </Text>
+          </Container>
+          <ExternalEmbedRemoveBtn onRemove={onRemove} />
+        </>
       ) : (
-        <Container style={loadingStyle}>
-          <Loader size="xl" />
-        </Container>
+        <ConstrainedImage
+          aspectRatio={loadingAspectRatio}
+          minMobileAspectRatio={14 / 9}>
+          <Container style={[a.flex_1, a.rounded_md, a.py_0]}>
+            <Loader size="xl" />
+            <ExternalEmbedRemoveBtn onRemove={onRemove} />
+          </Container>
+        </ConstrainedImage>
       )}
-      <ExternalEmbedRemoveBtn onRemove={onRemove} />
     </View>
   )
 }
