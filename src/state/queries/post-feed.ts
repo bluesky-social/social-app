@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useRef} from 'react'
+import {useCallback, useRef} from 'react'
 import {AppState} from 'react-native'
 import {type Client} from '@atproto/lex'
 import {type AtIdentifierString, AtUri, type AtUriString} from '@atproto/syntax'
@@ -30,9 +30,11 @@ import {
   type FeedPostNumbering,
   FeedTuner,
   type FeedTunerFn,
+  type FeedViewPostsSlice,
   type ValidFeedPostNumbering,
 } from '#/lib/api/feed-manip'
 import {DISCOVER_FEED_URI} from '#/lib/constants'
+import {type EnhancedPost, type Enhancer, useEnhancer} from '#/lib/enhance'
 import {logger} from '#/logger'
 import {STALE} from '#/state/queries'
 import {DEFAULT_LOGGED_OUT_PREFERENCES} from '#/state/queries/preferences/const'
@@ -88,6 +90,7 @@ export function RQKEY(feedDesc: FeedDescriptor, params?: FeedParams) {
 export interface FeedPostSliceItem {
   _reactKey: string
   uri: AtUriString
+  /** An `EnhancedPost` when it comes from `usePostFeedQuery`. */
   post: app.bsky.feed.defs.PostView
   record: app.bsky.feed.post.Main
   postNumbering?: FeedPostNumbering
@@ -159,10 +162,11 @@ export function usePostFeedQuery(
   const enableFollowingToDiscoverFallback = followingPinnedIndex === 0
   const {hasSession} = useSession()
   const client = useAppviewClient()
+  const enhance = useEnhancer()
   const lastRun = useRef<{
     data: InfiniteData<FeedPageUnselected>
-    args: typeof selectArgs
-    result: InfiniteData<FeedPage>
+    feedTuners: FeedTunerFn[]
+    tuned: FeedViewPostsSlice[][]
   } | null>(null)
   const isDiscover = feedDesc.includes(DISCOVER_FEED_URI)
 
@@ -173,16 +177,7 @@ export function usePostFeedQuery(
    */
   const fetchLimit = MIN_POSTS
 
-  // Make sure this doesn't invalidate unless really needed.
-  const selectArgs = useMemo(
-    () => ({
-      feedTuners,
-      moderationOpts,
-      ignoreFilterFor: opts?.ignoreFilterFor,
-      isDiscover,
-    }),
-    [feedTuners, moderationOpts, opts?.ignoreFilterFor, isDiscover],
-  )
+  const ignoreFilterFor = opts?.ignoreFilterFor
 
   const query = useInfiniteQuery<
     FeedPageUnselected,
@@ -245,131 +240,51 @@ export function usePostFeedQuery(
         : undefined,
     select: useCallback(
       (data: InfiniteData<FeedPageUnselected, RQPageParam>) => {
-        // If the selection depends on some data, that data should
-        // be included in the selectArgs object and read here.
-        const {feedTuners, moderationOpts, ignoreFilterFor, isDiscover} =
-          selectArgs
-
         const tuner = new FeedTuner(feedTuners)
 
-        // Keep track of the last run and whether we can reuse
-        // some already selected pages from there.
-        let reusedPages = []
-        if (lastRun.current) {
-          const {
-            data: lastData,
-            args: lastArgs,
-            result: lastResult,
-          } = lastRun.current
-          let canReuse = true
-          for (let key in selectArgs) {
-            if (selectArgs.hasOwnProperty(key)) {
-              if ((selectArgs as any)[key] !== (lastArgs as any)[key]) {
-                // Can't do reuse anything if any input has changed.
-                canReuse = false
-                break
-              }
+        /*
+         * Tuning is stateful (it dedupes across pages), so pages are tuned in
+         * order. Pages already tuned by the last run are reused, replaying them
+         * through the tuner to keep its state in sync.
+         */
+        const tuned: FeedViewPostsSlice[][] = []
+        const last = lastRun.current
+        if (last && last.feedTuners === feedTuners) {
+          for (let i = 0; i < data.pages.length; i++) {
+            if (data.pages[i] && last.data.pages[i] === data.pages[i]) {
+              tuned.push(last.tuned[i])
+              tuner.tune(data.pages[i].feed)
+              continue
             }
-          }
-          if (canReuse) {
-            for (let i = 0; i < data.pages.length; i++) {
-              if (data.pages[i] && lastData.pages[i] === data.pages[i]) {
-                reusedPages.push(lastResult.pages[i])
-                // Keep the tuner in sync so that the end result is deterministic.
-                tuner.tune(lastData.pages[i].feed)
-                continue
-              }
-              // Stop as soon as pages stop matching up.
-              break
-            }
+            break
           }
         }
+        for (const page of data.pages.slice(tuned.length)) {
+          tuned.push(tuner.tune(page.feed))
+        }
+        lastRun.current = {data, feedTuners, tuned}
 
-        const result = {
+        /*
+         * Enhancing is cheap and runs on every select: it applies local
+         * changes (likes, mutes...) and moderation, and reuses the previous
+         * slice object whenever none of its posts changed.
+         */
+        return {
           pageParams: data.pageParams,
-          pages: [
-            ...reusedPages,
-            ...data.pages.slice(reusedPages.length).map(page => ({
-              api: page.api,
-              tuner,
-              cursor: page.cursor,
-              fetchedAt: page.fetchedAt,
-              slices: tuner
-                .tune(page.feed)
-                .map(slice => {
-                  const moderations = slice.items.map(item =>
-                    moderatePost(item.post, moderationOpts!),
-                  )
-
-                  // apply moderation filter
-                  for (let i = 0; i < slice.items.length; i++) {
-                    const ignoreFilter =
-                      slice.items[i].post.author.did === ignoreFilterFor
-                    if (ignoreFilter) {
-                      // remove mutes to avoid confused UIs
-                      moderations[i].causes = moderations[i].causes.filter(
-                        cause => cause.type !== 'muted',
-                      )
-                    }
-                    if (
-                      !ignoreFilter &&
-                      moderations[i]?.ui('contentList').filter
-                    ) {
-                      return undefined
-                    }
-                  }
-
-                  if (isDiscover) {
-                    userActionHistory.seen(
-                      slice.items.map(item => ({
-                        feedContext: slice.feedContext,
-                        reqId: slice.reqId,
-                        likeCount: item.post.likeCount ?? 0,
-                        repostCount: item.post.repostCount ?? 0,
-                        replyCount: item.post.replyCount ?? 0,
-                        isFollowedBy: Boolean(
-                          item.post.author.viewer?.followedBy,
-                        ),
-                        uri: item.post.uri,
-                      })),
-                    )
-                  }
-
-                  const feedPostSlice: FeedPostSlice = {
-                    _reactKey: slice._reactKey,
-                    _isFeedPostSlice: true,
-                    isIncompleteThread: slice.isIncompleteThread,
-                    isFallbackMarker: slice.isFallbackMarker,
-                    feedContext: slice.feedContext,
-                    reqId: slice.reqId,
-                    reason: slice.reason,
-                    feedPostUri: slice.feedPostUri,
-                    items: slice.items.map((item, i) => {
-                      const feedPostSliceItem: FeedPostSliceItem = {
-                        _reactKey: `${slice._reactKey}-${i}-${item.post.uri}`,
-                        uri: item.post.uri,
-                        post: item.post,
-                        record: item.record,
-                        postNumbering: item.postNumbering,
-                        moderation: moderations[i],
-                        parentAuthor: item.parentAuthor,
-                        isParentBlocked: item.isParentBlocked,
-                        isParentNotFound: item.isParentNotFound,
-                      }
-                      return feedPostSliceItem
-                    }),
-                  }
-                  return feedPostSlice
-                })
-                .filter(n => !!n),
-            })),
-          ],
+          pages: data.pages.map((page, i) => ({
+            api: page.api,
+            tuner,
+            cursor: page.cursor,
+            fetchedAt: page.fetchedAt,
+            slices: tuned[i]
+              .map(slice =>
+                toFeedPostSlice(slice, enhance, {ignoreFilterFor, isDiscover}),
+              )
+              .filter(n => !!n),
+          })),
         }
-        // Save for memoization.
-        lastRun.current = {data, result, args: selectArgs}
-        return result
       },
-      [selectArgs /* Don't change. Everything needs to go into selectArgs. */],
+      [feedTuners, enhance, ignoreFilterFor, isDiscover],
     ),
   })
 
@@ -398,6 +313,99 @@ export function usePostFeedQuery(
   useAutoPagination(paginatedQuery, itemCount, MIN_POSTS)
 
   return paginatedQuery
+}
+
+type CachedSlice = {
+  posts: EnhancedPost[]
+  ignoreFilterFor: string | undefined
+  result: FeedPostSlice | undefined
+}
+
+const sliceCache = new WeakMap<FeedViewPostsSlice, CachedSlice>()
+const seenSlices = new WeakSet<FeedViewPostsSlice>()
+
+/**
+ * Returns undefined when moderation filters the slice out. Moderation runs on
+ * the enhanced posts, so a new mute or block hides the slice without a refetch.
+ */
+function toFeedPostSlice(
+  slice: FeedViewPostsSlice,
+  enhance: Enhancer,
+  {
+    ignoreFilterFor,
+    isDiscover,
+  }: {ignoreFilterFor: string | undefined; isDiscover: boolean},
+): FeedPostSlice | undefined {
+  const posts = slice.items.map(item => enhance.post(item.post))
+  const cached = sliceCache.get(slice)
+  if (
+    cached &&
+    cached.ignoreFilterFor === ignoreFilterFor &&
+    cached.posts.every((post, i) => post === posts[i])
+  ) {
+    return cached.result
+  }
+
+  const result = buildFeedPostSlice(slice, posts, ignoreFilterFor)
+  sliceCache.set(slice, {posts, ignoreFilterFor, result})
+
+  if (result && isDiscover && !seenSlices.has(slice)) {
+    seenSlices.add(slice)
+    userActionHistory.seen(
+      posts.map(post => ({
+        feedContext: slice.feedContext,
+        reqId: slice.reqId,
+        likeCount: post.likeCount ?? 0,
+        repostCount: post.repostCount ?? 0,
+        replyCount: post.replyCount ?? 0,
+        isFollowedBy: Boolean(post.author.viewer?.followedBy),
+        uri: post.uri,
+      })),
+    )
+  }
+  return result
+}
+
+function buildFeedPostSlice(
+  slice: FeedViewPostsSlice,
+  posts: EnhancedPost[],
+  ignoreFilterFor: string | undefined,
+): FeedPostSlice | undefined {
+  const moderations = posts.map(post => post.moderation)
+  for (let i = 0; i < posts.length; i++) {
+    const ignoreFilter = posts[i].author.did === ignoreFilterFor
+    if (ignoreFilter) {
+      // remove mutes to avoid confused UIs
+      moderations[i].causes = moderations[i].causes.filter(
+        cause => cause.type !== 'muted',
+      )
+    }
+    if (!ignoreFilter && moderations[i].ui('contentList').filter) {
+      return undefined
+    }
+  }
+
+  return {
+    _reactKey: slice._reactKey,
+    _isFeedPostSlice: true,
+    isIncompleteThread: slice.isIncompleteThread,
+    isFallbackMarker: slice.isFallbackMarker,
+    feedContext: slice.feedContext,
+    reqId: slice.reqId,
+    reason: slice.reason,
+    feedPostUri: slice.feedPostUri,
+    items: slice.items.map((item, i) => ({
+      _reactKey: `${slice._reactKey}-${i}-${item.post.uri}`,
+      uri: item.post.uri,
+      post: posts[i],
+      record: item.record,
+      postNumbering: item.postNumbering,
+      moderation: moderations[i],
+      parentAuthor: item.parentAuthor,
+      isParentBlocked: item.isParentBlocked,
+      isParentNotFound: item.isParentNotFound,
+    })),
+  }
 }
 
 export async function pollLatest(page: FeedPage | undefined) {

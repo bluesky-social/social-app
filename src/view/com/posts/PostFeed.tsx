@@ -28,7 +28,6 @@ import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
-import {usePostAuthorShadowFilter} from '#/state/cache/profile-shadow'
 import {listenPostCreated} from '#/state/events'
 import {useTrendingSettings} from '#/state/preferences/trending'
 import {STALE} from '#/state/queries'
@@ -202,6 +201,28 @@ export type PostFeedRef = {
 // DISABLED need to check if this is causing random feed refreshes -prf
 // const REFRESH_AFTER = STALE.HOURS.ONE
 const CHECK_LATEST_AFTER = STALE.SECONDS.THIRTY
+
+type SliceRow = Extract<FeedRow, {type: 'sliceItem'}>
+
+const sliceRows = new WeakMap<FeedPostSlice, Map<string, SliceRow>>()
+
+/*
+ * Rows are rebuilt whenever the feed data changes (e.g. on every like), so
+ * hand back the previous row for an unchanged slice: the list's cells are pure
+ * and skip re-rendering when their row is the same object.
+ */
+function reuseSliceRow(row: SliceRow): SliceRow {
+  let rows = sliceRows.get(row.slice)
+  if (!rows) {
+    rows = new Map()
+    sliceRows.set(row.slice, rows)
+  }
+  const id = `${row.key}:${row.indexInSlice}:${row.showReplyTo}`
+  const prev = rows.get(id)
+  if (prev) return prev
+  rows.set(id, row)
+  return row
+}
 
 let PostFeed = ({
   feed,
@@ -431,11 +452,6 @@ let PostFeed = ({
   // oxlint-disable-next-line react/hook-use-state
   const [isCurrentFeedAtStartupSelected] = useState(selectedFeed === feed)
 
-  const blockedOrMutedAuthors = usePostAuthorShadowFilter(
-    // author feeds have their own handling
-    feed.startsWith('author|') ? undefined : data?.pages,
-  )
-
   const feedItems: FeedRow[] = useMemo(() => {
     // wraps a slice item, and replaces it with a showLessFollowup item
     // if the user has pressed show less on it
@@ -446,7 +462,7 @@ let PostFeed = ({
           key: row.key,
         } as const
       } else {
-        return row
+        return reuseSliceRow(row)
       }
     }
 
@@ -498,8 +514,7 @@ let PostFeed = ({
               )
               if (
                 item &&
-                bsky.isType(app.bsky.embed.video.view, item.post.embed) &&
-                !blockedOrMutedAuthors.includes(item.post.author.did)
+                bsky.isType(app.bsky.embed.video.view, item.post.embed)
               ) {
                 videos.push({
                   item,
@@ -641,12 +656,6 @@ let PostFeed = ({
                   key:
                     'sliceFallbackMarker-' + sliceIndex + '-' + lastFetchedAt,
                 })
-              } else if (
-                slice.items.some(item =>
-                  blockedOrMutedAuthors.includes(item.post.author.did),
-                )
-              ) {
-                // skip
               } else if (slice.isIncompleteThread && slice.items.length >= 3) {
                 const beforeLast = slice.items.length - 2
                 const last = slice.items.length - 1
@@ -750,7 +759,6 @@ let PostFeed = ({
     hasPressedShowLessUris,
     ageAssuranceBannerState,
     isCurrentFeedAtStartupSelected,
-    blockedOrMutedAuthors,
     trendingIndices,
   ])
 
