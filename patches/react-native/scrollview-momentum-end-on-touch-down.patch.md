@@ -1,9 +1,14 @@
 ## ReactScrollView.kt Patch - Taps stop working after stopping a fling outside the content on Android
 
 The Android scroll views (`ReactScrollView`, `ReactHorizontalScrollView` and
-`ReactNestedScrollView`) send `onMomentumScrollEnd` when a touch cancels
-their pending post-fling runnable, if they had already sent
-`onMomentumScrollBegin`.
+`ReactNestedScrollView`) send `onMomentumScrollEnd` when a touch that isn't a
+drag cancels their pending post-fling runnable, if they had already sent
+`onMomentumScrollBegin`. They also run the scroll-ended and FPS listener
+cleanup the runnable would have done. A touch that catches the fling inside the
+content is intercepted and starts a drag first (`onScrollBeginDrag`), and the
+drag sends its own begin/end pair, so nothing changes there. Ending momentum
+mid-drag would make `MainScrollProvider` snap the header and stop it following
+the finger.
 
 Without it, every tap inside the list can be swallowed until the user drags
 it again:
