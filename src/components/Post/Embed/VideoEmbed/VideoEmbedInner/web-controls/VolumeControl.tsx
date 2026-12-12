@@ -1,8 +1,6 @@
-import {useCallback} from 'react'
 import {View} from 'react-native'
 import Animated, {FadeIn, FadeOut} from 'react-native-reanimated'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
+import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a} from '#/alf'
 import {Mute_Stroke2_Corner0_Rounded as MuteIcon} from '#/components/icons/Mute'
@@ -26,31 +24,27 @@ export function VolumeControl({
   onEndHover: () => void
   drawFocus: () => void
 }) {
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const [volume, setVolume] = useVideoVolumeState()
 
-  const onVolumeChange = useCallback(
-    (evt: React.ChangeEvent<HTMLInputElement>) => {
-      drawFocus()
-      const vol = sliderVolumeToVideoVolume(Number(evt.target.value))
-      setVolume(vol)
-      changeMuted(vol === 0)
-    },
-    [setVolume, drawFocus, changeMuted],
-  )
+  const onVolumeChange = (evt: React.ChangeEvent<HTMLInputElement>) => {
+    drawFocus()
+    const vol = sliderVolumeToVideoVolume(Number(evt.target.value))
+    setVolume(vol)
+    changeMuted(vol === 0)
+  }
 
   const sliderVolume = muted ? 0 : videoVolumeToSliderVolume(volume)
 
-  const isZeroVolume = volume === 0
-  const onPressMute = useCallback(() => {
+  const onPressMute = () => {
     drawFocus()
-    if (isZeroVolume) {
+    if (volume === 0) {
       setVolume(1)
       changeMuted(false)
     } else {
       changeMuted(prevMuted => !prevMuted)
     }
-  }, [drawFocus, setVolume, isZeroVolume, changeMuted])
+  }
 
   return (
     <View
@@ -77,7 +71,7 @@ export function VolumeControl({
               min={0}
               max={100}
               value={sliderVolume}
-              aria-label={_(msg`Volume`)}
+              aria-label={l`Volume`}
               style={
                 // Ridiculous safari hack for old version of safari. Fixed in sonoma beta -h
                 IS_WEB_SAFARI
@@ -93,8 +87,8 @@ export function VolumeControl({
       )}
       <ControlButton
         active={muted || volume === 0}
-        activeLabel={_(msg({message: `Unmute`, context: 'video'}))}
-        inactiveLabel={_(msg({message: `Mute`, context: 'video'}))}
+        activeLabel={l({message: `Unmute`, context: 'video'})}
+        inactiveLabel={l({message: `Mute`, context: 'video'})}
         activeIcon={MuteIcon}
         inactiveIcon={UnmuteIcon}
         onPress={onPressMute}
