@@ -419,6 +419,10 @@ function toggleFollow(
     })
 }
 
+/**
+ * @deprecated Use `profile.follow()` / `profile.unfollow()` on an
+ * `EnhancedProfile`.
+ */
 export function useProfileFollowMutationQueue(
   profile: Shadow<bsky.profile.AnyProfileView>,
   logContext: Metrics['profile:follow']['logContext'],

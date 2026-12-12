@@ -46,6 +46,11 @@ export function dangerousGetPostShadow(
   return resolveShadow(getEntityStore(queryClient).posts.get(post.uri), post)
 }
 
+/**
+ * @deprecated Read posts through the enhancer: `select: enhance.post` (etc.)
+ * from `useEnhancer()`, or `useEnhancer().post(post)` for a post passed in as
+ * a prop. See src/lib/enhance/README.md.
+ */
 export function usePostShadow(
   post: app.bsky.feed.defs.PostView,
 ): Shadow<app.bsky.feed.defs.PostView> | typeof POST_TOMBSTONE {

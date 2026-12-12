@@ -46,6 +46,11 @@ export function listenProfileShadowUpdate(
   }
 }
 
+/**
+ * @deprecated Read profiles through the enhancer: `select: enhance.profile`
+ * (etc.) from `useEnhancer()`, or `useEnhancer().profile(profile)` for a
+ * profile passed in as a prop. See src/lib/enhance/README.md.
+ */
 export function useProfileShadow<
   TProfileView extends bsky.profile.AnyProfileView,
 >(profile: TProfileView): Shadow<TProfileView> {

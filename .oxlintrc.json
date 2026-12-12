@@ -329,6 +329,35 @@
                 "message": "React is already in the global type namespace. Use named imports for runtime modules."
               },
               {
+                "name": "#/state/cache/post-shadow",
+                "importNames": [
+                  "usePostShadow"
+                ],
+                "message": "Use the enhancer instead: `select: enhance.profile` (etc.) from `useEnhancer()` where the data is queried, or `useEnhancer().profile(profile)` for one passed in as a prop. See src/lib/enhance/README.md. Existing uses are grandfathered in oxlint-suppressions.json."
+              },
+              {
+                "name": "#/state/cache/profile-shadow",
+                "importNames": [
+                  "useProfileShadow"
+                ],
+                "message": "Use the enhancer instead: `select: enhance.profile` (etc.) from `useEnhancer()` where the data is queried, or `useEnhancer().profile(profile)` for one passed in as a prop. See src/lib/enhance/README.md. Existing uses are grandfathered in oxlint-suppressions.json."
+              },
+              {
+                "name": "#/state/queries/post",
+                "importNames": [
+                  "usePostLikeMutationQueue",
+                  "usePostRepostMutationQueue"
+                ],
+                "message": "Call the enhanced object's method instead, e.g. `post.like({logContext})` or `profile.follow({logContext})`. See src/lib/enhance/README.md. Existing uses are grandfathered in oxlint-suppressions.json."
+              },
+              {
+                "name": "#/state/queries/profile",
+                "importNames": [
+                  "useProfileFollowMutationQueue"
+                ],
+                "message": "Call the enhanced object's method instead, e.g. `post.like({logContext})` or `profile.follow({logContext})`. See src/lib/enhance/README.md. Existing uses are grandfathered in oxlint-suppressions.json."
+              },
+              {
                 "name": "@sentry/react-native",
                 "message": "Import {Sentry} from '#/logger/sentry/lib' instead. Importing @sentry/react-native directly (especially as `import * as Sentry`) defeats Metro tree-shaking and pulls ~180KB of dead weight into the web bundle."
               }
