@@ -708,13 +708,13 @@
   },
   "src/screens/PostThread/components/ThreadItemAnchorFollowButton.tsx": {
     "typescript/no-explicit-any": {
-      "count": 2
+      "count": 1
     },
     "typescript/no-unsafe-call": {
-      "count": 2
+      "count": 1
     },
     "typescript/no-unsafe-member-access": {
-      "count": 4
+      "count": 2
     }
   },
   "src/screens/PostThread/index.tsx": {
