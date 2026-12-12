@@ -100,7 +100,7 @@ export function createCacheMutator({
           /*
            * Update parent data
            */
-          const shadow = dangerousGetPostShadow(parent.value.post)
+          const shadow = dangerousGetPostShadow(queryClient, parent.value.post)
           const prevOptimisticCount = shadow?.optimisticReplyCount
           const prevReplyCount = parent.value.post.replyCount
           // prefer optimistic count, if we already have some
@@ -314,41 +314,6 @@ export function* findAllPostsInQueryData(
         const qp = getEmbeddedPost(item.value.post.embed)
         if (qp && didOrHandleUriMatches(atUri, qp)) {
           yield embedViewRecordToPostView(qp)
-        }
-      }
-    }
-  }
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileViewBasic, void> {
-  const queryDatas =
-    queryClient.getQueriesData<app.bsky.unspecced.getPostThreadV2.$OutputBody>({
-      queryKey: [postThreadQueryKeyRoot],
-    })
-
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData) continue
-
-    const {thread} = queryData
-
-    for (const item of thread) {
-      if (bsky.isType(app.bsky.unspecced.defs.threadItemPost, item.value)) {
-        if (item.value.post.author.did === did) {
-          yield item.value.post.author
-        }
-
-        for (const actor of item.value.post.viewer?.knownLikers?.actors ?? []) {
-          if (actor.did === did) {
-            yield actor
-          }
-        }
-
-        const qp = getEmbeddedPost(item.value.post.embed)
-        if (qp && qp.author.did === did) {
-          yield qp.author
         }
       }
     }

@@ -1,16 +1,9 @@
-import {useEffect, useMemo, useState} from 'react'
+import {useSyncExternalStore} from 'react'
 import {type AtUriString} from '@atproto/syntax'
 import {type QueryClient} from '@tanstack/react-query'
-import {EventEmitter} from 'eventemitter3'
 
-import {batchedUpdates} from '#/lib/batchedUpdates'
-import {findAllPostsInQueryData as findAllPostsInBookmarksQueryData} from '#/state/queries/bookmarks/useBookmarksQuery'
-import {findAllPostsInQueryData as findAllPostsInExploreFeedPreviewsQueryData} from '#/state/queries/explore-feed-previews'
-import {findAllPostsInQueryData as findAllPostsInNotifsQueryData} from '#/state/queries/notifications/grouped'
-import {findAllPostsInQueryData as findAllPostsInFeedQueryData} from '#/state/queries/post-feed'
-import {findAllPostsInQueryData as findAllPostsInQuoteQueryData} from '#/state/queries/post-quotes'
-import {findAllPostsInQueryData as findAllPostsInSearchQueryData} from '#/state/queries/search-posts-v2'
-import {findAllPostsInQueryData as findAllPostsInThreadV2QueryData} from '#/state/queries/usePostThread/queryCache'
+import {getEntityStore, useEntityStore} from '#/state/entities'
+import {resolveShadow} from '#/state/entities/ShadowTable'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {castAsShadow, type Shadow} from './types'
@@ -41,47 +34,27 @@ export interface PostShadow {
 
 export const POST_TOMBSTONE = Symbol('PostTombstone')
 
-const emitter = new EventEmitter()
-const shadows: WeakMap<
-  app.bsky.feed.defs.PostView,
-  Partial<PostShadow>
-> = new WeakMap()
-
 /**
- * Use with caution! This function returns the raw shadow data for a post.
+ * Use with caution! Returns the raw shadow fields that still apply to `post`.
  * Prefer using `usePostShadow`.
  */
-export function dangerousGetPostShadow(post: app.bsky.feed.defs.PostView) {
-  return shadows.get(post)
+export function dangerousGetPostShadow(
+  queryClient: QueryClient,
+  post: app.bsky.feed.defs.PostView,
+) {
+  return resolveShadow(getEntityStore(queryClient).posts.get(post.uri), post)
 }
 
 export function usePostShadow(
   post: app.bsky.feed.defs.PostView,
 ): Shadow<app.bsky.feed.defs.PostView> | typeof POST_TOMBSTONE {
-  const [shadow, setShadow] = useState(() => shadows.get(post))
-  const [prevPost, setPrevPost] = useState(post)
-  if (post !== prevPost) {
-    setPrevPost(post)
-    setShadow(shadows.get(post))
-  }
-
-  useEffect(() => {
-    function onUpdate() {
-      setShadow(shadows.get(post))
-    }
-    emitter.addListener(post.uri, onUpdate)
-    return () => {
-      emitter.removeListener(post.uri, onUpdate)
-    }
-  }, [post, setShadow])
-
-  return useMemo(() => {
-    if (shadow) {
-      return mergeShadow(post, shadow)
-    } else {
-      return castAsShadow(post)
-    }
-  }, [post, shadow])
+  const {posts} = useEntityStore()
+  const entry = useSyncExternalStore(
+    onChange => posts.subscribe(post.uri, onChange),
+    () => posts.get(post.uri),
+  )
+  const shadow = resolveShadow(entry, post)
+  return shadow ? mergeShadow(post, shadow) : castAsShadow(post)
 }
 
 function mergeShadow(
@@ -206,41 +179,5 @@ export function updatePostShadow(
   uri: string,
   value: Partial<PostShadow>,
 ) {
-  const cachedPosts = findPostsInCache(queryClient, uri)
-  for (let post of cachedPosts) {
-    shadows.set(post, {...shadows.get(post), ...value})
-  }
-  batchedUpdates(() => {
-    emitter.emit(uri)
-  })
-}
-
-function* findPostsInCache(
-  queryClient: QueryClient,
-  uri: string,
-): Generator<app.bsky.feed.defs.PostView, void> {
-  for (let post of findAllPostsInFeedQueryData(queryClient, uri)) {
-    yield post
-  }
-  for (let post of findAllPostsInNotifsQueryData(queryClient, uri)) {
-    yield post
-  }
-  for (let post of findAllPostsInThreadV2QueryData(queryClient, uri)) {
-    yield post
-  }
-  for (let post of findAllPostsInSearchQueryData(queryClient, uri)) {
-    yield post
-  }
-  for (let post of findAllPostsInQuoteQueryData(queryClient, uri)) {
-    yield post
-  }
-  for (let post of findAllPostsInExploreFeedPreviewsQueryData(
-    queryClient,
-    uri,
-  )) {
-    yield post
-  }
-  for (let post of findAllPostsInBookmarksQueryData(queryClient, uri)) {
-    yield post
-  }
+  getEntityStore(queryClient).posts.update(uri, value)
 }
