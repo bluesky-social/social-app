@@ -41,15 +41,12 @@ import {DEFAULT_LOGGED_OUT_PREFERENCES} from '#/state/queries/preferences/const'
 import {useAppviewClient, useSession} from '#/state/session'
 import * as userActionHistory from '#/state/userActionHistory'
 import {KnownError} from '#/view/com/posts/PostFeedErrorMessage'
-import {app} from '#/lexicons'
-import * as bsky from '#/types/bsky'
+import {type app} from '#/lexicons'
 import {useFeedTuners} from '../preferences/feed-tuners'
 import {useModerationOpts} from '../preferences/moderation-opts'
 import {usePreferencesQuery} from './preferences'
 import {
   didOrHandleUriMatches,
-  embedViewRecordToPostView,
-  getEmbeddedPost,
   hasReachedPageFillLimit,
   useAutoPagination,
 } from './util'
@@ -515,61 +512,6 @@ function createApi({
   } else {
     // shouldnt happen
     return new FollowingFeedAPI({client})
-  }
-}
-
-export function* findAllPostsInQueryData(
-  queryClient: QueryClient,
-  uri: string,
-): Generator<app.bsky.feed.defs.PostView, undefined> {
-  const atUri = new AtUri(uri)
-
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<FeedPageUnselected>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const item of page.feed) {
-        if (didOrHandleUriMatches(atUri, item.post)) {
-          yield item.post
-        }
-
-        const quotedPost = getEmbeddedPost(item.post.embed)
-        if (quotedPost && didOrHandleUriMatches(atUri, quotedPost)) {
-          yield embedViewRecordToPostView(quotedPost)
-        }
-
-        if (bsky.isType(app.bsky.feed.defs.postView, item.reply?.parent)) {
-          if (didOrHandleUriMatches(atUri, item.reply.parent)) {
-            yield item.reply.parent
-          }
-
-          const parentQuotedPost = getEmbeddedPost(item.reply.parent.embed)
-          if (
-            parentQuotedPost &&
-            didOrHandleUriMatches(atUri, parentQuotedPost)
-          ) {
-            yield embedViewRecordToPostView(parentQuotedPost)
-          }
-        }
-
-        if (bsky.isType(app.bsky.feed.defs.postView, item.reply?.root)) {
-          if (didOrHandleUriMatches(atUri, item.reply.root)) {
-            yield item.reply.root
-          }
-
-          const rootQuotedPost = getEmbeddedPost(item.reply.root.embed)
-          if (rootQuotedPost && didOrHandleUriMatches(atUri, rootQuotedPost)) {
-            yield embedViewRecordToPostView(rootQuotedPost)
-          }
-        }
-      }
-    }
   }
 }
 
