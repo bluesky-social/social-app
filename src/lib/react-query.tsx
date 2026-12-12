@@ -120,7 +120,7 @@ focusManager.setEventListener(onFocus => {
   }
 })
 
-const createQueryClient = () => {
+export const createQueryClient = () => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
