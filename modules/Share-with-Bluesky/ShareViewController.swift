@@ -81,7 +81,7 @@ class ShareViewController: UIViewController {
       do {
         if let dataUri = try await item.loadItem(forTypeIdentifier: "public.image") as? URL {
           // We need to duplicate this image, since we don't have access to the outgoing temp directory
-          // We also will get the image dimensions here, sinze RN makes it difficult to get those dimensions for local files
+          // We also will get the image dimensions here, since RN makes it difficult to get those dimensions for local files
           let data = try Data(contentsOf: dataUri)
           let image = UIImage(data: data)
           imageUriInfo = self.saveImageWithInfo(image)
