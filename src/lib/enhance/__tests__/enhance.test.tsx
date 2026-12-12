@@ -5,6 +5,8 @@ import {act, renderHook, waitFor} from '@testing-library/react-native'
 import {useEnhancer} from '#/lib/enhance'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {updateProfileShadow} from '#/state/cache/profile-shadow'
+import {getEntityStore} from '#/state/entities'
+import {getFetchedAt} from '#/state/entities/fetchedAt'
 import {followProfile} from '#/state/queries/profile'
 import {type app} from '#/lexicons'
 
@@ -25,6 +27,8 @@ function profileView(did: DidString): app.bsky.actor.defs.ProfileViewDetailed {
 
 function setup(profiles: app.bsky.actor.defs.ProfileViewDetailed[]) {
   const queryClient = new QueryClient()
+  // as createQueryClient does, so fetch times are tracked from the start
+  getEntityStore(queryClient)
   queryClient.setQueryData(['profiles'], profiles)
   const wrapper = ({children}: {children: React.ReactNode}) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -83,6 +87,8 @@ describe('useEnhancer', () => {
     expect(alice.display.handle).toBe(sanitizeHandle('alice.test', '@'))
     expect(alice.display.name).toBe('alice.test')
     expect(Object.keys({...alice})).toEqual(['did', 'handle', 'viewer'])
+    // so a shadow hook given the enhanced profile releases the same fields
+    expect(getFetchedAt(alice)).toBeDefined()
     await alice.follow({logContext: 'ProfileCard'})
     expect(followProfile).toHaveBeenCalledWith(
       {},

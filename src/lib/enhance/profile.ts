@@ -7,6 +7,7 @@ import {
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {type Shadow} from '#/state/cache/types'
+import {inheritFetchedAt} from '#/state/entities/fetchedAt'
 import {
   type FollowOptions,
   followProfile,
@@ -62,6 +63,7 @@ class EnhancedProfileImpl implements ProfileEnhancements {
     ctx: EnhanceContext,
   ) {
     Object.assign(this, profile)
+    inheritFetchedAt(profile, this)
     internals.set(this, {ctx})
   }
 
