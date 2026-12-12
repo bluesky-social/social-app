@@ -329,10 +329,26 @@ index bcdbee9996758476eee1e055de8d08129837d62d..59d22d96f7d222627b6e86016ad19779
        val actualParentId = if (currParentView is ViewGroup) currParentView.id else View.NO_ID
        ReactSoftExceptionLogger.logSoftException(
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
-index 289cd0571949e06834b1dcd888c481ef5eaba134..441286622047d0e245aec8c61d8e53ce589cb01d 100644
+index 289cd0571949e06834b1dcd888c481ef5eaba134..487a348031849b3bd24b914062c6c82589d71d05 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
 +++ b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
-@@ -740,7 +740,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+@@ -162,6 +162,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+   private var dragging = false
+   private var pagingEnabled = false
+   private var postTouchRunnable: Runnable? = null
++  private var momentumEndPending = false
+   private var sendMomentumEvents = false
+   private var scrollPerfTag: String? = null
+   private var endBackground: Drawable? = null
+@@ -268,6 +269,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     dragging = false
+     pagingEnabled = false
+     postTouchRunnable = null
++    momentumEndPending = false
+     _removeClippedSubviews = false
+     scrollEnabled = true
+     sendMomentumEvents = false
+@@ -740,7 +742,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
  
      velocityHelper.calculateVelocity(ev)
      val action = ev.actionMasked
@@ -341,11 +357,60 @@ index 289cd0571949e06834b1dcd888c481ef5eaba134..441286622047d0e245aec8c61d8e53ce
        ReactScrollViewHelper.updateFabricScrollState(this)
  
        val velocityX = velocityHelper.xVelocity
+@@ -1072,6 +1074,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+ 
+     if (sendMomentumEvents) {
+       ReactScrollViewHelper.emitScrollMomentumBeginEvent(this, velocityX, velocityY)
++      momentumEndPending = true
+     }
+ 
+     activelyScrolling = false
+@@ -1104,7 +1107,8 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+ 
+               if (stableFrames >= 3) {
+                 postTouchRunnable = null
+-                if (sendMomentumEvents) {
++                if (momentumEndPending) {
++                  momentumEndPending = false
+                   ReactScrollViewHelper.emitScrollMomentumEndEvent(this@ReactHorizontalScrollView)
+                 }
+                 // Kotlin name is notifyUserDrivenScrollEnded; the _internal suffix is
+@@ -1136,6 +1140,14 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+       postTouchRunnable = null
+       getFlingAnimator().cancel()
+     }
++    // The removed runnable was going to send onMomentumScrollEnd. A touch that
++    // never becomes a drag (one outside the content view isn't intercepted)
++    // won't send a new begin/end pair, so send the end now. Otherwise JS
++    // ScrollView thinks it's still animating and captures every touch.
++    if (momentumEndPending) {
++      momentumEndPending = false
++      ReactScrollViewHelper.emitScrollMomentumEndEvent(this)
++    }
+   }
+ 
+   private fun predictFinalScrollPosition(velocityX: Int): Int {
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt
-index b284e2437b96bcfa6052db098ca8def257c62fb5..45806a28b14d26dfb3139072c9c21b2c41711134 100644
+index b284e2437b96bcfa6052db098ca8def257c62fb5..2e278c19823c67d24cdecfecbd4bd5b63bb37676 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt
 +++ b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt
-@@ -598,7 +598,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+@@ -196,6 +196,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+   private var dragging = false
+   private var pagingEnabled = false
+   private var postTouchRunnable: Runnable? = null
++  private var momentumEndPending = false
+   private var sendMomentumEvents = false
+   private var scrollPerfTag: String? = null
+   private var endBackground: Drawable? = null
+@@ -243,6 +244,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     dragging = false
+     pagingEnabled = false
+     postTouchRunnable = null
++    momentumEndPending = false
+     _removeClippedSubviews = false
+     scrollEnabled = true
+     sendMomentumEvents = false
+@@ -598,7 +600,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
  
      velocityHelper.calculateVelocity(ev)
      val action = ev.actionMasked
@@ -354,11 +419,60 @@ index b284e2437b96bcfa6052db098ca8def257c62fb5..45806a28b14d26dfb3139072c9c21b2c
        ReactScrollViewHelper.updateFabricScrollState(this)
        val velocityX = velocityHelper.xVelocity
        val velocityY = velocityHelper.yVelocity
+@@ -793,6 +795,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     if (sendMomentumEvents) {
+       enableFpsListener()
+       ReactScrollViewHelper.emitScrollMomentumBeginEvent(this, velocityX, velocityY)
++      momentumEndPending = true
+     }
+ 
+     activelyScrolling = false
+@@ -815,7 +818,8 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+ 
+               if (stableFrames >= 3) {
+                 postTouchRunnable = null
+-                if (sendMomentumEvents) {
++                if (momentumEndPending) {
++                  momentumEndPending = false
+                   ReactScrollViewHelper.emitScrollMomentumEndEvent(this@ReactNestedScrollView)
+                 }
+                 // Kotlin name is notifyUserDrivenScrollEnded; the _internal suffix is
+@@ -844,6 +848,14 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+       postTouchRunnable = null
+       getFlingAnimator().cancel()
+     }
++    // The removed runnable was going to send onMomentumScrollEnd. A touch that
++    // never becomes a drag (one outside the content view isn't intercepted)
++    // won't send a new begin/end pair, so send the end now. Otherwise JS
++    // ScrollView thinks it's still animating and captures every touch.
++    if (momentumEndPending) {
++      momentumEndPending = false
++      ReactScrollViewHelper.emitScrollMomentumEndEvent(this)
++    }
+   }
+ 
+   // Predict where a fling would end up so we can scroll to the nearest snap offset.
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt
-index b553f6af997d26713d27d5b6771e46e42e1aa2b1..7265c04946edf62d364f2e2810cecc859c4f0682 100644
+index b553f6af997d26713d27d5b6771e46e42e1aa2b1..c610b35bf536c224b7016b3a2045ba9603c7930d 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt
 +++ b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt
-@@ -590,7 +590,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+@@ -188,6 +188,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+   private var dragging = false
+   private var pagingEnabled = false
+   private var postTouchRunnable: Runnable? = null
++  private var momentumEndPending = false
+   private var sendMomentumEvents = false
+   private var scrollPerfTag: String? = null
+   private var endBackground: Drawable? = null
+@@ -235,6 +236,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     dragging = false
+     pagingEnabled = false
+     postTouchRunnable = null
++    momentumEndPending = false
+     _removeClippedSubviews = false
+     scrollEnabled = true
+     sendMomentumEvents = false
+@@ -590,7 +592,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
  
      velocityHelper.calculateVelocity(ev)
      val action = ev.actionMasked
@@ -367,6 +481,39 @@ index b553f6af997d26713d27d5b6771e46e42e1aa2b1..7265c04946edf62d364f2e2810cecc85
        ReactScrollViewHelper.updateFabricScrollState(this)
        val velocityX = velocityHelper.xVelocity
        val velocityY = velocityHelper.yVelocity
+@@ -785,6 +787,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     if (sendMomentumEvents) {
+       enableFpsListener()
+       ReactScrollViewHelper.emitScrollMomentumBeginEvent(this, velocityX, velocityY)
++      momentumEndPending = true
+     }
+ 
+     activelyScrolling = false
+@@ -807,7 +810,8 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+ 
+               if (stableFrames >= 3) {
+                 postTouchRunnable = null
+-                if (sendMomentumEvents) {
++                if (momentumEndPending) {
++                  momentumEndPending = false
+                   ReactScrollViewHelper.emitScrollMomentumEndEvent(this@ReactScrollView)
+                 }
+                 // Kotlin name is notifyUserDrivenScrollEnded; the _internal suffix is
+@@ -836,6 +840,14 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+       postTouchRunnable = null
+       getFlingAnimator().cancel()
+     }
++    // The removed runnable was going to send onMomentumScrollEnd. A touch that
++    // never becomes a drag (one outside the content view isn't intercepted)
++    // won't send a new begin/end pair, so send the end now. Otherwise JS
++    // ScrollView thinks it's still animating and captures every touch.
++    if (momentumEndPending) {
++      momentumEndPending = false
++      ReactScrollViewHelper.emitScrollMomentumEndEvent(this)
++    }
+   }
+ 
+   // Predict where a fling would end up so we can scroll to the nearest snap offset.
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt b/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
 index ae2e36ca1ed64d9f6cb44e6c2519a17fcca3ca18..0eeeb63b1225a3c575abb257a79aaef609659e2f 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
