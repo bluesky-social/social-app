@@ -2,14 +2,9 @@ import {moderatePost, type ModerationDecision} from '@bsky/sdk/moderation'
 
 import {type Shadow} from '#/state/cache/types'
 import {inheritFetchedAt} from '#/state/entities/fetchedAt'
-import {
-  likePost,
-  type PostToggleOptions,
-  repostPost,
-  unlikePost,
-  unrepostPost,
-} from '#/state/queries/post'
+import {type PostToggleOptions} from '#/state/queries/post'
 import {type app} from '#/lexicons'
+import {type EnhanceActions} from './actions'
 import {type EnhanceContext, type EnhancedProfile} from './profile'
 
 type PostEnhancements = {
@@ -21,10 +16,12 @@ type PostEnhancements = {
    * shows up here. Throws if moderation options haven't loaded yet.
    */
   readonly moderation: ModerationDecision
-  like(options: PostToggleOptions): ReturnType<typeof likePost>
-  unlike(options: PostToggleOptions): ReturnType<typeof unlikePost>
-  repost(options: PostToggleOptions): ReturnType<typeof repostPost>
-  unrepost(options: PostToggleOptions): ReturnType<typeof unrepostPost>
+  like(options: PostToggleOptions): ReturnType<EnhanceActions['likePost']>
+  unlike(options: PostToggleOptions): ReturnType<EnhanceActions['unlikePost']>
+  repost(options: PostToggleOptions): ReturnType<EnhanceActions['repostPost']>
+  unrepost(
+    options: PostToggleOptions,
+  ): ReturnType<EnhanceActions['unrepostPost']>
 }
 
 /** Built on the class so spreads lose the methods; see EnhancedProfile. */
@@ -80,19 +77,19 @@ class EnhancedPostImpl implements Omit<PostEnhancements, 'author'> {
   }
 
   like(options: PostToggleOptions) {
-    return likePost(this.internals.ctx.actions.current, this.post, options)
+    return this.internals.ctx.actions.likePost(this.post, options)
   }
 
   unlike(options: PostToggleOptions) {
-    return unlikePost(this.internals.ctx.actions.current, this.post, options)
+    return this.internals.ctx.actions.unlikePost(this.post, options)
   }
 
   repost(options: PostToggleOptions) {
-    return repostPost(this.internals.ctx.actions.current, this.post, options)
+    return this.internals.ctx.actions.repostPost(this.post, options)
   }
 
   unrepost(options: PostToggleOptions) {
-    return unrepostPost(this.internals.ctx.actions.current, this.post, options)
+    return this.internals.ctx.actions.unrepostPost(this.post, options)
   }
 }
 

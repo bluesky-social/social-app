@@ -8,14 +8,9 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {type Shadow} from '#/state/cache/types'
 import {inheritFetchedAt} from '#/state/entities/fetchedAt'
-import {type PostActionContext} from '#/state/queries/post'
-import {
-  type FollowOptions,
-  followProfile,
-  type ProfileActionContext,
-  unfollowProfile,
-} from '#/state/queries/profile'
+import {type FollowOptions} from '#/state/queries/profile'
 import type * as bsky from '#/types/bsky'
+import {type EnhanceActions} from './actions'
 
 type ProfileEnhancements = {
   readonly display: {
@@ -42,8 +37,7 @@ export type EnhancedProfile<
 
 export type EnhanceContext = {
   moderationOpts: ModerationOpts | undefined
-  /** Read at call time, so methods use the latest clients and analytics. */
-  actions: {current: ProfileActionContext & PostActionContext}
+  actions: EnhanceActions
 }
 
 type Internals = {
@@ -114,19 +108,11 @@ class EnhancedProfileImpl implements ProfileEnhancements {
   }
 
   follow(options: FollowOptions) {
-    return followProfile(
-      this.internals.ctx.actions.current,
-      this.profile,
-      options,
-    )
+    return this.internals.ctx.actions.followProfile(this.profile, options)
   }
 
   unfollow(options: FollowOptions) {
-    return unfollowProfile(
-      this.internals.ctx.actions.current,
-      this.profile,
-      options,
-    )
+    return this.internals.ctx.actions.unfollowProfile(this.profile, options)
   }
 }
 
