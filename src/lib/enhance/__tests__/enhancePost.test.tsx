@@ -116,6 +116,11 @@ describe('enhance.paginated.posts', () => {
     await waitFor(() => expect(result.current.data).toHaveLength(1))
     const [post] = result.current.data!
 
+    const spread = {...post}
+    expect(spread.author.did).toBe(post.author.did)
+    // @ts-expect-error spreading drops the methods, and the type agrees
+    expect(spread.like).toBeUndefined()
+
     await post.like({logContext: 'Post'})
     expect(likePost).toHaveBeenCalledWith(
       {},

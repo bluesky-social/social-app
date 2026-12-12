@@ -12,7 +12,7 @@ import {
 import {type app} from '#/lexicons'
 import {type EnhanceContext, type EnhancedProfile} from './profile'
 
-export type PostEnhancements = {
+type PostEnhancements = {
   readonly author: EnhancedProfile<app.bsky.actor.defs.ProfileViewBasic>
   /** True once the viewer deletes the post; lists drop these. */
   readonly isDeleted: boolean
@@ -27,8 +27,10 @@ export type PostEnhancements = {
   unrepost(options: PostToggleOptions): ReturnType<typeof unrepostPost>
 }
 
+/** Built on the class so spreads lose the methods; see EnhancedProfile. */
 export type EnhancedPost = Shadow<app.bsky.feed.defs.PostView> &
-  PostEnhancements
+  EnhancedPostImpl &
+  Pick<PostEnhancements, 'author'>
 
 type Internals = {
   ctx: EnhanceContext
