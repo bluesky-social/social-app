@@ -68,6 +68,25 @@ describe('useEnhancer', () => {
     expect(nextBob).toBe(bob)
   })
 
+  it('enhances a profile passed in as a prop, in place of a shadow hook', () => {
+    const queryClient = new QueryClient()
+    getEntityStore(queryClient)
+    const raw = profileView('did:plc:alice')
+    const wrapper = ({children}: {children: React.ReactNode}) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    )
+    const {result} = renderHook(() => useEnhancer().profile(raw), {wrapper})
+    const before = result.current
+    expect(before.viewer?.following).toBeUndefined()
+
+    act(() => {
+      updateProfileShadow(queryClient, 'did:plc:alice', {followingUri: FOLLOW})
+    })
+
+    expect(result.current).not.toBe(before)
+    expect(result.current.viewer?.following).toBe(FOLLOW)
+  })
+
   it('ignores writes to profiles it never handed out', async () => {
     const {queryClient, result} = setup([profileView('did:plc:alice')])
     await waitFor(() => expect(result.current.data).toHaveLength(1))
