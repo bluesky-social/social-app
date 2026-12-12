@@ -1,5 +1,6 @@
-import {forwardRef, memo, useContext, useMemo} from 'react'
+import {forwardRef, memo, useContext, useMemo, useState} from 'react'
 import {
+  type FlatListProps,
   type ListViewToken as ViewToken,
   RefreshControl,
   StyleSheet,
@@ -11,9 +12,7 @@ import {
   useSharedValue,
 } from 'react-native-reanimated'
 import {scheduleOnRN} from 'react-native-worklets'
-import {updateActiveVideoViewAsync} from '@bsky.app/video'
 
-import {useDedupe} from '#/lib/hooks/useDedupe'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useScrollHandlers} from '#/lib/ScrollContext'
 import {addStyle} from '#/lib/styles'
@@ -28,6 +27,10 @@ import {IS_IOS, IS_IPAD} from '#/env'
 import {FlatList_INTERNAL} from './Views'
 
 export type ListMethods = FlatList_INTERNAL
+type ViewabilityConfigCallbackPair = NonNullable<
+  FlatListProps<unknown>['viewabilityConfigCallbackPairs']
+>[number]
+type ViewabilityConfig = FlatListProps<unknown>['viewabilityConfig']
 // This is a generic type; we could update ~30 call sites but this approach is consistent with RN internals. -dsb
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ListProps<ItemT = any> = Omit<
@@ -40,13 +43,23 @@ export type ListProps<ItemT = any> = Omit<
   | 'refreshControl' // Pass refreshing and/or onRefresh instead.
   | 'contentOffset' // Pass headerOffset instead.
   | 'progressViewOffset' // Can't be an animated value
+  | 'viewabilityConfig' // Can't be an animated value
+  | 'viewabilityConfigCallbackPairs' // Can't be an animated value
 > & {
   onScrolledDownChange?: (isScrolledDown: boolean) => void
   headerOffset?: number
   refreshing?: boolean
   onRefresh?: () => void
-  /** The index may be unavailable for native viewability tokens. */
+  /**
+   * The index may be unavailable for native viewability tokens. Uses
+   * `viewabilityConfig` if given. Runs alongside any
+   * `viewabilityConfigCallbackPairs`, which FlatList reads once, so they have
+   * to be stable and read current state themselves. Neither can be combined
+   * with `onViewableItemsChanged`.
+   */
   onItemSeen?: (item: ItemT, index: number | undefined) => void
+  viewabilityConfig?: ViewabilityConfig
+  viewabilityConfigCallbackPairs?: ViewabilityConfigCallbackPair[]
   desktopFixedHeight?: number | boolean
   // Web only prop to contain the scroll to the container rather than the window
   disableFullWindowScroll?: boolean
@@ -66,6 +79,8 @@ let List = forwardRef<ListMethods, ListProps>(
       refreshing,
       onRefresh,
       onItemSeen,
+      viewabilityConfig,
+      viewabilityConfigCallbackPairs: extraViewabilityPairs,
       headerOffset,
       sideBorders,
       disableTabletLayout = false,
@@ -95,7 +110,6 @@ let List = forwardRef<ListMethods, ListProps>(
     const usesSystemScrollIndicatorInsets =
       gtMobile && !isWithinContainedTabletSurface
     const offsetContext = useMemo(() => ({isWithinOffsetView: true}), [])
-    const dedupe = useDedupe(400)
     const scrollsToTopProps = useScrollsToTopProps()
 
     const handleScrolledDownChange = useNonReactiveCallback(
@@ -117,7 +131,6 @@ let List = forwardRef<ListMethods, ListProps>(
         onBeginDragFromContext?.(e, ctx)
       },
       onEndDrag(e, ctx) {
-        scheduleOnRN(updateActiveVideoViewAsync)
         onEndDragFromContext?.(e, ctx)
       },
       onScroll(e, ctx) {
@@ -130,40 +143,45 @@ let List = forwardRef<ListMethods, ListProps>(
             scheduleOnRN(handleScrolledDownChange, didScrollDown)
           }
         }
-
-        if (IS_IOS) {
-          scheduleOnRN(dedupe, updateActiveVideoViewAsync)
-        }
       },
       // Note: adding onMomentumBegin here makes simulator scroll
       // lag on Android. So either don't add it, or figure out why.
       onMomentumEnd(e, ctx) {
-        scheduleOnRN(updateActiveVideoViewAsync)
         onMomentumEndFromContext?.(e, ctx)
       },
     })
 
-    const [onViewableItemsChanged, viewabilityConfig] = useMemo(() => {
-      if (!onItemSeen) {
-        return [undefined, undefined]
-      }
-      return [
-        (info: {
-          viewableItems: Array<ViewToken>
-          changed: Array<ViewToken>
-        }) => {
-          for (const item of info.changed) {
-            if (item.isViewable) {
-              onItemSeen(item.item, item.index)
-            }
+    const handleViewableItemsChanged = useNonReactiveCallback(
+      (info: {viewableItems: Array<ViewToken>; changed: Array<ViewToken>}) => {
+        for (const item of info.changed) {
+          if (item.isViewable) {
+            onItemSeen?.(item.item, item.index)
           }
-        },
-        {
-          itemVisiblePercentThreshold: 40,
-          minimumViewTime: 0.5e3,
-        },
-      ]
-    }, [onItemSeen])
+        }
+      },
+    )
+    /*
+     * FlatList takes either `onViewableItemsChanged` or these pairs, and reads
+     * the pairs once, so this array never changes. Whether `onItemSeen` and
+     * the extra pairs are there is fixed at mount, as FlatList doesn't allow
+     * adding or removing viewability callbacks later either.
+     */
+    const [viewabilityConfigCallbackPairs] = useState(() => {
+      const pairs: ViewabilityConfigCallbackPair[] = []
+      if (onItemSeen) {
+        pairs.push({
+          viewabilityConfig: viewabilityConfig ?? {
+            itemVisiblePercentThreshold: 40,
+            minimumViewTime: 0.5e3,
+          },
+          onViewableItemsChanged: handleViewableItemsChanged,
+        })
+      }
+      if (extraViewabilityPairs) {
+        pairs.push(...extraViewabilityPairs)
+      }
+      return pairs.length > 0 ? pairs : undefined
+    })
 
     let refreshControl
     if (refreshing !== undefined || onRefresh !== undefined) {
@@ -189,8 +207,10 @@ let List = forwardRef<ListMethods, ListProps>(
       <ScrollbarOffsetContext.Provider value={offsetContext}>
         <FlatList_INTERNAL
           showsVerticalScrollIndicator // overridable
-          onViewableItemsChanged={onViewableItemsChanged}
-          viewabilityConfig={viewabilityConfig}
+          viewabilityConfigCallbackPairs={viewabilityConfigCallbackPairs}
+          viewabilityConfig={
+            viewabilityConfigCallbackPairs ? undefined : viewabilityConfig
+          }
           {...props}
           automaticallyAdjustsScrollIndicatorInsets={
             automaticallyAdjustsScrollIndicatorInsets ??

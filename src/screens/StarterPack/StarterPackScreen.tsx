@@ -264,11 +264,12 @@ function StarterPackScreenLoaded({
             )
           : null}
         {showPostsTab
-          ? ({headerHeight, scrollElRef}) => (
+          ? ({headerHeight, isFocused, scrollElRef}) => (
               <PostsList
                 // Validated above
                 listUri={starterPack.list!.uri}
                 headerHeight={headerHeight}
+                isFocused={isFocused}
                 scrollElRef={scrollElRef as ListRef}
               />
             )
