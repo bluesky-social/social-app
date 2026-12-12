@@ -978,12 +978,13 @@ let PostFeed = ({
     /*
      * A bit of padding at the bottom of the feed as you scroll and when you
      * reach the end, so that content isn't cut off by the bottom of the
-     * screen. On mobile web, also clear the fixed bottom bar; on native the
-     * doubled headerOffset already covers the tab bar.
+     * screen or covered by the floating bottom bar on phones.
      */
-    const offset =
-      Math.max(headerOffset, 32) * (IS_WEB ? 1 : 2) +
-      (IS_WEB ? bottomBarOffset : 0)
+    const offset = getFeedFooterOffset({
+      headerOffset,
+      bottomBarOffset,
+      isWeb: IS_WEB,
+    })
 
     return isFetchingNextPage ? (
       <View style={[styles.feedFooter]}>
@@ -991,11 +992,13 @@ let PostFeed = ({
         <View style={{height: offset}} />
       </View>
     ) : shouldRenderPageFillLimit ? (
-      <View style={{minHeight: offset}}>
+      <View style={{minHeight: offset, paddingBottom: bottomBarOffset}}>
         <RepliesFeedLimited hasPosts />
       </View>
     ) : shouldRenderEndOfFeed ? (
-      <View style={{minHeight: offset}}>{renderEndOfFeed()}</View>
+      <View style={{minHeight: offset, paddingBottom: bottomBarOffset}}>
+        {renderEndOfFeed()}
+      </View>
     ) : (
       <View style={{height: offset}} />
     )
@@ -1222,4 +1225,23 @@ export function isThreadChildAt<T>(arr: Array<T>, i: number) {
     return false
   }
   return i > 0
+}
+
+/**
+ * Computes bottom footer spacing for `PostFeed`.
+ *
+ * Native `List` applies `paddingTop: headerOffset` directly to the FlatList
+ * style, so native feeds double `headerOffset` and still add `bottomBarOffset`
+ * so feeds with small or zero `headerOffset` clear the bottom bar.
+ */
+export function getFeedFooterOffset({
+  headerOffset,
+  bottomBarOffset,
+  isWeb,
+}: {
+  headerOffset: number
+  bottomBarOffset: number
+  isWeb: boolean
+}) {
+  return Math.max(headerOffset, 32) * (isWeb ? 1 : 2) + bottomBarOffset
 }
