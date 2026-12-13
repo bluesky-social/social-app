@@ -1,25 +1,28 @@
 ## ReactViewGroup.kt Patch - Fatal "Required value was null" during subview clipping on Android
 
-Fixes Sentry issue APP-T20Q: `IllegalStateException: Required value was null` thrown by
-`checkNotNull(allChildren?.get(idx))` in `updateSubviewClipStatus`, reached from
-`ReactScrollView.onScrollChanged -> updateClippingRect` during an animated smooth scroll
-(New Architecture, `removeClippedSubviews`).
+Fixes the Sentry crashes `IllegalStateException: Required value was null` in
+`ReactViewGroup.updateClippingToRect`, reached from
+`ReactScrollView.onScrollChanged -> updateClippingRect` while scrolling with
+`removeClippedSubviews` (APP-T20Q and APP-T2P4 throw from
+`updateSubviewClipStatus`, APP-T2X4 and APP-T7BG from `isViewClipped`).
 
-The clipping loop in `updateClippingToRect` captures its bound once, but clipping a view
-(`removeViewsInLayout`) can synchronously trigger reentrant child removal (layout-change
-listeners, animation-end callbacks, Fabric mounting on the UI thread), which compacts
-`allChildren` and nulls the tail mid-loop. Upstream already catches the
-`IndexOutOfBoundsException` variant of this corruption with diagnostics, but the null-child
-variant throws `IllegalStateException` and escapes as a fatal crash. A null entry means the
-view is already detached, so we skip it and count it as clipped to keep index math aligned.
+`updateClippingToRect` loops `for (i in 0..<allChildrenCount)`, and a Kotlin
+range reads the count once. Clipping or unclipping a child runs other code
+synchronously (detach/attach callbacks, the recursive `updateClippingRect` on a
+clipping child). If that removes a child from the same view,
+`removeFromArray` compacts `allChildren` and nulls its last slot, and the loop
+reads it. The Java version re-read the count every iteration; the bound became
+fixed in the Kotlin conversion
+(https://github.com/react/react-native/pull/51767).
 
-Not fixed upstream as of 0.88.1 (identical `checkNotNull`, October 2026); the sibling fix
-attempt facebook/react-native#57365 for the same bookkeeping corruption (different stack)
-was abandoned. Re-check when bumping React Native.
+The patch stops the loop once `i` reaches the live `allChildrenCount`, before
+processing a child and again before reading its clipped state. The previous
+version of this patch only skipped null slots before `updateSubviewClipStatus`,
+so it missed the `isViewClipped` crash, which kept showing up in builds that
+had it.
 
-Note on build modes: every Android build compiles react-android from source
-(`buildReactNativeFromSource: true` via expo-build-properties in app.config.js injects
-the includeBuild/dependency-substitution block at prebuild), so this hunk, like any
-ReactAndroid or ReactCommon change in this patch, is active in dev builds too. Before
-that, only production builds compiled from source, and dev builds used the prebuilt AAR
-from Maven Central, where these hunks have no effect.
+- Upstream PR: https://github.com/react/react-native/pull/60832 (with
+  Robolectric tests for both crash sites, which fail without the fix)
+- No upstream issue; the PR stands alone.
+
+**TODO: Remove this once a React Native release includes https://github.com/react/react-native/pull/60832.**

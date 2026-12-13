@@ -368,34 +368,30 @@ index b553f6af997d26713d27d5b6771e46e42e1aa2b1..7265c04946edf62d364f2e2810cecc85
        val velocityX = velocityHelper.xVelocity
        val velocityY = velocityHelper.yVelocity
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt b/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
-index ae2e36ca1ed64d9f6cb44e6c2519a17fcca3ca18..0eeeb63b1225a3c575abb257a79aaef609659e2f 100644
+index ae2e36ca1ed64d9f6cb44e6c2519a17fcca3ca18..b5f22beb9e57b4ee8149db20cc4207d361c0a722 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
 +++ b/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
-@@ -461,6 +461,13 @@ public open class ReactViewGroup public constructor(context: Context?) :
+@@ -461,6 +461,10 @@ public open class ReactViewGroup public constructor(context: Context?) :
      inSubviewClippingLoop = true
      var clippedSoFar = 0
      for (i in 0..<allChildrenCount) {
-+      // Reentrant child removal during this loop can compact allChildren and leave a null at
-+      // an index below allChildrenCount. A null entry means the view is already detached, so
-+      // treat it as clipped instead of crashing.
-+      if (childArray[i] == null) {
-+        clippedSoFar++
-+        continue
++      // Clipping a child can synchronously remove children from this view, shrinking allChildren.
++      if (i >= allChildrenCount) {
++        break
 +      }
        try {
          updateSubviewClipStatus(clippingRect, i, clippedSoFar, excludedViewsSet)
        } catch (ex: IndexOutOfBoundsException) {
-@@ -498,7 +505,9 @@ public open class ReactViewGroup public constructor(context: Context?) :
-   ) {
-     assertOnUiThread()
- 
--    val child = checkNotNull(allChildren?.get(idx))
-+    // allChildren can be mutated reentrantly while a clipping pass is running, so a stale
-+    // index can point at a null slot. Skip it instead of crashing.
-+    val child = allChildren?.get(idx) ?: return
-     val intersects = clippingRect.intersects(child.left, child.top, child.right, child.bottom)
-     var needUpdateClippingRecursive = false
- 
+@@ -478,6 +482,9 @@ public open class ReactViewGroup public constructor(context: Context?) :
+             ex,
+         )
+       }
++      if (i >= allChildrenCount) {
++        break
++      }
+       if (isViewClipped(childArray[i], i)) {
+         clippedSoFar++
+       }
 diff --git a/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp b/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
 index 17b14c439f16534365c1fb41b3f10a4e12f59001..9c46cd9906ad31621534009a6151e0042972d134 100644
 --- a/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
