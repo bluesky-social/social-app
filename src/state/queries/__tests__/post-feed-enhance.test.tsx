@@ -84,7 +84,7 @@ function renderFeed() {
   const hook = renderHook(() => usePostFeedQuery(FEED), {wrapper})
   const slices = () =>
     hook.result.current.data?.pages.flatMap(page => page.slices) ?? []
-  return {queryClient, slices}
+  return {queryClient, slices, result: hook.result}
 }
 
 describe('usePostFeedQuery with the enhancer', () => {
@@ -101,6 +101,20 @@ describe('usePostFeedQuery with the enhancer', () => {
     expect(nextAlice).not.toBe(alice)
     expect(nextAlice.items[0].post.likeCount).toBe(1)
     expect(nextBob).toBe(bob)
+  })
+
+  it('keeps fetchNextPage stable when a like re-runs select', async () => {
+    const {queryClient, slices, result} = renderFeed()
+    await waitFor(() => expect(slices()).toHaveLength(2))
+    const {fetchNextPage} = result.current
+
+    act(() => {
+      updatePostShadow(queryClient, slices()[0].items[0].uri, {likeUri: LIKE})
+    })
+
+    expect(slices()[0].items[0].post.likeCount).toBe(1)
+    // PostFeed's renderItem depends on it; a new one re-renders every row
+    expect(result.current.fetchNextPage).toBe(fetchNextPage)
   })
 
   it('filters out an author as soon as they are muted', async () => {

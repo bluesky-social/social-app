@@ -303,12 +303,24 @@ export function usePostFeedQuery(
     feedDesc.startsWith('author|') &&
     feedDesc.endsWith('|posts_and_replies_only') &&
     hasReachedPageFillLimit(query.data?.pages, MIN_POSTS)
+  /*
+   * Must not close over `query`, which is new whenever `select` re-runs (e.g.
+   * on every like): PostFeed's renderItem depends on this, and a new
+   * renderItem re-renders every row.
+   */
+  const {fetchNextPage: fetchNextQueryPage} = query
+  const fetchNextPage = useCallback(
+    (...args: Parameters<typeof fetchNextQueryPage>) =>
+      isPageFillLimited
+        ? Promise.resolve(undefined)
+        : fetchNextQueryPage(...args),
+    [isPageFillLimited, fetchNextQueryPage],
+  )
   const paginatedQuery = {
     ...query,
     isPageFillLimited,
     hasNextPage: query.hasNextPage && !isPageFillLimited,
-    fetchNextPage: (...args: Parameters<typeof query.fetchNextPage>) =>
-      isPageFillLimited ? Promise.resolve(query) : query.fetchNextPage(...args),
+    fetchNextPage,
   }
   useAutoPagination(paginatedQuery, itemCount, MIN_POSTS)
 
