@@ -37,7 +37,10 @@ https://github.com/react/react-native/pull/59286 (backported in
 `pr-59286-0f17f27010.patch`) doesn't cover, and phones don't hit it because
 the feed fills their width.
 
-Not fixed upstream as of `main` on December 12, 2026.
+Fixed upstream in
+https://github.com/react/react-native/commit/843ba9889bb451d3ae2df57f7d8364df698598d6
+(merged December 13, 2026), which isn't in a release yet. The patch matches
+that commit.
 
 - Reproducer: https://github.com/mozzius/scrollview-margin-tap-repro (a
   phone-sized centred column, stuck 15/15 on a Pixel 9 emulator)
