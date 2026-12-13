@@ -1,14 +1,6 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import {createContext, useContext, useEffect, useRef, useState} from 'react'
 import {View} from 'react-native'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
+import {useLingui} from '@lingui/react/macro'
 
 import {getCurrentState, useOnAppStateChange} from '#/lib/appState'
 import {createPlaybackDurationTracker} from '#/lib/media/video/analytics'
@@ -129,13 +121,10 @@ export function VideoEmbed({
   }, [sendPosition, isFullscreen, isGif])
 
   const [key, setKey] = useState(0)
-  const renderError = useCallback(
-    (error: unknown) => (
-      <VideoError embed={embed} error={error} retry={() => setKey(key + 1)} />
-    ),
-    [key, embed],
+  const renderError = (error: unknown) => (
+    <VideoError embed={embed} error={error} retry={() => setKey(key + 1)} />
   )
-  const getErrorMetadata = useCallback((error: Error) => {
+  const getErrorMetadata = (error: Error) => {
     if (!(error instanceof HLSFatalError)) return {}
     return {
       tags: {
@@ -144,7 +133,7 @@ export function VideoEmbed({
       },
       hls: error.diagnostics,
     }
-  }, [])
+  }
 
   let aspectRatio: number | undefined
   const dims = embed.aspectRatio
@@ -250,7 +239,6 @@ export function VideoEmbed({
               durationTracker.setBuffering(state === 'buffering')
               durationTracker.setPlaying(state === 'playing')
             }}
-            onPlaybackEnd={() => durationTracker.flush('ended')}
           />
         </OnlyNearScreen>
       </ErrorBoundary>
@@ -400,7 +388,7 @@ function VideoError({
   error: unknown
   retry: () => void
 }) {
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const ax = useAnalytics()
 
   let showRetryButton = true
@@ -408,16 +396,14 @@ function VideoError({
   let errorClass: string
 
   if (error instanceof VideoNotFoundError) {
-    text = _(msg`Video not found.`)
+    text = l`Video not found.`
     errorClass = 'VideoNotFoundError'
   } else if (error instanceof HLSUnsupportedError) {
     showRetryButton = false
-    text = _(
-      msg`This video can’t be played on your device. Your browser or system may be missing the required video codecs (H.264/AAC).`,
-    )
+    text = l`This video can’t be played on your device. Your browser or system may be missing the required video codecs (H.264/AAC).`
     errorClass = 'HLSUnsupportedError'
   } else {
-    text = _(msg`An error occurred while loading the video. Please try again.`)
+    text = l`An error occurred while loading the video. Please try again.`
     if (error instanceof HLSFatalError) {
       errorClass = error.detail
     } else if (error instanceof Error) {

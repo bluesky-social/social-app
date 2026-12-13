@@ -1,4 +1,4 @@
-import {type RefObject, useCallback, useEffect, useRef, useState} from 'react'
+import {type RefObject, useEffect, useRef, useState} from 'react'
 
 import {logger} from '#/logger'
 import {useVideoVolumeState} from '#/components/Post/Embed/VideoEmbed/VideoVolumeContext'
@@ -21,7 +21,8 @@ export function useVideoElement(ref: RefObject<HTMLVideoElement | null>) {
   }, [ref, volume])
 
   useEffect(() => {
-    if (!ref.current) return
+    const video = ref.current
+    if (!video) return
 
     let bufferingTimeout: ReturnType<typeof setTimeout> | undefined
 
@@ -30,139 +31,55 @@ export function useVideoElement(ref: RefObject<HTMLVideoElement | null>) {
     }
 
     // Initial values
-    setCurrentTime(round(ref.current.currentTime) || 0)
-    setDuration(round(ref.current.duration) || 0)
-    setMuted(ref.current.muted)
-    setPlaying(!ref.current.paused)
-    setVolume(ref.current.volume)
+    setCurrentTime(round(video.currentTime) || 0)
+    setDuration(round(video.duration) || 0)
+    setMuted(video.muted)
+    setPlaying(!video.paused)
+    setVolume(video.volume)
 
-    const handleTimeUpdate = () => {
-      if (!ref.current) return
-      setCurrentTime(round(ref.current.currentTime) || 0)
-      // HACK: Safari randomly fires `stalled` events when changing between segments
-      // let's just clear the buffering state if the video is still progressing -sfn
-      if (IS_WEB_SAFARI) {
-        if (bufferingTimeout) clearTimeout(bufferingTimeout)
-        setBuffering(false)
-      }
+    const startBuffering = () => {
+      clearTimeout(bufferingTimeout)
+      // Delay to avoid frequent buffering state changes
+      bufferingTimeout = setTimeout(() => setBuffering(true), 500)
     }
-
-    const handleDurationChange = () => {
-      if (!ref.current) return
-      setDuration(round(ref.current.duration) || 0)
-    }
-
-    const handlePlay = () => {
-      setPlaying(true)
-    }
-
-    const handlePause = () => {
-      setPlaying(false)
-    }
-
-    const handleVolumeChange = () => {
-      if (!ref.current) return
-      setMuted(ref.current.muted)
-    }
-
-    const handleError = () => {
-      setError(true)
-    }
-
-    const handleCanPlay = async () => {
-      if (bufferingTimeout) clearTimeout(bufferingTimeout)
+    const stopBuffering = () => {
+      clearTimeout(bufferingTimeout)
       setBuffering(false)
-      setCanPlay(true)
-
-      if (!ref.current) return
-      if (playWhenReadyRef.current) {
-        try {
-          await ref.current.play()
-        } catch (e: any) {
-          if (
-            !e.message?.includes(
-              `The request is not allowed by the user agent`,
-            ) &&
-            !e.message?.includes(
-              `The play() request was interrupted by a call to pause()`,
-            )
-          ) {
-            throw e
-          }
-        }
-        playWhenReadyRef.current = false
-      }
-    }
-
-    const handleCanPlayThrough = () => {
-      if (bufferingTimeout) clearTimeout(bufferingTimeout)
-      setBuffering(false)
-    }
-
-    const handleWaiting = () => {
-      if (bufferingTimeout) clearTimeout(bufferingTimeout)
-      bufferingTimeout = setTimeout(() => {
-        setBuffering(true)
-      }, 500) // Delay to avoid frequent buffering state changes
-    }
-
-    const handlePlaying = () => {
-      if (bufferingTimeout) clearTimeout(bufferingTimeout)
-      setBuffering(false)
-      setError(false)
-    }
-
-    const handleStalled = () => {
-      if (bufferingTimeout) clearTimeout(bufferingTimeout)
-      bufferingTimeout = setTimeout(() => {
-        setBuffering(true)
-      }, 500) // Delay to avoid frequent buffering state changes
-    }
-
-    const handleEnded = () => {
-      setPlaying(false)
-      setBuffering(false)
-      setError(false)
     }
 
     const abortController = new AbortController()
-
-    ref.current.addEventListener('timeupdate', handleTimeUpdate, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('durationchange', handleDurationChange, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('play', handlePlay, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('pause', handlePause, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('volumechange', handleVolumeChange, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('error', handleError, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('canplay', handleCanPlay, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('canplaythrough', handleCanPlayThrough, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('waiting', handleWaiting, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('playing', handlePlaying, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('stalled', handleStalled, {
-      signal: abortController.signal,
-    })
-    ref.current.addEventListener('ended', handleEnded, {
-      signal: abortController.signal,
-    })
+    const listeners: Partial<
+      Record<keyof HTMLMediaElementEventMap, () => void>
+    > = {
+      timeupdate: () => {
+        setCurrentTime(round(video.currentTime) || 0)
+        // HACK: Safari randomly fires `stalled` events when changing between segments
+        // let's just clear the buffering state if the video is still progressing -sfn
+        if (IS_WEB_SAFARI) stopBuffering()
+      },
+      durationchange: () => setDuration(round(video.duration) || 0),
+      play: () => setPlaying(true),
+      pause: () => setPlaying(false),
+      volumechange: () => setMuted(video.muted),
+      error: () => setError(true),
+      canplay: () => {
+        stopBuffering()
+        setCanPlay(true)
+        if (!playWhenReadyRef.current) return
+        playWhenReadyRef.current = false
+        playIgnoringInterrupts(video)
+      },
+      canplaythrough: stopBuffering,
+      waiting: startBuffering,
+      stalled: startBuffering,
+      playing: () => {
+        stopBuffering()
+        setError(false)
+      },
+    }
+    for (const [type, listener] of Object.entries(listeners)) {
+      video.addEventListener(type, listener, {signal: abortController.signal})
+    }
 
     return () => {
       abortController.abort()
@@ -170,59 +87,35 @@ export function useVideoElement(ref: RefObject<HTMLVideoElement | null>) {
     }
   }, [ref, setVolume])
 
-  const play = useCallback(() => {
+  const play = () => {
     if (!ref.current) return
-
-    if (ref.current.ended) {
-      ref.current.currentTime = 0
-    }
-
     if (ref.current.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
       playWhenReadyRef.current = true
     } else {
-      const promise = ref.current.play()
-      if (promise !== undefined) {
-        promise.catch((err: any) => {
-          if (
-            // ignore this common error. it's fine
-            !err.message?.includes(
-              `The play() request was interrupted by a call to pause()`,
-            )
-          ) {
-            logger.warn('Error playing video:', {message: err})
-          }
-        })
-      }
+      playIgnoringInterrupts(ref.current)
     }
-  }, [ref])
+  }
 
-  const pause = useCallback(() => {
+  const pause = () => {
     if (!ref.current) return
-
     ref.current.pause()
     playWhenReadyRef.current = false
-  }, [ref])
+  }
 
-  const togglePlayPause = useCallback(() => {
+  const togglePlayPause = () => {
     if (!ref.current) return
-
     if (ref.current.paused) {
       play()
     } else {
       pause()
     }
-  }, [ref, play, pause])
+  }
 
-  const changeMuted = useCallback(
-    (newMuted: boolean | ((prev: boolean) => boolean)) => {
-      if (!ref.current) return
-
-      const value =
-        typeof newMuted === 'function' ? newMuted(ref.current.muted) : newMuted
-      ref.current.muted = value
-    },
-    [ref],
-  )
+  const changeMuted = (newMuted: boolean | ((prev: boolean) => boolean)) => {
+    if (!ref.current) return
+    ref.current.muted =
+      typeof newMuted === 'function' ? newMuted(ref.current.muted) : newMuted
+  }
 
   return {
     play,
@@ -237,4 +130,20 @@ export function useVideoElement(ref: RefObject<HTMLVideoElement | null>) {
     error,
     canPlay,
   }
+}
+
+/*
+ * Autoplay rejections (NotAllowedError) and a pause() landing before play()
+ * resolves (AbortError) are expected; anything else is worth a log.
+ */
+function playIgnoringInterrupts(video: HTMLVideoElement) {
+  video.play().catch((err: unknown) => {
+    if (
+      err instanceof DOMException &&
+      (err.name === 'NotAllowedError' || err.name === 'AbortError')
+    ) {
+      return
+    }
+    logger.warn('Error playing video:', {message: err})
+  })
 }

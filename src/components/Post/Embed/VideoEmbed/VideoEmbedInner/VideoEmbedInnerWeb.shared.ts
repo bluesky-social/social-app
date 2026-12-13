@@ -9,7 +9,6 @@ export type VideoEmbedInnerWebProps = {
   onPlaybackStart: (autoplay: boolean) => void
   onPlaybackProgress: (progressSeconds: number) => void
   onPlaybackStateChange: (state: 'playing' | 'paused' | 'buffering') => void
-  onPlaybackEnd: () => void
 }
 
 export class HLSUnsupportedError extends Error {
@@ -25,9 +24,8 @@ export class VideoNotFoundError extends Error {
 }
 
 /**
- * Fatal hls.js playback error. `detail` is the hls.js error details code
- * (e.g. bufferAppendError), which buckets failures more usefully than the
- * error message.
+ * Fatal playback error. `detail` is the `@bsky.app/hls` error detail (e.g.
+ * bufferAppendError), which buckets failures more usefully than the message.
  */
 export class HLSFatalError extends Error {
   detail: string
