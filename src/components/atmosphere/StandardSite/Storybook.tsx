@@ -36,6 +36,33 @@ const likers = [
   },
 ] satisfies app.bsky.actor.defs.ProfileViewBasic[]
 
+/** More known likers than the face pile shows: two faces, then "+3". */
+const manyLikers = [
+  ...likers,
+  {
+    did: 'did:plc:liker4liker4liker4liker4l',
+    handle: 'mo.example.com',
+    displayName: 'Mo Haddad',
+    avatar: IMAGE,
+  },
+  {
+    did: 'did:plc:liker5liker5liker5liker5l',
+    handle: 'ari.example.com',
+    avatar: IMAGE,
+  },
+] satisfies app.bsky.actor.defs.ProfileViewBasic[]
+
+/** Enough known likers for a wide "+55". */
+const lotsOfLikers = Array.from(
+  {length: 57},
+  (_, i) =>
+    ({
+      did: `did:plc:lots${String(i).padStart(22, '0')}`,
+      handle: `liker${i}.example.com`,
+      avatar: IMAGE,
+    }) satisfies app.bsky.actor.defs.ProfileViewBasic,
+)
+
 export const publication = {
   uri: 'https://example.com/field-notes',
   title: 'Field Notes',
@@ -77,6 +104,18 @@ const singleKnownLikerDocument = {
   ...document,
   likeCount: 12,
   viewer: {knownLikers: likers.slice(0, 1), knownLikerCount: 1},
+} satisfies app.bsky.embed.external.ViewArticle
+
+const manyKnownLikersDocument = {
+  ...document,
+  likeCount: 42,
+  viewer: {knownLikers: manyLikers, knownLikerCount: manyLikers.length},
+} satisfies app.bsky.embed.external.ViewArticle
+
+const lotsOfKnownLikersDocument = {
+  ...document,
+  likeCount: 1234,
+  viewer: {knownLikers: lotsOfLikers, knownLikerCount: lotsOfLikers.length},
 } satisfies app.bsky.embed.external.ViewArticle
 
 /* Recommended, but by nobody the viewer follows. */
@@ -228,6 +267,16 @@ export function DocumentStorybook() {
       <View style={[a.gap_md]}>
         <H2>Document, one known recommender</H2>
         <Document view={singleKnownLikerDocument} />
+      </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Document, more known recommenders than faces (+3)</H2>
+        <Document view={manyKnownLikersDocument} />
+      </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Document, lots of known recommenders (+55)</H2>
+        <Document view={lotsOfKnownLikersDocument} />
       </View>
 
       <View style={[a.gap_md]}>

@@ -260,9 +260,9 @@ export function Count({children}: {children: string}) {
 }
 
 /**
- * Up to three faces of people the viewer knows who did the action. With more,
- * two faces and a "+n" circle for the rest. Decorative: the label covers it.
- * Renders nothing without profiles.
+ * Up to three faces of people the viewer knows who did the action, each over
+ * the one before. With more, two faces and a "+n" circle for the rest, on top.
+ * Decorative: the label covers it. Renders nothing without profiles.
  */
 export function FacePile({
   profiles,
@@ -288,25 +288,27 @@ export function FacePile({
       ]}
       accessible={false}
       pointerEvents="none">
-      <View style={a.z_10}>
-        <AvatarStack
-          profiles={shown}
-          size={FACE_SIZE}
-          overlap={FACE_OVERLAP}
-          borderWidth={FACE_RING}
-          backgroundColor={backgroundColor}
-        />
-      </View>
+      <AvatarStack
+        profiles={shown}
+        size={FACE_SIZE}
+        overlap={FACE_OVERLAP}
+        borderWidth={FACE_RING}
+        backgroundColor={backgroundColor}
+        lastOnTop
+      />
       {overflow && (
         <View
           style={[
             a.align_center,
             a.justify_center,
             a.rounded_full,
-            t.atoms.bg_contrast_100,
+            t.atoms.bg_contrast_300,
             {
-              width: FACE_SIZE,
+              // Stretches into an oval for wider counts, e.g. "+55".
+              minWidth: FACE_SIZE,
               height: FACE_SIZE,
+              paddingHorizontal: 2,
+              paddingRight: 4,
               marginLeft: -FACE_OVERLAP,
               borderWidth: FACE_RING,
               borderColor: backgroundColor,
@@ -315,7 +317,7 @@ export function FacePile({
           <TypographyText
             style={[
               a.font_bold,
-              t.atoms.text_contrast_medium,
+              t.atoms.text_contrast_high,
               {fontSize: 8.5, lineHeight: 10},
             ]}>
             +{formatCount(i18n, profiles.length - shown.length)}

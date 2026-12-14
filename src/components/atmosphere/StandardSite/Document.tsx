@@ -163,7 +163,12 @@ export function Document({
                 testID="documentTitle"
                 emoji
                 numberOfLines={3}
-                style={[a.text_xl, a.font_bold, a.leading_tight, t.atoms.text]}>
+                style={[
+                  a.text_2xl,
+                  a.font_bold,
+                  a.leading_tight,
+                  t.atoms.text,
+                ]}>
                 {view.title}
               </Text>
             )}
