@@ -50,7 +50,6 @@ import {RichText} from '#/components/RichText'
 import * as Skele from '#/components/Skeleton'
 import {SubtleHover} from '#/components/SubtleHover'
 import {Text} from '#/components/Typography'
-import {useActorStatus} from '#/features/liveNow'
 import {type app} from '#/lexicons'
 
 export type ThreadItemPostProps = {
@@ -259,8 +258,6 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
     setLimitLines(false)
   }, [setLimitLines])
 
-  const {isActive: live} = useActorStatus(post.author)
-
   return (
     <SubtleHoverWrapper>
       <ThreadItemPostOuterWrapper item={item} overrides={overrides}>
@@ -283,7 +280,6 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
                 profile={post.author}
                 moderation={moderation.ui('avatar')}
                 type={post.author.associated?.labeler ? 'labeler' : 'user'}
-                live={live}
               />
 
               {(item.ui.showChildReplyLine ||
