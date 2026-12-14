@@ -13,12 +13,12 @@ import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
-import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
+import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {
   toSubscribableView,
   useAtmosphereLike,
   useAtmosphereLiked,
-} from '#/components/atmosphere/Likes/useAtmosphereLike'
+} from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'

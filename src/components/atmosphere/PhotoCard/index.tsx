@@ -22,7 +22,7 @@ import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
-import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
+import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'

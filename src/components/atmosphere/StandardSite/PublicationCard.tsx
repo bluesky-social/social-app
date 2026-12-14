@@ -11,13 +11,14 @@ import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {
   toSubscribableView,
   useAtmosphereLike,
   useAtmosphereLikeCount,
-} from '#/components/atmosphere/Likes/useAtmosphereLike'
+} from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {isActorHidden} from '#/components/atmosphere/moderation'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
@@ -28,7 +29,6 @@ import {
 } from '#/components/atmosphere/StandardSite/utils'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {AvatarStack} from '#/components/AvatarStack'
-import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
@@ -347,7 +347,7 @@ function SubscribeButton({view}: {view: PublicationView}) {
   if (!canLike) return null
 
   return (
-    <Button
+    <ActionButton.Root
       testID="publicationSubscribe"
       label={
         isSubscribed
@@ -360,11 +360,10 @@ function SubscribeButton({view}: {view: PublicationView}) {
               comment: 'Button that subscribes to a publication',
             })
       }
-      size="small"
-      color={isSubscribed ? 'primary_subtle' : 'secondary'}
+      active={isSubscribed}
       onPress={toggle}>
-      <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
-      <ButtonText>
+      <ActionButton.Icon icon={isSubscribed ? CheckIcon : PlusIcon} />
+      <ActionButton.Text>
         {isSubscribed ? (
           <Trans comment="On a button, once the viewer has subscribed to a publication">
             Subscribed
@@ -374,7 +373,7 @@ function SubscribeButton({view}: {view: PublicationView}) {
             Subscribe
           </Trans>
         )}
-      </ButtonText>
-    </Button>
+      </ActionButton.Text>
+    </ActionButton.Root>
   )
 }

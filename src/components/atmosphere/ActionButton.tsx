@@ -1,0 +1,277 @@
+import {createContext, useContext} from 'react'
+import {
+  type StyleProp,
+  type TextStyle,
+  View,
+  type ViewStyle,
+} from 'react-native'
+import {useReducedMotion} from 'react-native-reanimated'
+import {useLingui} from '@lingui/react/macro'
+
+import {formatCount} from '#/view/com/util/numeric/format'
+import {atoms as a, useTheme, web} from '#/alf'
+import {AvatarStack} from '#/components/AvatarStack'
+import {Button, type ButtonProps} from '#/components/Button'
+import {type Props as SVGIconProps, sizes} from '#/components/icons/common'
+import {Text as TypographyText} from '#/components/Typography'
+import {type app} from '#/lexicons'
+
+/*
+ * The filled pills in a card's action row: like, share and the card menu.
+ * Compose a `Root` with an `Icon`, plus a `Text` label, or a `Count` and
+ * `FacePile` when there are any. Spacing comes from the parts present, so an icon alone is a
+ * circle and a count widens it into a pill.
+ */
+
+const SIZE = 30
+const ICON_SIZE = 'sm'
+/** Centers an icon-only pill's icon; the other parts adjust from here. */
+const PADDING_X = (SIZE - sizes[ICON_SIZE]) / 2
+const HIT_SLOP = 8
+
+const FACE_SIZE = 20
+const FACE_OVERLAP = 6
+/** Ring around each face, in the pill's color, separating overlapping faces. */
+const FACE_RING = 2
+const MAX_FACES = 3
+
+type ContextValue = {
+  color: string
+  backgroundColor: string
+  /** Hovered, focused or pressed. */
+  hovered: boolean
+}
+
+const Context = createContext<ContextValue | null>(null)
+Context.displayName = 'ActionButtonContext'
+
+function useActionButtonContext() {
+  const context = useContext(Context)
+  if (!context) {
+    throw new Error('ActionButton parts must be rendered inside a Root')
+  }
+  return context
+}
+
+/**
+ * The pill, pressable when given `onPress`. Without it, it's a read-only
+ * summary announced by `label`. Takes `Button` props, so a `Menu.Trigger`'s
+ * props can be spread onto it.
+ */
+export function Root({
+  ref,
+  active = false,
+  hitSlop = HIT_SLOP,
+  style,
+  children,
+  ...rest
+}: Omit<
+  ButtonProps,
+  | 'children'
+  | 'variant'
+  | 'color'
+  | 'size'
+  | 'shape'
+  | 'hoverStyle'
+  | 'PressableComponent'
+> & {
+  ref?: React.Ref<React.ComponentRef<typeof View>>
+  /** The viewer has done the action, e.g. liked. */
+  active?: boolean
+  children: React.ReactNode
+}) {
+  if (!rest.onPress) {
+    return (
+      <View
+        testID={rest.testID}
+        accessible
+        accessibilityLabel={rest.label}
+        accessibilityHint=""
+        style={style}>
+        <Pill active={active} hovered={false}>
+          {children}
+        </Pill>
+      </View>
+    )
+  }
+
+  return (
+    <Button ref={ref} hitSlop={hitSlop} style={style} {...rest}>
+      {({interacting}) => (
+        <Pill active={active} hovered={interacting}>
+          {children}
+        </Pill>
+      )}
+    </Button>
+  )
+}
+
+function Pill({
+  active,
+  hovered,
+  children,
+}: {
+  active: boolean
+  hovered: boolean
+  children: React.ReactNode
+}) {
+  const t = useTheme()
+  const reducedMotion = useReducedMotion()
+
+  let color: string
+  let backgroundColor: string
+  if (active) {
+    color = t.palette.primary_700
+    backgroundColor = hovered ? t.palette.primary_100 : t.palette.primary_50
+  } else {
+    color = hovered ? t.atoms.text.color : t.atoms.text_contrast_medium.color
+    backgroundColor = hovered
+      ? t.atoms.bg_contrast_100.backgroundColor
+      : t.atoms.bg_contrast_50.backgroundColor
+  }
+
+  return (
+    <Context.Provider value={{color, backgroundColor, hovered}}>
+      <View
+        style={[
+          a.flex_row,
+          a.align_center,
+          a.justify_center,
+          a.rounded_full,
+          {
+            height: SIZE,
+            minWidth: SIZE,
+            paddingHorizontal: PADDING_X,
+            backgroundColor,
+          },
+          !reducedMotion &&
+            web([a.transition_color, a.transition_timing_default]),
+        ]}>
+        {children}
+      </View>
+    </Context.Provider>
+  )
+}
+
+/**
+ * The action's icon, in the pill's color. `motion` is web-only and left out
+ * when the user prefers reduced motion.
+ */
+export function Icon({
+  icon: IconComponent,
+  motion,
+}: {
+  icon: React.ComponentType<SVGIconProps>
+  motion?: {rest?: StyleProp<ViewStyle>; hovered?: StyleProp<ViewStyle>}
+}) {
+  const {color, hovered} = useActionButtonContext()
+  const reducedMotion = useReducedMotion()
+
+  return (
+    <View
+      style={
+        motion && !reducedMotion
+          ? web([motion.rest, hovered && motion.hovered])
+          : undefined
+      }>
+      <IconComponent size={ICON_SIZE} fill={color} />
+    </View>
+  )
+}
+
+/** A label after the icon, e.g. "Subscribe". */
+export function Text({
+  children,
+  style,
+}: {
+  children: React.ReactNode
+  style?: StyleProp<TextStyle>
+}) {
+  const {color} = useActionButtonContext()
+
+  return (
+    <TypographyText
+      style={[
+        a.ml_xs,
+        a.text_sm,
+        a.font_medium,
+        // Labeled pills end a little wider than an icon alone.
+        {marginRight: 3, color},
+        style,
+      ]}>
+      {children}
+    </TypographyText>
+  )
+}
+
+/** A formatted count after the icon. */
+export function Count({children}: {children: string}) {
+  return <Text style={{fontVariant: ['tabular-nums']}}>{children}</Text>
+}
+
+/**
+ * Up to three faces of people the viewer knows who did the action. With more,
+ * two faces and a "+n" circle for the rest. Decorative: the label covers it.
+ * Renders nothing without profiles.
+ */
+export function FacePile({
+  profiles,
+}: {
+  profiles: app.bsky.actor.defs.ProfileViewBasic[]
+}) {
+  const t = useTheme()
+  const {i18n} = useLingui()
+  const {backgroundColor} = useActionButtonContext()
+
+  if (!profiles.length) return null
+
+  const overflow = profiles.length > MAX_FACES
+  const shown = profiles.slice(0, overflow ? MAX_FACES - 1 : MAX_FACES)
+
+  return (
+    <View
+      style={[
+        a.flex_row,
+        a.align_center,
+        // 8 from a count (which ends in 3), and a tighter end than an icon.
+        {marginLeft: 5, marginRight: -2},
+      ]}
+      accessible={false}
+      pointerEvents="none">
+      <View style={a.z_10}>
+        <AvatarStack
+          profiles={shown}
+          size={FACE_SIZE}
+          overlap={FACE_OVERLAP}
+          borderWidth={FACE_RING}
+          backgroundColor={backgroundColor}
+        />
+      </View>
+      {overflow && (
+        <View
+          style={[
+            a.align_center,
+            a.justify_center,
+            a.rounded_full,
+            t.atoms.bg_contrast_100,
+            {
+              width: FACE_SIZE,
+              height: FACE_SIZE,
+              marginLeft: -FACE_OVERLAP,
+              borderWidth: FACE_RING,
+              borderColor: backgroundColor,
+            },
+          ]}>
+          <TypographyText
+            style={[
+              a.font_bold,
+              t.atoms.text_contrast_medium,
+              {fontSize: 8.5, lineHeight: 10},
+            ]}>
+            +{formatCount(i18n, profiles.length - shown.length)}
+          </TypographyText>
+        </View>
+      )}
+    </View>
+  )
+}

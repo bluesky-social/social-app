@@ -33,7 +33,7 @@ jest.mock('#/state/session', () => ({
 jest.mock('#/components/atmosphere/moderation', () => ({
   isActorHidden: () => false,
 }))
-jest.mock('#/components/atmosphere/Likes/useAtmosphereLike', () => ({
+jest.mock('#/components/atmosphere/LikeButton/useAtmosphereLike', () => ({
   toSubscribableView: (view: {subscriptionCount?: number}) => ({
     likeCount: view.subscriptionCount,
   }),

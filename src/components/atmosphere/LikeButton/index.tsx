@@ -1,17 +1,13 @@
-import {type StyleProp, View, type ViewStyle} from 'react-native'
+import {type StyleProp, type ViewStyle} from 'react-native'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
 import {formatCount} from '#/view/com/util/numeric/format'
 import {web} from '#/alf'
-import {
-  ACTION_PILL_HIT_SLOP,
-  ActionPill,
-} from '#/components/atmosphere/ActionPill'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
-import {useAtmosphereLike} from '#/components/atmosphere/Likes/useAtmosphereLike'
-import {useKnownLikers} from '#/components/atmosphere/Likes/useKnownLikers'
-import {Button} from '#/components/Button'
+import {useAtmosphereLike} from '#/components/atmosphere/LikeButton/useAtmosphereLike'
+import {useKnownLikers} from '#/components/atmosphere/LikeButton/useKnownLikers'
 import {HoverTooltip} from '#/components/HoverTooltip'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {
@@ -43,7 +39,7 @@ const KINDS: Record<
     icon: Icon
     /** Once liked. */
     activeIcon: Icon
-    /** Web only, and left out when the user prefers reduced motion. */
+    /** Web only; see `ActionButton.Icon`. */
     iconMotion: {rest: StyleProp<ViewStyle>; hovered: StyleProp<ViewStyle>}
   }
 > = {
@@ -162,74 +158,40 @@ export function LikeButton({
       break
   }
 
+  const config = KINDS[kind]
+  const pill = (
+    <>
+      <ActionButton.Icon
+        icon={isLiked ? config.activeIcon : config.icon}
+        motion={config.iconMotion}
+      />
+      {shownCount && <ActionButton.Count>{shownCount}</ActionButton.Count>}
+      <ActionButton.FacePile profiles={knownLikers} />
+    </>
+  )
+
   if (!canLike) {
     return (
-      <View accessible accessibilityLabel={countLabel} accessibilityHint="">
-        <LikePill
-          kind={kind}
-          liked={isLiked}
-          count={shownCount}
-          profiles={knownLikers}
-        />
-      </View>
+      <ActionButton.Root label={countLabel} active={isLiked}>
+        {pill}
+      </ActionButton.Root>
     )
   }
 
   return (
     <HoverTooltip label={tooltip} color="primary">
-      <Button
+      <ActionButton.Root
         testID={testID}
         label={l({
           message: `${action}, ${countLabel}`,
           comment:
             'Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.',
         })}
-        hitSlop={ACTION_PILL_HIT_SLOP}
+        active={isLiked}
         onPress={toggle}
         style={{marginLeft: -3}}>
-        {({hovered, focused, pressed}) => (
-          <LikePill
-            kind={kind}
-            liked={isLiked}
-            count={shownCount}
-            profiles={knownLikers}
-            hovered={hovered || focused || pressed}
-          />
-        )}
-      </Button>
+        {pill}
+      </ActionButton.Root>
     </HoverTooltip>
-  )
-}
-
-/** The icon, count and known likers, blue once liked. */
-function LikePill({
-  kind,
-  liked,
-  count,
-  profiles,
-  hovered = false,
-}: {
-  kind: LikeButtonKind
-  liked: boolean
-  /** Formatted, or undefined to show the icon alone. */
-  count?: string
-  profiles: Profile[]
-  /** Hovered, focused or pressed. */
-  hovered?: boolean
-}) {
-  const config = KINDS[kind]
-
-  return (
-    <ActionPill
-      icon={liked ? config.activeIcon : config.icon}
-      count={count}
-      profiles={profiles}
-      active={liked}
-      hovered={hovered}
-      iconStyle={web([
-        config.iconMotion.rest,
-        hovered && config.iconMotion.hovered,
-      ])}
-    />
   )
 }

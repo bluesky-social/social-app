@@ -1,13 +1,9 @@
 import {useLingui} from '@lingui/react/macro'
 
 import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
-import {
-  ACTION_PILL_HIT_SLOP,
-  ActionPill,
-} from '#/components/atmosphere/ActionPill'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
-import {Button} from '#/components/Button'
 import {HoverTooltip} from '#/components/HoverTooltip'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/ArrowShareRight'
 import * as Menu from '#/components/Menu'
@@ -37,19 +33,13 @@ export function AtmosphereShareMenu({item}: {item: {uri: string}}) {
       <Menu.Trigger label={triggerLabel}>
         {({props}) => (
           <HoverTooltip label={label} color="primary">
-            <Button
+            <ActionButton.Root
               {...props}
               testID="atmosphereShareMenuTrigger"
-              label={triggerLabel}
-              hitSlop={ACTION_PILL_HIT_SLOP}>
-              {({hovered, focused, pressed}) => (
-                <ActionPill
-                  icon={ShareIcon}
-                  count={count}
-                  hovered={hovered || focused || pressed}
-                />
-              )}
-            </Button>
+              label={triggerLabel}>
+              <ActionButton.Icon icon={ShareIcon} />
+              {count && <ActionButton.Count>{count}</ActionButton.Count>}
+            </ActionButton.Root>
           </HoverTooltip>
         )}
       </Menu.Trigger>

@@ -13,10 +13,10 @@ import {
   useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
-import {Button, ButtonIcon} from '#/components/Button'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Clipboard_Stroke2_Corner2_Rounded as ClipboardIcon} from '#/components/icons/Clipboard'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as EllipsisIcon} from '#/components/icons/DotGrid'
@@ -231,21 +231,17 @@ export function AtmosphereCardMenu({
       <Menu.Root control={loggedMenuControl}>
         <Menu.Trigger label={labels.trigger}>
           {({props}) => (
-            <Button
+            <ActionButton.Root
               {...props}
               testID="atmosphereCardMenuTrigger"
               label={labels.trigger}
-              size="tiny"
-              shape="round"
-              color="secondary"
-              hitSlop={8}
               tabIndex={focusProps?.tabIndex}
               onFocus={() => {
                 props.onFocus()
                 focusProps?.onFocus()
               }}>
-              <ButtonIcon icon={EllipsisIcon} size="sm" />
-            </Button>
+              <ActionButton.Icon icon={EllipsisIcon} />
+            </ActionButton.Root>
           )}
         </Menu.Trigger>
         {/* Cards can force a theme, but their menus follow the app's. */}

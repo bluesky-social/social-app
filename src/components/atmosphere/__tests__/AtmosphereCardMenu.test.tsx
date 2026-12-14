@@ -68,7 +68,6 @@ jest.mock('expo-clipboard', () => ({
   setStringAsync: (value: string) => mockSetString(value),
 }))
 jest.mock('#/components/Toast', () => ({show: jest.fn()}))
-jest.mock('#/components/AvatarStack', () => ({AvatarStack: () => null}))
 jest.mock('#/components/icons/Clipboard', () => ({
   Clipboard_Stroke2_Corner2_Rounded: () => null,
 }))
@@ -132,6 +131,21 @@ jest.mock('#/components/Button', () => {
       />
     ),
     ButtonIcon: () => null,
+  }
+})
+jest.mock('#/components/atmosphere/ActionButton', () => {
+  const {Pressable} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    Root: ({label, testID}: {label: string; testID?: string}) => (
+      <Pressable
+        testID={testID}
+        accessibilityLabel={label}
+        accessibilityHint=""
+      />
+    ),
+    Icon: () => null,
+    Count: () => null,
   }
 })
 jest.mock('#/components/icons/ArrowOutOfBox', () => ({

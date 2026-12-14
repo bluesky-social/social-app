@@ -6,7 +6,7 @@ import {act, renderHook} from '@testing-library/react-native'
 import {
   toSubscribableView,
   useAtmosphereLike,
-} from '#/components/atmosphere/Likes/useAtmosphereLike'
+} from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {type app, site} from '#/lexicons'
 
 const mockCreate = jest.fn()

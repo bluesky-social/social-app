@@ -10,7 +10,7 @@ import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {
   toSubscribableView,
   useAtmosphereLikeCount,
-} from '#/components/atmosphere/Likes/useAtmosphereLike'
+} from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {
   LIST_ITEM_IMAGE_SIZE,
   ListItemDetails,

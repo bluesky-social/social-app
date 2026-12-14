@@ -53,10 +53,10 @@ jest.mock('#/components/Typography', () => {
 jest.mock('#/components/atmosphere/AppName', () => ({
   AppName: ({children}: {children: React.ReactNode}) => children,
 }))
-jest.mock('#/components/atmosphere/Likes/LikeButton', () => ({
+jest.mock('#/components/atmosphere/LikeButton', () => ({
   LikeButton: () => null,
 }))
-jest.mock('#/components/atmosphere/Likes/useAtmosphereLike', () => ({
+jest.mock('#/components/atmosphere/LikeButton/useAtmosphereLike', () => ({
   toSubscribableView: () => ({}),
   useAtmosphereLike: () => ({canLike: false}),
   useAtmosphereLiked: () => false,
