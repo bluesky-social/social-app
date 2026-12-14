@@ -125,7 +125,6 @@ function CreateDialogInner({passwords}: {passwords: string[]}) {
                     onChangeText={setName}
                     returnKeyType="done"
                     onSubmitEditing={() => createAppPassword()}
-                    blurOnSubmit
                     autoCorrect={false}
                     autoComplete="off"
                     autoCapitalize="none"
