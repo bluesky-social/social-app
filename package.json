@@ -275,7 +275,7 @@
     "react-native-svg": "15.16.2",
     "react-native-uuid": "^2.0.3",
     "react-native-view-shot": "~6.4.0",
-    "react-native-web": "^0.21.4",
+    "react-native-web": "^0.22.0",
     "react-native-web-webview": "^1.0.2",
     "react-native-webview": "^13.16.1",
     "react-native-worklets": "0.14.1",

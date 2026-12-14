@@ -24,6 +24,7 @@ overrides:
   'psl': '1.9.0'
   '@types/psl': '1.1.1'
   'react-native-screens': '4.31.0'
+  'babel-plugin-react-native-web': '0.22.0'
 allowBuilds:
   '@sentry/cli': true
   '@swc/core': false
@@ -44,6 +45,7 @@ patchedDependencies:
   'expo-image@58.0.18': patches/expo-image@58.0.18.patch
   'expo-modules-core@58.0.30': patches/expo-modules-core@58.0.30.patch
   expo-sharing@58.0.22: patches/expo-sharing@58.0.22.patch
+  expo-system-ui@58.0.7: patches/expo-system-ui@58.0.7.patch
   expo-updates@58.0.21: patches/expo-updates@58.0.21.patch
   expo-widgets@58.0.27: patches/expo-widgets@58.0.27.patch
   expo@58.0.23: patches/expo@58.0.23.patch
@@ -117,3 +119,5 @@ minimumReleaseAgeExclude:
   - '@typescript/typescript-win32-x64@7.1.2'
   - oxlint-tsgolint@7.1.2000
   - typescript@7.1.2
+  - react-native-web@0.22.0
+  - babel-plugin-react-native-web@0.22.0
