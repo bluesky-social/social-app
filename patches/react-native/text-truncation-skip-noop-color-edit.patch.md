@@ -17,8 +17,8 @@ through a 1000-row feed-like list), main-thread time in `drawAttributedString:`
 went from about 1,090ms to 650ms with this alone, and to 140ms together with
 prepared layouts. The fix-up itself went from about 475ms to 3ms.
 
-- Reproducer: TODO
-- Issue: TODO
-- Upstream PR: TODO
+- Reproducer: https://github.com/mozzius/text-truncation-relayout-repro
+- Issue: https://github.com/react/react-native/issues/60872
+- Upstream PR: https://github.com/react/react-native/pull/60873
 
-**TODO: Remove this once a React Native release includes the upstream PR.**
+**TODO: Remove this once a React Native release includes https://github.com/react/react-native/pull/60873.**
