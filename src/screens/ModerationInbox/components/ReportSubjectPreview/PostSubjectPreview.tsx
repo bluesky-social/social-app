@@ -19,7 +19,7 @@ import {app, type tools} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {canShowBskyRecordSnapshot} from './bskyRecordSnapshot'
 import {BskyRecordSnapshotPreview} from './BskyRecordSnapshotPreview'
-import {postCidMatch} from './postCidMatch'
+import {isEditedSinceReport, postCidMatch} from './postCidMatch'
 
 type Report = Pick<
   tools.ozone.inbox.getReport.$OutputBody['report'],
@@ -50,7 +50,13 @@ export function PostSubjectPreview({
     postQuery.data &&
     'cid' in report.subject &&
     postCidMatch(postQuery.data, report.subject.cid)
-  const post = cidMatch ? postQuery.data : undefined
+  const isEdited =
+    !cidMatch &&
+    !!postQuery.data &&
+    'cid' in report.subject &&
+    isEditedSinceReport(postQuery.data, report.subject.cid, report.record)
+  const post = cidMatch || isEdited ? postQuery.data : undefined
+  const isOwnPost = hasSession && uri.host === currentAccount?.did
   // A blob match identifies the current media, not the original post text.
   const record =
     cidMatch === 'embed' &&
@@ -68,8 +74,7 @@ export function PostSubjectPreview({
    */
   const canUseSnapshot =
     allowOwnRecordSnapshot &&
-    hasSession &&
-    uri.host === currentAccount?.did &&
+    isOwnPost &&
     bsky.matches(app.bsky.feed.post, report.record)
   const parentUri =
     record?.reply && isAtUriString(record.reply.parent.uri, {strict: false})
@@ -151,6 +156,14 @@ export function PostSubjectPreview({
           {cidMatch === 'embed' ? (
             <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
               <Trans>Current version of post</Trans>
+            </Text>
+          ) : isEdited ? (
+            <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+              {isOwnPost ? (
+                <Trans>You edited this post after it was reported</Trans>
+              ) : (
+                <Trans>Post was edited after you reported it</Trans>
+              )}
             </Text>
           ) : null}
           <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
