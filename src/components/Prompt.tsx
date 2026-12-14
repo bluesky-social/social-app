@@ -50,6 +50,21 @@ export function Outer({
   }
   onClose?: () => void
 }>) {
+  return (
+    <Dialog.Outer
+      control={control}
+      testID={testID}
+      onClose={onClose}
+      webOptions={{alignCenter: true, ...webOptions}}
+      nativeOptions={{preventExpansion: true, ...nativeOptions}}>
+      <Dialog.Handle />
+      <Inner>{children}</Inner>
+    </Dialog.Outer>
+  )
+}
+
+// Under `Dialog.Outer`, so a closed prompt runs none of this
+function Inner({children}: {children: React.ReactNode}) {
   const titleId = useId()
   const descriptionId = useId()
 
@@ -59,22 +74,14 @@ export function Outer({
   )
 
   return (
-    <Dialog.Outer
-      control={control}
-      testID={testID}
-      onClose={onClose}
-      webOptions={{alignCenter: true, ...webOptions}}
-      nativeOptions={{preventExpansion: true, ...nativeOptions}}>
-      <Dialog.Handle />
-      <Context.Provider value={context}>
-        <Dialog.ScrollableInner
-          accessibilityLabelledBy={titleId}
-          accessibilityDescribedBy={descriptionId}
-          style={web([{maxWidth: 320, borderRadius: 36}])}>
-          {children}
-        </Dialog.ScrollableInner>
-      </Context.Provider>
-    </Dialog.Outer>
+    <Context.Provider value={context}>
+      <Dialog.ScrollableInner
+        accessibilityLabelledBy={titleId}
+        accessibilityDescribedBy={descriptionId}
+        style={web([{maxWidth: 320, borderRadius: 36}])}>
+        {children}
+      </Dialog.ScrollableInner>
+    </Context.Provider>
   )
 }
 
