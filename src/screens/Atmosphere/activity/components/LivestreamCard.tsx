@@ -113,6 +113,7 @@ export function LivestreamCard({
         </View>
       </Link>
       <AtmosphereCardMenu
+        variant="ghost"
         type="livestream"
         item={view}
         reportableTypes={[place.stream.livestream.$type]}

@@ -193,7 +193,7 @@ export function Document({
         />
         <AtmosphereShareMenu item={view} />
         <View style={a.ml_auto}>
-          <DocumentMenu view={view} author={author} />
+          <DocumentMenu view={view} author={author} variant="ghost" />
         </View>
       </ActionButton.Row>
     </View>
@@ -208,10 +208,12 @@ export function DocumentMenu({
   view,
   author,
   includeSharing,
+  variant,
 }: {
   view: app.bsky.embed.external.ViewArticle
   author?: app.bsky.actor.defs.ProfileViewBasic
   includeSharing?: boolean
+  variant?: React.ComponentProps<typeof AtmosphereCardMenu>['variant']
 }) {
   const {t: l} = useLingui()
   const publication = view.publisher
@@ -249,7 +251,8 @@ export function DocumentMenu({
       item={view}
       reportableTypes={[site.standard.document.$type]}
       author={author}
-      includeSharing={includeSharing}>
+      includeSharing={includeSharing}
+      variant={variant}>
       {publication && canLike && (
         <Menu.Item
           testID="documentSubscribe"

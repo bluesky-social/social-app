@@ -149,6 +149,7 @@ export function PublicationCard({
           <View style={a.ml_auto}>
             <AtmosphereCardMenu
               inline
+              variant="ghost"
               type="publication"
               item={view}
               reportableTypes={[site.standard.publication.$type]}

@@ -65,6 +65,7 @@ export function AtmosphereCardMenu({
   author,
   focusProps,
   inline = false,
+  variant = 'filled',
   includeSharing = type === 'publication' || type === 'livestream',
   offsetY = 0,
   offsetX = 0,
@@ -90,6 +91,8 @@ export function AtmosphereCardMenu({
    * pinned to the card's top-right corner. The offsets are then ignored.
    */
   inline?: boolean
+  /** `ghost` shows only the dots at rest, with the pill on hover or press. */
+  variant?: 'filled' | 'ghost'
   /**
    * Starts the menu with the share actions. Defaults to on for cards without
    * their own share button: publications and livestreams.
@@ -235,6 +238,7 @@ export function AtmosphereCardMenu({
               {...props}
               testID="atmosphereCardMenuTrigger"
               label={labels.trigger}
+              variant={variant}
               tabIndex={focusProps?.tabIndex}
               onFocus={() => {
                 props.onFocus()

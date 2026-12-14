@@ -153,6 +153,7 @@ export function PhotoCard({
           <View style={a.ml_auto}>
             <AtmosphereCardMenu
               inline
+              variant="ghost"
               type="photo"
               item={view}
               reportableTypes={[social.grain.gallery.$type]}

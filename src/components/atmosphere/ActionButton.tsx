@@ -85,6 +85,8 @@ export function Row({
   )
 }
 
+type Variant = 'filled' | 'ghost'
+
 type ContextValue = {
   color: string
   backgroundColor: string
@@ -110,6 +112,7 @@ function useActionButtonContext() {
  */
 export function Root({
   ref,
+  variant = 'filled',
   active = false,
   hitSlop = HIT_SLOP,
   style,
@@ -126,6 +129,8 @@ export function Root({
   | 'PressableComponent'
 > & {
   ref?: React.Ref<React.ComponentRef<typeof View>>
+  /** `ghost` is transparent until hovered, focused or pressed. */
+  variant?: Variant
   /** The viewer has done the action, e.g. liked. */
   active?: boolean
   children: React.ReactNode
@@ -138,7 +143,7 @@ export function Root({
         accessibilityLabel={rest.label}
         accessibilityHint=""
         style={style}>
-        <Pill active={active} hovered={false}>
+        <Pill variant={variant} active={active} hovered={false}>
           {children}
         </Pill>
       </View>
@@ -148,7 +153,7 @@ export function Root({
   return (
     <Button ref={ref} hitSlop={hitSlop} style={style} {...rest}>
       {({interacting}) => (
-        <Pill active={active} hovered={interacting}>
+        <Pill variant={variant} active={active} hovered={interacting}>
           {children}
         </Pill>
       )}
@@ -157,10 +162,12 @@ export function Root({
 }
 
 function Pill({
+  variant,
   active,
   hovered,
   children,
 }: {
+  variant: Variant
   active: boolean
   hovered: boolean
   children: React.ReactNode
@@ -169,15 +176,23 @@ function Pill({
   const reducedMotion = useReducedMotion()
 
   let color: string
-  let backgroundColor: string
+  let restBackground: string
+  let hoverBackground: string
   if (active) {
     color = t.palette.primary_700
-    backgroundColor = hovered ? t.palette.primary_100 : t.palette.primary_50
+    restBackground = t.palette.primary_50
+    hoverBackground = t.palette.primary_100
   } else {
     color = hovered ? t.atoms.text.color : t.atoms.text_contrast_medium.color
-    backgroundColor = hovered
-      ? t.atoms.bg_contrast_100.backgroundColor
-      : t.atoms.bg_contrast_50.backgroundColor
+    restBackground = t.atoms.bg_contrast_50.backgroundColor
+    hoverBackground = t.atoms.bg_contrast_100.backgroundColor
+  }
+  let backgroundColor: string
+  if (variant === 'ghost') {
+    // A ghost's hover shows the filled pill's resting color.
+    backgroundColor = hovered ? restBackground : 'transparent'
+  } else {
+    backgroundColor = hovered ? hoverBackground : restBackground
   }
 
   return (
