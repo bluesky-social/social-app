@@ -1,9 +1,5 @@
 import {View} from 'react-native'
-import Animated, {
-  Keyframe,
-  LayoutAnimationConfig,
-  useReducedMotion,
-} from 'react-native-reanimated'
+import Animated, {Keyframe, useReducedMotion} from 'react-native-reanimated'
 
 import {useTheme} from '#/alf'
 import {
@@ -81,53 +77,54 @@ export function AnimatedLikeIcon({
 
   return (
     <View>
-      <LayoutAnimationConfig skipEntering>
-        {isLiked ? (
-          <Animated.View
-            entering={shouldAnimate ? keyframe.duration(300) : undefined}>
+      {isLiked ? (
+        shouldAnimate ? (
+          <Animated.View entering={keyframe.duration(300)}>
             <HeartIconFilled style={{color: t.palette.pink}} width={size} />
           </Animated.View>
         ) : (
-          <HeartIconOutline
-            style={[{color: t.palette.contrast_500}, {pointerEvents: 'none'}]}
-            width={size}
+          <HeartIconFilled style={{color: t.palette.pink}} width={size} />
+        )
+      ) : (
+        <HeartIconOutline
+          style={[{color: t.palette.contrast_500}, {pointerEvents: 'none'}]}
+          width={size}
+        />
+      )}
+      {isLiked && shouldAnimate ? (
+        <>
+          <Animated.View
+            entering={circle1Keyframe.duration(300)}
+            style={{
+              position: 'absolute',
+              backgroundColor: t.palette.pink,
+              top: 0,
+              left: 0,
+              width: size,
+              height: size,
+              zIndex: -1,
+              pointerEvents: 'none',
+              borderRadius: size / 2,
+              opacity: 0,
+            }}
           />
-        )}
-        {isLiked && shouldAnimate ? (
-          <>
-            <Animated.View
-              entering={circle1Keyframe.duration(300)}
-              style={{
-                position: 'absolute',
-                backgroundColor: t.palette.pink,
-                top: 0,
-                left: 0,
-                width: size,
-                height: size,
-                zIndex: -1,
-                pointerEvents: 'none',
-                borderRadius: size / 2,
-                opacity: 0,
-              }}
-            />
-            <Animated.View
-              entering={circle2Keyframe.duration(300)}
-              style={{
-                position: 'absolute',
-                backgroundColor: t.atoms.bg.backgroundColor,
-                top: 0,
-                left: 0,
-                width: size,
-                height: size,
-                zIndex: -1,
-                pointerEvents: 'none',
-                borderRadius: size / 2,
-                opacity: 0,
-              }}
-            />
-          </>
-        ) : null}
-      </LayoutAnimationConfig>
+          <Animated.View
+            entering={circle2Keyframe.duration(300)}
+            style={{
+              position: 'absolute',
+              backgroundColor: t.atoms.bg.backgroundColor,
+              top: 0,
+              left: 0,
+              width: size,
+              height: size,
+              zIndex: -1,
+              pointerEvents: 'none',
+              borderRadius: size / 2,
+              opacity: 0,
+            }}
+          />
+        </>
+      ) : null}
     </View>
   )
 }

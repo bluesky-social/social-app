@@ -2,7 +2,6 @@ import {useEffect, useRef, useState} from 'react'
 import {View} from 'react-native'
 import Animated, {
   Easing,
-  LayoutAnimationConfig,
   useReducedMotion,
   withTiming,
 } from 'react-native-reanimated'
@@ -99,8 +98,6 @@ export function CountWheel({
 
   // Incrementing the key will cause the `Animated.View` to re-render, with the newly selected entering/exiting
   // animation
-  // The initial entering/exiting animations will get skipped, since these will happen on screen mounts and would
-  // be unnecessary
   const [key, setKey] = useState(0)
   const [prevCount, setPrevCount] = useState(count)
   const prevIsToggled = useRef(isToggled)
@@ -129,25 +126,33 @@ export function CountWheel({
         : ExitingDown
       : undefined
 
+  if (count < 1) {
+    return null
+  }
+
+  /*
+   * Until the count changes there's nothing to animate, and most rows never
+   * get there, so leave out the Animated.Views.
+   */
+  if (key === 0) {
+    return <View style={[a.justify_center]}>{renderCount({count})}</View>
+  }
+
   return (
-    <LayoutAnimationConfig skipEntering skipExiting>
-      {count > 0 ? (
-        <View style={[a.justify_center]}>
-          <Animated.View entering={enteringAnimation} key={key}>
-            {renderCount({count})}
-          </Animated.View>
-          {shouldAnimate && (count > 1 || !isToggled) ? (
-            <Animated.View
-              entering={exitingAnimation}
-              // Add 2 to the key so there are never duplicates
-              key={key + 2}
-              style={[a.absolute, {width: 50, opacity: 0}]}
-              aria-disabled={true}>
-              {renderCount({count: prevCount})}
-            </Animated.View>
-          ) : null}
-        </View>
+    <View style={[a.justify_center]}>
+      <Animated.View entering={enteringAnimation} key={key}>
+        {renderCount({count})}
+      </Animated.View>
+      {shouldAnimate && (count > 1 || !isToggled) ? (
+        <Animated.View
+          entering={exitingAnimation}
+          // Add 2 to the key so there are never duplicates
+          key={key + 2}
+          style={[a.absolute, {width: 50, opacity: 0}]}
+          aria-disabled={true}>
+          {renderCount({count: prevCount})}
+        </Animated.View>
       ) : null}
-    </LayoutAnimationConfig>
+    </View>
   )
 }
