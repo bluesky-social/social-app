@@ -5,7 +5,7 @@ import {Image} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {plural} from '@lingui/core/macro'
-import {Trans, useLingui} from '@lingui/react/macro'
+import {useLingui} from '@lingui/react/macro'
 
 import {makeProfileLink} from '#/lib/routes/links'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
@@ -15,7 +15,6 @@ import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, native, ThemeProvider, useTheme, utils, web} from '#/alf'
-import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {
@@ -24,7 +23,6 @@ import {
 } from '#/components/atmosphere/content'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
-import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {InlineLinkText, Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
@@ -55,7 +53,6 @@ export function PhotoCard({
   const sendFeedback = useAtmosphereFeedback()
   const images = getGalleryImages(view)
   const author = getAssociatedProfile(view.associatedProfiles)
-  const provider = getAtmosphereProvider(view.providerId)
   const caption = view.description.trim() || view.title
   const photoCount = Math.max(images.length, view.photoCount ?? 0)
   const photosLabel = l({
@@ -162,30 +159,15 @@ export function PhotoCard({
                 testID="photoCardFavorite"
               />
               <AtmosphereShareMenu item={view} />
-              <AtmosphereCardMenu
-                inline
-                type="photo"
-                item={view}
-                reportableTypes={[social.grain.gallery.$type]}
-                author={author}
-              />
-              {provider && (
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    a.flex_shrink,
-                    a.ml_auto,
-                    a.text_sm,
-                    {color: t.palette.white},
-                  ]}>
-                  <Trans comment='The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.'>
-                    on{' '}
-                    <AppName app={provider} color={t.palette.white}>
-                      {provider.name}
-                    </AppName>
-                  </Trans>
-                </Text>
-              )}
+              <View style={a.ml_auto}>
+                <AtmosphereCardMenu
+                  inline
+                  type="photo"
+                  item={view}
+                  reportableTypes={[social.grain.gallery.$type]}
+                  author={author}
+                />
+              </View>
             </View>
           </View>
         </View>

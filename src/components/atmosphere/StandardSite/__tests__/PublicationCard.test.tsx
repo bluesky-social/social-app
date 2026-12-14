@@ -77,9 +77,6 @@ jest.mock(
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
 }))
-jest.mock('#/components/atmosphere/AppName', () => ({
-  AppName: ({children}: {children: React.ReactNode}) => children,
-}))
 jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
   useCardAuthorPress: () => () => {},
 }))
@@ -143,12 +140,11 @@ describe('subscribers', () => {
   })
 })
 
-it('names the author and app under the title', () => {
+it('names the author under the title', () => {
   render(
     <PublicationCard
       view={{
         ...view,
-        providerId: 'leaflet.pub',
         associatedProfiles: [owner],
         associatedRefs: [
           {
@@ -161,7 +157,7 @@ it('names the author and app under the title', () => {
   )
 
   // sanitizeHandle wraps the handle in bidi isolation marks.
-  expect(screen.getByText(/^by \W*@owner\.test\W* on Leaflet$/)).toBeTruthy()
+  expect(screen.getByText(/^by \W*@owner\.test\W*$/)).toBeTruthy()
 })
 
 it('hides the menu in preview', () => {

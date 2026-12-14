@@ -50,9 +50,6 @@ jest.mock('#/components/Typography', () => {
     jest.requireActual<typeof import('react-native')>('react-native')
   return {Text}
 })
-jest.mock('#/components/atmosphere/AppName', () => ({
-  AppName: ({children}: {children: React.ReactNode}) => children,
-}))
 jest.mock('#/components/atmosphere/LikeButton', () => ({
   LikeButton: () => null,
 }))
@@ -163,60 +160,18 @@ it.each([
   },
 )
 
-describe('publication byline', () => {
-  const author = {
-    did: 'did:plc:author',
-    handle: 'riley.test',
-  } satisfies app.bsky.actor.defs.ProfileViewBasic
-
-  it.each(['default', 'compact'] as const)(
-    'includes the known publication platform in the %s layout',
-    variant => {
-      render(
-        <Document
-          variant={variant}
-          view={{
-            ...view,
-            associatedProfiles: [author],
-            publisher: {...publisher, providerId: 'leaflet.pub'},
-          }}
-        />,
-      )
-
-      expect(
-        screen.getByText(/^by \W*@riley\.test\W* on Leaflet$/),
-      ).toBeTruthy()
-      expect(screen.getByTestId('documentAuthor')).toBeTruthy()
-    },
+it('names the author under the publication', () => {
+  render(
+    <Document
+      view={{
+        ...view,
+        associatedProfiles: [{did: 'did:plc:author', handle: 'riley.test'}],
+        publisher,
+      }}
+    />,
   )
 
-  it.each([undefined, 'unknown.example'])(
-    'omits a missing or unknown publication platform: %s',
-    providerId => {
-      render(
-        <Document
-          view={{
-            ...view,
-            providerId: 'leaflet.pub',
-            associatedProfiles: [author],
-            publisher: {...publisher, providerId},
-          }}
-        />,
-      )
-
-      expect(screen.getByText(/^by \W*@riley\.test\W*$/)).toBeTruthy()
-      expect(screen.queryByText(/Leaflet|unknown\.example/)).toBeNull()
-    },
-  )
-
-  it('shows the platform without an author when one is not available', () => {
-    render(
-      <Document
-        view={{...view, publisher: {...publisher, providerId: 'leaflet.pub'}}}
-      />,
-    )
-
-    expect(screen.getByText('on Leaflet')).toBeTruthy()
-    expect(screen.queryByTestId('documentAuthor')).toBeNull()
-  })
+  // sanitizeHandle wraps the handle in bidi isolation marks.
+  expect(screen.getByText(/^by \W*@riley\.test\W*$/)).toBeTruthy()
+  expect(screen.getByTestId('documentAuthor')).toBeTruthy()
 })

@@ -12,7 +12,6 @@ import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
-import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {
   toSubscribableView,
@@ -20,7 +19,6 @@ import {
   useAtmosphereLikeCount,
 } from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {isActorHidden} from '#/components/atmosphere/moderation'
-import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {
@@ -43,10 +41,9 @@ type Profile = app.bsky.actor.defs.ProfileViewBasic
 const ICON_SIZE = 48
 
 /**
- * A publication card for the Atmosphere screens: its icon, name, author and
- * app, description, subscribers, then a subscribe button and a menu. Only the
- * icon and name open the publication, leaving the rest free for other
- * actions.
+ * A publication card for the Atmosphere screens: its icon, name, author,
+ * description, subscribers, then a subscribe button and a menu. Only the icon
+ * and name open the publication, leaving the rest free for other actions.
  */
 export function PublicationCard({
   view,
@@ -136,11 +133,7 @@ export function PublicationCard({
             ]}>
             {view.title}
           </InlineLinkText>
-          <Byline
-            view={view}
-            author={author}
-            color={headerTheme?.accentForeground}
-          />
+          <Byline author={author} color={headerTheme?.accentForeground} />
         </View>
       </View>
 
@@ -195,16 +188,11 @@ export function getPublicationAuthor(
     : undefined
 }
 
-/**
- * "by @handle on [icon] App". The handle opens the author's profile; the app
- * is the one the appview attributes the publication to.
- */
+/** "by @handle", which opens the author's profile. */
 function Byline({
-  view,
   author,
   color,
 }: {
-  view: PublicationView
   author?: Profile
   /** Foreground color when rendered on a publication-colored header. */
   color?: string
@@ -212,7 +200,6 @@ function Byline({
   const {t: l} = useLingui()
   const t = useTheme()
   const onAuthorPress = useCardAuthorPress()
-  const provider = getAtmosphereProvider(view.providerId)
   const handle = author && sanitizeHandle(author.handle, '@')
   const textStyle = [
     a.text_sm,
@@ -221,19 +208,7 @@ function Byline({
     color && {color},
   ]
 
-  if (!author || !handle) {
-    if (!provider) return null
-    return (
-      <Text numberOfLines={1} style={textStyle}>
-        <Trans comment='The app a publication is on, e.g. "on Leaflet". The app name includes its icon.'>
-          on{' '}
-          <AppName app={provider} color={color}>
-            {provider.name}
-          </AppName>
-        </Trans>
-      </Text>
-    )
-  }
+  if (!author || !handle) return null
 
   const handleLink = (
     <InlineLinkText
@@ -248,18 +223,9 @@ function Byline({
 
   return (
     <Text numberOfLines={1} style={textStyle}>
-      {provider ? (
-        <Trans comment='Under the name of a publication: who writes it and the app it is on, e.g. "by @alice.com on Leaflet". The handle links to their profile, and the app name includes its icon.'>
-          by {handleLink} on{' '}
-          <AppName app={provider} color={color}>
-            {provider.name}
-          </AppName>
-        </Trans>
-      ) : (
-        <Trans comment='Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.'>
-          by {handleLink}
-        </Trans>
-      )}
+      <Trans comment='Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.'>
+        by {handleLink}
+      </Trans>
     </Text>
   )
 }
