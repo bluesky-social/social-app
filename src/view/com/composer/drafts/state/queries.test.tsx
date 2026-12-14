@@ -27,7 +27,12 @@ jest.mock('./logger', () => ({
 const draft: app.bsky.draft.defs.Draft = {
   $type: 'app.bsky.draft.defs#draft',
   posts: [
-    {$type: 'app.bsky.draft.defs#draftPost', text: 'hello', labels: undefined},
+    {
+      $type: 'app.bsky.draft.defs#draftPost',
+      text: 'hello',
+      topic: {value: 'Designsky'},
+      labels: undefined,
+    },
   ],
   postgateEmbeddingRules: undefined,
 }
@@ -92,10 +97,18 @@ it('waits for a newly created draft before invalidating the list', async () => {
   expect(invalidate).toHaveBeenCalledWith({queryKey: ['drafts']})
 })
 
-it('waits for the updated contents rather than accepting an existing draft ID', async () => {
+it('waits for the updated topic before refreshing the draft list', async () => {
   const {hook, read, call} = setup()
   read.mockResolvedValueOnce({
-    drafts: [{...savedView, draft: {...draft, posts: [{text: 'old text'}]}}],
+    drafts: [
+      {
+        ...savedView,
+        draft: {
+          ...draft,
+          posts: [{...draft.posts[0], topic: {value: 'Old topic'}}],
+        },
+      },
+    ],
   })
   await act(() =>
     hook.result.current.mutateAsync({
