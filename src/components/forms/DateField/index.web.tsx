@@ -1,6 +1,5 @@
 import {forwardRef, useCallback} from 'react'
 import {StyleSheet, type TextInput, type TextInputProps} from 'react-native'
-// @ts-expect-error untyped
 import {unstable_createElement} from 'react-native-web'
 
 import {type DateFieldProps} from '#/components/forms/DateField/types'
