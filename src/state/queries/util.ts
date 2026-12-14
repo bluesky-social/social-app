@@ -1,9 +1,13 @@
 import {useEffect, useRef} from 'react'
 import {type AtUri} from '@atproto/syntax'
 import {
+  type DefaultError,
   type InfiniteData,
+  MutationObserver,
+  type MutationObserverOptions,
   type QueryClient,
   type QueryKey,
+  useQueryClient,
 } from '@tanstack/react-query'
 
 import {app} from '#/lexicons'
@@ -251,4 +255,28 @@ export function embedViewRecordToPostView(
     replyCount: v.replyCount,
     repostCount: v.repostCount,
   }
+}
+
+/**
+ * `useMutation` for callers that only need `mutateAsync`. Each call runs
+ * through the mutation cache as `useMutation` would, with the same defaults
+ * and callbacks, but the component doesn't subscribe to the mutation's state.
+ * That saves an observer, a subscription and an effect per mount, and a
+ * re-render per state change, which adds up in feed rows.
+ */
+export function useUnobservedMutation<
+  TData = unknown,
+  TError = DefaultError,
+  TVariables = void,
+>(options: MutationObserverOptions<TData, TError, TVariables>) {
+  const queryClient = useQueryClient()
+  const mutateAsync = (variables: TVariables) => {
+    const observer = new MutationObserver(queryClient, options)
+    /*
+     * The mutation can't be garbage collected while an observer is attached,
+     * so detach once it settles, as an unmounting `useMutation` would.
+     */
+    return observer.mutate(variables).finally(() => observer.reset())
+  }
+  return {mutateAsync}
 }
