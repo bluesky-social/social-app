@@ -74,6 +74,11 @@ jest.mock('#/components/MediaInsetBorder', () => ({
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: () => null,
 }))
+jest.mock('#/components/atmosphere/ActionButton', () => {
+  const {View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {Row: View, RowSpacer: () => null}
+})
 jest.mock('#/components/atmosphere/AtmosphereShareMenu', () => ({
   AtmosphereShareMenu: () => null,
 }))

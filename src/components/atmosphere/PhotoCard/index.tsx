@@ -14,6 +14,7 @@ import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, native, ThemeProvider, useTheme, utils, web} from '#/alf'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {
@@ -81,26 +82,27 @@ export function PhotoCard({
 
   return (
     <ThemeProvider theme="dark">
-      <Link
-        {...linkProps}
-        testID="photoCardLink"
-        label={
-          images[0].alt
-            ? `${images[0].alt}, ${photosLabel}`
-            : `${galleryLabel}, ${photosLabel}`
-        }
-        style={[a.w_full, a.flex_col, a.align_stretch, a.rounded_lg, style]}>
-        <View
-          testID="photoCard"
-          style={[
-            a.w_full,
-            a.overflow_hidden,
-            a.rounded_lg,
-            a.border,
-            appTheme.atoms.bg_contrast_25,
-            appTheme.atoms.border_contrast_low,
-            {aspectRatio: 9 / 10, minHeight: 360},
-          ]}>
+      <View
+        testID="photoCard"
+        style={[
+          a.w_full,
+          a.overflow_hidden,
+          a.rounded_lg,
+          a.border,
+          appTheme.atoms.bg_contrast_25,
+          appTheme.atoms.border_contrast_low,
+          {aspectRatio: 9 / 10, minHeight: 360},
+          style,
+        ]}>
+        <Link
+          {...linkProps}
+          testID="photoCardLink"
+          label={
+            images[0].alt
+              ? `${images[0].alt}, ${photosLabel}`
+              : `${galleryLabel}, ${photosLabel}`
+          }
+          style={[a.absolute, a.inset_0]}>
           <View testID="photoCardCover" style={[a.absolute, a.inset_0]}>
             <Image
               source={{uri: images[0].thumbnail}}
@@ -112,14 +114,7 @@ export function PhotoCard({
           </View>
           <PhotoCardBlur uri={images[0].thumbnail} enabled={blur} />
 
-          <View
-            style={[
-              a.absolute,
-              a.bottom_0,
-              a.left_0,
-              a.right_0,
-              a.pointer_events_box_none,
-            ]}>
+          <View style={[a.absolute, a.bottom_0, a.left_0, a.right_0]}>
             <View
               pointerEvents="none"
               style={[a.absolute, a.inset_0, {top: -160}]}>
@@ -138,7 +133,7 @@ export function PhotoCard({
                 style={[a.absolute, a.inset_0]}
               />
             </View>
-            <View style={[a.gap_sm, a.p_lg, a.pointer_events_box_none]}>
+            <View style={[a.gap_sm, a.p_lg]}>
               <Author profile={author} />
               {!!caption && (
                 <Text
@@ -148,27 +143,24 @@ export function PhotoCard({
                   {caption}
                 </Text>
               )}
-              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-                <LikeButton
-                  view={view}
-                  kind="favorite"
-                  testID="photoCardFavorite"
-                />
-                <AtmosphereShareMenu item={view} />
-                <View style={a.ml_auto}>
-                  <AtmosphereCardMenu
-                    inline
-                    type="photo"
-                    item={view}
-                    reportableTypes={[social.grain.gallery.$type]}
-                    author={author}
-                  />
-                </View>
-              </View>
+              <ActionButton.RowSpacer />
             </View>
           </View>
-        </View>
-      </Link>
+        </Link>
+        <ActionButton.Row style={[a.px_lg, a.pb_lg]}>
+          <LikeButton view={view} kind="favorite" testID="photoCardFavorite" />
+          <AtmosphereShareMenu item={view} />
+          <View style={a.ml_auto}>
+            <AtmosphereCardMenu
+              inline
+              type="photo"
+              item={view}
+              reportableTypes={[social.grain.gallery.$type]}
+              author={author}
+            />
+          </View>
+        </ActionButton.Row>
+      </View>
     </ThemeProvider>
   )
 }

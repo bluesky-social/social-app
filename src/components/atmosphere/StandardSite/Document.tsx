@@ -7,6 +7,7 @@ import {shareUrl} from '#/lib/sharing'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {atoms as a, useTheme} from '#/alf'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
@@ -26,6 +27,8 @@ import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
+
+const ACTION_ROW_PADDING = [a.px_lg, a.py_md]
 
 /**
  * People the viewer follows who recommended the document within the same
@@ -69,36 +72,37 @@ export function Document({
     view.publisher && getLegiblePublicationTheme(view.publisher)
 
   return (
-    <Link
-      testID="documentLink"
-      to={view.uri}
-      shouldProxy
-      label={label}
-      accessibilityHint=""
-      onPress={() => {
-        haptics.tap()
-        onPressCallback?.()
-      }}
-      onLongPress={
-        IS_NATIVE
-          ? () => {
-              haptics.longPress()
-              onShareCallback?.()
-              void shareUrl(view.uri)
-            }
-          : undefined
-      }
-      style={[a.w_full, a.flex_col, a.align_stretch, a.rounded_lg, style]}>
-      <View
-        testID="document"
-        style={[
-          a.w_full,
-          a.overflow_hidden,
-          a.rounded_lg,
-          a.border,
-          t.atoms.bg,
-          t.atoms.border_contrast_low,
-        ]}>
+    <View
+      testID="document"
+      style={[
+        a.w_full,
+        a.overflow_hidden,
+        a.rounded_lg,
+        a.border,
+        t.atoms.bg,
+        t.atoms.border_contrast_low,
+        style,
+      ]}>
+      <Link
+        testID="documentLink"
+        to={view.uri}
+        shouldProxy
+        label={label}
+        accessibilityHint=""
+        onPress={() => {
+          haptics.tap()
+          onPressCallback?.()
+        }}
+        onLongPress={
+          IS_NATIVE
+            ? () => {
+                haptics.longPress()
+                onShareCallback?.()
+                void shareUrl(view.uri)
+              }
+            : undefined
+        }
+        style={[a.flex_col, a.align_stretch]}>
         {hasImage ? (
           <View
             testID="documentImage"
@@ -173,20 +177,21 @@ export function Document({
             )}
           </View>
         )}
-        <View style={[a.flex_row, a.align_center, a.gap_sm, a.px_lg, a.py_md]}>
-          <LikeButton
-            view={view}
-            kind="recommend"
-            testID="documentRecommend"
-            leadingProfiles={recommenders?.actors}
-          />
-          <AtmosphereShareMenu item={view} />
-          <View style={a.ml_auto}>
-            <DocumentMenu view={view} author={author} />
-          </View>
+        <ActionButton.RowSpacer style={ACTION_ROW_PADDING} />
+      </Link>
+      <ActionButton.Row style={ACTION_ROW_PADDING}>
+        <LikeButton
+          view={view}
+          kind="recommend"
+          testID="documentRecommend"
+          leadingProfiles={recommenders?.actors}
+        />
+        <AtmosphereShareMenu item={view} />
+        <View style={a.ml_auto}>
+          <DocumentMenu view={view} author={author} />
         </View>
-      </View>
-    </Link>
+      </ActionButton.Row>
+    </View>
   )
 }
 

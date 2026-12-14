@@ -64,47 +64,42 @@ export function PublicationCard({
   const author = getPublicationAuthor(view)
 
   return (
-    <Link
-      testID="publicationLink"
-      ref={focusProps?.focusRef}
-      tabIndex={focusProps?.tabIndex}
-      to={view.uri}
-      shouldProxy
-      label={view.title ? l`View ${view.title}` : l`View publication`}
-      accessibilityHint=""
-      onPress={() => {
-        haptics.tap()
-        onPressCallback?.()
-      }}
-      onLongPress={
-        IS_NATIVE
-          ? () => {
-              haptics.longPress()
-              onShareCallback?.()
-              void shareUrl(view.uri)
-            }
-          : undefined
-      }
-      onFocus={focusProps?.onFocus}
+    <View
+      testID="publicationCard"
       style={[
         a.w_full,
-        a.flex_col,
-        a.align_stretch,
+        a.overflow_hidden,
         a.rounded_lg,
+        a.border,
+        t.atoms.bg,
+        t.atoms.border_contrast_low,
         preview && a.pointer_events_none,
         style,
       ]}>
-      <View
-        testID="publicationCard"
-        style={[
-          a.flex_grow,
-          a.w_full,
-          a.overflow_hidden,
-          a.rounded_lg,
-          a.border,
-          t.atoms.bg,
-          t.atoms.border_contrast_low,
-        ]}>
+      <Link
+        testID="publicationLink"
+        ref={focusProps?.focusRef}
+        tabIndex={focusProps?.tabIndex}
+        to={view.uri}
+        shouldProxy
+        label={view.title ? l`View ${view.title}` : l`View publication`}
+        accessibilityHint=""
+        onPress={() => {
+          haptics.tap()
+          onPressCallback?.()
+        }}
+        onLongPress={
+          IS_NATIVE
+            ? () => {
+                haptics.longPress()
+                onShareCallback?.()
+                void shareUrl(view.uri)
+              }
+            : undefined
+        }
+        onFocus={focusProps?.onFocus}
+        // Fills a stretched card, as in a gallery, so the actions sit at the bottom.
+        style={[a.flex_grow, a.flex_col, a.align_stretch, a.justify_start]}>
         <View
           testID="publicationHeader"
           style={[
@@ -134,7 +129,7 @@ export function PublicationCard({
           </View>
         </View>
 
-        <View style={[a.gap_sm, a.px_md, a.pt_md]}>
+        <View style={[a.gap_sm, a.px_md, a.pt_md, preview && a.pb_md]}>
           {!!view.description?.trim() && (
             <Text
               emoji
@@ -146,32 +141,23 @@ export function PublicationCard({
           <Subscribers view={view} />
         </View>
 
-        <View
-          style={[
-            a.flex_row,
-            a.align_center,
-            a.gap_sm,
-            a.px_md,
-            a.pt_md,
-            a.pb_md,
-            // At the bottom when stretched, as in a gallery.
-            a.mt_auto,
-          ]}>
-          {!preview && <SubscribeButton view={view} />}
-          {!preview && (
-            <View style={a.ml_auto}>
-              <AtmosphereCardMenu
-                inline
-                type="publication"
-                item={view}
-                reportableTypes={[site.standard.publication.$type]}
-                author={author}
-              />
-            </View>
-          )}
-        </View>
-      </View>
-    </Link>
+        {!preview && <ActionButton.RowSpacer style={[a.p_md, a.mt_auto]} />}
+      </Link>
+      {!preview && (
+        <ActionButton.Row style={a.p_md}>
+          <SubscribeButton view={view} />
+          <View style={a.ml_auto}>
+            <AtmosphereCardMenu
+              inline
+              type="publication"
+              item={view}
+              reportableTypes={[site.standard.publication.$type]}
+              author={author}
+            />
+          </View>
+        </ActionButton.Row>
+      )}
+    </View>
   )
 }
 

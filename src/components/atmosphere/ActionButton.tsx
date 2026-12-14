@@ -19,8 +19,13 @@ import {type app} from '#/lexicons'
 /*
  * The filled pills in a card's action row: like, share and the card menu.
  * Compose a `Root` with an `Icon`, plus a `Text` label, or a `Count` and
- * `FacePile` when there are any. Spacing comes from the parts present, so an icon alone is a
- * circle and a count widens it into a pill.
+ * `FacePile` when there are any. Spacing comes from the parts present, so an
+ * icon alone is a circle and a count widens it into a pill.
+ *
+ * A card is one big link, and pressables can't nest in it (on web, a link is
+ * an anchor). So a `RowSpacer` holds the row's place at the bottom of the
+ * link, and the `Row` is the link's sibling, laid over the spacer. Give both
+ * the same padding so they line up.
  */
 
 const SIZE = 30
@@ -34,6 +39,51 @@ const FACE_OVERLAP = 6
 /** Ring around each face, in the pill's color, separating overlapping faces. */
 const FACE_RING = 2
 const MAX_FACES = 3
+
+/**
+ * Holds the action row's place as the last thing in a card's link. Takes the
+ * same padding as the `Row` laid over it.
+ */
+export function RowSpacer({style}: {style?: StyleProp<ViewStyle>}) {
+  return (
+    <View style={style}>
+      <View style={{height: SIZE}} />
+    </View>
+  )
+}
+
+/**
+ * A card's actions, laid over its `RowSpacer` at the bottom of the card. Taps
+ * between the buttons fall through to the card's link.
+ */
+export function Row({
+  style,
+  children,
+}: {
+  style?: StyleProp<ViewStyle>
+  children: React.ReactNode
+}) {
+  return (
+    <View
+      /*
+       * The prop, not the atom: react-native-web only polyfills box-none for
+       * the prop, and an inline box-none style is invalid CSS.
+       */
+      pointerEvents="box-none"
+      style={[
+        a.absolute,
+        a.bottom_0,
+        a.left_0,
+        a.right_0,
+        a.flex_row,
+        a.align_center,
+        a.gap_sm,
+        style,
+      ]}>
+      {children}
+    </View>
+  )
+}
 
 type ContextValue = {
   color: string
