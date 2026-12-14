@@ -18,6 +18,33 @@ Still needed as of 4.30.1: upstream's transition traversal has no RecyclerView
 handling. 4.28.0's `SwipeRefreshLayout` filler fix (#4519) is a different crash
 in the same traversal.
 
+## Android 8.1: ignore detached legacy-animation draws
+
+Fixes a framework `NullPointerException` in `View.applyLegacyAnimation`
+(reading `AttachInfo.mApplicationScale`) when opening a post, thread, profile
+or settings screen on Android 8.1.
+
+`ScreenStack` defers child drawing so it can reorder disappearing screens. A
+child can be detached between the original `drawChild()` call and the deferred
+draw. Android 8.1 can then dereference cleared attachment state while applying
+that child's legacy animation.
+
+The patch ignores only the known framework crash when all of these conditions
+hold:
+
+- the device is running Android 8.1;
+- the child is no longer attached to a window; and
+- the top exception frame is `android.view.View.applyLegacyAnimation`.
+
+All other `NullPointerException`s are rethrown.
+
+First seen 2026-08-28 with 1.131.1 (RN 0.86 / Expo 57). Seen on a BlackBerry
+KEYone (BBB100-1, Android 8.1.0) through 1.138.0.
+
+Related issues:
+- APP-2982
+- https://blueskyweb.sentry.io/issues/APP-T4Z8
+
 ## iOS: composite secure-view content into JS-pop transition snapshots
 
 Fixes the GrowthHack Follow button flashing to the butterfly logo during
