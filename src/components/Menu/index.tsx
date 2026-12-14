@@ -1,4 +1,4 @@
-import {cloneElement, Fragment, isValidElement, useMemo, useRef} from 'react'
+import {cloneElement, Fragment, isValidElement, useRef} from 'react'
 import {
   type GestureResponderEvent,
   Pressable,
@@ -51,15 +51,21 @@ export function Root({
 }: React.PropsWithChildren<{
   control?: Dialog.DialogControlProps
 }>) {
-  const defaultControl = Dialog.useDialogControl()
-  const context = useMemo<ContextType>(
-    () => ({
-      control: control || defaultControl,
-    }),
-    [control, defaultControl],
-  )
+  /*
+   * Only create a control for uncontrolled menus. Every feed row renders
+   * menus that are passed one.
+   */
+  if (!control) {
+    return <UncontrolledRoot>{children}</UncontrolledRoot>
+  }
 
+  const context: ContextType = {control}
   return <Context.Provider value={context}>{children}</Context.Provider>
+}
+
+function UncontrolledRoot({children}: React.PropsWithChildren) {
+  const control = Dialog.useDialogControl()
+  return <Root control={control}>{children}</Root>
 }
 
 export function Trigger({

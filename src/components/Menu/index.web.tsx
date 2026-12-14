@@ -1,4 +1,4 @@
-import {forwardRef, useCallback, useId, useMemo, useState} from 'react'
+import {forwardRef, useId, useMemo, useState} from 'react'
 import {Pressable, type StyleProp, type TextStyle, View} from 'react-native'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
@@ -58,45 +58,51 @@ export function Root({
 }: React.PropsWithChildren<{
   control?: Dialog.DialogControlProps
 }>) {
-  const {_} = useLingui()
-  const defaultControl = useMenuControl()
-  const context = useMemo<ContextType>(
-    () => ({
-      control: control || defaultControl,
-    }),
-    [control, defaultControl],
-  )
-  const onOpenChange = useCallback(
-    (open: boolean) => {
-      if (context.control.isOpen && !open) {
-        context.control.close()
-      } else if (!context.control.isOpen && open) {
-        context.control.open()
-      }
-    },
-    [context.control],
-  )
+  /*
+   * Only create a control for uncontrolled menus. Every feed row renders
+   * menus that are passed one.
+   */
+  if (!control) {
+    return <UncontrolledRoot>{children}</UncontrolledRoot>
+  }
+
+  const context: ContextType = {control}
+  const onOpenChange = (open: boolean) => {
+    if (control.isOpen && !open) {
+      control.close()
+    } else if (!control.isOpen && open) {
+      control.open()
+    }
+  }
 
   return (
     <Context.Provider value={context}>
-      {context.control.isOpen && (
-        <Portal>
-          <Pressable
-            style={[a.fixed, a.inset_0, a.z_50]}
-            onPress={() => context.control.close()}
-            accessibilityHint=""
-            accessibilityLabel={_(
-              msg`Context menu backdrop, click to close the menu.`,
-            )}
-          />
-        </Portal>
-      )}
-      <DropdownMenu.Root
-        open={context.control.isOpen}
-        onOpenChange={onOpenChange}>
+      {control.isOpen && <Backdrop control={control} />}
+      <DropdownMenu.Root open={control.isOpen} onOpenChange={onOpenChange}>
         {children}
       </DropdownMenu.Root>
     </Context.Provider>
+  )
+}
+
+function UncontrolledRoot({children}: React.PropsWithChildren) {
+  const control = useMenuControl()
+  return <Root control={control}>{children}</Root>
+}
+
+function Backdrop({control}: {control: Dialog.DialogControlProps}) {
+  const {_} = useLingui()
+  return (
+    <Portal>
+      <Pressable
+        style={[a.fixed, a.inset_0, a.z_50]}
+        onPress={() => control.close()}
+        accessibilityHint=""
+        accessibilityLabel={_(
+          msg`Context menu backdrop, click to close the menu.`,
+        )}
+      />
+    </Portal>
   )
 }
 
