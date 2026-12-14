@@ -21,38 +21,40 @@ export function RecommendedEyebrow({
   return (
     <View
       testID="recommendedEyebrow"
-      // The icon is about one line tall, so it sits on the first line if the text wraps.
-      style={[a.flex_row, a.align_start, a.gap_xs]}>
-      <SparkleIcon size="sm" style={{color: t.palette.primary_500}} />
-      <Text
+      style={[a.flex_row, a.align_center, a.gap_md]}>
+      {/* Matches the avatar size in ActivityHeader. */}
+      <View
         style={[
-          a.flex_1,
-          a.text_sm,
-          a.leading_snug,
-          t.atoms.text_contrast_medium,
+          a.align_center,
+          a.justify_center,
+          a.rounded_full,
+          {width: 32, height: 32, backgroundColor: t.palette.primary_50},
         ]}>
+        <SparkleIcon size="sm" style={{color: t.palette.primary_500}} />
+      </View>
+      <View style={[a.flex_1]}>
         <Text style={[a.text_sm, a.font_semi_bold, a.leading_snug]}>
           {contentType === 'article' ? (
-            <Trans comment="Eyebrow introducing an individual article recommendation in the Activity feed, optionally followed by a reason.">
+            <Trans comment="Eyebrow introducing an individual article recommendation in the Activity feed. A reason may appear on the line below.">
               Recommended article
             </Trans>
           ) : contentType === 'gallery' ? (
-            <Trans comment="Eyebrow introducing an individual photo gallery recommendation in the Activity feed, optionally followed by a reason.">
+            <Trans comment="Eyebrow introducing an individual photo gallery recommendation in the Activity feed. A reason may appear on the line below.">
               Recommended gallery
             </Trans>
           ) : (
-            <Trans comment="Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.">
+            <Trans comment="Eyebrow introducing an individual recommendation in the Activity feed. A reason may appear on the line below.">
               Recommended for you
             </Trans>
           )}
         </Text>
         {reason && (
-          <>
-            {' \u00b7 '}
+          <Text
+            style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
             {reason}
-          </>
+          </Text>
         )}
-      </Text>
+      </View>
     </View>
   )
 }
