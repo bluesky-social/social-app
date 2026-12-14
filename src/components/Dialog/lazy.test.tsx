@@ -144,6 +144,18 @@ describe('Dialog.Outer lazy mount', () => {
     expect(onClose).not.toHaveBeenCalled()
   })
 
+  it('cancels an open closed in the same update', () => {
+    const {control} = renderOuter()
+
+    act(() => {
+      control.open()
+      control.close()
+    })
+
+    expect(mockSheetMounts).not.toHaveBeenCalled()
+    expect(mockPresent).not.toHaveBeenCalled()
+  })
+
   it('presents when it mounts in the same update as the open', () => {
     const control = createDialogControl()
     const {rerender} = render(<View />)

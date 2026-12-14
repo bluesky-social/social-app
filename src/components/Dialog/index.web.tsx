@@ -85,6 +85,7 @@ export function Outer(props: React.PropsWithChildren<DialogOuterProps>) {
           return
         }
         // Matches closing the body while it's closed
+        setHasBeenOpened(false)
         if (typeof cb === 'function') setTimeout(cb)
         onClose?.()
       },

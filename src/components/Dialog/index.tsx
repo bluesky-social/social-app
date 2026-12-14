@@ -121,7 +121,14 @@ export function Outer(props: React.PropsWithChildren<DialogOuterProps>) {
           },
         })
       },
-      close: cb => body.current?.close(cb),
+      close: cb => {
+        if (body.current) {
+          body.current.close(cb)
+        } else {
+          // Cancels an open that hasn't mounted the body yet
+          setInitialOpen(undefined)
+        }
+      },
     }),
     [nativeOptions?.popover, nativeOptions?.sourceViewTag],
   )

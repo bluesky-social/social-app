@@ -83,6 +83,19 @@ describe('Dialog.Outer lazy mount (web)', () => {
     expect(onOpen).toHaveBeenCalledTimes(2)
   })
 
+  it('stays closed when closed in the same update as the first open', () => {
+    const onOpen = jest.fn()
+    const control = renderOuter({onOpen})
+
+    act(() => {
+      control.open()
+      control.close()
+    })
+
+    expect(isOpen()).toBe(false)
+    expect(onOpen).not.toHaveBeenCalled()
+  })
+
   it('registers for closeAllDialogs once mounted', () => {
     const control = renderOuter()
     act(() => control.open())
