@@ -1,4 +1,5 @@
 import {type StyleProp, View, type ViewStyle} from 'react-native'
+import {Image} from 'expo-image'
 import {AtUri} from '@atproto/syntax'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
@@ -37,6 +38,8 @@ type PublicationView = app.bsky.embed.external.ViewArticlePublication
 type Profile = app.bsky.actor.defs.ProfileViewBasic
 
 const ICON_SIZE = 48
+/** How much the theme background washes out the logo behind the header. */
+const LOGO_BACKDROP_OVERLAY_OPACITY = 0.85
 
 /**
  * A publication card for the Atmosphere screens: its icon, name, author,
@@ -110,6 +113,7 @@ export function PublicationCard({
             t.atoms.bg_contrast_25,
             headerTheme && {backgroundColor: headerTheme.accent},
           ]}>
+          {!headerTheme && view.logo && <LogoBackdrop logo={view.logo} />}
           <PublicationIcon view={view} size={ICON_SIZE} />
           <View style={[a.flex_1, a.gap_2xs]}>
             <Text
@@ -158,6 +162,36 @@ export function PublicationCard({
           </View>
         </ActionButton.Row>
       )}
+    </View>
+  )
+}
+
+/**
+ * Without publication colors, the header is the logo stretched to fill it,
+ * washed out with the theme background so the text stays legible.
+ */
+function LogoBackdrop({logo}: {logo: string}) {
+  const t = useTheme()
+
+  return (
+    <View
+      style={[a.absolute, a.inset_0]}
+      accessible={false}
+      importantForAccessibility="no-hide-descendants">
+      <Image
+        source={{uri: logo}}
+        contentFit="cover"
+        accessibilityIgnoresInvertColors
+        style={[a.absolute, a.inset_0]}
+      />
+      <View
+        style={[
+          a.absolute,
+          a.inset_0,
+          t.atoms.bg,
+          {opacity: LOGO_BACKDROP_OVERLAY_OPACITY},
+        ]}
+      />
     </View>
   )
 }
