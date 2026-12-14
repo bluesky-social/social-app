@@ -297,7 +297,7 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
           {name}
         </Text>
         {profile.displayName && (
-          <Text style={[a.text_sm, {color: t.palette.contrast_800}]}>
+          <Text style={[a.text_md, {color: t.palette.contrast_800}]}>
             {` ${handle}`}
           </Text>
         )}

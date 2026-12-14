@@ -126,7 +126,7 @@ export function Document({
                 ? t.atoms.bg_contrast_50
                 : t.atoms.bg_contrast_25,
               headerTheme && {backgroundColor: headerTheme.accent},
-              {gap: 48},
+              {gap: 48, paddingBottom: 14},
             ]}>
             {view.publisher && (
               <PublicationHeader

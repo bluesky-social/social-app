@@ -34,7 +34,7 @@ const ICON_SIZE = 'sm'
 const PADDING_X = (SIZE - sizes[ICON_SIZE]) / 2
 const HIT_SLOP = 8
 
-const FACE_SIZE = 20
+const FACE_SIZE = 22
 const FACE_OVERLAP = 6
 /** Ring around each face, in the pill's color, separating overlapping faces. */
 const FACE_RING = 2
