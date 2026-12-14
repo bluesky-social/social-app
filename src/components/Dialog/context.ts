@@ -56,7 +56,13 @@ export function createDialogControl(): DialogOuterProps['control'] {
        * Outer to attach before the next task presents it; after that the
        * open is dropped, so an Outer that mounts later doesn't pop open.
        */
-      const queued = {options}
+      const queued = {
+        // A press event's currentTarget is cleared once its handlers return
+        options:
+          options && 'currentTarget' in options
+            ? {...options, currentTarget: options.currentTarget}
+            : options,
+      }
       queuedOpens.set(ref, queued)
       setTimeout(() => {
         if (queuedOpens.get(ref) !== queued) return

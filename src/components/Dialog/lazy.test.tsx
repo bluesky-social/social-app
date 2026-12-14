@@ -167,4 +167,23 @@ describe('Dialog.Outer lazy mount', () => {
 
     expect(mockPresent).toHaveBeenCalledTimes(1)
   })
+
+  it('keeps the press anchor when it mounts in the same update as the open', () => {
+    const control = createDialogControl()
+    const {rerender} = render(<View />)
+    const event = {currentTarget: 7 as unknown}
+
+    act(() => {
+      control.open(event as never)
+      // React Native clears currentTarget once the handlers return
+      event.currentTarget = null
+      rerender(
+        <Outer control={control} nativeOptions={{popover: 'always'}}>
+          {null}
+        </Outer>,
+      )
+    })
+
+    expect(mockSheetProps.sourceViewTag).toBe(7)
+  })
 })
