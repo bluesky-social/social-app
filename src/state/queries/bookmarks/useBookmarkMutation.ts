@@ -1,5 +1,5 @@
 import {type AtUriString} from '@atproto/syntax'
-import {useMutation, useQueryClient} from '@tanstack/react-query'
+import {useQueryClient} from '@tanstack/react-query'
 
 import {isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
@@ -8,6 +8,7 @@ import {
   optimisticallyDeleteBookmark,
   optimisticallySaveBookmark,
 } from '#/state/queries/bookmarks/useBookmarksQuery'
+import {useUnobservedMutation} from '#/state/queries/util'
 import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
 
@@ -26,7 +27,7 @@ export function useBookmarkMutation() {
   const qc = useQueryClient()
   const client = useAppviewClient()
 
-  return useMutation({
+  return useUnobservedMutation({
     async mutationFn(args: MutationArgs) {
       if (args.action === 'create') {
         updatePostShadow(qc, args.post.uri, {bookmarked: true})
