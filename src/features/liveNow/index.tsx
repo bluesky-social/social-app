@@ -56,17 +56,21 @@ export type LiveNowConfig = {
   allowedHostsExceptionsByDid: Map<string, Set<string>>
 }
 
-export function useLiveNowConfig(): LiveNowConfig {
-  const ax = useAnalytics()
-  const {liveNow} = useAppConfig()
-  const {currentAccount} = useSession()
+type LiveNowAppConfig = ReturnType<typeof useAppConfig>['liveNow']
 
-  return useMemo(() => {
-    const disabled = ax.features.enabled(ax.features.LiveNowBetaDisable)
+/*
+ * Every feed row asks for the config, so build the host sets once per app
+ * config response (react-query keeps it referentially stable between
+ * identical fetches) rather than once per row.
+ */
+const allowedHostsCache = new WeakMap<
+  LiveNowAppConfig,
+  Pick<LiveNowConfig, 'defaultAllowedHosts' | 'allowedHostsExceptionsByDid'>
+>()
 
-    const defaultAllowedHosts = new Set(
-      DEFAULT_ALLOWED_DOMAINS.concat(liveNow.allow),
-    )
+function getAllowedHosts(liveNow: LiveNowAppConfig) {
+  let hosts = allowedHostsCache.get(liveNow)
+  if (!hosts) {
     const allowedHostsExceptionsByDid = new Map<string, Set<string>>()
     for (const ex of liveNow.exceptions) {
       allowedHostsExceptionsByDid.set(
@@ -74,6 +78,26 @@ export function useLiveNowConfig(): LiveNowConfig {
         new Set(DEFAULT_ALLOWED_DOMAINS.concat(ex.allow)),
       )
     }
+    hosts = {
+      defaultAllowedHosts: new Set(
+        DEFAULT_ALLOWED_DOMAINS.concat(liveNow.allow),
+      ),
+      allowedHostsExceptionsByDid,
+    }
+    allowedHostsCache.set(liveNow, hosts)
+  }
+  return hosts
+}
+
+export function useLiveNowConfig(): LiveNowConfig {
+  const ax = useAnalytics()
+  const {liveNow} = useAppConfig()
+  const {currentAccount} = useSession()
+
+  return useMemo(() => {
+    const disabled = ax.features.enabled(ax.features.LiveNowBetaDisable)
+    const {defaultAllowedHosts, allowedHostsExceptionsByDid} =
+      getAllowedHosts(liveNow)
 
     if (!currentAccount?.did || disabled) {
       return {
@@ -94,6 +118,8 @@ export function useLiveNowConfig(): LiveNowConfig {
     }
   }, [ax, liveNow, currentAccount])
 }
+
+export type ActorStatus = ReturnType<typeof useActorStatus>
 
 export function useActorStatus(actor?: bsky.profile.AnyProfileView) {
   const shadowed = useMaybeProfileShadow(actor)
