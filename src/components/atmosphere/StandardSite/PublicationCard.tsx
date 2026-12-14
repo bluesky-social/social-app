@@ -40,6 +40,15 @@ type Profile = app.bsky.actor.defs.ProfileViewBasic
 const ICON_SIZE = 48
 /** How much the theme background washes out the logo behind the header. */
 const LOGO_BACKDROP_OVERLAY_OPACITY = 0.85
+/*
+ * Blurred once when the image is decoded (and by a CSS filter on web), not
+ * live, so it costs nothing while scrolling. Native blurs in the logo's own
+ * pixels (iOS at half the radius, Android capped at 25 after downsampling),
+ * so it needs a much bigger radius than web's CSS pixels to look similar.
+ */
+const LOGO_BACKDROP_BLUR = IS_NATIVE ? 100 : 10
+/** How far the blurred logo extends past the header, so its edges stay opaque. */
+const LOGO_BACKDROP_BLEED = 20
 
 /**
  * A publication card for the Atmosphere screens: its icon, name, author,
@@ -167,22 +176,23 @@ export function PublicationCard({
 }
 
 /**
- * Without publication colors, the header is the logo stretched to fill it,
- * washed out with the theme background so the text stays legible.
+ * Without publication colors, the header is the logo stretched and blurred to
+ * fill it, washed out with the theme background so the text stays legible.
  */
 function LogoBackdrop({logo}: {logo: string}) {
   const t = useTheme()
 
   return (
     <View
-      style={[a.absolute, a.inset_0]}
+      style={[a.absolute, a.inset_0, a.overflow_hidden]}
       accessible={false}
       importantForAccessibility="no-hide-descendants">
       <Image
         source={{uri: logo}}
         contentFit="cover"
+        blurRadius={LOGO_BACKDROP_BLUR}
         accessibilityIgnoresInvertColors
-        style={[a.absolute, a.inset_0]}
+        style={[a.absolute, {inset: -LOGO_BACKDROP_BLEED}]}
       />
       <View
         style={[
