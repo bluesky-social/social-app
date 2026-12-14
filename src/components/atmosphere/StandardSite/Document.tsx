@@ -3,11 +3,9 @@ import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
-import {makeProfileLink} from '#/lib/routes/links'
 import {shareUrl} from '#/lib/sharing'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
-import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
@@ -20,10 +18,9 @@ import {
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {getLegiblePublicationTheme} from '#/components/atmosphere/StandardSite/utils'
-import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
-import {InlineLinkText, Link} from '#/components/Link'
+import {Link} from '#/components/Link'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
@@ -52,8 +49,7 @@ type DocumentProps = ssTypes.PublicApiProps & {
 
 /**
  * An article card with a full-width image or a publication-colored title
- * header. Only the image and title open the article, leaving publication,
- * profile and recommendation actions independent.
+ * header. The whole card opens the article.
  */
 export function Document({
   view,
@@ -72,132 +68,125 @@ export function Document({
   const headerTheme =
     view.publisher && getLegiblePublicationTheme(view.publisher)
 
-  const linkProps = {
-    to: view.uri,
-    shouldProxy: true,
-    // Titles are the article's own, not a claim about where it links.
-    disableMismatchWarning: true,
-    accessibilityHint: '',
-    onPress: () => {
-      haptics.tap()
-      onPressCallback?.()
-    },
-    onLongPress: IS_NATIVE
-      ? () => {
-          haptics.longPress()
-          onShareCallback?.()
-          void shareUrl(view.uri)
-        }
-      : undefined,
-  }
-
   return (
-    <View
-      testID="document"
-      style={[
-        a.w_full,
-        a.overflow_hidden,
-        a.rounded_lg,
-        a.border,
-        t.atoms.bg,
-        t.atoms.border_contrast_low,
-        style,
-      ]}>
-      {hasImage ? (
-        <Link
-          {...linkProps}
-          testID="documentImage"
-          label={label}
-          style={[a.w_full, a.aspect_card, t.atoms.bg_contrast_25]}>
-          <Image
-            source={{uri: view.image}}
-            contentFit="cover"
-            accessibilityIgnoresInvertColors
-            loading="lazy"
-            useAppleWebpCodec
-            style={[a.w_full, a.h_full]}
-          />
-          <MediaInsetBorder style={[a.rounded_0]} />
-        </Link>
-      ) : (
-        <View
-          testID="documentGeneratedHeader"
-          style={[
-            a.p_lg,
-            t.scheme === 'light'
-              ? t.atoms.bg_contrast_50
-              : t.atoms.bg_contrast_25,
-            headerTheme && {backgroundColor: headerTheme.accent},
-            {gap: 48},
-          ]}>
-          {view.publisher && (
-            <PublicationHeader
-              publication={view.publisher}
-              author={author}
-              theme={headerTheme}
+    <Link
+      testID="documentLink"
+      to={view.uri}
+      shouldProxy
+      label={label}
+      accessibilityHint=""
+      onPress={() => {
+        haptics.tap()
+        onPressCallback?.()
+      }}
+      onLongPress={
+        IS_NATIVE
+          ? () => {
+              haptics.longPress()
+              onShareCallback?.()
+              void shareUrl(view.uri)
+            }
+          : undefined
+      }
+      style={[a.w_full, a.flex_col, a.align_stretch, a.rounded_lg, style]}>
+      <View
+        testID="document"
+        style={[
+          a.w_full,
+          a.overflow_hidden,
+          a.rounded_lg,
+          a.border,
+          t.atoms.bg,
+          t.atoms.border_contrast_low,
+        ]}>
+        {hasImage ? (
+          <View
+            testID="documentImage"
+            style={[a.w_full, a.aspect_card, t.atoms.bg_contrast_25]}>
+            <Image
+              source={{uri: view.image}}
+              contentFit="cover"
+              accessibilityIgnoresInvertColors
+              loading="lazy"
+              useAppleWebpCodec
+              style={[a.w_full, a.h_full]}
             />
-          )}
-          {!!view.title && (
-            <InlineLinkText
-              {...linkProps}
-              testID="documentTitle"
-              label={label}
-              emoji
-              numberOfLines={3}
-              style={[
-                a.text_2xl,
-                a.font_bold,
-                a.leading_tight,
-                t.atoms.text,
-                headerTheme && {color: headerTheme.accentForeground},
-              ]}>
-              {view.title}
-            </InlineLinkText>
-          )}
-        </View>
-      )}
-      {((hasImage && (!!view.publisher || !!view.title)) ||
-        !!view.description.trim()) && (
-        <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
-          {hasImage && view.publisher && (
-            <View style={[a.pb_2xs]}>
+            <MediaInsetBorder style={[a.rounded_0]} />
+          </View>
+        ) : (
+          <View
+            testID="documentGeneratedHeader"
+            style={[
+              a.p_lg,
+              t.scheme === 'light'
+                ? t.atoms.bg_contrast_50
+                : t.atoms.bg_contrast_25,
+              headerTheme && {backgroundColor: headerTheme.accent},
+              {gap: 48},
+            ]}>
+            {view.publisher && (
+              <PublicationHeader
+                publication={view.publisher}
+                author={author}
+                theme={headerTheme}
+              />
+            )}
+            {!!view.title && (
+              <Text
+                testID="documentTitle"
+                emoji
+                numberOfLines={3}
+                style={[
+                  a.text_2xl,
+                  a.font_bold,
+                  a.leading_tight,
+                  t.atoms.text,
+                  headerTheme && {color: headerTheme.accentForeground},
+                ]}>
+                {view.title}
+              </Text>
+            )}
+          </View>
+        )}
+        {((hasImage && (!!view.publisher || !!view.title)) ||
+          !!view.description.trim()) && (
+          <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
+            {hasImage && view.publisher && (
               <PublicationHeader publication={view.publisher} author={author} />
-            </View>
-          )}
-          {hasImage && !!view.title && (
-            <InlineLinkText
-              {...linkProps}
-              testID="documentTitle"
-              label={label}
-              emoji
-              numberOfLines={3}
-              style={[a.text_xl, a.font_bold, a.leading_tight, t.atoms.text]}>
-              {view.title}
-            </InlineLinkText>
-          )}
-          {!!view.description.trim() && (
-            <Text
-              emoji
-              numberOfLines={3}
-              style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
-              {view.description}
-            </Text>
-          )}
-        </View>
-      )}
-      <View style={[a.flex_row, a.align_center, a.gap_sm, a.px_lg, a.py_md]}>
-        <LikeButton
-          view={view}
-          kind="recommend"
-          testID="documentRecommend"
-          leadingProfiles={recommenders?.actors}
-        />
-        <AtmosphereShareMenu item={view} />
-        <View style={a.ml_auto}>
-          <DocumentMenu view={view} author={author} />
+            )}
+            {hasImage && !!view.title && (
+              <Text
+                testID="documentTitle"
+                emoji
+                numberOfLines={3}
+                style={[a.text_xl, a.font_bold, a.leading_tight, t.atoms.text]}>
+                {view.title}
+              </Text>
+            )}
+            {!!view.description.trim() && (
+              <Text
+                emoji
+                numberOfLines={3}
+                style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
+                {view.description}
+              </Text>
+            )}
+          </View>
+        )}
+        <View style={[a.flex_row, a.align_center, a.gap_sm, a.px_lg, a.py_md]}>
+          <LikeButton
+            view={view}
+            kind="recommend"
+            testID="documentRecommend"
+            leadingProfiles={recommenders?.actors}
+          />
+          <AtmosphereShareMenu item={view} />
+          <View style={a.ml_auto}>
+            <DocumentMenu view={view} author={author} />
+          </View>
         </View>
       </View>
-    </View>
+    </Link>
   )
 }
 
@@ -264,10 +253,7 @@ export function DocumentMenu({
   )
 }
 
-/**
- * The publication on one line: its icon and name, which open the
- * publication, then the author's linked handle.
- */
+/** The publication on one line: its icon and name, then the author's handle. */
 function PublicationHeader({
   publication,
   author,
@@ -278,25 +264,12 @@ function PublicationHeader({
   /** Validated publication colors, when on a publication-colored header. */
   theme?: ReturnType<typeof getLegiblePublicationTheme>
 }) {
-  const {t: l} = useLingui()
   const t = useTheme()
-  const logPress = useLogContentPress()
-  const onAuthorPress = useCardAuthorPress()
   const color = theme?.accentForeground
   const handle = author && sanitizeHandle(author.handle, '@')
-  const publicationLabel = l({
-    message: `Open publication: ${publication.title}`,
-    comment:
-      'Accessibility label for a link to the publication an article was published in. {title} is its name, written by its author.',
-  })
-  const publicationLink = (
-    <InlineLinkText
+  const name = (
+    <Text
       testID="documentPublication"
-      to={publication.uri}
-      shouldProxy
-      onPress={() => logPress('publication')}
-      disableMismatchWarning
-      label={publicationLabel}
       emoji
       style={[
         a.text_sm,
@@ -306,36 +279,12 @@ function PublicationHeader({
         color && {color},
       ]}>
       {publication.title}
-    </InlineLinkText>
-  )
-  const authorLink = author && handle && (
-    <InlineLinkText
-      testID="documentAuthor"
-      to={makeProfileLink(author)}
-      onPress={() => onAuthorPress(author.did)}
-      label={l`View profile of ${handle}`}
-      style={[
-        a.text_sm,
-        a.leading_snug,
-        t.atoms.text_contrast_medium,
-        color && {color},
-      ]}>
-      {handle}
-    </InlineLinkText>
+    </Text>
   )
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-      <Link
-        testID="documentPublicationIcon"
-        to={publication.uri}
-        shouldProxy
-        onPress={() => logPress('publication')}
-        label={publicationLabel}
-        accessibilityHint=""
-        style={[a.flex_shrink_0, a.rounded_xs]}>
-        <PublicationIcon view={publication} size={20} />
-      </Link>
+      <PublicationIcon view={publication} size={20} />
       <Text
         emoji
         numberOfLines={1}
@@ -346,12 +295,12 @@ function PublicationHeader({
           t.atoms.text_contrast_medium,
           color && {color},
         ]}>
-        {authorLink ? (
-          <Trans comment="The publication an article is from, then its author, e.g. “Field Notes by @alice.com”. The publication name links to its website and the handle to the author’s profile.">
-            {publicationLink} by {authorLink}
+        {handle ? (
+          <Trans comment="The publication an article is from, then its author, e.g. “Field Notes by @alice.com”.">
+            {name} by <Text testID="documentAuthor">{handle}</Text>
           </Trans>
         ) : (
-          publicationLink
+          name
         )}
       </Text>
     </View>

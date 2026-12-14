@@ -7,11 +7,10 @@ import {moderateProfile} from '@bsky/sdk/moderation'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
-import {makeProfileLink} from '#/lib/routes/links'
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
+import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, native, ThemeProvider, useTheme, utils, web} from '#/alf'
@@ -23,8 +22,7 @@ import {
 } from '#/components/atmosphere/content'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
-import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
-import {InlineLinkText, Link} from '#/components/Link'
+import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {type app, social} from '#/lexicons'
 
@@ -83,28 +81,27 @@ export function PhotoCard({
 
   return (
     <ThemeProvider theme="dark">
-      <View
-        testID="photoCard"
-        style={[
-          a.w_full,
-          a.overflow_hidden,
-          a.rounded_lg,
-          a.border,
-          appTheme.atoms.bg_contrast_25,
-          appTheme.atoms.border_contrast_low,
-          {aspectRatio: 9 / 10, minHeight: 360},
-          style,
-        ]}>
-        <View style={[a.absolute, a.inset_0]}>
-          <Link
-            {...linkProps}
-            testID="photoCardCover"
-            label={
-              images[0].alt
-                ? `${images[0].alt}, ${photosLabel}`
-                : `${galleryLabel}, ${photosLabel}`
-            }
-            style={[a.absolute, a.inset_0]}>
+      <Link
+        {...linkProps}
+        testID="photoCardLink"
+        label={
+          images[0].alt
+            ? `${images[0].alt}, ${photosLabel}`
+            : `${galleryLabel}, ${photosLabel}`
+        }
+        style={[a.w_full, a.flex_col, a.align_stretch, a.rounded_lg, style]}>
+        <View
+          testID="photoCard"
+          style={[
+            a.w_full,
+            a.overflow_hidden,
+            a.rounded_lg,
+            a.border,
+            appTheme.atoms.bg_contrast_25,
+            appTheme.atoms.border_contrast_low,
+            {aspectRatio: 9 / 10, minHeight: 360},
+          ]}>
+          <View testID="photoCardCover" style={[a.absolute, a.inset_0]}>
             <Image
               source={{uri: images[0].thumbnail}}
               contentFit="cover"
@@ -112,66 +109,66 @@ export function PhotoCard({
               style={[a.absolute, a.inset_0]}
             />
             <PhotoStack images={images} photoCount={photoCount} />
-          </Link>
-        </View>
-        <PhotoCardBlur uri={images[0].thumbnail} enabled={blur} />
-
-        <View
-          style={[
-            a.absolute,
-            a.bottom_0,
-            a.left_0,
-            a.right_0,
-            a.pointer_events_box_none,
-          ]}>
-          <View
-            pointerEvents="none"
-            style={[a.absolute, a.inset_0, {top: -160}]}>
-            <LinearGradient
-              testID="photoCardGradient"
-              colors={[
-                utils.alpha(t.atoms.bg.backgroundColor, 0),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.035),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.15),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.43),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.7),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.88),
-                utils.alpha(t.atoms.bg.backgroundColor, 0.96),
-              ]}
-              locations={[0, 0.15, 0.3, 0.5, 0.7, 0.85, 1]}
-              style={[a.absolute, a.inset_0]}
-            />
           </View>
-          <View style={[a.gap_sm, a.p_lg, a.pointer_events_box_none]}>
-            <Author profile={author} />
-            {!!caption && (
-              <Text
-                emoji
-                numberOfLines={2}
-                style={[a.text_sm, a.leading_snug, {color: t.palette.white}]}>
-                {caption}
-              </Text>
-            )}
-            <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-              <LikeButton
-                view={view}
-                kind="favorite"
-                testID="photoCardFavorite"
+          <PhotoCardBlur uri={images[0].thumbnail} enabled={blur} />
+
+          <View
+            style={[
+              a.absolute,
+              a.bottom_0,
+              a.left_0,
+              a.right_0,
+              a.pointer_events_box_none,
+            ]}>
+            <View
+              pointerEvents="none"
+              style={[a.absolute, a.inset_0, {top: -160}]}>
+              <LinearGradient
+                testID="photoCardGradient"
+                colors={[
+                  utils.alpha(t.atoms.bg.backgroundColor, 0),
+                  utils.alpha(t.atoms.bg.backgroundColor, 0.035),
+                  utils.alpha(t.atoms.bg.backgroundColor, 0.15),
+                  utils.alpha(t.atoms.bg.backgroundColor, 0.43),
+                  utils.alpha(t.atoms.bg.backgroundColor, 0.7),
+                  utils.alpha(t.atoms.bg.backgroundColor, 0.88),
+                  utils.alpha(t.atoms.bg.backgroundColor, 0.96),
+                ]}
+                locations={[0, 0.15, 0.3, 0.5, 0.7, 0.85, 1]}
+                style={[a.absolute, a.inset_0]}
               />
-              <AtmosphereShareMenu item={view} />
-              <View style={a.ml_auto}>
-                <AtmosphereCardMenu
-                  inline
-                  type="photo"
-                  item={view}
-                  reportableTypes={[social.grain.gallery.$type]}
-                  author={author}
+            </View>
+            <View style={[a.gap_sm, a.p_lg, a.pointer_events_box_none]}>
+              <Author profile={author} />
+              {!!caption && (
+                <Text
+                  emoji
+                  numberOfLines={2}
+                  style={[a.text_sm, a.leading_snug, {color: t.palette.white}]}>
+                  {caption}
+                </Text>
+              )}
+              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+                <LikeButton
+                  view={view}
+                  kind="favorite"
+                  testID="photoCardFavorite"
                 />
+                <AtmosphereShareMenu item={view} />
+                <View style={a.ml_auto}>
+                  <AtmosphereCardMenu
+                    inline
+                    type="photo"
+                    item={view}
+                    reportableTypes={[social.grain.gallery.$type]}
+                    author={author}
+                  />
+                </View>
               </View>
             </View>
           </View>
         </View>
-      </View>
+      </Link>
     </ThemeProvider>
   )
 }
@@ -183,7 +180,7 @@ const STACK_EASING = 'cubic-bezier(0.34, 1.4, 0.64, 1)'
 
 /**
  * Decorative previews of the next three photos and any remaining count. On web,
- * hovering fans the tiles out from the right. Clicks pass through to the cover
+ * hovering fans the tiles out from the right. Clicks pass through to the card's
  * link around it.
  */
 function PhotoStack({
@@ -280,13 +277,11 @@ function PhotoStack({
 
 /** The author's avatar, display name and handle, linked to their profile. */
 function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
-  const {t: l} = useLingui()
   const t = useTheme()
   const moderationOpts = useModerationOpts()
   const moderation = moderationOpts
     ? moderateProfile(profile, moderationOpts)
     : undefined
-  const onAuthorPress = useCardAuthorPress()
   const handle = sanitizeHandle(profile.handle, '@')
   const name = sanitizeDisplayName(
     profile.displayName || sanitizeHandle(profile.handle),
@@ -295,19 +290,14 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-      <PreviewableUserAvatar
+      <UserAvatar
         type="user"
         size={24}
-        profile={profile}
+        avatar={profile.avatar}
         moderation={moderation?.ui('avatar')}
-        onBeforePress={() => onAuthorPress(profile.did)}
       />
-      <InlineLinkText
+      <Text
         testID="photoCardAuthor"
-        to={makeProfileLink(profile)}
-        onPress={() => onAuthorPress(profile.did)}
-        label={l`View profile of ${handle}`}
-        accessibilityHint=""
         emoji
         numberOfLines={1}
         style={[a.flex_shrink, a.text_md, a.leading_snug, t.atoms.text]}>
@@ -319,7 +309,7 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
             {` ${handle}`}
           </Text>
         )}
-      </InlineLinkText>
+      </Text>
     </View>
   )
 }

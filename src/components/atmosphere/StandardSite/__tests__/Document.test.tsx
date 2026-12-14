@@ -15,6 +15,7 @@ jest.mock('#/alf', () => ({
     atoms: new Proxy({}, {get: () => ({})}),
     palette: {primary_100: '#dcedff', primary_700: '#123456'},
   }),
+  web: () => undefined,
 }))
 jest.mock('#/env', () => ({
   get IS_NATIVE() {
@@ -43,7 +44,7 @@ jest.mock('#/components/Link', () => {
     if (onLongPress) mockLongPresses.push(onLongPress)
     return createElement(View, {testID}, children)
   }
-  return {Link: MockLink, InlineLinkText: MockLink}
+  return {Link: MockLink}
 })
 jest.mock('#/components/Typography', () => {
   const {Text} =
@@ -69,9 +70,6 @@ jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
 }))
 jest.mock('#/components/MediaInsetBorder', () => ({
   MediaInsetBorder: () => null,
-}))
-jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
-  useCardAuthorPress: () => () => {},
 }))
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: () => null,
@@ -101,7 +99,7 @@ describe.each(['default', 'compact'] as const)(
   'native sharing (%s)',
   variant => {
     it.each([true, false])(
-      'shares from article links, with an optional onShareCallback: %s',
+      'shares from the card link, with an optional onShareCallback: %s',
       withCallback => {
         mockIsNative = true
         const onShare = jest.fn()
@@ -115,12 +113,11 @@ describe.each(['default', 'compact'] as const)(
           />,
         )
 
-        const linkCount = variant === 'compact' ? 1 : 2
-        expect(mockLongPresses).toHaveLength(linkCount)
-        mockLongPresses.forEach(onLongPress => onLongPress())
-        expect(shareUrl).toHaveBeenCalledTimes(linkCount)
+        expect(mockLongPresses).toHaveLength(1)
+        mockLongPresses[0]()
+        expect(shareUrl).toHaveBeenCalledTimes(1)
         expect(shareUrl).toHaveBeenCalledWith(view.uri)
-        expect(onShare).toHaveBeenCalledTimes(withCallback ? linkCount : 0)
+        expect(onShare).toHaveBeenCalledTimes(withCallback ? 1 : 0)
         expect(onPress).not.toHaveBeenCalled()
       },
     )

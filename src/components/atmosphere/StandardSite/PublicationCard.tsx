@@ -4,7 +4,6 @@ import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
-import {makeProfileLink} from '#/lib/routes/links'
 import {shareUrl} from '#/lib/sharing'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
@@ -25,12 +24,11 @@ import {
   getLegiblePublicationTheme,
   isStandardSitePublicationUri,
 } from '#/components/atmosphere/StandardSite/utils'
-import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {AvatarStack} from '#/components/AvatarStack'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
-import {InlineLinkText, Link} from '#/components/Link'
+import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
@@ -42,8 +40,8 @@ const ICON_SIZE = 48
 
 /**
  * A publication card for the Atmosphere screens: its icon, name, author,
- * description, subscribers, then a subscribe button and a menu. Only the icon
- * and name open the publication, leaving the rest free for other actions.
+ * description and subscribers, then a subscribe button and a menu. The whole
+ * card opens the publication.
  */
 export function PublicationCard({
   view,
@@ -56,7 +54,7 @@ export function PublicationCard({
   ssTypes.PublicApiProps & {
     view: PublicationView
     style?: StyleProp<ViewStyle>
-    /** In a gallery, makes the icon link the slide's focus target. */
+    /** In a gallery, makes the card's link the slide's focus target. */
     focusProps?: ItemFocusProps
   }) {
   const t = useTheme()
@@ -64,116 +62,116 @@ export function PublicationCard({
   const haptics = useHaptics()
   const headerTheme = getLegiblePublicationTheme(view)
   const author = getPublicationAuthor(view)
-  const label = view.title ? l`View ${view.title}` : l`View publication`
-
-  const linkProps = {
-    to: view.uri,
-    shouldProxy: true,
-    // The name is the publication's own, not a claim about where it links.
-    disableMismatchWarning: true,
-    label,
-    accessibilityHint: '',
-    onPress: () => {
-      haptics.tap()
-      onPressCallback?.()
-    },
-    onLongPress: IS_NATIVE
-      ? () => {
-          haptics.longPress()
-          onShareCallback?.()
-          void shareUrl(view.uri)
-        }
-      : undefined,
-  }
 
   return (
-    <View
-      testID="publicationCard"
+    <Link
+      testID="publicationLink"
+      ref={focusProps?.focusRef}
+      tabIndex={focusProps?.tabIndex}
+      to={view.uri}
+      shouldProxy
+      label={view.title ? l`View ${view.title}` : l`View publication`}
+      accessibilityHint=""
+      onPress={() => {
+        haptics.tap()
+        onPressCallback?.()
+      }}
+      onLongPress={
+        IS_NATIVE
+          ? () => {
+              haptics.longPress()
+              onShareCallback?.()
+              void shareUrl(view.uri)
+            }
+          : undefined
+      }
+      onFocus={focusProps?.onFocus}
       style={[
         a.w_full,
-        a.overflow_hidden,
+        a.flex_col,
+        a.align_stretch,
         a.rounded_lg,
-        a.border,
-        t.atoms.bg,
-        t.atoms.border_contrast_low,
         preview && a.pointer_events_none,
         style,
       ]}>
       <View
-        testID="publicationHeader"
+        testID="publicationCard"
         style={[
-          a.flex_row,
-          a.align_center,
-          a.gap_md,
-          a.p_md,
-          t.atoms.bg_contrast_25,
-          headerTheme && {backgroundColor: headerTheme.accent},
+          a.flex_grow,
+          a.w_full,
+          a.overflow_hidden,
+          a.rounded_lg,
+          a.border,
+          t.atoms.bg,
+          t.atoms.border_contrast_low,
         ]}>
-        <Link
-          {...linkProps}
-          testID="publicationIcon"
-          ref={focusProps?.focusRef}
-          tabIndex={focusProps?.tabIndex}
-          onFocus={focusProps?.onFocus}
-          style={[a.flex_shrink_0, a.rounded_sm]}>
+        <View
+          testID="publicationHeader"
+          style={[
+            a.flex_row,
+            a.align_center,
+            a.gap_md,
+            a.p_md,
+            t.atoms.bg_contrast_25,
+            headerTheme && {backgroundColor: headerTheme.accent},
+          ]}>
           <PublicationIcon view={view} size={ICON_SIZE} />
-        </Link>
-        <View style={[a.flex_1, a.gap_2xs]}>
-          <InlineLinkText
-            {...linkProps}
-            testID="publicationTitle"
-            emoji
-            numberOfLines={2}
-            style={[
-              a.text_lg,
-              a.font_bold,
-              a.leading_tight,
-              t.atoms.text,
-              headerTheme && {color: headerTheme.accentForeground},
-            ]}>
-            {view.title}
-          </InlineLinkText>
-          <Byline author={author} color={headerTheme?.accentForeground} />
+          <View style={[a.flex_1, a.gap_2xs]}>
+            <Text
+              testID="publicationTitle"
+              emoji
+              numberOfLines={2}
+              style={[
+                a.text_lg,
+                a.font_bold,
+                a.leading_tight,
+                t.atoms.text,
+                headerTheme && {color: headerTheme.accentForeground},
+              ]}>
+              {view.title}
+            </Text>
+            <Byline author={author} color={headerTheme?.accentForeground} />
+          </View>
+        </View>
+
+        <View style={[a.gap_sm, a.px_md, a.pt_md]}>
+          {!!view.description?.trim() && (
+            <Text
+              emoji
+              numberOfLines={3}
+              style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
+              {view.description}
+            </Text>
+          )}
+          <Subscribers view={view} />
+        </View>
+
+        <View
+          style={[
+            a.flex_row,
+            a.align_center,
+            a.gap_sm,
+            a.px_md,
+            a.pt_md,
+            a.pb_md,
+            // At the bottom when stretched, as in a gallery.
+            a.mt_auto,
+          ]}>
+          {!preview && <SubscribeButton view={view} />}
+          {!preview && (
+            <View style={a.ml_auto}>
+              <AtmosphereCardMenu
+                inline
+                type="publication"
+                item={view}
+                reportableTypes={[site.standard.publication.$type]}
+                author={author}
+              />
+            </View>
+          )}
         </View>
       </View>
-
-      <View style={[a.gap_sm, a.px_md, a.pt_md]}>
-        {!!view.description?.trim() && (
-          <Text
-            emoji
-            numberOfLines={3}
-            style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
-            {view.description}
-          </Text>
-        )}
-        <Subscribers view={view} />
-      </View>
-
-      <View
-        style={[
-          a.flex_row,
-          a.align_center,
-          a.gap_sm,
-          a.px_md,
-          a.pt_md,
-          a.pb_md,
-          // At the bottom when stretched, as in a gallery.
-          a.mt_auto,
-        ]}>
-        {!preview && <SubscribeButton view={view} />}
-        {!preview && (
-          <View style={a.ml_auto}>
-            <AtmosphereCardMenu
-              inline
-              type="publication"
-              item={view}
-              reportableTypes={[site.standard.publication.$type]}
-              author={author}
-            />
-          </View>
-        )}
-      </View>
-    </View>
+    </Link>
   )
 }
 
@@ -188,7 +186,7 @@ export function getPublicationAuthor(
     : undefined
 }
 
-/** "by @handle", which opens the author's profile. */
+/** "by @handle". */
 function Byline({
   author,
   color,
@@ -197,34 +195,22 @@ function Byline({
   /** Foreground color when rendered on a publication-colored header. */
   color?: string
 }) {
-  const {t: l} = useLingui()
   const t = useTheme()
-  const onAuthorPress = useCardAuthorPress()
-  const handle = author && sanitizeHandle(author.handle, '@')
-  const textStyle = [
-    a.text_sm,
-    a.leading_snug,
-    t.atoms.text_contrast_medium,
-    color && {color},
-  ]
-
-  if (!author || !handle) return null
-
-  const handleLink = (
-    <InlineLinkText
-      testID="publicationAuthor"
-      to={makeProfileLink(author)}
-      onPress={() => onAuthorPress(author.did)}
-      label={l`View profile of ${handle}`}
-      style={textStyle}>
-      {handle}
-    </InlineLinkText>
-  )
+  if (!author) return null
+  const handle = sanitizeHandle(author.handle, '@')
 
   return (
-    <Text numberOfLines={1} style={textStyle}>
-      <Trans comment='Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.'>
-        by {handleLink}
+    <Text
+      testID="publicationAuthor"
+      numberOfLines={1}
+      style={[
+        a.text_sm,
+        a.leading_snug,
+        t.atoms.text_contrast_medium,
+        color && {color},
+      ]}>
+      <Trans comment='Under the name of a publication: who writes it, e.g. "by @alice.com".'>
+        by {handle}
       </Trans>
     </Text>
   )

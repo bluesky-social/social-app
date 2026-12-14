@@ -13,6 +13,7 @@ const mockMenu = jest.fn<void, [{author?: object}]>()
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
   useTheme: () => ({atoms: new Proxy({}, {get: () => ({})})}),
+  web: () => undefined,
 }))
 jest.mock('#/env', () => ({
   get IS_NATIVE() {
@@ -51,7 +52,7 @@ jest.mock('#/components/Link', () => {
     if (onLongPress) mockLongPresses.push(onLongPress)
     return children
   }
-  return {Link: MockLink, InlineLinkText: MockLink}
+  return {Link: MockLink}
 })
 jest.mock('#/components/Typography', () => {
   const {Text} =
@@ -76,9 +77,6 @@ jest.mock(
 )
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
-}))
-jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
-  useCardAuthorPress: () => () => {},
 }))
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: (props: {author?: object}) => {
@@ -190,7 +188,7 @@ it('gives the menu the profile whose repo holds the publication record', () => {
 })
 
 it.each([true, false])(
-  'shares from the icon and title natively, with an optional onShareCallback: %s',
+  'shares from the card link natively, with an optional onShareCallback: %s',
   withCallback => {
     mockIsNative = true
     const onShare = jest.fn()
@@ -203,11 +201,11 @@ it.each([true, false])(
       />,
     )
 
-    expect(mockLongPresses).toHaveLength(2)
-    mockLongPresses.forEach(onLongPress => onLongPress())
-    expect(shareUrl).toHaveBeenCalledTimes(2)
+    expect(mockLongPresses).toHaveLength(1)
+    mockLongPresses[0]()
+    expect(shareUrl).toHaveBeenCalledTimes(1)
     expect(shareUrl).toHaveBeenCalledWith(view.uri)
-    expect(onShare).toHaveBeenCalledTimes(withCallback ? 2 : 0)
+    expect(onShare).toHaveBeenCalledTimes(withCallback ? 1 : 0)
     expect(onPress).not.toHaveBeenCalled()
   },
 )
