@@ -37,7 +37,7 @@ import {type app, site} from '#/lexicons'
 type PublicationView = app.bsky.embed.external.ViewArticlePublication
 type Profile = app.bsky.actor.defs.ProfileViewBasic
 
-const ICON_SIZE = 48
+const ICON_SIZE = 56
 /** How much the theme background washes out the logo behind the header. */
 const LOGO_BACKDROP_OVERLAY_OPACITY = 0.85
 /*
