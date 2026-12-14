@@ -75,20 +75,10 @@ jest.mock(
     AtmosphereFirstActionWelcomeDialog: () => null,
   }),
 )
-jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => {
-  const {View} =
-    jest.requireActual<typeof import('react-native')>('react-native')
-  return {PublicationIcon: () => <View testID="publicationIcon" />}
-})
-jest.mock('expo-image', () => ({Image: () => null}))
-jest.mock('#/components/MediaInsetBorder', () => ({
-  MediaInsetBorder: () => null,
+jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
+  PublicationIcon: () => null,
 }))
-jest.mock('#/view/com/util/UserAvatar', () => {
-  const {View} =
-    jest.requireActual<typeof import('react-native')>('react-native')
-  return {UserAvatar: () => <View testID="userAvatar" />}
-})
+jest.mock('expo-image', () => ({Image: () => null}))
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: (props: {author?: object}) => {
     mockMenu(props)
@@ -167,49 +157,6 @@ it('names the author under the title', () => {
 
   // sanitizeHandle wraps the handle in bidi isolation marks.
   expect(screen.getByText(/^by \W*@owner\.test\W*$/)).toBeTruthy()
-})
-
-describe('header icon', () => {
-  const withAuthor = (
-    author: app.bsky.actor.defs.ProfileViewBasic,
-  ): app.bsky.embed.external.ViewArticlePublication => ({
-    ...view,
-    associatedProfiles: [author],
-    associatedRefs: [
-      {
-        uri: `at://${author.did}/site.standard.publication/abc`,
-        cid: 'bafyreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti',
-      },
-    ],
-  })
-  const avatar = 'https://example.com/avatar.jpg'
-
-  it('falls back to the author avatar without a logo', () => {
-    render(<PublicationCard view={withAuthor({...owner, avatar})} />)
-
-    expect(screen.getByTestId('userAvatar')).toBeTruthy()
-    expect(screen.queryByTestId('publicationIcon')).toBeNull()
-  })
-
-  it('prefers the logo', () => {
-    render(
-      <PublicationCard
-        view={{
-          ...withAuthor({...owner, avatar}),
-          logo: 'https://example.com/logo.jpg',
-        }}
-      />,
-    )
-
-    expect(screen.getByTestId('publicationIcon')).toBeTruthy()
-    expect(screen.queryByTestId('userAvatar')).toBeNull()
-  })
-
-  it('keeps the initial when the author has no avatar', () => {
-    render(<PublicationCard view={withAuthor(owner)} />)
-
-    expect(screen.getByTestId('publicationIcon')).toBeTruthy()
-  })
 })
 
 it('hides the menu in preview', () => {

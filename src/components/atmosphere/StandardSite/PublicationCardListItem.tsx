@@ -18,9 +18,9 @@ import {
   useListItemDetailsStyle,
 } from '#/components/atmosphere/ListItem'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
-import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
+import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
 import {InlineLinkText, Link} from '#/components/Link'
 import {type app, site} from '#/lexicons'

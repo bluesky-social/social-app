@@ -18,7 +18,10 @@ import {
 } from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
-import {getLegiblePublicationTheme} from '#/components/atmosphere/StandardSite/utils'
+import {
+  getLegiblePublicationTheme,
+  getPublicationAuthor,
+} from '#/components/atmosphere/StandardSite/utils'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {Link} from '#/components/Link'
@@ -70,6 +73,13 @@ export function Document({
   const hasImage = variant !== 'compact' && !!view.image
   const headerTheme =
     view.publisher && getLegiblePublicationTheme(view.publisher)
+  /*
+   * A document's publisher may not list its own associated records, but the
+   * document's include the publication.
+   */
+  const publicationAuthor =
+    view.publisher &&
+    (getPublicationAuthor(view.publisher) ?? getPublicationAuthor(view))
 
   return (
     <View
@@ -131,6 +141,7 @@ export function Document({
             {view.publisher && (
               <PublicationHeader
                 publication={view.publisher}
+                publicationAuthor={publicationAuthor}
                 author={author}
                 theme={headerTheme}
               />
@@ -156,7 +167,11 @@ export function Document({
           !!view.description.trim()) && (
           <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
             {hasImage && view.publisher && (
-              <PublicationHeader publication={view.publisher} author={author} />
+              <PublicationHeader
+                publication={view.publisher}
+                publicationAuthor={publicationAuthor}
+                author={author}
+              />
             )}
             {hasImage && !!view.title && (
               <Text
@@ -269,10 +284,14 @@ export function DocumentMenu({
 /** The publication on one line: its icon and name, then the author's handle. */
 function PublicationHeader({
   publication,
+  publicationAuthor,
   author,
   theme,
 }: {
   publication: app.bsky.embed.external.ViewArticlePublication
+  /** Owns the publication, for its icon when it has no logo. */
+  publicationAuthor?: app.bsky.actor.defs.ProfileViewBasic
+  /** Wrote the document. */
   author?: app.bsky.actor.defs.ProfileViewBasic
   /** Validated publication colors, when on a publication-colored header. */
   theme?: ReturnType<typeof getLegiblePublicationTheme>
@@ -297,7 +316,11 @@ function PublicationHeader({
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-      <PublicationIcon view={publication} size={20} />
+      <PublicationIcon
+        view={publication}
+        size={20}
+        author={publicationAuthor}
+      />
       <Text
         emoji
         numberOfLines={1}

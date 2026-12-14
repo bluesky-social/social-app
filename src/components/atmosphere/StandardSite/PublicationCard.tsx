@@ -1,7 +1,6 @@
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {Image} from 'expo-image'
-import {AtUri} from '@atproto/syntax'
-import {moderateProfile, type ModerationUI} from '@bsky/sdk/moderation'
+import {moderateProfile} from '@bsky/sdk/moderation'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
@@ -11,7 +10,6 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
-import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
@@ -25,14 +23,13 @@ import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationI
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {
   getLegiblePublicationTheme,
-  isStandardSitePublicationUri,
+  getPublicationAuthor,
 } from '#/components/atmosphere/StandardSite/utils'
 import {AvatarStack} from '#/components/AvatarStack'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {Link} from '#/components/Link'
-import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
@@ -138,11 +135,7 @@ export function PublicationCard({
             headerTheme && {backgroundColor: headerTheme.accent},
           ]}>
           {!headerTheme && backdrop && <ImageBackdrop image={backdrop} />}
-          {!view.logo && author?.avatar ? (
-            <AuthorAvatar author={author} moderation={avatarModeration} />
-          ) : (
-            <PublicationIcon view={view} size={ICON_SIZE} />
-          )}
+          <PublicationIcon view={view} size={ICON_SIZE} author={author} />
           <View style={[a.flex_1, a.gap_2xs]}>
             <Text
               testID="publicationTitle"
@@ -224,45 +217,6 @@ function ImageBackdrop({image}: {image: string}) {
       />
     </View>
   )
-}
-
-/**
- * Stands in for a publication without a logo, squared off to match one. On
- * Android, an avatar that should be blurred falls back to a round default
- * avatar, which is fine for this rare case.
- */
-function AuthorAvatar({
-  author,
-  moderation,
-}: {
-  author: Profile
-  moderation?: ModerationUI
-}) {
-  return (
-    <View>
-      <UserAvatar
-        type="user"
-        shape="square"
-        noBorder
-        size={ICON_SIZE}
-        avatar={author.avatar}
-        extraAviStyle={a.rounded_sm}
-        moderation={moderation}
-      />
-      <MediaInsetBorder opaque style={a.rounded_sm} />
-    </View>
-  )
-}
-
-/** The publication's owner: the repo that holds its publication record. */
-export function getPublicationAuthor(
-  view: PublicationView,
-): Profile | undefined {
-  const publicationRef = view.associatedRefs?.find(isStandardSitePublicationUri)
-  const authorDid = publicationRef && new AtUri(publicationRef.uri).host
-  return authorDid
-    ? view.associatedProfiles?.find(p => p.did === authorDid)
-    : undefined
 }
 
 /** "by @handle". */

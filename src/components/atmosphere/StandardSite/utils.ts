@@ -15,6 +15,22 @@ export function isStandardSitePublicationUri(
   return new AtUri(ref.uri).collection === site.standard.publication.$type
 }
 
+/**
+ * The publication's owner: the repo that holds its publication record. Works
+ * on any view whose associated records include the publication, such as a
+ * document's.
+ */
+export function getPublicationAuthor(view: {
+  associatedRefs?: com.atproto.repo.strongRef.Main[]
+  associatedProfiles?: app.bsky.actor.defs.ProfileViewBasic[]
+}): app.bsky.actor.defs.ProfileViewBasic | undefined {
+  const publicationRef = view.associatedRefs?.find(isStandardSitePublicationUri)
+  const authorDid = publicationRef && new AtUri(publicationRef.uri).host
+  return authorDid
+    ? view.associatedProfiles?.find(p => p.did === authorDid)
+    : undefined
+}
+
 export function isStandardSiteUri(ref: com.atproto.repo.strongRef.Main) {
   return new AtUri(ref.uri).collection.startsWith('site.standard.')
 }
