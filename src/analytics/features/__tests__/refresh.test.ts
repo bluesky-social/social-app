@@ -13,6 +13,14 @@ const fetched: FeatureApiResponse = {
   features: {demo: {defaultValue: 'fetched'}},
 }
 
+let mockOnAppReturn: ((appReturn: {timeAway: number}) => void) | undefined
+jest.mock('#/lib/appState', () => ({
+  onAnyAppReturn: (cb: (appReturn: {timeAway: number}) => void) => {
+    mockOnAppReturn = cb
+    return {remove() {}}
+  },
+}))
+
 const mockStorage = new Map<string, string | number>()
 jest.mock('react-native-mmkv', () => ({
   MMKV: class {
@@ -110,5 +118,21 @@ it('uses a fetch that lands in time over an older cached payload', async () => {
   await jest.advanceTimersByTimeAsync(100)
   await done
 
+  expect(features.getFeatureValue('demo', '')).toBe('fetched')
+})
+
+it('picks up new rules on a return after 15 minutes away', async () => {
+  const {features, init} = await setup({age: HOUR, fetchDelay: 0})
+  await init
+  // Lets the background refetch from `init` land in the cache
+  await jest.advanceTimersByTimeAsync(0)
+  expect(features.getFeatureValue('demo', '')).toBe('cached')
+
+  mockOnAppReturn?.({timeAway: 10 * 60 * 1000})
+  await jest.advanceTimersByTimeAsync(0)
+  expect(features.getFeatureValue('demo', '')).toBe('cached')
+
+  mockOnAppReturn?.({timeAway: 15 * 60 * 1000})
+  await jest.advanceTimersByTimeAsync(0)
   expect(features.getFeatureValue('demo', '')).toBe('fetched')
 })
