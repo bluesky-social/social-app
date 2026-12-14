@@ -431,6 +431,8 @@ export const ComposePost = ({
   const allPostsWithinLimit = thread.posts.every(
     post => post.richtext.graphemeLength <= MAX_DRAFT_GRAPHEME_LENGTH,
   )
+  // Drafts don't store polls, so saving one drops the poll
+  const hasPoll = thread.posts.some(post => !!post.poll)
 
   const activePost = thread.posts[composerState.activePostIndex]
   const nextPost: PostDraft | undefined =
@@ -1512,6 +1514,7 @@ export const ComposePost = ({
             isDirty={composerState.isDirty}
             isEditingDraft={!!composerState.draftId}
             canSaveDraft={allPostsWithinLimit}
+            hasPoll={hasPoll}
             textLength={thread.posts[0].richtext.text.length}>
             {missingAltError && <AltTextReminder error={missingAltError} />}
             <ErrorBanner
@@ -1610,6 +1613,12 @@ export const ComposePost = ({
                   )
                 ) : (
                   <Trans>You can only save drafts up to 1000 characters.</Trans>
+                )}
+                {allPostsWithinLimit && hasPoll && (
+                  <>
+                    {' '}
+                    <Trans>Polls aren’t saved in drafts.</Trans>
+                  </>
                 )}
               </Prompt.DescriptionText>
             </Prompt.Content>
@@ -1889,6 +1898,7 @@ function ComposerTopBar({
   isDirty,
   isEditingDraft,
   canSaveDraft,
+  hasPoll,
   textLength,
   topBarAnimatedStyle,
   children,
@@ -1909,6 +1919,7 @@ function ComposerTopBar({
   isDirty: boolean
   isEditingDraft: boolean
   canSaveDraft: boolean
+  hasPoll: boolean
   textLength: number
   topBarAnimatedStyle: AnimatedStyle<ViewStyle>
   children?: React.ReactNode
@@ -1962,6 +1973,7 @@ function ComposerTopBar({
                 isEditingDraft={isEditingDraft}
                 isSaving={isSavingDraft}
                 canSaveDraft={canSaveDraft}
+                hasPoll={hasPoll}
                 textLength={textLength}
               />
             )}
