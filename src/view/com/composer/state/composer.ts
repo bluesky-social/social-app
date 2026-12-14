@@ -28,6 +28,7 @@ import {
   addPollOption,
   createPollDraft,
   type PollDraft,
+  type PollEnd,
   removePollOption,
   reorderPollOptions,
   updatePollOption,
@@ -118,6 +119,7 @@ export type PostAction =
   | {type: 'poll_remove_option'; optionId: string}
   | {type: 'poll_update_option'; optionId: string; text: string}
   | {type: 'poll_reorder_options'; optionIds: string[]}
+  | {type: 'poll_set_end'; end: PollEnd}
 
 export type ThreadDraft = {
   posts: PostDraft[]
@@ -657,6 +659,10 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
     case 'poll_reorder_options': {
       if (!state.poll) return state
       return {...state, poll: reorderPollOptions(state.poll, action.optionIds)}
+    }
+    case 'poll_set_end': {
+      if (!state.poll) return state
+      return {...state, poll: {...state.poll, end: action.end}}
     }
     case 'poll_update_option': {
       if (!state.poll) return state

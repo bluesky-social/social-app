@@ -1,7 +1,14 @@
-import {isPollValid, type PollDraft} from '#/features/polls/state'
+import {
+  isPollValid,
+  POLL_DEFAULT_DURATION,
+  type PollDraft,
+} from '#/features/polls/state'
 
 function poll(...texts: string[]): PollDraft {
-  return {options: texts.map((text, i) => ({id: String(i), text}))}
+  return {
+    options: texts.map((text, i) => ({id: String(i), text})),
+    end: {duration: POLL_DEFAULT_DURATION},
+  }
 }
 
 describe('isPollValid', () => {

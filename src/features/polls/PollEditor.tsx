@@ -10,8 +10,10 @@ import {textInputWebEmitter} from '#/view/com/composer/text-input/textInputWebEm
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import * as Dialog from '#/components/Dialog'
 import {SortableList} from '#/components/DraggableList'
 import * as TextField from '#/components/forms/TextField'
+import {ChevronBottom_Stroke2_Corner0_Rounded as ChevronDownIcon} from '#/components/icons/Chevron'
 import {DotGrid2x3_Stroke2_Corner0_Rounded as GripIcon} from '#/components/icons/DotGrid'
 import {PlusSmall_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
@@ -20,6 +22,10 @@ import * as Prompt from '#/components/Prompt'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {
+  formatPollDuration,
+  PollDurationDialog,
+} from '#/features/polls/PollDurationDialog'
+import {
   hasPollContent,
   hasVisibleText,
   isPollValid,
@@ -27,6 +33,7 @@ import {
   POLL_MIN_OPTIONS,
   POLL_OPTION_MAX_GRAPHEMES,
   type PollDraft,
+  type PollEnd,
   type PollOptionDraft,
 } from '#/features/polls/state'
 
@@ -40,6 +47,7 @@ export function PollEditor({
   onRemoveOption,
   onChangeOption,
   onReorderOptions,
+  onChangeEnd,
   onRemove,
 }: {
   poll: PollDraft
@@ -49,11 +57,13 @@ export function PollEditor({
   onRemoveOption: (optionId: string) => void
   onChangeOption: (optionId: string, text: string) => void
   onReorderOptions: (optionIds: string[]) => void
+  onChangeEnd: (end: PollEnd) => void
   onRemove: () => void
 }) {
   const t = useTheme()
-  const {t: l} = useLingui()
+  const {t: l, i18n} = useLingui()
   const removePromptControl = Prompt.usePromptControl()
+  const durationControl = Dialog.useDialogControl()
   const {screenReaderEnabled} = useA11y()
   const canRemoveOption = poll.options.length > POLL_MIN_OPTIONS
   const [initialOptionIds] = useState(
@@ -134,15 +144,38 @@ export function PollEditor({
         t.atoms.border_contrast_low,
       ]}>
       <View style={[a.flex_row, a.align_center, a.justify_between]}>
-        {/* Static until the duration picker lands */}
-        <Text style={[a.flex_1, a.text_sm, t.atoms.text_contrast_medium]}>
-          <Trans>
-            Poll ends in{' '}
-            <Text style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
-              1 day
-            </Text>
-          </Trans>
-        </Text>
+        <Button
+          testID="pollDurationBtn"
+          label={l`Change poll duration`}
+          accessibilityHint={l`Opens the poll duration picker`}
+          size="tiny"
+          variant="ghost"
+          color="secondary"
+          // Lines the text up with the option rows; the padding is only for the press highlight
+          style={{marginLeft: -10}}
+          onPress={() => durationControl.open()}>
+          <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+            {'duration' in poll.end ? (
+              <Trans>
+                Poll ends in{' '}
+                <Text style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
+                  {formatPollDuration(poll.end.duration)}
+                </Text>
+              </Trans>
+            ) : (
+              <Trans>
+                Poll ends{' '}
+                <Text style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
+                  {i18n.date(poll.end.endsAt, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}
+                </Text>
+              </Trans>
+            )}
+          </Text>
+          <ButtonIcon icon={ChevronDownIcon} size="xs" />
+        </Button>
         <Button
           testID="removePollBtn"
           label={l`Remove poll`}
@@ -203,6 +236,12 @@ export function PollEditor({
       )}
 
       {error && <Admonition type="error">{error}</Admonition>}
+
+      <PollDurationDialog
+        control={durationControl}
+        end={poll.end}
+        onChangeEnd={onChangeEnd}
+      />
 
       <Prompt.Basic
         control={removePromptControl}
