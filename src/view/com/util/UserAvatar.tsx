@@ -55,7 +55,7 @@ import * as Menu from '#/components/Menu'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {useAnalytics} from '#/analytics'
 import {IS_ANDROID, IS_NATIVE, IS_WEB, IS_WEB_TOUCH_DEVICE} from '#/env'
-import {useActorStatus} from '#/features/liveNow'
+import {type ActorStatus, useActorStatus} from '#/features/liveNow'
 import {LiveIndicator} from '#/features/liveNow/components/LiveIndicator'
 import {LiveStatusDialog} from '#/features/liveNow/components/LiveStatusDialog'
 import type * as bsky from '#/types/bsky'
@@ -548,6 +548,30 @@ EditableUserAvatar = memo(EditableUserAvatar)
 export {EditableUserAvatar}
 
 let PreviewableUserAvatar = ({
+  status,
+  ...props
+}: PreviewableUserAvatarProps & {
+  /**
+   * Pass when the parent already called `useActorStatus` for this profile, so
+   * the avatar can skip its own call.
+   */
+  status?: ActorStatus
+}): React.ReactNode => {
+  return status ? (
+    <PreviewableUserAvatarInner {...props} status={status} />
+  ) : (
+    <PreviewableUserAvatarWithStatus {...props} />
+  )
+}
+PreviewableUserAvatar = memo(PreviewableUserAvatar)
+export {PreviewableUserAvatar}
+
+function PreviewableUserAvatarWithStatus(props: PreviewableUserAvatarProps) {
+  const status = useActorStatus(props.profile)
+  return <PreviewableUserAvatarInner {...props} status={status} />
+}
+
+function PreviewableUserAvatarInner({
   moderation,
   profile,
   disableHoverCard,
@@ -555,12 +579,12 @@ let PreviewableUserAvatar = ({
   disableLink,
   onBeforePress,
   live,
+  status,
   ...props
-}: PreviewableUserAvatarProps): React.ReactNode => {
+}: PreviewableUserAvatarProps & {status: ActorStatus}): React.ReactNode {
   const ax = useAnalytics()
   const {_} = useLingui()
   const queryClient = useQueryClient()
-  const status = useActorStatus(profile)
   const liveControl = useDialogControl()
   const haptics = useHaptics()
 
@@ -635,8 +659,6 @@ let PreviewableUserAvatar = ({
     </ProfileHoverCard>
   )
 }
-PreviewableUserAvatar = memo(PreviewableUserAvatar)
-export {PreviewableUserAvatar}
 
 // HACK
 // We have started serving smaller avis but haven't updated lexicons to give the data properly

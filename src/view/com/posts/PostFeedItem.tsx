@@ -317,7 +317,7 @@ let FeedItemInner = ({
     ? rootPost.threadgate.record
     : undefined
 
-  const {isActive: live} = useActorStatus(post.author)
+  const authorStatus = useActorStatus(post.author)
 
   const threadgateHiddenReplies = useMergedThreadgateHiddenReplies({
     threadgateRecord,
@@ -395,7 +395,7 @@ let FeedItemInner = ({
               moderation={moderation.ui('avatar')}
               type={post.author.associated?.labeler ? 'labeler' : 'user'}
               onBeforePress={onOpenAuthor}
-              live={live}
+              status={authorStatus}
             />
             {isThreadParent && (
               <View
@@ -407,7 +407,7 @@ let FeedItemInner = ({
                       dim: t.palette.contrast_200,
                       dark: t.palette.contrast_200,
                     }),
-                    marginTop: live ? 8 : 4,
+                    marginTop: authorStatus.isActive ? 8 : 4,
                   },
                 ]}
               />
