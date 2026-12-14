@@ -52,6 +52,11 @@
           "ref": "#viewerState",
           "type": "ref"
         },
+        "editedAt": {
+          "type": "string",
+          "format": "datetime",
+          "description": "Present if the post has been edited. Timestamp when the version of the post in this view was indexed. indexedAt is unchanged by edits."
+        },
         "indexedAt": {
           "type": "string",
           "format": "datetime"

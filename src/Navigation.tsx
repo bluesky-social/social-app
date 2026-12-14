@@ -115,6 +115,7 @@ import {ModerationInboxSettingsScreen} from '#/screens/ModerationInbox/Settings'
 import {Screen as ModerationInteractionSettings} from '#/screens/ModerationInteractionSettings'
 import {NotificationsScreen} from '#/screens/Notifications'
 import {NotificationsActivityListScreen} from '#/screens/Notifications/ActivityList'
+import {PostEditHistoryScreen} from '#/screens/Post/PostEditHistory'
 import {PostLikedByScreen} from '#/screens/Post/PostLikedBy'
 import {PostQuotesScreen} from '#/screens/Post/PostQuotes'
 import {PostRepostedByScreen} from '#/screens/Post/PostRepostedBy'
@@ -162,6 +163,7 @@ import {
 import {useAnalytics} from '#/analytics'
 import {setNavigationMetadata} from '#/analytics/metadata'
 import {IS_ANDROID, IS_LIQUID_GLASS, IS_NATIVE, IS_WEB} from '#/env'
+import {useLogAppQrOpen} from '#/features/appQrCard/useLogAppQrOpen'
 import {HomeScreen} from '#/features/followingV2/home'
 import {InviteScannerScreen} from '#/features/inviteFriends'
 import {PostImageScreen} from '#/features/postImage'
@@ -355,6 +357,13 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="PostQuotes"
         getComponent={() => PostQuotesScreen}
+        options={({route}) => ({
+          title: title(msg`Post by @${route.params.name}`),
+        })}
+      />
+      <Stack.Screen
+        name="PostEditHistory"
+        getComponent={() => PostEditHistoryScreen}
         options={({route}) => ({
           title: title(msg`Post by @${route.params.name}`),
         })}
@@ -995,6 +1004,7 @@ function RoutesContainer({
   const emailDialogControl = useEmailDialogControl()
   const closeAllActiveElements = useCloseAllActiveElements()
   const linkingUrl = Linking.useLinkingURL()
+  useLogAppQrOpen(linkingUrl)
 
   /**
    * Handle navigation to the messages tab, or prepares for account switch.

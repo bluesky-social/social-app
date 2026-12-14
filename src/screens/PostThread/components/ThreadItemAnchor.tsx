@@ -11,6 +11,7 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {niceDate} from '#/lib/strings/time'
 import {
+  getShadowedPostRecord,
   POST_TOMBSTONE,
   type Shadow,
   usePostShadow,
@@ -45,6 +46,7 @@ import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
 import * as ReportDialogMetadataContext from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {type AppModerationCause} from '#/components/Pills'
+import {EditedLabel} from '#/components/Post/Edited'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
 import {KnownLikers} from '#/components/Post/KnownLikers'
 import {TranslatedPost} from '#/components/Post/Translated'
@@ -191,7 +193,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
     post.likeCount !== 0 ||
     post.quoteCount !== 0 ||
     post.bookmarkCount !== 0
-  const record = item.value.post.record
+  const record = getShadowedPostRecord(postShadow, item.value.post.record)
   const postNumbering = item.value
   const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const moderation = item.moderation
@@ -404,6 +406,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
             </ContentHider>
             <ExpandedPostDetails
               post={item.value.post}
+              editedAt={post.editedAt}
               isThreadAuthor={isThreadAuthor}
               showViewCount={showViewCount}
             />
@@ -516,10 +519,12 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
 
 function ExpandedPostDetails({
   post,
+  editedAt,
   isThreadAuthor,
   showViewCount,
 }: {
   post: Extract<ThreadItem, {type: 'threadPost'}>['value']['post']
+  editedAt: string | undefined
   isThreadAuthor: boolean
   showViewCount: boolean
 }) {
@@ -530,14 +535,14 @@ function ExpandedPostDetails({
   const [widths, setWidths] = useState({
     available: 0,
     date: 0,
-    count: 0,
+    meta: 0,
     reply: 0,
   })
-  const hasCount = showViewCount && widths.count > 0
-  const wrapCount =
-    hasCount &&
+  const hasMeta = widths.meta > 0
+  const wrapMeta =
+    hasMeta &&
     widths.available > 0 &&
-    widths.date + a.gap_md.gap + widths.count + widths.reply > widths.available
+    widths.date + a.gap_md.gap + widths.meta + widths.reply > widths.available
 
   const wrapReply =
     widths.reply > 0 &&
@@ -548,22 +553,31 @@ function ExpandedPostDetails({
     setWidths(prev => (prev[part] === width ? prev : {...prev, [part]: width}))
   }
 
-  const viewCount = showViewCount ? (
-    <View
-      key="count"
-      style={[
-        {maxWidth: '100%'},
-        wrapCount && !wrapReply
-          ? {width: '100%'}
-          : {marginLeft: hasCount && !wrapCount ? a.gap_md.gap : 0},
-      ]}>
+  const meta =
+    showViewCount || editedAt ? (
       <View
-        onLayout={e => measure('count', e.nativeEvent.layout.width)}
-        style={[a.flex_row, a.self_start, {maxWidth: '100%'}]}>
-        <PostViewCount key={post.uri} post={post} />
+        key="meta"
+        style={[
+          {maxWidth: '100%'},
+          wrapMeta && !wrapReply
+            ? {width: '100%'}
+            : {marginLeft: hasMeta && !wrapMeta ? a.gap_md.gap : 0},
+        ]}>
+        <View
+          onLayout={e => measure('meta', e.nativeEvent.layout.width)}
+          style={[
+            a.flex_row,
+            a.flex_wrap,
+            a.align_center,
+            a.gap_md,
+            a.self_start,
+            {maxWidth: '100%'},
+          ]}>
+          {showViewCount && <PostViewCount key={post.uri} post={post} />}
+          {editedAt && <EditedLabel post={post} />}
+        </View>
       </View>
-    </View>
-  ) : null
+    ) : null
   const reply = isRootPost ? (
     <View
       key="reply"
@@ -602,7 +616,7 @@ function ExpandedPostDetails({
             {niceDate(i18n, post.indexedAt, 'dot separated')}
           </Text>
         </View>
-        {wrapCount && !wrapReply ? [reply, viewCount] : [viewCount, reply]}
+        {wrapMeta && !wrapReply ? [reply, meta] : [meta, reply]}
       </View>
     </View>
   )

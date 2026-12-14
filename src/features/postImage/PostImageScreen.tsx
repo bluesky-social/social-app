@@ -56,8 +56,7 @@ type Outcome = 'done' | 'notInstalled' | 'noPermission'
 /**
  * A post as a shareable picture. `story` previews it on a day or night sky
  * and sends that to Instagram Stories. `image` previews just the post's card
- * and sends it to the system share sheet. Either saves just the card to
- * Photos.
+ * and sends it to the system share sheet. Either saves its preview to Photos.
  */
 export function PostImageScreen({route, navigation}: Props) {
   const {
@@ -153,15 +152,8 @@ function PostImage({
     previewOpacity.set(withTiming(1, {duration: 200}))
   }
 
-  /** In `story` mode, a hidden copy of just the card, for saving. */
-  const cardRef = useRef<React.ComponentRef<typeof View>>(null)
-  const [cardFrame, setCardFrame] = useState({width: 0, height: 0})
-
   /** Draws the preview at 3x (a story is 1080x1920) and returns the file. */
   const makeImage = () => capture(storyRef, frame)
-  /** Draws just the card at 3x and returns the file. */
-  const makeCardImage = () =>
-    mode === 'image' ? makeImage() : capture(cardRef, cardFrame)
 
   /*
    * The preview shows a freshly drawn image of the story. Shrinking the live
@@ -284,7 +276,7 @@ function PostImage({
           })
           return 'noPermission'
         }
-        const uri = await makeCardImage()
+        const uri = await makeImage()
         try {
           // Copies the file into Photos, so ours can go
           await Asset.create(uri)
@@ -443,23 +435,6 @@ function PostImage({
                   />
                 )}
               </Animated.View>
-            )}
-            {mode === 'story' && (
-              <View
-                pointerEvents="none"
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                onLayout={e => setCardFrame(e.nativeEvent.layout)}
-                // Off screen: captured, never seen
-                style={[a.absolute, {top: 0, left: -10000}]}>
-                <StoryImage
-                  ref={cardRef}
-                  post={post}
-                  postNumbering={postNumbering}
-                  sky={sky}
-                  cardOnly
-                />
-              </View>
             )}
           </View>
 

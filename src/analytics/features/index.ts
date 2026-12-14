@@ -89,6 +89,22 @@ export function getFeatures() {
 
 export function getFeatureDescription(feature: Features, i18n: I18n) {
   switch (feature) {
+    case Features.AtmosphereScreenEnable:
+      return {
+        key: feature,
+        name: i18n._(
+          msg({
+            message: 'Atmosphere Screen',
+            comment: 'Name for a feature flag',
+          }),
+        ),
+        description: i18n._(
+          msg({
+            message: 'Explore apps and activity from across the Atmosphere.',
+            comment: 'Description of a feature flag (Atmosphere Screen)',
+          }),
+        ),
+      }
     case Features.PostFeedKnownLikersEnable:
       return {
         key: feature,
@@ -138,6 +154,23 @@ export function getFeatureDescription(feature: Features, i18n: I18n) {
           msg({
             message: 'See how often your posts were seen.',
             comment: 'Description of a feature flag (Post view counts)',
+          }),
+        ),
+      }
+    case Features.PostEditingEnable:
+      return {
+        key: feature,
+        name: i18n._(
+          msg({
+            message: 'Edit posts',
+            comment: 'Name for a feature flag',
+          }),
+        ),
+        description: i18n._(
+          msg({
+            message:
+              'Fix a typo or add alt text in the first five minutes after posting.',
+            comment: 'Description of a feature flag (Edit posts)',
           }),
         ),
       }

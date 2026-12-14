@@ -16,33 +16,47 @@ export type ShareContent = {
 
 type GetShareUrl = (content: ShareContent) => string
 
-export type IOSSharePlatform = {
-  /**
-   * Checked with `canOpenURL` and declared in `LSApplicationQueriesSchemes`,
-   * which allows at most 50. Also opens the app for `copyAndOpen`.
-   */
-  scheme: string
-} & (
+export type IOSSharePlatform =
+  | ({
+      /**
+       * Checked with `canOpenURL` and declared in `LSApplicationQueriesSchemes`,
+       * which allows at most 50. Also opens the app for `copyAndOpen`.
+       */
+      scheme: string
+      associated?: never
+    } & (
+      | {
+          getShareUrl: GetShareUrl
+          copyAndOpen?: never
+          /**
+           * If the share link won't open, fall back to `copyAndOpen`. For apps
+           * whose share link is undocumented and might stop working.
+           */
+          pasteFallback?: true
+        }
+      | {
+          getShareUrl?: never
+          pasteFallback?: never
+          /**
+           * Copy the link and open the app, so the person pastes it. For apps with
+           * no link that opens them with text filled in, since iOS can't send to
+           * one app's share screen directly.
+           */
+          copyAndOpen: true
+        }
+    ))
   | {
+      scheme?: never
+      /**
+       * For apps with no URL scheme to detect. Shown when the signed-in
+       * account's profile has this associated record, e.g. a Germ
+       * declaration. The share link should be a universal link.
+       */
+      associated: 'germ'
       getShareUrl: GetShareUrl
       copyAndOpen?: never
-      /**
-       * If the share link won't open, fall back to `copyAndOpen`. For apps
-       * whose share link is undocumented and might stop working.
-       */
-      pasteFallback?: true
-    }
-  | {
-      getShareUrl?: never
       pasteFallback?: never
-      /**
-       * Copy the link and open the app, so the person pastes it. For apps with
-       * no link that opens them with text filled in, since iOS can't send to
-       * one app's share screen directly.
-       */
-      copyAndOpen: true
     }
-)
 
 export type AndroidSharePlatform =
   | {
@@ -86,8 +100,7 @@ export type SharePlatform = {
 const enc = encodeURIComponent
 
 /**
- * In default display order, by where people share posts today. Germ isn't
- * listed yet: it has no link or share screen that accepts text.
+ * In default display order, by where people share posts today.
  */
 const CATALOG = [
   {
@@ -151,6 +164,18 @@ const CATALOG = [
     android: {
       packages: ['org.thoughtcrime.securesms'],
       directShare: true,
+    },
+  },
+  {
+    id: 'germ',
+    label: 'Germ DM',
+    ios: {
+      associated: 'germ',
+      getShareUrl: ({url}) => `https://germdm.app/s/#url=${enc(url)}`,
+    },
+    android: {
+      packages: ['com.germnetwork.germdm'],
+      getShareUrl: ({url}) => `https://germdm.app/s/#url=${enc(url)}`,
     },
   },
   {
@@ -303,7 +328,7 @@ export function getNativeQueries(): {
 } {
   return {
     iosSchemes: unique(
-      SHARE_PLATFORMS.flatMap(p => (p.ios ? [p.ios.scheme] : [])),
+      SHARE_PLATFORMS.flatMap(p => (p.ios?.scheme ? [p.ios.scheme] : [])),
     ),
     androidPackages: unique(
       SHARE_PLATFORMS.flatMap(p => p.android?.packages ?? []),

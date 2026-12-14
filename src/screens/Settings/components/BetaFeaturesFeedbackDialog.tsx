@@ -7,9 +7,11 @@ import {useMutation} from '@tanstack/react-query'
 import {logger} from '#/logger'
 import {Sentry} from '#/logger/sentry/lib'
 import {useSession} from '#/state/session'
+import {CharProgress} from '#/view/com/composer/char-progress/CharProgress'
 import {atoms as a, useTheme, web} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
+import * as TextField from '#/components/forms/TextField'
 import * as Select from '#/components/Select'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
@@ -20,8 +22,10 @@ const MAX_FEEDBACK_LENGTH = 300
 export function BetaFeaturesFeedbackDialog({
   control,
   betaFeatures,
+  description,
 }: {
   control: Dialog.DialogControlProps
+  description?: string
   /**
    * The current beta features, with the localized names shown in settings.
    */
@@ -30,7 +34,10 @@ export function BetaFeaturesFeedbackDialog({
   return (
     <Dialog.Outer control={control} nativeOptions={{preventExpansion: true}}>
       <Dialog.Handle />
-      <BetaFeaturesFeedbackDialogInner betaFeatures={betaFeatures} />
+      <BetaFeaturesFeedbackDialogInner
+        betaFeatures={betaFeatures}
+        description={description}
+      />
       <Dialog.Close />
     </Dialog.Outer>
   )
@@ -38,8 +45,10 @@ export function BetaFeaturesFeedbackDialog({
 
 function BetaFeaturesFeedbackDialogInner({
   betaFeatures,
+  description,
 }: {
   betaFeatures: {key: string; name: string}[]
+  description?: string
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -114,7 +123,8 @@ function BetaFeaturesFeedbackDialogInner({
             {l`Share feedback`}
           </Text>
           <Text style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
-            {l`We’d love to hear about your experience testing beta features!`}
+            {description ??
+              l`We’d love to hear about your experience testing beta features!`}
           </Text>
         </View>
         {betaFeatures.length > 1 && (
@@ -141,32 +151,38 @@ function BetaFeaturesFeedbackDialogInner({
             />
           </Select.Root>
         )}
-        <View style={[a.gap_xs]}>
-          <Text
+        <View>
+          <TextField.Root>
+            <Dialog.Input
+              multiline
+              autoFocus
+              numberOfLines={5}
+              label={l`Share your thoughts…`}
+              style={{paddingRight: 60}}
+              value={feedback}
+              maxLength={MAX_FEEDBACK_LENGTH}
+              onChangeText={value =>
+                setFeedback(value.slice(0, MAX_FEEDBACK_LENGTH))
+              }
+            />
+          </TextField.Root>
+          <View
+            accessible
             accessibilityLabel={plural(remaining, {
               one: '# character remaining',
               other: '# characters remaining',
             })}
             accessibilityHint=""
             style={[
-              a.text_sm,
-              a.text_right,
-              t.atoms.text_contrast_medium,
-              {fontVariant: ['tabular-nums']},
+              a.absolute,
+              a.flex_row,
+              a.align_center,
+              a.pr_md,
+              a.pb_sm,
+              {bottom: 0, right: 0},
             ]}>
-            {remaining}
-          </Text>
-          <Dialog.Input
-            multiline
-            autoFocus
-            numberOfLines={5}
-            label={l`Share your thoughts…`}
-            value={feedback}
-            maxLength={MAX_FEEDBACK_LENGTH}
-            onChangeText={value =>
-              setFeedback(value.slice(0, MAX_FEEDBACK_LENGTH))
-            }
-          />
+            <CharProgress count={feedback.length} max={MAX_FEEDBACK_LENGTH} />
+          </View>
         </View>
         <View style={[a.gap_sm]}>
           <Button

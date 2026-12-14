@@ -9,6 +9,7 @@ WORKDIR /app
 COPY ./bskyogcard/package.json ./
 COPY ./bskyogcard/pnpm-lock.yaml ./
 COPY ./bskyogcard/pnpm-workspace.yaml ./
+COPY ./bskyogcard/patches ./patches
 RUN npm install --global pnpm@12.16.1
 RUN pnpm install --frozen-lockfile
 

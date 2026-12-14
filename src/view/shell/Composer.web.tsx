@@ -8,6 +8,7 @@ import {useA11y} from '#/state/a11y'
 import {type ComposerOpts, useComposerState} from '#/state/shell/composer'
 import {ComposePost, useComposerCancelRef} from '#/view/com/composer/Composer'
 import {atoms as a, flatten, useBreakpoints, useTheme} from '#/alf'
+import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 
 const BOTTOM_BAR_HEIGHT = 61
 
@@ -64,18 +65,22 @@ function Inner({state}: {state: ComposerOpts}) {
               {animationFillMode: 'backwards'},
             ],
           ]}>
-          <ComposePost
-            cancelRef={ref}
-            replyTo={state.replyTo}
-            quote={state.quote}
-            quoteUri={state.quoteUri}
-            onPost={state.onPost}
-            onPostSuccess={state.onPostSuccess}
-            mention={state.mention}
-            text={state.text}
-            imageUris={state.imageUris}
-            openGallery={state.openGallery}
-          />
+          {state.editPost ? (
+            <EditPostComposer cancelRef={ref} post={state.editPost} />
+          ) : (
+            <ComposePost
+              cancelRef={ref}
+              replyTo={state.replyTo}
+              quote={state.quote}
+              quoteUri={state.quoteUri}
+              onPost={state.onPost}
+              onPostSuccess={state.onPostSuccess}
+              mention={state.mention}
+              text={state.text}
+              imageUris={state.imageUris}
+              openGallery={state.openGallery}
+            />
+          )}
         </View>
       </DismissableLayer.DismissableLayer>
     </FocusScope.FocusScope>

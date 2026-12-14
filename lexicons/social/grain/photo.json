@@ -32,7 +32,8 @@
             "type": "ref"
           }
         }
-      }
+      },
+      "description": "A photo, with its alt text and aspect ratio, placed in galleries by gallery items."
     }
   },
   "$type": "com.atproto.lexicon.schema",

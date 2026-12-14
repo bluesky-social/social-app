@@ -28,6 +28,8 @@ export interface LinkMeta {
    */
   associatedRefs?: app.bsky.embed.external.External['associatedRefs']
   view?: app.bsky.embed.external.View
+  /** Hydrated Atmosphere card data (article, publication, etc.), if any. */
+  data?: app.bsky.embed.external.View['data']
 }
 
 type CardybLinkMetaResponse = {
@@ -40,6 +42,7 @@ type CardybLinkMetaResponse = {
   associated_refs?: LinkMeta['associatedRefs']
   view?: LinkMeta['view']
   external_view?: LinkMeta['view']
+  data?: LinkMeta['data']
 }
 
 export async function getLinkMeta(
@@ -113,6 +116,7 @@ export async function getLinkMeta(
     meta.title = body.title
     meta.associatedRefs = body.associated_refs
     meta.view = body.view || body.external_view
+    meta.data = body.data
     if (shouldFollowRedirect) {
       meta.url = body.url
     }

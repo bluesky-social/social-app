@@ -1,6 +1,8 @@
 import {useQuery} from '@tanstack/react-query'
 
+import {useProfileQuery} from '#/state/queries/profile'
 import {createQueryKey} from '#/state/queries/util'
+import {useSession} from '#/state/session'
 import {getInstalledSharePlatforms} from './detect'
 
 const useInstalledSharePlatformsKeyRoot = 'useInstalledSharePlatforms'
@@ -15,9 +17,12 @@ const useInstalledSharePlatformsKeyRoot = 'useInstalledSharePlatforms'
  * is sensitive, so it isn't kept around.
  */
 export function useInstalledSharePlatforms({enabled}: {enabled: boolean}) {
+  const {currentAccount} = useSession()
+  const {data: profile} = useProfileQuery({did: currentAccount?.did})
+  const associated = profile?.associated
   const {data} = useQuery({
-    queryKey: createQueryKey(useInstalledSharePlatformsKeyRoot, {}),
-    queryFn: getInstalledSharePlatforms,
+    queryKey: createQueryKey(useInstalledSharePlatformsKeyRoot, {associated}),
+    queryFn: () => getInstalledSharePlatforms({associated}),
     staleTime: 0,
     gcTime: 0,
     enabled,

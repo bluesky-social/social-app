@@ -10,10 +10,12 @@ import {
 import {Pager, type PagerRef} from '#/view/com/pager/Pager'
 import {TabBar} from '#/view/com/pager/TabBar'
 import {NotFoundScreen} from '#/view/screens/NotFound'
+import {BetaFeaturesFeedbackDialog} from '#/screens/Settings/components/BetaFeaturesFeedbackDialog'
 import {atoms as a, useTheme, web} from '#/alf'
 import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
+import {Beaker_Stroke2_Corner2_Rounded as BeakerIcon} from '#/components/icons/Beaker'
 import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons/CircleInfo'
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
@@ -47,6 +49,10 @@ function AtmosphereScreenInner() {
   const pagerRef = useRef<PagerRef>(null)
   const tabMetrics = useTabMetrics(TABS)
   const aboutDialogControl = Dialog.useDialogControl()
+  const feedbackDialogControl = Dialog.useDialogControl()
+  const feedbackFeatures = [
+    {key: ax.features.AtmosphereScreenEnable, name: l`Atmosphere Screen`},
+  ]
 
   const sections = [
     {
@@ -75,14 +81,15 @@ function AtmosphereScreenInner() {
           <Layout.Center style={[a.z_10, web([a.sticky, {top: 0}])]}>
             <Layout.Header.Outer noBottomBorder>
               <Layout.Header.BackButton />
-              <Layout.Header.Content>
+              <Layout.Header.Content align="left">
                 <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-                  <Layout.Header.TitleText>
+                  <Layout.Header.TitleText style={a.flex_shrink}>
                     <Trans>Atmosphere</Trans>
                   </Layout.Header.TitleText>
                   <View
                     testID="atmosphereBetaBadge"
                     style={[
+                      a.flex_shrink_0,
                       a.px_sm,
                       a.py_xs,
                       a.rounded_full,
@@ -102,13 +109,37 @@ function AtmosphereScreenInner() {
               </Layout.Header.Content>
               <Layout.Header.Slot>
                 <Button
+                  testID="atmosphereFeedbackButton"
+                  label={l`Share feedback about the Atmosphere`}
+                  accessibilityHint={l`Opens a feedback form`}
+                  color="secondary"
+                  size="small"
+                  shape="round"
+                  hitSlop={{...HITSLOP_10, right: 4}}
+                  style={a.bg_transparent}
+                  onPress={() => {
+                    ax.metric('atmosphere:feedback:open', {
+                      tab: TABS[tabMetrics.page],
+                    })
+                    ax.metric('betaFeatures:feedback:open', {
+                      betaFeatureKeys: feedbackFeatures.map(
+                        feature => feature.key,
+                      ),
+                    })
+                    feedbackDialogControl.open()
+                  }}>
+                  <ButtonIcon icon={BeakerIcon} size="lg" />
+                </Button>
+              </Layout.Header.Slot>
+              <Layout.Header.Slot>
+                <Button
                   testID="atmosphereInfoButton"
                   label={l`About the Atmosphere`}
                   accessibilityHint={l`Opens a dialog with more information about the Atmosphere`}
                   color="secondary"
                   size="small"
                   shape="round"
-                  hitSlop={HITSLOP_10}
+                  hitSlop={{...HITSLOP_10, left: 4}}
                   style={a.bg_transparent}
                   onPress={() => {
                     ax.metric('atmosphere:info:press', {})
@@ -137,6 +168,11 @@ function AtmosphereScreenInner() {
         ))}
       </Pager>
       <AboutAtmosphereDialog control={aboutDialogControl} />
+      <BetaFeaturesFeedbackDialog
+        control={feedbackDialogControl}
+        betaFeatures={feedbackFeatures}
+        description={l`Have some thoughts about the new Atmosphere screens? Share it here!`}
+      />
     </Layout.Screen>
   )
 }

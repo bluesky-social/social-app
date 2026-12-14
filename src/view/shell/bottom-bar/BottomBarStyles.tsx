@@ -13,7 +13,10 @@ export const styles = StyleSheet.create({
     paddingLeft: tokens.space.sm,
     paddingRight: tokens.space.sm,
   },
-  bottomBarWeb: a.fixed,
+  bottomBarWeb: {
+    ...a.fixed,
+    zIndex: 1,
+  },
   ctrl: {
     flex: 1,
     paddingTop: 13,

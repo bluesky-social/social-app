@@ -51,7 +51,8 @@
             "maxLength": 1000
           }
         }
-      }
+      },
+      "description": "A gallery of photos, which its items place in it in order."
     }
   },
   "$type": "com.atproto.lexicon.schema",
