@@ -641,7 +641,7 @@ index a4b9be72c453574998499d3b41bb013e05a3ba3b..a6e2fe7ed1906370ac0af26eda02a1df
           paragraphAttributes:(facebook::react::ParagraphAttributes)paragraphAttributes
                         frame:(CGRect)frame
 diff --git a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm
-index 5f9847a398faaef208c5b1ea3c507e8019c8803c..0996f41196c1aee1f051295bdb9357303eb26e5e 100644
+index 5f9847a398faaef208c5b1ea3c507e8019c8803c..c0513743172b74ac2a9687f08f46d57f8b0e648a 100644
 --- a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm
 +++ b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm
 @@ -17,11 +17,133 @@
@@ -778,7 +778,29 @@ index 5f9847a398faaef208c5b1ea3c507e8019c8803c..0996f41196c1aee1f051295bdb935730
  }
  
  static NSLineBreakMode RCTNSLineBreakModeFromEllipsizeMode(EllipsizeMode ellipsizeMode)
-@@ -63,10 +185,67 @@ - (TextMeasurement)measureAttributedString:(AttributedString)attributedString
+@@ -38,6 +160,21 @@ static NSLineBreakMode RCTNSLineBreakModeFromEllipsizeMode(EllipsizeMode ellipsi
+   }
+ }
+ 
++// Whether `value` (nil for none) is the value of `key` across the whole of `range`.
++static BOOL RCTAttributedStringHasAttributeThroughoutRange(
++    NSAttributedString *attributedString,
++    NSAttributedStringKey key,
++    id _Nullable value,
++    NSRange range)
++{
++  NSRange effectiveRange;
++  id current = [attributedString attribute:key
++                                   atIndex:range.location
++                     longestEffectiveRange:&effectiveRange
++                                   inRange:range];
++  return NSEqualRanges(effectiveRange, range) && (current == value || [current isEqual:value]);
++}
++
+ - (TextMeasurement)measureNSAttributedString:(NSAttributedString *)attributedString
+                          paragraphAttributes:(ParagraphAttributes)paragraphAttributes
+                                layoutContext:(TextLayoutContext)layoutContext
+@@ -63,10 +200,67 @@ - (TextMeasurement)measureAttributedString:(AttributedString)attributedString
                               layoutContext:(TextLayoutContext)layoutContext
                           layoutConstraints:(LayoutConstraints)layoutConstraints
  {
@@ -850,7 +872,7 @@ index 5f9847a398faaef208c5b1ea3c507e8019c8803c..0996f41196c1aee1f051295bdb935730
  }
  
  - (CGRect)drawingFrameForAttributedString:(AttributedString)attributedString
-@@ -132,10 +311,20 @@ - (void)drawAttributedString:(AttributedString)attributedString
+@@ -132,10 +326,20 @@ - (void)drawAttributedString:(AttributedString)attributedString
                         frame:(CGRect)frame
             drawHighlightPath:(void (^_Nullable)(UIBezierPath *highlightPath))block
  {
@@ -875,7 +897,28 @@ index 5f9847a398faaef208c5b1ea3c507e8019c8803c..0996f41196c1aee1f051295bdb935730
    NSLayoutManager *layoutManager = textStorage.layoutManagers.firstObject;
    NSTextContainer *textContainer = layoutManager.textContainers.firstObject;
  
-@@ -621,15 +810,16 @@ - (TextMeasurement)_measureTextStorage:(NSTextStorage *)textStorage
+@@ -344,13 +548,18 @@ - (void)processTruncatedAttributedText:(NSTextStorage *)textStorage
+                                            [layoutManager characterRangeForGlyphRange:truncatedRange
+                                                                      actualGlyphRange:nil];
+                                        if (characterRange.location > 0 && characterRange.length > 0) {
+-                                         // Remove color attributes for truncated range
++                                         // Give the truncated range the colors of the text before it. Editing the
++                                         // text storage throws its layout away, so skip colors that already match.
+                                          for (NSAttributedStringKey key in
+                                               @[ NSForegroundColorAttributeName, NSBackgroundColorAttributeName ]) {
+-                                           [textStorage removeAttribute:key range:characterRange];
+                                            id attribute = [textStorage attribute:key
+                                                                          atIndex:characterRange.location - 1
+                                                                   effectiveRange:nil];
++                                           if (RCTAttributedStringHasAttributeThroughoutRange(
++                                                   textStorage, key, attribute, characterRange)) {
++                                             continue;
++                                           }
++                                           [textStorage removeAttribute:key range:characterRange];
+                                            if (attribute != nullptr) {
+                                              [textStorage addAttribute:key value:attribute range:characterRange];
+                                            }
+@@ -621,15 +830,16 @@ - (TextMeasurement)_measureTextStorage:(NSTextStorage *)textStorage
                    CGSize attachmentSize = attachment.bounds.size;
                    CGRect glyphRect = [layoutManager boundingRectForGlyphRange:range inTextContainer:textContainer];
  
