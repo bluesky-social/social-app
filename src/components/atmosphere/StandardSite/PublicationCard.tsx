@@ -1,6 +1,7 @@
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {Image} from 'expo-image'
 import {AtUri} from '@atproto/syntax'
+import {moderateProfile, type ModerationUI} from '@bsky/sdk/moderation'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
@@ -10,6 +11,7 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
+import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
@@ -30,6 +32,7 @@ import {type ItemFocusProps} from '#/components/Gallery'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {Link} from '#/components/Link'
+import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
@@ -38,17 +41,17 @@ type PublicationView = app.bsky.embed.external.ViewArticlePublication
 type Profile = app.bsky.actor.defs.ProfileViewBasic
 
 const ICON_SIZE = 56
-/** How much the theme background washes out the logo behind the header. */
-const LOGO_BACKDROP_OVERLAY_OPACITY = 0.85
+/** How much the theme background washes out the image behind the header. */
+const BACKDROP_OVERLAY_OPACITY = 0.85
 /*
  * Blurred once when the image is decoded (and by a CSS filter on web), not
- * live, so it costs nothing while scrolling. Native blurs in the logo's own
+ * live, so it costs nothing while scrolling. Native blurs in the image's own
  * pixels (iOS at half the radius, Android capped at 25 after downsampling),
  * so it needs a much bigger radius than web's CSS pixels to look similar.
  */
-const LOGO_BACKDROP_BLUR = IS_NATIVE ? 100 : 10
-/** How far the blurred logo extends past the header, so its edges stay opaque. */
-const LOGO_BACKDROP_BLEED = 20
+const BACKDROP_BLUR = IS_NATIVE ? 100 : 10
+/** How far the blurred image extends past the header, so its edges stay opaque. */
+const BACKDROP_BLEED = 20
 
 /**
  * A publication card for the Atmosphere screens: its icon, name, author,
@@ -74,6 +77,18 @@ export function PublicationCard({
   const haptics = useHaptics()
   const headerTheme = getLegiblePublicationTheme(view)
   const author = getPublicationAuthor(view)
+  const moderationOpts = useModerationOpts()
+  const avatarModeration =
+    author && moderationOpts
+      ? moderateProfile(author, moderationOpts).ui('avatar')
+      : undefined
+  /*
+   * An avatar moderation blurs stays out of the backdrop, and so does one
+   * we can't moderate yet.
+   */
+  const backdrop =
+    view.logo ??
+    (avatarModeration && !avatarModeration.blur ? author?.avatar : undefined)
 
   return (
     <View
@@ -122,8 +137,12 @@ export function PublicationCard({
             t.atoms.bg_contrast_25,
             headerTheme && {backgroundColor: headerTheme.accent},
           ]}>
-          {!headerTheme && view.logo && <LogoBackdrop logo={view.logo} />}
-          <PublicationIcon view={view} size={ICON_SIZE} />
+          {!headerTheme && backdrop && <ImageBackdrop image={backdrop} />}
+          {!view.logo && author?.avatar ? (
+            <AuthorAvatar author={author} moderation={avatarModeration} />
+          ) : (
+            <PublicationIcon view={view} size={ICON_SIZE} />
+          )}
           <View style={[a.flex_1, a.gap_2xs]}>
             <Text
               testID="publicationTitle"
@@ -176,10 +195,11 @@ export function PublicationCard({
 }
 
 /**
- * Without publication colors, the header is the logo stretched and blurred to
- * fill it, washed out with the theme background so the text stays legible.
+ * Without publication colors, the header is the logo (or the author's avatar)
+ * stretched and blurred to fill it, washed out with the theme background so
+ * the text stays legible.
  */
-function LogoBackdrop({logo}: {logo: string}) {
+function ImageBackdrop({image}: {image: string}) {
   const t = useTheme()
 
   return (
@@ -188,20 +208,48 @@ function LogoBackdrop({logo}: {logo: string}) {
       accessible={false}
       importantForAccessibility="no-hide-descendants">
       <Image
-        source={{uri: logo}}
+        source={{uri: image}}
         contentFit="cover"
-        blurRadius={LOGO_BACKDROP_BLUR}
+        blurRadius={BACKDROP_BLUR}
         accessibilityIgnoresInvertColors
-        style={[a.absolute, {inset: -LOGO_BACKDROP_BLEED}]}
+        style={[a.absolute, {inset: -BACKDROP_BLEED}]}
       />
       <View
         style={[
           a.absolute,
           a.inset_0,
           t.atoms.bg,
-          {opacity: LOGO_BACKDROP_OVERLAY_OPACITY},
+          {opacity: BACKDROP_OVERLAY_OPACITY},
         ]}
       />
+    </View>
+  )
+}
+
+/**
+ * Stands in for a publication without a logo, squared off to match one. On
+ * Android, an avatar that should be blurred falls back to a round default
+ * avatar, which is fine for this rare case.
+ */
+function AuthorAvatar({
+  author,
+  moderation,
+}: {
+  author: Profile
+  moderation?: ModerationUI
+}) {
+  return (
+    <View>
+      <UserAvatar
+        type="user"
+        shape="square"
+        noBorder
+        size={ICON_SIZE}
+        avatar={author.avatar}
+        extraAviStyle={a.rounded_sm}
+        moderation={moderation}
+      />
+      <MediaInsetBorder opaque style={a.rounded_sm} />
     </View>
   )
 }
