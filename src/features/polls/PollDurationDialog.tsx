@@ -70,13 +70,12 @@ function DialogInner({
   const [duration, setDuration] = useState(
     'duration' in initialEnd ? initialEnd.duration : POLL_DEFAULT_DURATION,
   )
-  const [customDate, setCustomDate] = useState(() => {
-    if ('endsAt' in initialEnd) return new Date(initialEnd.endsAt)
-    // Start from the chosen duration, on the next whole minute
-    return new Date(
-      Math.ceil((openedAt + initialEnd.duration) / MINUTE) * MINUTE,
-    )
-  })
+  // Unset until the user picks a time, so it starts from the chosen preset
+  const [pickedDate, setPickedDate] = useState(() =>
+    'endsAt' in initialEnd ? new Date(initialEnd.endsAt) : undefined,
+  )
+  const customDate =
+    pickedDate ?? new Date(Math.ceil((openedAt + duration) / MINUTE) * MINUTE)
   const [isCustomInvalid, setIsCustomInvalid] = useState(false)
 
   const onDone = () => {
@@ -125,7 +124,7 @@ function DialogInner({
             <EndDatePicker
               value={customDate}
               onChange={date => {
-                setCustomDate(date)
+                setPickedDate(date)
                 setIsCustomInvalid(false)
               }}
               minimumDate={new Date(openedAt + POLL_MIN_DURATION)}
