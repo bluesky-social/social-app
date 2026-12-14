@@ -2,7 +2,10 @@ import {
   forwardRef,
   useCallback,
   useContext,
+  useEffect,
+  useEffectEvent,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -27,13 +30,17 @@ import {RemoveScrollBar} from 'react-remove-scroll-bar'
 
 import {logger} from '#/logger'
 import {useA11y} from '#/state/a11y'
-import {useDialogStateControlContext} from '#/state/dialogs'
+import {
+  useDialogStateContext,
+  useDialogStateControlContext,
+} from '#/state/dialogs'
 import {type ListMethods} from '#/view/com/util/List'
 import {atoms as a, flatten, useBreakpoints, useTheme, web} from '#/alf'
 import {Button, ButtonIcon} from '#/components/Button'
-import {Context} from '#/components/Dialog/context'
+import {Context, useQueuedOpen} from '#/components/Dialog/context'
 import {
   type DialogControlProps,
+  type DialogControlRefProps,
   type DialogInnerProps,
   type DialogOuterProps,
 } from '#/components/Dialog/types'
@@ -52,18 +59,60 @@ export const WEB_DIALOG_HEIGHT = '80vh'
 const stopPropagation = (e: any) => e.stopPropagation()
 const preventDefault = (e: any) => e.preventDefault()
 
-export function Outer({
+/**
+ * Renders nothing until the first `control.open()`, then mounts the dialog
+ * and keeps it mounted. Feed rows render several dialogs each, and almost all
+ * of them are never opened.
+ */
+export function Outer(props: React.PropsWithChildren<DialogOuterProps>) {
+  const {control, onClose} = props
+  const body = useRef<DialogControlRefProps>(null)
+  const [hasBeenOpened, setHasBeenOpened] = useState(false)
+
+  useImperativeHandle(
+    control.ref,
+    () => ({
+      open: options => {
+        if (body.current) {
+          body.current.open(options)
+        } else {
+          setHasBeenOpened(true)
+        }
+      },
+      close: cb => {
+        if (body.current) {
+          body.current.close(cb)
+          return
+        }
+        // Matches closing the body while it's closed
+        if (typeof cb === 'function') setTimeout(cb)
+        onClose?.()
+      },
+    }),
+    [onClose],
+  )
+  useQueuedOpen(control)
+
+  if (!hasBeenOpened) return null
+  return <OuterBody {...props} handleRef={body} />
+}
+
+function OuterBody({
   children,
   control,
   onOpen,
   onClose,
   preventDismiss = false,
   webOptions,
-}: React.PropsWithChildren<DialogOuterProps>) {
+  handleRef,
+}: React.PropsWithChildren<DialogOuterProps> & {
+  handleRef: React.Ref<DialogControlRefProps>
+}) {
   const {_} = useLingui()
   const {gtMobile} = useBreakpoints()
   const [isOpen, setIsOpen] = useState(false)
   const {setDialogIsOpen} = useDialogStateControlContext()
+  const {activeDialogs} = useDialogStateContext()
 
   const open = useCallback(() => {
     onOpen?.()
@@ -121,13 +170,25 @@ export function Outer({
   )
 
   useImperativeHandle(
-    control.ref,
+    handleRef,
     () => ({
       open,
       close,
     }),
     [close, open],
   )
+
+  const openInitially = useEffectEvent(() => open())
+  useLayoutEffect(() => openInitially(), [])
+
+  // Lets `closeAllDialogs` close this while it's open
+  useEffect(() => {
+    const id = control.id
+    activeDialogs.current.set(id, control.ref)
+    return () => {
+      activeDialogs.current.delete(id)
+    }
+  }, [activeDialogs, control.id, control.ref])
 
   const context = useMemo(
     () => ({

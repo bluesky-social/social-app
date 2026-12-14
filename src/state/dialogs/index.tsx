@@ -15,10 +15,10 @@ import {IS_WEB} from '#/env'
 
 interface IDialogContext {
   /**
-   * The currently active `useDialogControl` hooks.
+   * The handles of the mounted web `Dialog.Outer`s, by control ID.
    */
   activeDialogs: React.MutableRefObject<
-    Map<string, React.MutableRefObject<DialogControlRefProps>>
+    Map<string, React.RefObject<DialogControlRefProps | null>>
   >
   /**
    * The currently open dialogs, referenced by their IDs, generated from
@@ -66,7 +66,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
   const {disableScope, enableScope} = useHotkeysContext()
 
   const activeDialogs = useRef<
-    Map<string, React.MutableRefObject<DialogControlRefProps>>
+    Map<string, React.RefObject<DialogControlRefProps | null>>
   >(new Map())
   const openDialogs = useRef<Set<string>>(new Set())
 
@@ -74,7 +74,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
     if (IS_WEB) {
       openDialogs.current.forEach(id => {
         const dialog = activeDialogs.current.get(id)
-        if (dialog) dialog.current.close()
+        dialog?.current?.close()
       })
 
       return openDialogs.current.size > 0
