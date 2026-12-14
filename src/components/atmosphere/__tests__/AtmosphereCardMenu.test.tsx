@@ -68,6 +68,7 @@ jest.mock('expo-clipboard', () => ({
   setStringAsync: (value: string) => mockSetString(value),
 }))
 jest.mock('#/components/Toast', () => ({show: jest.fn()}))
+jest.mock('#/components/AvatarStack', () => ({AvatarStack: () => null}))
 jest.mock('#/components/icons/Clipboard', () => ({
   Clipboard_Stroke2_Corner2_Rounded: () => null,
 }))

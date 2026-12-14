@@ -1,20 +1,17 @@
-import {View} from 'react-native'
-import {useReducedMotion} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
 import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, useTheme, web} from '#/alf'
+import {
+  ACTION_PILL_HIT_SLOP,
+  ActionPill,
+} from '#/components/atmosphere/ActionPill'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
 import {Button} from '#/components/Button'
 import {HoverTooltip} from '#/components/HoverTooltip'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/ArrowShareRight'
 import * as Menu from '#/components/Menu'
-import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-
-/** Matches the favorite/recommend button's background and hit target. */
-const BUTTON_BG_PADDING = 6
 
 /** A card's sharing actions, separate from its overflow menu. */
 export function AtmosphereShareMenu({item}: {item: {uri: string}}) {
@@ -44,9 +41,10 @@ export function AtmosphereShareMenu({item}: {item: {uri: string}}) {
               {...props}
               testID="atmosphereShareMenuTrigger"
               label={triggerLabel}
-              hitSlop={BUTTON_BG_PADDING}>
+              hitSlop={ACTION_PILL_HIT_SLOP}>
               {({hovered, focused, pressed}) => (
-                <SharePill
+                <ActionPill
+                  icon={ShareIcon}
                   count={count}
                   hovered={hovered || focused || pressed}
                 />
@@ -61,47 +59,5 @@ export function AtmosphereShareMenu({item}: {item: {uri: string}}) {
         {dialog}
       </AppThemeProvider>
     </Menu.Root>
-  )
-}
-
-/** Uses the like button's layout, including space for a future count. */
-function SharePill({count, hovered}: {count?: string; hovered: boolean}) {
-  const t = useTheme()
-  const reducedMotion = useReducedMotion()
-  const color = hovered
-    ? t.palette.primary_700
-    : t.atoms.text_contrast_medium.color
-
-  return (
-    <View style={[a.relative, a.flex_row, a.align_center, a.gap_xs]}>
-      <View
-        style={[
-          a.absolute,
-          a.rounded_full,
-          {
-            top: -BUTTON_BG_PADDING,
-            bottom: -BUTTON_BG_PADDING,
-            left: -BUTTON_BG_PADDING,
-            right: count ? -(BUTTON_BG_PADDING + 4) : -BUTTON_BG_PADDING,
-          },
-          !reducedMotion &&
-            web([a.transition_color, a.transition_timing_default]),
-          hovered && {backgroundColor: t.palette.primary_50},
-        ]}
-      />
-      <View>
-        <ShareIcon size="sm" fill={color} />
-      </View>
-      {count && (
-        <Text
-          style={[
-            a.text_sm,
-            a.font_medium,
-            {color, fontVariant: ['tabular-nums']},
-          ]}>
-          {count}
-        </Text>
-      )}
-    </View>
   )
 }

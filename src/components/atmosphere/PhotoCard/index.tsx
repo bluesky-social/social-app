@@ -22,7 +22,6 @@ import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
-import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
@@ -156,19 +155,15 @@ export function PhotoCard({
                 {caption}
               </Text>
             )}
-            <View style={[a.flex_row, a.align_center, a.gap_lg]}>
-              <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-                <LikeButton
-                  view={view}
-                  kind="favorite"
-                  testID="photoCardFavorite"
-                />
-                <KnownLikers view={view} />
-              </View>
+            <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+              <LikeButton
+                view={view}
+                kind="favorite"
+                testID="photoCardFavorite"
+              />
               <AtmosphereShareMenu item={view} />
               <AtmosphereCardMenu
                 inline
-                transparent
                 type="photo"
                 item={view}
                 reportableTypes={[social.grain.gallery.$type]}

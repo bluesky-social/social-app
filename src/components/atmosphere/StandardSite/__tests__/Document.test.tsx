@@ -68,9 +68,6 @@ jest.mock(
   }),
 )
 jest.mock('#/components/Menu', () => ({}))
-jest.mock('#/components/atmosphere/Likes/KnownLikers', () => ({
-  KnownLikers: () => null,
-}))
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
 }))

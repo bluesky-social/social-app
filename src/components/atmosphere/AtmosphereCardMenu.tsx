@@ -65,7 +65,6 @@ export function AtmosphereCardMenu({
   author,
   focusProps,
   inline = false,
-  transparent = false,
   includeSharing = type === 'publication' || type === 'livestream',
   offsetY = 0,
   offsetX = 0,
@@ -91,8 +90,6 @@ export function AtmosphereCardMenu({
    * pinned to the card's top-right corner. The offsets are then ignored.
    */
   inline?: boolean
-  /** Only shows the dots at rest, with a background on hover or press. */
-  transparent?: boolean
   /**
    * Starts the menu with the share actions. Defaults to on for cards without
    * their own share button: publications and livestreams.
@@ -241,8 +238,6 @@ export function AtmosphereCardMenu({
               size="tiny"
               shape="round"
               color="secondary"
-              variant="ghost"
-              style={transparent && a.bg_transparent}
               hitSlop={8}
               tabIndex={focusProps?.tabIndex}
               onFocus={() => {

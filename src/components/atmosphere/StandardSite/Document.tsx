@@ -13,7 +13,6 @@ import {AppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {getAssociatedProfile} from '#/components/atmosphere/content'
-import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
 import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
 import {
   toSubscribableView,
@@ -184,11 +183,13 @@ export function Document({
           )}
         </View>
       )}
-      <View style={[a.flex_row, a.align_center, a.gap_lg, a.px_lg, a.py_sm]}>
-        <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-          <LikeButton view={view} kind="recommend" testID="documentRecommend" />
-          <KnownLikers view={view} leadingProfiles={recommenders?.actors} />
-        </View>
+      <View style={[a.flex_row, a.align_center, a.gap_sm, a.px_lg, a.py_md]}>
+        <LikeButton
+          view={view}
+          kind="recommend"
+          testID="documentRecommend"
+          leadingProfiles={recommenders?.actors}
+        />
         <AtmosphereShareMenu item={view} />
         <View style={a.ml_auto}>
           <DocumentMenu view={view} author={author} />
