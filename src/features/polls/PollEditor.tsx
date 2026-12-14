@@ -5,6 +5,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {countGraphemes, splitGraphemes} from 'unicode-segmenter/grapheme'
 
 import {isIMEComposing} from '#/lib/ime'
+import {formatDateTime} from '#/lib/strings/time'
 import {useA11y} from '#/state/a11y'
 import {textInputWebEmitter} from '#/view/com/composer/text-input/textInputWebEmitter'
 import {atoms as a, useTheme} from '#/alf'
@@ -166,7 +167,7 @@ export function PollEditor({
               <Trans>
                 Poll ends{' '}
                 <Text style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
-                  {i18n.date(poll.end.endsAt, {
+                  {formatDateTime(i18n, poll.end.endsAt, {
                     dateStyle: 'medium',
                     timeStyle: 'short',
                   })}

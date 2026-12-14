@@ -78,8 +78,11 @@ function DialogInner({
   const onDone = () => {
     let end: PollEnd
     if (choice === CUSTOM) {
-      // Checked against the time now, in case the dialog was open a while
-      if (!isPollEndDateValid(customDate, Date.now())) {
+      /*
+       * Checked against the same range as the picker, so its earliest time
+       * stays valid. Android's time dialog has no range of its own.
+       */
+      if (!isPollEndDateValid(customDate, openedAt)) {
         setIsCustomInvalid(true)
         return
       }
