@@ -55,7 +55,7 @@ index a4b9be7..a6e2fe7 100644
           paragraphAttributes:(facebook::react::ParagraphAttributes)paragraphAttributes
                         frame:(CGRect)frame
 diff --git a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm
-index 5f9847a..d10506f 100644
+index 0814305..8e58945 100644
 --- a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm
 +++ b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm
 @@ -17,11 +17,133 @@
@@ -289,6 +289,26 @@ index 5f9847a..d10506f 100644
    NSLayoutManager *layoutManager = textStorage.layoutManagers.firstObject;
    NSTextContainer *textContainer = layoutManager.textContainers.firstObject;
  
+@@ -318,6 +507,19 @@ - (void)drawAttributedString:(AttributedString)attributedString
+ 
+     block(highlightPath);
+   }
++
++  // [Bluesky] Tearing down a text storage is about a fifth of a draw, and
++  // nothing on the main thread needs it any more.
++  static dispatch_queue_t releaseQueue = dispatch_queue_create(
++      "com.facebook.react.TextLayoutRelease",
++      dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL_WITH_AUTORELEASE_POOL, QOS_CLASS_UTILITY, 0));
++  __block NSTextStorage *releasedTextStorage = textStorage;
++  textStorage = nil;
++  layoutManager = nil;
++  textContainer = nil;
++  dispatch_async(releaseQueue, ^{
++    releasedTextStorage = nil;
++  });
+ }
+ 
+ - (void)processTruncatedAttributedText:(NSTextStorage *)textStorage
 diff --git a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.h b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.h
 index ce564b0..c842534 100644
 --- a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.h

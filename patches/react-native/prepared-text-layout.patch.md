@@ -25,6 +25,9 @@ this only on Android.
 - Layouts are handed out once, so only one thread uses a text storage at a
   time. Unused ones (text that is never drawn) are evicted oldest-first, with
   at most 512 texts kept per kind.
+- After drawing, the text storage is released on a background queue. Tearing
+  it down was about a fifth of the draw's main-thread time (12ms per 20s feed
+  scroll on an iPhone 14).
 - Measured layouts are never reused for `adjustsFontSizeToFit`, whose font size
   depends on the final frame.
 
