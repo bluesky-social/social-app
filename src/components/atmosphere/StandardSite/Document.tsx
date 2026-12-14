@@ -16,13 +16,11 @@ import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {
   toSubscribableView,
   useAtmosphereLike,
-  useAtmosphereLiked,
 } from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {getLegiblePublicationTheme} from '#/components/atmosphere/StandardSite/utils'
 import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
-import {CheckThick_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {InlineLinkText, Link} from '#/components/Link'
@@ -158,8 +156,14 @@ export function Document({
           )}
         </View>
       )}
-      {((hasImage && !!view.title) || !!view.description.trim()) && (
+      {((hasImage && (!!view.publisher || !!view.title)) ||
+        !!view.description.trim()) && (
         <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
+          {hasImage && view.publisher && (
+            <View style={[a.pb_2xs]}>
+              <PublicationHeader publication={view.publisher} author={author} />
+            </View>
+          )}
           {hasImage && !!view.title && (
             <InlineLinkText
               {...linkProps}
@@ -193,29 +197,6 @@ export function Document({
           <DocumentMenu view={view} author={author} />
         </View>
       </View>
-      {hasImage && view.publisher && (
-        <View
-          testID="documentPublicationBar"
-          style={[
-            a.mx_sm,
-            a.mb_sm,
-            a.p_sm,
-            a.rounded_md,
-            a.border,
-            t.atoms.bg_contrast_25,
-            t.atoms.border_contrast_low,
-            headerTheme && {
-              backgroundColor: headerTheme.accent,
-              borderColor: headerTheme.accent,
-            },
-          ]}>
-          <PublicationHeader
-            publication={view.publisher}
-            author={author}
-            theme={headerTheme}
-          />
-        </View>
-      )}
     </View>
   )
 }
@@ -284,8 +265,8 @@ export function DocumentMenu({
 }
 
 /**
- * The publication's icon and name, which opens the publication, and a byline
- * with the author's linked handle.
+ * The publication on one line: its icon and name, which open the
+ * publication, then the author's linked handle.
  */
 function PublicationHeader({
   publication,
@@ -294,7 +275,7 @@ function PublicationHeader({
 }: {
   publication: app.bsky.embed.external.ViewArticlePublication
   author?: app.bsky.actor.defs.ProfileViewBasic
-  /** Validated publication colors for the header and its subscribed pill. */
+  /** Validated publication colors, when on a publication-colored header. */
   theme?: ReturnType<typeof getLegiblePublicationTheme>
 }) {
   const {t: l} = useLingui()
@@ -303,6 +284,30 @@ function PublicationHeader({
   const onAuthorPress = useCardAuthorPress()
   const color = theme?.accentForeground
   const handle = author && sanitizeHandle(author.handle, '@')
+  const publicationLabel = l({
+    message: `Open publication: ${publication.title}`,
+    comment:
+      'Accessibility label for a link to the publication an article was published in. {title} is its name, written by its author.',
+  })
+  const publicationLink = (
+    <InlineLinkText
+      testID="documentPublication"
+      to={publication.uri}
+      shouldProxy
+      onPress={() => logPress('publication')}
+      disableMismatchWarning
+      label={publicationLabel}
+      emoji
+      style={[
+        a.text_sm,
+        a.font_bold,
+        a.leading_snug,
+        t.atoms.text,
+        color && {color},
+      ]}>
+      {publication.title}
+    </InlineLinkText>
+  )
   const authorLink = author && handle && (
     <InlineLinkText
       testID="documentAuthor"
@@ -310,19 +315,14 @@ function PublicationHeader({
       onPress={() => onAuthorPress(author.did)}
       label={l`View profile of ${handle}`}
       style={[
-        a.text_xs,
-        a.leading_tight,
+        a.text_sm,
+        a.leading_snug,
         t.atoms.text_contrast_medium,
         color && {color},
       ]}>
       {handle}
     </InlineLinkText>
   )
-  const publicationLabel = l({
-    message: `Open publication: ${publication.title}`,
-    comment:
-      'Accessibility label for a link to the publication an article was published in. {title} is its name, written by its author.',
-  })
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
@@ -333,115 +333,26 @@ function PublicationHeader({
         onPress={() => logPress('publication')}
         label={publicationLabel}
         accessibilityHint=""
-        style={[a.flex_shrink_0, a.rounded_sm]}>
-        <PublicationIcon view={publication} size={36} />
+        style={[a.flex_shrink_0, a.rounded_xs]}>
+        <PublicationIcon view={publication} size={20} />
       </Link>
-      <View style={[a.flex_1, a.gap_2xs, {minWidth: 0}]}>
-        <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-          <Text
-            emoji
-            numberOfLines={1}
-            style={[
-              a.flex_1,
-              a.text_sm,
-              a.leading_tight,
-              t.atoms.text_contrast_medium,
-              color && {color},
-            ]}>
-            <Trans comment="The publication an article is from. The publication name links to its website.">
-              From:{' '}
-              <InlineLinkText
-                testID="documentPublication"
-                to={publication.uri}
-                shouldProxy
-                onPress={() => logPress('publication')}
-                disableMismatchWarning
-                label={publicationLabel}
-                emoji
-                style={[
-                  a.text_sm,
-                  a.font_bold,
-                  a.leading_tight,
-                  t.atoms.text,
-                  color && {color},
-                ]}>
-                {publication.title}
-              </InlineLinkText>
-            </Trans>
-          </Text>
-          <SubscribedPill publication={publication} theme={theme} />
-        </View>
-        {authorLink && (
-          <Text
-            numberOfLines={1}
-            style={[
-              a.text_xs,
-              a.leading_tight,
-              t.atoms.text_contrast_medium,
-              color && {color},
-            ]}>
-            <Trans comment="Under the name of the publication an article was published in. The handle links to the author's profile.">
-              by {authorLink}
-            </Trans>
-          </Text>
-        )}
-      </View>
-    </View>
-  )
-}
-
-/** Marks a publication the viewer subscribes to, including optimistically. */
-function SubscribedPill({
-  publication,
-  theme,
-}: {
-  publication: app.bsky.embed.external.ViewArticlePublication
-  /** The pill inverts the surrounding publication colors when available. */
-  theme?: ReturnType<typeof getLegiblePublicationTheme>
-}) {
-  const t = useTheme()
-  const isSubscribed = useAtmosphereLiked(
-    toSubscribableView(publication),
-    'subscribe',
-  )
-  if (!isSubscribed) return null
-
-  return (
-    <View
-      testID="documentSubscribedPill"
-      style={[
-        a.flex_row,
-        a.flex_shrink_0,
-        a.align_center,
-        a.gap_2xs,
-        {paddingHorizontal: 6},
-      ]}>
-      {/*
-       * The background extends past the text vertically without taking up
-       * space, so the pill doesn't push the byline down.
-       */}
-      <View
-        style={[
-          a.absolute,
-          a.rounded_xs,
-          {top: -2, bottom: -2, left: 0, right: 0},
-          {backgroundColor: theme?.accentForeground ?? t.palette.primary_100},
-        ]}
-      />
-      {/* A View, unlike a bare icon, paints above the background on web. */}
-      <View>
-        <CheckIcon size="2xs" fill={theme?.accent ?? t.palette.primary_700} />
-      </View>
       <Text
+        emoji
+        numberOfLines={1}
         style={[
-          a.text_2xs,
-          a.font_semi_bold,
-          a.leading_tight,
-          {color: theme?.accent ?? t.palette.primary_700},
+          a.flex_shrink,
+          a.text_sm,
+          a.leading_snug,
+          t.atoms.text_contrast_medium,
+          color && {color},
         ]}>
-        <Trans comment="Next to the name of a publication the viewer subscribes to">
-          Subscribed
-        </Trans>
+        {authorLink ? (
+          <Trans comment="The publication an article is from, then its author, e.g. “Field Notes by @alice.com”. The publication name links to its website and the handle to the author’s profile.">
+            {publicationLink} by {authorLink}
+          </Trans>
+        ) : (
+          publicationLink
+        )}
       </Text>
     </View>
   )

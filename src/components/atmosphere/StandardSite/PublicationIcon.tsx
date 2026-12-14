@@ -7,7 +7,7 @@ import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
 import {type app} from '#/lexicons'
 
-/** Below this size, the standard corner radius looks too round. */
+/** Below this size, the standard corner radius and initial look too big. */
 const SMALL_SIZE = 28
 
 export function PublicationIcon({
@@ -47,7 +47,7 @@ export function PublicationIcon({
       <Text
         emoji
         style={[
-          a.text_xl,
+          size < SMALL_SIZE ? a.text_xs : a.text_xl,
           a.font_bold,
           {color: theme?.accentForeground ?? t.atoms.text_inverted.color},
         ]}>

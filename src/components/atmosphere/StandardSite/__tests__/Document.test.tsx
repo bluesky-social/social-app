@@ -56,7 +56,6 @@ jest.mock('#/components/atmosphere/LikeButton', () => ({
 jest.mock('#/components/atmosphere/LikeButton/useAtmosphereLike', () => ({
   toSubscribableView: () => ({}),
   useAtmosphereLike: () => ({canLike: false}),
-  useAtmosphereLiked: () => false,
 }))
 jest.mock(
   '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
@@ -67,9 +66,6 @@ jest.mock(
 jest.mock('#/components/Menu', () => ({}))
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
-}))
-jest.mock('#/components/icons/Check', () => ({
-  CheckThick_Stroke2_Corner0_Rounded: () => null,
 }))
 jest.mock('#/components/MediaInsetBorder', () => ({
   MediaInsetBorder: () => null,
@@ -155,12 +151,12 @@ it.each([
     )
 
     expect(!!queryByTestId('documentImage')).toBe(hasImage)
-    expect(!!queryByTestId('documentPublicationBar')).toBe(hasImage)
+    expect(!!queryByTestId('documentPublication')).toBe(true)
     expect(!!queryByTestId('documentGeneratedHeader')).toBe(!hasImage)
   },
 )
 
-it('names the author under the publication', () => {
+it('names the author after the publication', () => {
   render(
     <Document
       view={{
@@ -171,7 +167,11 @@ it('names the author under the publication', () => {
     />,
   )
 
+  expect(screen.getByTestId('documentPublication')).toHaveTextContent(
+    'Publication',
+  )
   // sanitizeHandle wraps the handle in bidi isolation marks.
-  expect(screen.getByText(/^by \W*@riley\.test\W*$/)).toBeTruthy()
-  expect(screen.getByTestId('documentAuthor')).toBeTruthy()
+  expect(screen.getByTestId('documentAuthor')).toHaveTextContent(
+    /^\W*@riley\.test\W*$/,
+  )
 })
