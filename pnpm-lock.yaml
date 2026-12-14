@@ -180,6 +180,7 @@ patchedDependencies:
   '@expo/cli@58.1.19': e1e6ca6311d03c9e5605eb2a37ba850af9cca678b6cd0b504cd4c693375f3ceb
   '@expo/ui@58.0.27': 3e6884e1927a7eff54d03896b4b4bc236eae84732f4d45c2f0c8fa6e3907a913
   '@formatjs/bigdecimal@0.2.5': 53afe18a845c1469b8b9002a460582559dfd52f502bc66a0f4c05662c2619291
+  '@react-native/normalize-colors@0.88.1': bc609505dc2056ed7a13bfd0f5cc7a3ad24a42751c7d1ab79af14b3f172a8b03
   '@sentry/expo-upload-sourcemaps@8.26.0': 81bbee7250f54e9a4b55178d83bf9c2985336991795f702e31987edb1d3ec3d6
   expo-image@58.0.18: 16e974b2deb7820b51fbc11474eb11c53607125ce4f397905b4a814f348a4f24
   expo-modules-core@58.0.30: fceed08efd7dabd9c8190f781060a00d776779d0154c46eddeeee7df090b3403
@@ -11770,7 +11771,7 @@ snapshots:
       '@expo/config-types': 58.0.3
       '@expo/image-utils': 0.12.6(@typescript/typescript6@6.0.2)(supports-color@8.1.1)
       '@expo/json-file': 11.2.1
-      '@react-native/normalize-colors': 0.88.1
+      '@react-native/normalize-colors': 0.88.1(patch_hash=bc609505dc2056ed7a13bfd0f5cc7a3ad24a42751c7d1ab79af14b3f172a8b03)
       debug: 4.4.3(supports-color@8.1.1)
       expo-modules-autolinking: 58.0.17(@typescript/typescript6@6.0.2)(supports-color@8.1.1)
       resolve-from: 5.0.0
@@ -13553,7 +13554,7 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@react-native/normalize-colors@0.88.1': {}
+  '@react-native/normalize-colors@0.88.1(patch_hash=bc609505dc2056ed7a13bfd0f5cc7a3ad24a42751c7d1ab79af14b3f172a8b03)': {}
 
   '@react-native/typescript-config@0.88.1': {}
 
@@ -16035,7 +16036,7 @@ snapshots:
 
   expo-system-ui@58.0.7(expo@58.0.23)(react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
-      '@react-native/normalize-colors': 0.88.1
+      '@react-native/normalize-colors': 0.88.1(patch_hash=bc609505dc2056ed7a13bfd0f5cc7a3ad24a42751c7d1ab79af14b3f172a8b03)
       debug: 4.4.3(supports-color@8.1.1)
       expo: 58.0.23(patch_hash=928cb4167c53b38ce825fa72af267d9faa046b83e189c8cbee672a7d45c2f089)(14d163d932d0138c443e43cedfd92f63)
       react-native: 0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
@@ -18722,7 +18723,7 @@ snapshots:
   react-native-web@0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:
       '@babel/runtime': 7.29.2
-      '@react-native/normalize-colors': 0.88.1
+      '@react-native/normalize-colors': 0.88.1(patch_hash=bc609505dc2056ed7a13bfd0f5cc7a3ad24a42751c7d1ab79af14b3f172a8b03)
       fbjs: 3.0.5
       inline-style-prefixer: 7.0.1
       memoize-one: 6.0.0
@@ -18773,7 +18774,7 @@ snapshots:
       '@react-native/codegen': 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))
       '@react-native/community-cli-plugin': 0.88.1(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1)
       '@react-native/gradle-plugin': 0.88.1
-      '@react-native/normalize-colors': 0.88.1
+      '@react-native/normalize-colors': 0.88.1(patch_hash=bc609505dc2056ed7a13bfd0f5cc7a3ad24a42751c7d1ab79af14b3f172a8b03)
       '@react-native/virtualized-lists': 0.88.1(@types/react@19.3.0)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       anser: 1.4.10
       ansi-regex: 5.0.1
