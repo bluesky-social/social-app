@@ -7,7 +7,6 @@ import {moderateProfile} from '@bsky/sdk/moderation'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
-import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
@@ -20,6 +19,7 @@ import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {
   getAssociatedProfile,
   getGalleryImages,
+  getProfileName,
 } from '#/components/atmosphere/content'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
@@ -51,6 +51,7 @@ export function PhotoCard({
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
   const images = getGalleryImages(view)
+  const moderationOpts = useModerationOpts()
   const author = getAssociatedProfile(view.associatedProfiles)
   const caption = view.description.trim() || view.title
   const photoCount = Math.max(images.length, view.photoCount ?? 0)
@@ -97,11 +98,15 @@ export function PhotoCard({
         <Link
           {...linkProps}
           testID="photoCardLink"
-          label={
-            images[0].alt
-              ? `${images[0].alt}, ${photosLabel}`
-              : `${galleryLabel}, ${photosLabel}`
-          }
+          // The card is one link, so its label carries the author and caption too.
+          label={[
+            images[0].alt || galleryLabel,
+            photosLabel,
+            getProfileName(author, moderationOpts),
+            caption,
+          ]
+            .filter(Boolean)
+            .join(', ')}
           style={[a.absolute, a.inset_0]}>
           <View testID="photoCardCover" style={[a.absolute, a.inset_0]}>
             <Image
@@ -276,10 +281,7 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
     ? moderateProfile(profile, moderationOpts)
     : undefined
   const handle = sanitizeHandle(profile.handle, '@')
-  const name = sanitizeDisplayName(
-    profile.displayName || sanitizeHandle(profile.handle),
-    moderation?.ui('displayName'),
-  )
+  const name = getProfileName(profile, moderationOpts)
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>

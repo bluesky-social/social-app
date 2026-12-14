@@ -1,5 +1,8 @@
 import {type $Typed} from '@atproto/lex'
+import {moderateProfile, type ModerationOpts} from '@bsky/sdk/moderation'
 
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
+import {sanitizeHandle} from '#/lib/strings/handles'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
@@ -22,6 +25,19 @@ export function getAssociatedProfile(
   return bsky.matches(app.bsky.actor.defs.profileViewBasic, profile)
     ? profile
     : undefined
+}
+
+/** A profile's display name, or its handle, as moderation allows. */
+export function getProfileName(
+  profile: app.bsky.actor.defs.ProfileViewBasic,
+  moderationOpts: ModerationOpts | undefined,
+) {
+  return sanitizeDisplayName(
+    profile.displayName || sanitizeHandle(profile.handle),
+    moderationOpts
+      ? moderateProfile(profile, moderationOpts).ui('displayName')
+      : undefined,
+  )
 }
 
 /** The most images a gallery card shows from one gallery. */

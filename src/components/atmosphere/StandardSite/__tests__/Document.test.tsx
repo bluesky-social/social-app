@@ -36,13 +36,15 @@ jest.mock('#/components/Link', () => {
     children,
     onLongPress,
     testID,
+    label,
   }: {
     children: React.ReactNode
     onLongPress?: () => void
     testID?: string
+    label: string
   }) => {
     if (onLongPress) mockLongPresses.push(onLongPress)
-    return createElement(View, {testID}, children)
+    return createElement(View, {testID, accessibilityLabel: label}, children)
   }
   return {Link: MockLink}
 })
@@ -188,6 +190,24 @@ it.each([view.image, undefined])(
     )
   },
 )
+
+it('labels the card link with its publication, author and description', () => {
+  render(
+    <Document
+      view={{
+        ...view,
+        description: 'A description',
+        associatedProfiles: [{did: 'did:plc:author', handle: 'riley.test'}],
+        publisher,
+      }}
+    />,
+  )
+
+  // sanitizeHandle wraps the handle in bidi isolation marks.
+  expect(screen.getByTestId('documentLink').props.accessibilityLabel).toMatch(
+    /^Title, Publication by \W*@riley\.test\W*, A description$/,
+  )
+})
 
 it('leaves out the author without a publication by default', () => {
   render(

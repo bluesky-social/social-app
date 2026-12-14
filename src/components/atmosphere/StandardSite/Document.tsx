@@ -5,7 +5,6 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
 import {shareUrl} from '#/lib/sharing'
-import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
@@ -14,7 +13,10 @@ import {atoms as a, useTheme} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
-import {getAssociatedProfile} from '#/components/atmosphere/content'
+import {
+  getAssociatedProfile,
+  getProfileName,
+} from '#/components/atmosphere/content'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {
   toSubscribableView,
@@ -75,8 +77,8 @@ export function Document({
   const {t: l} = useLingui()
   const t = useTheme()
   const haptics = useHaptics()
+  const moderationOpts = useModerationOpts()
   const author = getAssociatedProfile(view.associatedProfiles)
-  const label = view.title || l`Open link to ${toNiceDomain(view.uri)}`
   const hasImage = variant !== 'compact' && !!view.image
   const headerTheme =
     view.publisher && getLegiblePublicationTheme(view.publisher)
@@ -88,6 +90,23 @@ export function Document({
     view.publisher &&
     (getPublicationAuthor(view.publisher) ?? getPublicationAuthor(view))
   const bylineAuthor = enableAuthorBylineFallback ? author : undefined
+  const handle = author && sanitizeHandle(author.handle, '@')
+  // The card is one link, so its label carries the text a screen reader would otherwise skip.
+  const label = [
+    view.title || l`Open link to ${toNiceDomain(view.uri)}`,
+    view.publisher
+      ? handle
+        ? l({
+            message: `${view.publisher.title} by ${handle}`,
+            comment:
+              'Screen reader text for the publication an article is from, then its author, e.g. “Field Notes by @alice.com”.',
+          })
+        : view.publisher.title
+      : bylineAuthor && getProfileName(bylineAuthor, moderationOpts),
+    view.description.trim(),
+  ]
+    .filter(Boolean)
+    .join(', ')
 
   return (
     <View
@@ -370,10 +389,7 @@ function AuthorHeader({
   const moderation = moderationOpts
     ? moderateProfile(author, moderationOpts)
     : undefined
-  const name = sanitizeDisplayName(
-    author.displayName || sanitizeHandle(author.handle),
-    moderation?.ui('displayName'),
-  )
+  const name = getProfileName(author, moderationOpts)
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>

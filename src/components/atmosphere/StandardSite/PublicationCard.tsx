@@ -74,6 +74,21 @@ export function PublicationCard({
   const haptics = useHaptics()
   const headerTheme = getLegiblePublicationTheme(view)
   const author = getPublicationAuthor(view)
+  const subscribers = useSubscribers(view)
+  // The card is one link, so its label carries the text a screen reader would otherwise skip.
+  const label = [
+    view.title ? l`View ${view.title}` : l`View publication`,
+    author &&
+      l({
+        message: `by ${sanitizeHandle(author.handle, '@')}`,
+        comment:
+          'Screen reader text for who writes a publication, after its name, e.g. “by @alice.com”.',
+      }),
+    view.description?.trim(),
+    subscribers.summary,
+  ]
+    .filter(Boolean)
+    .join(', ')
   const moderationOpts = useModerationOpts()
   const avatarModeration =
     author && moderationOpts
@@ -106,7 +121,7 @@ export function PublicationCard({
         tabIndex={focusProps?.tabIndex}
         to={view.uri}
         shouldProxy
-        label={view.title ? l`View ${view.title}` : l`View publication`}
+        label={label}
         accessibilityHint=""
         onPress={() => {
           haptics.tap()
@@ -163,7 +178,7 @@ export function PublicationCard({
               {view.description}
             </Text>
           )}
-          <Subscribers view={view} />
+          <Subscribers {...subscribers} />
         </View>
 
         {!preview && <ActionButton.RowSpacer style={[a.p_md, a.mt_auto]} />}
@@ -250,12 +265,12 @@ function Byline({
 }
 
 /**
- * Up to three subscribers' avatars, preferring people the viewer follows,
- * then the total and how many of them the viewer follows.
+ * Up to three subscribers to show, preferring people the viewer follows, and
+ * the total and how many of them the viewer follows, e.g. "31 subscribers · 2
+ * you follow".
  */
-function Subscribers({view}: {view: PublicationView}) {
+function useSubscribers(view: PublicationView) {
   const {t: l, i18n} = useLingui()
-  const t = useTheme()
   const moderationOpts = useModerationOpts()
   const {currentAccount} = useSession()
   const count = useAtmosphereLikeCount(toSubscribableView(view), 'subscribe')
@@ -271,9 +286,7 @@ function Subscribers({view}: {view: PublicationView}) {
     )
     .slice(0, 3)
 
-  if (!count && !profiles.length) return null
-
-  const details = [
+  const summary = [
     count > 0 &&
       l({
         message: plural(count, {
@@ -291,7 +304,18 @@ function Subscribers({view}: {view: PublicationView}) {
         comment:
           'How many of a publication’s subscribers the viewer follows, after the number of subscribers, e.g. “31 subscribers · 2 you follow”.',
       }),
-  ].filter(Boolean)
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  return {profiles, summary}
+}
+
+/** The subscribers' avatars and summary, from `useSubscribers`. */
+function Subscribers({profiles, summary}: ReturnType<typeof useSubscribers>) {
+  const t = useTheme()
+
+  if (!summary && !profiles.length) return null
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
@@ -308,7 +332,7 @@ function Subscribers({view}: {view: PublicationView}) {
           a.leading_snug,
           t.atoms.text_contrast_medium,
         ]}>
-        {details.join(' · ')}
+        {summary}
       </Text>
     </View>
   )
