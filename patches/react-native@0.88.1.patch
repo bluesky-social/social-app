@@ -561,6 +561,65 @@ index 1f5a59d1e1e296629f3d525430d4dcd90c5d4f25..bdac7c974223a72d7b02a2bc65ddf8b1
    SharedComponentDescriptorRegistry componentDescriptorRegistry_;
    RuntimeExecutor runtimeExecutor_;
    std::shared_ptr<UIManager> uiManager_;
+diff --git a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTFontUtils.mm b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTFontUtils.mm
+index 81a0b318e5fefe0a7e4a1f6767fdd08c4e740b39..2678ef3bea87db70a4ee2aec1cbc418ebf9681b0 100644
+--- a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTFontUtils.mm
++++ b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTFontUtils.mm
+@@ -385,6 +385,33 @@ static UIFontDescriptorSystemDesign RCTGetFontDescriptorSystemDesign(NSString *f
+   return systemDesigns[family];
+ }
+ 
++// Picking a face instantiates every face in the family, so resolved fonts are cached.
++static NSCache<NSString *, UIFont *> *RCTCustomFontCache(void)
++{
++  static NSCache<NSString *, UIFont *> *cache;
++  static dispatch_once_t onceToken;
++  dispatch_once(&onceToken, ^{
++    cache = [NSCache new];
++    [NSNotificationCenter.defaultCenter
++        addObserverForName:(NSNotificationName)kCTFontManagerRegisteredFontsChangedNotification
++                    object:nil
++                     queue:nil
++                usingBlock:^(NSNotification *) {
++                  [cache removeAllObjects];
++                }];
++  });
++  return cache;
++}
++
++static NSString *RCTCustomFontCacheKey(const RCTFontProperties &fontProperties, CGFloat effectiveFontSize)
++{
++  return [NSString stringWithFormat:@"%@/%.1f/%.2f/%ld",
++                                    fontProperties.family,
++                                    effectiveFontSize,
++                                    fontProperties.weight,
++                                    (long)fontProperties.style];
++}
++
+ UIFont *RCTFontWithFontProperties(RCTFontProperties fontProperties)
+ {
+   RCTFontProperties defaultFontProperties = RCTDefaultFontProperties();
+@@ -406,6 +433,9 @@ static UIFontDescriptorSystemDesign RCTGetFontDescriptorSystemDesign(NSString *f
+     // Handle system font as special case. This ensures that we preserve
+     // the specific metrics of the standard system font as closely as possible.
+     font = RCTDefaultFontWithFontProperties(fontProperties);
++  } else if (
++      (font = [RCTCustomFontCache() objectForKey:RCTCustomFontCacheKey(fontProperties, effectiveFontSize)]) != nil) {
++    // Resolved before; variants and variation settings are applied below.
+   } else {
+     NSArray<NSString *> *fontNames = [UIFont fontNamesForFamilyName:fontProperties.family];
+     UIFontWeight fontWeight = fontProperties.weight;
+@@ -447,6 +477,10 @@ static UIFontDescriptorSystemDesign RCTGetFontDescriptorSystemDesign(NSString *f
+         font = [UIFont fontWithName:fontNames[0] size:effectiveFontSize];
+       }
+     }
++
++    if (font != nil) {
++      [RCTCustomFontCache() setObject:font forKey:RCTCustomFontCacheKey(fontProperties, effectiveFontSize)];
++    }
+   }
+ 
+   // Apply font variants to font object.
 diff --git a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.h b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.h
 index a4b9be72c453574998499d3b41bb013e05a3ba3b..a6e2fe7ed1906370ac0af26eda02a1df0319c4ff 100644
 --- a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.h
