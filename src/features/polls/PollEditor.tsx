@@ -18,6 +18,7 @@ import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
 import {
   hasPollContent,
+  hasVisibleText,
   isPollValid,
   POLL_MAX_OPTIONS,
   POLL_MIN_OPTIONS,
@@ -65,7 +66,7 @@ export function PollEditor({
     const reached = isEditing
       ? poll.options.slice(0, focusedIndex)
       : poll.options
-    if (reached.some(o => o.text.trim().length === 0)) {
+    if (reached.some(o => !hasVisibleText(o.text))) {
       return l`Every poll option needs text.`
     }
   })()
