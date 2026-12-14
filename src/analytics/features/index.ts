@@ -1,8 +1,9 @@
 import {MMKV} from 'react-native-mmkv'
-import {setPolyfills} from '@growthbook/growthbook'
+import {configureCache, setPolyfills} from '@growthbook/growthbook'
 import {type I18n} from '@lingui/core'
 import {msg} from '@lingui/core/macro'
 
+import {timeout} from '#/lib/async/timeout'
 import {Logger} from '#/logger'
 import {readFeatureBootstrap} from '#/analytics/features/bootstrap'
 import {createGrowthBook, refreshGrowthBook} from '#/analytics/features/client'
@@ -27,6 +28,14 @@ setPolyfills({
     },
   },
 })
+
+/*
+ * The SDK ignores a cached payload older than `maxAge` (default 4 h), so a
+ * launch the morning after waits on the network, and renders with every gate
+ * off if that's slow. An older payload is still right for nearly every gate,
+ * and `init` refetches it in the background for the next launch.
+ */
+configureCache({maxAge: 48 * 60 * 60 * 1000})
 
 /**
  * We vary the amount of time we wait for GrowthBook to fetch feature
@@ -72,12 +81,20 @@ export const init = bootstrap
  * Refresh feature gates from GrowthBook.
  */
 export async function refresh({strategy}: {strategy: FeatureFetchStrategy}) {
-  const options = {
-    timeout:
-      strategy === 'prefer-low-latency'
-        ? TIMEOUT_PREFER_LOW_LATENCY
-        : TIMEOUT_PREFER_FRESH_GATES,
+  if (strategy === 'prefer-low-latency') {
+    /*
+     * Rules are evaluated on the device, so the payload is the same for every
+     * account and a cached one gates the first render as well as a fresh one.
+     * `init` serves the cache (or the HTML bootstrap) and refetches a stale
+     * one in the background for the next launch, so only wait for `init`, and
+     * only briefly if nothing is cached.
+     */
+    if (!bootstrap) {
+      await Promise.race([init, timeout(TIMEOUT_PREFER_LOW_LATENCY)])
+    }
+    return
   }
+  const options = {timeout: TIMEOUT_PREFER_FRESH_GATES}
   await (bootstrap
     ? refreshGrowthBook(features, options)
     : features.refreshFeatures(options))
