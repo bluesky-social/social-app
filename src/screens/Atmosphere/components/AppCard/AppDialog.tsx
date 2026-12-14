@@ -121,7 +121,7 @@ function AppDialogInner({
             <Link
               testID="appDialogProfile"
               to={makeProfileLink(profile)}
-              label={l`View Bluesky profile`}
+              label={l`View profile`}
               color="secondary"
               size="large"
               style={[a.flex_1, a.justify_center, {minWidth: 180}]}
@@ -131,7 +131,7 @@ function AppDialogInner({
                   navigation.navigate('Profile', {name: profile.did}),
                 )
               }}>
-              <ButtonText>{l`View Bluesky profile`}</ButtonText>
+              <ButtonText>{l`View profile`}</ButtonText>
             </Link>
           ) : undefined}
         </View>

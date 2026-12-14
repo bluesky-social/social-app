@@ -1717,15 +1717,22 @@ export type Events = {
     section: 'apps'
     destinationTab: 'apps'
   }
-  /** The user opened an Apps tab card's details dialog. */
+  /**
+   * The user opened an app card's details dialog, from the featured apps or
+   * the Apps tab. `tab` tells them apart.
+   */
   'atmosphere:app:detailsOpened': AtmosphereAppMetricContext
-  /** The user pressed an app's website link. Does not confirm it opened. */
+  /**
+   * The user pressed an app's website link in its details dialog. Does not
+   * confirm it opened. Before cards opened the dialog, featured cards logged
+   * this directly with `source: 'featuredCard'`.
+   */
   'atmosphere:app:websitePressed': AtmosphereAppMetricContext & {
-    source: 'featuredCard' | 'appDialog'
+    source: 'appDialog'
   }
-  /** The user pressed an app's Bluesky profile link. */
+  /** The user pressed an app's Bluesky profile link in its details dialog. */
   'atmosphere:app:profilePressed': AtmosphereAppMetricContext & {
-    source: 'featuredCard' | 'appDialog'
+    source: 'appDialog'
   }
   /** The user picked another category in the Apps tab. */
   'atmosphere:apps:categorySelected': AtmosphereMetricContext & {

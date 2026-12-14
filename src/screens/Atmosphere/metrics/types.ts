@@ -12,7 +12,7 @@ export type AtmosphereTab = 'combined' | 'apps'
  * Where in Atmosphere an event happened:
  * - `tab`: one of the Atmosphere screen's tabs.
  * - `activityList`: the activity list opened from a grouped content count.
- * - `appDialog`: the details dialog opened from an Apps tab card.
+ * - `appDialog`: the details dialog opened from an app card.
  */
 export type AtmosphereSurface = 'tab' | 'activityList' | 'appDialog'
 

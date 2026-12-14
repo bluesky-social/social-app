@@ -7,6 +7,7 @@ import {AvatarStack} from '#/components/AvatarStack'
 import {FeaturedAppsInterstitial} from '../FeaturedAppsInterstitial'
 
 const mockMetric = jest.fn()
+const mockOpenDialog = jest.fn()
 const mockGalleryFocus = {focusRef: jest.fn(), tabIndex: 0, onFocus: jest.fn()}
 let mockIsPending = false
 let mockApps: FeaturedApp[] = []
@@ -51,6 +52,12 @@ jest.mock('#/alf', () => ({
     palette: {primary_500: '#0085ff'},
   }),
 }))
+jest.mock('#/components/Dialog', () => ({
+  useDialogControl: () => ({open: mockOpenDialog}),
+}))
+jest.mock('#/screens/Atmosphere/components/AppCard/AppDialog', () => ({
+  AppDialog: () => null,
+}))
 jest.mock('#/components/Gallery', () => {
   const {View} =
     jest.requireActual<typeof import('react-native')>('react-native')
@@ -78,12 +85,6 @@ jest.mock('#/components/Skeleton', () => {
 jest.mock('#/components/icons/Arrow', () => ({
   ArrowRight_Stroke2_Corner0_Rounded: () => null,
 }))
-jest.mock('#/components/icons/ChainLink', () => ({
-  ChainLink_Stroke2_Corner0_Rounded: () => null,
-}))
-jest.mock('#/components/icons/Square', () => ({
-  SquareArrowTopRight_Stroke2_Corner0_Rounded: () => null,
-}))
 jest.mock('#/components/icons/Window', () => ({
   Window_Stroke2_Corner2_Rounded: () => null,
 }))
@@ -91,38 +92,6 @@ jest.mock('#/components/Typography', () => {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {Text}
-})
-jest.mock('#/components/Link', () => {
-  const {Pressable} =
-    jest.requireActual<typeof import('react-native')>('react-native')
-  return {
-    Link: ({
-      to,
-      label,
-      testID,
-      onPress,
-      onFocus,
-      tabIndex,
-    }: {
-      to: string
-      label: string
-      testID?: string
-      onPress?: () => void
-      onFocus?: () => void
-      tabIndex?: -1 | 0
-    }) => (
-      <Pressable
-        testID={testID}
-        accessibilityRole="link"
-        accessibilityLabel={label}
-        accessibilityHint=""
-        accessibilityValue={{text: to}}
-        tabIndex={tabIndex}
-        onFocus={onFocus}
-        onPress={onPress}
-      />
-    ),
-  }
 })
 jest.mock('#/components/Button', () => {
   const {Pressable} =
@@ -133,19 +102,25 @@ jest.mock('#/components/Button', () => {
       label,
       testID,
       onPress,
+      onFocus,
+      tabIndex,
     }: {
-      children: (state: {hovered: boolean}) => React.ReactNode
+      children: (state: {hovered: boolean; pressed: boolean}) => React.ReactNode
       label: string
       testID?: string
       onPress: () => void
+      onFocus?: () => void
+      tabIndex?: -1 | 0
     }) => (
       <Pressable
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint=""
+        tabIndex={tabIndex}
+        onFocus={onFocus}
         onPress={onPress}>
-        {children({hovered: false})}
+        {children({hovered: false, pressed: false})}
       </Pressable>
     ),
     ButtonText: ({children}: {children: React.ReactNode}) => children,
@@ -214,7 +189,7 @@ it('shows the header but no end card while pending', () => {
   expect(screen.queryByRole('button')).toBeNull()
 })
 
-it('preserves card content, links, focus, and metrics', () => {
+it('preserves card content, focus, and metrics', () => {
   renderInterstitial()
 
   expect(screen.getByTestId('atmosphereAppsGallery')).toBeTruthy()
@@ -225,27 +200,18 @@ it('preserves card content, links, focus, and metrics', () => {
     size: 18,
   })
 
-  const website = screen.getByRole('link', {name: 'Visit the Test app website'})
-  const profile = screen.getByRole('link', {name: 'View Test app profile'})
-  expect(website.props.accessibilityValue).toEqual({text: app.url})
-  expect(profile.props.accessibilityValue).toEqual({text: '/profile/app.test'})
-  expect(website.props.tabIndex).toBe(0)
-  expect(profile.props.tabIndex).toBe(0)
-  fireEvent(website, 'focus')
+  const card = screen.getByRole('button', {name: 'View details for Test app'})
+  expect(card.props.tabIndex).toBe(0)
+  fireEvent(card, 'focus')
   expect(mockGalleryFocus.onFocus).toHaveBeenCalledTimes(1)
 
-  fireEvent.press(website)
-  fireEvent.press(profile)
-  const context = {
-    tab: 'combined',
-    surface: 'tab',
-    position: 0,
-    hasSocialProof: true,
-    source: 'featuredCard',
-  }
+  fireEvent.press(card)
+  expect(mockOpenDialog).toHaveBeenCalledTimes(1)
   expect(mockMetric.mock.calls).toEqual([
-    ['atmosphere:app:websitePressed', context],
-    ['atmosphere:app:profilePressed', context],
+    [
+      'atmosphere:app:detailsOpened',
+      {tab: 'combined', surface: 'tab', position: 0, hasSocialProof: true},
+    ],
   ])
 })
 
@@ -253,7 +219,7 @@ it('omits View all without a navigation callback', () => {
   renderInterstitial()
 
   expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
-  expect(screen.queryByRole('button')).toBeNull()
+  expect(screen.queryByRole('button', {name: 'View all apps'})).toBeNull()
 })
 
 it('hides an empty loaded interstitial', () => {

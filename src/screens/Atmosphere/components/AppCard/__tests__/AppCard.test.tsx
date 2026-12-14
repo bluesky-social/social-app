@@ -1,55 +1,62 @@
 import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
-import {render as renderComponent, screen} from '@testing-library/react-native'
+import {
+  fireEvent,
+  render as renderComponent,
+  screen,
+} from '@testing-library/react-native'
 
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {ThemeProvider} from '#/alf'
 import {AvatarStack} from '#/components/AvatarStack'
 import {type app as lexApp} from '#/lexicons'
 
+const mockMetric = jest.fn()
+const mockOpenDialog = jest.fn()
+
 jest.mock('#/analytics', () => ({
-  useAnalytics: () => ({metric: jest.fn()}),
+  useAnalytics: () => ({metric: mockMetric}),
 }))
+jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+  useAtmosphereMetricContext: () => ({tab: 'combined', surface: 'tab'}),
+}))
+jest.mock('#/components/Dialog', () => ({
+  useDialogControl: () => ({open: mockOpenDialog}),
+}))
+jest.mock('../AppDialog', () => ({AppDialog: () => null}))
 jest.mock('expo-image', () => ({Image: () => null}))
 jest.mock('../AppBanner', () => ({AppBanner: () => null}))
 jest.mock('#/components/AvatarStack', () => ({
   AvatarStack: jest.fn(() => null),
-}))
-jest.mock('#/components/icons/ChainLink', () => ({
-  ChainLink_Stroke2_Corner0_Rounded: () => null,
-}))
-jest.mock('#/components/icons/Square', () => ({
-  SquareArrowTopRight_Stroke2_Corner0_Rounded: () => null,
 }))
 jest.mock('#/components/Typography', () => {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {Text}
 })
-jest.mock('#/components/Button', () => ({
-  ButtonText: ({children}: {children: React.ReactNode}) => children,
-  ButtonIcon: () => null,
-}))
-jest.mock('#/components/Link', () => {
+jest.mock('#/components/Button', () => {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
-    Link: ({
-      to,
+    Button: ({
+      children,
       label,
       testID,
+      onPress,
     }: {
-      to: string
+      children: (state: {hovered: boolean; pressed: boolean}) => React.ReactNode
       label: string
       testID?: string
+      onPress: () => void
     }) => (
       <Pressable
         testID={testID}
-        accessibilityRole="link"
+        accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint=""
-        accessibilityValue={{text: to}}
-      />
+        onPress={onPress}>
+        {children({hovered: false, pressed: false})}
+      </Pressable>
     ),
   }
 })
@@ -178,33 +185,17 @@ describe('AppCard', () => {
     expect(screen.queryByText(/followers? on Bluesky/)).toBeNull()
   })
 
-  it('links Website to the app url', () => {
+  it('opens the details dialog and logs it', () => {
     render(<AppCard metric={metric} app={app} />)
 
-    expect(
-      screen.getByTestId('featuredAppVisit').props.accessibilityValue,
-    ).toEqual({text: app.url})
-  })
-
-  it('links View profile to the profile', () => {
-    render(<AppCard metric={metric} app={app} />)
-
-    expect(
-      screen.getByTestId('featuredAppProfile').props.accessibilityValue,
-    ).toEqual({text: '/profile/app.test'})
-  })
-
-  it('hides Website without a url', () => {
-    render(<AppCard metric={metric} app={{...app, url: undefined}} />)
-
-    expect(screen.queryByTestId('featuredAppVisit')).toBeNull()
-    expect(screen.getByTestId('featuredAppProfile')).toBeTruthy()
-  })
-
-  it('hides View profile without a profile', () => {
-    render(<AppCard metric={metric} app={{...app, profile: undefined}} />)
-
-    expect(screen.getByTestId('featuredAppVisit')).toBeTruthy()
-    expect(screen.queryByTestId('featuredAppProfile')).toBeNull()
+    fireEvent.press(
+      screen.getByRole('button', {name: 'View details for Test app'}),
+    )
+    expect(mockOpenDialog).toHaveBeenCalledTimes(1)
+    expect(mockMetric).toHaveBeenCalledWith('atmosphere:app:detailsOpened', {
+      tab: 'combined',
+      surface: 'tab',
+      ...metric,
+    })
   })
 })
