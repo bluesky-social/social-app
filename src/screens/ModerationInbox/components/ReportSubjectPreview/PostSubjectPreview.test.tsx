@@ -192,6 +192,39 @@ describe('PostSubjectPreview', () => {
     expect(screen.getByText('Content hidden')).toBeTruthy()
   })
 
+  describe('when the post was edited after the report', () => {
+    beforeEach(() => {
+      mockPostQuery = {
+        data: {
+          $type: 'app.bsky.feed.defs#postView',
+          uri: uri.toString(),
+          cid: 'edited-cid',
+          author: {did, handle: 'author.test', labels: [], viewer: {}},
+          record: {...record, text: 'Example edited post'},
+          editedAt: '2026-01-01T12:01:00.000Z',
+          indexedAt: record.createdAt,
+          labels: [],
+        },
+        isPending: false,
+        isSuccess: true,
+      }
+    })
+
+    it('shows the reported text and says it was edited', () => {
+      renderPreview(record)
+      expect(screen.getByText('“Example reported post”')).toBeTruthy()
+      expect(
+        screen.getByText('Post was edited after you reported it'),
+      ).toBeTruthy()
+    })
+
+    it('respects muted words the edit removed', () => {
+      mockOpts.prefs.mutedWords = [{value: 'reported', targets: ['content']}]
+      renderPreview(record)
+      expect(screen.getByText('Content hidden')).toBeTruthy()
+    })
+  })
+
   it('hides the snapshot when the viewer blocked the author', () => {
     mockProfile = {
       did,

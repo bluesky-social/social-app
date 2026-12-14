@@ -1,6 +1,10 @@
 import {View} from 'react-native'
 import {AtUri, isAtUriString} from '@atproto/syntax'
-import {moderatePost, moderateProfile} from '@bsky/sdk/moderation'
+import {
+  matchMuteWords,
+  moderatePost,
+  moderateProfile,
+} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-display-name'
@@ -91,6 +95,19 @@ export function PostSubjectPreview({
       : undefined
   const moderation =
     post && moderationOpts ? moderatePost(post, moderationOpts) : undefined
+  // Edits can only change text and langs, so check the reported version's too.
+  if (isEdited && moderation && moderationOpts && record && !isOwnPost) {
+    moderation.addMutedWord(
+      matchMuteWords({
+        mutedWords: moderationOpts.prefs.mutedWords,
+        text: record.text,
+        facets: record.facets,
+        outlineTags: record.tags,
+        languages: record.langs,
+        actor: post?.author,
+      }),
+    )
+  }
   const canOpenPost =
     currentAccount?.status !== 'takendown' &&
     post &&
