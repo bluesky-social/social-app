@@ -62,7 +62,7 @@ export function reorderPollOptions(poll: PollDraft, ids: string[]): PollDraft {
 /** Whitespace and characters that render as nothing, e.g. zero-width spaces */
 const INVISIBLE_RE = /[\s\p{Default_Ignorable_Code_Point}]/gu
 
-function hasVisibleText(text: string) {
+export function hasVisibleText(text: string) {
   return text.replace(INVISIBLE_RE, '').length > 0
 }
 
