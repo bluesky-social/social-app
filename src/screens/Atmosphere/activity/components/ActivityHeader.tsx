@@ -18,6 +18,7 @@ import {
 } from '#/components/atmosphere/providers'
 import {AvatarStack} from '#/components/AvatarStack'
 import {InlineLinkText} from '#/components/Link'
+import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
 import {place, site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
@@ -52,7 +53,9 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
         />
       )}
       <View style={[a.flex_1]}>
-        <Text emoji style={[a.text_sm, a.leading_snug, t.atoms.text]}>
+        <Text
+          emoji
+          style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
           <ActivitySentence
             row={row}
             actor={<ActorName actor={actor} />}
@@ -92,15 +95,17 @@ function ActorName({actor}: {actor: ActivityCardRow['actor']}) {
   )
 
   return (
-    <InlineLinkText
-      to={makeProfileLink(actor)}
-      label={name}
-      onPress={() => logProfilePress(actor.did)}
-      emoji
-      disableUnderline
-      style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
-      {name}
-    </InlineLinkText>
+    <ProfileHoverCard did={actor.did} inline>
+      <InlineLinkText
+        to={makeProfileLink(actor)}
+        label={name}
+        onPress={() => logProfilePress(actor.did)}
+        emoji
+        disableUnderline
+        style={[a.text_sm, a.font_medium, t.atoms.text]}>
+        {name}
+      </InlineLinkText>
+    </ProfileHoverCard>
   )
 }
 

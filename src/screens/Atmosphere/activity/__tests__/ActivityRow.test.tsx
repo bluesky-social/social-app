@@ -58,7 +58,7 @@ jest.mock('#/alf', () => ({
   useAlf: () => ({fonts: {scaleMultiplier: 1}}),
   useTheme: () => ({
     atoms: new Proxy(
-      {text: {color: '#111'}},
+      {text: {color: '#111'}, text_contrast_medium: {color: '#666'}},
       {get: (target, key) => target[key as keyof typeof target] ?? {}},
     ),
     palette: {primary_500: '#0085ff'},
@@ -383,10 +383,11 @@ describe('ActivityRow', () => {
       expectHeader(`Eric ${verb} 3 ${noun}`, appName)
       const link = screen.getByTestId('activityGroupLink')
       expect(link).toHaveTextContent(`3 ${noun}`)
-      expect(link).toHaveStyle({fontWeight: '600', color: '#111'})
+      expect(link).toHaveStyle({color: '#666'})
+      expect(link).not.toHaveStyle({fontWeight: '600'})
       expect(jest.mocked(ArrowRightIcon).mock.calls[0]?.[0]).toMatchObject({
         size: 'xs',
-        fill: '#111',
+        fill: '#666',
       })
       expect(row.kind === 'card' && row.subjectUris).toHaveLength(3)
       expect(link.props.accessibilityValue).toEqual({

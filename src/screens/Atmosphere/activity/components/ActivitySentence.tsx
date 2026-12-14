@@ -5,7 +5,6 @@ import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
 import {InlineLinkText} from '#/components/Link'
-import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {place, site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
@@ -13,7 +12,8 @@ import {isLive} from './LivestreamCard'
 
 /**
  * The "<actor> <did something>" sentence. Each case is a full sentence so
- * translators never have to stitch fragments together. The app it happened
+ * translators never have to stitch fragments together. Only the names stand
+ * out; the rest inherits the surrounding medium-contrast text. The app it happened
  * on is shown with the time, not here.
  */
 export function ActivitySentence({
@@ -49,10 +49,8 @@ export function ActivitySentence({
         return others > 0 ? (
           <Trans comment='Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.'>
             {actor}, {secondActor}, and{' '}
-            <Strong>
-              <Plural value={others} one="# other" other="# others" />
-            </Strong>{' '}
-            recommended an article
+            <Plural value={others} one="# other" other="# others" /> recommended
+            an article
           </Trans>
         ) : (
           <Trans comment='Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.'>
@@ -63,10 +61,7 @@ export function ActivitySentence({
       if (others > 0) {
         return (
           <Trans>
-            {actor} and{' '}
-            <Strong>
-              <Plural value={others} one="# other" other="# others" />
-            </Strong>{' '}
+            {actor} and <Plural value={others} one="# other" other="# others" />{' '}
             recommended an article
           </Trans>
         )
@@ -87,10 +82,8 @@ export function ActivitySentence({
         return others > 0 ? (
           <Trans comment='Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.'>
             {actor}, {secondActor}, and{' '}
-            <Strong>
-              <Plural value={others} one="# other" other="# others" />
-            </Strong>{' '}
-            subscribed to a publication
+            <Plural value={others} one="# other" other="# others" /> subscribed
+            to a publication
           </Trans>
         ) : (
           <Trans comment='Two people subscribed to a publication, e.g. "Eric and Dan subscribed to a publication". {actor} and {secondActor} are names.'>
@@ -101,10 +94,7 @@ export function ActivitySentence({
       if (others > 0) {
         return (
           <Trans>
-            {actor} and{' '}
-            <Strong>
-              <Plural value={others} one="# other" other="# others" />
-            </Strong>{' '}
+            {actor} and <Plural value={others} one="# other" other="# others" />{' '}
             subscribed to a publication
           </Trans>
         )
@@ -176,7 +166,7 @@ function ContentCount({
   const {subjectUris} = row
 
   if (row.grouping !== 'actorGroup' || !subjectUris?.length || row.groupItems) {
-    return <Strong>{children}</Strong>
+    return children
   }
 
   return (
@@ -192,14 +182,10 @@ function ContentCount({
           collection: row.collection,
         })
       }}
-      style={[a.text_sm, a.font_semi_bold, a.leading_snug, t.atoms.text]}>
+      style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
       {children}
       {'\u00a0'}
-      <ArrowRightIcon size="xs" fill={t.atoms.text.color} />
+      <ArrowRightIcon size="xs" fill={t.atoms.text_contrast_medium.color} />
     </InlineLinkText>
   )
-}
-
-function Strong({children}: {children: React.ReactNode}) {
-  return <Text style={a.font_semi_bold}>{children}</Text>
 }
