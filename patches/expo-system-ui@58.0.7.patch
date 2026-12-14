@@ -1,0 +1,26 @@
+diff --git a/build/ExpoSystemUI.web.js b/build/ExpoSystemUI.web.js
+index 2d9020a02b406f4c8f112a2ebad2b2135e370fa9..5bd4feab9af1b1d1cd296a5b0089e6ad24a09067 100644
+--- a/build/ExpoSystemUI.web.js
++++ b/build/ExpoSystemUI.web.js
+@@ -3,7 +3,7 @@ export default {
+         if (typeof window === 'undefined') {
+             return null;
+         }
+-        const normalizeColor = require('react-native-web/dist/cjs/modules/normalizeColor');
++        const normalizeColor = require('react-native-web/dist/exports/StyleSheet/compiler/normalizeColor.js').default;
+         return normalizeColor(document.body.style.backgroundColor);
+     },
+     setBackgroundColorAsync (color) {
+diff --git a/src/ExpoSystemUI.web.ts b/src/ExpoSystemUI.web.ts
+index 16b63b34c8fa45f7102d89dfd7fed9cdad24a8cb..4f4ed707e9cc7f24dd1643865bd9fd516775420d 100644
+--- a/src/ExpoSystemUI.web.ts
++++ b/src/ExpoSystemUI.web.ts
+@@ -3,7 +3,7 @@ export default {
+     if (typeof window === 'undefined') {
+       return null;
+     }
+-    const normalizeColor = require('react-native-web/dist/cjs/modules/normalizeColor');
++    const normalizeColor = require('react-native-web/dist/exports/StyleSheet/compiler/normalizeColor.js').default;
+     return normalizeColor(document.body.style.backgroundColor);
+   },
+   setBackgroundColorAsync(color: string | null) {
