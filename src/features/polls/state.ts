@@ -59,14 +59,21 @@ export function reorderPollOptions(poll: PollDraft, ids: string[]): PollDraft {
   }
 }
 
+/** Whitespace and characters that render as nothing, e.g. zero-width spaces */
+const INVISIBLE_RE = /[\s\p{Default_Ignorable_Code_Point}]/gu
+
+function hasVisibleText(text: string) {
+  return text.replace(INVISIBLE_RE, '').length > 0
+}
+
 export function hasPollContent(poll: PollDraft) {
-  return poll.options.some(o => o.text.trim().length > 0)
+  return poll.options.some(o => hasVisibleText(o.text))
 }
 
 /**
- * Every option needs non-whitespace text. The question is the post's text,
- * which the composer checks separately.
+ * Every option needs visible text. Options may repeat. The question is the
+ * post's text, which the composer checks separately.
  */
 export function isPollValid(poll: PollDraft) {
-  return poll.options.every(o => o.text.trim().length > 0)
+  return poll.options.every(o => hasVisibleText(o.text))
 }
