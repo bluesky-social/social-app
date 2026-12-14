@@ -70,6 +70,7 @@ import {mimeToExt} from '#/lib/media/video/util'
 import {useCallOnce} from '#/lib/once'
 import {type NavigationProp} from '#/lib/routes/types'
 import {cleanError} from '#/lib/strings/errors'
+import {isInvalidHandle} from '#/lib/strings/handles'
 import {colors} from '#/lib/styles'
 import {matchXrpcError} from '#/lib/xrpc-error'
 import {logger} from '#/logger'
@@ -1298,7 +1299,9 @@ export const ComposePost = ({
             <Toast.Action
               label={l`View post`}
               onPress={() => {
-                const {host: name, rkey} = new AtUri(postUri)
+                const {host: did, rkey} = new AtUri(postUri)
+                const handle = currentAccount?.handle
+                const name = handle && !isInvalidHandle(handle) ? handle : did
                 navigation.navigate('PostThread', {name, rkey})
               }}>
               <Trans context="Action to view the post the user just created">
@@ -1328,6 +1331,7 @@ export const ComposePost = ({
     setLangPrefs,
     queryClient,
     navigation,
+    currentAccount?.handle,
     composerState.draftId,
     composerState.originalLocalRefs,
     composerState.isDirty,
