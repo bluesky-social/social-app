@@ -302,7 +302,10 @@ function PublicationHeader({
         ]}>
         {handle ? (
           <Trans comment="The publication an article is from, then its author, e.g. “Field Notes by @alice.com”.">
-            {name} by <Text testID="documentAuthor">{handle}</Text>
+            {name} by{' '}
+            <Text testID="documentAuthor" style={[color && {color}]}>
+              {handle}
+            </Text>
           </Trans>
         ) : (
           name
