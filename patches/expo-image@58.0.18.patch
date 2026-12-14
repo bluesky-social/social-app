@@ -1,5 +1,153 @@
+diff --git a/ios/ImageModule.swift b/ios/ImageModule.swift
+index c480af35f737fcfbea1b77cd40a9ff348db15821..78ec7a04c3e50b359fdf642a26df79acb29df482 100644
+--- a/ios/ImageModule.swift
++++ b/ios/ImageModule.swift
+@@ -35,6 +35,7 @@ public final class ImageModule: Module {
+       )
+ 
+       Prop("source") { (view: ImageView, sources: Either<[ImageSource], SharedRef<UIImage>>?) in
++        view.needsReload = true
+         if let imageRef: SharedRef<UIImage> = sources?.get() {
+           // Unset an array of traditional sources and just render the image ref right away.
+           view.sources = nil
+@@ -47,26 +48,32 @@ public final class ImageModule: Module {
+       }
+ 
+       Prop("placeholder") { (view, placeholders: [ImageSource]?) in
++        view.needsReload = true
+         view.placeholderSources = placeholders ?? []
+       }
+ 
+       Prop("contentFit") { (view, contentFit: ContentFit?) in
++        view.needsReload = true
+         view.contentFit = contentFit ?? .cover
+       }
+ 
+       Prop("placeholderContentFit") { (view, placeholderContentFit: ContentFit?) in
++        view.needsReload = true
+         view.placeholderContentFit = placeholderContentFit ?? .scaleDown
+       }
+ 
+       Prop("contentPosition") { (view, contentPosition: ContentPosition?) in
++        view.needsReload = true
+         view.contentPosition = contentPosition ?? .center
+       }
+ 
+       Prop("transition") { (view, transition: ImageTransition?) in
++        view.needsReload = true
+         view.transition = transition
+       }
+ 
+       Prop("blurRadius") { (view, blurRadius: Double?) in
++        view.needsReload = true
+         let radius = blurRadius ?? .zero
+         // the implementation uses Apple's CIGaussianBlur internally
+         // we divide the radius to achieve more consistent cross-platform appearance
+@@ -75,14 +82,17 @@ public final class ImageModule: Module {
+       }
+ 
+       Prop("tintColor") { (view, tintColor: UIColor?) in
++        view.needsReload = true
+         view.imageTintColor = tintColor
+       }
+ 
+       Prop("svgVariables") { (view, svgVariables: [String: String]?) in
++        view.needsReload = true
+         view.svgVariables = svgVariables
+       }
+ 
+       Prop("priority") { (view, priority: ImagePriority?) in
++        view.needsReload = true
+         view.loadingOptions.remove([.lowPriority, .highPriority])
+ 
+         if let priority = priority?.toSDWebImageOptions() {
+@@ -91,61 +101,75 @@ public final class ImageModule: Module {
+       }
+ 
+       Prop("cachePolicy") { (view, cachePolicy: ImageCachePolicy?) in
++        view.needsReload = true
+         view.cachePolicy = cachePolicy ?? .disk
+       }
+ 
+       Prop("enableLiveTextInteraction") { (view, enableLiveTextInteraction: Bool?) in
++        view.needsReload = true
+         #if !os(tvOS)
+         view.enableLiveTextInteraction = enableLiveTextInteraction ?? false
+         #endif
+       }
+ 
+       Prop("accessible") { (view, accessible: Bool?) in
++        view.needsReload = true
+         view.sdImageView.isAccessibilityElement = accessible ?? false
+       }
+ 
+       Prop("accessibilityLabel") { (view, label: String?) in
++        view.needsReload = true
+         view.sdImageView.accessibilityLabel = label
+       }
+ 
+       Prop("accessibilityElementsHidden") { (view, hidden: Bool?) in
++        view.needsReload = true
+         view.accessibilityElementsHidden = hidden ?? false
+         view.sdImageView.accessibilityElementsHidden = hidden ?? false
+       }
+ 
+       Prop("recyclingKey") { (view, key: String?) in
++        view.needsReload = true
+         view.recyclingKey = key
+       }
+ 
+       Prop("allowDownscaling") { (view, allowDownscaling: Bool?) in
++        view.needsReload = true
+         view.allowDownscaling = allowDownscaling ?? true
+       }
+ 
+       Prop("autoplay") { (view, autoplay: Bool?) in
++        view.needsReload = true
+         view.autoplay = autoplay ?? true
+       }
+ 
+       Prop("sfEffect") { (view, sfEffect: [SFSymbolEffect]?) in
++        view.needsReload = true
+         view.sfEffect = sfEffect
+       }
+ 
+       Prop("symbolWeight") { (view, symbolWeight: String?) in
++        view.needsReload = true
+         view.symbolWeight = symbolWeight
+       }
+ 
+       Prop("symbolSize") { (view, symbolSize: Double?) in
++        view.needsReload = true
+         view.symbolSize = symbolSize
+       }
+ 
+       Prop("useAppleWebpCodec", true) { (view, useAppleWebpCodec: Bool) in
++        view.needsReload = true
+         view.useAppleWebpCodec = useAppleWebpCodec
+       }
+ 
+       Prop("enforceEarlyResizing", false) { (view, enforceEarlyResizing: Bool) in
++        view.needsReload = true
+         view.enforceEarlyResizing = enforceEarlyResizing
+       }
+ 
+       Prop("preferHighDynamicRange", false) { (view, preferHighDynamicRange: Bool) in
++        view.needsReload = true
+         if #available(iOS 17.0, macCatalyst 17.0, tvOS 17.0, *) {
+           view.sdImageView.preferredImageDynamicRange = preferHighDynamicRange ? .constrainedHigh : .unspecified
+         }
+@@ -180,7 +204,7 @@ public final class ImageModule: Module {
+       }
+ 
+       OnViewDidUpdateProps { view in
+-        view.reload()
++        view.reloadIfNeeded()
+       }
+     }
+ 
 diff --git a/ios/ImageView.swift b/ios/ImageView.swift
-index a1f94fe8c039d2649c7144a8db5229efc310c65b..df16ca65b76b762c75f2cff122a4b5450357bfd0 100644
+index a1f94fe8c039d2649c7144a8db5229efc310c65b..e5d704d55671571bf17b6a5c944ffc0f91651ac1 100644
 --- a/ios/ImageView.swift
 +++ b/ios/ImageView.swift
 @@ -52,6 +52,12 @@ public final class ImageView: ExpoView {
@@ -15,7 +163,40 @@ index a1f94fe8c039d2649c7144a8db5229efc310c65b..df16ca65b76b762c75f2cff122a4b545
    var contentFit: ContentFit = .cover
  
    var contentPosition: ContentPosition = .center
-@@ -378,6 +384,28 @@ public final class ImageView: ExpoView {
+@@ -77,6 +83,14 @@ public final class ImageView: ExpoView {
+ 
+   var lockResource: Bool = false
+ 
++  /**
++   Whether a prop changed since the last reload.
++   React Native also updates the props of a view when only its style props change, for example on each frame of a
++   `LayoutAnimation`. Reloading on such updates cancels the load that is in progress, so the image does not show until
++   the updates stop.
++   */
++  var needsReload: Bool = true
++
+   var enforceEarlyResizing: Bool = false
+ 
+   var recyclingKey: String? {
+@@ -165,10 +179,17 @@ public final class ImageView: ExpoView {
+ 
+   // MARK: - Implementation
+ 
++  func reloadIfNeeded() {
++    if needsReload {
++      reload()
++    }
++  }
++
+   func reload(force: Bool = false) {
+     if lockResource && !force {
+       return
+     }
++    needsReload = false
+     if isViewEmpty {
+       if placeholderImage != nil {
+         displayPlaceholderIfNecessary()
+@@ -378,6 +399,28 @@ public final class ImageView: ExpoView {
        contentFit: contentFit
      )
      let imageIdealSize = imageLayoutSize.rounded(.up)
@@ -44,7 +225,7 @@ index a1f94fe8c039d2649c7144a8db5229efc310c65b..df16ca65b76b762c75f2cff122a4b545
      let image = processImage(image, idealSize: imageIdealSize, scale: scale)
      applyContentPosition(contentSize: imageLayoutSize, containerSize: frame.size)
      renderSourceImage(image, cacheType: ImageCacheType.fromSdCacheType(cacheType))
-@@ -883,6 +911,7 @@ public final class ImageView: ExpoView {
+@@ -883,6 +926,7 @@ public final class ImageView: ExpoView {
      pendingSVGVariablesTask = nil
      pendingAssetCatalogBlurTask?.cancel()
      pendingAssetCatalogBlurTask = nil
