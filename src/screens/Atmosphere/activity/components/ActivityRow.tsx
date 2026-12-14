@@ -113,10 +113,13 @@ export function ActivityWarning() {
 export function ActivityContentCard({
   content,
   recommenders,
+  enableAuthorBylineFallback = false,
 }: {
   content: AtmosphereContent
   /** Shown in an article's social proof. */
   recommenders?: DocumentRecommenders
+  /** For recommended items: articles without a publication show their author. */
+  enableAuthorBylineFallback?: boolean
 }) {
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
@@ -131,6 +134,7 @@ export function ActivityContentCard({
         <Document
           view={content.view}
           recommenders={recommenders}
+          enableAuthorBylineFallback={enableAuthorBylineFallback}
           onPressCallback={onPress}
           onShareCallback={onShare}
         />

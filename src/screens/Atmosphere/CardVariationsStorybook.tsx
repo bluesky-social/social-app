@@ -513,7 +513,10 @@ function useCandidates() {
                 feedContext={item.feedContext}
               />
             )}
-            <ActivityContentCard content={item.content} />
+            <ActivityContentCard
+              content={item.content}
+              enableAuthorBylineFallback
+            />
           </View>
         ),
       })

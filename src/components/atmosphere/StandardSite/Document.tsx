@@ -1,11 +1,15 @@
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {Image} from 'expo-image'
+import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
 import {shareUrl} from '#/lib/sharing'
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
@@ -50,6 +54,8 @@ type DocumentProps = ssTypes.PublicApiProps & {
   variant?: 'default' | 'compact'
   /** Shown ahead of the view's `knownLikers`. */
   recommenders?: DocumentRecommenders
+  /** Without a publication, shows the author's avatar and name in its place. */
+  enableAuthorBylineFallback?: boolean
   style?: StyleProp<ViewStyle>
 }
 
@@ -61,6 +67,7 @@ export function Document({
   view,
   variant = 'default',
   recommenders,
+  enableAuthorBylineFallback = false,
   onPressCallback,
   onShareCallback,
   style,
@@ -80,6 +87,7 @@ export function Document({
   const publicationAuthor =
     view.publisher &&
     (getPublicationAuthor(view.publisher) ?? getPublicationAuthor(view))
+  const bylineAuthor = enableAuthorBylineFallback ? author : undefined
 
   return (
     <View
@@ -138,13 +146,15 @@ export function Document({
               headerTheme && {backgroundColor: headerTheme.accent},
               {gap: 48, paddingBottom: 14},
             ]}>
-            {view.publisher && (
+            {view.publisher ? (
               <PublicationHeader
                 publication={view.publisher}
                 publicationAuthor={publicationAuthor}
                 author={author}
                 theme={headerTheme}
               />
+            ) : (
+              bylineAuthor && <AuthorHeader author={bylineAuthor} />
             )}
             {!!view.title && (
               <Text
@@ -163,16 +173,19 @@ export function Document({
             )}
           </View>
         )}
-        {((hasImage && (!!view.publisher || !!view.title)) ||
+        {((hasImage && (!!view.publisher || !!bylineAuthor || !!view.title)) ||
           !!view.description.trim()) && (
           <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
-            {hasImage && view.publisher && (
-              <PublicationHeader
-                publication={view.publisher}
-                publicationAuthor={publicationAuthor}
-                author={author}
-              />
-            )}
+            {hasImage &&
+              (view.publisher ? (
+                <PublicationHeader
+                  publication={view.publisher}
+                  publicationAuthor={publicationAuthor}
+                  author={author}
+                />
+              ) : (
+                bylineAuthor && <AuthorHeader author={bylineAuthor} />
+              ))}
             {hasImage && !!view.title && (
               <Text
                 testID="documentTitle"
@@ -341,6 +354,47 @@ function PublicationHeader({
         ) : (
           name
         )}
+      </Text>
+    </View>
+  )
+}
+
+/** Without a publication, the author on one line: avatar and name. */
+function AuthorHeader({
+  author,
+}: {
+  author: app.bsky.actor.defs.ProfileViewBasic
+}) {
+  const t = useTheme()
+  const moderationOpts = useModerationOpts()
+  const moderation = moderationOpts
+    ? moderateProfile(author, moderationOpts)
+    : undefined
+  const name = sanitizeDisplayName(
+    author.displayName || sanitizeHandle(author.handle),
+    moderation?.ui('displayName'),
+  )
+
+  return (
+    <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+      <UserAvatar
+        type="user"
+        size={20}
+        avatar={author.avatar}
+        moderation={moderation?.ui('avatar')}
+      />
+      <Text
+        testID="documentAuthorName"
+        emoji
+        numberOfLines={1}
+        style={[
+          a.flex_shrink,
+          a.text_sm,
+          a.font_bold,
+          a.leading_snug,
+          t.atoms.text,
+        ]}>
+        {name}
       </Text>
     </View>
   )

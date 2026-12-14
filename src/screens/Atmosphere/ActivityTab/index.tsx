@@ -257,7 +257,7 @@ function RecommendedRow({
         <AtmosphereContentItem
           item={getRecommendedMetricContext(item, eyebrow, position)}>
           <AtmosphereFeedbackProvider value={feedback}>
-            <ActivityContentCard content={content} />
+            <ActivityContentCard content={content} enableAuthorBylineFallback />
           </AtmosphereFeedbackProvider>
         </AtmosphereContentItem>
       </ActivityContentHider>

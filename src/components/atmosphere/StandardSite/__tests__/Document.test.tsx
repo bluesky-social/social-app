@@ -68,6 +68,10 @@ jest.mock('#/components/Menu', () => ({}))
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
 }))
+jest.mock('#/state/preferences/moderation-opts', () => ({
+  useModerationOpts: () => undefined,
+}))
+jest.mock('#/view/com/util/UserAvatar', () => ({UserAvatar: () => null}))
 jest.mock('#/components/MediaInsetBorder', () => ({
   MediaInsetBorder: () => null,
 }))
@@ -157,6 +161,46 @@ it.each([
     expect(!!queryByTestId('documentGeneratedHeader')).toBe(!hasImage)
   },
 )
+
+it.each([view.image, undefined])(
+  'names the author without a publication, with image %s',
+  image => {
+    render(
+      <Document
+        enableAuthorBylineFallback
+        view={{
+          ...view,
+          image,
+          associatedProfiles: [
+            {
+              did: 'did:plc:author',
+              handle: 'riley.test',
+              displayName: 'Riley',
+            },
+          ],
+        }}
+      />,
+    )
+
+    expect(screen.queryByTestId('documentPublication')).toBeNull()
+    expect(screen.getByTestId('documentAuthorName')).toHaveTextContent(
+      /^Riley$/,
+    )
+  },
+)
+
+it('leaves out the author without a publication by default', () => {
+  render(
+    <Document
+      view={{
+        ...view,
+        associatedProfiles: [{did: 'did:plc:author', handle: 'riley.test'}],
+      }}
+    />,
+  )
+
+  expect(screen.queryByTestId('documentAuthorName')).toBeNull()
+})
 
 it('names the author after the publication', () => {
   render(
