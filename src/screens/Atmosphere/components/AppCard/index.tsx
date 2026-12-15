@@ -1,16 +1,18 @@
 import {View} from 'react-native'
+import {useReducedMotion} from 'react-native-reanimated'
 import {Image} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
 import {useLingui} from '@lingui/react/macro'
 
 import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
+import {atoms as a, ThemeProvider, useTheme, utils, web} from '#/alf'
 import {contrastRatio} from '#/alf/util/colorGeneration'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {Button} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import {type ItemFocusProps} from '#/components/Gallery'
+import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
@@ -30,6 +32,10 @@ export const APP_CARD_MIN_HEIGHT = 300
 const BANNER_ASPECT_RATIO = 2
 /** How strongly the banner shows through the card's color. */
 const BANNER_OPACITY = 0.6
+/** How much taller the gradient behind the details grows on hover. */
+const GRADIENT_HOVER_SCALE = 1.5
+/** Eases out, so the gradient rises quickly and settles. */
+const GRADIENT_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
 /** The appview only sends `#rrggbb`, but the alpha math below relies on it. */
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
@@ -77,6 +83,12 @@ export function AppCard({
   const categories = useAtmosphereAppCategories()
   const category = categories.find(({key}) => key === app.category)?.label
   const control = useDialogControl()
+  const reducedMotion = useReducedMotion()
+  const {
+    state: hovered,
+    onIn: onHoverIn,
+    onOut: onHoverOut,
+  } = useInteractionState()
   const base = overlayColor ?? t.atoms.bg.backgroundColor
 
   if (!app.title) return null
@@ -111,6 +123,8 @@ export function AppCard({
         ref={focusProps?.focusRef}
         tabIndex={focusProps?.tabIndex}
         onFocus={focusProps?.onFocus}
+        onHoverIn={onHoverIn}
+        onHoverOut={onHoverOut}
         style={[
           a.flex_grow,
           a.w_full,
@@ -119,10 +133,15 @@ export function AppCard({
           a.overflow_hidden,
           a.rounded_lg,
           a.border,
-          appTheme.atoms.border_contrast_low,
+          // The card's own color, or the app theme's border without one.
+          overlayColor
+            ? {borderColor: overlayColor}
+            : hovered
+              ? appTheme.atoms.border_contrast_medium
+              : appTheme.atoms.border_contrast_low,
           {minHeight: APP_CARD_MIN_HEIGHT, backgroundColor: base},
         ]}>
-        {({hovered, pressed}) => (
+        {({pressed}) => (
           <View style={[a.flex_1, a.justify_end]}>
             {app.banner ? (
               <View
@@ -150,7 +169,7 @@ export function AppCard({
                 {/* Melts the banner's lower edge into the card's color. */}
                 <LinearGradient
                   colors={[utils.alpha(base, 0), base]}
-                  locations={[0.7, 1]}
+                  locations={[0.5, 1]}
                   style={[a.absolute, bannerBox]}
                 />
               </View>
@@ -159,7 +178,22 @@ export function AppCard({
             <View>
               <View
                 pointerEvents="none"
-                style={[a.absolute, a.inset_0, {top: -32}]}>
+                style={[
+                  a.absolute,
+                  a.inset_0,
+                  {
+                    top: -32,
+                    // Grows upward over the banner on hover.
+                    transformOrigin: 'bottom',
+                    transform: [{scaleY: hovered ? GRADIENT_HOVER_SCALE : 1}],
+                  },
+                  !reducedMotion &&
+                    web({
+                      transitionProperty: 'transform',
+                      transitionDuration: '400ms',
+                      transitionTimingFunction: GRADIENT_EASING,
+                    }),
+                ]}>
                 <LinearGradient
                   colors={[
                     utils.alpha(base, 0),
@@ -199,7 +233,7 @@ export function AppCard({
                           {width: LOGO_SIZE, height: LOGO_SIZE},
                         ]}
                       />
-                      <MediaInsetBorder style={a.rounded_md} />
+                      <MediaInsetBorder style={[a.rounded_md]} />
                     </View>
                   ) : undefined}
                   <View style={[a.flex_1, a.gap_2xs]}>

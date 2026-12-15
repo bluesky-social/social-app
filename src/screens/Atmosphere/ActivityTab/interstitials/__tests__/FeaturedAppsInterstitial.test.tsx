@@ -54,9 +54,11 @@ jest.mock('#/alf', () => ({
     palette: {primary_500: '#0085ff'},
   }),
   utils: {alpha: (color: string) => color},
+  web: () => undefined,
   ThemeProvider: ({children}: {children: React.ReactNode}) => children,
 }))
 jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+jest.mock('react-native-reanimated', () => ({useReducedMotion: () => true}))
 jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
   AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
 }))

@@ -25,6 +25,7 @@ jest.mock('#/components/Dialog', () => ({
 }))
 jest.mock('../AppDialog', () => ({AppDialog: () => null}))
 jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+jest.mock('react-native-reanimated', () => ({useReducedMotion: () => true}))
 jest.mock('#/components/MediaInsetBorder', () => ({
   MediaInsetBorder: () => null,
 }))
@@ -87,6 +88,7 @@ jest.mock('#/alf', () => {
       }
     },
     utils: {alpha: (color: string) => color},
+    web: () => undefined,
     ThemeProvider: ({
       theme,
       children,
