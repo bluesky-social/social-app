@@ -120,7 +120,11 @@ export function PollEditor({
             initialOptionIds.has(option.id) ? hasQuestion && index === 0 : true
           }
           onChangeText={text => onChangeOption(option.id, text)}
-          onRemove={() => onRemoveOption(option.id)}
+          onRemove={() => {
+            // The row unmounts without a blur, so clear its focus here
+            setFocusedOptionId(id => (id === option.id ? null : id))
+            onRemoveOption(option.id)
+          }}
           onFocus={() => setFocusedOptionId(option.id)}
           onBlur={() =>
             setFocusedOptionId(id => (id === option.id ? null : id))
