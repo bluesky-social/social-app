@@ -38,10 +38,12 @@ patchedDependencies:
   '@expo/cli@58.1.19': patches/@expo__cli@58.1.19.patch
   '@expo/ui@58.0.27': patches/@expo__ui@58.0.27.patch
   '@formatjs/bigdecimal@0.2.5': patches/@formatjs__bigdecimal@0.2.5.patch
+  '@react-native/normalize-colors@0.88.1': patches/@react-native__normalize-colors@0.88.1.patch
   '@sentry/expo-upload-sourcemaps@8.26.0': patches/@sentry__expo-upload-sourcemaps@8.26.0.patch
   'expo-image@58.0.18': patches/expo-image@58.0.18.patch
   'expo-modules-core@58.0.30': patches/expo-modules-core@58.0.30.patch
   expo-notifications@58.1.8: patches/expo-notifications@58.1.8.patch
+  expo-sharing@58.0.22: patches/expo-sharing@58.0.22.patch
   expo-updates@58.0.21: patches/expo-updates@58.0.21.patch
   expo-widgets@58.0.27: patches/expo-widgets@58.0.27.patch
   expo@58.0.23: patches/expo@58.0.23.patch
