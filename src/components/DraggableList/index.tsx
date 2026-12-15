@@ -182,19 +182,17 @@ export function SortableList<T>({
     scrollCompensation.set(scrollCompensation.get() + (newScrollY - scrollY))
   })
 
-  // Render in stable key order so React never reorders native views.
-  // On Android, native ViewGroup child reordering causes a visual flash.
-  const sortedData = [...data].sort((a, b) => {
-    const ka = keyExtractor(a)
-    const kb = keyExtractor(b)
-    return ka < kb ? -1 : ka > kb ? 1 : 0
-  })
-
+  /*
+   * Render in data order, so keyboard focus and assistive tech follow the
+   * on-screen order. Rows are positioned by translateY, which focus order
+   * ignores. This means React reorders native child views after a drop, which
+   * has caused a visual flash on Android in the past.
+   */
   return (
     <Animated.View
       ref={listRef}
       style={[{height: data.length * itemHeight}, t.atoms.bg_contrast_25]}>
-      {sortedData.map(item => {
+      {data.map(item => {
         const key = keyExtractor(item)
         return (
           <SortableItem
