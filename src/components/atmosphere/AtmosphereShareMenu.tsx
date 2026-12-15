@@ -32,7 +32,7 @@ export function AtmosphereShareMenu({item}: {item: {uri: string}}) {
     <Menu.Root control={loggedMenuControl}>
       <Menu.Trigger label={triggerLabel}>
         {({props}) => (
-          <HoverTooltip label={label} color="primary">
+          <HoverTooltip label={label} color="subtle">
             <ActionButton.Root
               {...props}
               testID="atmosphereShareMenuTrigger"

@@ -109,12 +109,19 @@ export function LikeButton({
   let tooltip: string
   switch (kind) {
     case 'favorite':
-      tooltip = l({
-        message: 'Favorite',
-        context: 'tooltip',
-        comment:
-          'Tooltip shown when hovering the heart button on a photo gallery. Favoriting is like liking a post. Keep it short; it names the action, not its state.',
-      })
+      tooltip = isLiked
+        ? l({
+            message: 'Un-favorite',
+            context: 'tooltip',
+            comment:
+              'Tooltip shown when hovering the heart button on a photo gallery the viewer already favorited. Un-favoriting is like unliking a post. Keep it short; it names the action, not its state.',
+          })
+        : l({
+            message: 'Favorite',
+            context: 'tooltip',
+            comment:
+              'Tooltip shown when hovering the heart button on a photo gallery. Favoriting is like liking a post. Keep it short; it names the action, not its state.',
+          })
       countLabel = l({
         message: plural(likeCount, {
           one: `${count} favorite`,
@@ -135,12 +142,19 @@ export function LikeButton({
           })
       break
     case 'recommend':
-      tooltip = l({
-        message: 'Recommend',
-        context: 'tooltip',
-        comment:
-          'Tooltip shown when hovering the sparkle button on an article. Recommending is like liking a post. Keep it short; it names the action, not its state.',
-      })
+      tooltip = isLiked
+        ? l({
+            message: 'Un-recommend',
+            context: 'tooltip',
+            comment:
+              'Tooltip shown when hovering the sparkle button on an article the viewer already recommended. Un-recommending is like unliking a post. Keep it short; it names the action, not its state.',
+          })
+        : l({
+            message: 'Recommend',
+            context: 'tooltip',
+            comment:
+              'Tooltip shown when hovering the sparkle button on an article. Recommending is like liking a post. Keep it short; it names the action, not its state.',
+          })
       countLabel = l({
         message: plural(likeCount, {
           one: `${count} recommendation`,
@@ -179,7 +193,7 @@ export function LikeButton({
   }
 
   return (
-    <HoverTooltip label={tooltip} color="primary">
+    <HoverTooltip label={tooltip} color="subtle">
       <ActionButton.Root
         testID={testID}
         label={l({

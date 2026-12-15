@@ -9,7 +9,7 @@ import {useReducedMotion} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
 import {formatCount} from '#/view/com/util/numeric/format'
-import {atoms as a, useTheme, web} from '#/alf'
+import {atoms as a, type Theme, useTheme, web} from '#/alf'
 import {AvatarStack} from '#/components/AvatarStack'
 import {Button, type ButtonProps} from '#/components/Button'
 import {type Props as SVGIconProps, sizes} from '#/components/icons/common'
@@ -33,6 +33,41 @@ const ICON_SIZE = 'sm'
 /** Centers an icon-only pill's icon; the other parts adjust from here. */
 const PADDING_X = (SIZE - sizes[ICON_SIZE]) / 2
 const HIT_SLOP = 8
+
+/**
+ * Pill colors per theme. Darker themes need lighter shades for the pills to
+ * stand out from the card, and for liked text to stand out from its pill.
+ * `HoverTooltip`'s `subtle` surface matches the not-liked hover.
+ */
+const PILL_COLORS: Record<
+  Theme['name'],
+  Record<
+    'rest' | 'hover' | 'activeRest' | 'activeHover' | 'activeText',
+    keyof Theme['palette']
+  >
+> = {
+  light: {
+    rest: 'contrast_50',
+    hover: 'contrast_100',
+    activeRest: 'primary_50',
+    activeHover: 'primary_100',
+    activeText: 'primary_700',
+  },
+  dark: {
+    rest: 'contrast_100',
+    hover: 'contrast_200',
+    activeRest: 'primary_100',
+    activeHover: 'primary_200',
+    activeText: 'primary_800',
+  },
+  dim: {
+    rest: 'contrast_100',
+    hover: 'contrast_200',
+    activeRest: 'primary_200',
+    activeHover: 'primary_300',
+    activeText: 'primary_900',
+  },
+}
 
 const FACE_SIZE = 22
 const FACE_OVERLAP = 6
@@ -175,18 +210,14 @@ function Pill({
   const t = useTheme()
   const reducedMotion = useReducedMotion()
 
-  let color: string
-  let restBackground: string
-  let hoverBackground: string
-  if (active) {
-    color = t.palette.primary_700
-    restBackground = t.palette.primary_50
-    hoverBackground = t.palette.primary_100
-  } else {
-    color = hovered ? t.atoms.text.color : t.atoms.text_contrast_medium.color
-    restBackground = t.atoms.bg_contrast_50.backgroundColor
-    hoverBackground = t.atoms.bg_contrast_100.backgroundColor
-  }
+  const colors = PILL_COLORS[t.name]
+  const color = active
+    ? t.palette[colors.activeText]
+    : hovered
+      ? t.atoms.text.color
+      : t.atoms.text_contrast_medium.color
+  const restBackground = t.palette[active ? colors.activeRest : colors.rest]
+  const hoverBackground = t.palette[active ? colors.activeHover : colors.hover]
   let backgroundColor: string
   if (variant === 'ghost') {
     // A ghost's hover shows the filled pill's resting color.
