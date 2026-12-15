@@ -16,7 +16,10 @@ import Hardbreak from '@tiptap/extension-hard-break'
 import History from '@tiptap/extension-history'
 import {Mention} from '@tiptap/extension-mention'
 import {Paragraph} from '@tiptap/extension-paragraph'
-import {Placeholder} from '@tiptap/extension-placeholder'
+import {
+  Placeholder,
+  type PlaceholderOptions,
+} from '@tiptap/extension-placeholder'
 import {Text as TiptapText} from '@tiptap/extension-text'
 import {
   DOMParser as ProseMirrorDOMParser,
@@ -298,6 +301,23 @@ export function TextInput({
     },
     [modeClass],
   )
+
+  /*
+   * The editor is only created once, so update the placeholder in place when
+   * it changes (e.g. a poll is attached). Decorations recompute on the next
+   * transaction, so dispatch an empty one.
+   */
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return
+    const ext = editor.extensionManager.extensions.find(
+      e => e.name === Placeholder.name,
+    )
+    if (!ext) return
+    const options = ext.options as PlaceholderOptions
+    if (options.placeholder === placeholder) return
+    options.placeholder = placeholder ?? ''
+    editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false))
+  }, [editor, placeholder])
 
   const onEmojiInserted = useCallback(
     (emoji: Emoji) => {
