@@ -209,6 +209,7 @@ function PostInner({
               moderation={moderation}
               timestamp={post.indexedAt}
               editedAt={post.editedAt}
+              topic={record.topic?.value}
               postHref={itemHref}
               postUri={post.uri}
             />

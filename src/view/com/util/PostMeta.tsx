@@ -1,8 +1,7 @@
 import {memo, useCallback} from 'react'
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {type ModerationDecision} from '@bsky/sdk/moderation'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
+import {useLingui} from '@lingui/react/macro'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {makeProfileLink} from '#/lib/routes/links'
@@ -16,9 +15,11 @@ import {unstableCacheProfileView} from '#/state/queries/profile'
 import {atoms as a, useTheme, web} from '#/alf'
 import {WebOnlyInlineLinkText} from '#/components/Link'
 import {EditedIcon} from '#/components/Post/Edited'
+import {PostTopic} from '#/components/Post/PostTopic'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
+import {Features, useAnalytics} from '#/analytics'
 import {useActorStatus} from '#/features/liveNow'
 import {type app} from '#/lexicons'
 import {TimeElapsed} from './TimeElapsed'
@@ -31,6 +32,7 @@ interface PostMetaOpts {
   postUri: string
   timestamp: string
   editedAt?: string
+  topic?: string
   linkDisabled?: boolean
   showAvatar?: boolean
   avatarSize?: number
@@ -40,7 +42,12 @@ interface PostMetaOpts {
 
 let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
   const t = useTheme()
-  const {i18n, _} = useLingui()
+  const {i18n, t: l} = useLingui()
+  const ax = useAnalytics()
+  const topic =
+    opts.topic && ax.features.enabled(Features.TopicsEnable)
+      ? opts.topic
+      : undefined
 
   const author = useProfileShadow(opts.author)
   const displayName = author.displayName || author.handle
@@ -89,10 +96,9 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
         <ProfileHoverCard did={author.did}>
           <View style={[a.flex_row, a.align_end, a.flex_shrink]}>
             <MaybeLinkText
-              emoji
               numberOfLines={1}
               to={profileLink}
-              label={_(msg`View profile`)}
+              label={l`View profile`}
               disableMismatchWarning
               onPress={opts.linkDisabled ? undefined : onBeforePressAuthor}
               style={[
@@ -117,10 +123,9 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
               style={[a.pl_2xs, a.self_center]}
             />
             <MaybeLinkText
-              emoji
               numberOfLines={1}
               to={profileLink}
-              label={_(msg`View profile`)}
+              label={l`View profile`}
               disableMismatchWarning
               disableUnderline
               onPress={opts.linkDisabled ? undefined : onBeforePressAuthor}
@@ -135,6 +140,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
           </View>
         </ProfileHoverCard>
 
+        {topic && <PostTopic value={topic} />}
         <TimeElapsed timestamp={opts.timestamp}>
           {({timeElapsed}) => (
             <MaybeLinkText
