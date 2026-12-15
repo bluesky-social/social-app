@@ -2,12 +2,37 @@ import {getCalendars} from 'expo-localization'
 import {type I18n} from '@lingui/core'
 import {msg} from '@lingui/core/macro'
 
+import {onAnyAppReturn} from '#/lib/appState'
+
+let cachedUses24hourClock: boolean | null | undefined
+let isListeningForReturns = false
+
+/*
+ * `getCalendars()` is a sync native call (on Android `is24HourFormat` plus two
+ * `Calendar.getInstance()`), and every feed row's timestamp needs it. The
+ * setting can only be changed from system settings, so refreshing on each
+ * return to the app is enough. expo-localization's calendar event doesn't
+ * cover it on Android, where it only fires on configuration changes.
+ */
+function getUses24hourClock() {
+  if (cachedUses24hourClock === undefined) {
+    cachedUses24hourClock = getCalendars()[0]?.uses24hourClock ?? null
+    if (!isListeningForReturns) {
+      isListeningForReturns = true
+      onAnyAppReturn(() => {
+        cachedUses24hourClock = undefined
+      })
+    }
+  }
+  return cachedUses24hourClock
+}
+
 export function formatDateTime(
   i18n: I18n,
   date: number | string | Date,
   options: Intl.DateTimeFormatOptions,
 ) {
-  const uses24hourClock = getCalendars()[0]?.uses24hourClock ?? null
+  const uses24hourClock = getUses24hourClock()
 
   return i18n.date(date, {
     ...options,

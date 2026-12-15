@@ -61,7 +61,6 @@ import {Text} from '#/components/Typography'
 import {WhoCanReply} from '#/components/WhoCanReply'
 import {Features, useAnalytics} from '#/analytics'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
-import {useActorStatus} from '#/features/liveNow'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
@@ -198,7 +197,6 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
   const showPostNumber = useHasThreadItemPostNumber(postNumbering)
   const moderation = item.moderation
   const authorShadow = useProfileShadow(post.author)
-  const {isActive: live} = useActorStatus(post.author)
   const richText = useMemo(
     () =>
       new RichTextAPI({
@@ -301,7 +299,6 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 profile={post.author}
                 moderation={moderation.ui('avatar')}
                 type={post.author.associated?.labeler ? 'labeler' : 'user'}
-                live={live}
                 onBeforePress={onOpenAuthor}
               />
             </View>

@@ -173,7 +173,7 @@ export function Avatar({
 }) {
   const moderation = moderateProfile(profile, moderationOpts)
 
-  const {isActive: live} = useActorStatus(profile)
+  const status = useActorStatus(profile)
 
   return disabledPreview ? (
     <UserAvatar
@@ -181,7 +181,7 @@ export function Avatar({
       avatar={profile.avatar}
       type={profile.associated?.labeler ? 'labeler' : 'user'}
       moderation={moderation.ui('avatar')}
-      live={liveOverride ?? live}
+      live={liveOverride ?? status.isActive}
     />
   ) : (
     <PreviewableUserAvatar
@@ -190,7 +190,8 @@ export function Avatar({
       moderation={moderation.ui('avatar')}
       onBeforePress={onPress}
       disableLink={disableLink}
-      live={liveOverride ?? live}
+      status={status}
+      live={liveOverride}
     />
   )
 }
