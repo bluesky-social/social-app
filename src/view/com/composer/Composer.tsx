@@ -146,7 +146,12 @@ import {
 import {type Gif} from '#/features/gifPicker/types'
 import {PollButton} from '#/features/polls/PollButton'
 import {PollEditor} from '#/features/polls/PollEditor'
-import {hasPollEndPassed, isPollValid} from '#/features/polls/state'
+import {
+  hasPollContent,
+  hasPollEndPassed,
+  hasVisibleText,
+  isPollValid,
+} from '#/features/polls/state'
 import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
 import {app, chat} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -893,7 +898,7 @@ export const ComposePost = ({
         post.richtext.text.trim().length > 0 ||
         post.embed.media ||
         post.embed.link ||
-        post.poll,
+        (post.poll && hasPollContent(post.poll)),
     )
     ax.metric('draft:discard', {
       logContext: 'ComposerClose',
@@ -917,7 +922,8 @@ export const ComposePost = ({
     if (firstPost.embed.quote) return false
     // Has link
     if (firstPost.embed.link) return false
-    if (firstPost.poll) return false
+    // A poll with no option text has nothing worth saving
+    if (firstPost.poll && hasPollContent(firstPost.poll)) return false
 
     return true
   }, [thread.posts])
@@ -952,7 +958,7 @@ export const ComposePost = ({
         post.shortenedGraphemeLength > 0 ||
         post.embed.media ||
         post.embed.link ||
-        post.poll,
+        (post.poll && hasPollContent(post.poll)),
     )
 
     // Show discard prompt if there's content AND either:
@@ -1055,7 +1061,7 @@ export const ComposePost = ({
         isEmptyPost(post) ||
         (post.shortenedGraphemeLength <= MAX_GRAPHEME_LENGTH &&
           (!post.poll ||
-            (post.richtext.text.trim().length > 0 && isPollValid(post.poll))) &&
+            (hasVisibleText(post.richtext.text) && isPollValid(post.poll))) &&
           !(
             post.embed.media?.type === 'video' &&
             post.embed.media.video.status === 'error'
@@ -1881,7 +1887,7 @@ let ComposerPost = memo(function ComposerPost({
       {post.poll && (
         <PollEditor
           poll={post.poll}
-          hasQuestion={richtext.text.trim().length > 0}
+          hasQuestion={hasVisibleText(richtext.text)}
           onAddOption={() => dispatchPost({type: 'poll_add_option'})}
           onRemoveOption={optionId =>
             dispatchPost({type: 'poll_remove_option', optionId})
@@ -2403,7 +2409,7 @@ function ComposerFooter({
                   onPress={() => {
                     dispatch({type: 'poll_add'})
                     // PollEditor focuses the first option once there's a question
-                    if (post.richtext.text.trim().length === 0) {
+                    if (!hasVisibleText(post.richtext.text)) {
                       textInputRef.current?.focus()
                     }
                   }}
