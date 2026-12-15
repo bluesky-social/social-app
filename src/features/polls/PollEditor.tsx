@@ -43,6 +43,7 @@ import {
   getPollThemeColors,
   getPollThemeShades,
   type PollTheme,
+  withContrast,
 } from '#/features/polls/themes'
 import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
 
@@ -82,18 +83,24 @@ export function PollEditor({
    * The card keeps the standard colors; the theme shows on the option text,
    * the Add option pill and the swatches
    */
-  const themeText = themeColors
+  const themeLine = themeColors
     ? getPollThemeShades(themeColors, isLight).line
     : undefined
+  /** The palette suits the card; option fields need it adjusted to stay readable. */
+  const themeText =
+    themeLine && withContrast(themeLine, t.atoms.bg_contrast_50.backgroundColor)
   /** The pastel pills suit light mode; darker modes use a wash of the color. */
-  const themeButton = themeColors && {
-    bg: isLight
-      ? themeColors.buttonBg
-      : compositeColor(themeColors.strong, 0.2, t.atoms.bg.backgroundColor),
-    bgPressed: isLight
-      ? themeColors.buttonBgPressed
-      : compositeColor(themeColors.strong, 0.28, t.atoms.bg.backgroundColor),
-  }
+  const themeButton = themeColors &&
+    themeLine && {
+      bg: isLight
+        ? themeColors.buttonBg
+        : compositeColor(themeColors.strong, 0.2, t.atoms.bg.backgroundColor),
+      bgPressed: isLight
+        ? themeColors.buttonBgPressed
+        : compositeColor(themeColors.strong, 0.28, t.atoms.bg.backgroundColor),
+    }
+  const themeButtonText =
+    themeButton && themeLine && withContrast(themeLine, themeButton.bg)
   const endLabel =
     'duration' in poll.end
       ? l`Poll ends in ${formatPollDuration(poll.end.duration)}`
@@ -301,13 +308,13 @@ export function PollEditor({
           style={themeButton && {backgroundColor: themeButton.bg}}
           hoverStyle={themeButton && {backgroundColor: themeButton.bgPressed}}
           onPress={onAddOption}>
-          {themeText ? (
+          {themeButtonText ? (
             // ButtonIcon only takes the button's own color
-            <PlusIcon size="sm" fill={themeText} />
+            <PlusIcon size="sm" fill={themeButtonText} />
           ) : (
             <ButtonIcon icon={PlusIcon} />
           )}
-          <ButtonText style={themeText && {color: themeText}}>
+          <ButtonText style={themeButtonText && {color: themeButtonText}}>
             <Trans>Add option</Trans>
           </ButtonText>
         </Button>

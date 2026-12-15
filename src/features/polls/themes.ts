@@ -136,3 +136,32 @@ function toRgb(hex: string) {
   const n = parseInt(hex.slice(1), 16)
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
+
+/** WCAG relative luminance of a `#rrggbb` color. */
+function luminance(hex: string) {
+  const [r, g, b] = toRgb(hex).map(c => {
+    const s = c / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** WCAG contrast ratio between two `#rrggbb` colors, from 1 to 21. */
+export function contrastRatio(a: string, b: string) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/**
+ * `color`, lightened on dark backgrounds or darkened on light ones just enough
+ * to reach `min` contrast on `bg` (AA for normal text by default), so it keeps
+ * its hue.
+ */
+export function withContrast(color: string, bg: string, min = 4.5) {
+  const toward = luminance(bg) < 0.5 ? '#ffffff' : '#000000'
+  for (let amount = 0; amount <= 1; amount += 0.05) {
+    const candidate = compositeColor(toward, amount, color)
+    if (contrastRatio(candidate, bg) >= min) return candidate
+  }
+  return toward
+}

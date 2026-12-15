@@ -53,6 +53,8 @@ export function PollColorBar({
       accessibilityRole="radiogroup"
       accessibilityLabel={l`Poll color`}
       accessibilityHint={l`Choose a color for this poll`}
+      // Android drops a plain View from the accessibility tree, and the group's label with it
+      collapsable={false}
       style={[
         a.flex_row,
         a.align_center,
