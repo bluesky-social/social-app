@@ -56,9 +56,22 @@ export function PollEditor({
   const removePromptControl = Prompt.usePromptControl()
   const {screenReaderEnabled} = useA11y()
   const canRemoveOption = poll.options.length > POLL_MIN_OPTIONS
-  const [initialOptionIds] = useState(
+  const [knownOptionIds, setKnownOptionIds] = useState(
     () => new Set(poll.options.map(o => o.id)),
   )
+  /*
+   * Only the option that should take focus, i.e. the first one when the
+   * question is already written, or one just added. Cleared once it's focused,
+   * so rows that remount (e.g. when a screen reader turns on) don't steal focus.
+   */
+  const [autoFocusId, setAutoFocusId] = useState(() =>
+    hasQuestion ? poll.options[0]?.id : undefined,
+  )
+  const addedOption = poll.options.find(o => !knownOptionIds.has(o.id))
+  if (addedOption) {
+    setKnownOptionIds(new Set(poll.options.map(o => o.id)))
+    setAutoFocusId(addedOption.id)
+  }
   const [focusedOptionId, setFocusedOptionId] = useState<string | null>(null)
   const focusedIndex = poll.options.findIndex(o => o.id === focusedOptionId)
   const [rowHeights, setRowHeights] = useState<Record<string, number>>({})
@@ -89,14 +102,14 @@ export function PollEditor({
         position={index + 1}
         canRemove={canRemoveOption}
         dragHandle={dragHandle}
-        // Options added after mount came from "Add option"
-        autoFocus={
-          initialOptionIds.has(option.id) ? hasQuestion && index === 0 : true
-        }
+        autoFocus={option.id === autoFocusId}
         onChangeText={text => onChangeOption(option.id, text)}
         onRemove={() => onRemoveOption(option.id)}
         onMove={offset => moveOption(option.id, offset)}
-        onFocus={() => setFocusedOptionId(option.id)}
+        onFocus={() => {
+          setFocusedOptionId(option.id)
+          setAutoFocusId(id => (id === option.id ? undefined : id))
+        }}
         onBlur={() => setFocusedOptionId(id => (id === option.id ? null : id))}
         onMeasure={height =>
           setRowHeights(prev =>
@@ -182,8 +195,16 @@ export function PollEditor({
             data={poll.options}
             keyExtractor={option => option.id}
             itemHeight={rowHeight}
-            onReorder={options => onReorderOptions(options.map(o => o.id))}
-            renderItem={renderOption}
+            onReorder={options =>
+              // A drag that commits as options change can leave gaps
+              onReorderOptions(options.flatMap(o => (o ? [o.id] : [])))
+            }
+            renderItem={(option, dragHandle) => (
+              // Every slot is the tallest row's height, so fill the rest
+              <View style={[{height: rowHeight}, t.atoms.bg]}>
+                {renderOption(option, dragHandle)}
+              </View>
+            )}
           />
         )}
       </View>
