@@ -40,6 +40,18 @@ export function getProfileName(
   )
 }
 
+/**
+ * A profile's banner. The appview includes it in basic profile views since
+ * bluesky-social/atproto#6177, but the published `app.bsky.actor.defs` schema
+ * doesn't list it yet. Validation keeps unknown fields, so it's still there.
+ */
+export function getProfileBanner(
+  profile: app.bsky.actor.defs.ProfileViewBasic,
+): string | undefined {
+  const {banner} = profile as {banner?: unknown}
+  return typeof banner === 'string' ? banner : undefined
+}
+
 /** The most images a gallery card shows from one gallery. */
 const MAX_GALLERY_IMAGES = 10
 

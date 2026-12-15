@@ -1,3 +1,4 @@
+import {type ModerationOpts} from '@bsky/sdk/moderation'
 import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {render as baseRender, screen} from '@testing-library/react-native'
@@ -70,8 +71,9 @@ jest.mock('#/components/Menu', () => ({}))
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
 }))
+let mockModerationOpts: ModerationOpts | undefined
 jest.mock('#/state/preferences/moderation-opts', () => ({
-  useModerationOpts: () => undefined,
+  useModerationOpts: () => mockModerationOpts,
 }))
 jest.mock('#/view/com/util/UserAvatar', () => ({UserAvatar: () => null}))
 jest.mock('#/components/MediaInsetBorder', () => ({
@@ -104,6 +106,7 @@ beforeEach(() => {
   jest.clearAllMocks()
   mockIsNative = false
   mockLongPresses.length = 0
+  mockModerationOpts = undefined
 })
 
 describe.each(['default', 'compact'] as const)(
@@ -152,7 +155,7 @@ it.each([
   {variant: 'default' as const, image: undefined, hasImage: false},
   {variant: 'compact' as const, image: view.image, hasImage: false},
 ])(
-  'uses the right header for $variant with image $image',
+  'shows the image for $variant with image $image',
   ({variant, image, hasImage}) => {
     const {queryByTestId} = render(
       <Document variant={variant} view={{...view, image, publisher}} />,
@@ -160,7 +163,6 @@ it.each([
 
     expect(!!queryByTestId('documentImage')).toBe(hasImage)
     expect(!!queryByTestId('documentPublication')).toBe(true)
-    expect(!!queryByTestId('documentGeneratedHeader')).toBe(!hasImage)
   },
 )
 
@@ -190,6 +192,43 @@ it.each([view.image, undefined])(
     )
   },
 )
+
+describe('author banner', () => {
+  const withBanner = {
+    ...view,
+    image: undefined,
+    associatedProfiles: [
+      {
+        did: 'did:plc:author',
+        handle: 'riley.test',
+        banner: 'https://example.com/banner.jpg',
+      } as app.bsky.actor.defs.ProfileViewBasic,
+    ],
+  }
+
+  it('stands in for a missing image', () => {
+    mockModerationOpts = {
+      userDid: 'did:plc:viewer',
+      prefs: {
+        adultContentEnabled: false,
+        labels: {},
+        labelers: [],
+        mutedWords: [],
+        hiddenPosts: [],
+      },
+      labelDefs: {},
+    }
+    render(<Document view={withBanner} />)
+
+    expect(screen.getByTestId('documentImage')).toBeTruthy()
+  })
+
+  it('waits for moderation', () => {
+    render(<Document view={withBanner} />)
+
+    expect(screen.queryByTestId('documentImage')).toBeNull()
+  })
+})
 
 it('labels the card link with its publication, author and description', () => {
   render(

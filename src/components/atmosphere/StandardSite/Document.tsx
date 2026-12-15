@@ -3,6 +3,7 @@ import {Image} from 'expo-image'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {CARD_ASPECT_RATIO} from '#/lib/constants'
 import {useHaptics} from '#/lib/haptics'
 import {shareUrl} from '#/lib/sharing'
 import {sanitizeHandle} from '#/lib/strings/handles'
@@ -15,6 +16,7 @@ import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {
   getAssociatedProfile,
+  getProfileBanner,
   getProfileName,
 } from '#/components/atmosphere/content'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
@@ -24,10 +26,7 @@ import {
 } from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
-import {
-  getLegiblePublicationTheme,
-  getPublicationAuthor,
-} from '#/components/atmosphere/StandardSite/utils'
+import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {Link} from '#/components/Link'
@@ -38,6 +37,10 @@ import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
 
 const ACTION_ROW_PADDING = [a.px_lg, a.py_md]
+/** A banner standing in for an article's image is half its height. */
+const BANNER_ASPECT_RATIO = CARD_ASPECT_RATIO * 2
+/** How much the card's background washes out a banner, so it reads as decoration. */
+const BANNER_OVERLAY_OPACITY = 0.6
 
 /**
  * People the viewer follows who recommended the document within the same
@@ -52,7 +55,7 @@ export type DocumentRecommenders = {
 
 type DocumentProps = ssTypes.PublicApiProps & {
   view: app.bsky.embed.external.ViewArticle
-  /** `compact` uses the generated header even when the article has an image. */
+  /** `compact` leaves out the image. */
   variant?: 'default' | 'compact'
   /** Shown ahead of the view's `knownLikers`. */
   recommenders?: DocumentRecommenders
@@ -62,8 +65,8 @@ type DocumentProps = ssTypes.PublicApiProps & {
 }
 
 /**
- * An article card with a full-width image or a publication-colored title
- * header. The whole card opens the article.
+ * An article card: a full-width image, its own or its author's banner, then
+ * its byline, title and description. The whole card opens the article.
  */
 export function Document({
   view,
@@ -79,9 +82,19 @@ export function Document({
   const haptics = useHaptics()
   const moderationOpts = useModerationOpts()
   const author = getAssociatedProfile(view.associatedProfiles)
-  const hasImage = variant !== 'compact' && !!view.image
-  const headerTheme =
-    view.publisher && getLegiblePublicationTheme(view.publisher)
+  /*
+   * Without an image of its own, an article uses its author's banner, unless
+   * moderation blurs it or can't check it yet.
+   */
+  const banner =
+    !view.image &&
+    author &&
+    moderationOpts &&
+    !moderateProfile(author, moderationOpts).ui('banner').blur
+      ? getProfileBanner(author)
+      : undefined
+  const image = view.image ?? banner
+  const hasImage = variant !== 'compact' && !!image
   /*
    * A document's publisher may not list its own associated records, but the
    * document's include the publication.
@@ -140,72 +153,50 @@ export function Document({
             : undefined
         }
         style={[a.flex_col, a.align_stretch]}>
-        {hasImage ? (
+        {hasImage && (
           <View
             testID="documentImage"
-            style={[a.w_full, a.aspect_card, t.atoms.bg_contrast_25]}>
+            style={[
+              a.w_full,
+              banner ? {aspectRatio: BANNER_ASPECT_RATIO} : a.aspect_card,
+              t.atoms.bg_contrast_25,
+            ]}>
             <Image
-              source={{uri: view.image}}
+              source={{uri: image}}
               contentFit="cover"
               accessibilityIgnoresInvertColors
               loading="lazy"
               useAppleWebpCodec
               style={[a.w_full, a.h_full]}
             />
+            {banner && (
+              <View
+                style={[
+                  a.absolute,
+                  a.inset_0,
+                  t.atoms.bg,
+                  {opacity: BANNER_OVERLAY_OPACITY},
+                ]}
+              />
+            )}
             <MediaInsetBorder style={[a.rounded_0]} />
           </View>
-        ) : (
-          <View
-            testID="documentGeneratedHeader"
-            style={[
-              a.p_lg,
-              t.scheme === 'light'
-                ? t.atoms.bg_contrast_50
-                : t.atoms.bg_contrast_25,
-              headerTheme && {backgroundColor: headerTheme.accent},
-              {gap: 48, paddingBottom: 14},
-            ]}>
+        )}
+        {(!!view.publisher ||
+          !!bylineAuthor ||
+          !!view.title ||
+          !!view.description.trim()) && (
+          <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
             {view.publisher ? (
               <PublicationHeader
                 publication={view.publisher}
                 publicationAuthor={publicationAuthor}
                 author={author}
-                theme={headerTheme}
               />
             ) : (
               bylineAuthor && <AuthorHeader author={bylineAuthor} />
             )}
             {!!view.title && (
-              <Text
-                testID="documentTitle"
-                emoji
-                numberOfLines={3}
-                style={[
-                  a.text_2xl,
-                  a.font_bold,
-                  a.leading_tight,
-                  t.atoms.text,
-                  headerTheme && {color: headerTheme.accentForeground},
-                ]}>
-                {view.title}
-              </Text>
-            )}
-          </View>
-        )}
-        {((hasImage && (!!view.publisher || !!bylineAuthor || !!view.title)) ||
-          !!view.description.trim()) && (
-          <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
-            {hasImage &&
-              (view.publisher ? (
-                <PublicationHeader
-                  publication={view.publisher}
-                  publicationAuthor={publicationAuthor}
-                  author={author}
-                />
-              ) : (
-                bylineAuthor && <AuthorHeader author={bylineAuthor} />
-              ))}
-            {hasImage && !!view.title && (
               <Text
                 testID="documentTitle"
                 emoji
@@ -318,30 +309,20 @@ function PublicationHeader({
   publication,
   publicationAuthor,
   author,
-  theme,
 }: {
   publication: app.bsky.embed.external.ViewArticlePublication
   /** Owns the publication, for its icon when it has no logo. */
   publicationAuthor?: app.bsky.actor.defs.ProfileViewBasic
   /** Wrote the document. */
   author?: app.bsky.actor.defs.ProfileViewBasic
-  /** Validated publication colors, when on a publication-colored header. */
-  theme?: ReturnType<typeof getLegiblePublicationTheme>
 }) {
   const t = useTheme()
-  const color = theme?.accentForeground
   const handle = author && sanitizeHandle(author.handle, '@')
   const name = (
     <Text
       testID="documentPublication"
       emoji
-      style={[
-        a.text_sm,
-        a.font_bold,
-        a.leading_snug,
-        t.atoms.text,
-        color && {color},
-      ]}>
+      style={[a.text_sm, a.font_bold, a.leading_snug, t.atoms.text]}>
       {publication.title}
     </Text>
   )
@@ -361,14 +342,10 @@ function PublicationHeader({
           a.text_sm,
           a.leading_snug,
           t.atoms.text_contrast_medium,
-          color && {color},
         ]}>
         {handle ? (
           <Trans comment="The publication an article is from, then its author, e.g. “Field Notes by @alice.com”.">
-            {name} by{' '}
-            <Text testID="documentAuthor" style={[color && {color}]}>
-              {handle}
-            </Text>
+            {name} by <Text testID="documentAuthor">{handle}</Text>
           </Trans>
         ) : (
           name
