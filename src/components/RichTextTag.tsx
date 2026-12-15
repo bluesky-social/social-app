@@ -2,11 +2,13 @@ import {type StyleProp, Text as RNText, type TextStyle} from 'react-native'
 import * as Clipboard from 'expo-clipboard'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
+import {useMutationState} from '@tanstack/react-query'
 
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {type NavigationProp} from '#/lib/routes/types'
 import {isInvalidHandle} from '#/lib/strings/handles'
 import {
+  mutedWordsMutationKey,
   usePreferencesQuery,
   useRemoveMutedWordsMutation,
   useUpsertMutedWordsMutation,
@@ -25,6 +27,7 @@ import {Loader} from '#/components/Loader'
 import * as Menu from '#/components/Menu'
 import * as Toast from '#/components/Toast'
 import {IS_NATIVE, IS_WEB} from '#/env'
+import {type app} from '#/lexicons'
 
 export function RichTextTag({
   tag,
@@ -103,31 +106,37 @@ function RichTextTagMenuItems({
   const {t: l} = useLingui()
   const {isLoading: isPreferencesLoading, data: preferences} =
     usePreferencesQuery()
-  const {
-    mutateAsync: upsertMutedWord,
-    variables: optimisticUpsert,
-    reset: resetUpsert,
-  } = useUpsertMutedWordsMutation()
-  const {
-    mutateAsync: removeMutedWords,
-    variables: optimisticRemove,
-    reset: resetRemove,
-  } = useRemoveMutedWordsMutation()
+  const {mutateAsync: upsertMutedWord} = useUpsertMutedWordsMutation()
+  const {mutateAsync: removeMutedWords} = useRemoveMutedWordsMutation()
+  /*
+   * Read pending mutes from the mutation cache rather than the observers
+   * above: pressing an item closes the menu, which unmounts this component
+   * before the save lands.
+   */
+  const pendingChange = useMutationState({
+    filters: {mutationKey: mutedWordsMutationKey, status: 'pending'},
+    select: mutation => ({
+      mute: mutation.options.mutationKey?.[1] === 'upsert',
+      words: mutation.state.variables as app.bsky.actor.defs.MutedWord[],
+    }),
+  }).findLast(change =>
+    change.words.some(
+      word => word.value === tag && word.targets.includes('tag'),
+    ),
+  )
   const navigation = useNavigation<NavigationProp>()
   const {openComposer} = useOpenComposer()
   const isCashtag = tag.startsWith('$')
   const postWithTagLabel = l`Post with ${display}`
   const copyTagLabel = l`Copy ${display}`
 
-  const isMuted = Boolean(
-    (preferences?.moderationPrefs.mutedWords?.find(
-      m => m.value === tag && m.targets.includes('tag'),
-    ) ??
-      optimisticUpsert?.find(
-        m => m.value === tag && m.targets.includes('tag'),
-      )) &&
-    !optimisticRemove?.find(m => m?.value === tag),
-  )
+  const isMuted = pendingChange
+    ? pendingChange.mute
+    : Boolean(
+        preferences?.moderationPrefs.mutedWords?.some(
+          m => m.value === tag && m.targets.includes('tag'),
+        ),
+      )
 
   /*
    * Mute word records that exactly match the tag in question.
@@ -206,6 +215,8 @@ function RichTextTagMenuItems({
       </Menu.Group>
       <Menu.Divider />
       <Menu.Item
+        // a mute that's still saving has no record to remove yet
+        disabled={Boolean(pendingChange)}
         label={
           isMuted
             ? l`Unmute ${isCashtag ? tag : `#${tag}`}`
@@ -213,10 +224,8 @@ function RichTextTagMenuItems({
         }
         onPress={() => {
           if (isMuted) {
-            resetUpsert()
             removeMutedWords(removeableMuteWords)
           } else {
-            resetRemove()
             upsertMutedWord([
               {value: tag, targets: ['tag'], actorTarget: 'all'},
             ])
@@ -227,7 +236,9 @@ function RichTextTagMenuItems({
             ? l`Unmute ${isCashtag ? tag : `#${tag}`}`
             : l`Mute ${isCashtag ? tag : `#${tag}`}`}
         </Menu.ItemText>
-        <Menu.ItemIcon icon={isPreferencesLoading ? Loader : Mute} />
+        <Menu.ItemIcon
+          icon={isPreferencesLoading || pendingChange ? Loader : Mute}
+        />
       </Menu.Item>
     </>
   )

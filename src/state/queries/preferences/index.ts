@@ -379,11 +379,18 @@ export function useUpdateSavedFeedsMutation() {
   })
 }
 
+/**
+ * Root key for the bulk muted-word mutations, so a component can show a
+ * pending change after the one that started it has unmounted.
+ */
+export const mutedWordsMutationKey = ['mutedWords'] as const
+
 export function useUpsertMutedWordsMutation() {
   const queryClient = useQueryClient()
   const client = usePdsClient()
 
   return useMutation({
+    mutationKey: [...mutedWordsMutationKey, 'upsert'],
     mutationFn: async (mutedWords: app.bsky.actor.defs.MutedWord[]) => {
       await client.call(upsertMutedWords, mutedWords)
       // triggers a refetch
@@ -429,6 +436,7 @@ export function useRemoveMutedWordsMutation() {
   const client = usePdsClient()
 
   return useMutation({
+    mutationKey: [...mutedWordsMutationKey, 'remove'],
     mutationFn: async (mutedWords: app.bsky.actor.defs.MutedWord[]) => {
       await client.call(removeMutedWords, mutedWords)
       // triggers a refetch
