@@ -24,6 +24,13 @@ import {
   suggestLinkCardUri,
 } from '#/view/com/composer/text-input/text-input-util'
 import {type Gif} from '#/features/gifPicker/types'
+import {
+  addPollOption,
+  createPollDraft,
+  type PollDraft,
+  removePollOption,
+  updatePollOption,
+} from '#/features/polls/state'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -79,6 +86,8 @@ export type PostDraft = {
   richtext: RichText
   labels: SelfLabel[]
   embed: EmbedDraft
+  /** A post holds a poll or an embed, not both. */
+  poll?: PollDraft
   shortenedGraphemeLength: number
 }
 
@@ -102,6 +111,11 @@ export type PostAction =
   | {type: 'embed_add_gif'; gif: Gif}
   | {type: 'embed_update_gif'; alt: string}
   | {type: 'embed_remove_gif'}
+  | {type: 'poll_add'}
+  | {type: 'poll_remove'}
+  | {type: 'poll_add_option'}
+  | {type: 'poll_remove_option'; optionId: string}
+  | {type: 'poll_update_option'; optionId: string; text: string}
 
 export type ThreadDraft = {
   posts: PostDraft[]
@@ -353,6 +367,9 @@ export function composerReducer(
 }
 
 function postReducer(state: PostDraft, action: PostAction): PostDraft {
+  if (state.poll && isEmbedAddAction(action)) {
+    return state
+  }
   switch (action.type) {
     case 'update_richtext': {
       return {
@@ -618,7 +635,44 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
         },
       }
     }
+    case 'poll_add': {
+      if (state.poll || hasEmbed(state.embed)) {
+        return state
+      }
+      return {...state, poll: createPollDraft()}
+    }
+    case 'poll_remove': {
+      return {...state, poll: undefined}
+    }
+    case 'poll_add_option': {
+      if (!state.poll) return state
+      return {...state, poll: addPollOption(state.poll)}
+    }
+    case 'poll_remove_option': {
+      if (!state.poll) return state
+      return {...state, poll: removePollOption(state.poll, action.optionId)}
+    }
+    case 'poll_update_option': {
+      if (!state.poll) return state
+      return {
+        ...state,
+        poll: updatePollOption(state.poll, action.optionId, action.text),
+      }
+    }
   }
+}
+
+function hasEmbed(embed: EmbedDraft) {
+  return !!(embed.media || embed.quote || embed.link)
+}
+
+function isEmbedAddAction(action: PostAction) {
+  return (
+    action.type === 'embed_add_images' ||
+    action.type === 'embed_add_video' ||
+    action.type === 'embed_add_uri' ||
+    action.type === 'embed_add_gif'
+  )
 }
 
 export function createComposerState({
