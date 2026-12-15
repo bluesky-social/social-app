@@ -7,6 +7,7 @@ import {
 } from '#/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial'
 import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {AppListHeader} from '#/screens/Atmosphere/components/AppListHeader'
+import {getFeaturedAppsHalf} from '#/screens/Atmosphere/data/featuredApps'
 import {
   type AtmosphereApp,
   useAtmosphereFeaturedAppsQuery,
@@ -53,7 +54,8 @@ export function AppsForYou({apps}: {apps: AtmosphereApp[]}) {
 /** The featured apps carousel, hidden if there are none. */
 function FeaturedSection() {
   const {t: l} = useLingui()
-  const {data: apps = [], isPending} = useAtmosphereFeaturedAppsQuery()
+  const {data, isPending} = useAtmosphereFeaturedAppsQuery()
+  const apps = getFeaturedAppsHalf(data ?? [], 'second')
 
   if (!isPending && !apps.length) return null
 

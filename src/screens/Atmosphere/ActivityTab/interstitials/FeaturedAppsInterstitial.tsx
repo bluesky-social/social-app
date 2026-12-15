@@ -6,6 +6,7 @@ import {
   APP_CARD_MIN_HEIGHT,
   AppCard,
 } from '#/screens/Atmosphere/components/AppCard'
+import {getFeaturedAppsHalf} from '#/screens/Atmosphere/data/featuredApps'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
@@ -38,7 +39,8 @@ export function FeaturedAppsInterstitial({
   const {t: l} = useLingui()
   const ax = useAnalytics()
   const metricContext = useAtmosphereMetricContext()
-  const {data: apps = [], isPending} = useAtmosphereFeaturedAppsQuery()
+  const {data, isPending} = useAtmosphereFeaturedAppsQuery()
+  const apps = getFeaturedAppsHalf(data ?? [], 'first')
   const onPressSeeMoreWithMetric =
     onPressSeeMore &&
     (() => {

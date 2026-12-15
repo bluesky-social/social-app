@@ -166,10 +166,19 @@ const app: AtmosphereApp = {
   },
 }
 
+/** Apps without profiles, so they don't add follower rows. */
+function otherApps(count: number): AtmosphereApp[] {
+  return Array.from({length: count}, (_, i) => ({
+    id: `other${i}`,
+    title: `Other app ${i}`,
+  }))
+}
+
 beforeEach(() => {
   jest.clearAllMocks()
   mockIsPending = false
-  mockApps = [app]
+  // Eight featured apps, so the feed's half has four.
+  mockApps = [app, ...otherApps(7)]
 })
 
 it('ends the carousel with a card that opens all apps', () => {
@@ -229,6 +238,22 @@ it('omits View all without a navigation callback', () => {
 
   expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
   expect(screen.queryByRole('button', {name: 'View all apps'})).toBeNull()
+})
+
+it('shows the first half of the featured apps', () => {
+  mockApps = [app, ...otherApps(8)]
+  renderInterstitial()
+
+  expect(screen.getByText('Test app')).toBeTruthy()
+  expect(screen.getByText('Other app 3')).toBeTruthy()
+  expect(screen.queryByText('Other app 4')).toBeNull()
+})
+
+it('hides when its half has fewer than three apps', () => {
+  mockApps = [app, ...otherApps(3)]
+  renderInterstitial(jest.fn())
+
+  expect(screen.queryByTestId('activityFeedFeaturedApps')).toBeNull()
 })
 
 it('hides an empty loaded interstitial', () => {
