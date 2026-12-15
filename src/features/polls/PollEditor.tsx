@@ -22,6 +22,7 @@ import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Tra
 import * as Prompt from '#/components/Prompt'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
+import {PollColorBar} from '#/features/polls/PollColorBar'
 import {
   formatPollDuration,
   PollDurationDialog,
@@ -37,6 +38,12 @@ import {
   type PollEnd,
   type PollOptionDraft,
 } from '#/features/polls/state'
+import {
+  compositeColor,
+  getPollThemeColors,
+  getPollThemeShades,
+  type PollTheme,
+} from '#/features/polls/themes'
 import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
 
 /**
@@ -50,6 +57,7 @@ export function PollEditor({
   onChangeOption,
   onReorderOptions,
   onChangeEnd,
+  onChangeTheme,
   onRemove,
 }: {
   poll: PollDraft
@@ -60,6 +68,7 @@ export function PollEditor({
   onChangeOption: (optionId: string, text: string) => void
   onReorderOptions: (optionIds: string[]) => void
   onChangeEnd: (end: PollEnd) => void
+  onChangeTheme: (theme: PollTheme) => void
   onRemove: () => void
 }) {
   const t = useTheme()
@@ -67,6 +76,24 @@ export function PollEditor({
   const removePromptControl = Prompt.usePromptControl()
   const durationControl = Dialog.useDialogControl()
   const hasEndPassed = useHasPollEndPassed(poll.end)
+  const isLight = t.name === 'light'
+  const themeColors = getPollThemeColors(poll.theme)
+  /*
+   * The card keeps the standard colors; the theme shows on the option text,
+   * the Add option pill and the swatches
+   */
+  const themeText = themeColors
+    ? getPollThemeShades(themeColors, isLight).line
+    : undefined
+  /** The pastel pills suit light mode; darker modes use a wash of the color. */
+  const themeButton = themeColors && {
+    bg: isLight
+      ? themeColors.buttonBg
+      : compositeColor(themeColors.strong, 0.2, t.atoms.bg.backgroundColor),
+    bgPressed: isLight
+      ? themeColors.buttonBgPressed
+      : compositeColor(themeColors.strong, 0.28, t.atoms.bg.backgroundColor),
+  }
   const endLabel =
     'duration' in poll.end
       ? l`Poll ends in ${formatPollDuration(poll.end.duration)}`
@@ -129,6 +156,7 @@ export function PollEditor({
         position={index + 1}
         canRemove={canRemoveOption}
         dragHandle={dragHandle}
+        textColor={themeText}
         autoFocus={option.id === autoFocusId}
         onChangeText={text => onChangeOption(option.id, text)}
         onRemove={() => onRemoveOption(option.id)}
@@ -270,13 +298,22 @@ export function PollEditor({
           color="primary_subtle"
           // One empty option at a time, so blank rows can't pile up
           disabled={poll.options.some(o => !hasVisibleText(o.text))}
+          style={themeButton && {backgroundColor: themeButton.bg}}
+          hoverStyle={themeButton && {backgroundColor: themeButton.bgPressed}}
           onPress={onAddOption}>
-          <ButtonIcon icon={PlusIcon} />
-          <ButtonText>
+          {themeText ? (
+            // ButtonIcon only takes the button's own color
+            <PlusIcon size="sm" fill={themeText} />
+          ) : (
+            <ButtonIcon icon={PlusIcon} />
+          )}
+          <ButtonText style={themeText && {color: themeText}}>
             <Trans>Add option</Trans>
           </ButtonText>
         </Button>
       )}
+
+      <PollColorBar value={poll.theme} onChange={onChangeTheme} />
 
       {error && <Admonition type="error">{error}</Admonition>}
 
@@ -303,6 +340,7 @@ function PollOptionRow({
   position,
   canRemove,
   dragHandle,
+  textColor,
   autoFocus,
   onChangeText,
   onRemove,
@@ -316,6 +354,8 @@ function PollOptionRow({
   position: number
   canRemove: boolean
   dragHandle: React.ReactNode
+  /** The theme's text color; the default text color when unset. */
+  textColor?: string
   autoFocus: boolean
   onChangeText: (text: string) => void
   onRemove: () => void
@@ -362,6 +402,7 @@ function PollOptionRow({
             label={l`Poll option ${position}`}
             placeholder={l`Option ${position}`}
             value={option.text}
+            style={textColor && {color: textColor}}
             autoFocus={autoFocus}
             onChangeText={text => onChangeText(truncateOption(text))}
             onFocus={onFocus}

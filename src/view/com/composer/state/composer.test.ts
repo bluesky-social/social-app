@@ -90,6 +90,16 @@ describe('composerReducer', () => {
 
       expect(state.thread.posts[0].poll).toBeUndefined()
     })
+
+    it('starts with the default theme and keeps a chosen one', () => {
+      let state = updatePost(createState(), {type: 'poll_add'})
+      expect(state.thread.posts[0].poll?.theme).toBe('default')
+
+      state = updatePost(state, {type: 'poll_set_theme', theme: 'green'})
+      state = updatePost(state, {type: 'poll_add_option'})
+
+      expect(state.thread.posts[0].poll?.theme).toBe('green')
+    })
   })
 })
 
