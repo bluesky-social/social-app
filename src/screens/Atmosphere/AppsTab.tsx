@@ -6,6 +6,7 @@ import {useLingui} from '@lingui/react/macro'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {useAtmosphereAppCategories} from '#/screens/Atmosphere/components/AppCard/appCategories'
 import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
+import {AppListHeader} from '#/screens/Atmosphere/components/AppListHeader'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
@@ -145,6 +146,12 @@ export function AtmosphereAppsTab() {
           getAccessibilityHint={tab => l`Shows ${tab.label} apps`}
         />
         <View>
+          {/* Placeholder until the All tab gets its curated sections. */}
+          {activeKey === 'all' && apps.length ? (
+            <View style={[a.pb_sm]}>
+              <AppListHeader title={l`Popular with people you follow`} />
+            </View>
+          ) : undefined}
           {apps.length ? (
             apps.map((app, index) => (
               <AppListCard

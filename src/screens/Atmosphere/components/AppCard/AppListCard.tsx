@@ -18,6 +18,11 @@ import {AppDialog} from './AppDialog'
 
 const LOGO_SIZE = 52
 const AVATAR_SIZE = 24
+/**
+ * Fits most two-digit ranks, so the logos line up down a ranked list. Ranks
+ * are right-aligned, so each sits the row's gap from its logo.
+ */
+const RANK_WIDTH = 16
 
 /**
  * An app as a row in the apps listing: logo, name and category, a line of
@@ -27,9 +32,12 @@ const AVATAR_SIZE = 24
 export function AppListCard({
   app,
   metric,
+  rank,
 }: {
   app: app.bsky.unspecced.getAtmosphereApps.AppCard
   metric: AppMetric
+  /** The app's place in a ranked list, shown before its logo. */
+  rank?: number
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -71,6 +79,18 @@ export function AppListCard({
                 a.py_sm,
                 bg,
               ]}>
+              {rank !== undefined ? (
+                <Text
+                  style={[
+                    a.text_md,
+                    a.font_bold,
+                    a.text_right,
+                    t.atoms.text_contrast_medium,
+                    {minWidth: RANK_WIDTH},
+                  ]}>
+                  {rank}
+                </Text>
+              ) : undefined}
               <View
                 style={[
                   a.rounded_md,
