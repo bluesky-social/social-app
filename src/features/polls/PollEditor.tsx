@@ -37,6 +37,7 @@ import {
   type PollEnd,
   type PollOptionDraft,
 } from '#/features/polls/state'
+import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
 
 /**
  * Editable poll card shown below the post text in the composer.
@@ -65,6 +66,14 @@ export function PollEditor({
   const {t: l, i18n} = useLingui()
   const removePromptControl = Prompt.usePromptControl()
   const durationControl = Dialog.useDialogControl()
+  const hasEndPassed = useHasPollEndPassed(poll.end)
+  const endLabel =
+    'duration' in poll.end
+      ? l`Poll ends in ${formatPollDuration(poll.end.duration)}`
+      : l`Poll ends ${formatDateTime(i18n, poll.end.endsAt, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        })}`
   const {screenReaderEnabled} = useA11y()
   const canRemoveOption = poll.options.length > POLL_MIN_OPTIONS
   const [initialOptionIds] = useState(
@@ -119,6 +128,9 @@ export function PollEditor({
   }
 
   const error = (() => {
+    if (hasEndPassed) {
+      return l`This poll’s end time has passed. Choose a new one.`
+    }
     if (!hasPollContent(poll)) return
     const isEditing = focusedIndex !== -1
     if (!hasQuestion && (!isEditing || isPollValid(poll))) {
@@ -147,7 +159,7 @@ export function PollEditor({
       <View style={[a.flex_row, a.align_center, a.justify_between]}>
         <Button
           testID="pollDurationBtn"
-          label={l`Change poll duration`}
+          label={endLabel}
           accessibilityHint={l`Opens the poll duration picker`}
           size="tiny"
           variant="ghost"

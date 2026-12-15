@@ -13,12 +13,9 @@ import {EndDatePicker} from '#/features/polls/EndDatePicker'
 import {
   DAY,
   HOUR,
-  isPollEndDateValid,
   MINUTE,
   POLL_DEFAULT_DURATION,
   POLL_DURATIONS,
-  POLL_MAX_DURATION,
-  POLL_MIN_DURATION,
   type PollEnd,
 } from '#/features/polls/state'
 
@@ -62,15 +59,22 @@ function DialogInner({
   onChangeEnd: (end: PollEnd) => void
 }) {
   const {t: l} = useLingui()
-  // The custom range is fixed when the dialog opens, so the picker's bounds don't move
+  // Fixed when the dialog opens, so the picker's minimum doesn't move
   const [openedAt] = useState(Date.now)
+  // The pickers choose whole minutes, so the earliest is the next one
+  const earliest = Math.floor(openedAt / MINUTE) * MINUTE + MINUTE
   const [isCustom, setIsCustom] = useState('endsAt' in initialEnd)
   const [duration, setDuration] = useState(
     'duration' in initialEnd ? initialEnd.duration : POLL_DEFAULT_DURATION,
   )
-  // Unset until the user picks a time, so it starts from the chosen preset
+  /*
+   * Unset until the user picks a time, so it starts from the chosen preset. A
+   * saved time that has since passed starts at the earliest allowed.
+   */
   const [pickedDate, setPickedDate] = useState(() =>
-    'endsAt' in initialEnd ? new Date(initialEnd.endsAt) : undefined,
+    'endsAt' in initialEnd
+      ? new Date(Math.max(new Date(initialEnd.endsAt).getTime(), earliest))
+      : undefined,
   )
   const customDate =
     pickedDate ?? new Date(Math.ceil((openedAt + duration) / MINUTE) * MINUTE)
@@ -79,11 +83,8 @@ function DialogInner({
   const onDone = () => {
     let end: PollEnd
     if (isCustom) {
-      /*
-       * Checked against the same range as the picker, so its earliest time
-       * stays valid. Android's time dialog has no range of its own.
-       */
-      if (!isPollEndDateValid(customDate, openedAt)) {
+      // Time may have passed while the dialog was open
+      if (customDate.getTime() <= Date.now()) {
         setIsCustomInvalid(true)
         return
       }
@@ -148,15 +149,15 @@ function DialogInner({
             value={customDate}
             onChange={date => {
               setPickedDate(date)
-              setIsCustomInvalid(false)
+              // Android's time dialog has no minimum, so flag a past time now
+              setIsCustomInvalid(date.getTime() <= Date.now())
             }}
-            minimumDate={new Date(openedAt + POLL_MIN_DURATION)}
-            maximumDate={new Date(openedAt + POLL_MAX_DURATION)}
+            minimumDate={new Date(earliest)}
           />
         )}
         {isCustomInvalid && (
           <Admonition type="error">
-            <Trans>Choose a time between 5 minutes and 7 days from now.</Trans>
+            <Trans>Choose a time in the future.</Trans>
           </Admonition>
         )}
         <Button

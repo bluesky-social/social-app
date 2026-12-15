@@ -17,7 +17,6 @@ export function EndDatePicker({
   value,
   onChange,
   minimumDate,
-  maximumDate,
 }: EndDatePickerProps) {
   const t = useTheme()
   const {t: l, i18n} = useLingui()
@@ -54,7 +53,6 @@ export function EndDatePicker({
           mode={mode}
           is24Hour={getCalendars()[0]?.uses24hourClock ?? undefined}
           minimumDate={minimumDate}
-          maximumDate={maximumDate}
           themeVariant={t.scheme}
           onValueChange={(_event, date) => {
             setMode(null)

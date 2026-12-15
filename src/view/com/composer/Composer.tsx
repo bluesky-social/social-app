@@ -146,7 +146,8 @@ import {
 import {type Gif} from '#/features/gifPicker/types'
 import {PollButton} from '#/features/polls/PollButton'
 import {PollEditor} from '#/features/polls/PollEditor'
-import {isPollValid} from '#/features/polls/state'
+import {hasPollEndPassed, isPollValid} from '#/features/polls/state'
+import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
 import {app, chat} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -1041,9 +1042,13 @@ export const ComposePost = ({
       !bsky.isType(chat.bsky.group.defs.joinLinkPreviewView, q.data.view),
   )
 
+  // Only a thread's first post can have a poll
+  const hasPollEnded = useHasPollEndPassed(thread.posts[0].poll?.end)
+
   const canPost =
     !missingAltError &&
     !hasUnavailableChatInvite &&
+    !hasPollEnded &&
     thread.posts.some(post => !isEmptyPost(post)) &&
     thread.posts.every(
       post =>
@@ -1095,8 +1100,16 @@ export const ComposePost = ({
     if (!canPost) {
       return
     }
-
     const {type: emptyType, filteredThread} = getFilteredThread()
+
+    // The poll's end time may have passed since the last render
+    if (
+      filteredThread.posts.some(
+        post => post.poll && hasPollEndPassed(post.poll.end),
+      )
+    ) {
+      return
+    }
 
     if (emptyType === 'non-trailing' && !skipEmptyConfirmedRef.current) {
       emptyPostsPromptControl.open()

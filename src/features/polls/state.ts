@@ -10,9 +10,6 @@ export const DAY = 24 * HOUR
 /** Poll lengths offered in the duration dialog, in ms. */
 export const POLL_DURATIONS = [DAY]
 export const POLL_DEFAULT_DURATION = DAY
-/** A custom end time must be at least this far away, in ms. */
-export const POLL_MIN_DURATION = 5 * MINUTE
-export const POLL_MAX_DURATION = 7 * DAY
 
 /**
  * When the poll ends: a duration from publishing, in ms, or an exact time.
@@ -99,8 +96,10 @@ export function isPollValid(poll: PollDraft) {
   return poll.options.every(o => hasVisibleText(o.text))
 }
 
-/** Whether a custom end time is within the allowed range from `now`. */
-export function isPollEndDateValid(date: Date, now: number) {
-  const ms = date.getTime() - now
-  return ms >= POLL_MIN_DURATION && ms <= POLL_MAX_DURATION
+/**
+ * Whether a custom end time has already passed. A duration starts at
+ * publishing, so it never has.
+ */
+export function hasPollEndPassed(end: PollEnd, now = Date.now()) {
+  return 'endsAt' in end && new Date(end.endsAt).getTime() <= now
 }

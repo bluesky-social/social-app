@@ -12,7 +12,6 @@ export function EndDatePicker({
   value,
   onChange,
   minimumDate,
-  maximumDate,
 }: EndDatePickerProps) {
   const t = useTheme()
   const {i18n} = useLingui()
@@ -25,7 +24,6 @@ export function EndDatePicker({
       mode="datetime"
       display="spinner"
       minimumDate={minimumDate}
-      maximumDate={maximumDate}
       themeVariant={t.scheme}
       locale={toAppleLocale(i18n.locale)}
     />

@@ -56,7 +56,6 @@ export function EndDatePicker({
   value,
   onChange,
   minimumDate,
-  maximumDate,
 }: EndDatePickerProps) {
   const {t: l} = useLingui()
   return (
@@ -67,7 +66,6 @@ export function EndDatePicker({
         label={l`Poll end date and time`}
         value={toInputValue(value)}
         min={toInputValue(minimumDate)}
-        max={toInputValue(maximumDate)}
         // @ts-expect-error a DOM change event, since this is an <input>
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           // Without an offset, the input's value parses as local time
