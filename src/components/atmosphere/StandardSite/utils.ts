@@ -96,6 +96,34 @@ export function getPublicationTheme(
   }
 }
 
+/** Normalizes a hex color to opaque `#rrggbb`, if it parses. */
+function toOpaqueHex(color: string | undefined) {
+  const rgb = hexToRgb(color ?? '')
+  return rgb ? rgbToHex(rgb.r, rgb.g, rgb.b) : undefined
+}
+
+/**
+ * A publication's full color scheme, for a card in its own colors. Only when
+ * it has every color, and its text and button labels have enough contrast
+ * (WCAG AA).
+ */
+export function getPublicationCardTheme(
+  view: app.bsky.embed.external.ViewArticlePublication,
+) {
+  const background = toOpaqueHex(view.theme?.background)
+  const foreground = toOpaqueHex(view.theme?.foreground)
+  const accent = toOpaqueHex(view.theme?.accent)
+  const accentForeground = toOpaqueHex(view.theme?.accentForeground)
+  if (!background || !foreground || !accent || !accentForeground) return
+  if (
+    (contrastRatio(background, foreground) ?? 0) < 4.5 ||
+    (contrastRatio(accent, accentForeground) ?? 0) < 4.5
+  ) {
+    return
+  }
+  return {background, foreground, accent, accentForeground}
+}
+
 /** Publication colors with enough contrast for header text (WCAG AA). */
 export function getLegiblePublicationTheme(
   view: app.bsky.embed.external.ViewArticlePublication,

@@ -16,13 +16,22 @@ const INLINE_ICON_OFFSET = 1.5
  * The app a card's content comes from, at the end of its action row. Taps pass
  * through to the card's link underneath.
  */
-export function ActionRowAppName({providerId}: {providerId?: string}) {
+export function ActionRowAppName({
+  providerId,
+  color,
+}: {
+  providerId?: string
+  /** Defaults to the surrounding metadata's text color. */
+  color?: string
+}) {
   const provider = getAtmosphereProvider(providerId)
   if (!provider) return null
 
   return (
     <View pointerEvents="none">
-      <AppName app={provider}>{provider.name}</AppName>
+      <AppName app={provider} color={color}>
+        {provider.name}
+      </AppName>
     </View>
   )
 }

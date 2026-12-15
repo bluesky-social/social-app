@@ -9,7 +9,7 @@ import {useReducedMotion} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
 import {formatCount} from '#/view/com/util/numeric/format'
-import {atoms as a, type Theme, useTheme, web} from '#/alf'
+import {atoms as a, type Theme, useTheme, utils, web} from '#/alf'
 import {AvatarStack} from '#/components/AvatarStack'
 import {Button, type ButtonProps} from '#/components/Button'
 import {type Props as SVGIconProps, sizes} from '#/components/icons/common'
@@ -150,6 +150,7 @@ export function Root({
   variant = 'filled',
   active = false,
   hitSlop = HIT_SLOP,
+  colors,
   style,
   children,
   ...rest
@@ -168,6 +169,8 @@ export function Root({
   variant?: Variant
   /** The viewer has done the action, e.g. liked. */
   active?: boolean
+  /** Replaces the theme's colors, e.g. with a publication's own. */
+  colors?: PillColors
   children: React.ReactNode
 }) {
   if (!rest.onPress) {
@@ -178,7 +181,7 @@ export function Root({
         accessibilityLabel={rest.label}
         accessibilityHint=""
         style={style}>
-        <Pill variant={variant} active={active} hovered={false}>
+        <Pill variant={variant} active={active} hovered={false} colors={colors}>
           {children}
         </Pill>
       </View>
@@ -188,7 +191,11 @@ export function Root({
   return (
     <Button ref={ref} hitSlop={hitSlop} style={style} {...rest}>
       {({interacting}) => (
-        <Pill variant={variant} active={active} hovered={interacting}>
+        <Pill
+          variant={variant}
+          active={active}
+          hovered={interacting}
+          colors={colors}>
           {children}
         </Pill>
       )}
@@ -196,22 +203,27 @@ export function Root({
   )
 }
 
+/** A pill's own label and fill, which darken a little on hover. */
+type PillColors = {color: string; backgroundColor: string}
+
 function Pill({
   variant,
   active,
   hovered,
+  colors: customColors,
   children,
 }: {
   variant: Variant
   active: boolean
   hovered: boolean
+  colors?: PillColors
   children: React.ReactNode
 }) {
   const t = useTheme()
   const reducedMotion = useReducedMotion()
 
   const colors = PILL_COLORS[t.name]
-  const color = active
+  let color = active
     ? t.palette[colors.activeText]
     : hovered
       ? t.atoms.text.color
@@ -219,7 +231,12 @@ function Pill({
   const restBackground = t.palette[active ? colors.activeRest : colors.rest]
   const hoverBackground = t.palette[active ? colors.activeHover : colors.hover]
   let backgroundColor: string
-  if (variant === 'ghost') {
+  if (customColors) {
+    color = customColors.color
+    backgroundColor = hovered
+      ? utils.alpha(customColors.backgroundColor, 0.85)
+      : customColors.backgroundColor
+  } else if (variant === 'ghost') {
     // A ghost's hover shows the filled pill's resting color.
     backgroundColor = hovered ? restBackground : 'transparent'
   } else {

@@ -97,6 +97,8 @@ function RecommendedPublication({
   return (
     <PublicationCard
       view={publication}
+      // Carousel cards are phone-width on every screen.
+      forceMobileLayout
       onPressCallback={() => {
         logPress()
         sendFeedback?.('app.bsky.feed.defs#clickthroughItem')

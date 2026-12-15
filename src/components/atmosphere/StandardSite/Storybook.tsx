@@ -339,6 +339,22 @@ export function PublicationStorybook() {
       </View>
 
       <View style={[a.gap_md]}>
+        <H2>Publication, themed</H2>
+        <PublicationCard
+          themed
+          view={{
+            ...subscribedLeafletPublication,
+            theme: {
+              background: '#0b0b0b',
+              foreground: '#ffffff',
+              accent: '#c2410c',
+              accentForeground: '#ffffff',
+            },
+          }}
+        />
+      </View>
+
+      <View style={[a.gap_md]}>
         <H2>Publication, subscribed</H2>
         <PublicationCard
           view={{

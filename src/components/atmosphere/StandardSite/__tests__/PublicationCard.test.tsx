@@ -13,6 +13,7 @@ const mockMenu = jest.fn<void, [{author?: object}]>()
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
   useTheme: () => ({atoms: new Proxy({}, {get: () => ({})})}),
+  useBreakpoints: () => ({gtMobile: false}),
   web: () => undefined,
 }))
 jest.mock('#/env', () => ({
@@ -139,24 +140,12 @@ describe('subscribers', () => {
   })
 })
 
-it('names the author under the title', () => {
-  render(
-    <PublicationCard
-      view={{
-        ...view,
-        associatedProfiles: [owner],
-        associatedRefs: [
-          {
-            uri: `at://${owner.did}/site.standard.publication/abc`,
-            cid: 'bafyreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti',
-          },
-        ],
-      }}
-    />,
-  )
+it('shows the domain under the title', () => {
+  render(<PublicationCard view={view} />)
 
-  // sanitizeHandle wraps the handle in bidi isolation marks.
-  expect(screen.getByText(/^by \W*@owner\.test\W*$/)).toBeTruthy()
+  expect(screen.getByTestId('publicationDomain')).toHaveTextContent(
+    'example.com',
+  )
 })
 
 it('hides the menu in preview', () => {

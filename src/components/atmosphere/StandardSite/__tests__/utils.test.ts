@@ -1,6 +1,7 @@
 import {type app, type com, site} from '#/lexicons'
 import {
   getLegiblePublicationTheme,
+  getPublicationCardTheme,
   getPublicationTheme,
   isStandardSiteDocumentUri,
   isStandardSiteEmbed,
@@ -121,6 +122,35 @@ describe('getPublicationTheme', () => {
       )
     },
   )
+})
+
+describe('getPublicationCardTheme', () => {
+  const full = {
+    background: '#0b0b0b',
+    foreground: '#ffffff',
+    accent: '#c2410c',
+    accentForeground: '#ffffff',
+  }
+  const publication = (
+    theme: app.bsky.embed.external.ViewArticlePublicationTheme,
+  ): app.bsky.embed.external.ViewArticlePublication => ({
+    uri: 'https://example.com',
+    title: 'Publication',
+    description: '',
+    theme,
+  })
+
+  it('keeps a full, legible set of colors', () => {
+    expect(getPublicationCardTheme(publication(full))).toEqual(full)
+  })
+
+  it.each([
+    ['a missing color', {...full, background: undefined}],
+    ['illegible text', {...full, foreground: '#222222'}],
+    ['an illegible button', {...full, accentForeground: '#d0501c'}],
+  ])('drops a set with %s', (_, theme) => {
+    expect(getPublicationCardTheme(publication(theme))).toBeUndefined()
+  })
 })
 
 describe('withPostLinkThumb', () => {
