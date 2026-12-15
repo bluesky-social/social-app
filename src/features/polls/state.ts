@@ -8,7 +8,7 @@ export const MINUTE = 60 * 1000
 export const HOUR = 60 * MINUTE
 export const DAY = 24 * HOUR
 /** Poll lengths offered in the duration dialog, in ms. */
-export const POLL_DURATIONS = [HOUR, 4 * HOUR, 12 * HOUR, DAY, 3 * DAY, 7 * DAY]
+export const POLL_DURATIONS = [DAY]
 export const POLL_DEFAULT_DURATION = DAY
 /** A custom end time must be at least this far away, in ms. */
 export const POLL_MIN_DURATION = 5 * MINUTE

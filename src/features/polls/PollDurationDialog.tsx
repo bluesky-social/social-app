@@ -5,10 +5,9 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {atoms as a, web} from '#/alf'
 import {Admonition} from '#/components/Admonition'
-import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import * as Toggle from '#/components/forms/Toggle'
-import {ChevronLeft_Stroke2_Corner0_Rounded as ChevronLeftIcon} from '#/components/icons/Chevron'
 import {Text} from '#/components/Typography'
 import {EndDatePicker} from '#/features/polls/EndDatePicker'
 import {
@@ -66,7 +65,6 @@ function DialogInner({
   // The custom range is fixed when the dialog opens, so the picker's bounds don't move
   const [openedAt] = useState(Date.now)
   const [isCustom, setIsCustom] = useState('endsAt' in initialEnd)
-  // Kept while the custom picker shows, so "Show all durations" restores it
   const [duration, setDuration] = useState(
     'duration' in initialEnd ? initialEnd.duration : POLL_DEFAULT_DURATION,
   )
@@ -104,76 +102,57 @@ function DialogInner({
         <Text style={[a.text_xl, a.font_semi_bold]}>
           <Trans>Poll duration</Trans>
         </Text>
-        {isCustom ? (
-          <>
-            <Button
-              testID="pollShowDurationsBtn"
-              label={l`Show all durations`}
-              size="small"
-              color="secondary"
-              style={[a.self_start]}
-              onPress={() => {
-                setIsCustom(false)
-                setIsCustomInvalid(false)
-              }}>
-              <ButtonIcon icon={ChevronLeftIcon} />
-              <ButtonText>
-                <Trans>Show all durations</Trans>
-              </ButtonText>
-            </Button>
-            <EndDatePicker
-              value={customDate}
-              onChange={date => {
-                setPickedDate(date)
-                setIsCustomInvalid(false)
-              }}
-              minimumDate={new Date(openedAt + POLL_MIN_DURATION)}
-              maximumDate={new Date(openedAt + POLL_MAX_DURATION)}
-            />
-          </>
-        ) : (
-          <Toggle.Group
-            type="radio"
-            label={l`Poll duration`}
-            values={[String(duration)]}
-            onChange={([value]) => {
-              if (value === CUSTOM) {
-                setIsCustom(true)
-              } else {
-                setDuration(Number(value))
-              }
-            }}>
-            <View style={[a.gap_sm]}>
-              {POLL_DURATIONS.map(option => {
-                const label = formatPollDuration(option)
-                return (
-                  <Toggle.Item
-                    key={option}
-                    highlightRow
-                    name={String(option)}
-                    label={label}>
-                    {({selected}) => (
-                      <Toggle.RadioWithLabel
-                        label={label}
-                        selected={selected}
-                      />
-                    )}
-                  </Toggle.Item>
-                )
-              })}
-              <Toggle.Item
-                highlightRow
-                name={CUSTOM}
-                label={l`Custom date and time`}>
-                {({selected}) => (
-                  <Toggle.RadioWithLabel
-                    label={l`Custom date and time`}
-                    selected={selected}
-                  />
-                )}
-              </Toggle.Item>
-            </View>
-          </Toggle.Group>
+        <Toggle.Group
+          type="radio"
+          label={l`Poll duration`}
+          values={[isCustom ? CUSTOM : String(duration)]}
+          onChange={([value]) => {
+            setIsCustomInvalid(false)
+            if (value === CUSTOM) {
+              setIsCustom(true)
+            } else {
+              setIsCustom(false)
+              setDuration(Number(value))
+            }
+          }}>
+          <View style={[a.gap_sm]}>
+            {POLL_DURATIONS.map(option => {
+              const label = formatPollDuration(option)
+              return (
+                <Toggle.Item
+                  key={option}
+                  highlightRow
+                  name={String(option)}
+                  label={label}>
+                  {({selected}) => (
+                    <Toggle.RadioWithLabel label={label} selected={selected} />
+                  )}
+                </Toggle.Item>
+              )
+            })}
+            <Toggle.Item
+              highlightRow
+              name={CUSTOM}
+              label={l`Custom date and time`}>
+              {({selected}) => (
+                <Toggle.RadioWithLabel
+                  label={l`Custom date and time`}
+                  selected={selected}
+                />
+              )}
+            </Toggle.Item>
+          </View>
+        </Toggle.Group>
+        {isCustom && (
+          <EndDatePicker
+            value={customDate}
+            onChange={date => {
+              setPickedDate(date)
+              setIsCustomInvalid(false)
+            }}
+            minimumDate={new Date(openedAt + POLL_MIN_DURATION)}
+            maximumDate={new Date(openedAt + POLL_MAX_DURATION)}
+          />
         )}
         {isCustomInvalid && (
           <Admonition type="error">
