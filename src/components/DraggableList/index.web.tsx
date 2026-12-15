@@ -24,6 +24,8 @@ interface SortableListProps<T> {
   scrollRef?: AnimatedRef<Animated.ScrollView>
   /** Scroll offset shared value from useScrollOffset. Ignored on web. */
   scrollOffset?: SharedValue<number>
+  /** Ignored on web, which always renders in data order. */
+  renderInDataOrder?: boolean
 }
 
 export function SortableList<T>({

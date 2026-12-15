@@ -73,6 +73,13 @@ export function PollEditor({
     setAutoFocusId(addedOption.id)
   }
   const [focusedOptionId, setFocusedOptionId] = useState<string | null>(null)
+  // Swapping lists remounts the inputs without a blur, so forget the focus
+  const [wasScreenReaderEnabled, setWasScreenReaderEnabled] =
+    useState(screenReaderEnabled)
+  if (wasScreenReaderEnabled !== screenReaderEnabled) {
+    setWasScreenReaderEnabled(screenReaderEnabled)
+    setFocusedOptionId(null)
+  }
   const focusedIndex = poll.options.findIndex(o => o.id === focusedOptionId)
   const [rowHeights, setRowHeights] = useState<Record<string, number>>({})
   const measuredHeights = poll.options.flatMap(o => rowHeights[o.id] ?? [])
@@ -195,13 +202,11 @@ export function PollEditor({
             data={poll.options}
             keyExtractor={option => option.id}
             itemHeight={rowHeight}
-            onReorder={options =>
-              // A drag that commits as options change can leave gaps
-              onReorderOptions(options.flatMap(o => (o ? [o.id] : [])))
-            }
+            renderInDataOrder
+            onReorder={options => onReorderOptions(options.map(o => o.id))}
             renderItem={(option, dragHandle) => (
               // Every slot is the tallest row's height, so fill the rest
-              <View style={[{height: rowHeight}, t.atoms.bg]}>
+              <View style={[{minHeight: rowHeight}, t.atoms.bg]}>
                 {renderOption(option, dragHandle)}
               </View>
             )}

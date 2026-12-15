@@ -44,6 +44,12 @@ interface SortableListProps<T> {
   scrollRef?: AnimatedRef<Animated.ScrollView>
   /** Scroll offset shared value from useScrollOffset. */
   scrollOffset?: SharedValue<number>
+  /**
+   * Renders items in data order rather than key order, so keyboard focus and
+   * assistive tech follow the on-screen order. React then moves native views
+   * after each drop.
+   */
+  renderInDataOrder?: boolean
 }
 
 const AUTO_SCROLL_THRESHOLD = 50
@@ -72,10 +78,11 @@ export function SortableList<T>({
   itemHeight,
   scrollRef,
   scrollOffset,
+  renderInDataOrder = false,
 }: SortableListProps<T>) {
   const t = useTheme()
   const state = useSharedValue<DragState>({
-    slots: Object.fromEntries(data.map((item, i) => [keyExtractor(item), i])),
+    slots: slotsFor(data, keyExtractor),
     activeKey: '',
     dragStartSlot: -1,
   })
@@ -105,15 +112,34 @@ export function SortableList<T>({
       skipNextSync.current = false
       return
     }
-    const nextSlots: Record<string, number> = {}
-    data.forEach((item, i) => {
-      nextSlots[keyExtractor(item)] = i
+    state.set({
+      slots: slotsFor(data, keyExtractor),
+      activeKey: '',
+      dragStartSlot: -1,
     })
-    state.set({slots: nextSlots, activeKey: '', dragStartSlot: -1})
     dragY.set(0)
   }, [currentKeys, data, keyExtractor, state, dragY])
 
   const handleReorder = (sortedKeys: string[]) => {
+    const keys = data.map(item => keyExtractor(item))
+    if (
+      sortedKeys.length !== keys.length ||
+      keys.some(key => !sortedKeys.includes(key))
+    ) {
+      /*
+       * The data changed while the drop animated, so this order is stale.
+       * Drop it and resync, since the worklet may have set its slots after
+       * the data change already synced them.
+       */
+      state.set({
+        slots: slotsFor(data, keyExtractor),
+        activeKey: '',
+        dragStartSlot: -1,
+      })
+      dragY.set(0)
+      onDragEnd?.()
+      return
+    }
     skipNextSync.current = true
     const byKey = new Map(data.map(item => [keyExtractor(item), item]))
     onReorder(sortedKeys.map(key => byKey.get(key)!))
@@ -184,11 +210,13 @@ export function SortableList<T>({
 
   // Render in stable key order so React never reorders native views.
   // On Android, native ViewGroup child reordering causes a visual flash.
-  const sortedData = [...data].sort((a, b) => {
-    const ka = keyExtractor(a)
-    const kb = keyExtractor(b)
-    return ka < kb ? -1 : ka > kb ? 1 : 0
-  })
+  const sortedData = renderInDataOrder
+    ? data
+    : [...data].sort((a, b) => {
+        const ka = keyExtractor(a)
+        const kb = keyExtractor(b)
+        return ka < kb ? -1 : ka > kb ? 1 : 0
+      })
 
   return (
     <Animated.View
@@ -524,4 +552,9 @@ function SortableItem<T>({
       {renderItem(item, dragHandle)}
     </Animated.View>
   )
+}
+
+/** Each item's slot, in data order. */
+function slotsFor<T>(data: T[], keyExtractor: (item: T) => string) {
+  return Object.fromEntries(data.map((item, i) => [keyExtractor(item), i]))
 }
