@@ -6,6 +6,7 @@ import {useLingui} from '@lingui/react/macro'
 import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, ThemeProvider, useTheme, utils} from '#/alf'
+import {contrastRatio} from '#/alf/util/colorGeneration'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {Button} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
@@ -55,26 +56,36 @@ export function AppCard({
   focusProps?: ItemFocusProps
 }) {
   const {t: l} = useLingui()
+  const overlayColor = getOverlayColor(app)
   /*
-   * The details sit on the banner, so they always use the dark theme to stay
-   * legible. The card's border follows the app theme like other cards.
+   * The details sit on the card's own color, so they use whichever theme's
+   * text reads best on it, and the dark theme without one. The card's border
+   * follows the app theme like other cards.
    */
-  const t = useTheme('dark')
+  const lightTheme = useTheme('light')
+  const darkTheme = useTheme('dark')
+  const themeName =
+    overlayColor &&
+    (contrastRatio(overlayColor, lightTheme.atoms.text.color) ?? 0) >
+      (contrastRatio(overlayColor, darkTheme.atoms.text.color) ?? 0)
+      ? 'light'
+      : 'dark'
+  const t = themeName === 'light' ? lightTheme : darkTheme
   const appTheme = useTheme()
   const ax = useAnalytics()
   const metricContext = useAtmosphereMetricContext()
   const categories = useAtmosphereAppCategories()
   const category = categories.find(({key}) => key === app.category)?.label
   const control = useDialogControl()
-  const base = getOverlayColor(app) ?? t.atoms.bg.backgroundColor
+  const base = overlayColor ?? t.atoms.bg.backgroundColor
 
   if (!app.title) return null
 
   /*
-   * Translucent white, so the quieter labels take on the card's color. The
-   * theme's gray reads as a cold blue on a warm color.
+   * Translucent text color, so the quieter labels take on the card's color.
+   * The theme's gray reads as a cold blue on a warm color.
    */
-  const subtleColor = utils.alpha(t.palette.white, 0.7)
+  const subtleColor = utils.alpha(t.atoms.text.color, 0.7)
   const bannerBox = {
     top: 0,
     left: 0,
@@ -83,7 +94,7 @@ export function AppCard({
   }
 
   return (
-    <ThemeProvider theme="dark">
+    <ThemeProvider theme={themeName}>
       <Button
         testID="appCard"
         label={l`View details for ${app.title}`}
@@ -194,7 +205,7 @@ export function AppCard({
                         a.text_lg,
                         a.font_bold,
                         a.leading_snug,
-                        {color: t.palette.white},
+                        t.atoms.text,
                       ]}>
                       {app.title}
                     </Text>
@@ -215,11 +226,7 @@ export function AppCard({
                   <Text
                     emoji
                     numberOfLines={3}
-                    style={[
-                      a.text_sm,
-                      a.leading_snug,
-                      {color: t.palette.white},
-                    ]}>
+                    style={[a.text_sm, a.leading_snug, t.atoms.text]}>
                     {app.description}
                   </Text>
                 ) : undefined}

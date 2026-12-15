@@ -209,6 +209,15 @@ describe('AppCard', () => {
     expect(screen.getByTestId('appCard')).toHaveStyle({backgroundColor: color})
   })
 
+  it.each([
+    ['a light', '#ffee88', '#111111'],
+    ['a dark', '#223344', '#eeeeee'],
+  ])('picks legible text on %s overlayColor', (_, overlayColor, color) => {
+    render(<AppCard metric={metric} app={{...app, overlayColor}} />)
+
+    expect(screen.getByText(app.description!)).toHaveStyle({color})
+  })
+
   it('opens the details dialog and logs it', () => {
     render(<AppCard metric={metric} app={app} />)
 
