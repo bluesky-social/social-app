@@ -134,6 +134,8 @@ export function PollEditor({
           label={l`Add poll option`}
           size="small"
           color="primary_subtle"
+          // One empty option at a time, so blank rows can't pile up
+          disabled={poll.options.some(o => !hasVisibleText(o.text))}
           onPress={onAddOption}>
           <ButtonIcon icon={PlusIcon} />
           <ButtonText>
