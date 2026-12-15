@@ -11,6 +11,7 @@ import {atoms as a, flatten, useBreakpoints, useTheme} from '#/alf'
 import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 
 const BOTTOM_BAR_HEIGHT = 61
+const TOP_MARGIN = 50
 
 export function Composer() {
   const state = useComposerState()
@@ -44,6 +45,7 @@ function Inner({state}: {state: ComposerOpts}) {
         style={flatten([
           {position: 'fixed'},
           a.inset_0,
+          a.z_10,
           {backgroundColor: '#000c'},
           a.flex,
           a.flex_col,
@@ -89,7 +91,7 @@ function Inner({state}: {state: ComposerOpts}) {
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 50,
+    marginTop: TOP_MARGIN,
     maxWidth: 600,
     width: '100%',
     paddingVertical: 0,
@@ -102,6 +104,6 @@ const styles = StyleSheet.create({
   containerMobile: {
     borderRadius: 0,
     marginBottom: BOTTOM_BAR_HEIGHT,
-    maxHeight: `calc(100% - ${BOTTOM_BAR_HEIGHT}px)`,
+    maxHeight: `calc(100% - ${TOP_MARGIN + BOTTOM_BAR_HEIGHT}px)`,
   },
 })

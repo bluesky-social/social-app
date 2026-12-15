@@ -70,44 +70,46 @@ class ShareViewController: UIViewController {
   }
 
   private func handleImages(items: [NSItemProvider]) async {
-    let itemsToProcess = Array(items.prefix(MAX_IMAGES))
+    var imageUris: [String] = []
 
-    var valid = true
-    var imageUris = ""
-
-    for (index, item) in itemsToProcess.enumerated() {
-      var imageUriInfo: String?
-
-      do {
-        if let dataUri = try await item.loadItem(forTypeIdentifier: "public.image") as? URL {
-          // We need to duplicate this image, since we don't have access to the outgoing temp directory
-          // We also will get the image dimensions here, sinze RN makes it difficult to get those dimensions for local files
-          let data = try Data(contentsOf: dataUri)
-          let image = UIImage(data: data)
-          imageUriInfo = self.saveImageWithInfo(image)
-        } else if let image = try await item.loadItem(forTypeIdentifier: "public.image") as? UIImage {
-          imageUriInfo = self.saveImageWithInfo(image)
-        }
-      } catch {
-        valid = false
-      }
-
-      if let imageUriInfo = imageUriInfo {
+    for item in items.prefix(MAX_IMAGES) {
+      if let imageUriInfo = await self.loadImage(item: item) {
         imageUris.append(imageUriInfo)
-        if index < itemsToProcess.count - 1 {
-          imageUris.append(",")
-        }
-      } else {
-        valid = false
       }
     }
 
-    if valid,
-       let url = self.composeUrl(param: "imageUris", value: imageUris) {
+    // Skip images that failed to load instead of dropping the whole share
+    if !imageUris.isEmpty,
+       let url = self.composeUrl(param: "imageUris", value: imageUris.joined(separator: ",")) {
       _ = self.openURL(url)
     }
 
     self.completeRequest()
+  }
+
+  /// Loads one shared image and copies it into the app group container.
+  /// The provider returns whatever representation the sharing app registered:
+  /// a file URL (e.g. Photos), a UIImage, or raw Data (e.g. screenshots).
+  private func loadImage(item: NSItemProvider) async -> String? {
+    guard let loaded = try? await item.loadItem(forTypeIdentifier: "public.image") else {
+      return nil
+    }
+
+    let image: UIImage?
+    switch loaded {
+    case let url as URL:
+      // We need to duplicate this image, since we don't have access to the outgoing temp directory
+      // We also will get the image dimensions here, since RN makes it difficult to get those dimensions for local files
+      image = (try? Data(contentsOf: url)).flatMap { UIImage(data: $0) }
+    case let uiImage as UIImage:
+      image = uiImage
+    case let data as Data:
+      image = UIImage(data: data)
+    default:
+      image = nil
+    }
+
+    return self.saveImageWithInfo(image)
   }
 
   private func handleVideos(items: [NSItemProvider]) async {

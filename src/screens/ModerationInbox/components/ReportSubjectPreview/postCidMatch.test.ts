@@ -1,7 +1,7 @@
 import {jsonToLex} from '@atproto/lex'
 
 import {type app} from '#/lexicons'
-import {postCidMatch} from './postCidMatch'
+import {isEditedSinceReport, postCidMatch} from './postCidMatch'
 
 jest.unmock('multiformats/cid')
 
@@ -118,5 +118,36 @@ describe('postCidMatch', () => {
     expect(
       postCidMatch(post({$type: 'example.unknown', cid: IMAGE_CID}), IMAGE_CID),
     ).toBeUndefined()
+  })
+})
+
+describe('isEditedSinceReport', () => {
+  const EDITED_CID = OTHER_CID
+  const reported = jsonToLex({
+    $type: 'app.bsky.feed.post',
+    text: 'Reported text',
+    createdAt: '2026-01-01T00:00:00.000Z',
+  })
+  const live: Pick<app.bsky.feed.defs.PostView, 'cid' | 'editedAt'> = {
+    cid: EDITED_CID,
+    editedAt: '2026-01-01T00:01:00.000Z',
+  }
+
+  it('accepts an edited post when Ozone returned the reported version', () => {
+    expect(isEditedSinceReport(live, POST_CID, reported)).toBe(true)
+  })
+
+  it('rejects a post that was not edited', () => {
+    expect(isEditedSinceReport({cid: EDITED_CID}, POST_CID, reported)).toBe(
+      false,
+    )
+  })
+
+  it('rejects the reported version itself', () => {
+    expect(isEditedSinceReport(live, EDITED_CID, reported)).toBe(false)
+  })
+
+  it('rejects a CID that Ozone could not find among the versions', () => {
+    expect(isEditedSinceReport(live, POST_CID, undefined)).toBe(false)
   })
 })
