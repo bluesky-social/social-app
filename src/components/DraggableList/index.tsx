@@ -185,7 +185,8 @@ export function SortableList<T>({
   /*
    * Render in data order, so keyboard focus and assistive tech follow the
    * on-screen order. Rows are positioned by translateY, which focus order
-   * ignores, so rendering in key order left Tab skipping or misordering rows.
+   * ignores. This means React reorders native child views after a drop, which
+   * has caused a visual flash on Android in the past.
    */
   return (
     <Animated.View
