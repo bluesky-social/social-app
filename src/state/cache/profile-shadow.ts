@@ -36,7 +36,6 @@ import {findAllProfilesInQueryData as findAllProfilesInPostThreadV2QueryData} fr
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityListQueryData} from '#/screens/Atmosphere/ActivityList/useActivityListQuery'
 import {findAllProfilesInQueryData as findAllProfilesInAtmospherePublicationsQueryData} from '#/screens/Atmosphere/ActivityTab/interstitials/useRecommendedPublicationsQuery'
 import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityFeedQueryData} from '#/screens/Atmosphere/ActivityTab/useActivityFeedQuery'
-import {findAllProfilesInQueryData as findAllProfilesInAtmosphereExploreQueryData} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
 import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 import {castAsShadow, type Shadow} from './types'
@@ -347,7 +346,6 @@ function* findProfilesInCache(
   yield* findAllProfilesInAtmosphereActivityListQueryData(queryClient, did)
   yield* findAllProfilesInAtmosphereActivityFeedQueryData(queryClient, did)
   yield* findAllProfilesInAtmospherePublicationsQueryData(queryClient, did)
-  yield* findAllProfilesInAtmosphereExploreQueryData(queryClient, did)
   yield* findAllProfilesInListMembersQueryData(queryClient, did)
   yield* findAllProfilesInMyBlockedAccountsQueryData(queryClient, did)
   yield* findAllProfilesInMyMutedAccountsQueryData(queryClient, did)

@@ -24,6 +24,13 @@ jest.mock('#/components/Dialog', () => ({
   useDialogControl: () => ({open: mockOpenDialog}),
 }))
 jest.mock('../AppDialog', () => ({AppDialog: () => null}))
+jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+jest.mock('#/components/MediaInsetBorder', () => ({
+  MediaInsetBorder: () => null,
+}))
+jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
+  AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
+}))
 jest.mock('expo-image', () => ({Image: () => null}))
 jest.mock('../AppBanner', () => ({AppBanner: () => null}))
 jest.mock('#/components/AvatarStack', () => ({
@@ -43,14 +50,17 @@ jest.mock('#/components/Button', () => {
       label,
       testID,
       onPress,
+      style,
     }: {
       children: (state: {hovered: boolean; pressed: boolean}) => React.ReactNode
       label: string
       testID?: string
       onPress: () => void
+      style?: object
     }) => (
       <Pressable
         testID={testID}
+        style={style}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint=""
@@ -66,14 +76,17 @@ jest.mock('#/alf', () => {
   const ThemeContext = createContext<'light' | 'dark' | 'dim'>('light')
   return {
     atoms: new Proxy({}, {get: () => ({})}),
-    useTheme: () => {
-      const name = useContext(ThemeContext)
+    useTheme: (override?: 'light' | 'dark' | 'dim') => {
+      const contextName = useContext(ThemeContext)
+      const name = override ?? contextName
       const color = {light: '#111111', dark: '#eeeeee', dim: '#dddddd'}[name]
       return {
         name,
-        atoms: new Proxy({}, {get: () => ({color})}),
+        atoms: new Proxy({}, {get: () => ({color, backgroundColor: color})}),
+        palette: new Proxy({}, {get: () => color}),
       }
     },
+    utils: {alpha: (color: string) => color},
     ThemeProvider: ({
       theme,
       children,
@@ -108,19 +121,20 @@ beforeEach(() => {
 })
 
 describe('AppCard', () => {
-  it.each([
-    ['light', '#111111'],
-    ['dark', '#eeeeee'],
-    ['dim', '#dddddd'],
-  ] as const)('uses the current %s theme', (theme, color) => {
-    render(
-      <ThemeProvider theme={theme}>
-        <AppCard metric={metric} app={app} />
-      </ThemeProvider>,
-    )
+  it.each(['light', 'dark', 'dim'] as const)(
+    'draws on the dark theme in the %s theme',
+    theme => {
+      render(
+        <ThemeProvider theme={theme}>
+          <AppCard metric={metric} app={app} />
+        </ThemeProvider>,
+      )
 
-    expect(screen.getByText(app.description!)).toHaveStyle({color})
-  })
+      expect(screen.getByText(app.description!)).toHaveStyle({
+        color: '#eeeeee',
+      })
+    },
+  )
 
   it.each([
     [0, '0 followers on Bluesky'],
@@ -183,6 +197,16 @@ describe('AppCard', () => {
     render(<AppCard metric={metric} app={app} />)
 
     expect(screen.queryByText(/followers? on Bluesky/)).toBeNull()
+  })
+
+  it.each([
+    ['#3366ff', '#3366ff'],
+    ['red', '#eeeeee'],
+    [undefined, '#eeeeee'],
+  ])('colors the card with overlayColor %s', (overlayColor, color) => {
+    render(<AppCard metric={metric} app={{...app, overlayColor}} />)
+
+    expect(screen.getByTestId('appCard')).toHaveStyle({backgroundColor: color})
   })
 
   it('opens the details dialog and logs it', () => {

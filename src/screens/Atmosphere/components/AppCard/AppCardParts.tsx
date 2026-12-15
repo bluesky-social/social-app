@@ -58,8 +58,13 @@ export function AppIdentity({
 
 export function AppFollowers({
   profile,
+  size = 'md',
+  color,
 }: {
   profile?: app.bsky.actor.defs.ProfileViewDetailed
+  size?: 'sm' | 'md'
+  /** The count's color, e.g. on a colored card. */
+  color?: string
 }) {
   const t = useTheme()
   const followers = profile?.viewer?.knownFollowers?.followers ?? []
@@ -75,9 +80,10 @@ export function AppFollowers({
           numberOfLines={1}
           style={[
             a.flex_shrink,
-            a.text_sm,
+            size === 'sm' ? a.text_xs : a.text_sm,
             a.leading_snug,
             t.atoms.text_contrast_medium,
+            color && {color},
           ]}>
           <Plural
             value={profile.followersCount}
