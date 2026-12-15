@@ -128,7 +128,12 @@ export function AppCard({
               <View
                 accessible={false}
                 importantForAccessibility="no-hide-descendants"
-                style={[a.absolute, a.inset_0]}>
+                /*
+                 * The blend only sees its nearest stacking context, and every
+                 * View is one on web, so this one carries the color to blend
+                 * the banner with.
+                 */
+                style={[a.absolute, a.inset_0, {backgroundColor: base}]}>
                 <View
                   style={[
                     a.absolute,
