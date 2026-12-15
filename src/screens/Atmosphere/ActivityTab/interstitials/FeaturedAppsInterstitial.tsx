@@ -1,6 +1,5 @@
 import {View} from 'react-native'
 import {Image} from 'expo-image'
-import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
 import {
@@ -180,33 +179,12 @@ function ViewMoreApps({
     ...withLogos.filter(logo => !featuredIds.includes(logo.id)),
     ...withLogos.filter(logo => featuredIds.includes(logo.id)),
   ].slice(0, PREVIEW_LOGO_COUNT)
-  const count = catalog.length
-  // Rounds down to the nearest 10 once there are enough to sound like a lot.
-  const description = !count
-    ? undefined
-    : count < 10
-      ? l({
-          message: plural(count, {
-            one: '# app in the Atmosphere',
-            other: '# apps in the Atmosphere',
-          }),
-          comment: 'How many apps are in the Atmosphere apps catalog.',
-        })
-      : l({
-          message: plural(Math.floor(count / 10) * 10, {
-            one: '#+ app in the Atmosphere',
-            other: '#+ apps in the Atmosphere',
-          }),
-          comment:
-            'At least this many apps are in the Atmosphere apps catalog, rounded down to a multiple of 10, e.g. "90+ apps in the Atmosphere".',
-        })
 
   return (
     <InterstitialViewMoreCard
       testID="activityFeedFeaturedAppsViewMore"
       label={l`View all apps`}
       title={l`View more apps`}
-      description={description}
       preview={
         isPending ? (
           <LogoGrid />

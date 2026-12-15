@@ -86,7 +86,6 @@ export function InterstitialViewMoreCard({
   testID,
   label,
   title,
-  description,
   preview,
   onPress,
   focusProps,
@@ -94,7 +93,6 @@ export function InterstitialViewMoreCard({
   testID: string
   label: string
   title: string
-  description?: string
   preview?: React.ReactNode
   onPress: () => void
   focusProps: Gallery.ItemFocusProps
@@ -128,23 +126,9 @@ export function InterstitialViewMoreCard({
             {borderRadius: 24},
           ]}>
           {preview}
-          <View style={[a.align_center, a.gap_xs]}>
-            <Text
-              style={[a.text_lg, a.font_bold, a.leading_snug, a.text_center]}>
-              {title}
-            </Text>
-            {description ? (
-              <Text
-                style={[
-                  a.text_sm,
-                  a.leading_snug,
-                  a.text_center,
-                  t.atoms.text_contrast_medium,
-                ]}>
-                {description}
-              </Text>
-            ) : undefined}
-          </View>
+          <Text style={[a.text_lg, a.font_bold, a.leading_snug, a.text_center]}>
+            {title}
+          </Text>
           <View
             style={[
               a.align_center,

@@ -176,7 +176,6 @@ it('ends the carousel with a card that opens all apps', () => {
 
   expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
   expect(screen.getByText('View more apps')).toBeTruthy()
-  expect(screen.getByText('90+ apps in the Atmosphere')).toBeTruthy()
 
   fireEvent.press(screen.getByRole('button', {name: 'View all apps'}))
 
