@@ -2391,7 +2391,7 @@ function ComposerFooter({
                   onPress={() => {
                     dispatch({type: 'poll_add'})
                     // PollEditor focuses the first option once there's a question
-                    if (post.richtext.text.trim().length === 0) {
+                    if (!hasVisibleText(post.richtext.text)) {
                       textInputRef.current?.focus()
                     }
                   }}
