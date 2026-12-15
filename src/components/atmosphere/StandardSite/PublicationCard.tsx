@@ -301,6 +301,7 @@ function Card({
           />
           <AtmosphereCardMenu
             inline
+            variant="ghost"
             type="publication"
             item={view}
             reportableTypes={[site.standard.publication.$type]}
