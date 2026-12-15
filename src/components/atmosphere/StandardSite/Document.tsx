@@ -27,10 +27,10 @@ import {
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
+import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {Link} from '#/components/Link'
-import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
@@ -79,8 +79,19 @@ export function Document({
 }: DocumentProps) {
   const {t: l} = useLingui()
   const t = useTheme()
+  // Darkens the author's banner the same way in every theme.
+  const darkTheme = useTheme('dark')
   const haptics = useHaptics()
   const moderationOpts = useModerationOpts()
+  // The border is on the card around the link, so the link reports its hover.
+  const {
+    state: hovered,
+    onIn: onHoverIn,
+    onOut: onHoverOut,
+  } = useInteractionState()
+  const borderColor = hovered
+    ? t.atoms.border_contrast_medium
+    : t.atoms.border_contrast_low
   const author = getAssociatedProfile(view.associatedProfiles)
   /*
    * Without an image of its own, an article uses its author's banner, unless
@@ -129,12 +140,14 @@ export function Document({
         a.overflow_hidden,
         a.rounded_lg,
         a.border,
-        t.atoms.bg,
-        t.atoms.border_contrast_low,
+        t.atoms.bg_contrast_25,
+        borderColor,
         style,
       ]}>
       <Link
         testID="documentLink"
+        onHoverIn={onHoverIn}
+        onHoverOut={onHoverOut}
         to={view.uri}
         shouldProxy
         label={label}
@@ -159,7 +172,9 @@ export function Document({
             style={[
               a.w_full,
               banner ? {aspectRatio: BANNER_ASPECT_RATIO} : a.aspect_card,
+              a.border_b,
               t.atoms.bg_contrast_25,
+              borderColor,
             ]}>
             <Image
               source={{uri: image}}
@@ -174,12 +189,13 @@ export function Document({
                 style={[
                   a.absolute,
                   a.inset_0,
-                  t.atoms.bg,
-                  {opacity: BANNER_OVERLAY_OPACITY},
+                  {
+                    backgroundColor: darkTheme.palette.contrast_25,
+                    opacity: BANNER_OVERLAY_OPACITY,
+                  },
                 ]}
               />
             )}
-            <MediaInsetBorder style={[a.rounded_0]} />
           </View>
         )}
         {(!!view.publisher ||
