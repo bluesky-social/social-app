@@ -44,6 +44,21 @@ jest.mock('#/components/KnownFollowers', () => ({
   shouldShowKnownFollowers: () => false,
 }))
 
+// For you's sections pick from every app, so this lists what it receives.
+jest.mock('#/screens/Atmosphere/AppsForYou', () => {
+  const {Text, View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    AppsForYou: ({apps}: {apps: {id: string; title: string}[]}) => (
+      <View testID="appsForYou">
+        {apps.map(app => (
+          <Text key={app.id}>{app.title}</Text>
+        ))}
+      </View>
+    ),
+  }
+})
+
 jest.mock('#/screens/Atmosphere/data/useAtmosphereAppsQuery', () => ({
   useAtmosphereAppsQuery: jest.fn(),
 }))
@@ -205,11 +220,12 @@ describe('AtmosphereAppsTab', () => {
     expect(refetch).toHaveBeenCalledTimes(1)
   })
 
-  it('shows every app under All, including uncategorized ones', () => {
+  it('gives For you every app, including uncategorized ones', () => {
     setQuery({data})
     render(<AtmosphereAppsTab />)
 
     expect(screen.getByTestId('selectedTab').props.children).toBe('all')
+    expect(screen.getByTestId('appsForYou')).toBeTruthy()
     for (const title of [
       'Blog app',
       'Photo app',

@@ -69,7 +69,7 @@ export function FeaturedAppsInterstitial({
 }
 
 /** Lays out like the loaded carousel, so nothing jumps when it loads. */
-function FeaturedAppsSkeleton() {
+export function FeaturedAppsSkeleton() {
   const {t: l} = useLingui()
 
   return (
@@ -97,7 +97,11 @@ function AppCardSkeleton() {
   )
 }
 
-function FeaturedApps({
+/**
+ * A carousel of featured app cards. With `onPressSeeMore`, it ends with a card
+ * linking to the full catalog.
+ */
+export function FeaturedApps({
   apps,
   onPressSeeMore,
 }: {

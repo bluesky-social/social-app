@@ -4,9 +4,9 @@ import {useSharedValue, withTiming} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
+import {AppsForYou} from '#/screens/Atmosphere/AppsForYou'
 import {useAtmosphereAppCategories} from '#/screens/Atmosphere/components/AppCard/appCategories'
 import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
-import {AppListHeader} from '#/screens/Atmosphere/components/AppListHeader'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
@@ -22,8 +22,8 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 
 /**
- * The apps in a category tab. All includes apps with a missing or unknown
- * category.
+ * The apps in a category tab. For you (`all`) counts every app, including
+ * ones with a missing or unknown category.
  */
 function filterByCategory(apps: AtmosphereApp[], key: string) {
   return key === 'all' ? apps : apps.filter(app => app.category === key)
@@ -45,10 +45,11 @@ export function AtmosphereAppsTab() {
   })
 
   const categoryDefinitions = [
-    {key: 'all', label: l`All`},
+    // Keeps its `all` key, which metrics log as the category.
+    {key: 'all', label: l`For you`},
     ...useAtmosphereAppCategories(),
   ]
-  // Only show categories with at least one app. All is always shown.
+  // Only show categories with at least one app. For you is always shown.
   const categories = categoryDefinitions.filter(
     ({key}) => key === 'all' || data?.some(app => app.category === key),
   )
@@ -56,8 +57,8 @@ export function AtmosphereAppsTab() {
 
   /*
    * Keeps the indicator on the selected pill, including when a refresh
-   * removes categories before it, and returns to All if the selected category
-   * itself disappears.
+   * removes categories before it, and returns to For you if the selected
+   * category itself disappears.
    */
   useEffect(() => {
     dragProgress.set(withTiming(Math.max(0, selectedIndex)))
@@ -145,37 +146,35 @@ export function AtmosphereAppsTab() {
           }}
           getAccessibilityHint={tab => l`Shows ${tab.label} apps`}
         />
-        <View>
-          {/* Placeholder until the All tab gets its curated sections. */}
-          {activeKey === 'all' && apps.length ? (
-            <View style={[a.pb_sm]}>
-              <AppListHeader title={l`Popular with people you follow`} />
-            </View>
-          ) : undefined}
-          {apps.length ? (
-            apps.map((app, index) => (
-              <AppListCard
-                key={app.id}
-                app={app}
-                metric={getAppMetric({
-                  app,
-                  position: index,
-                  selectedCategory: activeKey,
-                })}
-              />
-            ))
-          ) : (
-            <Text
-              style={[
-                a.text_center,
-                a.leading_snug,
-                a.py_xl,
-                t.atoms.text_contrast_medium,
-              ]}>
-              {l`No apps in this category yet.`}
-            </Text>
-          )}
-        </View>
+        {activeKey === 'all' && apps.length ? (
+          <AppsForYou apps={apps} />
+        ) : (
+          <View>
+            {apps.length ? (
+              apps.map((app, index) => (
+                <AppListCard
+                  key={app.id}
+                  app={app}
+                  metric={getAppMetric({
+                    app,
+                    position: index,
+                    selectedCategory: activeKey,
+                  })}
+                />
+              ))
+            ) : (
+              <Text
+                style={[
+                  a.text_center,
+                  a.leading_snug,
+                  a.py_xl,
+                  t.atoms.text_contrast_medium,
+                ]}>
+                {l`No apps in this category yet.`}
+              </Text>
+            )}
+          </View>
+        )}
       </View>
     </Layout.Content>
   )
