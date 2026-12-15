@@ -9,6 +9,10 @@ import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {AppListHeader} from '#/screens/Atmosphere/components/AppListHeader'
 import {getFeaturedAppsHalf} from '#/screens/Atmosphere/data/featuredApps'
 import {
+  getKnownFollowerCount,
+  sortByKnownFollowers,
+} from '#/screens/Atmosphere/data/sortApps'
+import {
   type AtmosphereApp,
   useAtmosphereFeaturedAppsQuery,
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
@@ -110,12 +114,9 @@ function AppListSection({
 
 /** The apps the most of the viewer's follows follow. */
 export function getPopularApps(apps: AtmosphereApp[]) {
-  const knownCount = (app: AtmosphereApp) =>
-    app.profile?.viewer?.knownFollowers?.count ?? 0
-  return apps
-    .filter(app => knownCount(app) > 0)
-    .sort((x, y) => knownCount(y) - knownCount(x))
-    .slice(0, SECTION_SIZE)
+  return sortByKnownFollowers(
+    apps.filter(app => getKnownFollowerCount(app) > 0),
+  ).slice(0, SECTION_SIZE)
 }
 
 /** The apps whose Bluesky accounts are newest. */

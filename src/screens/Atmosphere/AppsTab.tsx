@@ -7,6 +7,7 @@ import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {AppsForYou} from '#/screens/Atmosphere/AppsForYou'
 import {useAtmosphereAppCategories} from '#/screens/Atmosphere/components/AppCard/appCategories'
 import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
+import {sortByKnownFollowers} from '#/screens/Atmosphere/data/sortApps'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
@@ -151,7 +152,7 @@ export function AtmosphereAppsTab() {
         ) : (
           <View>
             {apps.length ? (
-              apps.map((app, index) => (
+              sortByKnownFollowers(apps).map((app, index) => (
                 <AppListCard
                   key={app.id}
                   app={app}
