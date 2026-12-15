@@ -2,8 +2,8 @@ import {useState} from 'react'
 import {ScrollView, View} from 'react-native'
 
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
-import {AppCardCompact} from '#/screens/Atmosphere/components/AppCard/AppCardCompact'
 import {AppDialog} from '#/screens/Atmosphere/components/AppCard/AppDialog'
+import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, useTheme} from '#/alf'
 import {
@@ -200,12 +200,12 @@ const listingApps = [
   },
 ] satisfies app.bsky.unspecced.getAtmosphereApps.AppCard[]
 
-/** The Apps tab's full-width cards, including one without known followers. */
+/** The Apps tab's rows, including one without known followers. */
 export function AppListingStorybook() {
   return (
-    <View style={a.gap_md}>
+    <View>
       {listingApps.map((app, index) => (
-        <AppCardCompact
+        <AppListCard
           key={app.id}
           app={app}
           metric={getAppMetric({app, position: index})}
@@ -215,7 +215,7 @@ export function AppListingStorybook() {
   )
 }
 
-/** Default and compact app cards, plus the real detail dialog. */
+/** Featured app cards and list rows, plus the real detail dialog. */
 export function AppCardStorybook() {
   const control = Dialog.useDialogControl()
   const [showImages, setShowImages] = useState(true)
@@ -224,9 +224,7 @@ export function AppCardStorybook() {
   return (
     <View style={[a.gap_2xl]}>
       <View style={[a.align_start, a.gap_md]}>
-        <Text>
-          Compact cards open the app sheet. Large cards have independent links.
-        </Text>
+        <Text>Featured cards and list rows both open the app sheet.</Text>
         <Button
           label={showImages ? 'Show banner placeholders' : 'Load banner images'}
           color="secondary"
@@ -251,17 +249,14 @@ export function AppCardStorybook() {
         </CardBackdrop>
       </View>
       <View style={a.gap_md}>
-        <H2>Compact</H2>
-        <CardBackdrop>
-          {apps.map((app, index) => (
-            <View key={app.id} style={{width: CARD_WIDTH}}>
-              <AppCardCompact
-                app={app}
-                metric={getAppMetric({app, position: index})}
-              />
-            </View>
-          ))}
-        </CardBackdrop>
+        <H2>List row</H2>
+        {apps.map((app, index) => (
+          <AppListCard
+            key={app.id}
+            app={app}
+            metric={getAppMetric({app, position: index})}
+          />
+        ))}
       </View>
       <View style={[a.align_start, a.gap_md]}>
         <H2>App sheet</H2>
@@ -288,13 +283,11 @@ export function AppCardStorybook() {
                 metric={getAppMetric({app, position: index})}
               />
             </View>
-            <View style={{width: CARD_WIDTH}}>
-              <AppCardCompact
-                app={app}
-                metric={getAppMetric({app, position: index})}
-              />
-            </View>
           </CardBackdrop>
+          <AppListCard
+            app={app}
+            metric={getAppMetric({app, position: index})}
+          />
         </View>
       ))}
     </View>

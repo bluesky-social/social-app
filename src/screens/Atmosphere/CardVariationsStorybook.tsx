@@ -24,7 +24,7 @@ import {
   useActivityFeedQuery,
 } from '#/screens/Atmosphere/ActivityTab/useActivityFeedQuery'
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
-import {AppCardCompact} from '#/screens/Atmosphere/components/AppCard/AppCardCompact'
+import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
@@ -617,11 +617,7 @@ function useCandidates() {
     candidates.push({
       section: 'listedApp',
       ...withTags(listedAppTags(item)),
-      render: () => (
-        <View style={[a.px_lg, a.py_md]}>
-          <AppCardCompact app={item} metric={metric} />
-        </View>
-      ),
+      render: () => <AppListCard app={item} metric={metric} />,
     })
   })
   const firstListed = apps?.[0]
@@ -636,11 +632,7 @@ function useCandidates() {
         section: 'listedApp',
         ...withTags(listedAppTags(item)),
         changed,
-        render: () => (
-          <View style={[a.px_lg, a.py_md]}>
-            <AppCardCompact app={item} metric={metric} />
-          </View>
-        ),
+        render: () => <AppListCard app={item} metric={metric} />,
       })
     }
   }

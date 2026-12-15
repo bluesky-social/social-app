@@ -4,8 +4,8 @@ import {useSharedValue, withTiming} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
-import {AppCardCompact} from '#/screens/Atmosphere/components/AppCard/AppCardCompact'
 import {useAtmosphereAppCategories} from '#/screens/Atmosphere/components/AppCard/appCategories'
+import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
@@ -144,10 +144,10 @@ export function AtmosphereAppsTab() {
           }}
           getAccessibilityHint={tab => l`Shows ${tab.label} apps`}
         />
-        <View style={[a.gap_md, a.px_lg]}>
+        <View>
           {apps.length ? (
             apps.map((app, index) => (
-              <AppCardCompact
+              <AppListCard
                 key={app.id}
                 app={app}
                 metric={getAppMetric({
