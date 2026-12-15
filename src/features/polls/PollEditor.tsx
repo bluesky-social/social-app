@@ -202,12 +202,14 @@ export function PollEditor({
             data={poll.options}
             keyExtractor={option => option.id}
             itemHeight={rowHeight}
-            renderInDataOrder
             onReorder={options => onReorderOptions(options.map(o => o.id))}
             renderItem={(option, dragHandle) => (
-              // Every slot is the tallest row's height, so fill the rest
-              <View style={[{minHeight: rowHeight}, t.atoms.bg]}>
-                {renderOption(option, dragHandle)}
+              // Fills the slot, which is the tallest row's height
+              <View style={[a.flex_1, t.atoms.bg]}>
+                {/* Out of the slot's layout, so the row measures its own height */}
+                <View style={[a.absolute, {top: 0, left: 0, right: 0}]}>
+                  {renderOption(option, dragHandle)}
+                </View>
               </View>
             )}
           />

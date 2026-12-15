@@ -44,12 +44,6 @@ interface SortableListProps<T> {
   scrollRef?: AnimatedRef<Animated.ScrollView>
   /** Scroll offset shared value from useScrollOffset. */
   scrollOffset?: SharedValue<number>
-  /**
-   * Renders items in data order rather than key order, so keyboard focus and
-   * assistive tech follow the on-screen order. React then moves native views
-   * after each drop.
-   */
-  renderInDataOrder?: boolean
 }
 
 const AUTO_SCROLL_THRESHOLD = 50
@@ -78,7 +72,6 @@ export function SortableList<T>({
   itemHeight,
   scrollRef,
   scrollOffset,
-  renderInDataOrder = false,
 }: SortableListProps<T>) {
   const t = useTheme()
   const state = useSharedValue<DragState>({
@@ -105,13 +98,13 @@ export function SortableList<T>({
   // Sync slots when data changes externally (e.g. pin/unpin).
   // Skip after our own reorder — the worklet already set correct slots
   // on the UI thread, and a redundant JS-side set() would be wasteful.
-  const skipNextSync = useRef(false)
+  const skipSyncForKeys = useRef<string | null>(null)
   const currentKeys = data.map(item => keyExtractor(item)).join(',')
   useLayoutEffect(() => {
-    if (skipNextSync.current) {
-      skipNextSync.current = false
-      return
-    }
+    const skipFor = skipSyncForKeys.current
+    skipSyncForKeys.current = null
+    // Only when the data is exactly our reorder; a change that lands with it needs a sync
+    if (skipFor === currentKeys) return
     state.set({
       slots: slotsFor(data, keyExtractor),
       activeKey: '',
@@ -140,7 +133,7 @@ export function SortableList<T>({
       onDragEnd?.()
       return
     }
-    skipNextSync.current = true
+    skipSyncForKeys.current = sortedKeys.join(',')
     const byKey = new Map(data.map(item => [keyExtractor(item), item]))
     onReorder(sortedKeys.map(key => byKey.get(key)!))
     onDragEnd?.()
@@ -210,13 +203,11 @@ export function SortableList<T>({
 
   // Render in stable key order so React never reorders native views.
   // On Android, native ViewGroup child reordering causes a visual flash.
-  const sortedData = renderInDataOrder
-    ? data
-    : [...data].sort((a, b) => {
-        const ka = keyExtractor(a)
-        const kb = keyExtractor(b)
-        return ka < kb ? -1 : ka > kb ? 1 : 0
-      })
+  const sortedData = [...data].sort((a, b) => {
+    const ka = keyExtractor(a)
+    const kb = keyExtractor(b)
+    return ka < kb ? -1 : ka > kb ? 1 : 0
+  })
 
   return (
     <Animated.View
