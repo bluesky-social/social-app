@@ -49,6 +49,7 @@ import {type AppModerationCause} from '#/components/Pills'
 import {EditedLabel} from '#/components/Post/Edited'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
 import {KnownLikers} from '#/components/Post/KnownLikers'
+import {PostTopic} from '#/components/Post/PostTopic'
 import {TranslatedPost} from '#/components/Post/Translated'
 import {PostControls, PostControlsSkeleton} from '#/components/PostControls'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
@@ -210,6 +211,15 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
 
   const threadRootUri = record.reply?.root?.uri || post.uri
   const authorHref = makeProfileLink(post.author)
+  const topic =
+    record.topic && ax.features.enabled(Features.TopicsEnable)
+      ? record.topic.value
+      : undefined
+  const authorHandle = sanitizeHandle(post.author.handle, '@')
+  const authorName = sanitizeDisplayName(
+    post.author.displayName || sanitizeHandle(post.author.handle),
+    moderation.ui('displayName'),
+  )
   const isThreadAuthor = getThreadAuthor(post, record) === currentAccount?.did
 
   const repostsHref = useMemo(() => {
@@ -282,6 +292,32 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
     feedItem.send('app.bsky.feed.defs#clickthroughEmbed')
   }
 
+  const authorLinkProps = {
+    to: authorHref,
+    label: authorName,
+    onPress: onOpenAuthor,
+  }
+  const authorNameRow = (
+    <View style={[a.flex_row, a.align_center, a.flex_shrink]}>
+      <Text
+        emoji
+        style={[a.flex_shrink, a.text_lg, a.font_semi_bold, a.leading_snug]}
+        numberOfLines={1}>
+        {authorName}
+      </Text>
+      <View style={a.pl_xs}>
+        <ProfileBadges profile={authorShadow} size="md" interactive />
+      </View>
+    </View>
+  )
+  const authorHandleText = (
+    <Text
+      style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}
+      numberOfLines={1}>
+      {authorHandle}
+    </Text>
+  )
+
   return (
     <>
       <ThreadItemAnchorParentReplyLine isRoot={isRoot} />
@@ -305,53 +341,33 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 onBeforePress={onOpenAuthor}
               />
             </View>
-            <Link
-              to={authorHref}
-              style={[a.flex_1]}
-              label={sanitizeDisplayName(
-                post.author.displayName || sanitizeHandle(post.author.handle),
-                moderation.ui('displayName'),
-              )}
-              onPress={onOpenAuthor}>
-              <View style={[a.flex_1, a.align_start]}>
-                <ProfileHoverCard did={post.author.did} style={[a.w_full]}>
-                  <View style={[a.flex_row, a.align_center]}>
-                    <Text
-                      emoji
-                      style={[
-                        a.flex_shrink,
-                        a.text_lg,
-                        a.font_semi_bold,
-                        a.leading_snug,
-                      ]}
-                      numberOfLines={1}>
-                      {sanitizeDisplayName(
-                        post.author.displayName ||
-                          sanitizeHandle(post.author.handle),
-                        moderation.ui('displayName'),
-                      )}
-                    </Text>
-
-                    <View style={[a.pl_xs]}>
-                      <ProfileBadges
-                        profile={authorShadow}
-                        size="md"
-                        interactive
-                      />
-                    </View>
-                  </View>
-                  <Text
-                    style={[
-                      a.text_md,
-                      a.leading_snug,
-                      t.atoms.text_contrast_medium,
-                    ]}
-                    numberOfLines={1}>
-                    {sanitizeHandle(post.author.handle, '@')}
-                  </Text>
-                </ProfileHoverCard>
+            {topic ? (
+              <View style={a.flex_1}>
+                <View style={[a.flex_row, a.align_center]}>
+                  <ProfileHoverCard did={post.author.did}>
+                    <Link {...authorLinkProps} style={a.flex_shrink}>
+                      {authorNameRow}
+                    </Link>
+                  </ProfileHoverCard>
+                  <PostTopic value={topic} large />
+                </View>
+                <Link
+                  {...authorLinkProps}
+                  label={authorHandle}
+                  style={a.self_start}>
+                  {authorHandleText}
+                </Link>
               </View>
-            </Link>
+            ) : (
+              <Link {...authorLinkProps} style={a.flex_1}>
+                <View style={[a.flex_1, a.align_start]}>
+                  <ProfileHoverCard did={post.author.did} style={a.w_full}>
+                    {authorNameRow}
+                    {authorHandleText}
+                  </ProfileHoverCard>
+                </View>
+              </Link>
+            )}
             <View collapsable={false} style={[a.self_center]}>
               <ThreadItemAnchorFollowButton
                 did={post.author.did}
