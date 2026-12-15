@@ -1464,6 +1464,8 @@ export const ComposePost = ({
       <ComposerFooter
         post={activePost}
         dispatch={dispatch}
+        // Polls only go on a new thread's first post, not on replies
+        canAddPoll={!replyTo && composerState.activePostIndex === 0}
         showAddButton={
           !isEmptyPost(activePost) && (!nextPost || !isEmptyPost(nextPost))
         }
@@ -2201,6 +2203,7 @@ function ComposerPills({
                 threadgate: nextThreadgate,
               })
             }}
+            hasPoll={!!thread.posts[0].poll}
             style={bottomBarAnimatedStyle}
           />
         )}
@@ -2227,6 +2230,7 @@ function ComposerPills({
 function ComposerFooter({
   post,
   dispatch,
+  canAddPoll,
   showAddButton,
   onSelectVideo,
   onAddPost,
@@ -2238,6 +2242,7 @@ function ComposerFooter({
 }: {
   post: PostDraft
   dispatch: (action: PostAction) => void
+  canAddPoll: boolean
   showAddButton: boolean
   onError: (error: string) => void
   onSelectVideo: (
@@ -2379,7 +2384,7 @@ function ComposerFooter({
                 onSelectGif={onSelectGif}
                 disabled={!!media || hasPoll}
               />
-              {isPollsEnabled && (
+              {isPollsEnabled && canAddPoll && (
                 <PollButton
                   onPress={() => {
                     dispatch({type: 'poll_add'})
