@@ -1,3 +1,143 @@
+diff --git a/Libraries/Renderer/implementations/ReactFabric-dev.js b/Libraries/Renderer/implementations/ReactFabric-dev.js
+index 615eb91780098d8082c560978b92b9f7bb4f973f..6fe6304ca01f89111dde327d439d993365c9c536 100644
+--- a/Libraries/Renderer/implementations/ReactFabric-dev.js
++++ b/Libraries/Renderer/implementations/ReactFabric-dev.js
+@@ -3350,6 +3350,17 @@ __DEV__ &&
+       isDisallowedContextReadInDEV = !1;
+     }
+     function pushProvider(providerFiber, context, nextValue) {
++      var currentProvider = providerFiber.alternate;
++      push(
++        changedProviderCountCursor,
++        10 === providerFiber.tag &&
++          null !== currentProvider &&
++          null !== currentProvider.memoizedProps &&
++          !objectIs(nextValue, currentProvider.memoizedProps.value)
++          ? changedProviderCountCursor.current + 1
++          : changedProviderCountCursor.current,
++        providerFiber
++      );
+       push(valueCursor, context._currentValue2, providerFiber);
+       context._currentValue2 = nextValue;
+       push(renderer2CursorDEV, context._currentRenderer2, providerFiber);
+@@ -3367,6 +3378,7 @@ __DEV__ &&
+       pop(renderer2CursorDEV, providerFiber);
+       context._currentRenderer2 = currentRenderer2;
+       pop(valueCursor, providerFiber);
++      pop(changedProviderCountCursor, providerFiber);
+     }
+     function scheduleContextWorkOnParentPath(
+       parent,
+@@ -3474,6 +3486,11 @@ __DEV__ &&
+       renderLanes,
+       forcePropagateEntireTree
+     ) {
++      if (
++        0 === changedProviderCountCursor.current &&
++        null === hostTransitionProviderCursor.current
++      )
++        return (workInProgress.flags |= 262144), !1;
+       current = null;
+       for (
+         var parent = workInProgress, isInsidePropagationBailout = !1;
+@@ -18174,7 +18191,8 @@ __DEV__ &&
+       needsEscaping = /["'&<>\n\t]|^\s|\s$/,
+       hydrationDiffRootDEV = null,
+       hydrationErrors = null,
+-      valueCursor = createCursor(null);
++      valueCursor = createCursor(null),
++      changedProviderCountCursor = createCursor(0);
+     var renderer2CursorDEV = createCursor(null);
+     var rendererSigil = {};
+     var currentlyRenderingFiber$1 = null,
+diff --git a/Libraries/Renderer/implementations/ReactFabric-prod.js b/Libraries/Renderer/implementations/ReactFabric-prod.js
+index bf3cacd4395cf42885e4e16b7cf2b1829c5b00ec..e248f38e2e3a52212d48e62524290789a991f237 100644
+--- a/Libraries/Renderer/implementations/ReactFabric-prod.js
++++ b/Libraries/Renderer/implementations/ReactFabric-prod.js
+@@ -2016,15 +2016,27 @@ function upgradeHydrationErrorsToRecoverable() {
+   return queuedErrors;
+ }
+ var valueCursor = createCursor(null),
++  changedProviderCountCursor = createCursor(0),
+   currentlyRenderingFiber$1 = null,
+   lastContextDependency = null;
+ function pushProvider(providerFiber, context, nextValue) {
++  var currentProvider = providerFiber.alternate;
++  push(
++    changedProviderCountCursor,
++    10 === providerFiber.tag &&
++      null !== currentProvider &&
++      null !== currentProvider.memoizedProps &&
++      !objectIs(nextValue, currentProvider.memoizedProps.value)
++      ? changedProviderCountCursor.current + 1
++      : changedProviderCountCursor.current
++  );
+   push(valueCursor, context._currentValue2);
+   context._currentValue2 = nextValue;
+ }
+ function popProvider(context) {
+   context._currentValue2 = valueCursor.current;
+   pop(valueCursor);
++  pop(changedProviderCountCursor);
+ }
+ function scheduleContextWorkOnParentPath(parent, renderLanes, propagationRoot) {
+   for (; null !== parent; ) {
+@@ -2120,6 +2132,11 @@ function propagateParentContextChanges(
+   renderLanes,
+   forcePropagateEntireTree
+ ) {
++  if (
++    0 === changedProviderCountCursor.current &&
++    null === hostTransitionProviderCursor.current
++  )
++    return (workInProgress.flags |= 262144), !1;
+   current = null;
+   for (
+     var parent = workInProgress, isInsidePropagationBailout = !1;
+diff --git a/Libraries/Renderer/implementations/ReactFabric-profiling.js b/Libraries/Renderer/implementations/ReactFabric-profiling.js
+index 1934f48a23dc8c44de0e640bdcfff5b41e5b2fdc..feacb403f6107264c6e8cd733283af6eade5aa9a 100644
+--- a/Libraries/Renderer/implementations/ReactFabric-profiling.js
++++ b/Libraries/Renderer/implementations/ReactFabric-profiling.js
+@@ -2305,15 +2305,27 @@ function upgradeHydrationErrorsToRecoverable() {
+   return queuedErrors;
+ }
+ var valueCursor = createCursor(null),
++  changedProviderCountCursor = createCursor(0),
+   currentlyRenderingFiber$1 = null,
+   lastContextDependency = null;
+ function pushProvider(providerFiber, context, nextValue) {
++  var currentProvider = providerFiber.alternate;
++  push(
++    changedProviderCountCursor,
++    10 === providerFiber.tag &&
++      null !== currentProvider &&
++      null !== currentProvider.memoizedProps &&
++      !objectIs(nextValue, currentProvider.memoizedProps.value)
++      ? changedProviderCountCursor.current + 1
++      : changedProviderCountCursor.current
++  );
+   push(valueCursor, context._currentValue2);
+   context._currentValue2 = nextValue;
+ }
+ function popProvider(context) {
+   context._currentValue2 = valueCursor.current;
+   pop(valueCursor);
++  pop(changedProviderCountCursor);
+ }
+ function scheduleContextWorkOnParentPath(parent, renderLanes, propagationRoot) {
+   for (; null !== parent; ) {
+@@ -2409,6 +2421,11 @@ function propagateParentContextChanges(
+   renderLanes,
+   forcePropagateEntireTree
+ ) {
++  if (
++    0 === changedProviderCountCursor.current &&
++    null === hostTransitionProviderCursor.current
++  )
++    return (workInProgress.flags |= 262144), !1;
+   current = null;
+   for (
+     var parent = workInProgress, isInsidePropagationBailout = !1;
 diff --git a/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm
 index 5333370ec079d4978d6eeb2a79de7cdb1ddad610..378a8ae9d676522d602f06e245e4d22018a29a0e 100644
 --- a/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm
