@@ -1,13 +1,31 @@
-import {PixelRatio} from 'react-native'
+import {PixelRatio, View} from 'react-native'
 
 import {atoms as a, useAlf, useTheme} from '#/alf'
 import {useNativeFontScale} from '#/alf/util/dimensions'
-import {type AtmosphereProvider} from '#/components/atmosphere/providers'
+import {
+  type AtmosphereProvider,
+  getAtmosphereProvider,
+} from '#/components/atmosphere/providers'
 import {sizes} from '#/components/icons/common'
 import {Text} from '#/components/Typography'
 
 /** Centers the app marks on text_sm's cap height rather than its baseline. */
 const INLINE_ICON_OFFSET = 1.5
+
+/**
+ * The app a card's content comes from, at the end of its action row. Taps pass
+ * through to the card's link underneath.
+ */
+export function ActionRowAppName({providerId}: {providerId?: string}) {
+  const provider = getAtmosphereProvider(providerId)
+  if (!provider) return null
+
+  return (
+    <View pointerEvents="none">
+      <AppName app={provider}>{provider.name}</AppName>
+    </View>
+  )
+}
 
 /** An Atmosphere app's mark and name, inline in a line of metadata. */
 export function AppName({

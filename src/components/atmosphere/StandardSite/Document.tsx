@@ -12,6 +12,7 @@ import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, type Theme, useTheme} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
+import {ActionRowAppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {
@@ -262,7 +263,8 @@ export function Document({
           leadingProfiles={recommenders?.actors}
         />
         <AtmosphereShareMenu item={view} />
-        <View style={a.ml_auto}>
+        <View style={[a.ml_auto, a.flex_row, a.align_center, a.gap_sm]}>
+          <ActionRowAppName providerId={view.providerId} />
           <DocumentMenu view={view} author={author} variant="ghost" />
         </View>
       </ActionButton.Row>

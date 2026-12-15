@@ -12,6 +12,7 @@ import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
+import {ActionRowAppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {
   toSubscribableView,
@@ -175,7 +176,8 @@ export function PublicationCard({
       {!preview && (
         <ActionButton.Row style={a.p_md}>
           <SubscribeButton view={view} />
-          <View style={a.ml_auto}>
+          <View style={[a.ml_auto, a.flex_row, a.align_center, a.gap_sm]}>
+            <ActionRowAppName providerId={view.providerId} />
             <AtmosphereCardMenu
               inline
               variant="ghost"

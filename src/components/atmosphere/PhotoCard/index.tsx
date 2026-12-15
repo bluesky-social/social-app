@@ -14,6 +14,7 @@ import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, native, ThemeProvider, useTheme, utils, web} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
+import {ActionRowAppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
 import {
@@ -155,7 +156,8 @@ export function PhotoCard({
         <ActionButton.Row style={[a.px_lg, a.pb_lg]}>
           <LikeButton view={view} kind="favorite" testID="photoCardFavorite" />
           <AtmosphereShareMenu item={view} />
-          <View style={a.ml_auto}>
+          <View style={[a.ml_auto, a.flex_row, a.align_center, a.gap_sm]}>
+            <ActionRowAppName providerId={view.providerId} />
             <AtmosphereCardMenu
               inline
               variant="ghost"
