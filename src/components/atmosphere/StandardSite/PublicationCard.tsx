@@ -21,10 +21,7 @@ import {
 import {isActorHidden} from '#/components/atmosphere/moderation'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
-import {
-  getLegiblePublicationTheme,
-  getPublicationAuthor,
-} from '#/components/atmosphere/StandardSite/utils'
+import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
 import {AvatarStack} from '#/components/AvatarStack'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
@@ -72,7 +69,6 @@ export function PublicationCard({
   const t = useTheme()
   const {t: l} = useLingui()
   const haptics = useHaptics()
-  const headerTheme = getLegiblePublicationTheme(view)
   const author = getPublicationAuthor(view)
   const subscribers = useSubscribers(view)
   // The card is one link, so its label carries the text a screen reader would otherwise skip.
@@ -147,25 +143,18 @@ export function PublicationCard({
             a.gap_md,
             a.p_md,
             t.atoms.bg_contrast_25,
-            headerTheme && {backgroundColor: headerTheme.accent},
           ]}>
-          {!headerTheme && backdrop && <ImageBackdrop image={backdrop} />}
+          {backdrop && <ImageBackdrop image={backdrop} />}
           <PublicationIcon view={view} size={ICON_SIZE} author={author} />
           <View style={[a.flex_1, a.gap_2xs]}>
             <Text
               testID="publicationTitle"
               emoji
               numberOfLines={2}
-              style={[
-                a.text_lg,
-                a.font_bold,
-                a.leading_tight,
-                t.atoms.text,
-                headerTheme && {color: headerTheme.accentForeground},
-              ]}>
+              style={[a.text_lg, a.font_bold, a.leading_tight, t.atoms.text]}>
               {view.title}
             </Text>
-            <Byline author={author} color={headerTheme?.accentForeground} />
+            <Byline author={author} />
           </View>
         </View>
 
@@ -203,9 +192,8 @@ export function PublicationCard({
 }
 
 /**
- * Without publication colors, the header is the logo (or the author's avatar)
- * stretched and blurred to fill it, washed out with the theme background so
- * the text stays legible.
+ * The header is the logo (or the author's avatar) stretched and blurred to
+ * fill it, washed out with the theme background so the text stays legible.
  */
 function ImageBackdrop({image}: {image: string}) {
   const t = useTheme()
@@ -235,14 +223,7 @@ function ImageBackdrop({image}: {image: string}) {
 }
 
 /** "by @handle". */
-function Byline({
-  author,
-  color,
-}: {
-  author?: Profile
-  /** Foreground color when rendered on a publication-colored header. */
-  color?: string
-}) {
+function Byline({author}: {author?: Profile}) {
   const t = useTheme()
   if (!author) return null
   const handle = sanitizeHandle(author.handle, '@')
@@ -251,12 +232,7 @@ function Byline({
     <Text
       testID="publicationAuthor"
       numberOfLines={1}
-      style={[
-        a.text_sm,
-        a.leading_snug,
-        t.atoms.text_contrast_medium,
-        color && {color},
-      ]}>
+      style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
       <Trans comment='Under the name of a publication: who writes it, e.g. "by @alice.com".'>
         by {handle}
       </Trans>
