@@ -23,7 +23,6 @@ import {
 } from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {atoms as a, useTheme} from '#/alf'
-import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
@@ -32,6 +31,7 @@ import {RecommendedPublicationsInterstitial} from './interstitials/RecommendedPu
 import {LiveNowRow} from './LiveNowRow'
 import {type ActivityFeedRow, type RecommendedItem} from './mix'
 import {RecommendedEyebrow} from './RecommendedEyebrow'
+import {SectionHeader} from './SectionHeader'
 import {useActivityFeedQuery} from './useActivityFeedQuery'
 import {useRecommendationFeedback} from './useRecommendationFeedback'
 
@@ -184,8 +184,7 @@ function ActivityFeedItem({
   feedback: AtmosphereFeedback | undefined
   onPressSeeMoreApps?: () => void
 }) {
-  // Interstitials already provide a border separating them from the header.
-  const headerDivider = !!previous && previous.kind !== 'interstitial'
+  const headerDivider = !!previous
 
   switch (row.kind) {
     case 'activity':
@@ -265,44 +264,24 @@ function RecommendedRow({
   )
 }
 
-/**
- * Where activity ends and the remaining recommendations begin, over the
- * Atmosphere's glow and dots.
- */
+/** Where activity ends and the remaining recommendations begin. */
 function RecommendedHeader({
   caughtUp,
   divider,
 }: {
   /** Whether there was activity above, so the viewer is caught up. */
   caughtUp: boolean
-  /**
-   * Whether to separate it from the row above with a border. Not needed for
-   * the first row, or below a row with its own border.
-   */
   divider: boolean
 }) {
-  const t = useTheme()
+  const {t: l} = useLingui()
+
   return (
-    <View
+    <SectionHeader
       testID="activityFeedRecommendedHeader"
-      style={[
-        a.gap_2xs,
-        a.px_lg,
-        a.pb_xs,
-        divider
-          ? [a.mt_md, a.pt_4xl, a.border_t, t.atoms.border_contrast_low]
-          : a.pt_2xl,
-      ]}>
-      <AtmosphereGlowBackground />
-      {caughtUp && (
-        <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-          <Trans>You’re all caught up</Trans>
-        </Text>
-      )}
-      <Text role="heading" style={[a.text_xl, a.font_bold, t.atoms.text]}>
-        <Trans>Recommended for you</Trans>
-      </Text>
-    </View>
+      title={l`Recommended for you`}
+      subtitle={caughtUp ? l`You’re all caught up` : undefined}
+      divider={divider}
+    />
   )
 }
 

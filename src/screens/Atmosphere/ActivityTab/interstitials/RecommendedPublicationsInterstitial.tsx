@@ -35,7 +35,12 @@ export function RecommendedPublicationsInterstitial() {
     <InterstitialFrame
       testID="activityFeedRecommendedPublications"
       icon={PublicationIcon}
-      title={l`Recommended publications`}>
+      title={l`Recommended publications`}
+      subtitle={l({
+        message: 'Longform writing across many platforms',
+        comment:
+          'Under the “Recommended publications” heading in the Activity feed.',
+      })}>
       <View style={a.px_lg}>
         {isPending ? (
           <RecommendedPublicationsSkeleton />

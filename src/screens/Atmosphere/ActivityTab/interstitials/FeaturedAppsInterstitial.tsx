@@ -60,7 +60,11 @@ export function FeaturedAppsInterstitial({
     <InterstitialFrame
       testID="activityFeedFeaturedApps"
       icon={AppsIcon}
-      title={l`Featured apps`}>
+      title={l`Featured apps`}
+      subtitle={l({
+        message: 'Blogging, photos, livestreams and more',
+        comment: 'Under the “Featured apps” heading in the Activity feed.',
+      })}>
       {isPending ? (
         <FeaturedAppsSkeleton />
       ) : (

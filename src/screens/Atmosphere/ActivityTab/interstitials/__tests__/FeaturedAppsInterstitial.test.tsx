@@ -185,7 +185,7 @@ it('ends the carousel with a card that opens all apps', () => {
   const onPressSeeMore = jest.fn()
   renderInterstitial(onPressSeeMore)
 
-  expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
+  expect(screen.getByRole('heading')).toHaveTextContent('Featured apps')
   expect(screen.getByText('View more apps')).toBeTruthy()
 
   fireEvent.press(screen.getByRole('button', {name: 'View all apps'}))
@@ -203,7 +203,7 @@ it('shows the header but no end card while pending', () => {
   mockIsPending = true
   renderInterstitial(jest.fn())
 
-  expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
+  expect(screen.getByRole('heading')).toHaveTextContent('Featured apps')
   expect(screen.queryByRole('button')).toBeNull()
 })
 
@@ -236,7 +236,7 @@ it('preserves card content, focus, and metrics', () => {
 it('omits View all without a navigation callback', () => {
   renderInterstitial()
 
-  expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
+  expect(screen.getByRole('heading')).toHaveTextContent('Featured apps')
   expect(screen.queryByRole('button', {name: 'View all apps'})).toBeNull()
 })
 
