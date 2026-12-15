@@ -13,6 +13,7 @@ const mockCreate = jest.fn()
 const mockTap = jest.fn()
 const mockLogAction = jest.fn()
 const mockWelcome = jest.fn()
+const mockToast = jest.fn()
 
 jest.mock('#/state/session', () => ({
   useSession: () => ({currentAccount: {did: 'did:plc:viewer'}}),
@@ -32,7 +33,9 @@ jest.mock(
     useAtmosphereFirstActionWelcome: () => ({onCreate: mockWelcome}),
   }),
 )
-jest.mock('#/components/Toast', () => ({show: () => {}}))
+jest.mock('#/components/Toast', () => ({
+  show: (...args: unknown[]) => mockToast(...args),
+}))
 jest.mock('#/logger', () => ({logger: {error: () => {}}}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
@@ -129,6 +132,9 @@ test('subscribes only when the viewer’s subscription is known', async () => {
     {repo: 'did:plc:viewer'},
   )
   expect(known.result.current).toMatchObject({isLiked: true, likeCount: 4})
+  expect(mockToast).toHaveBeenCalledWith('Subscribed to Field Notes', {
+    type: 'success',
+  })
 })
 
 /**
