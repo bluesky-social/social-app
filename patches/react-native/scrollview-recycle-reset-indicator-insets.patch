@@ -1,0 +1,13 @@
+diff --git a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm
+index 14a08b4..17ad6c4 100644
+--- a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm
++++ b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm
+@@ -696,6 +696,8 @@ - (void)prepareForRecycle
+   // container frame after zoomScale reset (which may have mutated it in RTL).
+   _contentSize = CGSizeZero;
+   _scrollView.contentInset = RCTUIEdgeInsetsFromEdgeInsets(props.contentInset);
++  // The keyboard handler sets the vertical indicator inset directly, outside _props.
++  _scrollView.scrollIndicatorInsets = RCTUIEdgeInsetsFromEdgeInsets(props.scrollIndicatorInsets);
+   // We set the default behavior to "never" so that iOS
+   // doesn't do weird things to UIScrollView insets automatically
+   // and keeps it as an opt-in behavior.

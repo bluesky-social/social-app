@@ -5,6 +5,7 @@ import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {createHitslop} from '#/lib/constants'
+import {isRTLText} from '#/lib/strings/text-direction'
 import {useTickEveryMinute} from '#/state/shell'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
@@ -92,9 +93,12 @@ export function PollCard({
                   canVote
                     ? l`Vote for ${option.text}`
                     : l({
-                        message: `${option.text}, ${percentLabel}`,
+                        message: plural(option.voteCount, {
+                          one: `${option.text}, ${percentLabel}, # vote`,
+                          other: `${option.text}, ${percentLabel}, # votes`,
+                        }),
                         comment:
-                          'Poll option and its share of the votes, e.g. “Dogs, 42%”',
+                          'Poll option, its share of the votes, and its vote count, e.g. “Dogs, 42%, 389 votes”',
                       })
                 }>
                 {({focused}) =>
@@ -126,6 +130,7 @@ export function PollCard({
                           a.text_md,
                           a.font_semi_bold,
                           {color: t.palette.contrast_800},
+                          isRTLText(option.text) && a.text_right,
                         ]}>
                         {option.text}
                       </Text>
@@ -147,8 +152,16 @@ export function PollCard({
         </View>
       </Toggle.Group>
 
-      <View style={[a.flex_row, a.align_center, a.justify_between]}>
-        <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+      {/* At large text sizes, Close poll wraps below rather than squeezing the text */}
+      <View
+        style={[
+          a.flex_row,
+          a.flex_wrap,
+          a.align_center,
+          a.justify_between,
+          a.gap_sm,
+        ]}>
+        <Text style={[a.flex_shrink, a.text_sm, t.atoms.text_contrast_medium]}>
           {plural(poll.totalVotes, {
             one: `${formattedVotes} vote`,
             other: `${formattedVotes} votes`,
@@ -245,6 +258,7 @@ function ResultRow({
             a.text_md,
             isMine && a.font_semi_bold,
             {color: textColor},
+            isRTLText(text) && a.text_right,
           ]}>
           {text}
         </Text>
