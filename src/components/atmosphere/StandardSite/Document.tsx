@@ -10,7 +10,7 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, type Theme, useTheme} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
@@ -41,6 +41,12 @@ const ACTION_ROW_PADDING = [a.px_lg, a.py_md]
 const BANNER_ASPECT_RATIO = CARD_ASPECT_RATIO * 2
 /** How much the card's background washes out a banner, so it reads as decoration. */
 const BANNER_OVERLAY_OPACITY = 0.6
+/** How much the card's background is tinted toward `bg_contrast_25`. */
+const BACKGROUND_OPACITY: Record<Theme['name'], number> = {
+  light: 0.8,
+  dark: 0.6,
+  dim: 0.8,
+}
 
 /**
  * People the viewer follows who recommended the document within the same
@@ -140,10 +146,20 @@ export function Document({
         a.overflow_hidden,
         a.rounded_lg,
         a.border,
-        t.atoms.bg_contrast_25,
+        t.atoms.bg,
         borderColor,
         style,
       ]}>
+      {/* Tints the theme background toward `bg_contrast_25`. */}
+      <View
+        pointerEvents="none"
+        style={[
+          a.absolute,
+          a.inset_0,
+          t.atoms.bg_contrast_25,
+          {opacity: BACKGROUND_OPACITY[t.name]},
+        ]}
+      />
       <Link
         testID="documentLink"
         onHoverIn={onHoverIn}
