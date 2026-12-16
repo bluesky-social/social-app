@@ -24,6 +24,8 @@ overrides:
   'psl': '1.9.0'
   '@types/psl': '1.1.1'
   'react-native-screens': '4.31.0'
+  # Drop once @bsky/sdk depends on @atproto/syntax ^0.8 (matching @atproto/lex 0.8)
+  '@bsky/sdk>@atproto/syntax': '0.8.0'
 allowBuilds:
   '@sentry/cli': true
   '@swc/core': false
