@@ -12,8 +12,8 @@ type Reducer = (state: State, action: Action) => State
  * Credentials become presence booleans and PII (email, service, pdsUrl) is
  * dropped entirely. The log only ever needs to answer "which account was live,
  * and did it still hold credentials?". The stubs at the bottom of this file are
- * expected to be revived against Sentry or Bitdrift, so no payload type may be
- * capable of carrying a live JWT in the first place.
+ * expected to be revived against Sentry, so no payload type may be capable of
+ * carrying a live JWT in the first place.
  */
 export type RedactedAccount = {
   did: string
@@ -187,7 +187,7 @@ export function wrapSessionReducerForLogging(reducer: Reducer): Reducer {
 
 /**
  * Stubs, previously used to log session errors to Statsig. We may revive this
- * using Sentry or Bitdrift in the future.
+ * using Sentry in the future.
  */
 export function addSessionErrorLog(_did: string, _event: AtpSessionEvent) {}
 export function addSessionDebugLog(_log: Log) {}
