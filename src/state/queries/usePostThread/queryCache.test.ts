@@ -1,100 +1,58 @@
 import {QueryClient} from '@tanstack/react-query'
 
-import {findAllPostsInQueryData as findAllPostsInBookmarksQueryData} from '#/state/queries/bookmarks/useBookmarksQuery'
-import {
-  findAllPostsInQueryData as findAllPostsInExploreFeedPreviewsQueryData,
-  findPostNumberingInQueryData as findPostNumberingInExploreFeedPreviewsQueryData,
-} from '#/state/queries/explore-feed-previews'
-import {findAllPostsInQueryData as findAllPostsInNotifsQueryData} from '#/state/queries/notifications/grouped'
-import {
-  findAllPostsInQueryData as findAllPostsInFeedQueryData,
-  findPostNumberingInQueryData as findPostNumberingInFeedQueryData,
-} from '#/state/queries/post-feed'
-import {findAllPostsInQueryData as findAllPostsInQuoteQueryData} from '#/state/queries/post-quotes'
-import {findAllPostsInQueryData as findAllPostsInSearchQueryData} from '#/state/queries/search-posts-v2'
+import {getEntityStore} from '#/state/entities'
+import {ingest} from '#/state/entities/snapshots'
+import {findPostNumberingInQueryData as findPostNumberingInExploreFeedPreviewsQueryData} from '#/state/queries/explore-feed-previews'
+import {findPostNumberingInQueryData as findPostNumberingInFeedQueryData} from '#/state/queries/post-feed'
 import {type app} from '#/lexicons'
 import {getThreadPlaceholder} from './queryCache'
 
-jest.mock('#/state/cache/post-shadow', () => ({
-  dangerousGetPostShadow: jest.fn(),
-  updatePostShadow: jest.fn(),
-}))
-jest.mock('#/state/queries/bookmarks/useBookmarksQuery', () => ({
-  findAllPostsInQueryData: jest.fn(),
-}))
 jest.mock('#/state/queries/explore-feed-previews', () => ({
-  findAllPostsInQueryData: jest.fn(),
   findPostNumberingInQueryData: jest.fn(),
-}))
-jest.mock('#/state/queries/notifications/grouped', () => ({
-  findAllPostsInQueryData: jest.fn(),
 }))
 jest.mock('#/state/queries/post-feed', () => ({
-  findAllPostsInQueryData: jest.fn(),
   findPostNumberingInQueryData: jest.fn(),
-}))
-jest.mock('#/state/queries/post-quotes', () => ({
-  findAllPostsInQueryData: jest.fn(),
-}))
-jest.mock('#/state/queries/search-posts-v2', () => ({
-  findAllPostsInQueryData: jest.fn(),
 }))
 jest.mock('#/state/queries/usePostThread', () => ({
   usePostThreadContext: jest.fn(),
 }))
 
-const finders = [
-  findAllPostsInBookmarksQueryData,
-  findAllPostsInExploreFeedPreviewsQueryData,
-  findAllPostsInNotifsQueryData,
-  findAllPostsInFeedQueryData,
-  findAllPostsInQuoteQueryData,
-  findAllPostsInSearchQueryData,
-]
+const URI = 'at://did:plc:alice/app.bsky.feed.post/1'
 
-function post(uri: string, likeCount: number) {
+function post(likeCount: number) {
   return {
     $type: 'app.bsky.feed.defs#postView',
-    uri,
+    uri: URI,
+    cid: 'bafy',
+    author: {did: 'did:plc:alice', handle: 'alice.test'},
+    record: {},
+    indexedAt: '2026-12-12T00:00:00.000Z',
     likeCount,
   } as app.bsky.feed.defs.PostView
 }
 
 describe('getThreadPlaceholder', () => {
-  const queryClient = new QueryClient()
+  let queryClient: QueryClient
 
   beforeEach(() => {
     jest.resetAllMocks()
-    for (const finder of finders) {
-      jest.mocked(finder).mockImplementation(function* () {})
-    }
+    queryClient = new QueryClient()
     jest.mocked(findPostNumberingInFeedQueryData).mockReturnValue(undefined)
     jest
       .mocked(findPostNumberingInExploreFeedPreviewsQueryData)
       .mockReturnValue(undefined)
   })
 
-  it('combines feed numbering with the preferred cached post', () => {
-    const uri = 'at://did:plc:alice/app.bsky.feed.post/1'
-    const notificationPost = post(uri, 4)
-    const feedPost = post(uri, 1)
+  it('combines feed numbering with the snapshot of the post', () => {
+    const cached = post(4)
+    ingest(getEntityStore(queryClient).snapshots, cached)
     jest.mocked(findPostNumberingInFeedQueryData).mockReturnValue({
       opThreadPostIndex: 2,
       opThreadPostCount: 4,
     })
-    jest.mocked(findAllPostsInNotifsQueryData).mockImplementation(function* () {
-      yield notificationPost
-      return undefined
-    })
-    jest.mocked(findAllPostsInFeedQueryData).mockImplementation(function* () {
-      yield feedPost
-      return undefined
-    })
 
-    const placeholder = getThreadPlaceholder(queryClient, uri)
-
-    expect(placeholder?.value).toMatchObject({
-      post: notificationPost,
+    expect(getThreadPlaceholder(queryClient, URI)?.value).toMatchObject({
+      post: cached,
       opThread: true,
       opThreadPostIndex: 2,
       opThreadPostCount: 4,
@@ -102,16 +60,26 @@ describe('getThreadPlaceholder', () => {
   })
 
   it('keeps non-numbered placeholders out of the OP thread', () => {
-    const uri = 'at://did:plc:alice/app.bsky.feed.post/1'
-    jest.mocked(findAllPostsInFeedQueryData).mockImplementation(function* () {
-      yield post(uri, 1)
-      return undefined
-    })
+    ingest(getEntityStore(queryClient).snapshots, post(1))
 
-    const placeholder = getThreadPlaceholder(queryClient, uri)
+    const placeholder = getThreadPlaceholder(queryClient, URI)
 
     expect(placeholder?.value).toMatchObject({opThread: false})
     expect(placeholder?.value).not.toHaveProperty('opThreadPostIndex')
     expect(placeholder?.value).not.toHaveProperty('opThreadPostCount')
+  })
+
+  it('finds a post by a handle URI once the author has been seen', () => {
+    const {snapshots} = getEntityStore(queryClient)
+    ingest(snapshots, post(1))
+    ingest(snapshots, post(1).author)
+
+    expect(
+      getThreadPlaceholder(queryClient, 'at://alice.test/app.bsky.feed.post/1'),
+    ).toBeDefined()
+  })
+
+  it('returns nothing for a post it has never seen', () => {
+    expect(getThreadPlaceholder(queryClient, URI)).toBeUndefined()
   })
 })

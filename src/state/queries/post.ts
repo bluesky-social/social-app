@@ -8,17 +8,13 @@ import {
   like as likeRecord,
   repost as repostRecord,
 } from '@bsky/sdk'
-import {
-  type QueryClient,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {useToggleMutationQueue} from '#/lib/hooks/useToggleMutationQueue'
 import {updatePostShadow} from '#/state/cache/post-shadow'
 import {type Shadow} from '#/state/cache/types'
 import {useEntityStore} from '#/state/entities'
+import {getPostSnapshot} from '#/state/entities/snapshots'
 import {useAppviewClient, usePdsClient, useSession} from '#/state/session'
 import * as userActionHistory from '#/state/userActionHistory'
 import {useAnalytics} from '#/analytics'
@@ -32,6 +28,7 @@ export const RQKEY = (postUri: string) => [RQKEY_ROOT, postUri]
 
 export function usePostQuery(uri: string | undefined) {
   const client = useAppviewClient()
+  const store = useEntityStore()
   return useQuery<app.bsky.feed.defs.PostView>({
     queryKey: RQKEY(uri || ''),
     queryFn: async () => {
@@ -44,6 +41,8 @@ export function usePostQuery(uri: string | undefined) {
 
       throw new Error('No data')
     },
+    placeholderData: () =>
+      uri ? getPostSnapshot(store.snapshots, uri) : undefined,
     enabled: !!uri,
   })
 }
@@ -72,14 +71,6 @@ async function fetchPost(
     uris: [urip.toString()],
   })
   return data.posts[0]
-}
-
-export function precachePost(
-  queryClient: QueryClient,
-  uri: string,
-  post: app.bsky.feed.defs.PostView,
-) {
-  queryClient.setQueryData(RQKEY(uri), post)
 }
 
 export function useGetPost() {

@@ -47,8 +47,6 @@ type ShareSheetProps = {
    * sheet. Not run for chats.
    */
   onShare?: () => void
-  /** Runs before a chat opens with `subject.chatEmbed` attached. */
-  onBeforeSendToChat?: () => void
   /** Shown at the bottom, e.g. developer options. */
   children?: React.ReactNode
 }
@@ -78,7 +76,6 @@ export function ShareSheetOuter({
   actions = [],
   appTiles = [],
   onShare = () => {},
-  onBeforeSendToChat,
   children,
 }: ShareSheetProps) {
   const ax = useAnalytics()
@@ -131,7 +128,6 @@ export function ShareSheetOuter({
     source: 'recentChat' | 'chatSearch',
   ) => {
     if (subject.chatEmbed) {
-      onBeforeSendToChat?.()
       navigation.navigate('MessagesConversation', {
         conversation,
         embed: subject.chatEmbed,

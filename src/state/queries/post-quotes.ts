@@ -1,7 +1,6 @@
-import {AtUri, type AtUriString} from '@atproto/syntax'
+import {type AtUriString} from '@atproto/syntax'
 import {
   type InfiniteData,
-  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
 } from '@tanstack/react-query'
@@ -9,11 +8,6 @@ import {
 import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
-import {
-  didOrHandleUriMatches,
-  embedViewRecordToPostView,
-  getEmbeddedPost,
-} from './util'
 
 const PAGE_SIZE = 30
 type RQPageParam = string | undefined
@@ -134,34 +128,5 @@ export async function fetchNextNonEmptyPage(
       return
     }
     length = nextLength
-  }
-}
-
-export function* findAllPostsInQueryData(
-  queryClient: QueryClient,
-  uri: string,
-): Generator<app.bsky.feed.defs.PostView, undefined> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.feed.getQuotes.$OutputBody>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  const atUri = new AtUri(uri)
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const post of page.posts) {
-        if (didOrHandleUriMatches(atUri, post)) {
-          yield post
-        }
-
-        const quotedPost = getEmbeddedPost(post.embed)
-        if (quotedPost && didOrHandleUriMatches(atUri, quotedPost)) {
-          yield embedViewRecordToPostView(quotedPost)
-        }
-      }
-    }
   }
 }

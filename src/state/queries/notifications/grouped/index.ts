@@ -1,5 +1,4 @@
 import {type Client} from '@atproto/lex'
-import {AtUri} from '@atproto/syntax'
 import {
   type InfiniteData,
   type QueryClient,
@@ -30,13 +29,7 @@ import {
   type GroupedNotificationsPage,
   type NotificationView,
 } from '#/state/queries/notifications/grouped/types'
-import {
-  createQueryKey,
-  didOrHandleUriMatches,
-  embedViewRecordToPostView,
-  getEmbeddedPost,
-  useAutoPagination,
-} from '#/state/queries/util'
+import {createQueryKey, useAutoPagination} from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
 import {useThreadgateHiddenReplyUris} from '#/state/threadgate-hidden-replies'
 import {app} from '#/lexicons'
@@ -49,8 +42,6 @@ export type {
   NotificationViewType,
   ParentPost,
 } from '#/state/queries/notifications/grouped/types'
-
-type PostView = app.bsky.feed.defs.PostView
 
 const PAGE_SIZE = 30
 
@@ -317,74 +308,5 @@ export function useGroupActorsQuery({
     hasMore: getNextActorDids(unresolvedDids, pages).length > 0,
     isFetching,
     fetchNextPage,
-  }
-}
-
-/**
- * Every post a notification holds, for the shadow and thread caches.
- */
-function* postsInNotification(
-  notification: NotificationView,
-): Generator<PostView, void> {
-  switch (notification.type) {
-    case 'like':
-    case 'repost':
-    case 'likeViaRepost':
-    case 'repostViaRepost':
-      yield notification.post
-      break
-    case 'reply':
-    case 'quote':
-    case 'mention':
-      yield notification.post
-      if (notification.parent?.type === 'post') {
-        yield notification.parent.post
-      }
-      break
-    case 'multiPostLike':
-    case 'multiPostRepost':
-    case 'multiPostLikeViaRepost':
-    case 'multiPostRepostViaRepost':
-      yield* notification.posts
-      break
-    case 'subscribedPost':
-      for (const item of notification.items) {
-        yield item.post
-        if (item.parent?.type === 'post') {
-          yield item.parent.post
-        }
-      }
-      break
-  }
-}
-
-function* cachedNotifications(
-  queryClient: QueryClient,
-): Generator<NotificationView, void> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<GroupedNotificationsPage>
-  >({queryKey: [groupedNotificationsQueryKeyRoot]})
-  for (const [_queryKey, queryData] of queryDatas) {
-    for (const page of queryData?.pages ?? []) {
-      yield* page.notifications
-    }
-  }
-}
-
-export function* findAllPostsInQueryData(
-  queryClient: QueryClient,
-  uri: string,
-): Generator<PostView, void> {
-  const atUri = new AtUri(uri)
-  for (const notification of cachedNotifications(queryClient)) {
-    for (const post of postsInNotification(notification)) {
-      if (didOrHandleUriMatches(atUri, post)) {
-        yield post
-      }
-      const quotedPost = getEmbeddedPost(post.embed)
-      if (quotedPost && didOrHandleUriMatches(atUri, quotedPost)) {
-        yield embedViewRecordToPostView(quotedPost)
-      }
-    }
   }
 }

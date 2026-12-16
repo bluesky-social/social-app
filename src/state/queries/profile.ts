@@ -29,14 +29,11 @@ import {useToggleMutationQueue} from '#/lib/hooks/useToggleMutationQueue'
 import {updateProfileShadow} from '#/state/cache/profile-shadow'
 import {type Shadow} from '#/state/cache/types'
 import {useEntityStore} from '#/state/entities'
+import {getProfileSnapshot} from '#/state/entities/snapshots'
 import {type ImageMeta} from '#/state/gallery'
 import {STALE} from '#/state/queries'
 import {resetProfilePostsQueries} from '#/state/queries/post-feed'
 import {RQKEY as PROFILE_FOLLOWS_RQKEY} from '#/state/queries/profile-follows'
-import {
-  unstableCacheProfileView,
-  useUnstableProfileViewCache,
-} from '#/state/queries/unstable-profile-cache'
 import {useUpdateProfileVerificationCache} from '#/state/queries/verification/useUpdateProfileVerificationCache'
 import {useAppviewClient, usePdsClient, useSession} from '#/state/session'
 import * as userActionHistory from '#/state/userActionHistory'
@@ -51,12 +48,6 @@ import {
 import {RQKEY_ROOT as RQKEY_LIST_CONVOS} from './messages/list-conversations'
 import {RQKEY as RQKEY_MY_BLOCKED} from './my-blocked-accounts'
 import {RQKEY as RQKEY_MY_MUTED} from './my-muted-accounts'
-
-export * from '#/state/queries/unstable-profile-cache'
-/**
- * @deprecated use {@link unstableCacheProfileView} instead
- */
-export const precacheProfile = unstableCacheProfileView
 
 const RQKEY_ROOT = 'profile'
 export const RQKEY = (did: string) => [RQKEY_ROOT, did]
@@ -80,7 +71,7 @@ export function useProfileQuery<
   select?: (data: app.bsky.actor.defs.ProfileViewDetailed) => TData
 }) {
   const client = useAppviewClient()
-  const {getUnstableProfile} = useUnstableProfileViewCache()
+  const store = useEntityStore()
   return useQuery<app.bsky.actor.defs.ProfileViewDetailed, Error, TData>({
     select,
     // WARNING
@@ -97,7 +88,9 @@ export function useProfileQuery<
     },
     placeholderData: () => {
       if (!did) return
-      return getUnstableProfile(did) as app.bsky.actor.defs.ProfileViewDetailed
+      // may be a less detailed view, consumers treat counts etc. as optional
+      return getProfileSnapshot(store.snapshots, did) as
+        app.bsky.actor.defs.ProfileViewDetailed | undefined
     },
     enabled: !!did,
   })

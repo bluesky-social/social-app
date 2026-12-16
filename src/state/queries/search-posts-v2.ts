@@ -1,9 +1,7 @@
 import {useCallback, useMemo, useRef} from 'react'
-import {AtUri} from '@atproto/syntax'
 import {moderatePost} from '@bsky/sdk/moderation'
 import {
   type InfiniteData,
-  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
 } from '@tanstack/react-query'
@@ -17,11 +15,6 @@ import {
   buildSearchPostsV2Filters,
   extractSearchPostsParams,
 } from './search-posts-params'
-import {
-  didOrHandleUriMatches,
-  embedViewRecordToPostView,
-  getEmbeddedPost,
-} from './util'
 
 const searchPostsQueryKeyRoot = 'search-posts'
 const searchPostsV2QueryKey = ({
@@ -175,34 +168,4 @@ export function useSearchPostsV2Query({
       [selectArgs],
     ),
   })
-}
-
-export function* findAllPostsInQueryData(
-  queryClient: QueryClient,
-  uri: string,
-): Generator<app.bsky.feed.defs.PostView, undefined> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.feed.searchPostsV2.$OutputBody>
-  >({
-    queryKey: [searchPostsQueryKeyRoot],
-  })
-  const atUri = new AtUri(uri)
-
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const post of page.posts) {
-        if (didOrHandleUriMatches(atUri, post)) {
-          yield post
-        }
-
-        const quotedPost = getEmbeddedPost(post.embed)
-        if (quotedPost && didOrHandleUriMatches(atUri, quotedPost)) {
-          yield embedViewRecordToPostView(quotedPost)
-        }
-      }
-    }
-  }
 }

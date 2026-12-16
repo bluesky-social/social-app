@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react'
+import {useState} from 'react'
 import {
   LayoutAnimation,
   Pressable,
@@ -11,11 +11,9 @@ import {type ModerationCause, type ModerationUI} from '@bsky/sdk/moderation'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {useModerationCauseDescription} from '#/lib/moderation/useModerationCauseDescription'
 import {addStyle} from '#/lib/styles'
-import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 // import {Link} from '#/components/Link' TODO this imposes some styles that screw things up
 import {Link} from '#/view/com/util/Link'
 import {atoms as a, useTheme} from '#/alf'
@@ -50,7 +48,6 @@ export function PostHider({
   interpretFilterAsBlur,
   ...props
 }: Props) {
-  const queryClient = useQueryClient()
   const t = useTheme()
   const {_} = useLingui()
   const [override, setOverride] = useState(false)
@@ -60,10 +57,6 @@ export function PostHider({
     (interpretFilterAsBlur ? getBlurrableFilter(modui) : undefined)
   const desc = useModerationCauseDescription(blur)
 
-  const onBeforePress = useCallback(() => {
-    unstableCacheProfileView(queryClient, profile)
-  }, [queryClient, profile])
-
   if (!blur || (disabled && !modui.noOverride)) {
     return (
       <Link
@@ -71,7 +64,6 @@ export function PostHider({
         style={style}
         href={href}
         accessible={false}
-        onBeforePress={onBeforePress}
         {...props}>
         {children}
       </Link>

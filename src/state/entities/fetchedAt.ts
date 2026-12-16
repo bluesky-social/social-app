@@ -25,15 +25,20 @@ export function inheritFetchedAt<T extends object>(from: object, to: T): T {
  * are skipped along with their subtrees, so an infinite query only walks the
  * page it just fetched - earlier pages keep their original timestamps.
  */
-export function stampFetchedAt(data: unknown, at: number) {
+export function stampFetchedAt(
+  data: unknown,
+  at: number,
+  onStamp?: (value: object) => void,
+) {
   if (typeof data !== 'object' || data === null) return
   if (fetchedAt.has(data)) return
   fetchedAt.set(data, at)
   if (Array.isArray(data)) {
-    for (const item of data) stampFetchedAt(item, at)
+    for (const item of data) stampFetchedAt(item, at, onStamp)
   } else {
+    onStamp?.(data)
     for (const key in data) {
-      stampFetchedAt((data as Record<string, unknown>)[key], at)
+      stampFetchedAt((data as Record<string, unknown>)[key], at, onStamp)
     }
   }
 }
@@ -53,7 +58,11 @@ export function stampFetchedAt(data: unknown, at: number) {
  * oldest) if it never fetched. Stamping them "now" would make old server
  * values look fresh and drop local changes early.
  */
-export function trackFetchedAt(queryClient: QueryClient) {
+export function trackFetchedAt(
+  queryClient: QueryClient,
+  /** Called once for each newly fetched object, e.g. to keep snapshots. */
+  onStamp?: (value: object) => void,
+) {
   const requestStartedAt = new WeakMap<object, number>()
   const lastFetchedAt = new WeakMap<object, number>()
   return queryClient.getQueryCache().subscribe(event => {
@@ -61,7 +70,7 @@ export function trackFetchedAt(queryClient: QueryClient) {
       const {data, dataUpdatedAt} = event.query.state
       if (data !== undefined) {
         lastFetchedAt.set(event.query, dataUpdatedAt)
-        stampFetchedAt(data, dataUpdatedAt)
+        stampFetchedAt(data, dataUpdatedAt, onStamp)
       }
     } else if (event.type === 'updated') {
       const {action, query} = event
@@ -71,7 +80,7 @@ export function trackFetchedAt(queryClient: QueryClient) {
         // May land mid-fetch, so leave that fetch's start time in place.
         const {data} = query.state
         if (data !== undefined) {
-          stampFetchedAt(data, lastFetchedAt.get(query) ?? 0)
+          stampFetchedAt(data, lastFetchedAt.get(query) ?? 0, onStamp)
         }
       } else if (action.type === 'success' || action.type === 'setState') {
         // setState is how hydrate() restores a query that already exists
@@ -82,7 +91,7 @@ export function trackFetchedAt(queryClient: QueryClient) {
           requestStartedAt.delete(query)
         }
         lastFetchedAt.set(query, at)
-        if (data !== undefined) stampFetchedAt(data, at)
+        if (data !== undefined) stampFetchedAt(data, at, onStamp)
       } else if (action.type === 'error') {
         requestStartedAt.delete(query)
       }

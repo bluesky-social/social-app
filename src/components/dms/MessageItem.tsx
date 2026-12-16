@@ -33,10 +33,10 @@ import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-disp
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useMaybeProfileShadow} from '#/state/cache/profile-shadow'
 import {type Shadow} from '#/state/cache/types'
+import {snapshotProfile} from '#/state/entities'
 import {type ConvoItem} from '#/state/messages/convo/types'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useProfileBlockMutationQueue} from '#/state/queries/profile'
-import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 import {useSession} from '#/state/session'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, native, platform, tokens, useTheme, utils} from '#/alf'
@@ -346,7 +346,7 @@ let MessageItem = ({
         profile={profile}
         size={AVATAR_SIZE}
         type={profile.associated?.labeler ? 'labeler' : 'user'}
-        onBeforePress={() => unstableCacheProfileView(queryClient, profile)}
+        onBeforePress={() => snapshotProfile(queryClient, profile)}
         moderation={moderateProfile(profile, moderationOpts).ui('avatar')}
       />
     ) : (

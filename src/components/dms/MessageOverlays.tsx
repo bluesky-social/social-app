@@ -10,8 +10,8 @@ import {LayoutAnimation} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 import {useQueryClient} from '@tanstack/react-query'
 
+import {snapshotProfile} from '#/state/entities'
 import {useConvoActive} from '#/state/messages/convo'
-import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 import {useDialogControl} from '#/components/Dialog'
 import {AfterReportDialog} from '#/components/dms/AfterReportDialog'
 import {ReactionsDialog} from '#/components/dms/ReactionsDialog'
@@ -115,7 +115,7 @@ export function MessageOverlays({children}: {children: React.ReactNode}) {
   const onAfterReportSubmit = useCallback(() => {
     if (!reportTarget) return
     if (reportTarget.senderProfile) {
-      unstableCacheProfileView(queryClient, reportTarget.senderProfile)
+      snapshotProfile(queryClient, reportTarget.senderProfile)
     }
     setAfterReportTarget(reportTarget.message)
   }, [queryClient, reportTarget])

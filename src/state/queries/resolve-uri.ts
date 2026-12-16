@@ -2,17 +2,18 @@ import {type Client} from '@atproto/lex'
 import {AtUri, type HandleString} from '@atproto/syntax'
 import {type QueryClient, queryOptions, useQuery} from '@tanstack/react-query'
 
+import {useEntityStore} from '#/state/entities'
+import {getProfileSnapshot, type Snapshots} from '#/state/entities/snapshots'
 import {STALE} from '#/state/queries'
 import {useAppviewClient} from '#/state/session'
 import {com} from '#/lexicons'
-import {useUnstableProfileViewCache} from './profile'
 
 const RQKEY_ROOT = 'resolved-did'
 export const RQKEY = (didOrHandle: string) => [RQKEY_ROOT, didOrHandle]
 
 const resolvedDidQueryOptions = (
   client: Client,
-  getUnstableProfile: (did: string) => {did: string} | undefined,
+  snapshots: Snapshots,
   didOrHandle: string | undefined,
 ) =>
   queryOptions({
@@ -36,8 +37,7 @@ const resolvedDidQueryOptions = (
     initialData: () => {
       // Return undefined if no did or handle
       if (!didOrHandle) return
-      const profile = getUnstableProfile(didOrHandle)
-      return profile?.did
+      return getProfileSnapshot(snapshots, didOrHandle)?.did
     },
     enabled: !!didOrHandle,
   })
@@ -47,10 +47,10 @@ export function useResolveUriQuery(uri: string | undefined) {
   const host = urip.host
 
   const client = useAppviewClient()
-  const {getUnstableProfile} = useUnstableProfileViewCache()
+  const {snapshots} = useEntityStore()
 
   return useQuery({
-    ...resolvedDidQueryOptions(client, getUnstableProfile, host),
+    ...resolvedDidQueryOptions(client, snapshots, host),
     select: did => ({
       did,
       uri: AtUri.make(did, urip.collection, urip.rkey).toString(),
@@ -60,11 +60,9 @@ export function useResolveUriQuery(uri: string | undefined) {
 
 export function useResolveDidQuery(didOrHandle: string | undefined) {
   const client = useAppviewClient()
-  const {getUnstableProfile} = useUnstableProfileViewCache()
+  const {snapshots} = useEntityStore()
 
-  return useQuery(
-    resolvedDidQueryOptions(client, getUnstableProfile, didOrHandle),
-  )
+  return useQuery(resolvedDidQueryOptions(client, snapshots, didOrHandle))
 }
 
 export function precacheResolvedUri(
