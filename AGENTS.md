@@ -601,9 +601,24 @@ Start the body of every PR you open with the robots section from
 so copy it in yourself. Only check the boxes that are true.
 
 If the change is visible, add before and after screenshots or a video for each
-platform it affects. `gh pr create` and `gh pr edit` upload them with
-`--attach ./file.png`, and rewrite `![alt](./file.png)` in the body to the
-uploaded file.
+platform it affects. Lay them out as an HTML table of `<img>` tags, not Markdown
+images, so you can set the size. Make phone screenshots 200 to 300px wide.
+Desktop screenshots can be wider.
+
+```html
+<table>
+  <tr><th>Before</th><th>After</th></tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/..." width="250" alt="Before" /></td>
+    <td><img src="https://github.com/user-attachments/assets/..." width="250" alt="After" /></td>
+  </tr>
+</table>
+```
+
+`gh pr create` and `gh pr edit` upload files with `--attach ./file.png`. They
+only rewrite Markdown references (`![alt](./file.png)`) to the uploaded URL, not
+`<img src>`. So attach with Markdown references first, read the URLs back with
+`gh pr view --json body`, then swap them into the table with `gh pr edit`.
 
 ## Key Files Reference
 
