@@ -76,8 +76,8 @@ module.exports = function (_config) {
       ios: {
         /*
          * SDK 59 prebuilds iOS with Swift Package Manager by default. Several
-         * of our native deps (e.g. @bitdrift/react-native, react-native-mmkv)
-         * can't be built with it yet.
+         * of our native deps (e.g. react-native-mmkv, react-native-webview)
+         * can't be built with it yet - see APP-4320.
          */
         useCocoaPods: true,
         supportsTablet: true,
