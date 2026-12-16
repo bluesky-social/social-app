@@ -1,7 +1,13 @@
 import {useCallback} from 'react'
 import {type Client} from '@atproto/lex'
 import {AtUri, type AtUriString, type HandleString} from '@atproto/syntax'
-import {deleteLike, deletePost, deleteRepost, like, repost} from '@bsky/sdk'
+import {
+  deleteLike,
+  deletePost,
+  deleteRepost,
+  like as likeRecord,
+  repost as repostRecord,
+} from '@bsky/sdk'
 import {
   type QueryClient,
   useMutation,
@@ -12,6 +18,7 @@ import {
 import {useToggleMutationQueue} from '#/lib/hooks/useToggleMutationQueue'
 import {updatePostShadow} from '#/state/cache/post-shadow'
 import {type Shadow} from '#/state/cache/types'
+import {useEntityStore} from '#/state/entities'
 import {useAppviewClient, usePdsClient, useSession} from '#/state/session'
 import * as userActionHistory from '#/state/userActionHistory'
 import {useAnalytics} from '#/analytics'
@@ -116,134 +123,188 @@ export function useGetPosts() {
   )
 }
 
+/**
+ * Everything the like and repost actions need from React context, gathered
+ * once so the actions themselves are plain functions that non-hook callers
+ * (e.g. enhanced posts) can use too.
+ */
+export function usePostActionContext() {
+  return {
+    queryClient: useQueryClient(),
+    store: useEntityStore(),
+    pdsClient: usePdsClient(),
+    ax: useAnalytics(),
+    currentAccount: useSession().currentAccount,
+  }
+}
+
+export type PostActionContext = ReturnType<typeof usePostActionContext>
+
+export type PostToggleOptions = {
+  logContext: Metrics['post:like']['logContext']
+  feedDescriptor?: string
+  /** The repost the post was shown through, credited with the like/repost. */
+  via?: {uri: string; cid: string}
+}
+
+export function likePost(
+  ctx: PostActionContext,
+  post: app.bsky.feed.defs.PostView,
+  options: PostToggleOptions,
+) {
+  updatePostShadow(ctx.queryClient, post.uri, {likeUri: 'pending'})
+  return toggleLike(ctx, post, true, options)
+}
+
+export function unlikePost(
+  ctx: PostActionContext,
+  post: app.bsky.feed.defs.PostView,
+  options: PostToggleOptions,
+) {
+  updatePostShadow(ctx.queryClient, post.uri, {likeUri: undefined})
+  return toggleLike(ctx, post, false, options)
+}
+
+function toggleLike(
+  ctx: PostActionContext,
+  post: app.bsky.feed.defs.PostView,
+  shouldLike: boolean,
+  {logContext, feedDescriptor, via}: PostToggleOptions,
+) {
+  const {queryClient, pdsClient, ax, currentAccount} = ctx
+  const {uri, cid, author} = post
+  return ctx.store
+    .queue<AtUriString | 'pending' | undefined>(`like:${uri}`)
+    .toggle(shouldLike, {
+      serverState: post.viewer?.like,
+      run: async (prevLikeUri, like) => {
+        if (like) {
+          const ownProfile = currentAccount
+            ? findProfileQueryData(queryClient, currentAccount.did)
+            : undefined
+          ax.metric('post:like', {
+            uri,
+            authorDid: author.did,
+            logContext,
+            doesPosterFollowLiker: author.viewer
+              ? Boolean(author.viewer.followedBy)
+              : undefined,
+            doesLikerFollowPoster: author.viewer
+              ? Boolean(author.viewer.following)
+              : undefined,
+            likerClout: toClout(ownProfile?.followersCount),
+            postClout:
+              post.likeCount != null &&
+              post.repostCount != null &&
+              post.replyCount != null
+                ? toClout(post.likeCount + post.repostCount + post.replyCount)
+                : undefined,
+            feedDescriptor,
+          })
+          const {uri: likeUri} = await pdsClient.call(likeRecord, {
+            uri,
+            cid,
+            via: toStrongRef(via),
+          })
+          userActionHistory.like([uri])
+          return likeUri
+        }
+        if (prevLikeUri && prevLikeUri !== 'pending') {
+          ax.metric('post:unlike', {
+            uri,
+            authorDid: author.did,
+            logContext,
+            feedDescriptor,
+          })
+          await pdsClient.call(deleteLike, prevLikeUri)
+          userActionHistory.unlike([uri])
+        }
+        return undefined
+      },
+      onSettled: likeUri => {
+        updatePostShadow(queryClient, uri, {likeUri})
+      },
+    })
+}
+
+export function repostPost(
+  ctx: PostActionContext,
+  post: app.bsky.feed.defs.PostView,
+  options: PostToggleOptions,
+) {
+  updatePostShadow(ctx.queryClient, post.uri, {repostUri: 'pending'})
+  return toggleRepost(ctx, post, true, options)
+}
+
+export function unrepostPost(
+  ctx: PostActionContext,
+  post: app.bsky.feed.defs.PostView,
+  options: PostToggleOptions,
+) {
+  updatePostShadow(ctx.queryClient, post.uri, {repostUri: undefined})
+  return toggleRepost(ctx, post, false, options)
+}
+
+function toggleRepost(
+  ctx: PostActionContext,
+  post: app.bsky.feed.defs.PostView,
+  shouldRepost: boolean,
+  {logContext, feedDescriptor, via}: PostToggleOptions,
+) {
+  const {queryClient, pdsClient, ax} = ctx
+  const {uri, cid, author} = post
+  return ctx.store
+    .queue<AtUriString | 'pending' | undefined>(`repost:${uri}`)
+    .toggle(shouldRepost, {
+      serverState: post.viewer?.repost,
+      run: async (prevRepostUri, doRepost) => {
+        if (doRepost) {
+          ax.metric('post:repost', {
+            uri,
+            authorDid: author.did,
+            logContext,
+            feedDescriptor,
+          })
+          const {uri: repostUri} = await pdsClient.call(repostRecord, {
+            uri,
+            cid,
+            via: toStrongRef(via),
+          })
+          return repostUri
+        }
+        if (prevRepostUri && prevRepostUri !== 'pending') {
+          ax.metric('post:unrepost', {
+            uri,
+            authorDid: author.did,
+            logContext,
+            feedDescriptor,
+          })
+          await pdsClient.call(deleteRepost, prevRepostUri)
+        }
+        return undefined
+      },
+      onSettled: repostUri => {
+        updatePostShadow(queryClient, uri, {repostUri})
+      },
+    })
+}
+
+function toStrongRef(ref: {uri: string; cid: string} | undefined) {
+  return ref ? {uri: ref.uri as AtUriString, cid: ref.cid} : undefined
+}
+
 export function usePostLikeMutationQueue(
   post: Shadow<app.bsky.feed.defs.PostView>,
   viaRepost: {uri: string; cid: string} | undefined,
   feedDescriptor: string | undefined,
   logContext: Metrics['post:like']['logContext'],
 ) {
-  const queryClient = useQueryClient()
-  const postUri = post.uri
-  const postCid = post.cid
-  const initialLikeUri = post.viewer?.like
-  const likeMutation = usePostLikeMutation(feedDescriptor, logContext, post)
-  const unlikeMutation = usePostUnlikeMutation(feedDescriptor, logContext, post)
-
-  const queueToggle = useToggleMutationQueue({
-    initialState: initialLikeUri,
-    runMutation: async (prevLikeUri, shouldLike) => {
-      if (shouldLike) {
-        const {uri: likeUri} = await likeMutation.mutateAsync({
-          uri: postUri,
-          cid: postCid,
-          via: viaRepost,
-        })
-        userActionHistory.like([postUri])
-        return likeUri
-      } else {
-        if (prevLikeUri) {
-          await unlikeMutation.mutateAsync({
-            postUri: postUri,
-            likeUri: prevLikeUri,
-          })
-          userActionHistory.unlike([postUri])
-        }
-        return undefined
-      }
-    },
-    onSuccess(finalLikeUri) {
-      // finalize
-      updatePostShadow(queryClient, postUri, {
-        likeUri: finalLikeUri,
-      })
-    },
-  })
-
-  const queueLike = useCallback(() => {
-    // optimistically update
-    updatePostShadow(queryClient, postUri, {
-      likeUri: 'pending',
-    })
-    return queueToggle(true)
-  }, [queryClient, postUri, queueToggle])
-
-  const queueUnlike = useCallback(() => {
-    // optimistically update
-    updatePostShadow(queryClient, postUri, {
-      likeUri: undefined,
-    })
-    return queueToggle(false)
-  }, [queryClient, postUri, queueToggle])
-
-  return [queueLike, queueUnlike] as const
-}
-
-function usePostLikeMutation(
-  feedDescriptor: string | undefined,
-  logContext: Metrics['post:like']['logContext'],
-  post: Shadow<app.bsky.feed.defs.PostView>,
-) {
-  const {currentAccount} = useSession()
-  const queryClient = useQueryClient()
-  const postAuthor = post.author
-  const pdsClient = usePdsClient()
-  const ax = useAnalytics()
-  return useMutation<
-    {uri: AtUriString}, // responds with the uri of the like
-    Error,
-    {uri: string; cid: string; via?: {uri: string; cid: string}} // the post's uri and cid, and the repost uri/cid if present
-  >({
-    mutationFn: ({uri, cid, via}) => {
-      let ownProfile: app.bsky.actor.defs.ProfileViewDetailed | undefined
-      if (currentAccount) {
-        ownProfile = findProfileQueryData(queryClient, currentAccount.did)
-      }
-      ax.metric('post:like', {
-        uri,
-        authorDid: postAuthor.did,
-        logContext,
-        doesPosterFollowLiker: postAuthor.viewer
-          ? Boolean(postAuthor.viewer.followedBy)
-          : undefined,
-        doesLikerFollowPoster: postAuthor.viewer
-          ? Boolean(postAuthor.viewer.following)
-          : undefined,
-        likerClout: toClout(ownProfile?.followersCount),
-        postClout:
-          post.likeCount != null &&
-          post.repostCount != null &&
-          post.replyCount != null
-            ? toClout(post.likeCount + post.repostCount + post.replyCount)
-            : undefined,
-        feedDescriptor: feedDescriptor,
-      })
-      return pdsClient.call(like, {
-        uri: uri as AtUriString,
-        cid: cid,
-        via: via ? {uri: via.uri as AtUriString, cid: via.cid} : undefined,
-      })
-    },
-  })
-}
-
-function usePostUnlikeMutation(
-  feedDescriptor: string | undefined,
-  logContext: Metrics['post:unlike']['logContext'],
-  post: Shadow<app.bsky.feed.defs.PostView>,
-) {
-  const pdsClient = usePdsClient()
-  const ax = useAnalytics()
-  return useMutation<void, Error, {postUri: string; likeUri: string}>({
-    mutationFn: ({postUri, likeUri}) => {
-      ax.metric('post:unlike', {
-        uri: postUri,
-        authorDid: post.author.did,
-        logContext,
-        feedDescriptor,
-      })
-      return pdsClient.call(deleteLike, likeUri as AtUriString)
-    },
-  })
+  const ctx = usePostActionContext()
+  const options = {logContext, feedDescriptor, via: viaRepost}
+  return [
+    () => likePost(ctx, post, options),
+    () => unlikePost(ctx, post, options),
+  ] as const
 }
 
 export function usePostRepostMutationQueue(
@@ -252,110 +313,12 @@ export function usePostRepostMutationQueue(
   feedDescriptor: string | undefined,
   logContext: Metrics['post:repost']['logContext'],
 ) {
-  const queryClient = useQueryClient()
-  const postUri = post.uri
-  const postCid = post.cid
-  const initialRepostUri = post.viewer?.repost
-  const repostMutation = usePostRepostMutation(feedDescriptor, logContext, post)
-  const unrepostMutation = usePostUnrepostMutation(
-    feedDescriptor,
-    logContext,
-    post,
-  )
-
-  const queueToggle = useToggleMutationQueue({
-    initialState: initialRepostUri,
-    runMutation: async (prevRepostUri, shouldRepost) => {
-      if (shouldRepost) {
-        const {uri: repostUri} = await repostMutation.mutateAsync({
-          uri: postUri,
-          cid: postCid,
-          via: viaRepost,
-        })
-        return repostUri
-      } else {
-        if (prevRepostUri) {
-          await unrepostMutation.mutateAsync({
-            postUri: postUri,
-            repostUri: prevRepostUri,
-          })
-        }
-        return undefined
-      }
-    },
-    onSuccess(finalRepostUri) {
-      // finalize
-      updatePostShadow(queryClient, postUri, {
-        repostUri: finalRepostUri,
-      })
-    },
-  })
-
-  const queueRepost = useCallback(() => {
-    // optimistically update
-    updatePostShadow(queryClient, postUri, {
-      repostUri: 'pending',
-    })
-    return queueToggle(true)
-  }, [queryClient, postUri, queueToggle])
-
-  const queueUnrepost = useCallback(() => {
-    // optimistically update
-    updatePostShadow(queryClient, postUri, {
-      repostUri: undefined,
-    })
-    return queueToggle(false)
-  }, [queryClient, postUri, queueToggle])
-
-  return [queueRepost, queueUnrepost] as const
-}
-
-function usePostRepostMutation(
-  feedDescriptor: string | undefined,
-  logContext: Metrics['post:repost']['logContext'],
-  post: Shadow<app.bsky.feed.defs.PostView>,
-) {
-  const pdsClient = usePdsClient()
-  const ax = useAnalytics()
-  return useMutation<
-    {uri: AtUriString}, // responds with the uri of the repost
-    Error,
-    {uri: string; cid: string; via?: {uri: string; cid: string}} // the post's uri and cid, and the repost uri/cid if present
-  >({
-    mutationFn: ({uri, cid, via}) => {
-      ax.metric('post:repost', {
-        uri,
-        authorDid: post.author.did,
-        logContext,
-        feedDescriptor,
-      })
-      return pdsClient.call(repost, {
-        uri: uri as AtUriString,
-        cid: cid,
-        via: via ? {uri: via.uri as AtUriString, cid: via.cid} : undefined,
-      })
-    },
-  })
-}
-
-function usePostUnrepostMutation(
-  feedDescriptor: string | undefined,
-  logContext: Metrics['post:unrepost']['logContext'],
-  post: Shadow<app.bsky.feed.defs.PostView>,
-) {
-  const pdsClient = usePdsClient()
-  const ax = useAnalytics()
-  return useMutation<void, Error, {postUri: string; repostUri: string}>({
-    mutationFn: ({postUri, repostUri}) => {
-      ax.metric('post:unrepost', {
-        uri: postUri,
-        authorDid: post.author.did,
-        logContext,
-        feedDescriptor,
-      })
-      return pdsClient.call(deleteRepost, repostUri as AtUriString)
-    },
-  })
+  const ctx = usePostActionContext()
+  const options = {logContext, feedDescriptor, via: viaRepost}
+  return [
+    () => repostPost(ctx, post, options),
+    () => unrepostPost(ctx, post, options),
+  ] as const
 }
 
 export function usePostDeleteMutation() {

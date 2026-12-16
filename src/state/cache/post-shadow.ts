@@ -58,7 +58,7 @@ export function usePostShadow(
   return shadow ? mergeShadow(post, shadow) : castAsShadow(post)
 }
 
-function mergeShadow(
+export function mergeShadow(
   post: app.bsky.feed.defs.PostView,
   shadow: Partial<PostShadow>,
 ): Shadow<app.bsky.feed.defs.PostView> | typeof POST_TOMBSTONE {

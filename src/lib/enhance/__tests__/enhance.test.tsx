@@ -13,6 +13,7 @@ import {type app} from '#/lexicons'
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => undefined,
 }))
+jest.mock('#/state/queries/post', () => ({}))
 jest.mock('#/state/queries/profile', () => ({
   useProfileActionContext: () => ({}),
   followProfile: jest.fn(() => Promise.resolve('at://follow')),
