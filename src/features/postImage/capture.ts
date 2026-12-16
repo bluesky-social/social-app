@@ -1,4 +1,4 @@
-import {PixelRatio, Platform, type View} from 'react-native'
+import {type View} from 'react-native'
 import {captureRef, releaseCapture} from 'react-native-view-shot'
 
 /**
@@ -10,13 +10,12 @@ export async function captureView(
   view: React.RefObject<React.ComponentRef<typeof View> | null>,
   {width, height}: {width: number; height: number},
 ): Promise<string> {
-  // iOS takes the size in points and renders at the screen's scale
-  const scale = Platform.OS === 'ios' ? PixelRatio.get() : 1
   const uri = await captureRef(view, {
     format: 'png',
     result: 'tmpfile',
-    width: width / scale,
-    height: height / scale,
+    width,
+    height,
+    sizeUnit: 'px',
   })
   return uri.startsWith('file://') ? uri : `file://${uri}`
 }
