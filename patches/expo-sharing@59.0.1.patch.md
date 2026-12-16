@@ -10,7 +10,13 @@ never comes back: the promise stays pending and every later share in the app
 fails with "Another share request is being processed now" until it restarts.
 
 The patch resolves the pending promise when the activity receives a share
-intent. expo-sharing ships a prebuilt Android library, so the patch only takes
+intent.
+
+In SDK 59 the module moved to the Expo Modules API 2.0, and `shareAsync` waits
+for the chooser through an `ActivityEventListener` on the React context instead
+of a module-level `pendingPromise`. The fix now lives in that listener's
+`onNewIntent`, which removes the listener and resumes the wait, like
+`onActivityResult` does. Unchanged upstream as of 59.0.1. expo-sharing ships a prebuilt Android library, so the patch only takes
 effect while it is listed in `expo.autolinking.android.buildFromSource` in
 `package.json`.
 

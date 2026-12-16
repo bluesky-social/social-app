@@ -41,4 +41,15 @@ level. If that flag is ever turned on, prepared layouts for affected text would
 no longer match the draw's frame size, and those draws would fall back to the
 default path.
 
+Since React Native 0.89 (react/react-native#59162) the text view draws at
+`ParagraphState.layoutSize`, the content frame size from the shadow tree,
+rather than its current bounds. That is the size this patch prepares for, so
+draws during a LayoutAnimation also match.
+
+Upstream react/react-native#59793 (on `main`, not in 0.89) makes the draw lay
+text out with unbounded height. When upgrading to a release that has it, the
+prepared size and the draw's size check need to follow, or every draw falls
+back to the default path. react/react-native#60833 (open) would replace this
+patch with an upstream version behind `enableIOSPreparedTextLayout`.
+
 **TODO: Re-evaluate on React Native upgrades.** Not an upstream backport.

@@ -1,5 +1,5 @@
 diff --git a/index.js b/index.js
-index 05bdc3adc93ea054d26c804dc719f79360e551f7..a69849412ca635b9a4bd2f2f833ec25227ffa67a 100644
+index d4ea4682eebefc8af3fd2cca53ded2867168a3ef..246d8288e8b8ae87b8088f5eafe01601fb497f82 100644
 --- a/index.js
 +++ b/index.js
 @@ -26,12 +26,9 @@ function normalizeColor(color) {
