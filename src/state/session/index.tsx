@@ -12,6 +12,7 @@ import {
 import {type Client} from '@atproto/lex'
 import {type SessionData} from '@atproto/lex-password-session'
 
+import {isBlueskyModerationService} from '#/lib/constants'
 import * as persisted from '#/state/persisted'
 import {useCloseAllActiveElements} from '#/state/util'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
@@ -818,6 +819,44 @@ export function useChatClient(): Client {
     throw Error('useChatClient() must be below <SessionProvider>.')
   }
   return bundle.chatClient
+}
+
+/**
+ * Client for calls the PDS proxies to Bluesky services other than the appview
+ * and chat (moderation service, our feed generators). Pass `service` on every
+ * call. Logged out, calls throw `NotAuthenticatedError`.
+ */
+export function useFirstPartyProxyClient(): Client {
+  const bundle = useContext(BundleContext)
+  if (!bundle) {
+    throw Error('useFirstPartyProxyClient() must be below <SessionProvider>.')
+  }
+  return bundle.firstPartyProxyClient
+}
+
+/**
+ * Client for calls the PDS proxies to services anyone can run (labelers,
+ * third-party feed generators). Pass `service` on every call. Logged out,
+ * calls throw `NotAuthenticatedError`.
+ */
+export function useThirdPartyProxyClient(): Client {
+  const bundle = useContext(BundleContext)
+  if (!bundle) {
+    throw Error('useThirdPartyProxyClient() must be below <SessionProvider>.')
+  }
+  return bundle.thirdPartyProxyClient
+}
+
+/**
+ * The proxy client for calls to a labeler: first-party for Bluesky's
+ * moderation service, third-party for anyone else's.
+ */
+export function useLabelerProxyClient(labelerDid: string | undefined): Client {
+  const firstParty = useFirstPartyProxyClient()
+  const thirdParty = useThirdPartyProxyClient()
+  return labelerDid && isBlueskyModerationService(labelerDid)
+    ? firstParty
+    : thirdParty
 }
 
 /**

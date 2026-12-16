@@ -1,7 +1,12 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals'
 import {act, renderHook} from '@testing-library/react-native'
 
-import {DISCOVER_FEED_URI, PROD_DEFAULT_FEED} from '#/lib/constants'
+import {
+  DISCOVER_FEED_URI,
+  PROD_DEFAULT_FEED,
+  STAGING_DEFAULT_FEED,
+  TRENDING_DID,
+} from '#/lib/constants'
 import {type FeedSourceFeedInfo} from '#/state/queries/feed'
 import {type FeedPostSliceItem} from '#/state/queries/post-feed'
 import {getItemsForFeedback} from '#/view/com/posts/PostFeed'
@@ -18,6 +23,7 @@ import {
 import {app} from '#/lexicons'
 
 const mockCall = jest.fn((..._args: unknown[]) => Promise.resolve())
+const mockClientUsed = jest.fn((_client: 'firstParty' | 'thirdParty') => {})
 const mockAnalytics = {
   logger: {
     useChild: () => ({debug: () => {}}),
@@ -27,8 +33,17 @@ const mockAnalytics = {
 }
 
 jest.mock('#/state/session', () => ({
-  useAppviewClient: () => ({
-    call: (...args: unknown[]) => mockCall(...args),
+  useFirstPartyProxyClient: () => ({
+    call: (...args: unknown[]) => {
+      mockClientUsed('firstParty')
+      return mockCall(...args)
+    },
+  }),
+  useThirdPartyProxyClient: () => ({
+    call: (...args: unknown[]) => {
+      mockClientUsed('thirdParty')
+      return mockCall(...args)
+    },
   }),
 }))
 jest.mock('#/analytics', () => ({useAnalytics: () => mockAnalytics}))
@@ -42,7 +57,7 @@ jest.mock('#/state/queries/feed', () => ({
 const POST_URI = 'at://did:plc:author/app.bsky.feed.post/1'
 const THIRD_PARTY_FEED_URI = 'at://did:plc:someone/app.bsky.feed.generator/cats'
 
-const discover = feed(DISCOVER_FEED_URI, 'did:web:discover.test')
+const discover = feed(DISCOVER_FEED_URI, 'did:web:recs.bsky.app')
 const thirdParty = {
   ...feed(THIRD_PARTY_FEED_URI, 'did:web:cats.test'),
   acceptsInteractions: true,
@@ -60,6 +75,7 @@ function feed(uri: string, did: string) {
 beforeEach(() => {
   jest.useFakeTimers()
   mockCall.mockClear()
+  mockClientUsed.mockClear()
   jest.mocked(getItemsForFeedback).mockReturnValue([])
 })
 afterEach(() => {
@@ -77,7 +93,12 @@ function render(
  * Waits out the send throttle and returns the interactions that were sent to
  * the feed, or `[]` if nothing was.
  */
-function flush(feedInfo: FeedSourceFeedInfo = discover) {
+function flush(
+  feedInfo: FeedSourceFeedInfo = discover,
+  client: 'firstParty' | 'thirdParty' = feedInfo === thirdParty
+    ? 'thirdParty'
+    : 'firstParty',
+) {
   act(() => {
     jest.advanceTimersByTime(10e3)
   })
@@ -87,6 +108,7 @@ function flush(feedInfo: FeedSourceFeedInfo = discover) {
   expect(method).toBe(app.bsky.feed.sendInteractions)
   expect(input).toMatchObject({feed: feedInfo.uri})
   expect(options).toEqual({service: `${feedInfo.view?.did}#bsky_fg`})
+  expect(mockClientUsed).toHaveBeenCalledWith(client)
   return (input as app.bsky.feed.sendInteractions.$InputBody).interactions
 }
 
@@ -264,11 +286,54 @@ describe('useFeedFeedbackCore', () => {
     ])
   })
 
+  const TRENDING_FEED = `at://${TRENDING_DID}/app.bsky.feed.generator/topic`
+  it.each([
+    ['trending', TRENDING_FEED, 'did:web:recs.bsky.app', 'firstParty'],
+    [
+      'staging discover',
+      STAGING_DEFAULT_FEED('whats-hot'),
+      'did:web:discover.bsky.app',
+      'firstParty',
+    ],
+    [
+      '3p-hosted trending',
+      TRENDING_FEED,
+      'did:web:api.graze.social',
+      'thirdParty',
+    ],
+    [
+      '3p-hosted bsky.app',
+      PROD_DEFAULT_FEED('cats'),
+      'did:web:cats.test',
+      'thirdParty',
+    ],
+  ] as const)(
+    'sends %s feedback through the %s client',
+    (_name, uri, did, client) => {
+      const {result} = renderHook(() =>
+        useFeedFeedbackCore({
+          feedUri: uri,
+          feedDid: did,
+          enabled: true,
+          viewContext: 'feed',
+        }),
+      )
+      act(() =>
+        result.current.sendInteraction({
+          item: POST_URI,
+          event: 'app.bsky.feed.defs#requestMore',
+        }),
+      )
+
+      expect(flush(feed(uri, did), client)).toHaveLength(1)
+    },
+  )
+
   it('sends non-post feedback without feed metadata', () => {
     const {result} = renderHook(() =>
       useFeedFeedbackCore({
         feedUri: DISCOVER_FEED_URI,
-        feedDid: 'did:web:discover.test',
+        feedDid: discover.view?.did,
         enabled: true,
         viewContext: 'feed',
       }),

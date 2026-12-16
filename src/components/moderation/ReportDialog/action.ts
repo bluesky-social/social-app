@@ -4,8 +4,12 @@ import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {useMutation} from '@tanstack/react-query'
 
+import {isBlueskyModerationService} from '#/lib/constants'
 import {logger} from '#/logger'
-import {useAppviewClient} from '#/state/session'
+import {
+  useFirstPartyProxyClient,
+  useThirdPartyProxyClient,
+} from '#/state/session'
 import {com} from '#/lexicons'
 import {NEW_TO_OLD_REASONS_MAP, REPORT_MOD_TOOL_NAME} from './const'
 import {type ReportState} from './state'
@@ -15,7 +19,8 @@ type ReportInput = com.atproto.moderation.createReport.$InputBody
 
 export function useSubmitReportMutation() {
   const {_} = useLingui()
-  const client = useAppviewClient()
+  const firstPartyClient = useFirstPartyProxyClient()
+  const thirdPartyClient = useThirdPartyProxyClient()
 
   return useMutation({
     async mutationFn({
@@ -157,6 +162,9 @@ export function useSubmitReportMutation() {
          * accepted. Both options are needed: strict parsing and schema
          * validation each reject the id on their own.
          */
+        const client = isBlueskyModerationService(labeler.creator.did)
+          ? firstPartyClient
+          : thirdPartyClient
         await client.call(com.atproto.moderation.createReport, report, {
           service: `${labeler.creator.did}#atproto_labeler`,
           validateResponse: false,

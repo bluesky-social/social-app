@@ -10,13 +10,21 @@ import {AppState, type AppStateStatus} from 'react-native'
 import {type AtUriString, type DidString} from '@atproto/syntax'
 import throttle from 'lodash.throttle'
 
-import {PROD_FEEDS, STAGING_FEEDS, TRENDING_DID} from '#/lib/constants'
+import {
+  BSKY_FEEDGEN_DIDS,
+  PROD_FEEDS,
+  STAGING_FEEDS,
+  TRENDING_DID,
+} from '#/lib/constants'
 import {type FeedSourceInfo, isFeedSourceFeedInfo} from '#/state/queries/feed'
 import {
   type FeedDescriptor,
   type FeedPostSliceItem,
 } from '#/state/queries/post-feed'
-import {useAppviewClient} from '#/state/session'
+import {
+  useFirstPartyProxyClient,
+  useThirdPartyProxyClient,
+} from '#/state/session'
 import {getItemsForFeedback} from '#/view/com/posts/PostFeed'
 import {useAnalytics} from '#/analytics'
 import {app} from '#/lexicons'
@@ -178,7 +186,13 @@ export function useFeedFeedbackCore({
 }) {
   const ax = useAnalytics()
   const logger = ax.logger.useChild(ax.logger.Context.FeedFeedback)
-  const client = useAppviewClient()
+  const firstPartyClient = useFirstPartyProxyClient()
+  const thirdPartyClient = useThirdPartyProxyClient()
+  // only our own feed generators get the device and session IDs
+  const client =
+    proxyDid && BSKY_FEEDGEN_DIDS.includes(proxyDid)
+      ? firstPartyClient
+      : thirdPartyClient
 
   const enabled = Boolean(isEnabled && feedUri && proxyDid)
   const feedDescriptor: FeedDescriptor | undefined = feedUri
