@@ -7,4 +7,5 @@ CocoaPods builds compile without them, but the SwiftPM build fails with
 "cannot find 'NSHashTable' in scope" and "cannot find 'UIScreen' in scope".
 The imports are harmless under CocoaPods.
 
-Drop once bluesky-social/bluesky-video ships the same imports.
+Upstreamed in https://github.com/bluesky-social/bluesky-video/pull/94. Drop once
+a release with it is out.
