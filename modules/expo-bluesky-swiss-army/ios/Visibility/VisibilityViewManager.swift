@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 class VisibilityViewManager {
   static let shared = VisibilityViewManager()
