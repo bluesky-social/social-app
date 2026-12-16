@@ -70,6 +70,7 @@ export interface ComposerOpts {
   quoteUri?: string
   mention?: string // handle of user to mention
   text?: string
+  topic?: app.bsky.feed.post.Topic
   imageUris?: {uri: string; width: number; height: number; altText?: string}[]
   videoUri?: {uri: string; width: number; height: number}
   openGallery?: boolean

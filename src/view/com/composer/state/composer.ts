@@ -700,12 +700,14 @@ function isEmbedAddAction(action: PostAction) {
 
 export function createComposerState({
   initText,
+  initTopic,
   initMention,
   initImageUris,
   initQuoteUri,
   initInteractionSettings,
 }: {
   initText: string | undefined
+  initTopic?: ComposerOpts['topic']
   initMention: string | undefined
   initImageUris: ComposerOpts['imageUris']
   initQuoteUri: string | undefined
@@ -812,6 +814,7 @@ export function createComposerState({
         {
           id: nanoid(),
           richtext: initRichText,
+          topic: initTopic,
           shortenedGraphemeLength: getShortenedLength(initRichText),
           labels: [],
           embed: {

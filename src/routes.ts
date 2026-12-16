@@ -81,6 +81,7 @@ export const router = new Router<AllNavigatableRoutes>({
   // hashtags
   Hashtag: '/hashtag/:tag',
   Topic: '/topic/:topic',
+  TopicFeed: '/topics',
   // DMs
   Messages: '/messages',
   MessagesSettings: '/messages/settings',

@@ -1,36 +1,20 @@
 import {useCallback, useMemo, useState} from 'react'
-import {type ListRenderItemInfo, View} from 'react-native'
+import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
 import {HITSLOP_10} from '#/lib/constants'
-import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
-import {usePostViewTracking} from '#/lib/hooks/usePostViewTracking'
 import {type CommonNavigatorParams} from '#/lib/routes/types'
 import {shareUrl} from '#/lib/sharing'
-import {cleanError} from '#/lib/strings/errors'
 import {enforceLen} from '#/lib/strings/helpers'
 import {useSearchPostsV2Query} from '#/state/queries/search-posts-v2'
 import {Pager} from '#/view/com/pager/Pager'
 import {TabBar} from '#/view/com/pager/TabBar'
-import {Post} from '#/view/com/post/Post'
-import {List} from '#/view/com/util/List'
 import {atoms as a, web} from '#/alf'
 import {Button, ButtonIcon} from '#/components/Button'
-import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as Share} from '#/components/icons/ArrowOutOfBox'
+import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/Arrow'
 import * as Layout from '#/components/Layout'
-import {ListFooter, ListMaybePlaceholder} from '#/components/Lists'
-import {type app} from '#/lexicons'
-
-const renderItem = ({
-  item,
-}: ListRenderItemInfo<app.bsky.feed.defs.PostView>) => {
-  return <Post post={item} />
-}
-
-const keyExtractor = (item: app.bsky.feed.defs.PostView, index: number) => {
-  return `${item.uri}-${index}`
-}
+import {TopicPostList} from '#/components/Post/TopicPostList'
 
 export default function TopicScreen({
   route,
@@ -42,7 +26,7 @@ export default function TopicScreen({
     return enforceLen(decodeURIComponent(topic), 24, true, 'middle')
   }, [topic])
 
-  const onShare = useCallback(() => {
+  const onShareKeywordSearch = useCallback(() => {
     const url = new URL('https://bsky.app')
     url.pathname = `/topic/${topic}`
     void shareUrl(url.toString())
@@ -59,14 +43,18 @@ export default function TopicScreen({
       {
         title: l`Top`,
         component: (
-          <TopicScreenTab topic={topic} sort="top" active={activeTab === 0} />
+          <KeywordTopicTab
+            query={decodeURIComponent(topic)}
+            sort="top"
+            active={activeTab === 0}
+          />
         ),
       },
       {
         title: l`Latest`,
         component: (
-          <TopicScreenTab
-            topic={topic}
+          <KeywordTopicTab
+            query={decodeURIComponent(topic)}
             sort="latest"
             active={activeTab === 1}
           />
@@ -93,10 +81,10 @@ export default function TopicScreen({
                   variant="ghost"
                   color="primary"
                   shape="round"
-                  onPress={onShare}
+                  onPress={onShareKeywordSearch}
                   hitSlop={HITSLOP_10}
                   style={[{right: -3}]}>
-                  <ButtonIcon icon={Share} size="md" />
+                  <ButtonIcon icon={ShareIcon} size="md" />
                 </Button>
               </Layout.Header.Slot>
             </Layout.Header.Outer>
@@ -112,83 +100,15 @@ export default function TopicScreen({
   )
 }
 
-function TopicScreenTab({
-  topic,
+function KeywordTopicTab({
+  query,
   sort,
   active,
 }: {
-  topic: string
+  query: string
   sort: 'top' | 'latest'
   active: boolean
 }) {
-  const {t: l} = useLingui()
-  const initialNumToRender = useInitialNumToRender()
-  const [isPTR, setIsPTR] = useState(false)
-  const trackPostView = usePostViewTracking('Topic')
-
-  const {
-    data,
-    isFetched,
-    isFetchingNextPage,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    fetchNextPage,
-    hasNextPage,
-  } = useSearchPostsV2Query({
-    query: decodeURIComponent(topic),
-    sort,
-    enabled: active,
-  })
-
-  const posts = useMemo(() => {
-    return data?.pages.flatMap(page => page.posts) || []
-  }, [data])
-
-  const onRefresh = useCallback(async () => {
-    setIsPTR(true)
-    await refetch()
-    setIsPTR(false)
-  }, [refetch])
-
-  const onEndReached = useCallback(() => {
-    if (isFetchingNextPage || !hasNextPage || error) return
-    void fetchNextPage()
-  }, [isFetchingNextPage, hasNextPage, error, fetchNextPage])
-
-  return (
-    <>
-      {posts.length < 1 ? (
-        <ListMaybePlaceholder
-          isLoading={isLoading || !isFetched}
-          isError={isError}
-          onRetry={refetch}
-          emptyType="results"
-          emptyMessage={l`We couldn't find any results for that topic.`}
-        />
-      ) : (
-        <List
-          data={posts}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          refreshing={isPTR}
-          onRefresh={() => void onRefresh()}
-          onEndReached={onEndReached}
-          onEndReachedThreshold={4}
-          onItemSeen={trackPostView}
-          desktopFixedHeight
-          ListFooterComponent={
-            <ListFooter
-              isFetchingNextPage={isFetchingNextPage}
-              error={cleanError(error)}
-              onRetry={fetchNextPage}
-            />
-          }
-          initialNumToRender={initialNumToRender}
-          windowSize={11}
-        />
-      )}
-    </>
-  )
+  const results = useSearchPostsV2Query({query, sort, enabled: active})
+  return <TopicPostList results={results} />
 }

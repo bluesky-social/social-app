@@ -154,6 +154,7 @@ import {
 } from '#/screens/StarterPack/StarterPackScreen'
 import {Wizard} from '#/screens/StarterPack/Wizard'
 import TopicScreen from '#/screens/Topic'
+import TopicFeedScreen from '#/screens/TopicFeed'
 import {VideoFeed} from '#/screens/VideoFeed'
 import {type Theme, useBreakpoints, useTheme} from '#/alf'
 import {
@@ -581,6 +582,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
       <Stack.Screen
         name="Topic"
         getComponent={() => TopicScreen}
+        options={{title: title(msg`Topic`)}}
+      />
+      <Stack.Screen
+        name="TopicFeed"
+        getComponent={() => TopicFeedScreen}
         options={{title: title(msg`Topic`)}}
       />
       <Stack.Group screenLayout={renderMessagesSplitViewLayout}>
