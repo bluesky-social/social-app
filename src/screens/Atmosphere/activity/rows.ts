@@ -14,6 +14,7 @@ import {withPostLinkThumb} from '#/components/atmosphere/StandardSite/utils'
 import {app, place, site, social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {moderateActivity} from './moderation'
+import {sortGroupItems} from './sortGroupItems'
 
 const timeline = app.bsky.unspecced.getAtmosphereTimelineV2
 
@@ -82,8 +83,8 @@ export type ActivityCardRow = {
    */
   subjectUris?: AtUriString[]
   /**
-   * Every visible item in an actor group, newest first and starting with
-   * `content`, when there's more than one. The rest show as a list below
+   * Every visible item in an actor group, starting with `content`, when
+   * there's more than one. Ordered by `sortGroupItems`, not by time. The rest show as a list below
    * `content`'s card. Only some subjects are hydrated, so `subjectUris` can
    * list more. Unset for livestreams, which don't have a list design yet.
    */
@@ -180,22 +181,34 @@ function toActivityRow(
       }),
     )
     const cards = rows.flatMap((row, index) =>
-      row?.kind === 'card' ? [{row, uri: entry.subjects[index].ref.uri}] : [],
+      row?.kind === 'card'
+        ? [
+            {
+              row,
+              uri: entry.subjects[index].ref.uri,
+              content: row.content,
+              moderation: row.moderation,
+            },
+          ]
+        : [],
     )
     // With no card to show, report the newest subject's warning, if any.
     if (!cards.length) return rows[0]
-    const [lead] = cards
-    return cards.length > 1 &&
-      entry.collection !== place.stream.livestream.$type
-      ? {
-          ...lead.row,
-          groupItems: cards.map(({row, uri}) => ({
-            uri,
-            content: row.content,
-            moderation: row.moderation,
-          })),
-        }
-      : lead.row
+    if (
+      cards.length === 1 ||
+      entry.collection === place.stream.livestream.$type
+    ) {
+      return cards[0].row
+    }
+    const sorted = sortGroupItems(cards, moderationOpts)
+    return {
+      ...sorted[0].row,
+      groupItems: sorted.map(({uri, content, moderation}) => ({
+        uri,
+        content,
+        moderation,
+      })),
+    }
   }
   if (bsky.isType(timeline.activitySubjectGroup, entry)) {
     const actorDids = distinct(entry.activities.map(a => a.actor))

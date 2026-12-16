@@ -22,11 +22,11 @@ import {useAnalytics} from '#/analytics'
 import {type ActivityCardRow, type ActivityGroupItem} from '../rows'
 import {ActivityContentHider} from './ActivityContentHider'
 
-/** How many of a group's items list under its newest card. */
+/** How many of a group's items list under its lead card. */
 const MAX_LIST_ITEMS = 2
 
 /**
- * The rest of an actor group, below its newest card: up to two items as
+ * The rest of an actor group, below its lead card: up to two items as
  * compact cards, then a link to any others.
  */
 export function ActivityGroupList({
@@ -35,7 +35,7 @@ export function ActivityGroupList({
   position,
 }: {
   row: ActivityCardRow
-  /** The row's `groupItems`, starting with the newest. */
+  /** The row's `groupItems`, starting with the lead card's. */
   groupItems: ActivityGroupItem[]
   position: number
 }) {
@@ -52,7 +52,7 @@ export function ActivityGroupList({
       testID="activityGroupList"
       style={[
         a.gap_sm,
-        // Stacks the cards as closely under the newest card as each other.
+        // Stacks the cards as closely under the lead card as each other.
         {marginTop: a.gap_sm.gap - a.gap_md.gap},
       ]}>
       {items.map(item => (
