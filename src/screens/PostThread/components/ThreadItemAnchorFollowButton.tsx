@@ -1,15 +1,10 @@
-import {useCallback, useEffect, useMemo, useState} from 'react'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
-import {Trans} from '@lingui/react/macro'
+import {useEffect, useState} from 'react'
+import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
+import {type EnhancedProfile, useEnhancer} from '#/lib/enhance'
 import {logger} from '#/logger'
-import {useProfileShadow} from '#/state/cache/profile-shadow'
-import {
-  useProfileFollowMutationQueue,
-  useProfileQuery,
-} from '#/state/queries/profile'
+import {useProfileQuery} from '#/state/queries/profile'
 import {useRequireAuth} from '#/state/session'
 import {atoms as a, useBreakpoints} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
@@ -18,7 +13,6 @@ import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/
 import * as Toast from '#/components/Toast'
 import {IS_IOS} from '#/env'
 import {useFeedItemFeedback} from '#/features/feedFeedback'
-import {type app} from '#/lexicons'
 import {GrowthHack} from './GrowthHack'
 
 export function ThreadItemAnchorFollowButton({
@@ -46,7 +40,11 @@ export function ThreadItemAnchorFollowButtonInner({
   did: string
   enabled?: boolean
 }) {
-  const {data: profile, isLoading} = useProfileQuery({did})
+  const enhance = useEnhancer()
+  const {data: profile, isLoading} = useProfileQuery({
+    did,
+    select: enhance.profile,
+  })
 
   // We will never hit this - the profile will always be cached or loaded above
   // but it keeps the typechecker happy
@@ -55,19 +53,10 @@ export function ThreadItemAnchorFollowButtonInner({
   return <PostThreadFollowBtnLoaded profile={profile} />
 }
 
-function PostThreadFollowBtnLoaded({
-  profile: profileUnshadowed,
-}: {
-  profile: app.bsky.actor.defs.ProfileViewDetailed
-}) {
+function PostThreadFollowBtnLoaded({profile}: {profile: EnhancedProfile}) {
   const navigation = useNavigation()
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const {gtMobile} = useBreakpoints()
-  const profile = useProfileShadow(profileUnshadowed)
-  const [queueFollow, queueUnfollow] = useProfileFollowMutationQueue(
-    profile,
-    'PostThreadItem',
-  )
   const requireAuth = useRequireAuth()
   const feedItem = useFeedItemFeedback()
 
@@ -76,10 +65,7 @@ function PostThreadFollowBtnLoaded({
   const [wasFollowing, setWasFollowing] = useState<boolean>(isFollowing)
 
   // This prevents the button from disappearing as soon as we follow.
-  const showFollowBtn = useMemo(
-    () => !isFollowing || !wasFollowing,
-    [isFollowing, wasFollowing],
-  )
+  const showFollowBtn = !isFollowing || !wasFollowing
 
   /**
    * We want this button to stay visible even after following, so that the user can unfollow if they want.
@@ -108,53 +94,37 @@ function PostThreadFollowBtnLoaded({
     }
   }, [isFollowing, wasFollowing, navigation])
 
-  const onPress = useCallback(() => {
-    if (!isFollowing) {
-      requireAuth(async () => {
-        try {
-          await queueFollow()
+  const onPress = () => {
+    requireAuth(async () => {
+      try {
+        if (isFollowing) {
+          await profile.unfollow({logContext: 'PostThreadItem'})
+        } else {
+          await profile.follow({logContext: 'PostThreadItem'})
           if (feedItem.item?.authorDid === profile.did) {
             feedItem.send('app.bsky.feed.defs#interactionFollow')
           }
-        } catch (e: any) {
-          if (e?.name !== 'AbortError') {
-            logger.error('Failed to follow', {message: String(e)})
-            Toast.show(_(msg`There was an issue! ${e.toString()}`), {
-              type: 'error',
-            })
-          }
         }
-      })
-    } else {
-      requireAuth(async () => {
-        try {
-          await queueUnfollow()
-        } catch (e: any) {
-          if (e?.name !== 'AbortError') {
-            logger.error('Failed to unfollow', {message: String(e)})
-            Toast.show(_(msg`There was an issue! ${e.toString()}`), {
-              type: 'error',
-            })
-          }
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') {
+          logger.error(
+            isFollowing ? 'Failed to unfollow' : 'Failed to follow',
+            {
+              message: String(e),
+            },
+          )
+          Toast.show(l`There was an issue! ${e.toString()}`, {type: 'error'})
         }
-      })
-    }
-  }, [
-    isFollowing,
-    requireAuth,
-    queueFollow,
-    _,
-    queueUnfollow,
-    feedItem,
-    profile.did,
-  ])
+      }
+    })
+  }
 
   if (!showFollowBtn) return null
 
   return (
     <Button
       testID="followBtn"
-      label={_(msg`Follow ${profile.handle}`)}
+      label={l`Follow ${profile.handle}`}
       onPress={onPress}
       size="small"
       color={isFollowing ? 'secondary' : 'secondary_inverted'}
