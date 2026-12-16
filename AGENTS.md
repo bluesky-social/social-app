@@ -594,6 +594,12 @@ combined patch. See `patches/react-native/README.md`.
 
 7. **Testing**: Components should have `testID` props for E2E testing
 
+## Pull Requests
+
+Start the body of every PR you open with the robots section from
+`.github/pull_request_template.md`. `gh pr create --body` skips the template,
+so copy it in yourself. Only check the boxes that are true.
+
 ## Key Files Reference
 
 | Purpose           | Location                                     |
