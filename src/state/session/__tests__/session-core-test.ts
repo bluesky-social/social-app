@@ -383,6 +383,18 @@ describe('createSessionBundleFromStoredAccount', () => {
     ).rejects.toThrow('session disposed')
   })
 
+  it('routes the session to the stored PDS until a refresh delivers a didDoc', () => {
+    const account = makeAccount({pdsUrl: `${PDS_URL}/`})
+    const result = createSessionBundleFromStoredAccount(account, jest.fn())!
+
+    expect(result.bundle.session.session.didDoc).toEqual(
+      synthDidDoc(DID, `${PDS_URL}/`),
+    )
+    expect(result.bundle.service.toString()).toBe(`${SERVICE}/`)
+    expect(result.account.pdsUrl).toBe(`${PDS_URL}/`)
+    disposeBundle(result.bundle)
+  })
+
   it('disposes a bundle rejected by the activation guard', async () => {
     const onSessionChange = jest.fn()
     let rejectedBundle: SessionBundle | undefined
