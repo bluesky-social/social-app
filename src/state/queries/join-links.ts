@@ -182,7 +182,10 @@ let publicChatClient: Client | undefined
  * reachability, so it should not move the app-wide network signal.
  */
 function getPublicChatClient(): Client {
-  return (publicChatClient ??= createLexClient({service: CHAT_SERVICE}))
+  return (publicChatClient ??= createLexClient(
+    {service: CHAT_SERVICE},
+    {validateResponse: false},
+  ))
 }
 
 async function fetchJoinLinkPreviews({
