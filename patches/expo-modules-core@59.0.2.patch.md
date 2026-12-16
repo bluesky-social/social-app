@@ -16,4 +16,12 @@ on an iPhone 14 Pro. With the WOFF2 fonts it was ~230 ms, because the
 enumeration also decompressed them; skipping it then only moved that cost to
 the JS thread's first text measurement.
 
+In SDK 59 the file moved from `ios/Utilities/` to
+`ios/ExpoModulesCore/Utilities/ConstantsProvider.swift`; its content is unchanged.
+
+SDK 59 ships prebuilt iOS XCFrameworks in `prebuilds/`, but they are only used
+with `EXPO_USE_PRECOMPILED_MODULES=1` / `ios.usePrecompiledModules`, which we
+don't set, so the Swift hunk takes effect. Enabling precompiled modules would
+need `expo-modules-core` built from source.
+
 **TODO: Remove when Expo computes `systemFonts` lazily.**

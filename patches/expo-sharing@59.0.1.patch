@@ -1,0 +1,22 @@
+diff --git a/android/src/main/java/expo/modules/sharing/SharingModule.kt b/android/src/main/java/expo/modules/sharing/SharingModule.kt
+index 368759f9ae79592324bbe1a9627cf4d2f5d2d9b2..4e2f40f9b1d376de33591569c806cff63b8fa024 100644
+--- a/android/src/main/java/expo/modules/sharing/SharingModule.kt
++++ b/android/src/main/java/expo/modules/sharing/SharingModule.kt
+@@ -116,7 +116,16 @@ class SharingModule : Module() {
+           }
+         }
+ 
+-        override fun onNewIntent(intent: Intent) = Unit
++        /*
++         * Sharing to this app delivers the file to its own running activity, which
++         * never finishes, so no activity result comes back for the share.
++         */
++        override fun onNewIntent(intent: Intent) {
++          if (isShareIntent(intent)) {
++            reactContext.removeActivityEventListener(this)
++            continuation.resume(Unit)
++          }
++        }
+       }
+       reactContext.addActivityEventListener(listener)
+       continuation.invokeOnCancellation { reactContext.removeActivityEventListener(listener) }

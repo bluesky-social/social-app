@@ -1,11 +1,11 @@
 diff --git a/android/build.gradle b/android/build.gradle
-index a19d7fc4efd78269350c0fa528d4602807df83fb..e3f2d8c469329a82a1c1c4dac4330c81459b08a5 100644
+index 699c7d23f1b33f2f8f155e2b1796f307dd2e2a62..1f89d24b26b448955fac8f5a605e4c7d4c2259a3 100644
 --- a/android/build.gradle
 +++ b/android/build.gradle
-@@ -43,6 +43,7 @@ dependencies {
-   implementation 'com.google.firebase:firebase-messaging:25.0.1'
+@@ -50,6 +50,7 @@ dependencies {
  
-   implementation 'me.leolin:ShortcutBadger:1.1.22@aar'
+   // release notes in https://firebase.google.com/support/release-notes/android - cmd + f "Cloud Messaging version"
+   implementation 'com.google.firebase:firebase-messaging:26.0.1'
 +  implementation project(':bsky-app-expo-background-notification-handler')
  
    if (project.findProject(':expo-modules-test-core')) {
@@ -23,18 +23,18 @@ index 86a74490089368b8cdf8d874341ee02857623da5..968d8bb4c0493c803b262330cda1ebea
    val text: String?
    val subText: String?
 diff --git a/android/src/main/java/expo/modules/notifications/notifications/model/NotificationContent.java b/android/src/main/java/expo/modules/notifications/notifications/model/NotificationContent.java
-index ae6d3927f1df283ab976f086201d189ae8de3299..1dd8d724b8756a48456cc538f6876bac3fde855b 100644
+index dc0ea3e4322e3beedc38a6b3e9acd125588166c9..35c6675e8988902f5e92806ce0715dd0b3b79efc 100644
 --- a/android/src/main/java/expo/modules/notifications/notifications/model/NotificationContent.java
 +++ b/android/src/main/java/expo/modules/notifications/notifications/model/NotificationContent.java
-@@ -30,6 +30,7 @@ import kotlin.coroutines.Continuation;
-  * Refactoring this class may require a migration strategy for the data stored in SharedPreferences.
-  */
- public class NotificationContent implements Parcelable, Serializable, INotificationContent {
+@@ -33,6 +33,7 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
+   // Legacy parcels have a sticky byte (0 or 1) in place of the version.
+   private static final byte PARCEL_VERSION_WITH_IMAGE = 2;
+ 
 +  private String mChannelId;
    private String mTitle;
    private String mText;
    private String mSubtitle;
-@@ -61,6 +62,11 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
+@@ -65,6 +66,11 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
      }
    };
  
@@ -46,7 +46,7 @@ index ae6d3927f1df283ab976f086201d189ae8de3299..1dd8d724b8756a48456cc538f6876bac
    @Nullable
    public String getTitle() {
      return mTitle;
-@@ -150,6 +156,7 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
+@@ -165,6 +171,7 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
    }
  
    protected NotificationContent(Parcel in) {
@@ -54,7 +54,7 @@ index ae6d3927f1df283ab976f086201d189ae8de3299..1dd8d724b8756a48456cc538f6876bac
      mTitle = in.readString();
      mText = in.readString();
      mSubtitle = in.readString();
-@@ -176,6 +183,7 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
+@@ -196,6 +203,7 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
  
    @Override
    public void writeToParcel(Parcel dest, int flags) {
@@ -62,7 +62,7 @@ index ae6d3927f1df283ab976f086201d189ae8de3299..1dd8d724b8756a48456cc538f6876bac
      dest.writeString(mTitle);
      dest.writeString(mText);
      dest.writeString(mSubtitle);
-@@ -197,6 +205,7 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
+@@ -219,6 +227,7 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
    private static final long serialVersionUID = 397666843266836802L;
  
    private void writeObject(java.io.ObjectOutputStream out) throws IOException {
@@ -70,7 +70,7 @@ index ae6d3927f1df283ab976f086201d189ae8de3299..1dd8d724b8756a48456cc538f6876bac
      out.writeObject(mTitle);
      out.writeObject(mText);
      out.writeObject(mSubtitle);
-@@ -222,6 +231,7 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
+@@ -245,6 +254,7 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
    }
  
    private void readObject(java.io.ObjectInputStream in) throws IOException, ClassNotFoundException {
@@ -78,7 +78,7 @@ index ae6d3927f1df283ab976f086201d189ae8de3299..1dd8d724b8756a48456cc538f6876bac
      mTitle = (String) in.readObject();
      mText = (String) in.readObject();
      mSubtitle = (String) in.readObject();
-@@ -285,6 +295,11 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
+@@ -314,6 +324,11 @@ public class NotificationContent implements Parcelable, Serializable, INotificat
        useDefaultVibrationPattern();
      }
  
@@ -118,10 +118,10 @@ index cc9e5592b63e83dcdc7307c7d44f87c76e0db136..bd078086f3860279df4efadbd13e691a
  
    override val text = remoteMessage.notification?.body ?: notificationData.message
 diff --git a/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt b/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
-index 769b5522b9e20caba4b4bebd50a7817759be1eff..e8b52fb4d095e65a897714923c43165fdc9d9dc3 100644
+index 03ecf4363fb2b02a00e1b30d4daeb5ec2f51d818..9b5d8d48b4822bebb27e0875331a5fc69b424c72 100644
 --- a/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
 +++ b/android/src/main/java/expo/modules/notifications/notifications/presentation/builders/ExpoNotificationBuilder.kt
-@@ -101,6 +101,9 @@ open class ExpoNotificationBuilder(
+@@ -76,6 +76,9 @@ open class ExpoNotificationBuilder(
      builder.setOngoing(content.isSticky)
  
      // see "Notification anatomy" https://developer.android.com/develop/ui/views/notifications#Templates
@@ -132,7 +132,7 @@ index 769b5522b9e20caba4b4bebd50a7817759be1eff..e8b52fb4d095e65a897714923c43165f
      builder.setContentText(content.text)
      builder.setSubText(content.subText)
 diff --git a/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt b/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt
-index eecdae82e99d2997687e3f3e199c94c3aeffbfe0..216891213fb2eac5a9a382b4f075eadccdcfeb5a 100644
+index 320ebe57aa66cd4311e014f4d32ae1671013f280..7aa248256a2baad3369a54a2e68d701ef6c129eb 100644
 --- a/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt
 +++ b/android/src/main/java/expo/modules/notifications/service/delegates/FirebaseMessagingDelegate.kt
 @@ -3,6 +3,9 @@ package expo.modules.notifications.service.delegates
@@ -146,15 +146,15 @@ index eecdae82e99d2997687e3f3e199c94c3aeffbfe0..216891213fb2eac5a9a382b4f075eadc
  import expo.modules.notifications.notifications.RemoteMessageSerializer
  import expo.modules.notifications.notifications.background.BackgroundRemoteNotificationTaskConsumer
 @@ -17,7 +20,7 @@ import expo.modules.notifications.service.interfaces.FirebaseMessagingDelegate
- import expo.modules.notifications.tokens.interfaces.FirebaseTokenListener
  import java.util.*
+ import java.util.concurrent.CopyOnWriteArraySet
  
 -open class FirebaseMessagingDelegate(protected val context: Context) : FirebaseMessagingDelegate {
 +open class FirebaseMessagingDelegate(protected val context: Context) : FirebaseMessagingDelegate, BackgroundNotificationHandlerInterface{
    companion object {
      // Unfortunately we cannot save state between instances of a service other way
      // than by static properties.
-@@ -109,8 +112,19 @@ open class FirebaseMessagingDelegate(protected val context: Context) : FirebaseM
+@@ -83,8 +86,19 @@ open class FirebaseMessagingDelegate(protected val context: Context) : FirebaseM
      DebugLogging.logRemoteMessage("FirebaseMessagingDelegate.onMessageReceived: message", remoteMessage)
      val notification = createNotification(remoteMessage)
      DebugLogging.logNotification("FirebaseMessagingDelegate.onMessageReceived: notification", notification)

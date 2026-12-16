@@ -21,4 +21,7 @@ prepared layouts. The fix-up itself went from about 475ms to 3ms.
 - Issue: https://github.com/react/react-native/issues/60872
 - Upstream PR: https://github.com/react/react-native/pull/60873
 
+Merged upstream as react/react-native@4254449fd47, after the 0.89 branch cut,
+so 0.89.1 doesn't include it.
+
 **TODO: Remove this once a React Native release includes https://github.com/react/react-native/pull/60873.**
