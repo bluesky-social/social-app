@@ -19,8 +19,8 @@ overrides:
   '@expo/image-utils': '0.12.6'
   'expo-modules-core': '58.0.30'
   '@types/estree': '1.0.6'
-  'react-native-reanimated': '4.7.1'
-  'react-native-worklets': '0.13.0'
+  'react-native-reanimated': '4.8.1'
+  'react-native-worklets': '0.14.1'
   'psl': '1.9.0'
   '@types/psl': '1.1.1'
   'react-native-screens': '4.31.0'
@@ -51,7 +51,6 @@ patchedDependencies:
   'metro@0.87.1': patches/metro@0.87.1.patch
   react-native-nano-icons@1.0.1: patches/react-native-nano-icons@1.0.1.patch
   react-native-pager-view@9.0.11: patches/react-native-pager-view@9.0.11.patch
-  react-native-reanimated@4.7.1: patches/react-native-reanimated@4.7.1.patch
   react-native-screens@4.31.0: patches/react-native-screens@4.31.0.patch
   'react-native-svg@15.16.2': patches/react-native-svg@15.16.2.patch
   react-native@0.88.1: patches/react-native@0.88.1.patch
