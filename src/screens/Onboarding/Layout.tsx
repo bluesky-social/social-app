@@ -220,7 +220,6 @@ export function Layout({children}: React.PropsWithChildren<{}>) {
         }}
         showsVerticalScrollIndicator={!IS_ANDROID}
         scrollIndicatorInsets={{bottom: footerHeight - insets.bottom}}
-        // @ts-expect-error web only --prf
         dataSet={{'stable-gutters': 1}}
         centerContent={gtMobile}>
         <View

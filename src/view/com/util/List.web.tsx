@@ -833,10 +833,7 @@ let Row = function RowImpl<ItemT>({
   }
 
   return (
-    <View
-      ref={rowRef}
-      // @ts-expect-error web only, for the tooltip rule in style.css
-      dataSet={{listRow: ''}}>
+    <View ref={rowRef} dataSet={{listRow: ''}}>
       {renderItem({
         item,
         index,
@@ -948,7 +945,6 @@ const styles = StyleSheet.create({
     minHeight: '100vh',
   },
   parentTreeVisibilityDetector: {
-    // @ts-expect-error web only
     position: 'fixed',
     top: 0,
     left: 0,

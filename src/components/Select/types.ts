@@ -52,7 +52,7 @@ export type RadixPassThroughTriggerProps = {
   ['data-disabled']: boolean
   ['data-state']: string
   ['aria-controls']?: string
-  ['aria-haspopup']?: boolean
+  ['aria-haspopup']?: AccessibilityProps['aria-haspopup']
   ['aria-expanded']?: AccessibilityProps['aria-expanded']
   onClick: () => void
   onPointerDown: () => void

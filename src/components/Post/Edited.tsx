@@ -37,7 +37,6 @@ export function EditedIcon({
         accessible
         accessibilityLabel={l`Edited`}
         accessibilityHint=""
-        // @ts-expect-error web only
         dataSet={IS_WEB ? {tooltip: l`Edited`} : undefined}
         style={[a.self_center, a.pl_xs]}>
         <PencilIcon width={14} fill={t.atoms.text_contrast_medium.color} />
@@ -52,7 +51,6 @@ export function EditedIcon({
       hitSlop={HITSLOP_10}
       style={[a.self_center, a.pl_xs]}>
       {({hovered, focused}) => (
-        // @ts-expect-error web only
         <View dataSet={{tooltip: l`Edited`}}>
           <PencilIcon
             width={14}

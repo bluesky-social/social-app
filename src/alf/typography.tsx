@@ -30,7 +30,7 @@ export function normalizeTextStyles(
     fontFamily: Alf['fonts']['family']
   } & Pick<Alf, 'flags'>,
 ) {
-  const s: MutableTextStyle = {...flatten(styles)}
+  const s = {...flatten(styles)} as MutableTextStyle
 
   // should always be defined on these components
   s.fontSize = (s.fontSize || atoms.text_md.fontSize) * fontScale
@@ -57,7 +57,7 @@ export type TextProps = RNTextProps & {
    * Provides `data-*` attributes to the underlying `UITextView` component on
    * web only.
    */
-  dataSet?: Record<string, string | number | undefined>
+  dataSet?: Record<string, unknown>
   /**
    * Appears as a small tooltip on web hover.
    */
