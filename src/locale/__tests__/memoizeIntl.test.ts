@@ -251,9 +251,6 @@ describe('cache size', () => {
     }
     memoizePluralRules(FakePluralRules as unknown as typeof Intl.PluralRules)
     const pr = new FakePluralRules()
-    // The first call validates the receiver and isn't cached
-    pr.select(0)
-    pr.calls = 0
     for (let i = 0; i < MAX_ENTRIES_PER_INSTANCE; i++) pr.select(i)
     for (let i = 0; i < MAX_ENTRIES_PER_INSTANCE; i++) pr.select(i)
     expect(pr.calls).toBe(MAX_ENTRIES_PER_INSTANCE)

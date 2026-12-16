@@ -83,12 +83,12 @@ export function memoizePluralRules(PluralRules: typeof Intl.PluralRules) {
     select(this: Intl.PluralRules, value: number) {
       const memoized = selectors.get(this)
       if (memoized) return memoized(value)
-      // Throws for incompatible receivers, before we touch the WeakMap
-      const result = originalSelect.call(this, value)
-      selectors.set(
-        this,
-        createMemoized(v => originalSelect.call(this, v as number)),
+      const selector = createMemoized(v =>
+        originalSelect.call(this, v as number),
       )
+      // Throws for incompatible receivers, before we touch the WeakMap
+      const result = selector(value)
+      selectors.set(this, selector)
       return result
     },
   }
