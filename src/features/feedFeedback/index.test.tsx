@@ -1,7 +1,12 @@
 import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals'
 import {act, renderHook} from '@testing-library/react-native'
 
-import {DISCOVER_FEED_URI, PROD_DEFAULT_FEED} from '#/lib/constants'
+import {
+  DISCOVER_FEED_URI,
+  PROD_DEFAULT_FEED,
+  STAGING_DEFAULT_FEED,
+  TRENDING_DID,
+} from '#/lib/constants'
 import {type FeedSourceFeedInfo} from '#/state/queries/feed'
 import {type FeedPostSliceItem} from '#/state/queries/post-feed'
 import {getItemsForFeedback} from '#/view/com/posts/PostFeed'
@@ -99,7 +104,7 @@ function flush(feedInfo: FeedSourceFeedInfo = discover) {
   expect(input).toMatchObject({feed: feedInfo.uri})
   expect(options).toEqual({service: `${feedInfo.view?.did}#bsky_fg`})
   expect(mockClientUsed).toHaveBeenCalledWith(
-    feedInfo.uri === THIRD_PARTY_FEED_URI ? 'thirdParty' : 'firstParty',
+    feedInfo === thirdParty ? 'thirdParty' : 'firstParty',
   )
   return (input as app.bsky.feed.sendInteractions.$InputBody).interactions
 }
@@ -276,6 +281,28 @@ describe('useFeedFeedbackCore', () => {
         viewContext: 'feed',
       },
     ])
+  })
+
+  it.each([
+    ['trending', `at://${TRENDING_DID}/app.bsky.feed.generator/topic`],
+    ['staging discover', STAGING_DEFAULT_FEED('whats-hot')],
+  ])('sends %s feedback through the first-party client', (_name, uri) => {
+    const {result} = renderHook(() =>
+      useFeedFeedbackCore({
+        feedUri: uri,
+        feedDid: 'did:web:feed.test',
+        enabled: true,
+        viewContext: 'feed',
+      }),
+    )
+    act(() =>
+      result.current.sendInteraction({
+        item: POST_URI,
+        event: 'app.bsky.feed.defs#requestMore',
+      }),
+    )
+
+    expect(flush(feed(uri, 'did:web:feed.test'))).toHaveLength(1)
   })
 
   it('sends non-post feedback without feed metadata', () => {

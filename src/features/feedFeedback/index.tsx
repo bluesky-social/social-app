@@ -190,9 +190,7 @@ export function useFeedFeedbackCore({
   const thirdPartyClient = useThirdPartyProxyClient()
   // only our own feed generators get the device and session IDs
   const client =
-    feedUri && isBlueskyOwnedFeedUri(feedUri)
-      ? firstPartyClient
-      : thirdPartyClient
+    feedUri && isFirstPartyFeed(feedUri) ? firstPartyClient : thirdPartyClient
 
   const enabled = Boolean(isEnabled && feedUri && proxyDid)
   const feedDescriptor: FeedDescriptor | undefined = feedUri
@@ -425,21 +423,23 @@ export function useFeedItemFeedback() {
 // take advantage of the feed feedback API. Until that's in
 // place, we're hardcoding it to the discover and trending feeds.
 // -prf
-/** `feedUri` can come straight from server data, so a bad one must not throw. */
-function isBlueskyOwnedFeedUri(feedUri: string) {
-  try {
-    return BSKY_FEED_OWNER_DIDS.includes(new AtUri(feedUri).host)
-  } catch {
-    return false
-  }
-}
-
 export function isDiscoverFeed(feed?: FeedDescriptor) {
   return !!feed && FEEDBACK_FEEDS.includes(feed)
 }
 
 export function isTrendingFeed(feed?: FeedDescriptor) {
   return !!feed && feed.startsWith(`feedgen|at://${TRENDING_DID}/`)
+}
+
+/** `feedUri` can come straight from server data, so a bad one must not throw. */
+function isFirstPartyFeed(feedUri: string) {
+  const feed: FeedDescriptor = `feedgen|${feedUri}`
+  if (isDiscoverFeed(feed) || isTrendingFeed(feed)) return true
+  try {
+    return BSKY_FEED_OWNER_DIDS.includes(new AtUri(feedUri).host)
+  } catch {
+    return false
+  }
 }
 
 function isInteractionAllowed(
