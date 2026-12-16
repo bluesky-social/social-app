@@ -6,6 +6,7 @@ import {
   type QueryKey,
 } from '@tanstack/react-query'
 
+import {inheritFetchedAt} from '#/state/entities/fetchedAt'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
@@ -238,7 +239,7 @@ export function getEmbeddedPost(
 export function embedViewRecordToPostView(
   v: app.bsky.embed.record.ViewRecord,
 ): app.bsky.feed.defs.PostView {
-  return {
+  return inheritFetchedAt(v, {
     uri: v.uri,
     cid: v.cid,
     author: v.author,
@@ -250,5 +251,5 @@ export function embedViewRecordToPostView(
     quoteCount: v.quoteCount,
     replyCount: v.replyCount,
     repostCount: v.repostCount,
-  }
+  })
 }

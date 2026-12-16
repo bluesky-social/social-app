@@ -1,4 +1,4 @@
-import {type QueryClient, useQuery} from '@tanstack/react-query'
+import {useQuery} from '@tanstack/react-query'
 
 import {createBskyTopicsHeader} from '#/lib/api/feed/utils'
 import {logger} from '#/logger'
@@ -59,27 +59,4 @@ export function useGetSuggestedOnboardingUsersQuery(props: QueryProps) {
       return {...data, recId: data.recIdStr}
     },
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileView, void> {
-  const responses =
-    queryClient.getQueriesData<app.bsky.unspecced.getSuggestedOnboardingUsers.$OutputBody>(
-      {
-        queryKey: [getSuggestedOnboardingUsersQueryKeyRoot],
-      },
-    )
-  for (const [_key, response] of responses) {
-    if (!response) {
-      continue
-    }
-
-    for (const actor of response.actors) {
-      if (actor.did === did) {
-        yield actor
-      }
-    }
-  }
 }

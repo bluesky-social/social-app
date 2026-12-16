@@ -1,6 +1,5 @@
 import {
   type InfiniteData,
-  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
 } from '@tanstack/react-query'
@@ -31,27 +30,4 @@ export function useMyMutedAccountsQuery() {
     initialPageParam: undefined,
     getNextPageParam: lastPage => lastPage.cursor,
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileView, void> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.graph.getMutes.$OutputBody>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const mute of page.mutes) {
-        if (mute.did === did) {
-          yield mute
-        }
-      }
-    }
-  }
 }

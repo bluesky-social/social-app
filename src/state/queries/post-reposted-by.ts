@@ -1,7 +1,6 @@
 import {type AtUriString} from '@atproto/syntax'
 import {
   type InfiniteData,
-  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
 } from '@tanstack/react-query'
@@ -38,27 +37,4 @@ export function usePostRepostedByQuery(resolvedUri: string | undefined) {
     getNextPageParam: lastPage => lastPage.cursor,
     enabled: !!resolvedUri,
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileView, void> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.feed.getRepostedBy.$OutputBody>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const repostedBy of page.repostedBy) {
-        if (repostedBy.did === did) {
-          yield repostedBy
-        }
-      }
-    }
-  }
 }

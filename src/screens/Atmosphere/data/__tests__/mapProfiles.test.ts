@@ -25,11 +25,23 @@ import {
 import {type app} from '#/lexicons'
 import {getAtmospherePublications} from '../exploreData'
 import {
-  findProfiles,
   mapExploreProfiles,
   mapTimelinePageProfiles,
   type ProfileMapper,
 } from '../mapProfiles'
+
+/** The profiles the mapper visits with this DID. */
+function findProfiles(
+  did: string,
+  walk: (map: ProfileMapper) => unknown,
+): unknown[] {
+  const found: unknown[] = []
+  walk(profile => {
+    if (profile.did === did) found.push(profile)
+    return profile
+  })
+  return found
+}
 
 /** Stands in for profile shadows: these DIDs come back with `viewer` changed. */
 function shadowing(viewers: Record<string, object>): ProfileMapper {
@@ -70,8 +82,8 @@ function explore(views: {
 const muted = {muted: true}
 const blocked = {blocking: 'at://did:plc:me/app.bsky.graph.block/1'}
 
-describe('findProfiles', () => {
-  it('finds a profile everywhere it appears in a timeline page', () => {
+describe('profile mappers', () => {
+  it('visit a profile everywhere it appears in a timeline page', () => {
     const owned = {associatedProfiles: [manton]}
     const timelinePage = page([
       item({
@@ -103,7 +115,7 @@ describe('findProfiles', () => {
     ).toHaveLength(6)
   })
 
-  it('finds a profile everywhere it appears in the Explore data', () => {
+  it('visit a profile everywhere it appears in the Explore data', () => {
     const data = explore({
       articles: [article(undefined, {associatedProfiles: [manton]})],
       publications: [{...publication(), subscribers: [manton]}],

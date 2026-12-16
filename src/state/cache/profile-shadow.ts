@@ -1,42 +1,13 @@
-import {useEffect, useMemo, useState} from 'react'
+import {useEffect, useMemo, useState, useSyncExternalStore} from 'react'
 import {type AtUriString} from '@atproto/lex'
 import {type QueryClient} from '@tanstack/react-query'
 import {EventEmitter} from 'eventemitter3'
 
 import {batchedUpdates} from '#/lib/batchedUpdates'
-import {findAllProfilesInQueryData as findAllProfilesInActivitySubscriptionsQueryData} from '#/state/queries/activity-subscriptions'
-import {findAllProfilesInQueryData as findAllProfilesInActorSearchQueryData} from '#/state/queries/actor-search'
-import {findAllProfilesInQueryData as findAllProfilesInExploreFeedPreviewsQueryData} from '#/state/queries/explore-feed-previews'
-import {findAllProfilesInQueryData as findAllProfilesInContactMatchesQueryData} from '#/state/queries/find-contacts'
-import {findAllProfilesInQueryData as findAllProfilesInKnownFollowersQueryData} from '#/state/queries/known-followers'
-import {findAllProfilesInQueryData as findAllProfilesInListMembersQueryData} from '#/state/queries/list-members'
-import {findAllProfilesInQueryData as findAllProfilesInGetConvoQueryData} from '#/state/queries/messages/conversation'
-import {findAllProfilesInQueryData as findAllProfilesInListConvoRequestsQueryData} from '#/state/queries/messages/list-conversation-requests'
-import {findAllProfilesInQueryData as findAllProfilesInListConvosQueryData} from '#/state/queries/messages/list-conversations'
-import {findAllProfilesInQueryData as findAllProfilesInMessagesQueryData} from '#/state/queries/messages/list-convo-members'
-import {findAllProfilesInQueryData as findAllProfilesInMyBlockedAccountsQueryData} from '#/state/queries/my-blocked-accounts'
-import {findAllProfilesInQueryData as findAllProfilesInMyMutedAccountsQueryData} from '#/state/queries/my-muted-accounts'
-import {findAllProfilesInQueryData as findAllProfilesInNotifsQueryData} from '#/state/queries/notifications/grouped'
-import {
-  type FeedPage,
-  findAllProfilesInQueryData as findAllProfilesInFeedsQueryData,
-} from '#/state/queries/post-feed'
-import {findAllProfilesInQueryData as findAllProfilesInPostLikedByQueryData} from '#/state/queries/post-liked-by'
-import {findAllProfilesInQueryData as findAllProfilesInPostQuotesQueryData} from '#/state/queries/post-quotes'
-import {findAllProfilesInQueryData as findAllProfilesInPostRepostedByQueryData} from '#/state/queries/post-reposted-by'
-import {findAllProfilesInQueryData as findAllProfilesInProfileQueryData} from '#/state/queries/profile'
-import {findAllProfilesInQueryData as findAllProfilesInProfileFollowersQueryData} from '#/state/queries/profile-followers'
-import {findAllProfilesInQueryData as findAllProfilesInProfileFollowsQueryData} from '#/state/queries/profile-follows'
-import {findAllProfilesInQueryData as findAllProfilesInSuggestedFollowsQueryData} from '#/state/queries/suggested-follows'
-import {findAllProfilesInQueryData as findAllProfilesInSuggestedOnboardingUsersQueryData} from '#/state/queries/trending/useGetSuggestedOnboardingUsersQuery'
-import {findAllProfilesInQueryData as findAllProfilesInSuggestedUsersForDiscoverQueryData} from '#/state/queries/trending/useGetSuggestedUsersForDiscoverQuery'
-import {findAllProfilesInQueryData as findAllProfilesInSuggestedUsersForExploreQueryData} from '#/state/queries/trending/useGetSuggestedUsersForExploreQuery'
-import {findAllProfilesInQueryData as findAllProfilesInSuggestedUsersForSeeMoreQueryData} from '#/state/queries/trending/useGetSuggestedUsersForSeeMoreQuery'
-import {findAllProfilesInQueryData as findAllProfilesInPostThreadV2QueryData} from '#/state/queries/usePostThread/queryCache'
-import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityListQueryData} from '#/screens/Atmosphere/ActivityList/useActivityListQuery'
-import {findAllProfilesInQueryData as findAllProfilesInAtmospherePublicationsQueryData} from '#/screens/Atmosphere/ActivityTab/interstitials/useRecommendedPublicationsQuery'
-import {findAllProfilesInQueryData as findAllProfilesInAtmosphereActivityFeedQueryData} from '#/screens/Atmosphere/ActivityTab/useActivityFeedQuery'
-import {findAllProfilesInQueryData as findAllProfilesInAtmosphereExploreQueryData} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
+import {getEntityStore, useEntityStore} from '#/state/entities'
+import {inheritFetchedAt} from '#/state/entities/fetchedAt'
+import {resolveShadow, type ShadowTable} from '#/state/entities/ShadowTable'
+import {type FeedPage} from '#/state/queries/post-feed'
 import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 import {castAsShadow, type Shadow} from './types'
@@ -54,10 +25,10 @@ export interface ProfileShadow {
     app.bsky.notification.defs.ActivitySubscription | undefined
 }
 
-const shadows: WeakMap<
-  bsky.profile.AnyProfileView,
-  Partial<ProfileShadow>
-> = new WeakMap()
+/*
+ * Global rather than per-account, for non-React consumers that don't hold a
+ * QueryClient. They're torn down with the account anyway.
+ */
 const emitter = new EventEmitter()
 
 type ShadowUpdateEventPayload = {did: string; shadow: Partial<ProfileShadow>}
@@ -78,30 +49,13 @@ export function listenProfileShadowUpdate(
 export function useProfileShadow<
   TProfileView extends bsky.profile.AnyProfileView,
 >(profile: TProfileView): Shadow<TProfileView> {
-  const [shadow, setShadow] = useState(() => shadows.get(profile))
-  const [prevPost, setPrevPost] = useState(profile)
-  if (profile !== prevPost) {
-    setPrevPost(profile)
-    setShadow(shadows.get(profile))
-  }
-
-  useEffect(() => {
-    function onUpdate() {
-      setShadow(shadows.get(profile))
-    }
-    emitter.addListener(profile.did, onUpdate)
-    return () => {
-      emitter.removeListener(profile.did, onUpdate)
-    }
-  }, [profile])
-
-  return useMemo(() => {
-    if (shadow) {
-      return mergeShadow(profile, shadow)
-    } else {
-      return castAsShadow(profile)
-    }
-  }, [profile, shadow])
+  const {profiles} = useEntityStore()
+  const entry = useSyncExternalStore(
+    onChange => profiles.subscribe(profile.did, onChange),
+    () => profiles.get(profile.did),
+  )
+  const shadow = resolveShadow(entry, profile)
+  return shadow ? mergeShadow(profile, shadow) : castAsShadow(profile)
 }
 
 /**
@@ -111,35 +65,15 @@ export function useProfileShadow<
 export function useMaybeProfileShadow<
   TProfileView extends bsky.profile.AnyProfileView,
 >(profile?: TProfileView): Shadow<TProfileView> | undefined {
-  const [shadow, setShadow] = useState(() =>
-    profile ? shadows.get(profile) : undefined,
+  const {profiles} = useEntityStore()
+  const did = profile?.did
+  const entry = useSyncExternalStore(
+    onChange => (did ? profiles.subscribe(did, onChange) : () => {}),
+    () => (did ? profiles.get(did) : undefined),
   )
-  const [prevPost, setPrevPost] = useState(profile)
-  if (profile !== prevPost) {
-    setPrevPost(profile)
-    setShadow(profile ? shadows.get(profile) : undefined)
-  }
-
-  useEffect(() => {
-    if (!profile) return
-    function onUpdate() {
-      if (!profile) return
-      setShadow(shadows.get(profile))
-    }
-    emitter.addListener(profile.did, onUpdate)
-    return () => {
-      emitter.removeListener(profile.did, onUpdate)
-    }
-  }, [profile])
-
-  return useMemo(() => {
-    if (!profile) return undefined
-    if (shadow) {
-      return mergeShadow(profile, shadow)
-    } else {
-      return castAsShadow(profile)
-    }
-  }, [profile, shadow])
+  if (!profile) return undefined
+  const shadow = resolveShadow(entry, profile)
+  return shadow ? mergeShadow(profile, shadow) : castAsShadow(profile)
 }
 
 /**
@@ -148,28 +82,25 @@ export function useMaybeProfileShadow<
  * on every shadow update, so a `select` that closes over it re-runs.
  */
 export function useApplyProfileShadow() {
-  const [apply, setApply] = useState(() => applyProfileShadow)
+  const {profiles} = useEntityStore()
+  const [apply, setApply] = useState(() => createApplyProfileShadow(profiles))
   useEffect(
     () =>
-      listenProfileShadowUpdate(() => {
-        setApply(
-          () =>
-            <TProfileView extends bsky.profile.AnyProfileView>(
-              profile: TProfileView,
-            ) =>
-              applyProfileShadow(profile),
-        )
+      profiles.subscribeAll(() => {
+        setApply(() => createApplyProfileShadow(profiles))
       }),
-    [],
+    [profiles],
   )
   return apply
 }
 
-function applyProfileShadow<TProfileView extends bsky.profile.AnyProfileView>(
-  profile: TProfileView,
-): Shadow<TProfileView> {
-  const shadow = shadows.get(profile)
-  return shadow ? mergeShadow(profile, shadow) : castAsShadow(profile)
+function createApplyProfileShadow(profiles: ShadowTable<ProfileShadow>) {
+  return <TProfileView extends bsky.profile.AnyProfileView>(
+    profile: TProfileView,
+  ): Shadow<TProfileView> => {
+    const shadow = resolveShadow(profiles.get(profile.did), profile)
+    return shadow ? mergeShadow(profile, shadow) : castAsShadow(profile)
+  }
 }
 
 /**
@@ -208,11 +139,12 @@ export function usePostAuthorShadowFilter(data?: Pick<FeedPage, 'slices'>[]) {
     })
   }, [data])
 
+  const {profiles} = useEntityStore()
   useEffect(() => {
     const unsubs: Array<() => void> = []
 
     for (const did of trackedDids) {
-      function onUpdate(value: Partial<ProfileShadow>) {
+      function onUpdate(_did: string, value: Partial<ProfileShadow>) {
         setAuthors(prev => {
           const prevValue = prev.get(did)
           const next = new Map(prev)
@@ -223,16 +155,13 @@ export function usePostAuthorShadowFilter(data?: Pick<FeedPage, 'slices'>[]) {
           return next
         })
       }
-      emitter.addListener(did, onUpdate)
-      unsubs.push(() => {
-        emitter.removeListener(did, onUpdate)
-      })
+      unsubs.push(profiles.subscribe(did, onUpdate))
     }
 
     return () => {
       unsubs.map(fn => fn())
     }
-  }, [trackedDids])
+  }, [trackedDids, profiles])
 
   return useMemo(() => {
     const dids: Array<string> = []
@@ -252,12 +181,8 @@ export function updateProfileShadow(
   did: string,
   value: Partial<ProfileShadow>,
 ) {
-  const cachedProfiles = findProfilesInCache(queryClient, did)
-  for (let profile of cachedProfiles) {
-    shadows.set(profile, {...shadows.get(profile), ...value})
-  }
+  getEntityStore(queryClient).profiles.update(did, value)
   batchedUpdates(() => {
-    emitter.emit(did, value)
     emitter.emit('shadow-update', {
       did,
       shadow: value,
@@ -307,7 +232,8 @@ export function mergeShadow<TProfileView extends bsky.profile.AnyProfileView>(
   profile: TProfileView,
   shadow: Partial<ProfileShadow>,
 ): Shadow<TProfileView> {
-  return castAsShadow({
+  // See the note in post-shadow's mergeShadow.
+  const merged = inheritFetchedAt(profile, {
     ...profile,
     viewer: {
       ...(profile.viewer || {}),
@@ -338,40 +264,5 @@ export function mergeShadow<TProfileView extends bsky.profile.AnyProfileView>(
           ? profile.status
           : undefined,
   })
-}
-
-function* findProfilesInCache(
-  queryClient: QueryClient,
-  did: string,
-): Generator<bsky.profile.AnyProfileView, void> {
-  yield* findAllProfilesInAtmosphereActivityListQueryData(queryClient, did)
-  yield* findAllProfilesInAtmosphereActivityFeedQueryData(queryClient, did)
-  yield* findAllProfilesInAtmospherePublicationsQueryData(queryClient, did)
-  yield* findAllProfilesInAtmosphereExploreQueryData(queryClient, did)
-  yield* findAllProfilesInListMembersQueryData(queryClient, did)
-  yield* findAllProfilesInMyBlockedAccountsQueryData(queryClient, did)
-  yield* findAllProfilesInMyMutedAccountsQueryData(queryClient, did)
-  yield* findAllProfilesInPostLikedByQueryData(queryClient, did)
-  yield* findAllProfilesInPostRepostedByQueryData(queryClient, did)
-  yield* findAllProfilesInPostQuotesQueryData(queryClient, did)
-  yield* findAllProfilesInProfileQueryData(queryClient, did)
-  yield* findAllProfilesInProfileFollowersQueryData(queryClient, did)
-  yield* findAllProfilesInProfileFollowsQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedOnboardingUsersQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedUsersForDiscoverQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedUsersForExploreQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedUsersForSeeMoreQueryData(queryClient, did)
-  yield* findAllProfilesInSuggestedFollowsQueryData(queryClient, did)
-  yield* findAllProfilesInActorSearchQueryData(queryClient, did)
-  yield* findAllProfilesInListConvosQueryData(queryClient, did)
-  yield* findAllProfilesInListConvoRequestsQueryData(queryClient, did)
-  yield* findAllProfilesInFeedsQueryData(queryClient, did)
-  yield* findAllProfilesInPostThreadV2QueryData(queryClient, did)
-  yield* findAllProfilesInKnownFollowersQueryData(queryClient, did)
-  yield* findAllProfilesInExploreFeedPreviewsQueryData(queryClient, did)
-  yield* findAllProfilesInActivitySubscriptionsQueryData(queryClient, did)
-  yield* findAllProfilesInNotifsQueryData(queryClient, did)
-  yield* findAllProfilesInContactMatchesQueryData(queryClient, did)
-  yield* findAllProfilesInMessagesQueryData(queryClient, did)
-  yield* findAllProfilesInGetConvoQueryData(queryClient, did)
+  return castAsShadow(merged)
 }

@@ -1,8 +1,6 @@
 import {useCallback, useEffect, useMemo} from 'react'
 import {
-  type InfiniteData,
   type Query,
-  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
   useQueryClient,
@@ -1129,30 +1127,4 @@ export function getConvoFromQueryData(chatId: string, old: ConvoListQueryData) {
     }
   }
   return null
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-) {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<chat.bsky.convo.listConvos.$OutputBody>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-
-    for (const page of queryData.pages) {
-      for (const convo of page.convos) {
-        for (const member of convo.members) {
-          if (member.did === did) {
-            yield member
-          }
-        }
-      }
-    }
-  }
 }

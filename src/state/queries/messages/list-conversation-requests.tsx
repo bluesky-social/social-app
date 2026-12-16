@@ -1,8 +1,4 @@
-import {
-  type InfiniteData,
-  type QueryClient,
-  useInfiniteQuery,
-} from '@tanstack/react-query'
+import {useInfiniteQuery} from '@tanstack/react-query'
 
 import {useChatClient} from '#/state/session'
 import {chat} from '#/lexicons'
@@ -133,37 +129,5 @@ export function optimisticDeleteJoinRequest(
           item.convoId !== convoId,
       ),
     })),
-  }
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-) {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<chat.bsky.convo.listConvoRequests.$OutputBody>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) continue
-
-    for (const page of queryData.pages) {
-      for (const item of page.requests) {
-        if (bsky.isType(chat.bsky.convo.defs.convoView, item)) {
-          for (const member of item.members) {
-            if (member.did === did) {
-              yield member
-            }
-          }
-        } else if (
-          bsky.isType(chat.bsky.group.defs.joinRequestConvoView, item)
-        ) {
-          if (item.owner.did === did) {
-            yield item.owner
-          }
-        }
-      }
-    }
   }
 }

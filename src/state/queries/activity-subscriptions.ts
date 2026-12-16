@@ -1,7 +1,5 @@
 import {t} from '@lingui/core/macro'
 import {
-  type InfiniteData,
-  type QueryClient,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -98,27 +96,4 @@ export function useNotificationDeclarationMutation() {
       })
     },
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileView, void> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.notification.listActivitySubscriptions.$OutputBody>
-  >({
-    queryKey: RQKEY_getActivitySubscriptions,
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData.pages) {
-      for (const subscription of page.subscriptions) {
-        if (subscription.did === did) {
-          yield subscription
-        }
-      }
-    }
-  }
 }

@@ -1,5 +1,5 @@
 import {mergeModUIResults} from '@bsky/sdk/moderation'
-import {type QueryClient, useQuery} from '@tanstack/react-query'
+import {useQuery} from '@tanstack/react-query'
 
 import {
   aggregateUserInterests,
@@ -14,10 +14,7 @@ import {STALE} from '#/state/queries'
 import {usePreferencesQuery} from '#/state/queries/preferences'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient} from '#/state/session'
-import {
-  findProfiles,
-  mapViewProfiles,
-} from '#/screens/Atmosphere/data/mapProfiles'
+import {mapViewProfiles} from '#/screens/Atmosphere/data/mapProfiles'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {isModerationHidden} from '#/components/atmosphere/moderation'
 import {app} from '#/lexicons'
@@ -25,9 +22,6 @@ import * as bsky from '#/types/bsky'
 import {type RecommendedItem} from '../mix'
 
 const useRecommendedPublicationsQueryRoot = 'useRecommendedPublicationsQuery'
-
-type Recommendations =
-  app.bsky.unspecced.getAtmosphereRecommendations.$OutputBody
 
 export type RecommendedPublication = RecommendedItem & {
   content: Extract<AtmosphereContent, {type: 'publication'}>
@@ -108,18 +102,4 @@ export function useRecommendedPublicationsQuery() {
       }
     },
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<bsky.profile.AnyProfileView, void> {
-  const queryDatas = queryClient.getQueriesData<Recommendations>({
-    queryKey: [useRecommendedPublicationsQueryRoot],
-  })
-  for (const [, data] of queryDatas) {
-    for (const {view} of data?.items ?? []) {
-      yield* findProfiles(did, map => mapViewProfiles(view, map))
-    }
-  }
 }

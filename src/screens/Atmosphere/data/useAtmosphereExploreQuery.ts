@@ -1,4 +1,4 @@
-import {type QueryClient, useQuery} from '@tanstack/react-query'
+import {useQuery} from '@tanstack/react-query'
 
 import {
   aggregateUserInterests,
@@ -11,8 +11,7 @@ import {usePreferencesQuery} from '#/state/queries/preferences'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient} from '#/state/session'
 import {app} from '#/lexicons'
-import type * as bsky from '#/types/bsky'
-import {findProfiles, mapExploreProfiles} from './mapProfiles'
+import {mapExploreProfiles} from './mapProfiles'
 
 export const useAtmosphereExploreQueryRoot = 'useAtmosphereExploreQuery'
 
@@ -51,17 +50,4 @@ export function useAtmosphereExploreQuery() {
       ),
     select: data => mapExploreProfiles(data, applyProfileShadow),
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<bsky.profile.AnyProfileView, void> {
-  const queryDatas =
-    queryClient.getQueriesData<app.bsky.unspecced.getAtmosphereExploreTab.$OutputBody>(
-      {queryKey: [useAtmosphereExploreQueryRoot]},
-    )
-  for (const [, data] of queryDatas) {
-    if (data) yield* findProfiles(did, map => mapExploreProfiles(data, map))
-  }
 }
