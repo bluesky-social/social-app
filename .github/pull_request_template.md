@@ -13,3 +13,7 @@ was involved, delete the section.
 
 ---
 
+<!--
+Screenshots or a video help a lot when the change is visible. Show before and
+after on each platform it affects.
+-->

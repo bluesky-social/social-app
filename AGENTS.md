@@ -600,6 +600,11 @@ Start the body of every PR you open with the robots section from
 `.github/pull_request_template.md`. `gh pr create --body` skips the template,
 so copy it in yourself. Only check the boxes that are true.
 
+If the change is visible, add before and after screenshots or a video for each
+platform it affects. `gh pr create` and `gh pr edit` upload them with
+`--attach ./file.png`, and rewrite `![alt](./file.png)` in the body to the
+uploaded file.
+
 ## Key Files Reference
 
 | Purpose           | Location                                     |
