@@ -5,6 +5,8 @@
 //  Created by Hailey on 10/2/24.
 //
 
+import UIKit
+
 class Util {
   static func getScreenHeight() -> CGFloat? {
     if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
