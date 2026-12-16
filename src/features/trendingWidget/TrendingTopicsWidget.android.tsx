@@ -15,6 +15,7 @@ import {
   fillMaxSize,
   fillMaxWidth,
   height,
+  openURL,
   padding,
   paddingAll,
   size,
@@ -61,7 +62,7 @@ function TrendingTopicsWidget(
         background(backgroundColor),
         paddingAll(16),
       ]}>
-      <Button url={rootDestination} modifiers={[fillMaxWidth()]}>
+      <Button modifiers={[openURL(rootDestination), fillMaxWidth()]}>
         <Row
           verticalAlignment="center"
           modifiers={[fillMaxWidth(), padding(0, 0, 0, 6)]}>
@@ -84,7 +85,7 @@ function TrendingTopicsWidget(
         <LazyColumn modifiers={[fillMaxSize()]}>
           {topics.map((topic, index) => (
             <Column key={topic.destination} modifiers={[fillMaxWidth()]}>
-              <Button url={topic.destination} modifiers={[fillMaxWidth()]}>
+              <Button modifiers={[openURL(topic.destination), fillMaxWidth()]}>
                 <Row modifiers={[fillMaxWidth(), padding(0, 5, 0, 5)]}>
                   <Text
                     color={secondaryTextColor}
@@ -123,7 +124,7 @@ function TrendingTopicsWidget(
           ))}
         </LazyColumn>
       ) : (
-        <Button url={rootDestination} modifiers={[fillMaxSize()]}>
+        <Button modifiers={[openURL(rootDestination), fillMaxSize()]}>
           <Column modifiers={[fillMaxSize(), padding(0, 12, 0, 0)]}>
             <Text
               color={secondaryTextColor}
