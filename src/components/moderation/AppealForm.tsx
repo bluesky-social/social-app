@@ -12,7 +12,7 @@ import {makeProfileLink} from '#/lib/routes/links'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {matchXrpcError} from '#/lib/xrpc-error'
 import {logger} from '#/logger'
-import {useAppviewClient} from '#/state/session'
+import {useLabelerProxyClient} from '#/state/session'
 import {atoms as a, useBreakpoints} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
@@ -39,7 +39,7 @@ export function AppealForm({
   const [details, setDetails] = useState('')
   const {subject} = useLabelSubject({label})
   const isAccountReport = 'did' in subject
-  const client = useAppviewClient()
+  const client = useLabelerProxyClient(label.src)
   const sourceName = labeler
     ? sanitizeHandle(labeler.creator.handle, '@')
     : label.src

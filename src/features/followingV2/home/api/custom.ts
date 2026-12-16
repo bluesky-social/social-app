@@ -135,7 +135,7 @@ let loggedOutAppviewClient: Client | undefined
 function getLoggedOutAppviewClient(): Client {
   return (loggedOutAppviewClient ??= createLexClient(
     {service: PUBLIC_APPVIEW},
-    {includeDeviceSessionHeaders: false},
+    {includeDeviceSessionHeaders: false, validateResponse: false},
   ))
 }
 

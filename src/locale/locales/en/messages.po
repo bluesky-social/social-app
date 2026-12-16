@@ -1084,6 +1084,10 @@ msgstr "{profileName} joined Bluesky using a Starter Pack just now"
 msgid "{rank}."
 msgstr ""
 
+#: src/features/polls/PollEditor.tsx:216
+msgid "{remaining, plural, one {# character left} other {# characters left}}"
+msgstr "{remaining, plural, one {# character left} other {# characters left}}"
+
 #: src/screens/Settings/components/BetaFeaturesFeedbackDialog.tsx:171
 msgid "{remaining, plural, one {# character remaining} other {# characters remaining}}"
 msgstr "{remaining, plural, one {# character remaining} other {# characters remaining}}"
@@ -1771,6 +1775,10 @@ msgstr ""
 msgid "Add a link"
 msgstr "Add a link"
 
+#: src/features/polls/PollEditor.tsx:63
+msgid "Add a question to your poll."
+msgstr "Add a question to your poll."
+
 #: src/features/liveNow/components/GoLiveDialog.tsx:118
 msgid "Add a temporary live status to your profile. When someone clicks on your avatar, they’ll see information about your live event."
 msgstr ""
@@ -1807,11 +1815,11 @@ msgstr ""
 msgid "Add another account"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1685
+#: src/view/com/composer/Composer.tsx:1717
 msgid "Add another post"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2358
+#: src/view/com/composer/Composer.tsx:2435
 msgid "Add another post to thread"
 msgstr ""
 
@@ -1888,6 +1896,10 @@ msgstr ""
 msgid "Add muted words and tags"
 msgstr ""
 
+#: src/features/polls/PollEditor.tsx:142
+msgid "Add option"
+msgstr "Add option"
+
 #: src/screens/Messages/components/MessagesListGroupInfoPanel.tsx:134
 #: src/screens/Messages/components/MessagesListGroupInfoPanel.tsx:173
 #: src/screens/ProfileList/AboutSection.tsx:72
@@ -1902,6 +1914,15 @@ msgstr ""
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:185
 msgid "Add people with a link"
 msgstr "Add people with a link"
+
+#. Button in the post composer toolbar that adds a poll
+#: src/features/polls/PollButton.tsx:24
+msgid "Add poll"
+msgstr "Add poll"
+
+#: src/features/polls/PollEditor.tsx:134
+msgid "Add poll option"
+msgstr "Add poll option"
 
 #: src/screens/Profile/Header/EditProfileDialog.tsx:510
 #: src/screens/Profile/Header/EditProfileDialog.tsx:551
@@ -1993,6 +2014,10 @@ msgstr ""
 #: src/components/moderation/ReportDialog/index.tsx:640
 msgid "Additional details (limit 300 characters)"
 msgstr ""
+
+#: src/features/polls/PollButton.tsx:28
+msgid "Adds a poll below your post text"
+msgstr "Adds a poll below your post text"
 
 #: src/screens/Messages/ConversationSettings/Member.tsx:94
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:155
@@ -2118,7 +2143,7 @@ msgstr ""
 msgid "Allow access to your photos to save the image"
 msgstr "Allow access to your photos to save the image"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:453
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:464
 msgid "Allow anyone to reply"
 msgstr ""
 
@@ -2142,24 +2167,24 @@ msgstr ""
 msgid "Allow others to be notified of your posts"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:506
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:517
 msgid "Allow people you follow to reply"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:520
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:531
 msgid "Allow people you mention to reply"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:638
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:649
 msgid "Allow quote posts"
 msgstr ""
 
 #. placeholder {0}: list.name
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:600
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:611
 msgid "Allow users in {0} to reply"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:492
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:503
 msgid "Allow your followers to reply"
 msgstr ""
 
@@ -2275,7 +2300,7 @@ msgstr ""
 msgid "An error occurred while loading the video. Please try again."
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:583
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:594
 msgid "An error occurred while loading your lists :/"
 msgstr ""
 
@@ -2400,12 +2425,12 @@ msgstr ""
 msgid "Any date"
 msgstr "Any date"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:459
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:470
 msgid "Anyone"
 msgstr ""
 
 #: src/features/editPost/EditInteractionSettingsBtn.tsx:38
-#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:136
+#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:140
 msgid "Anyone can interact"
 msgstr ""
 
@@ -2662,7 +2687,7 @@ msgstr ""
 msgid "Are you sure you want to rescind your request to join {0}?"
 msgstr "Are you sure you want to rescind your request to join {0}?"
 
-#: src/view/com/composer/Composer.tsx:1823
+#: src/view/com/composer/Composer.tsx:1857
 msgid "Are you sure you'd like to discard this post?"
 msgstr ""
 
@@ -2708,6 +2733,11 @@ msgstr ""
 #: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:123
 msgid "As image"
 msgstr "As image"
+
+#. Post composer placeholder when a poll is attached
+#: src/view/com/composer/Composer.tsx:1710
+msgid "Ask a question…"
+msgstr "Ask a question…"
 
 #: src/screens/Settings/components/PwiOptOut.tsx:90
 #: src/screens/Settings/components/PwiOptOut.tsx:94
@@ -3421,8 +3451,8 @@ msgstr "Camera access needed"
 #: src/screens/Settings/Settings.tsx:330
 #: src/screens/Takendown.tsx:103
 #: src/screens/Takendown.tsx:106
-#: src/view/com/composer/Composer.tsx:1901
-#: src/view/com/composer/Composer.tsx:1912
+#: src/view/com/composer/Composer.tsx:1951
+#: src/view/com/composer/Composer.tsx:1962
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:44
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:53
 #: src/view/shell/desktop/LeftNav.tsx:267
@@ -3458,7 +3488,7 @@ msgstr "Cancels signing in so you can check your username"
 #: src/components/PostControls/index.tsx:152
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:69
 #: src/state/shell/composer/index.tsx:145
-#: src/view/com/composer/Composer.tsx:409
+#: src/view/com/composer/Composer.tsx:416
 msgid "Cannot interact with a blocked user"
 msgstr ""
 
@@ -3985,7 +4015,7 @@ msgid "Close"
 msgstr ""
 
 #: src/components/Dialog/index.web.tsx:157
-#: src/components/Dialog/index.web.tsx:377
+#: src/components/Dialog/index.web.tsx:378
 msgid "Close active dialog"
 msgstr ""
 
@@ -4065,7 +4095,7 @@ msgstr ""
 msgid "Closes password update alert"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1910
+#: src/view/com/composer/Composer.tsx:1960
 msgid "Closes post composer and discards post draft"
 msgstr ""
 
@@ -4128,7 +4158,7 @@ msgid "Compose new post"
 msgstr ""
 
 #. placeholder {0}: MAX_GRAPHEME_LENGTH || 0
-#: src/view/com/composer/Composer.tsx:1785
+#: src/view/com/composer/Composer.tsx:1818
 msgid "Compose posts up to {0, plural, other {# characters}} in length"
 msgstr ""
 
@@ -4136,11 +4166,11 @@ msgstr ""
 msgid "Compose reply"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2747
+#: src/view/com/composer/Composer.tsx:2825
 msgid "Compressing GIF..."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2749
+#: src/view/com/composer/Composer.tsx:2827
 msgid "Compressing video..."
 msgstr ""
 
@@ -4652,7 +4682,7 @@ msgstr "Couldn’t load more accounts, please try again"
 msgid "Couldn’t load more posts. Try again"
 msgstr "Couldn’t load more posts. Try again"
 
-#: src/view/com/composer/Composer.tsx:401
+#: src/view/com/composer/Composer.tsx:408
 msgid "Couldn’t load the post to quote"
 msgstr "Couldn’t load the post to quote"
 
@@ -5028,7 +5058,7 @@ msgstr ""
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:840
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:842
-#: src/view/com/composer/Composer.tsx:1797
+#: src/view/com/composer/Composer.tsx:1830
 msgid "Delete post"
 msgstr ""
 
@@ -5181,11 +5211,11 @@ msgstr ""
 msgid "Disable link"
 msgstr "Disable link"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:630
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:641
 msgid "Disable quote posts of this post"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:467
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:478
 msgid "Disable replies entirely"
 msgstr ""
 
@@ -5203,11 +5233,11 @@ msgstr ""
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:102
 #: src/features/editPost/EditPostComposer.tsx:445
 #: src/screens/Profile/Header/EditProfileDialog.tsx:102
-#: src/view/com/composer/Composer.tsx:1575
-#: src/view/com/composer/Composer.tsx:1620
-#: src/view/com/composer/Composer.tsx:1830
+#: src/view/com/composer/Composer.tsx:1595
+#: src/view/com/composer/Composer.tsx:1646
+#: src/view/com/composer/Composer.tsx:1864
 #: src/view/com/composer/drafts/DraftItem.tsx:243
-#: src/view/com/composer/drafts/DraftsButton.tsx:128
+#: src/view/com/composer/drafts/DraftsButton.tsx:137
 msgid "Discard"
 msgstr ""
 
@@ -5217,14 +5247,14 @@ msgstr ""
 msgid "Discard changes?"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1573
+#: src/view/com/composer/Composer.tsx:1593
 #: src/view/com/composer/drafts/DraftItem.tsx:240
-#: src/view/com/composer/drafts/DraftsButton.tsx:94
+#: src/view/com/composer/drafts/DraftsButton.tsx:97
 msgid "Discard draft?"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1590
-#: src/view/com/composer/Composer.tsx:1822
+#: src/view/com/composer/Composer.tsx:1610
+#: src/view/com/composer/Composer.tsx:1856
 msgid "Discard post?"
 msgstr ""
 
@@ -5267,7 +5297,7 @@ msgstr ""
 msgid "Dismiss banner"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2689
+#: src/view/com/composer/Composer.tsx:2767
 msgid "Dismiss error"
 msgstr ""
 
@@ -5430,13 +5460,13 @@ msgid "Doxxing"
 msgstr ""
 
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:120
-#: src/view/com/composer/drafts/DraftsButton.tsx:68
-#: src/view/com/composer/drafts/DraftsButton.tsx:77
+#: src/view/com/composer/drafts/DraftsButton.tsx:71
+#: src/view/com/composer/drafts/DraftsButton.tsx:80
 #: src/view/com/composer/drafts/DraftsListDialog.tsx:142
 msgid "Drafts"
 msgstr ""
 
-#: src/view/com/composer/text-input/TextInput.web.tsx:381
+#: src/view/com/composer/text-input/TextInput.web.tsx:401
 msgid "Drop to add images"
 msgstr ""
 
@@ -5621,8 +5651,8 @@ msgctxt "action"
 msgid "Edit post"
 msgstr "Edit post"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:113
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:262
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:115
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:264
 msgid "Edit post interaction settings"
 msgstr ""
 
@@ -5821,7 +5851,7 @@ msgstr ""
 msgid "Enable push notifications"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:631
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:642
 msgid "Enable quote posts of this post"
 msgstr ""
 
@@ -5945,7 +5975,7 @@ msgstr ""
 msgid "Equal-height cards"
 msgstr "Equal-height cards"
 
-#: src/view/com/composer/Composer.tsx:2767
+#: src/view/com/composer/Composer.tsx:2845
 #: src/view/com/util/error/ErrorScreen.tsx:40
 msgid "Error"
 msgstr ""
@@ -5982,6 +6012,10 @@ msgstr ""
 #: src/screens/Atmosphere/components/AppCard/appCategories.ts:17
 msgid "Events"
 msgstr "Events"
+
+#: src/features/polls/PollEditor.tsx:70
+msgid "Every poll option needs text."
+msgstr "Every poll option needs text."
 
 #: src/components/WhoCanReply.tsx:84
 msgid "Everybody can reply"
@@ -6407,7 +6441,7 @@ msgstr "Failed to rescind your request. Please try again."
 msgid "Failed to resolve location. Please try again."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:792
+#: src/view/com/composer/Composer.tsx:801
 msgid "Failed to save draft"
 msgstr ""
 
@@ -7266,7 +7300,7 @@ msgstr "Get the Bluesky app"
 msgid "GIF"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2772
+#: src/view/com/composer/Composer.tsx:2850
 msgid "GIF uploaded"
 msgstr ""
 
@@ -7661,7 +7695,7 @@ msgstr ""
 msgid "Hide group chat updates"
 msgstr "Hide group chat updates"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:535
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:546
 msgid "Hide lists"
 msgstr ""
 
@@ -8123,7 +8157,7 @@ msgid "Instagram Story"
 msgstr "Instagram Story"
 
 #: src/features/editPost/EditInteractionSettingsBtn.tsx:39
-#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:137
+#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:141
 msgid "Interaction limited"
 msgstr ""
 
@@ -8317,7 +8351,7 @@ msgid "It's just you right now! Add more people to your starter pack by searchin
 msgstr ""
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:2708
+#: src/view/com/composer/Composer.tsx:2786
 msgid "Job ID: {0}"
 msgstr ""
 
@@ -8361,9 +8395,9 @@ msgstr "Joined {createdAt}"
 msgid "Journalism"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1618
-#: src/view/com/composer/Composer.tsx:1633
-#: src/view/com/composer/drafts/DraftsButton.tsx:126
+#: src/view/com/composer/Composer.tsx:1644
+#: src/view/com/composer/Composer.tsx:1659
+#: src/view/com/composer/drafts/DraftsButton.tsx:135
 msgid "Keep editing"
 msgstr ""
 
@@ -9016,7 +9050,7 @@ msgstr "Loading chat…"
 msgid "Loading featured apps"
 msgstr "Loading featured apps"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:577
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:588
 msgid "Loading lists..."
 msgstr ""
 
@@ -9028,7 +9062,7 @@ msgstr "Loading more posts"
 msgid "Loading notification settings"
 msgstr "Loading notification settings"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:275
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:277
 msgid "Loading post interaction settings..."
 msgstr ""
 
@@ -10207,7 +10241,7 @@ msgstr "No trending topics are available right now."
 msgid "No video posts yet"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:473
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:484
 msgid "Nobody"
 msgstr ""
 
@@ -10431,11 +10465,11 @@ msgstr "One of the selected recipients does not allow group chats."
 msgid "One of the selected recipients has blocked you and cannot be messaged."
 msgstr "One of the selected recipients has blocked you and cannot be messaged."
 
-#: src/view/com/composer/Composer.tsx:1004
+#: src/view/com/composer/Composer.tsx:1019
 msgid "One or more GIFs is missing alt text."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1001
+#: src/view/com/composer/Composer.tsx:1016
 msgid "One or more images is missing alt text."
 msgstr ""
 
@@ -10447,11 +10481,11 @@ msgstr ""
 msgid "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 msgstr "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 
-#: src/view/com/composer/Composer.tsx:803
+#: src/view/com/composer/Composer.tsx:812
 msgid "One or more posts are too long to save as a draft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {The maximum number of characters is # character.} other {The maximum number of characters is # characters.}}"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1011
+#: src/view/com/composer/Composer.tsx:1026
 msgid "One or more videos is missing alt text."
 msgstr ""
 
@@ -10468,7 +10502,7 @@ msgstr ""
 #. placeholder {0}: result.accepted.length
 #. placeholder {1}: next.length
 #. placeholder {2}: next.length
-#: src/view/com/composer/Composer.tsx:237
+#: src/view/com/composer/Composer.tsx:244
 msgid "Only {0} of {1} {2, plural, one {image} other {images}} added; limit is {MAX_GALLERY_IMAGES}"
 msgstr "Only {0} of {1} {2, plural, one {image} other {images}} added; limit is {MAX_GALLERY_IMAGES}"
 
@@ -10599,7 +10633,7 @@ msgid "Open drawer menu"
 msgstr ""
 
 #: src/screens/Messages/components/MessageComposer.tsx:268
-#: src/view/com/composer/Composer.tsx:2335
+#: src/view/com/composer/Composer.tsx:2412
 msgid "Open emoji picker"
 msgstr ""
 
@@ -10775,7 +10809,7 @@ msgid "Opens a dialog to change the hosting provider you sign in to"
 msgstr "Opens a dialog to change the hosting provider you sign in to"
 
 #: src/features/editPost/EditInteractionSettingsBtn.tsx:56
-#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:153
+#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:157
 msgid "Opens a dialog to choose who can interact with this post"
 msgstr ""
 
@@ -10933,6 +10967,10 @@ msgstr "Opted out of Starter Pack"
 #: src/components/StarterPack/Main/ProfilesList.tsx:187
 msgid "Opted out of this Starter Pack"
 msgstr "Opted out of this Starter Pack"
+
+#: src/features/polls/PollEditor.tsx:192
+msgid "Option {position}"
+msgstr "Option {position}"
 
 #: src/components/dialogs/MutedWords.tsx:310
 msgid "Options:"
@@ -11143,11 +11181,11 @@ msgstr "People I follow can join instantly"
 msgid "People I follow can request to join"
 msgstr "People I follow can request to join"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:512
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:523
 msgid "People you follow"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:526
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:537
 msgid "People you mention"
 msgstr ""
 
@@ -11455,9 +11493,22 @@ msgstr ""
 msgid "Politics"
 msgstr ""
 
+#: src/features/polls/PollEditor.tsx:88
+msgid "Poll ends in <0>1 day</0>"
+msgstr "Poll ends in <0>1 day</0>"
+
+#: src/features/polls/PollEditor.tsx:191
+msgid "Poll option {position}"
+msgstr "Poll option {position}"
+
 #: src/features/polls/PollCard.tsx:76
 msgid "Poll options"
 msgstr "Poll options"
+
+#: src/view/com/composer/Composer.tsx:1631
+#: src/view/com/composer/drafts/DraftsButton.tsx:123
+msgid "Polls aren’t saved in drafts."
+msgstr "Polls aren’t saved in drafts."
 
 #. Recommendation reason: this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:110
@@ -11490,7 +11541,7 @@ msgstr "Portrait, square, and landscape frames as plain children. The frames, no
 msgid "Post"
 msgstr "Post"
 
-#: src/view/com/composer/Composer.tsx:1977
+#: src/view/com/composer/Composer.tsx:2028
 msgctxt "action"
 msgid "Post"
 msgstr ""
@@ -11522,12 +11573,12 @@ msgctxt "notifications tab"
 msgid "Post alerts"
 msgstr "Post alerts"
 
-#: src/view/com/composer/Composer.tsx:1975
+#: src/view/com/composer/Composer.tsx:2026
 msgctxt "action"
 msgid "Post All"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1632
+#: src/view/com/composer/Composer.tsx:1658
 msgid "Post anyway"
 msgstr "Post anyway"
 
@@ -11582,7 +11633,7 @@ msgstr ""
 msgid "Post Hidden by You"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:687
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:698
 msgid "Post interaction settings"
 msgstr ""
 
@@ -11791,11 +11842,11 @@ msgstr ""
 msgid "Privacy violation of a minor"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2761
+#: src/view/com/composer/Composer.tsx:2839
 msgid "Processing GIF..."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2763
+#: src/view/com/composer/Composer.tsx:2841
 msgid "Processing video..."
 msgstr ""
 
@@ -11846,8 +11897,8 @@ msgstr ""
 msgid "Pronouns"
 msgstr "Pronouns"
 
-#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:162
-#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:163
+#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:166
+#: src/view/com/composer/threadgate/ThreadgateBtn.tsx:167
 msgid "Psst! You can edit who can interact with this post."
 msgstr ""
 
@@ -11874,22 +11925,22 @@ msgid "Publication: {0}"
 msgstr "Publication: {0}"
 
 #. Accessibility label for button to publish a single post
-#: src/view/com/composer/Composer.tsx:1961
+#: src/view/com/composer/Composer.tsx:2012
 msgid "Publish post"
 msgstr ""
 
 #. Accessibility label for button to publish multiple posts in a thread
-#: src/view/com/composer/Composer.tsx:1956
+#: src/view/com/composer/Composer.tsx:2007
 msgid "Publish posts"
 msgstr ""
 
 #. Accessibility label for button to publish multiple replies in a thread
-#: src/view/com/composer/Composer.tsx:1945
+#: src/view/com/composer/Composer.tsx:1996
 msgid "Publish replies"
 msgstr ""
 
 #. Accessibility label for button to publish a single reply
-#: src/view/com/composer/Composer.tsx:1950
+#: src/view/com/composer/Composer.tsx:2001
 msgid "Publish reply"
 msgstr ""
 
@@ -12334,6 +12385,19 @@ msgstr "Remove member"
 msgid "Remove mute word from your list"
 msgstr ""
 
+#: src/features/polls/PollEditor.tsx:232
+msgid "Remove option {position}"
+msgstr "Remove option {position}"
+
+#: src/features/polls/PollEditor.tsx:97
+#: src/features/polls/PollEditor.tsx:153
+msgid "Remove poll"
+msgstr "Remove poll"
+
+#: src/features/polls/PollEditor.tsx:151
+msgid "Remove poll?"
+msgstr "Remove poll?"
+
 #: src/screens/Search/components/SearchHistory.tsx:281
 msgid "Remove profile"
 msgstr ""
@@ -12541,7 +12605,7 @@ msgstr ""
 msgid "Reply"
 msgstr "Reply"
 
-#: src/view/com/composer/Composer.tsx:1973
+#: src/view/com/composer/Composer.tsx:2024
 msgctxt "action"
 msgid "Reply"
 msgstr ""
@@ -12562,7 +12626,7 @@ msgstr ""
 msgid "Reply Hidden by You"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:420
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:423
 msgid "Reply settings are chosen by the author of the thread"
 msgstr ""
 
@@ -13066,8 +13130,8 @@ msgstr "Sad GIFs"
 #: src/components/dialogs/BirthDateSettings.tsx:200
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:319
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:334
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:670
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:675
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:681
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:686
 #: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:145
 #: src/components/StarterPack/QrCodeDialog.tsx:204
 #: src/features/liveNow/components/EditLiveDialog.tsx:199
@@ -13104,23 +13168,23 @@ msgstr ""
 #: src/screens/SavedFeeds.tsx:130
 #: src/screens/SavedFeeds.tsx:322
 #: src/screens/SavedFeeds.tsx:328
-#: src/view/com/composer/Composer.tsx:1613
-#: src/view/com/composer/drafts/DraftsButton.tsx:121
+#: src/view/com/composer/Composer.tsx:1639
+#: src/view/com/composer/drafts/DraftsButton.tsx:130
 msgid "Save changes"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1585
-#: src/view/com/composer/drafts/DraftsButton.tsx:89
+#: src/view/com/composer/Composer.tsx:1605
+#: src/view/com/composer/drafts/DraftsButton.tsx:92
 msgid "Save changes?"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1613
-#: src/view/com/composer/drafts/DraftsButton.tsx:121
+#: src/view/com/composer/Composer.tsx:1639
+#: src/view/com/composer/drafts/DraftsButton.tsx:130
 msgid "Save draft"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1587
-#: src/view/com/composer/drafts/DraftsButton.tsx:91
+#: src/view/com/composer/Composer.tsx:1607
+#: src/view/com/composer/drafts/DraftsButton.tsx:94
 msgid "Save draft?"
 msgstr ""
 
@@ -13148,8 +13212,8 @@ msgstr ""
 msgid "Save the image to your photos"
 msgstr "Save the image to your photos"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:651
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:657
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:662
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:668
 msgid "Save these options for next time"
 msgstr ""
 
@@ -13190,8 +13254,8 @@ msgstr ""
 msgid "Saved to your feeds"
 msgstr ""
 
-#: src/view/com/composer/drafts/DraftsButton.tsx:68
-#: src/view/com/composer/drafts/DraftsButton.tsx:77
+#: src/view/com/composer/drafts/DraftsButton.tsx:71
+#: src/view/com/composer/drafts/DraftsButton.tsx:80
 msgid "Saving draft…"
 msgstr "Saving draft…"
 
@@ -13536,11 +13600,11 @@ msgstr "Select filter type (currently: {0})"
 msgid "Select from an existing account"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:555
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:566
 msgid "Select from your lists"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:557
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:568
 msgid "Select from your lists <0>{numberOfListsSelected, plural, other {(# selected)}}</0>"
 msgstr ""
 
@@ -13732,7 +13796,7 @@ msgstr ""
 msgid "Set new password"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:483
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:494
 msgid "Set precisely which groups of people can reply to your post"
 msgstr ""
 
@@ -13740,7 +13804,11 @@ msgstr ""
 msgid "Set up your account"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:433
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:442
+msgid "Set who can reply to and vote on your post"
+msgstr "Set who can reply to and vote on your post"
+
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:443
 msgid "Set who can reply to your post"
 msgstr ""
 
@@ -14072,7 +14140,7 @@ msgstr "Show link details"
 msgid "Show list anyway"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:536
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:547
 msgid "Show lists of users to select from"
 msgstr ""
 
@@ -14309,7 +14377,7 @@ msgstr ""
 msgid "Skip contact sharing and continue to the app"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1630
+#: src/view/com/composer/Composer.tsx:1656
 msgid "Skip empty posts?"
 msgstr "Skip empty posts?"
 
@@ -15459,7 +15527,7 @@ msgstr ""
 msgid "There was an issue! {0}"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:238
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:240
 #: src/screens/List/ListHiddenScreen.tsx:67
 #: src/screens/List/ListHiddenScreen.tsx:81
 #: src/screens/List/ListHiddenScreen.tsx:103
@@ -15483,7 +15551,7 @@ msgstr ""
 msgid "There's been a rush of new users to Bluesky! We'll activate your account as soon as we can."
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:662
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:673
 msgid "These are your default settings"
 msgstr ""
 
@@ -15834,8 +15902,8 @@ msgstr ""
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:398
-#: src/view/com/composer/Composer.tsx:1198
+#: src/view/com/composer/Composer.tsx:405
+#: src/view/com/composer/Composer.tsx:1215
 msgid "This post's author has disabled quote posts."
 msgstr ""
 
@@ -15950,6 +16018,10 @@ msgstr ""
 #: src/screens/Settings/Settings.tsx:701
 msgid "This will remove @{0} from the quick access list."
 msgstr ""
+
+#: src/features/polls/PollEditor.tsx:152
+msgid "This will remove the poll from your post. Your post text won’t be affected."
+msgstr "This will remove the poll from your post. Your post text won’t be affected."
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:892
 msgid "This will remove your post from this quote post for all users, and replace it with a placeholder."
@@ -16568,7 +16640,7 @@ msgstr ""
 msgid "Unsupported clipboard content"
 msgstr "Unsupported clipboard content"
 
-#: src/view/com/composer/Composer.tsx:1722
+#: src/view/com/composer/Composer.tsx:1755
 msgid "Unsupported video type: {mimeType}"
 msgstr ""
 
@@ -16665,7 +16737,7 @@ msgstr ""
 msgid "Upload from Library"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2754
+#: src/view/com/composer/Composer.tsx:2832
 msgid "Uploading GIF..."
 msgstr ""
 
@@ -16679,7 +16751,7 @@ msgstr ""
 msgid "Uploading link thumbnail..."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2756
+#: src/view/com/composer/Composer.tsx:2834
 msgid "Uploading video..."
 msgstr ""
 
@@ -16981,7 +17053,7 @@ msgstr ""
 msgid "Video settings"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2774
+#: src/view/com/composer/Composer.tsx:2852
 msgid "Video uploaded"
 msgstr ""
 
@@ -16994,13 +17066,13 @@ msgstr ""
 msgid "Videos"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:505
-#: src/view/com/composer/Composer.tsx:637
+#: src/view/com/composer/Composer.tsx:514
+#: src/view/com/composer/Composer.tsx:646
 #: src/view/com/composer/SelectMediaButton.tsx:446
 msgid "Videos must be 10 minutes or less."
 msgstr "Videos must be 10 minutes or less."
 
-#: src/view/com/composer/Composer.tsx:1307
+#: src/view/com/composer/Composer.tsx:1324
 msgctxt "Action to view the post the user just created"
 msgid "View"
 msgstr ""
@@ -17180,7 +17252,7 @@ msgstr "View on {0}"
 msgid "View photo"
 msgstr "View photo"
 
-#: src/view/com/composer/Composer.tsx:1300
+#: src/view/com/composer/Composer.tsx:1317
 msgid "View post"
 msgstr ""
 
@@ -17189,8 +17261,8 @@ msgstr ""
 #: src/components/ProfileHoverCard/index.web.tsx:546
 #: src/screens/Atmosphere/components/AppCard/index.tsx:96
 #: src/view/com/posts/PostFeedErrorMessage.tsx:181
-#: src/view/com/util/PostMeta.tsx:96
-#: src/view/com/util/PostMeta.tsx:124
+#: src/view/com/util/PostMeta.tsx:95
+#: src/view/com/util/PostMeta.tsx:123
 msgid "View profile"
 msgstr ""
 
@@ -17577,7 +17649,7 @@ msgstr "We’re sorry, but your search could not be completed. Please try again 
 msgid "We're sorry, you cannot access this screen at this time."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1196
+#: src/view/com/composer/Composer.tsx:1213
 msgid "We're sorry! The post you are replying to has been deleted."
 msgstr ""
 
@@ -17669,7 +17741,7 @@ msgstr "what’s up"
 
 #: src/features/editPost/EditPostComposer.tsx:360
 #: src/view/com/auth/SplashScreen.web.tsx:98
-#: src/view/com/composer/Composer.tsx:1686
+#: src/view/com/composer/Composer.tsx:1718
 #: src/view/com/feeds/ComposerPrompt.tsx:206
 msgid "What's up?"
 msgstr ""
@@ -17690,10 +17762,14 @@ msgstr ""
 msgid "Who can join this group chat and how"
 msgstr "Who can join this group chat and how"
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:429
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:435
 #: src/components/WhoCanReply.tsx:119
 msgid "Who can reply"
 msgstr ""
+
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:433
+msgid "Who can reply and vote"
+msgstr "Who can reply and vote"
 
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:132
 msgid "Who can verify?"
@@ -17791,11 +17867,11 @@ msgstr ""
 msgid "Would you like to block this user and/or leave this conversation?"
 msgstr "Would you like to block this user and/or leave this conversation?"
 
-#: src/view/com/composer/drafts/DraftsButton.tsx:106
+#: src/view/com/composer/drafts/DraftsButton.tsx:109
 msgid "Would you like to save this as a draft before viewing your drafts?"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1601
+#: src/view/com/composer/Composer.tsx:1621
 msgid "Would you like to save this as a draft to edit later?"
 msgstr ""
 
@@ -17804,12 +17880,12 @@ msgstr ""
 msgid "Write a post"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1784
+#: src/view/com/composer/Composer.tsx:1817
 msgid "Write post"
 msgstr ""
 
 #: src/screens/PostThread/components/ThreadComposePrompt.tsx:98
-#: src/view/com/composer/Composer.tsx:1684
+#: src/view/com/composer/Composer.tsx:1716
 msgid "Write your reply"
 msgstr ""
 
@@ -17991,15 +18067,15 @@ msgid "You can now sign in with your new password."
 msgstr ""
 
 #. Toast shown when the user tries to add more images but the post gallery is already at the cap
-#: src/view/com/composer/Composer.tsx:224
+#: src/view/com/composer/Composer.tsx:231
 msgid "You can only add up to {MAX_GALLERY_IMAGES, plural, other {# images}} per post"
 msgstr "You can only add up to {MAX_GALLERY_IMAGES, plural, other {# images}} per post"
 
-#: src/view/com/composer/Composer.tsx:1606
+#: src/view/com/composer/Composer.tsx:1626
 msgid "You can only save drafts up to 1000 characters."
 msgstr ""
 
-#: src/view/com/composer/drafts/DraftsButton.tsx:112
+#: src/view/com/composer/drafts/DraftsButton.tsx:115
 msgid "You can only save drafts up to 1000 characters. Would you like to discard this post before viewing your drafts?"
 msgstr ""
 
@@ -18052,7 +18128,7 @@ msgstr ""
 msgid "You don't follow any users who follow @{name}."
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:591
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:602
 msgid "You don't have any lists yet."
 msgstr ""
 
@@ -18148,11 +18224,11 @@ msgstr ""
 msgid "You have temporarily reached the limit for video uploads. Please try again later."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1596
+#: src/view/com/composer/Composer.tsx:1616
 msgid "You have unsaved changes to this draft, would you like to save them?"
 msgstr ""
 
-#: src/view/com/composer/drafts/DraftsButton.tsx:101
+#: src/view/com/composer/drafts/DraftsButton.tsx:104
 msgid "You have unsaved changes. Would you like to save them before viewing your drafts?"
 msgstr ""
 
@@ -18420,7 +18496,7 @@ msgstr ""
 msgid "You've reached the end of your feed! Find some more accounts to follow."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:790
+#: src/view/com/composer/Composer.tsx:799
 msgid "You've reached the maximum number of drafts"
 msgstr ""
 
@@ -18634,7 +18710,7 @@ msgstr "Your favorite is saved to your account, not to Bluesky. Other apps can s
 msgid "Your first like!"
 msgstr ""
 
-#: src/components/dialogs/PostInteractionSettingsDialog.tsx:498
+#: src/components/dialogs/PostInteractionSettingsDialog.tsx:509
 msgid "Your followers"
 msgstr ""
 
@@ -18713,7 +18789,7 @@ msgstr "Your post was removed"
 msgid "Your post was restored"
 msgstr "Your post was restored"
 
-#: src/view/com/composer/Composer.tsx:1296
+#: src/view/com/composer/Composer.tsx:1313
 msgid "Your post was sent"
 msgstr ""
 
@@ -18721,7 +18797,7 @@ msgstr ""
 msgid "Your post will stay as it was."
 msgstr "Your post will stay as it was."
 
-#: src/view/com/composer/Composer.tsx:1293
+#: src/view/com/composer/Composer.tsx:1310
 msgid "Your posts were sent"
 msgstr ""
 
@@ -18754,7 +18830,7 @@ msgstr "Your recommendation is saved to your account, not to Bluesky. Other apps
 msgid "Your removed post has been restored"
 msgstr "Your removed post has been restored"
 
-#: src/view/com/composer/Composer.tsx:1295
+#: src/view/com/composer/Composer.tsx:1312
 msgid "Your reply was sent"
 msgstr ""
 
@@ -18793,7 +18869,7 @@ msgstr "Your stuff stays yours"
 msgid "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
 msgstr "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
 
-#: src/view/com/composer/Composer.tsx:1631
+#: src/view/com/composer/Composer.tsx:1657
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 msgstr "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 
