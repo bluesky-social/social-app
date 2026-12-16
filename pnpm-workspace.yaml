@@ -26,6 +26,8 @@ overrides:
   'react-native-screens': '4.31.0'
   # Drop once @bsky/sdk depends on @atproto/syntax ^0.8 (matching @atproto/lex 0.8)
   '@bsky/sdk>@atproto/syntax': '0.8.0'
+  # Drop once @atproto/lex-data depends on unicode-segmenter ^0.17 (bluesky-social/atproto#6189)
+  '@atproto/lex-data>unicode-segmenter': '0.17.3'
 allowBuilds:
   '@sentry/cli': true
   '@swc/core': false
