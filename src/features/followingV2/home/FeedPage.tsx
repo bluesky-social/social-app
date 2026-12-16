@@ -144,7 +144,6 @@ export function FeedPage({
   return (
     <View
       testID={testID}
-      // @ts-expect-error web only -sfn
       dataSet={{nosnippet: isDiscoverFeed ? '' : undefined}}>
       <MainScrollProvider>
         <FeedFeedbackProvider value={feedFeedback}>

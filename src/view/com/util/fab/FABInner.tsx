@@ -97,7 +97,6 @@ const styles = StyleSheet.create({
     borderRadius: 35,
   },
   outer: {
-    // @ts-expect-error web-only
     position: IS_WEB ? 'fixed' : 'absolute',
     zIndex: 1,
     cursor: 'pointer',

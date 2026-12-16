@@ -17,7 +17,7 @@ export type CustomTextProps = Omit<TextProps, 'children'> & {
   type?: TypographyVariant
   lineHeight?: number
   title?: string
-  dataSet?: Record<string, string | number>
+  dataSet?: Record<string, unknown>
   selectable?: boolean
 } & (
     | {
@@ -61,10 +61,10 @@ function Text_DEPRECATED({
     const typography = theme.typography[type]
     const lineHeightStyle = lineHeight ? lh(theme, type, lineHeight) : undefined
 
-    const flattened: MutableTextStyle = {
+    const flattened = {
       ...(StyleSheet.flatten([s.black, typography, lineHeightStyle, style]) ??
         {}),
-    }
+    } as MutableTextStyle
 
     applyFonts(flattened, fonts.family)
 

@@ -99,7 +99,8 @@ export function RichText({
     if (isOnlyEmoji(text)) {
       const flattenedStyle = flatten(style)
       const fontSize =
-        (flattenedStyle.fontSize ?? a.text_sm.fontSize) * emojiMultiplier
+        ((flattenedStyle.fontSize as number | undefined) ??
+          a.text_sm.fontSize) * emojiMultiplier
       return (
         <Text
           emoji

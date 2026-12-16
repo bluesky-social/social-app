@@ -240,7 +240,6 @@ function LightboxGallery({
             styles.altScroll,
             {
               backgroundColor: 'rgba(0, 0, 0, 0.5)',
-              // @ts-expect-error web only
               backdropFilter: 'blur(16px)',
             },
             delayedFadeInAnim,
@@ -489,7 +488,6 @@ const styles = StyleSheet.create({
   },
   blurredBackdrop: {
     backgroundColor: '#00000077',
-    // @ts-expect-error web only -sfn
     backdropFilter: 'blur(10px)',
   },
   blurredBackdropHover: {

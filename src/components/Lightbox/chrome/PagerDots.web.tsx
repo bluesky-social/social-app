@@ -39,8 +39,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    // @ts-expect-error web-only
     backdropFilter: 'blur(8px)',
+    // @ts-expect-error not in react-native-web's style types
     WebkitBackdropFilter: 'blur(8px)',
   },
   activeDot: {
