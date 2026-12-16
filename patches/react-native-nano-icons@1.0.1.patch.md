@@ -19,3 +19,17 @@ Drop this together with the react-native patch, once React Native places
 inline views on the baseline (and nano-icons' version check accounts for it):
 https://github.com/react/react-native/issues/59549,
 https://github.com/react/react-native/pull/59551.
+
+## Package.swift
+
+Also adds a `Package.swift` (plus the `react-native-spm-prefix.h` it includes) so nano-icons can be autolinked with Swift Package
+Manager, which SDK 59 prebuilds iOS with. It was generated with
+`node node_modules/react-native/scripts/setup-apple-spm.js scaffold` from the
+podspec, with one edit: the scaffold leaves out the podspec's second source
+glob, `common/cpp/**`, so the custom `NanoIconProps` and
+`NanoIconViewShadowNode` sources are added by hand. Without them the app fails
+to link (`NanoIconProps::setProp`, `NanoIconViewComponentName`). Its relative paths point into
+`ios/build/generated/autolinking` and depend on the React Native version, so
+re-scaffold it on each React Native upgrade.
+
+Drop that part once nano-icons ships its own `Package.swift`.

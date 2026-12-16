@@ -1,0 +1,25 @@
+diff --git a/ios/Manager.swift b/ios/Manager.swift
+index 47d20d61426e6dae05a0827d93dae4cd9afc60cc..f4200072a11534832074a232beded5459d862b30 100644
+--- a/ios/Manager.swift
++++ b/ios/Manager.swift
+@@ -5,6 +5,8 @@
+ //  Created by Hailey on 9/10/24.
+ //
+ 
++import Foundation
++
+ class Manager<T: AnyObject> {
+   private let objects = NSHashTable<T>.weakObjects()
+ 
+diff --git a/ios/ViewManager.swift b/ios/ViewManager.swift
+index 917424f783642a3ce111ab80e2b50620b2e67d2f..8e7396bac7d31feb41208458db3016e93bd473dc 100644
+--- a/ios/ViewManager.swift
++++ b/ios/ViewManager.swift
+@@ -6,6 +6,7 @@
+ //
+ 
+ import Foundation
++import UIKit
+ 
+ class ViewManager: Manager<VideoView> {
+   static let shared = ViewManager()

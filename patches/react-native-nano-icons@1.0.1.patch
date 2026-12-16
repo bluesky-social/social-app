@@ -1,3 +1,62 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..9647de187b37902fad8f0b7c67f35b8cdf32c4de
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,53 @@
++// swift-tools-version: 6.0
++// AUTO-SCAFFOLDED by react-native spm scaffold — safe to edit & commit via patch-package.
++// AUTO-SCAFFOLDED-VERSION: 22
++// Cache slot: 0.89.1/dual-flavor
++// Edit the contents below if needed and re-run `npx patch-package <dep-name>`
++// to persist across `npm install`. To regenerate from the podspec, remove
++// this file (or just this marker) and re-run `npx react-native spm scaffold`.
++//
++// Package references are plain relative paths, computed when this file was
++// scaffolded. They stay correct because the file is re-scaffolded per app
++// and cache slot, and any node_modules relayout reinstalls this package
++// (dropping the file) anyway.
++
++import PackageDescription
++
++let package = Package(
++    name: "react-native-nano-icons",
++    platforms: [.iOS("16.4")],
++    products: [
++        .library(name: "react-native-nano-icons", targets: ["react-native-nano-icons"]),
++    ],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++    ],
++    targets: [
++        .target(
++            name: "react-native-nano-icons",
++            dependencies: [.product(name: "ReactHeaders", package: "ReactNative"), .product(name: "ReactNativeHeaders", package: "ReactNative"), .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"), .product(name: "ReactAppHeaders", package: "React-GeneratedCode")],
++            path: ".",
++            sources: [
++                "common/cpp/react/renderer/components/RNNanoIconsSpec/NanoIconProps.cpp",
++                "common/cpp/react/renderer/components/RNNanoIconsSpec/NanoIconProps.h",
++                "common/cpp/react/renderer/components/RNNanoIconsSpec/NanoIconViewComponentDescriptor.h",
++                "common/cpp/react/renderer/components/RNNanoIconsSpec/NanoIconViewShadowNode.cpp",
++                "common/cpp/react/renderer/components/RNNanoIconsSpec/NanoIconViewShadowNode.h",
++                "ios/NanoIconFontResolver.h",
++                "ios/NanoIconFontResolver.mm",
++                "ios/NanoIconInlineBaseline.h",
++                "ios/NanoIconInlineBaseline.mm",
++                "ios/NanoIconView.h",
++                "ios/NanoIconView.mm",
++                "ios/NanoIconsFontLoader.h",
++                "ios/NanoIconsFontLoader.mm",
++            ],
++            publicHeadersPath: "ios",
++            cSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("common/cpp"), .headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])],
++            cxxSettings: [.define("RCT_NEW_ARCH_ENABLED", to: "1"), .headerSearchPath("common/cpp"), .headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"]), .define("DEBUG", .when(configuration: .debug)), .define("NDEBUG", .when(configuration: .release))],
++            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
 diff --git a/ios/NanoIconInlineBaseline.mm b/ios/NanoIconInlineBaseline.mm
 index f20efaaa4ed2fbd0413e285a4dc3f95d9a299139..3e55ed55dd523b9c55e9abfb0211a2e15bc5e319 100644
 --- a/ios/NanoIconInlineBaseline.mm
@@ -24,3 +83,19 @@ index f20efaaa4ed2fbd0413e285a4dc3f95d9a299139..3e55ed55dd523b9c55e9abfb0211a2e1
  }
  
  // The paragraph view is the direct superview of an inline icon; a couple of
+diff --git a/react-native-spm-prefix.h b/react-native-spm-prefix.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..af5cea0557f2f4aa957419f0fc3f250fd55dbaf5
+--- /dev/null
++++ b/react-native-spm-prefix.h
+@@ -0,0 +1,10 @@
++// AUTO-SCAFFOLDED by react-native spm scaffold — mirrors CocoaPods' default
++// prefix header so ObjC sources that rely on an implicit Foundation/UIKit
++// import compile under SPM (which has no prefix-header mechanism). Safe to
++// delete + regenerate via `npx react-native spm scaffold`.
++#ifdef __OBJC__
++#import <Foundation/Foundation.h>
++#if __has_include(<UIKit/UIKit.h>)
++#import <UIKit/UIKit.h>
++#endif
++#endif
