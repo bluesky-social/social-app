@@ -152,7 +152,8 @@ export function getFeatureDescription(feature: Features, i18n: I18n) {
         ),
         description: i18n._(
           msg({
-            message: 'See how often your posts were seen.',
+            message:
+              'See how often your posts were seen. No one else can see this number and it can be disabled from your content and media settings.',
             comment: 'Description of a feature flag (Post view counts)',
           }),
         ),
