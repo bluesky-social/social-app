@@ -1,0 +1,14 @@
+diff --git a/cli.js b/cli.js
+index c40b83e49951881d83389c609708ea3684f023b1..f6e143bfcde0227c9f716941c404c3a8370dd84b 100755
+--- a/cli.js
++++ b/cli.js
+@@ -188,6 +188,9 @@ function uploadWithSentryCliV3(sentryCliBin, outputDir, env) {
+     if (isHermes) {
+       args.push('--debug-id-reference');
+     }
++    if (process.env.SENTRY_DIST) {
++      args.push('--dist', process.env.SENTRY_DIST);
++    }
+     args.push(...assets.map(escapeGlob));
+ 
+     const result = spawnSync(sentryCliBin, args, { env, stdio: 'inherit' });

@@ -1,4 +1,4 @@
-# react-native-screens+4.30.1.patch
+# react-native-screens@4.31.0.patch
 
 ## Android: do not transition RecyclerView children individually
 
@@ -14,7 +14,7 @@ Related issues:
 - https://github.com/callstack/react-native-pager-view/issues/1005
 - https://github.com/software-mansion/react-native-screens/issues/2461
 
-Still needed as of 4.30.1: upstream's transition traversal has no RecyclerView
+Still needed as of 4.31.0: upstream's transition traversal has no RecyclerView
 handling. 4.28.0's `SwipeRefreshLayout` filler fix (#4519) is a different crash
 in the same traversal.
 
@@ -55,13 +55,13 @@ which adds the snapshot inside the screen view instead of replacing the
 controller's view with it. The overlays are composited the same way; their
 frames are in the screen view's coordinates, which match the snapshot's. They
 are now also released when the view has already left the window and no
-snapshot is taken. The 4.30.0 port hasn't been re-run against the repro.
+snapshot is taken.
 
 ## iOS: screens without status bar props defer to the JS status bar
 
 Port of upstream PR
 https://github.com/software-mansion/react-native-screens/pull/5135 (open, not
-in a release as of 4.30.1).
+in a release as of 4.31.0).
 
 With `UIViewControllerBasedStatusBarAppearance = YES`, React Native 0.88.1
 stores `<StatusBar>` / `StatusBar.pushStackEntry` values in
