@@ -22,3 +22,19 @@ referencing expo/expo#46584.
 `expo` depends on `@expo/cli@^58.1.19` (caret), so a lockfile refresh that
 picks up a newer 58.x CLI will leave this patch key unused and fail the
 install until the key is bumped.
+
+## build/src/prebuild/setupSwiftPM.js - name the app target for SwiftPM setup
+
+Prebuild-only change; no runtime/app impact.
+
+With Swift Package Manager (SDK 59's default), `expo prebuild` runs React
+Native's `setup-apple-spm.js add` without `--product-name`. The script then
+refuses any project with more than one application target ("multiple
+application targets (Bluesky, BlueskyClip); pass --app-name to
+disambiguate"), so our App Clip breaks every prebuild.
+
+The patch passes the main target's name, from the same `getProjectName`
+helper the rest of prebuild uses, to both `add` and `update`. `update` doesn't
+reuse the target recorded in `.spm-injected.json` and fails the same way.
+
+Present in @expo/cli 59.0.2 (2026-12-16). Unreported upstream.
