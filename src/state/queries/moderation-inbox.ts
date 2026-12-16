@@ -16,8 +16,8 @@ import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
 import {
   useFirstPartyProxyClient,
+  useLabelerProxyClient,
   useSession,
-  useThirdPartyProxyClient,
 } from '#/state/session'
 import * as Toast from '#/components/Toast'
 import {tools} from '#/lexicons'
@@ -62,7 +62,7 @@ export function useModerationInboxReportQuery({
   moderationService?: DidString
   id?: number
 }) {
-  const client = useThirdPartyProxyClient()
+  const client = useLabelerProxyClient(moderationService)
   const {currentAccount, hasSession} = useSession()
   const did = currentAccount?.did
 
@@ -139,7 +139,7 @@ export function useModerationInboxSubjectQuery({
   moderationService?: DidString
   subject?: tools.ozone.inbox.getActionedSubject.$Params['subject']
 }) {
-  const client = useThirdPartyProxyClient()
+  const client = useLabelerProxyClient(moderationService)
   const {currentAccount, hasSession} = useSession()
   const did = currentAccount?.did
 
@@ -170,7 +170,7 @@ export function useModerationInboxSubjectQuery({
 export function useAppealModerationInboxSubjectMutation(
   moderationService: DidString,
 ) {
-  const client = useThirdPartyProxyClient()
+  const client = useLabelerProxyClient(moderationService)
 
   return useMutation({
     mutationFn: async (

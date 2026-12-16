@@ -290,6 +290,11 @@ export const CHAT_PROXY_SERVICE: Service = `${CHAT_PROXY_DID}#bsky_chat`
  */
 export const MOD_PROXY_SERVICE: Service = `${MOD_PROXY_DID || api.moderation.did}#atproto_labeler`
 
+/** Bluesky's own moderation service, which may be overridden for local Ozone. */
+export function isBlueskyModerationService(did: string) {
+  return did === (MOD_PROXY_DID || api.moderation.did)
+}
+
 /**
  * The notification service's proxy target, in the `did#service_id` form a lex
  * client's per-call `service` option takes. Passing it emits `atproto-proxy:

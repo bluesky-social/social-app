@@ -12,6 +12,7 @@ import {
 import {type Client} from '@atproto/lex'
 import {type SessionData} from '@atproto/lex-password-session'
 
+import {isBlueskyModerationService} from '#/lib/constants'
 import * as persisted from '#/state/persisted'
 import {useCloseAllActiveElements} from '#/state/util'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
@@ -844,6 +845,18 @@ export function useThirdPartyProxyClient(): Client {
     throw Error('useThirdPartyProxyClient() must be below <SessionProvider>.')
   }
   return bundle.thirdPartyProxyClient
+}
+
+/**
+ * The proxy client for calls to a labeler: first-party for Bluesky's
+ * moderation service, third-party for anyone else's.
+ */
+export function useLabelerProxyClient(labelerDid: string | undefined): Client {
+  const firstParty = useFirstPartyProxyClient()
+  const thirdParty = useThirdPartyProxyClient()
+  return labelerDid && isBlueskyModerationService(labelerDid)
+    ? firstParty
+    : thirdParty
 }
 
 /**
