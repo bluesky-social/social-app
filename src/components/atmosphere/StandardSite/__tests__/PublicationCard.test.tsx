@@ -80,6 +80,7 @@ jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
 }))
 jest.mock('expo-image', () => ({Image: () => null}))
+jest.mock('#/components/Menu', () => ({}))
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: (props: {author?: object}) => {
     mockMenu(props)

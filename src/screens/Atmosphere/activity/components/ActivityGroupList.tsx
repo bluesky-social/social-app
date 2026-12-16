@@ -1,5 +1,4 @@
 import {View} from 'react-native'
-import {LinearGradient} from 'expo-linear-gradient'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
@@ -13,9 +12,9 @@ import {
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
-import {PhotoCardListItem} from '#/components/atmosphere/PhotoCard/PhotoCardListItem'
-import {DocumentListItem} from '#/components/atmosphere/StandardSite/DocumentListItem'
-import {PublicationCardListItem} from '#/components/atmosphere/StandardSite/PublicationCardListItem'
+import {PhotoCard} from '#/components/atmosphere/PhotoCard'
+import {Document} from '#/components/atmosphere/StandardSite/Document'
+import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
@@ -25,22 +24,10 @@ import {ActivityContentHider} from './ActivityContentHider'
 
 /** How many of a group's items list under its newest card. */
 const MAX_LIST_ITEMS = 2
-const LINE_WIDTH = 2
-const LINE_X = 0
-/** The space for the line, left of the list. */
-const RAIL_WIDTH = 18
-/** How far the line extends past the list items, fading in and out there. */
-const LINE_OVERHANG = 12
-const CURVE_RADIUS = 8
-/** The space between list items. */
-const ITEM_GAP = 10
-/** Extra space above the first list item, beyond the row's gap. */
-const FIRST_ITEM_OFFSET = 2
 
 /**
- * The rest of an actor group, below its newest card: up to two items, then a
- * link to any others. A line fades in under the card and runs alongside the
- * items, then fades out, or curves into the link.
+ * The rest of an actor group, below its newest card: up to two items as
+ * compact cards, then a link to any others.
  */
 export function ActivityGroupList({
   row,
@@ -52,9 +39,6 @@ export function ActivityGroupList({
   groupItems: ActivityGroupItem[]
   position: number
 }) {
-  const t = useTheme()
-  const lineColor = t.atoms.border_contrast_low.borderColor
-  const fadeColor = t.atoms.bg.backgroundColor
   const [lead, ...rest] = groupItems
   const items = rest.slice(0, MAX_LIST_ITEMS)
   const shown = new Set([lead, ...items].map(item => item.uri))
@@ -64,93 +48,31 @@ export function ActivityGroupList({
   const hasMore = remaining.length > 0 && type !== 'livestream'
 
   return (
-    <View testID="activityGroupList">
-      <View>
-        <View
-          style={[
-            a.absolute,
-            {
-              top: FIRST_ITEM_OFFSET - LINE_OVERHANG,
-              // Ends in the curve below instead when there's more.
-              bottom: hasMore ? 0 : -LINE_OVERHANG,
-              left: LINE_X,
-              width: LINE_WIDTH,
-            },
-          ]}>
-          <LinearGradient
-            colors={[fadeColor, lineColor]}
-            style={{height: LINE_OVERHANG}}
-          />
-          <View style={[a.flex_1, {backgroundColor: lineColor}]} />
-          {!hasMore && (
-            <LinearGradient
-              colors={[lineColor, fadeColor]}
-              style={{height: LINE_OVERHANG}}
-            />
-          )}
-        </View>
-        {items.map((item, index) => (
-          <View
-            key={item.uri}
-            style={{
-              marginTop: index === 0 ? FIRST_ITEM_OFFSET : ITEM_GAP,
-              paddingLeft: RAIL_WIDTH,
-            }}>
-            <ActivityContentHider moderation={item.moderation}>
-              <AtmosphereContentItem
-                item={getContentMetricContextProps(
-                  item.content.type,
-                  item.content.view,
-                  {
-                    position,
-                    activityReferrerCollection: row.collection,
-                    activityReferrerGrouping: row.grouping,
-                  },
-                )}>
-                <ActivityContentListItem content={item.content} />
-              </AtmosphereContentItem>
-            </ActivityContentHider>
-          </View>
-        ))}
-      </View>
-      {hasMore && (
-        <View
-          style={[
-            a.flex_row,
-            a.align_center,
-            {marginTop: ITEM_GAP, paddingLeft: RAIL_WIDTH},
-          ]}>
-          {/*
-           * Continues the line through the gap above and curves into the
-           * link, with the curve's stroke centered on it.
-           */}
-          <View
-            style={[
-              a.absolute,
+    <View
+      testID="activityGroupList"
+      style={[
+        a.gap_sm,
+        // Stacks the cards as closely under the newest card as each other.
+        {marginTop: a.gap_sm.gap - a.gap_md.gap},
+      ]}>
+      {items.map(item => (
+        <ActivityContentHider key={item.uri} moderation={item.moderation}>
+          <AtmosphereContentItem
+            item={getContentMetricContextProps(
+              item.content.type,
+              item.content.view,
               {
-                top: -ITEM_GAP,
-                bottom: '50%',
-                left: LINE_X,
-                marginBottom: -LINE_WIDTH / 2,
+                position,
+                activityReferrerCollection: row.collection,
+                activityReferrerGrouping: row.grouping,
               },
-            ]}>
-            <View
-              style={[
-                a.flex_1,
-                {width: LINE_WIDTH, backgroundColor: lineColor},
-              ]}
-            />
-            <View
-              style={{
-                width: RAIL_WIDTH - LINE_X - 4,
-                height: CURVE_RADIUS,
-                borderLeftWidth: LINE_WIDTH,
-                borderBottomWidth: LINE_WIDTH,
-                borderBottomLeftRadius: CURVE_RADIUS,
-                borderColor: lineColor,
-              }}
-            />
-          </View>
+            )}>
+            <ActivityContentCompactCard content={item.content} />
+          </AtmosphereContentItem>
+        </ActivityContentHider>
+      ))}
+      {hasMore && (
+        <View style={[a.pt_xs]}>
           <MoreLink row={row} type={type} remaining={remaining} />
         </View>
       )}
@@ -158,24 +80,35 @@ export function ActivityGroupList({
   )
 }
 
-/** A list item for each kind of content that has one. */
-function ActivityContentListItem({content}: {content: AtmosphereContent}) {
+/** A compact card for each kind of content that has one. */
+function ActivityContentCompactCard({content}: {content: AtmosphereContent}) {
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
   const onPress = () => {
     logPress()
     sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
   }
+  const onShare = () => sendFeedback?.('app.bsky.feed.defs#interactionShare')
   switch (content.type) {
     case 'article':
-      return <DocumentListItem view={content.view} onPressCallback={onPress} />
-    case 'gallery':
-      return <PhotoCardListItem view={content.view} onPressCallback={onPress} />
-    case 'publication':
       return (
-        <PublicationCardListItem
+        <Document
+          variant="compact"
           view={content.view}
           onPressCallback={onPress}
+          onShareCallback={onShare}
+        />
+      )
+    // Logs its own presses.
+    case 'gallery':
+      return <PhotoCard variant="compact" view={content.view} />
+    case 'publication':
+      return (
+        <PublicationCard
+          variant="compact"
+          view={content.view}
+          onPressCallback={onPress}
+          onShareCallback={onShare}
         />
       )
     // Livestream groups don't get a list; see `groupItems`.

@@ -151,17 +151,19 @@ const publisher = {
 } satisfies app.bsky.embed.external.ViewArticlePublication
 
 it.each([
-  {variant: 'default' as const, image: view.image, hasImage: true},
-  {variant: 'default' as const, image: undefined, hasImage: false},
-  {variant: 'compact' as const, image: view.image, hasImage: false},
-])(
+  {variant: 'default', image: view.image, hasImage: true, hasThumb: false},
+  {variant: 'default', image: undefined, hasImage: false, hasThumb: false},
+  {variant: 'compact', image: view.image, hasImage: false, hasThumb: true},
+  {variant: 'compact', image: undefined, hasImage: false, hasThumb: false},
+] as const)(
   'shows the image for $variant with image $image',
-  ({variant, image, hasImage}) => {
+  ({variant, image, hasImage, hasThumb}) => {
     const {queryByTestId} = render(
       <Document variant={variant} view={{...view, image, publisher}} />,
     )
 
     expect(!!queryByTestId('documentImage')).toBe(hasImage)
+    expect(!!queryByTestId('documentThumbnail')).toBe(hasThumb)
     expect(!!queryByTestId('documentPublication')).toBe(true)
   },
 )
@@ -221,6 +223,24 @@ describe('author banner', () => {
     render(<Document view={withBanner} />)
 
     expect(screen.getByTestId('documentImage')).toBeTruthy()
+  })
+
+  it('is left out of compact cards', () => {
+    mockModerationOpts = {
+      userDid: 'did:plc:viewer',
+      prefs: {
+        adultContentEnabled: false,
+        labels: {},
+        labelers: [],
+        mutedWords: [],
+        hiddenPosts: [],
+      },
+      labelDefs: {},
+    }
+    render(<Document variant="compact" view={withBanner} />)
+
+    expect(screen.queryByTestId('documentImage')).toBeNull()
+    expect(screen.queryByTestId('documentThumbnail')).toBeNull()
   })
 
   it('waits for moderation', () => {

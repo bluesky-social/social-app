@@ -31,11 +31,14 @@ import {type app, social} from '#/lexicons'
 /** A gallery cover with a static photo stack and readable, overlaid details. */
 export function PhotoCard({
   view,
+  variant = 'default',
   blur = true,
   onPressCallback,
   style,
 }: {
   view: app.bsky.embed.external.ViewGallery
+  /** `compact` is the same card, cropped much shorter. */
+  variant?: 'default' | 'compact'
   /** Set false to use the gradient-only fallback. Web only; native never blurs. */
   blur?: boolean
   /** Called when the gallery's primary link is pressed. */
@@ -93,7 +96,9 @@ export function PhotoCard({
           a.border,
           appTheme.atoms.bg_contrast_25,
           appTheme.atoms.border_contrast_low,
-          {aspectRatio: 9 / 10, minHeight: 360},
+          variant === 'compact'
+            ? {aspectRatio: 12 / 5, minHeight: 200}
+            : {aspectRatio: 9 / 10, minHeight: 360},
           style,
         ]}>
         <Link

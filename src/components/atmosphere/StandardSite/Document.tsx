@@ -22,16 +22,11 @@ import {
   getProfileName,
 } from '#/components/atmosphere/content'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
-import {
-  toSubscribableView,
-  useAtmosphereLike,
-} from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
+import {usePublicationSubscribeMenuItem} from '#/components/atmosphere/StandardSite/usePublicationSubscribeMenuItem'
 import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
-import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
-import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {Link} from '#/components/Link'
 import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
@@ -39,6 +34,8 @@ import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
 
 const ACTION_ROW_PADDING = [a.px_lg, a.py_md]
+const COMPACT_ACTION_ROW_PADDING = [a.px_lg, a.pt_sm, a.pb_md]
+const THUMBNAIL_SIZE = 96
 /** A banner standing in for an article's image is half its height. */
 const BANNER_ASPECT_RATIO = CARD_ASPECT_RATIO * 2
 /** How much the card's background washes out a banner, so it reads as decoration. */
@@ -57,7 +54,10 @@ export type DocumentRecommenders = {
 
 type DocumentProps = ssTypes.PublicApiProps & {
   view: app.bsky.embed.external.ViewArticle
-  /** `compact` leaves out the image. */
+  /**
+   * `compact` leaves out the description and shows only the article's own
+   * image, as a thumbnail beside the title.
+   */
   variant?: 'default' | 'compact'
   /** Shown ahead of the view's `knownLikers`. */
   recommenders?: DocumentRecommenders
@@ -107,7 +107,9 @@ export function Document({
       ? getProfileBanner(author)
       : undefined
   const image = view.image ?? banner
-  const hasImage = variant !== 'compact' && !!image
+  const compact = variant === 'compact'
+  const hasImage = !compact && !!image
+  const thumbnail = compact ? view.image : undefined
   /*
    * A document's publisher may not list its own associated records, but the
    * document's include the publication.
@@ -168,80 +170,117 @@ export function Document({
               }
             : undefined
         }
-        style={[a.flex_col, a.align_stretch]}>
-        {hasImage && (
+        style={compact ? a.flex_row : [a.flex_col, a.align_stretch]}>
+        <View style={compact && a.flex_1}>
+          {hasImage && (
+            <View
+              testID="documentImage"
+              style={[
+                a.w_full,
+                banner ? {aspectRatio: BANNER_ASPECT_RATIO} : a.aspect_card,
+                a.border_b,
+                t.atoms.bg_contrast_25,
+                borderColor,
+              ]}>
+              <Image
+                source={{uri: image}}
+                contentFit="cover"
+                accessibilityIgnoresInvertColors
+                loading="lazy"
+                useAppleWebpCodec
+                style={[a.w_full, a.h_full]}
+              />
+              {banner && (
+                <View
+                  style={[
+                    a.absolute,
+                    a.inset_0,
+                    {
+                      backgroundColor: darkTheme.palette.contrast_25,
+                      opacity: BANNER_OVERLAY_OPACITY,
+                    },
+                  ]}
+                />
+              )}
+            </View>
+          )}
+          {(!!view.publisher ||
+            !!bylineAuthor ||
+            !!view.title ||
+            !!view.description.trim()) && (
+            <View
+              style={
+                compact
+                  ? [a.gap_xs, a.px_lg, a.pt_md]
+                  : [a.gap_sm, a.px_lg, a.pt_lg]
+              }>
+              {view.publisher ? (
+                <PublicationHeader
+                  publication={view.publisher}
+                  publicationAuthor={publicationAuthor}
+                  author={author}
+                />
+              ) : (
+                bylineAuthor && <AuthorHeader author={bylineAuthor} />
+              )}
+              {!!view.title && (
+                <Text
+                  testID="documentTitle"
+                  emoji
+                  numberOfLines={compact ? 2 : 3}
+                  style={[
+                    compact
+                      ? [a.text_md, a.leading_snug]
+                      : [a.text_2xl, a.leading_tight],
+                    a.font_bold,
+                    t.atoms.text,
+                  ]}>
+                  {view.title}
+                </Text>
+              )}
+              {!compact && !!view.description.trim() && (
+                <Text
+                  emoji
+                  numberOfLines={3}
+                  style={[
+                    a.text_sm,
+                    a.leading_snug,
+                    t.atoms.text_contrast_high,
+                  ]}>
+                  {view.description}
+                </Text>
+              )}
+            </View>
+          )}
+          <ActionButton.RowSpacer
+            style={compact ? COMPACT_ACTION_ROW_PADDING : ACTION_ROW_PADDING}
+          />
+        </View>
+        {!!thumbnail && (
           <View
-            testID="documentImage"
+            testID="documentThumbnail"
             style={[
-              a.w_full,
-              banner ? {aspectRatio: BANNER_ASPECT_RATIO} : a.aspect_card,
-              a.border_b,
+              a.mt_md,
+              a.mr_md,
+              a.mb_md,
+              a.rounded_md,
+              a.overflow_hidden,
               t.atoms.bg_contrast_25,
-              borderColor,
+              {width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE},
             ]}>
             <Image
-              source={{uri: image}}
+              source={{uri: thumbnail}}
               contentFit="cover"
               accessibilityIgnoresInvertColors
               loading="lazy"
               useAppleWebpCodec
               style={[a.w_full, a.h_full]}
             />
-            {banner && (
-              <View
-                style={[
-                  a.absolute,
-                  a.inset_0,
-                  {
-                    backgroundColor: darkTheme.palette.contrast_25,
-                    opacity: BANNER_OVERLAY_OPACITY,
-                  },
-                ]}
-              />
-            )}
           </View>
         )}
-        {(!!view.publisher ||
-          !!bylineAuthor ||
-          !!view.title ||
-          !!view.description.trim()) && (
-          <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
-            {view.publisher ? (
-              <PublicationHeader
-                publication={view.publisher}
-                publicationAuthor={publicationAuthor}
-                author={author}
-              />
-            ) : (
-              bylineAuthor && <AuthorHeader author={bylineAuthor} />
-            )}
-            {!!view.title && (
-              <Text
-                testID="documentTitle"
-                emoji
-                numberOfLines={3}
-                style={[
-                  a.text_2xl,
-                  a.font_bold,
-                  a.leading_tight,
-                  t.atoms.text,
-                ]}>
-                {view.title}
-              </Text>
-            )}
-            {!!view.description.trim() && (
-              <Text
-                emoji
-                numberOfLines={3}
-                style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
-                {view.description}
-              </Text>
-            )}
-          </View>
-        )}
-        <ActionButton.RowSpacer style={ACTION_ROW_PADDING} />
       </Link>
-      <ActionButton.Row style={ACTION_ROW_PADDING}>
+      <ActionButton.Row
+        style={compact ? COMPACT_ACTION_ROW_PADDING : ACTION_ROW_PADDING}>
         <LikeButton
           view={view}
           kind="recommend"
@@ -249,10 +288,17 @@ export function Document({
           leadingProfiles={recommenders?.actors}
         />
         <AtmosphereShareMenu item={view} />
-        <View style={[a.ml_auto, a.flex_row, a.align_center, a.gap_sm]}>
-          <ActionRowAppName providerId={view.providerId} />
-          <DocumentMenu view={view} author={author} variant="ghost" />
-        </View>
+        {compact ? (
+          // Beside the share button when there's a thumbnail, to stay clear of it.
+          <View style={!thumbnail && a.ml_auto}>
+            <DocumentMenu view={view} author={author} />
+          </View>
+        ) : (
+          <View style={[a.ml_auto, a.flex_row, a.align_center, a.gap_sm]}>
+            <ActionRowAppName providerId={view.providerId} />
+            <DocumentMenu view={view} author={author} />
+          </View>
+        )}
       </ActionButton.Row>
     </View>
   )
@@ -262,45 +308,14 @@ export function Document({
  * The card menu, plus subscribing to and unsubscribing from the article's
  * publication when the viewer's subscription state is known.
  */
-export function DocumentMenu({
+function DocumentMenu({
   view,
   author,
-  includeSharing,
-  variant,
 }: {
   view: app.bsky.embed.external.ViewArticle
   author?: app.bsky.actor.defs.ProfileViewBasic
-  includeSharing?: boolean
-  variant?: React.ComponentProps<typeof AtmosphereCardMenu>['variant']
 }) {
-  const {t: l} = useLingui()
-  const publication = view.publisher
-  const {canLike, isLiked, toggle} = useAtmosphereLike(
-    publication ? toSubscribableView(publication) : {},
-    'subscribe',
-    'cardMenu',
-    {subject: publication && {kind: 'subscribe', view: publication}},
-  )
-  const title = publication?.title.trim()
-
-  let subscribeLabel: string
-  if (isLiked) {
-    subscribeLabel = title
-      ? l({
-          message: `Unsubscribe from ${title}`,
-          comment:
-            'Menu item on an article. {title} is the name of the publication it was published in.',
-        })
-      : l`Unsubscribe from publication`
-  } else {
-    subscribeLabel = title
-      ? l({
-          message: `Subscribe to ${title}`,
-          comment:
-            'Menu item on an article. {title} is the name of the publication it was published in.',
-        })
-      : l`Subscribe to publication`
-  }
+  const subscribe = usePublicationSubscribeMenuItem(view.publisher)
 
   return (
     <AtmosphereCardMenu
@@ -309,15 +324,14 @@ export function DocumentMenu({
       item={view}
       reportableTypes={[site.standard.document.$type]}
       author={author}
-      includeSharing={includeSharing}
-      variant={variant}>
-      {publication && canLike && (
+      variant="ghost">
+      {subscribe && (
         <Menu.Item
           testID="documentSubscribe"
-          label={subscribeLabel}
-          onPress={toggle}>
-          <Menu.ItemText>{subscribeLabel}</Menu.ItemText>
-          <Menu.ItemIcon icon={isLiked ? XIcon : PlusIcon} position="right" />
+          label={subscribe.label}
+          onPress={subscribe.onPress}>
+          <Menu.ItemText>{subscribe.label}</Menu.ItemText>
+          <Menu.ItemIcon icon={subscribe.icon} position="right" />
         </Menu.Item>
       )}
     </AtmosphereCardMenu>

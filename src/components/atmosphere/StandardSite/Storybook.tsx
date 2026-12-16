@@ -381,6 +381,27 @@ export function PublicationStorybook() {
         <H2>Publication, unknown viewer state (no Subscribe)</H2>
         <PublicationCard view={publication} />
       </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Publication compact</H2>
+        <PublicationCard
+          variant="compact"
+          view={subscribedLeafletPublication}
+        />
+        <PublicationCard
+          variant="compact"
+          view={{...subscribedLeafletPublication, viewer: {}}}
+        />
+      </View>
+
+      <View style={[a.gap_md]}>
+        <H2>Publication compact, mobile layout (Subscribe in menu)</H2>
+        <PublicationCard
+          variant="compact"
+          forceMobileLayout
+          view={{...subscribedLeafletPublication, viewer: {}}}
+        />
+      </View>
     </View>
   )
 }

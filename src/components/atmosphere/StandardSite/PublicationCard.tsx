@@ -6,6 +6,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
 import {shareUrl} from '#/lib/sharing'
+import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSession} from '#/state/session'
@@ -25,6 +26,7 @@ import {
 import {isActorHidden} from '#/components/atmosphere/moderation'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
+import {usePublicationSubscribeMenuItem} from '#/components/atmosphere/StandardSite/usePublicationSubscribeMenuItem'
 import {
   getPublicationAuthor,
   getPublicationCardTheme,
@@ -35,6 +37,7 @@ import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {Link} from '#/components/Link'
+import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
@@ -43,6 +46,7 @@ type PublicationView = app.bsky.embed.external.ViewArticlePublication
 type CardTheme = NonNullable<ReturnType<typeof getPublicationCardTheme>>
 
 const ICON_SIZE = 56
+const COMPACT_ICON_SIZE = 40
 /** Profile banners are 3:1. */
 const BANNER_ASPECT_RATIO = 3
 
@@ -53,6 +57,7 @@ const BANNER_ASPECT_RATIO = 3
  */
 export function PublicationCard({
   view,
+  variant = 'default',
   themed = false,
   forceMobileLayout = false,
   preview,
@@ -64,14 +69,19 @@ export function PublicationCard({
   ssTypes.PublicApiProps & {
     view: PublicationView
     /**
+     * `compact` is a single row: the icon, name, author and subscriber count,
+     * then the menu and subscribe button.
+     */
+    variant?: 'default' | 'compact'
+    /**
      * Uses the publication's own colors, if it has a full, legible set.
      * Opt-in, since not every publication's colors suit a card.
      */
     themed?: boolean
     /**
-     * Gives the subscribers their own line instead of a place in the action
-     * row, as on a phone, for narrow cards on bigger screens, e.g. in a
-     * carousel.
+     * Lays the card out as on a phone, for narrow cards on bigger screens,
+     * e.g. in a carousel. The subscribers get their own line, or in `compact`,
+     * subscribing moves into the menu.
      */
     forceMobileLayout?: boolean
     style?: StyleProp<ViewStyle>
@@ -94,6 +104,7 @@ export function PublicationCard({
   const card = (
     <Card
       view={view}
+      variant={variant}
       cardTheme={cardTheme}
       forceMobileLayout={forceMobileLayout}
       preview={preview}
@@ -113,6 +124,7 @@ export function PublicationCard({
 
 function Card({
   view,
+  variant,
   cardTheme,
   forceMobileLayout,
   preview,
@@ -123,6 +135,7 @@ function Card({
 }: ssTypes.PreviewProps &
   ssTypes.PublicApiProps & {
     view: PublicationView
+    variant: 'default' | 'compact'
     cardTheme?: CardTheme
     forceMobileLayout: boolean
     style?: StyleProp<ViewStyle>
@@ -176,46 +189,118 @@ function Card({
   ]
     .filter(Boolean)
     .join(', ')
+  const linkProps = {
+    testID: 'publicationLink',
+    onHoverIn,
+    onHoverOut,
+    ref: focusProps?.focusRef,
+    tabIndex: focusProps?.tabIndex,
+    to: view.uri,
+    shouldProxy: true,
+    label,
+    accessibilityHint: '',
+    onPress: () => {
+      haptics.tap()
+      onPressCallback?.()
+    },
+    onLongPress: IS_NATIVE
+      ? () => {
+          haptics.longPress()
+          onShareCallback?.()
+          void shareUrl(view.uri)
+        }
+      : undefined,
+    onFocus: focusProps?.onFocus,
+  }
+  const cardStyle = [
+    a.w_full,
+    a.overflow_hidden,
+    a.rounded_lg,
+    a.border,
+    cardTheme ? {backgroundColor: cardTheme.background} : t.atoms.bg,
+    {borderColor: colors.border},
+    preview && a.pointer_events_none,
+  ]
+
+  if (variant === 'compact') {
+    const handle = author && sanitizeHandle(author.handle, '@')
+    const byline = [
+      handle &&
+        l({
+          message: `by ${handle}`,
+          comment:
+            'Under the name of a publication: who writes it, e.g. “by @alice.com”.',
+        }),
+      subscribers.summary,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+
+    return (
+      <View
+        testID="publicationCard"
+        style={[cardStyle, a.flex_row, a.align_center, style]}>
+        {!cardTheme && <CardBackgroundTint />}
+        <Link
+          {...linkProps}
+          style={[
+            a.flex_1,
+            a.flex_row,
+            a.align_center,
+            a.justify_start,
+            a.gap_md,
+            a.py_md,
+            a.pl_lg,
+          ]}>
+          <PublicationIcon
+            view={view}
+            size={COMPACT_ICON_SIZE}
+            author={author}
+          />
+          <View style={[a.flex_1, a.gap_2xs]}>
+            <Text
+              testID="publicationTitle"
+              emoji
+              numberOfLines={1}
+              style={[
+                a.text_md,
+                a.font_bold,
+                a.leading_snug,
+                {color: colors.text},
+              ]}>
+              {view.title}
+            </Text>
+            {!!byline && (
+              <Text
+                testID="publicationByline"
+                numberOfLines={1}
+                style={[a.text_sm, a.leading_snug, {color: colors.subtle}]}>
+                {byline}
+              </Text>
+            )}
+          </View>
+        </Link>
+        {!preview && (
+          <View
+            style={[a.flex_row, a.align_center, a.gap_sm, a.pl_sm, a.pr_lg]}>
+            <PublicationMenu
+              view={view}
+              author={author}
+              includeSubscribe={!wide}
+            />
+            {wide && <SubscribeButton view={view} cardTheme={cardTheme} />}
+          </View>
+        )}
+      </View>
+    )
+  }
 
   return (
-    <View
-      testID="publicationCard"
-      style={[
-        a.w_full,
-        a.overflow_hidden,
-        a.rounded_lg,
-        a.border,
-        cardTheme ? {backgroundColor: cardTheme.background} : t.atoms.bg,
-        {borderColor: colors.border},
-        preview && a.pointer_events_none,
-        style,
-      ]}>
+    <View testID="publicationCard" style={[cardStyle, style]}>
       {/* A themed card keeps its publication's background as is. */}
       {!cardTheme && <CardBackgroundTint />}
       <Link
-        testID="publicationLink"
-        onHoverIn={onHoverIn}
-        onHoverOut={onHoverOut}
-        ref={focusProps?.focusRef}
-        tabIndex={focusProps?.tabIndex}
-        to={view.uri}
-        shouldProxy
-        label={label}
-        accessibilityHint=""
-        onPress={() => {
-          haptics.tap()
-          onPressCallback?.()
-        }}
-        onLongPress={
-          IS_NATIVE
-            ? () => {
-                haptics.longPress()
-                onShareCallback?.()
-                void shareUrl(view.uri)
-              }
-            : undefined
-        }
-        onFocus={focusProps?.onFocus}
+        {...linkProps}
         // Fills a stretched card, as in a gallery, so the actions sit at the bottom.
         style={[a.flex_grow, a.flex_col, a.align_stretch, a.justify_start]}>
         {!!banner && (
@@ -299,17 +384,45 @@ function Card({
             providerId={view.providerId}
             color={colors.subtle}
           />
-          <AtmosphereCardMenu
-            inline
-            variant="ghost"
-            type="publication"
-            item={view}
-            reportableTypes={[site.standard.publication.$type]}
-            author={author}
-          />
+          <PublicationMenu view={view} author={author} />
         </ActionButton.Row>
       )}
     </View>
+  )
+}
+
+/** The card menu, optionally with subscribing for cards without the button. */
+function PublicationMenu({
+  view,
+  author,
+  includeSubscribe = false,
+}: {
+  view: PublicationView
+  author?: app.bsky.actor.defs.ProfileViewBasic
+  includeSubscribe?: boolean
+}) {
+  const subscribe = usePublicationSubscribeMenuItem(
+    includeSubscribe ? view : undefined,
+  )
+
+  return (
+    <AtmosphereCardMenu
+      inline
+      variant="ghost"
+      type="publication"
+      item={view}
+      reportableTypes={[site.standard.publication.$type]}
+      author={author}>
+      {subscribe && (
+        <Menu.Item
+          testID="publicationSubscribeMenuItem"
+          label={subscribe.label}
+          onPress={subscribe.onPress}>
+          <Menu.ItemText>{subscribe.label}</Menu.ItemText>
+          <Menu.ItemIcon icon={subscribe.icon} position="right" />
+        </Menu.Item>
+      )}
+    </AtmosphereCardMenu>
   )
 }
 

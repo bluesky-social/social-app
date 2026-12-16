@@ -81,6 +81,11 @@ export function PhotoCardStorybook() {
         <View key={example.title} style={a.gap_md}>
           <H2>{example.title}</H2>
           <PhotoCard view={example.view} blur={example.blur} />
+          <PhotoCard
+            variant="compact"
+            view={example.view}
+            blur={example.blur}
+          />
         </View>
       ))}
     </View>

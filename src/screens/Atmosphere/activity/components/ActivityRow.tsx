@@ -47,7 +47,7 @@ export function ActivityRow({
         // Rows' padding together makes the gap between them.
         a.py_md,
         position === 0 && a.pt_2xl,
-        // A little more room after a group's list, which has no bottom edge.
+        // A little more room after a group's list.
         row.kind === 'card' &&
           row.groupItems && {paddingBottom: a.pb_md.paddingBottom + 8},
         divider && [a.border_b, t.atoms.border_contrast_low],
