@@ -196,24 +196,72 @@ describe('ActivityGroupList', () => {
     expect(PublicationIcon).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps compact cards and a link for articles', () => {
+  it('lists articles with an image as cards, and one row for the others', () => {
+    const {rest} = renderGroup(
+      actorGroup({
+        actor: eric,
+        collection: NSID.document,
+        view: article('a.pckt.blog', {image: 'https://cdn.example.com/a.jpg'}),
+        moreViews: [
+          article('b.pckt.blog', {
+            title: 'Pictured',
+            image: 'https://cdn.example.com/b.jpg',
+          }),
+          article('c.pckt.blog', {title: 'Plain'}),
+          article('d.pckt.blog', {title: 'Plainer'}),
+        ],
+        count: 5,
+      }),
+    )
+    expect(Document).toHaveBeenCalledTimes(1)
+    expect(jest.mocked(Document).mock.calls[0][0]).toMatchObject({
+      variant: 'compact',
+      view: {title: 'Pictured'},
+    })
+    // Two hydrated text-only articles, and one that isn't hydrated.
+    expect(screen.getByTestId('activityGroupListTitle').props.children).toBe(
+      '3 more articles',
+    )
+    const plain = rest
+      .map(item => item.content.view.title)
+      .filter(title => title !== 'Pictured')
+    expect(screen.getByTestId('activityGroupListNames').props.children).toBe(
+      `${plain[0]}, ${plain[1]} and 1 more`,
+    )
+    expect(PublicationIcon).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows the icon of a publication the articles share once', () => {
+    const publisher = {...publication(), uri: 'https://blog.test' as const}
     renderGroup(
       actorGroup({
         actor: eric,
         collection: NSID.document,
         view: article('a.pckt.blog'),
         moreViews: [
-          article('b.pckt.blog'),
-          article('c.pckt.blog'),
-          article('d.pckt.blog'),
+          article('b.pckt.blog', {publisher}),
+          article('c.pckt.blog', {publisher}),
         ],
-        count: 4,
+        count: 3,
       }),
     )
-    expect(Document).toHaveBeenCalledTimes(2)
-    expect(jest.mocked(Document).mock.calls[0][0].variant).toBe('compact')
-    expect(screen.getByText('+1 more article')).toBeTruthy()
-    expect(screen.queryByTestId('activityGroupListTitle')).toBeNull()
+    expect(PublicationIcon).toHaveBeenCalledTimes(1)
+  })
+
+  it('lists only cards when every other article has an image', () => {
+    renderGroup(
+      actorGroup({
+        actor: eric,
+        collection: NSID.document,
+        view: article('a.pckt.blog', {image: 'https://cdn.example.com/a.jpg'}),
+        moreViews: [
+          article('b.pckt.blog', {image: 'https://cdn.example.com/b.jpg'}),
+        ],
+        count: 2,
+      }),
+    )
+    expect(Document).toHaveBeenCalledTimes(1)
+    expect(screen.queryByTestId('activityGroupListMore')).toBeNull()
   })
 
   it('keeps compact cards for galleries', () => {

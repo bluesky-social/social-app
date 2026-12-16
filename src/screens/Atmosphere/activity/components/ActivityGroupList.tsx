@@ -20,15 +20,16 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {type ActivityCardRow, type ActivityGroupItem} from '../rows'
 import {ActivityContentHider} from './ActivityContentHider'
-import {ActivityGroupMorePublications} from './ActivityGroupMorePublications'
+import {ActivityGroupMore} from './ActivityGroupMore'
 
-/** How many of a group's items list under its lead card. */
+/** How many of a group's galleries list under its lead card. */
 const MAX_LIST_ITEMS = 2
 
 /**
- * The rest of an actor group, below its lead card: up to two items as
- * compact cards, then a link to any others. Publications get one row for
- * all the others instead.
+ * The rest of an actor group, below its lead card. Articles with an image
+ * list as compact cards, and one row stands for the others. Publications get
+ * that row for all the others. Galleries list up to two compact cards, then
+ * a link to any others.
  */
 export function ActivityGroupList({
   row,
@@ -40,17 +41,25 @@ export function ActivityGroupList({
   groupItems: ActivityGroupItem[]
   position: number
 }) {
+  const [lead, ...rest] = groupItems
   // A group is all one collection, so all one type.
   const type = row.content.type
-  if (type === 'publication') {
-    return <ActivityGroupMorePublications row={row} groupItems={groupItems} />
-  }
-
-  const [lead, ...rest] = groupItems
-  const items = rest.slice(0, MAX_LIST_ITEMS)
+  const items = rest.filter((item, i) => {
+    switch (item.content.type) {
+      // A text-only compact card is mostly empty, so the row stands for it.
+      case 'article':
+        return !!item.content.view.image
+      case 'gallery':
+        return i < MAX_LIST_ITEMS
+      case 'publication':
+      case 'livestream':
+        return false
+    }
+  })
   const shown = new Set([lead, ...items].map(item => item.uri))
-  const remaining = row.subjectUris?.filter(uri => !shown.has(uri)) ?? []
-  const hasMore = remaining.length > 0 && type !== 'livestream'
+  const remaining = (
+    row.subjectUris ?? groupItems.map(item => item.uri)
+  ).filter(uri => !shown.has(uri))
 
   return (
     <View
@@ -76,9 +85,17 @@ export function ActivityGroupList({
           </AtmosphereContentItem>
         </ActivityContentHider>
       ))}
-      {hasMore && (
+      {(type === 'article' || type === 'publication') && (
+        <ActivityGroupMore
+          row={row}
+          type={type}
+          items={rest.filter(item => !shown.has(item.uri))}
+          uris={remaining}
+        />
+      )}
+      {type === 'gallery' && remaining.length > 0 && (
         <View style={[a.pt_xs]}>
-          <MoreLink row={row} type={type} remaining={remaining} />
+          <MoreLink row={row} remaining={remaining} />
         </View>
       )}
     </View>
@@ -107,7 +124,7 @@ function ActivityContentCompactCard({content}: {content: AtmosphereContent}) {
     // Logs its own presses.
     case 'gallery':
       return <PhotoCard variant="compact" view={content.view} />
-    // Publications get `ActivityGroupMorePublications` instead.
+    // Publications get `ActivityGroupMore` instead.
     case 'publication':
     // Livestream groups don't get a list; see `groupItems`.
     case 'livestream':
@@ -115,14 +132,12 @@ function ActivityContentCompactCard({content}: {content: AtmosphereContent}) {
   }
 }
 
-/** "+2 more articles", opening the group's items that aren't shown. */
+/** "+2 more galleries", opening the group's galleries that aren't shown. */
 function MoreLink({
   row,
-  type,
   remaining,
 }: {
   row: ActivityCardRow
-  type: Exclude<AtmosphereContent['type'], 'livestream' | 'publication'>
   remaining: string[]
 }) {
   const {t: l} = useLingui()
@@ -130,23 +145,14 @@ function MoreLink({
   const ax = useAnalytics()
   const metricContext = useAtmosphereMetricContext()
   const count = remaining.length
-  const label = {
-    article: l({
-      message: plural(count, {
-        one: '+# more article',
-        other: '+# more articles',
-      }),
-      comment: 'Below a list of someone’s articles, opens the rest of them.',
+  const label = l({
+    message: plural(count, {
+      one: '+# more gallery',
+      other: '+# more galleries',
     }),
-    gallery: l({
-      message: plural(count, {
-        one: '+# more gallery',
-        other: '+# more galleries',
-      }),
-      comment:
-        'Below a list of someone’s photo galleries, opens the rest of them.',
-    }),
-  }[type]
+    comment:
+      'Below a list of someone’s photo galleries, opens the rest of them.',
+  })
 
   return (
     <Link
