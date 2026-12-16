@@ -79,6 +79,7 @@ function Inner({state}: {state: ComposerOpts}) {
               onPostSuccess={state.onPostSuccess}
               mention={state.mention}
               text={state.text}
+              topic={state.topic}
               imageUris={state.imageUris}
               openGallery={state.openGallery}
             />

@@ -557,7 +557,7 @@
     },
     "app.bsky.feed.searchPostsV2": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.searchPostsV2",
-      "cid": "bafyreiemtjvwfo6xuab6vkwbji46d7wms5xdzad6vygjymmcqr326quwqu"
+      "cid": "bafyreidqh6343jmudthgm6qz34pmowhe7ueg2nkmwox3vglldc7q34mkzy"
     },
     "app.bsky.feed.searchTopics": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.feed.searchTopics",

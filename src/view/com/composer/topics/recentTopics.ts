@@ -1,11 +1,8 @@
+import {topicKey} from '#/lib/strings/topics'
 import {useSearchTopicsQuery} from '#/state/queries/search-topics'
 import {account} from '#/storage'
 
 const MAX_RECENT_TOPICS = 3
-
-export function topicKey(value: string): string {
-  return value.normalize('NFC').toLowerCase()
-}
 
 export function getRecentTopics(did: string): string[] {
   return (account.get([did, 'recentPostTopics']) ?? []).slice(
