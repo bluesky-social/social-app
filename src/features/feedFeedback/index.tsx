@@ -190,7 +190,7 @@ export function useFeedFeedbackCore({
   const thirdPartyClient = useThirdPartyProxyClient()
   // only our own feed generators get the device and session IDs
   const client =
-    feedUri && BSKY_FEED_OWNER_DIDS.includes(new AtUri(feedUri).host)
+    feedUri && isBlueskyOwnedFeedUri(feedUri)
       ? firstPartyClient
       : thirdPartyClient
 
@@ -425,6 +425,15 @@ export function useFeedItemFeedback() {
 // take advantage of the feed feedback API. Until that's in
 // place, we're hardcoding it to the discover and trending feeds.
 // -prf
+/** `feedUri` can come straight from server data, so a bad one must not throw. */
+function isBlueskyOwnedFeedUri(feedUri: string) {
+  try {
+    return BSKY_FEED_OWNER_DIDS.includes(new AtUri(feedUri).host)
+  } catch {
+    return false
+  }
+}
+
 export function isDiscoverFeed(feed?: FeedDescriptor) {
   return !!feed && FEEDBACK_FEEDS.includes(feed)
 }
