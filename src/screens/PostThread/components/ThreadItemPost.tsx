@@ -243,17 +243,17 @@ const ThreadItemPostInner = memo(function ThreadItemPostInner({
     openComposer({
       replyTo: {
         uri: post.uri,
-        cid: post.cid,
+        cid: postShadow.cid,
         text: record.text,
         author: post.author,
-        embed: post.embed,
+        embed: postShadow.embed,
         moderation,
-        langs: post.record.langs,
+        langs: record.langs,
       },
       onPostSuccess: onPostSuccess,
       logContext: 'PostReply',
     })
-  }, [openComposer, post, record, onPostSuccess, moderation])
+  }, [openComposer, post, postShadow, record, onPostSuccess, moderation])
 
   const onPressShowMore = useCallback(() => {
     setLimitLines(false)
