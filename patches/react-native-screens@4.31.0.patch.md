@@ -55,7 +55,7 @@ which adds the snapshot inside the screen view instead of replacing the
 controller's view with it. The overlays are composited the same way; their
 frames are in the screen view's coordinates, which match the snapshot's. They
 are now also released when the view has already left the window and no
-snapshot is taken. The 4.30.0 port hasn't been re-run against the repro.
+snapshot is taken.
 
 ## iOS: screens without status bar props defer to the JS status bar
 
@@ -85,10 +85,3 @@ trait the screen doesn't set. A screen that sets `statusBarStyle` /
 `statusBarHidden` / `statusBarAnimation` still wins. We set none of them, so
 for us the JS status bar always applies. Verified in a Release build on an
 iOS 27.2 simulator (Xcode 27.2): broken before, fixed after.
-
-## 4.31.0 port
-
-Regenerated against the pristine 4.31.0 tarball. The content hunks are
-unchanged; `Screen.kt` and `RNSScreen.mm` only moved (offsets of -9 and up
-to +129 lines). 4.31.0 is the first release to ship a `Package.swift` for
-React Native's Swift Package Manager autolinking.
