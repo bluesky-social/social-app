@@ -1,5 +1,5 @@
 diff --git a/android/src/main/java/com/swmansion/rnscreens/Screen.kt b/android/src/main/java/com/swmansion/rnscreens/Screen.kt
-index 2f2133bf28c8e7e0fe0d63f71ba34c6b070ae06e..ed685e27a0e491bfea04344d76e5ef3c42fe6dcd 100644
+index a80aabbc3f9cd9e02799d891a8b80f28b21e5302..35d9f9755ee4a9d865d2b6fcee3565db050a800c 100644
 --- a/android/src/main/java/com/swmansion/rnscreens/Screen.kt
 +++ b/android/src/main/java/com/swmansion/rnscreens/Screen.kt
 @@ -16,6 +16,7 @@ import androidx.annotation.RequiresApi
@@ -10,7 +10,7 @@ index 2f2133bf28c8e7e0fe0d63f71ba34c6b070ae06e..ed685e27a0e491bfea04344d76e5ef3c
  import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
  import com.facebook.react.bridge.ReactContext
  import com.facebook.react.uimanager.PixelUtil
-@@ -478,7 +479,7 @@ class Screen(
+@@ -469,7 +470,7 @@ class Screen(
                  endTransitionRecursive(childView.toolbar)
              }
  
@@ -19,7 +19,7 @@ index 2f2133bf28c8e7e0fe0d63f71ba34c6b070ae06e..ed685e27a0e491bfea04344d76e5ef3c
                  endTransitionRecursive(childView)
              }
          }
-@@ -509,7 +510,10 @@ class Screen(
+@@ -500,7 +501,10 @@ class Screen(
                      startTransitionRecursive(child.toolbar)
                  }
  
@@ -32,7 +32,7 @@ index 2f2133bf28c8e7e0fe0d63f71ba34c6b070ae06e..ed685e27a0e491bfea04344d76e5ef3c
                  }
              }
 diff --git a/ios/RNSScreen.mm b/ios/RNSScreen.mm
-index 049fd22427b2bde17fd7ca59b8de65d0ee07b4b5..a1597db71b69de1c2db87ddf9f825aa51850f2e7 100644
+index 088fb6882a217ea903f75dfa8347c0e929cbe53d..41eda5d864460f12811439cf0a1b322c41d623a5 100644
 --- a/ios/RNSScreen.mm
 +++ b/ios/RNSScreen.mm
 @@ -1,4 +1,5 @@
@@ -49,7 +49,7 @@ index 049fd22427b2bde17fd7ca59b8de65d0ee07b4b5..a1597db71b69de1c2db87ddf9f825aa5
  #import <React/RCTSurfaceTouchHandler.h>
  #import <react/renderer/components/rnscreens/EventEmitters.h>
  #import <react/renderer/components/rnscreens/Props.h>
-@@ -1226,9 +1228,82 @@ - (BOOL)hasHeaderConfig
+@@ -1330,9 +1332,82 @@ - (BOOL)hasHeaderConfig
    return _config != nil;
  }
  
@@ -132,7 +132,7 @@ index 049fd22427b2bde17fd7ca59b8de65d0ee07b4b5..a1597db71b69de1c2db87ddf9f825aa5
  }
  
  + (react::ComponentDescriptorProvider)componentDescriptorProvider
-@@ -1955,7 +2030,8 @@ - (UIViewController *)childViewControllerForStatusBarHidden
+@@ -2084,7 +2159,8 @@ - (UIViewController *)childViewControllerForStatusBarHidden
  
  - (BOOL)prefersStatusBarHidden
  {
@@ -142,7 +142,7 @@ index 049fd22427b2bde17fd7ca59b8de65d0ee07b4b5..a1597db71b69de1c2db87ddf9f825aa5
  }
  
  - (UIViewController *)childViewControllerForStatusBarStyle
-@@ -1966,7 +2042,10 @@ - (UIViewController *)childViewControllerForStatusBarStyle
+@@ -2095,7 +2171,10 @@ - (UIViewController *)childViewControllerForStatusBarStyle
  
  - (UIStatusBarStyle)preferredStatusBarStyle
  {
@@ -154,7 +154,7 @@ index 049fd22427b2bde17fd7ca59b8de65d0ee07b4b5..a1597db71b69de1c2db87ddf9f825aa5
  }
  
  - (UIStatusBarAnimation)preferredStatusBarUpdateAnimation
-@@ -1976,7 +2055,8 @@ - (UIStatusBarAnimation)preferredStatusBarUpdateAnimation
+@@ -2105,7 +2184,8 @@ - (UIStatusBarAnimation)preferredStatusBarUpdateAnimation
    if ([vc isKindOfClass:[RNSScreen class]]) {
      return ((RNSScreen *)vc).screenView.statusBarAnimation;
    }
@@ -164,7 +164,7 @@ index 049fd22427b2bde17fd7ca59b8de65d0ee07b4b5..a1597db71b69de1c2db87ddf9f825aa5
  }
  
  - (UIInterfaceOrientationMask)supportedInterfaceOrientations
-@@ -2110,6 +2190,12 @@ - (RNSOrientation)evaluateOrientation
+@@ -2239,6 +2319,12 @@ - (RNSOrientation)evaluateOrientation
  
  - (void)addSnapshotToView
  {
@@ -177,7 +177,7 @@ index 049fd22427b2bde17fd7ca59b8de65d0ee07b4b5..a1597db71b69de1c2db87ddf9f825aa5
    // if we dismissed the view natively, it will already be detached from view hierarchy
    if (self.view.window == nil) {
      return;
-@@ -2123,6 +2209,13 @@ - (void)addSnapshotToView
+@@ -2252,6 +2338,13 @@ - (void)addSnapshotToView
    snapshot.frame = self.view.bounds;
    // fill the whole screen view with the snapshot
    snapshot.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;

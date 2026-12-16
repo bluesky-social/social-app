@@ -1,4 +1,4 @@
-# react-native-screens+4.30.1.patch
+# react-native-screens@4.31.0.patch
 
 ## Android: do not transition RecyclerView children individually
 
@@ -14,7 +14,7 @@ Related issues:
 - https://github.com/callstack/react-native-pager-view/issues/1005
 - https://github.com/software-mansion/react-native-screens/issues/2461
 
-Still needed as of 4.30.1: upstream's transition traversal has no RecyclerView
+Still needed as of 4.31.0: upstream's transition traversal has no RecyclerView
 handling. 4.28.0's `SwipeRefreshLayout` filler fix (#4519) is a different crash
 in the same traversal.
 
@@ -61,7 +61,7 @@ snapshot is taken. The 4.30.0 port hasn't been re-run against the repro.
 
 Port of upstream PR
 https://github.com/software-mansion/react-native-screens/pull/5135 (open, not
-in a release as of 4.30.1).
+in a release as of 4.31.0).
 
 With `UIViewControllerBasedStatusBarAppearance = YES`, React Native 0.88.1
 stores `<StatusBar>` / `StatusBar.pushStackEntry` values in
@@ -85,3 +85,10 @@ trait the screen doesn't set. A screen that sets `statusBarStyle` /
 `statusBarHidden` / `statusBarAnimation` still wins. We set none of them, so
 for us the JS status bar always applies. Verified in a Release build on an
 iOS 27.2 simulator (Xcode 27.2): broken before, fixed after.
+
+## 4.31.0 port
+
+Regenerated against the pristine 4.31.0 tarball. The content hunks are
+unchanged; `Screen.kt` and `RNSScreen.mm` only moved (offsets of -9 and up
+to +129 lines). 4.31.0 is the first release to ship a `Package.swift` for
+React Native's Swift Package Manager autolinking.

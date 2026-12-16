@@ -1,4 +1,4 @@
-# react-native-svg@15.16.0.patch
+# react-native-svg@15.16.2.patch
 
 Three independent changes:
 
@@ -49,3 +49,9 @@ unchanged: `PathView.java` and `src/web/utils/prepare.ts` are byte-identical to
 (optional-chaining output). Only the `index` lines changed, including the
 deletion of `elements.web.d.ts`/`.map`, whose contents changed upstream
 (`Defs` now extends `WebShape<PropsWithChildren<BaseProps>>`).
+
+## 15.16.2 port
+
+Carried over unchanged: every file the patch touches is byte-identical between
+15.16.0 and 15.16.2. 15.16.1 added a `Package.swift` for React Native's Swift
+Package Manager autolinking.
