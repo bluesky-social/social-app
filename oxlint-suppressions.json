@@ -234,7 +234,45 @@
       "count": 1
     }
   },
+  "src/components/PostControls/PostMenu/PostMenuControlItems.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/PostControls/PostMenu/PostMenuItems.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/PostControls/ShareMenu/ShareSheetItems.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/PostControls/index.tsx": {
+    "no-restricted-imports": {
+      "count": 2
+    }
+  },
+  "src/components/ProfileBadges.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/ProfileCard.tsx": {
+    "no-restricted-imports": {
+      "count": 2
+    }
+  },
   "src/components/ProfileHoverCard/index.web.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    },
     "typescript/no-explicit-any": {
       "count": 2
     },
@@ -276,6 +314,11 @@
       "count": 1
     }
   },
+  "src/components/ShareDialog/RecentChats.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
   "src/components/StarterPack/QrCodeDialog.tsx": {
     "typescript/no-floating-promises": {
       "count": 5
@@ -301,6 +344,11 @@
   },
   "src/components/contacts/screens/VerifyNumber.tsx": {
     "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "src/components/contacts/screens/ViewMatches.tsx": {
+    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -380,6 +428,26 @@
       "count": 1
     }
   },
+  "src/components/dms/AfterReportConversationDialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/dms/AfterReportDialog.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/dms/MessagesListBlockedFooter.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/components/dms/MessagesListHeader.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
   "src/components/forms/DateField/index.web.tsx": {
     "typescript/no-explicit-any": {
       "count": 1
@@ -402,6 +470,9 @@
     }
   },
   "src/components/hooks/useFollowMethods.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    },
     "typescript/no-explicit-any": {
       "count": 2
     },
@@ -493,6 +564,11 @@
   "src/lib/broadcast/stub.ts": {
     "typescript/no-explicit-any": {
       "count": 1
+    }
+  },
+  "src/lib/enhance/actions.ts": {
+    "no-restricted-imports": {
+      "count": 2
     }
   },
   "src/lib/functions.ts": {
@@ -682,6 +758,26 @@
       "count": 2
     }
   },
+  "src/screens/Messages/ConversationSettings/Member.tsx": {
+    "no-restricted-imports": {
+      "count": 2
+    }
+  },
+  "src/screens/Messages/components/ChatListItem.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Messages/components/ChatStatusInfo.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Messages/components/RequestButtons.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
   "src/screens/ModerationInteractionSettings/index.tsx": {
     "typescript/no-explicit-any": {
       "count": 1
@@ -690,6 +786,21 @@
       "count": 1
     },
     "typescript/no-unsafe-member-access": {
+      "count": 1
+    }
+  },
+  "src/screens/Notifications/components/NotificationItem/Item/post.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Notifications/components/NotificationItem/Item/profile.tsx": {
+    "no-restricted-imports": {
+      "count": 2
+    }
+  },
+  "src/screens/Notifications/components/NotificationItem/kinds/post.tsx": {
+    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -706,6 +817,11 @@
       "count": 2
     }
   },
+  "src/screens/PostThread/components/ThreadItemAnchor.tsx": {
+    "no-restricted-imports": {
+      "count": 2
+    }
+  },
   "src/screens/PostThread/components/ThreadItemAnchorFollowButton.tsx": {
     "typescript/no-explicit-any": {
       "count": 1
@@ -715,6 +831,16 @@
     },
     "typescript/no-unsafe-member-access": {
       "count": 2
+    }
+  },
+  "src/screens/PostThread/components/ThreadItemPost.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/PostThread/components/ThreadItemTreePost.tsx": {
+    "no-restricted-imports": {
+      "count": 1
     }
   },
   "src/screens/PostThread/index.tsx": {
@@ -734,11 +860,24 @@
     }
   },
   "src/screens/Profile/Header/ProfileHeaderLabeler.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    },
     "typescript/no-explicit-any": {
       "count": 2
     },
     "typescript/no-unsafe-member-access": {
       "count": 3
+    }
+  },
+  "src/screens/Profile/Header/ProfileHeaderStandard.tsx": {
+    "no-restricted-imports": {
+      "count": 2
+    }
+  },
+  "src/screens/Profile/Header/index.tsx": {
+    "no-restricted-imports": {
+      "count": 1
     }
   },
   "src/screens/Profile/KnownFollowers.tsx": {
@@ -803,6 +942,9 @@
     }
   },
   "src/screens/Settings/FindContactsSettings.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    },
     "typescript/no-explicit-any": {
       "count": 1
     },
@@ -824,6 +966,16 @@
       "count": 1
     },
     "typescript/require-await": {
+      "count": 1
+    }
+  },
+  "src/screens/Settings/NotificationSettings/ActivityNotificationSettings.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/screens/Settings/Settings.tsx": {
+    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -893,8 +1045,18 @@
       "count": 1
     }
   },
+  "src/screens/VideoFeed/index.tsx": {
+    "no-restricted-imports": {
+      "count": 4
+    }
+  },
   "src/state/a11y.tsx": {
     "typescript/no-floating-promises": {
+      "count": 1
+    }
+  },
+  "src/state/cache/__tests__/post-shadow.test.tsx": {
+    "no-restricted-imports": {
       "count": 1
     }
   },
@@ -1278,6 +1440,11 @@
       "count": 2
     }
   },
+  "src/view/com/post/Post.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
   "src/view/com/posts/FeedShutdownMsg.tsx": {
     "typescript/no-explicit-any": {
       "count": 2
@@ -1292,6 +1459,16 @@
     },
     "typescript/no-unsafe-member-access": {
       "count": 8
+    }
+  },
+  "src/view/com/posts/PostFeedItem.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "src/view/com/profile/ProfileMenu.tsx": {
+    "no-restricted-imports": {
+      "count": 1
     }
   },
   "src/view/com/util/EmptyState.tsx": {
@@ -1329,6 +1506,11 @@
   "src/view/com/util/MainScrollProvider.tsx": {
     "typescript/no-explicit-any": {
       "count": 2
+    }
+  },
+  "src/view/com/util/PostMeta.tsx": {
+    "no-restricted-imports": {
+      "count": 1
     }
   },
   "src/view/com/util/UserAvatar.tsx": {
@@ -1372,6 +1554,11 @@
       "count": 3
     },
     "typescript/no-unsafe-member-access": {
+      "count": 1
+    }
+  },
+  "src/view/screens/Profile.tsx": {
+    "no-restricted-imports": {
       "count": 1
     }
   },

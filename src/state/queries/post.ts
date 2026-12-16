@@ -284,6 +284,7 @@ function toStrongRef(ref: {uri: string; cid: string} | undefined) {
   return ref ? {uri: ref.uri as AtUriString, cid: ref.cid} : undefined
 }
 
+/** @deprecated Use `post.like()` / `post.unlike()` on an `EnhancedPost`. */
 export function usePostLikeMutationQueue(
   post: Shadow<app.bsky.feed.defs.PostView>,
   viaRepost: {uri: string; cid: string} | undefined,
@@ -298,6 +299,7 @@ export function usePostLikeMutationQueue(
   ] as const
 }
 
+/** @deprecated Use `post.repost()` / `post.unrepost()` on an `EnhancedPost`. */
 export function usePostRepostMutationQueue(
   post: Shadow<app.bsky.feed.defs.PostView>,
   viaRepost: {uri: string; cid: string} | undefined,
