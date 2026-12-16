@@ -174,6 +174,7 @@ overrides:
   '@types/psl': 1.1.1
   react-native-screens: 4.31.0
   '@bsky/sdk>@atproto/syntax': 0.8.0
+  '@atproto/lex-data>unicode-segmenter': 0.17.3
 
 packageExtensionsChecksum: sha256-KbeCj471Qk3TA758q8nLPkiGCPDA0TX18iO/Coy89lo=
 
@@ -725,8 +726,8 @@ importers:
         specifier: ^6.1.46
         version: 6.1.86
       unicode-segmenter:
-        specifier: 0.14.5
-        version: 0.14.5
+        specifier: 0.17.3
+        version: 0.17.3
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -9509,8 +9510,8 @@ packages:
     resolution: {integrity: sha512-hpbDzxUY9BFwX+UeBnxv3Sh1q7HFxj48DTmXchNgRa46lO8uj3/1iEn3MiNUYTg1g9ctIqXCCERn8gYZhHC5lQ==}
     engines: {node: '>=4'}
 
-  unicode-segmenter@0.14.5:
-    resolution: {integrity: sha512-jHGmj2LUuqDcX3hqY12Ql+uhUTn8huuxNZGq7GvtF6bSybzH3aFgedYu/KTzQStEgt1Ra2F3HxadNXsNjb3m3g==}
+  unicode-segmenter@0.17.3:
+    resolution: {integrity: sha512-hKZwqBjJDmqNrq1+LjDxck1qLzJFcLLJM2Xq92ORRHOuau6GSHeELmn+uyk6zNH1CK9mogrUJGP9WJCJUQXMAw==}
 
   unimodules-app-loader@58.0.2:
     resolution: {integrity: sha512-d7vZN9/awIwPCqzfw1qR/geJEzv3ElW0VdwXFnPw29QZYoAZI0jqXGKPZVG1vQCfhEiWJtBX/nVm1XI8wshrDg==}
@@ -10043,7 +10044,7 @@ snapshots:
     dependencies:
       multiformats: 13.4.2
       tslib: 2.8.1
-      unicode-segmenter: 0.14.5
+      unicode-segmenter: 0.17.3
 
   '@atproto/lex-document@0.2.1':
     dependencies:
@@ -19744,7 +19745,7 @@ snapshots:
 
   unicode-property-aliases-ecmascript@2.2.0: {}
 
-  unicode-segmenter@0.14.5: {}
+  unicode-segmenter@0.17.3: {}
 
   unimodules-app-loader@58.0.2: {}
 
