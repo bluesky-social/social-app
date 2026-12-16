@@ -14,7 +14,7 @@ jest.mock('@lingui/react', () => ({
 }))
 jest.mock('#/logger', () => ({logger: {info: jest.fn()}}))
 jest.mock('#/state/session', () => ({
-  useAppviewClient: () => ({call: mockCall}),
+  useThirdPartyProxyClient: () => ({call: mockCall}),
 }))
 
 const labelerDid = 'did:plc:labeler'

@@ -18,6 +18,7 @@ import {
 import {app} from '#/lexicons'
 
 const mockCall = jest.fn((..._args: unknown[]) => Promise.resolve())
+const mockClientUsed = jest.fn((_client: 'firstParty' | 'thirdParty') => {})
 const mockAnalytics = {
   logger: {
     useChild: () => ({debug: () => {}}),
@@ -27,8 +28,17 @@ const mockAnalytics = {
 }
 
 jest.mock('#/state/session', () => ({
-  useAppviewClient: () => ({
-    call: (...args: unknown[]) => mockCall(...args),
+  useFirstPartyProxyClient: () => ({
+    call: (...args: unknown[]) => {
+      mockClientUsed('firstParty')
+      return mockCall(...args)
+    },
+  }),
+  useThirdPartyProxyClient: () => ({
+    call: (...args: unknown[]) => {
+      mockClientUsed('thirdParty')
+      return mockCall(...args)
+    },
   }),
 }))
 jest.mock('#/analytics', () => ({useAnalytics: () => mockAnalytics}))
@@ -60,6 +70,7 @@ function feed(uri: string, did: string) {
 beforeEach(() => {
   jest.useFakeTimers()
   mockCall.mockClear()
+  mockClientUsed.mockClear()
   jest.mocked(getItemsForFeedback).mockReturnValue([])
 })
 afterEach(() => {
@@ -87,6 +98,9 @@ function flush(feedInfo: FeedSourceFeedInfo = discover) {
   expect(method).toBe(app.bsky.feed.sendInteractions)
   expect(input).toMatchObject({feed: feedInfo.uri})
   expect(options).toEqual({service: `${feedInfo.view?.did}#bsky_fg`})
+  expect(mockClientUsed).toHaveBeenCalledWith(
+    feedInfo.uri === THIRD_PARTY_FEED_URI ? 'thirdParty' : 'firstParty',
+  )
   return (input as app.bsky.feed.sendInteractions.$InputBody).interactions
 }
 
