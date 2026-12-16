@@ -14,20 +14,21 @@ import {atoms as a, useTheme} from '#/alf'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {Document} from '#/components/atmosphere/StandardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {type ActivityCardRow, type ActivityGroupItem} from '../rows'
 import {ActivityContentHider} from './ActivityContentHider'
+import {ActivityGroupMorePublications} from './ActivityGroupMorePublications'
 
 /** How many of a group's items list under its lead card. */
 const MAX_LIST_ITEMS = 2
 
 /**
  * The rest of an actor group, below its lead card: up to two items as
- * compact cards, then a link to any others.
+ * compact cards, then a link to any others. Publications get one row for
+ * all the others instead.
  */
 export function ActivityGroupList({
   row,
@@ -39,12 +40,16 @@ export function ActivityGroupList({
   groupItems: ActivityGroupItem[]
   position: number
 }) {
+  // A group is all one collection, so all one type.
+  const type = row.content.type
+  if (type === 'publication') {
+    return <ActivityGroupMorePublications row={row} groupItems={groupItems} />
+  }
+
   const [lead, ...rest] = groupItems
   const items = rest.slice(0, MAX_LIST_ITEMS)
   const shown = new Set([lead, ...items].map(item => item.uri))
   const remaining = row.subjectUris?.filter(uri => !shown.has(uri)) ?? []
-  // A group is all one collection, so all one type.
-  const type = row.content.type
   const hasMore = remaining.length > 0 && type !== 'livestream'
 
   return (
@@ -102,15 +107,8 @@ function ActivityContentCompactCard({content}: {content: AtmosphereContent}) {
     // Logs its own presses.
     case 'gallery':
       return <PhotoCard variant="compact" view={content.view} />
+    // Publications get `ActivityGroupMorePublications` instead.
     case 'publication':
-      return (
-        <PublicationCard
-          variant="compact"
-          view={content.view}
-          onPressCallback={onPress}
-          onShareCallback={onShare}
-        />
-      )
     // Livestream groups don't get a list; see `groupItems`.
     case 'livestream':
       return null
@@ -124,7 +122,7 @@ function MoreLink({
   remaining,
 }: {
   row: ActivityCardRow
-  type: Exclude<AtmosphereContent['type'], 'livestream'>
+  type: Exclude<AtmosphereContent['type'], 'livestream' | 'publication'>
   remaining: string[]
 }) {
   const {t: l} = useLingui()
@@ -147,14 +145,6 @@ function MoreLink({
       }),
       comment:
         'Below a list of someone’s photo galleries, opens the rest of them.',
-    }),
-    publication: l({
-      message: plural(count, {
-        one: '+# more publication',
-        other: '+# more publications',
-      }),
-      comment:
-        'Below a list of publications someone subscribed to, opens the rest of them.',
     }),
   }[type]
 
