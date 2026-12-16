@@ -7,7 +7,7 @@ import {useMutation} from '@tanstack/react-query'
 
 import {MOD_PROXY_SERVICE} from '#/lib/constants'
 import {logger} from '#/logger'
-import {useAppviewClient} from '#/state/session'
+import {useFirstPartyProxyClient} from '#/state/session'
 import {atoms as a, web} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
@@ -39,7 +39,7 @@ export function DialogInner({
   status: app.bsky.actor.defs.StatusView
 }) {
   const {_} = useLingui()
-  const client = useAppviewClient()
+  const client = useFirstPartyProxyClient()
   const [details, setDetails] = useState('')
 
   const {mutate, isPending} = useMutation({

@@ -55,6 +55,16 @@ export function dangerousGetPostShadow(post: app.bsky.feed.defs.PostView) {
   return shadows.get(post)
 }
 
+/**
+ * Non-reactive `usePostShadow`, for callbacks that read a post outside render.
+ */
+export function getShadowedPost(
+  post: app.bsky.feed.defs.PostView,
+): Shadow<app.bsky.feed.defs.PostView> | typeof POST_TOMBSTONE {
+  const shadow = shadows.get(post)
+  return shadow ? mergeShadow(post, shadow) : castAsShadow(post)
+}
+
 export function usePostShadow(
   post: app.bsky.feed.defs.PostView,
 ): Shadow<app.bsky.feed.defs.PostView> | typeof POST_TOMBSTONE {
