@@ -6,7 +6,7 @@ import {Trans} from '@lingui/react/macro'
 import {useMutation} from '@tanstack/react-query'
 
 import {MOD_PROXY_SERVICE} from '#/lib/constants'
-import {useAppviewClient, useSession} from '#/state/session'
+import {useFirstPartyProxyClient, useSession} from '#/state/session'
 import {atoms as a, useBreakpoints, web} from '#/alf'
 import {AgeAssuranceBadge} from '#/components/ageAssurance/AgeAssuranceBadge'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
@@ -42,7 +42,7 @@ function Inner({control}: {control: Dialog.DialogControlProps}) {
   const ax = useAnalytics()
   const {currentAccount} = useSession()
   const {gtPhone} = useBreakpoints()
-  const client = useAppviewClient()
+  const client = useFirstPartyProxyClient()
 
   const [details, setDetails] = useState('')
   const isInvalid = details.length > 1000
