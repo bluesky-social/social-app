@@ -3,22 +3,20 @@ import {QueryClient, QueryClientProvider, useQuery} from '@tanstack/react-query'
 import {act, renderHook, waitFor} from '@testing-library/react-native'
 
 import {useEnhancer} from '#/lib/enhance'
+import {type EnhanceActions, EnhanceActionsContext} from '#/lib/enhance/actions'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {updateProfileShadow} from '#/state/cache/profile-shadow'
 import {getEntityStore} from '#/state/entities'
 import {getFetchedAt} from '#/state/entities/fetchedAt'
-import {followProfile} from '#/state/queries/profile'
 import {type app} from '#/lexicons'
 
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => undefined,
 }))
-jest.mock('#/state/queries/post', () => ({}))
-jest.mock('#/state/queries/profile', () => ({
-  useProfileActionContext: () => ({}),
+
+const actions = {
   followProfile: jest.fn(() => Promise.resolve('at://follow')),
-  unfollowProfile: jest.fn(),
-}))
+} as unknown as EnhanceActions
 
 const FOLLOW = 'at://did:plc:me/app.bsky.graph.follow/1'
 
@@ -32,7 +30,9 @@ function setup(profiles: app.bsky.actor.defs.ProfileViewDetailed[]) {
   getEntityStore(queryClient)
   queryClient.setQueryData(['profiles'], profiles)
   const wrapper = ({children}: {children: React.ReactNode}) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <EnhanceActionsContext value={actions}>{children}</EnhanceActionsContext>
+    </QueryClientProvider>
   )
   const hook = renderHook(
     () => {
@@ -94,8 +94,7 @@ describe('useEnhancer', () => {
     // so a shadow hook given the enhanced profile releases the same fields
     expect(getFetchedAt(alice)).toBeDefined()
     await alice.follow({logContext: 'ProfileCard'})
-    expect(followProfile).toHaveBeenCalledWith(
-      {},
+    expect(actions.followProfile).toHaveBeenCalledWith(
       expect.objectContaining({did: 'did:plc:alice'}),
       {logContext: 'ProfileCard'},
     )

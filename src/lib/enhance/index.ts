@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef, useState, useSyncExternalStore} from 'react'
+import {useMemo, useState, useSyncExternalStore} from 'react'
 import {type ModerationOpts} from '@bsky/sdk/moderation'
 import {type InfiniteData} from '@tanstack/react-query'
 
@@ -12,9 +12,9 @@ import {castAsShadow} from '#/state/cache/types'
 import {type EntityStore, useEntityStore} from '#/state/entities'
 import {resolveShadow} from '#/state/entities/ShadowTable'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {useProfileActionContext} from '#/state/queries/profile'
 import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
+import {useEnhanceActions} from './actions'
 import {KeyTracker} from './KeyTracker'
 import {createEnhancedPost, type EnhancedPost} from './post'
 import {
@@ -55,11 +55,7 @@ export type Enhancer = {
 export function useEnhancer(): Enhancer {
   const store = useEntityStore()
   const moderationOpts = useModerationOpts()
-  const actionContext = useProfileActionContext()
-  const actions = useRef(actionContext)
-  useEffect(() => {
-    actions.current = actionContext
-  })
+  const actions = useEnhanceActions()
 
   const [tracker] = useState(() => new KeyTracker(store))
   const revision = useSyncExternalStore(tracker.subscribe, tracker.getRevision)

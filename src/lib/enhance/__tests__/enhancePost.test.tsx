@@ -7,21 +7,19 @@ import {
 import {act, renderHook, waitFor} from '@testing-library/react-native'
 
 import {useEnhancer} from '#/lib/enhance'
+import {type EnhanceActions, EnhanceActionsContext} from '#/lib/enhance/actions'
 import {updatePostShadow} from '#/state/cache/post-shadow'
 import {updateProfileShadow} from '#/state/cache/profile-shadow'
 import {getEntityStore} from '#/state/entities'
-import {likePost} from '#/state/queries/post'
 import {type app} from '#/lexicons'
 
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => undefined,
 }))
-jest.mock('#/state/queries/profile', () => ({
-  useProfileActionContext: () => ({}),
-}))
-jest.mock('#/state/queries/post', () => ({
+
+const actions = {
   likePost: jest.fn(() => Promise.resolve('at://like')),
-}))
+} as unknown as EnhanceActions
 
 const LIKE = 'at://did:plc:me/app.bsky.feed.like/1'
 
@@ -47,7 +45,9 @@ function setup(pages: Page[]) {
     pageParams: pages.map((_, i) => i),
   })
   const wrapper = ({children}: {children: React.ReactNode}) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}>
+      <EnhanceActionsContext value={actions}>{children}</EnhanceActionsContext>
+    </QueryClientProvider>
   )
   const hook = renderHook(
     () => {
@@ -122,8 +122,7 @@ describe('enhance.paginated.posts', () => {
     expect(spread.like).toBeUndefined()
 
     await post.like({logContext: 'Post'})
-    expect(likePost).toHaveBeenCalledWith(
-      {},
+    expect(actions.likePost).toHaveBeenCalledWith(
       expect.objectContaining({uri: postView(1).uri}),
       {logContext: 'Post'},
     )
