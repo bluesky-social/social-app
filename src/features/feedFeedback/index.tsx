@@ -7,11 +7,11 @@ import {
   useRef,
 } from 'react'
 import {AppState, type AppStateStatus} from 'react-native'
-import {AtUri, type AtUriString, type DidString} from '@atproto/syntax'
+import {type AtUriString, type DidString} from '@atproto/syntax'
 import throttle from 'lodash.throttle'
 
 import {
-  BSKY_FEED_OWNER_DIDS,
+  BSKY_FEEDGEN_DIDS,
   PROD_FEEDS,
   STAGING_FEEDS,
   TRENDING_DID,
@@ -190,7 +190,9 @@ export function useFeedFeedbackCore({
   const thirdPartyClient = useThirdPartyProxyClient()
   // only our own feed generators get the device and session IDs
   const client =
-    feedUri && isFirstPartyFeed(feedUri) ? firstPartyClient : thirdPartyClient
+    proxyDid && BSKY_FEEDGEN_DIDS.includes(proxyDid)
+      ? firstPartyClient
+      : thirdPartyClient
 
   const enabled = Boolean(isEnabled && feedUri && proxyDid)
   const feedDescriptor: FeedDescriptor | undefined = feedUri
@@ -429,17 +431,6 @@ export function isDiscoverFeed(feed?: FeedDescriptor) {
 
 export function isTrendingFeed(feed?: FeedDescriptor) {
   return !!feed && feed.startsWith(`feedgen|at://${TRENDING_DID}/`)
-}
-
-/** `feedUri` can come straight from server data, so a bad one must not throw. */
-function isFirstPartyFeed(feedUri: string) {
-  const feed: FeedDescriptor = `feedgen|${feedUri}`
-  if (isDiscoverFeed(feed) || isTrendingFeed(feed)) return true
-  try {
-    return BSKY_FEED_OWNER_DIDS.includes(new AtUri(feedUri).host)
-  } catch {
-    return false
-  }
 }
 
 function isInteractionAllowed(

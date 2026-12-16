@@ -57,7 +57,7 @@ jest.mock('#/state/queries/feed', () => ({
 const POST_URI = 'at://did:plc:author/app.bsky.feed.post/1'
 const THIRD_PARTY_FEED_URI = 'at://did:plc:someone/app.bsky.feed.generator/cats'
 
-const discover = feed(DISCOVER_FEED_URI, 'did:web:discover.test')
+const discover = feed(DISCOVER_FEED_URI, 'did:web:recs.bsky.app')
 const thirdParty = {
   ...feed(THIRD_PARTY_FEED_URI, 'did:web:cats.test'),
   acceptsInteractions: true,
@@ -93,7 +93,12 @@ function render(
  * Waits out the send throttle and returns the interactions that were sent to
  * the feed, or `[]` if nothing was.
  */
-function flush(feedInfo: FeedSourceFeedInfo = discover) {
+function flush(
+  feedInfo: FeedSourceFeedInfo = discover,
+  client: 'firstParty' | 'thirdParty' = feedInfo === thirdParty
+    ? 'thirdParty'
+    : 'firstParty',
+) {
   act(() => {
     jest.advanceTimersByTime(10e3)
   })
@@ -103,9 +108,7 @@ function flush(feedInfo: FeedSourceFeedInfo = discover) {
   expect(method).toBe(app.bsky.feed.sendInteractions)
   expect(input).toMatchObject({feed: feedInfo.uri})
   expect(options).toEqual({service: `${feedInfo.view?.did}#bsky_fg`})
-  expect(mockClientUsed).toHaveBeenCalledWith(
-    feedInfo === thirdParty ? 'thirdParty' : 'firstParty',
-  )
+  expect(mockClientUsed).toHaveBeenCalledWith(client)
   return (input as app.bsky.feed.sendInteractions.$InputBody).interactions
 }
 
@@ -283,33 +286,54 @@ describe('useFeedFeedbackCore', () => {
     ])
   })
 
+  const TRENDING_FEED = `at://${TRENDING_DID}/app.bsky.feed.generator/topic`
   it.each([
-    ['trending', `at://${TRENDING_DID}/app.bsky.feed.generator/topic`],
-    ['staging discover', STAGING_DEFAULT_FEED('whats-hot')],
-  ])('sends %s feedback through the first-party client', (_name, uri) => {
-    const {result} = renderHook(() =>
-      useFeedFeedbackCore({
-        feedUri: uri,
-        feedDid: 'did:web:feed.test',
-        enabled: true,
-        viewContext: 'feed',
-      }),
-    )
-    act(() =>
-      result.current.sendInteraction({
-        item: POST_URI,
-        event: 'app.bsky.feed.defs#requestMore',
-      }),
-    )
+    ['trending', TRENDING_FEED, 'did:web:recs.bsky.app', 'firstParty'],
+    [
+      'staging discover',
+      STAGING_DEFAULT_FEED('whats-hot'),
+      'did:web:discover.bsky.app',
+      'firstParty',
+    ],
+    [
+      '3p-hosted trending',
+      TRENDING_FEED,
+      'did:web:api.graze.social',
+      'thirdParty',
+    ],
+    [
+      '3p-hosted bsky.app',
+      PROD_DEFAULT_FEED('cats'),
+      'did:web:cats.test',
+      'thirdParty',
+    ],
+  ] as const)(
+    'sends %s feedback through the %s client',
+    (_name, uri, did, client) => {
+      const {result} = renderHook(() =>
+        useFeedFeedbackCore({
+          feedUri: uri,
+          feedDid: did,
+          enabled: true,
+          viewContext: 'feed',
+        }),
+      )
+      act(() =>
+        result.current.sendInteraction({
+          item: POST_URI,
+          event: 'app.bsky.feed.defs#requestMore',
+        }),
+      )
 
-    expect(flush(feed(uri, 'did:web:feed.test'))).toHaveLength(1)
-  })
+      expect(flush(feed(uri, did), client)).toHaveLength(1)
+    },
+  )
 
   it('sends non-post feedback without feed metadata', () => {
     const {result} = renderHook(() =>
       useFeedFeedbackCore({
         feedUri: DISCOVER_FEED_URI,
-        feedDid: 'did:web:discover.test',
+        feedDid: discover.view?.did,
         enabled: true,
         viewContext: 'feed',
       }),

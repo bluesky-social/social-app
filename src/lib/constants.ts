@@ -169,6 +169,19 @@ export const BSKY_FEED_OWNER_DIDS = [
 export const TRENDING_DID = 'did:plc:qrz3lhbyuxbeilrc6nekdqme'
 export const TRENDING_HANDLE = 'trending.bsky.app'
 
+/**
+ * Service DIDs of our own feed generators, mirroring the appview's
+ * `BSKY_FEEDGEN_DIDS` (bsky-infra `appview_bsky_feedgen_dids`). The appview
+ * only forwards `x-atproto-*` headers to these.
+ */
+export const BSKY_FEEDGEN_DIDS: string[] = [
+  'did:web:discover.bsky.app',
+  'did:web:recs.bsky.app',
+  'did:plc:vbhkj3ctoccyhckoktyfyrop', // staging
+  TRENDING_DID,
+  BSKY_APP_ACCOUNT_DID,
+]
+
 export const DISCOVER_FEED_URI =
   'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot'
 export const VIDEO_FEED_URI =
