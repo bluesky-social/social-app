@@ -5,7 +5,6 @@
       "type": "directory",
       "path": "./lexicons",
       "include": [
-        "app.bsky.actor.contentVisibilityDeclaration",
         "app.bsky.unspecced.*",
         "com.atproto.temp.checkHandleAvailability",
         "com.atproto.temp.checkSignupQueue"
@@ -347,8 +346,8 @@
   ],
   "resolutions": {
     "app.bsky.actor.contentVisibilityDeclaration": {
-      "uri": "file://./lexicons/app/bsky/actor/contentVisibilityDeclaration.json",
-      "cid": "bafyreicbu47btc3xv4udarblekcvccvbvbgqlrqfojeucewksm4enbcfle"
+      "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.actor.contentVisibilityDeclaration",
+      "cid": "bafyreibnzkz5tl472x5myzmu6sayin5qm2kj2bspxf7g57yqevyuco2kwm"
     },
     "app.bsky.actor.defs": {
       "uri": "at://did:plc:4v4y5r3lwsbtmsxhile2ljac/com.atproto.lexicon.schema/app.bsky.actor.defs",
