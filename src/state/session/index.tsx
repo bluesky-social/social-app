@@ -821,6 +821,32 @@ export function useChatClient(): Client {
 }
 
 /**
+ * Client for calls the PDS proxies to Bluesky services other than the appview
+ * and chat (moderation service, our feed generators). Pass `service` on every
+ * call. Logged out, calls throw `NotAuthenticatedError`.
+ */
+export function useFirstPartyProxyClient(): Client {
+  const bundle = useContext(BundleContext)
+  if (!bundle) {
+    throw Error('useFirstPartyProxyClient() must be below <SessionProvider>.')
+  }
+  return bundle.firstPartyProxyClient
+}
+
+/**
+ * Client for calls the PDS proxies to services anyone can run (labelers,
+ * third-party feed generators). Pass `service` on every call. Logged out,
+ * calls throw `NotAuthenticatedError`.
+ */
+export function useThirdPartyProxyClient(): Client {
+  const bundle = useContext(BundleContext)
+  if (!bundle) {
+    throw Error('useThirdPartyProxyClient() must be below <SessionProvider>.')
+  }
+  return bundle.thirdPartyProxyClient
+}
+
+/**
  * Account-host client for the active session, or `null` when logged out.
  */
 export function useMaybePdsClient(): Client | null {

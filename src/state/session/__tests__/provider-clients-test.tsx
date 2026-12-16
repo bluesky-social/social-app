@@ -75,7 +75,9 @@ import {type SessionApiContext} from '#/state/session/types'
 import {
   buildAppviewClient,
   buildChatClient,
+  buildFirstPartyProxyClient,
   buildPdsClient,
+  buildThirdPartyProxyClient,
   getUnauthenticatedThrowingClient,
 } from '../clients'
 import {type SessionBundle} from '../session-core'
@@ -104,6 +106,8 @@ function makeBundle(account: SessionAccount): SessionBundle {
     appviewClient: buildAppviewClient(session),
     pdsClient: buildPdsClient(session),
     chatClient: buildChatClient(session),
+    firstPartyProxyClient: buildFirstPartyProxyClient(session),
+    thirdPartyProxyClient: buildThirdPartyProxyClient(session),
     service: new URL(account.service),
   }
 }
