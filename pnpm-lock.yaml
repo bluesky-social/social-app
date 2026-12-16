@@ -173,7 +173,6 @@ overrides:
   psl: 1.9.0
   '@types/psl': 1.1.1
   react-native-screens: 4.31.0
-  '@bsky/sdk>@atproto/syntax': 0.8.0
   '@atproto/lex-data>unicode-segmenter': 0.17.3
 
 packageExtensionsChecksum: sha256-KbeCj471Qk3TA758q8nLPkiGCPDA0TX18iO/Coy89lo=
@@ -276,8 +275,8 @@ importers:
         specifier: 0.3.3
         version: 0.3.3(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@bsky/sdk':
-        specifier: 1.8.0
-        version: 1.8.0(@atproto/lex@0.8.3)
+        specifier: 2.0.0
+        version: 2.0.0(@atproto/lex@0.8.3)
       '@emoji-mart/data':
         specifier: ^1.2.1
         version: 1.2.1
@@ -915,24 +914,12 @@ packages:
     resolution: {integrity: sha512-T0GRnq5CGPuE1XtFFWbZfdP/sfB8hgcKlBVI/9K9z5pFm/9M6S/EhmGwZqI9wwSAOqXIQBBuHN+XQY+iCplJHQ==}
     engines: {node: '>=22'}
 
-  '@atproto-labs/handle-resolver@0.4.8':
-    resolution: {integrity: sha512-38I+j8Efs+cCgW/NX9RFKKu7qv/AF+FqxlKS8sWjXlNZSHQZqPj5cnKVQhSsJCs4ypPB84iKch8w4/STd33bLg==}
-    engines: {node: '>=22'}
-
   '@atproto-labs/pipe@0.2.5':
     resolution: {integrity: sha512-1R1nYs/nHmBcYa4yzTjk5H/46MF5nZm342Ha9kKQTOMp/fr2Yn67qD1pTXUS7L2Mx8AEf3m7Z/TTxRfnERLc8w==}
     engines: {node: '>=22'}
 
-  '@atproto-labs/simple-store-memory@0.2.6':
-    resolution: {integrity: sha512-DD1v7MEfYF3BAcEpMTTpzfBLWLoI2HuyBhku2YpjHoqPrRrhCtE1alkxfPHjtjJVIjuU/XNU0cF/wB3+5FiKsA==}
-    engines: {node: '>=22'}
-
   '@atproto-labs/simple-store-memory@0.2.7':
     resolution: {integrity: sha512-c3SLLf1ztfxdA8ZVtl1Kj47iSRIC/hzPqQHkDm+LOtN3b0znhugn9cIV/Ta6r9JgNBDUYNUAmRXAzRMy1w6JWA==}
-    engines: {node: '>=22'}
-
-  '@atproto-labs/simple-store@0.5.1':
-    resolution: {integrity: sha512-vfvoDhu6ds6BT3Pqe+d2/LBU1WpDRtt69y6zltlfMCoucPm82m1j50/Wb6xTvv+oZ+2j0JyZVXsmXQ12SWYQJg==}
     engines: {node: '>=22'}
 
   '@atproto-labs/simple-store@0.5.2':
@@ -949,10 +936,6 @@ packages:
 
   '@atproto/crypto@0.5.9':
     resolution: {integrity: sha512-R4ETpsqdMyumtNGM74YsYnGMeV6P1l+GyCOPw+WjZZmEMW+jKFerUpuN27xv6FHkZai+bJ+3+BDhKQCpO6r6PQ==}
-    engines: {node: '>=22'}
-
-  '@atproto/did@0.5.4':
-    resolution: {integrity: sha512-BlnwQ+obL+4ZA71KH/EzZ3TY+cpSxnLiUI85mjBJIQwvDF/oN2sQA18wIj9jpduviIt2b/cMtlJuzHjzBkfXvw==}
     engines: {node: '>=22'}
 
   '@atproto/did@0.5.7':
@@ -1868,11 +1851,11 @@ packages:
       react: '*'
       react-native: '*'
 
-  '@bsky/sdk@1.8.0':
-    resolution: {integrity: sha512-Mf0zyV8BD1zPfqg26wewvPW49ovyUVRmmEuDjJwe4QljUcJO7PIzpex8ucaPgp+ZGC3otbyHqWzjEfddPW6PKQ==}
+  '@bsky/sdk@2.0.0':
+    resolution: {integrity: sha512-mtlM8DUUfB7I/nQLFCTiNgJS/qAxWZT5LPr746P1SIqcLnfFi3ZrUYwwl0j4JLG9kpJAKc5uu9fRoIdU1eUyVA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
-      '@atproto/lex': ^0.3.0
+      '@atproto/lex': ^0.8.0
 
   '@clack/core@1.5.1':
     resolution: {integrity: sha512-iHTrHA8MtVuLl2TfZySmcKv1qO2PoyC9Z7pfSDozEuV5vtY3/wcOPKJXlqJ5Oq2Cx5DDGQGAMVx6HZfRRoVEbQ==}
@@ -9964,26 +9947,12 @@ snapshots:
       '@atproto/did': 0.5.7
       zod: 3.25.76
 
-  '@atproto-labs/handle-resolver@0.4.8':
-    dependencies:
-      '@atproto-labs/simple-store': 0.5.1
-      '@atproto-labs/simple-store-memory': 0.2.6
-      '@atproto/did': 0.5.4
-      zod: 3.25.76
-
   '@atproto-labs/pipe@0.2.5': {}
-
-  '@atproto-labs/simple-store-memory@0.2.6':
-    dependencies:
-      '@atproto-labs/simple-store': 0.5.1
-      lru-cache: 10.4.3
 
   '@atproto-labs/simple-store-memory@0.2.7':
     dependencies:
       '@atproto-labs/simple-store': 0.5.2
       lru-cache: 10.4.3
-
-  '@atproto-labs/simple-store@0.5.1': {}
 
   '@atproto-labs/simple-store@0.5.2': {}
 
@@ -10006,10 +9975,6 @@ snapshots:
       '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
       uint8arrays: 5.1.1
-
-  '@atproto/did@0.5.4':
-    dependencies:
-      zod: 3.25.76
 
   '@atproto/did@0.5.7':
     dependencies:
@@ -11190,9 +11155,9 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
 
-  '@bsky/sdk@1.8.0(@atproto/lex@0.8.3)':
+  '@bsky/sdk@2.0.0(@atproto/lex@0.8.3)':
     dependencies:
-      '@atproto-labs/handle-resolver': 0.4.8
+      '@atproto-labs/handle-resolver': 0.4.12
       '@atproto/lex': 0.8.3
       '@atproto/syntax': 0.8.0
       tlds: 1.261.0
