@@ -66,6 +66,93 @@ const stripSentryDebug = ({types}) => ({
   },
 })
 
+/**
+ * React Compiler inlines `Symbol.for("react.memo_cache_sentinel")` into every
+ * memo block, so each render pays a global lookup and a registry call per
+ * block. `Symbol.for` always returns the same symbol, so swap the calls for
+ * one module-level constant. React Compiler rewrites the file on Program
+ * enter, so its output is already in place when this visitor reaches it.
+ *
+ * @param {{types: typeof import('@babel/types')}} api
+ * @returns {import('@babel/core').PluginObj<import('@babel/core').PluginPass & {sentinels?: Map<string, import('@babel/types').Identifier>}>}
+ */
+const hoistCompilerSentinels = ({types: t}) => {
+  /** @type {Record<string, string>} */
+  const names = {
+    'react.memo_cache_sentinel': 'memoCacheSentinel',
+    'react.early_return_sentinel': 'earlyReturnSentinel',
+  }
+
+  return {
+    visitor: {
+      CallExpression(path, state) {
+        const {callee, arguments: args} = path.node
+        const [arg] = args
+        if (
+          args.length !== 1 ||
+          !t.isStringLiteral(arg) ||
+          !Object.hasOwn(names, arg.value) ||
+          !t.isMemberExpression(callee, {computed: false}) ||
+          !t.isIdentifier(callee.object, {name: 'Symbol'}) ||
+          !t.isIdentifier(callee.property, {name: 'for'}) ||
+          // Not hasBinding(), which counts builtin globals like Symbol.
+          path.scope.getBinding('Symbol') ||
+          // Module-level code runs once, and is where the constant lives.
+          !path.getFunctionParent() ||
+          /*
+           * Worklets are serialized for the UI runtime and can't capture
+           * module scope. The Worklets plugin serializes them on enter, so
+           * this only matters if plugin order changes.
+           */
+          path.findParent(
+            p =>
+              p.isFunction() &&
+              t.isBlockStatement(p.node.body) &&
+              p.node.body.directives.some(d => d.value.value === 'worklet'),
+          )
+        ) {
+          return
+        }
+
+        state.sentinels ??= new Map()
+        let id = state.sentinels.get(arg.value)
+        if (!id) {
+          id = path.scope
+            .getProgramParent()
+            .generateUidIdentifier(names[arg.value])
+          state.sentinels.set(arg.value, id)
+        }
+        path.replaceWith(t.cloneNode(id))
+      },
+      Program: {
+        exit(program, state) {
+          if (!state.sentinels) return
+          const declarations = program.unshiftContainer(
+            'body',
+            Array.from(state.sentinels, ([key, id]) =>
+              t.variableDeclaration('const', [
+                t.variableDeclarator(
+                  t.cloneNode(id),
+                  t.callExpression(
+                    t.memberExpression(
+                      t.identifier('Symbol'),
+                      t.identifier('for'),
+                    ),
+                    [t.stringLiteral(key)],
+                  ),
+                ),
+              ]),
+            ),
+          )
+          for (const declaration of declarations) {
+            program.scope.registerDeclaration(declaration)
+          }
+        },
+      },
+    },
+  }
+}
+
 const workletsPluginOptions = {
   bundleMode: true,
   strictGlobal: true, // optional, but recommended
@@ -93,6 +180,7 @@ module.exports = function (api) {
     plugins: [
       '@lingui/babel-plugin-lingui-macro',
       ['babel-plugin-react-compiler', {target: '19'}],
+      hoistCompilerSentinels,
       [
         'module-resolver',
         {
@@ -124,3 +212,5 @@ module.exports = function (api) {
     ],
   }
 }
+
+module.exports.hoistCompilerSentinels = hoistCompilerSentinels
