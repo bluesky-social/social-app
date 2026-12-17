@@ -5737,12 +5737,16 @@ msgstr ""
 msgid "Either the creator of this list has blocked you or you have blocked the creator."
 msgstr ""
 
-#. Share target that opens the email app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:195
 #: src/screens/Settings/AccountSettings.tsx:69
 #: src/screens/Signup/StepInfo/index.tsx:237
 msgid "Email"
 msgstr ""
+
+#. Share target that opens the email app, i.e. “send by email”, not “email address”
+#: src/components/ShareDialog/SharePlatformIcon.tsx:196
+msgctxt "share target"
+msgid "Email"
+msgstr "Email"
 
 #: src/screens/Settings/components/DisableEmail2FADialog.tsx:69
 msgctxt "toast"
@@ -9378,11 +9382,15 @@ msgstr "Message is too long ({graphemeCount}/{MAX_DM_GRAPHEME_LENGTH})"
 msgid "Message options"
 msgstr ""
 
-#. Share target that opens the iPhone’s Messages app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:185
 #: src/Navigation.tsx:975
 msgid "Messages"
 msgstr ""
+
+#. Share target that opens the iPhone’s Messages app
+#: src/components/ShareDialog/SharePlatformIcon.tsx:185
+msgctxt "share target"
+msgid "Messages"
+msgstr "Messages"
 
 #: src/components/dms/MessageItem.tsx:751
 msgid "Messages from this person are hidden while they are blocking you."
@@ -14408,7 +14416,7 @@ msgid "Smaller"
 msgstr ""
 
 #. Share target on Android that opens the phone’s text messaging app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:189
+#: src/components/ShareDialog/SharePlatformIcon.tsx:190
 msgid "SMS"
 msgstr "SMS"
 
