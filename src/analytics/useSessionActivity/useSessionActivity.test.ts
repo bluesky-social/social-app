@@ -285,12 +285,12 @@ it.each([
 })
 
 it('rotates before RN Web PressResponder handles a click-only activation', () => {
-  const PressResponder = jest.requireActual<
-    new (config: {onPress: () => void; onPressStart: () => void}) => {
+  const PressResponder = jest.requireActual<{
+    default: new (config: {onPress: () => void; onPressStart: () => void}) => {
       getEventHandlers(): {onClick: (event: MouseEvent) => void}
       reset(): void
     }
-  >('react-native-web/dist/cjs/modules/usePressEvents/PressResponder')
+  }>('react-native-web/dist/modules/usePressEvents/PressResponder.js').default
   cleanup = observeSessionActivity()
   const snapshots = [{sessionId: getSessionId()}]
   const onPressStart = jest.fn()

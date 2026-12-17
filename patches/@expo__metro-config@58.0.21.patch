@@ -1,0 +1,99 @@
+diff --git a/build/transform-worker/noxcturnal/plugins/react-native-web.js b/build/transform-worker/noxcturnal/plugins/react-native-web.js
+index 01a65574c7e3778c3d7dd9d30d8300098ea6836e..e6ed400bcbfa9a2ccb0978c1745d54000bc36db0 100644
+--- a/build/transform-worker/noxcturnal/plugins/react-native-web.js
++++ b/build/transform-worker/noxcturnal/plugins/react-native-web.js
+@@ -16,9 +16,9 @@ const REACT_NATIVE_WEB_EXPORTS = new Set([
+     'AppRegistry',
+     'AppState',
+     'Appearance',
++    'AssetRegistry',
+     'BackHandler',
+     'Button',
+-    'CheckBox',
+     'Clipboard',
+     'DeviceEventEmitter',
+     'Dimensions',
+@@ -28,7 +28,6 @@ const REACT_NATIVE_WEB_EXPORTS = new Set([
+     'Image',
+     'ImageBackground',
+     'InputAccessoryView',
+-    'InteractionManager',
+     'Keyboard',
+     'KeyboardAvoidingView',
+     'LayoutAnimation',
+@@ -38,11 +37,10 @@ const REACT_NATIVE_WEB_EXPORTS = new Set([
+     'NativeEventEmitter',
+     'NativeModules',
+     'PanResponder',
+-    'Picker',
+     'PixelRatio',
+     'Platform',
++    'PlatformColor',
+     'Pressable',
+-    'ProgressBar',
+     'RefreshControl',
+     'SafeAreaView',
+     'ScrollView',
+@@ -53,7 +51,6 @@ const REACT_NATIVE_WEB_EXPORTS = new Set([
+     'Switch',
+     'Text',
+     'TextInput',
+-    'Touchable',
+     'TouchableHighlight',
+     'TouchableNativeFeedback',
+     'TouchableOpacity',
+@@ -62,12 +59,14 @@ const REACT_NATIVE_WEB_EXPORTS = new Set([
+     'Vibration',
+     'View',
+     'VirtualizedList',
+-    'YellowBox',
+     'createElement',
+     'findNodeHandle',
+     'processColor',
+     'render',
+     'unmountComponentAtNode',
++    'useAnimatedColor',
++    'useAnimatedValue',
++    'useAnimatedValueXY',
+     'useColorScheme',
+     'useLocaleContext',
+     'useWindowDimensions'
+@@ -105,9 +104,9 @@ function createReactNativeWebPlugin(nox) {
+                         if (location) {
+                             return `import ${String(specifier.node.local)} from ${JSON.stringify(location)};`;
+                         }
+-                        return `import { ${specifier.sourceText()} } from "react-native-web/dist/index";`;
++                        return `import { ${specifier.sourceText()} } from "react-native-web/dist/index.js";`;
+                     }
+-                    return `import ${specifier.sourceText()} from "react-native-web/dist/index";`;
++                    return `import ${specifier.sourceText()} from "react-native-web/dist/index.js";`;
+                 }));
+             }),
+             nox.defineVisitor('ExportNamedDeclaration', {
+@@ -131,7 +130,7 @@ function createReactNativeWebPlugin(nox) {
+                     const local = String(specifier.node.local);
+                     const exported = String(specifier.node.exported);
+                     const location = reactNativeWebLocation(local);
+-                    return location ? `export { default as ${exported} } from ${JSON.stringify(location)};` : `export { ${specifier.sourceText()} } from "react-native-web/dist/index";`;
++                    return location ? `export { default as ${exported} } from ${JSON.stringify(location)};` : `export { ${specifier.sourceText()} } from "react-native-web/dist/index.js";`;
+                 }));
+             }),
+             nox.defineVisitor('VariableDeclaration', {
+@@ -190,7 +189,7 @@ function createReactNativeWebPlugin(nox) {
+                         continue;
+                     }
+                     if (id.node.type === 'Identifier') {
+-                        replacements.push(`${kind} ${String(id.node.name)} = require("react-native-web/dist/index");`);
++                        replacements.push(`${kind} ${String(id.node.name)} = require("react-native-web/dist/index.js");`);
+                         changed = true;
+                         continue;
+                     }
+@@ -238,7 +237,7 @@ function createReactNativeWebPlugin(nox) {
+                             if (index > 0) parts.push(', ');
+                             parts.push(property);
+                         }
+-                        parts.push(' } = require("react-native-web/dist/index");');
++                        parts.push(' } = require("react-native-web/dist/index.js");');
+                         replacements.push({
+                             kind: 'composite',
+                             parts

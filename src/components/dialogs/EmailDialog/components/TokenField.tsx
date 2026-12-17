@@ -23,7 +23,7 @@ export function TokenField({
   autoFocus,
   autoComplete = 'off',
   returnKeyType,
-  blurOnSubmit,
+  submitBehavior,
   accessibilityHint,
   editable,
   isInvalid = false,
@@ -39,7 +39,7 @@ export function TokenField({
   | 'autoFocus'
   | 'autoComplete'
   | 'returnKeyType'
-  | 'blurOnSubmit'
+  | 'submitBehavior'
   | 'accessibilityHint'
   | 'editable'
   | 'value'
@@ -65,7 +65,7 @@ export function TokenField({
           spellCheck={false}
           keyboardType={IS_ANDROID ? 'visible-password' : 'ascii-capable'}
           autoFocus={autoFocus}
-          blurOnSubmit={blurOnSubmit}
+          submitBehavior={submitBehavior}
           editable={editable}
           isInvalid={isInvalid}
           label={l`Confirmation code`}

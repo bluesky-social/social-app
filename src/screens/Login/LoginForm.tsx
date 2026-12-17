@@ -328,7 +328,7 @@ export const LoginForm = ({
             onSubmitEditing={() => {
               passwordRef.current?.focus()
             }}
-            blurOnSubmit={false} // prevents flickering due to onSubmitEditing going to next field
+            submitBehavior="submit" // prevents flickering due to onSubmitEditing going to next field
             editable={!isProcessing}
             accessibilityHint={l`Enter the username or email address you used when you created your account`}
           />
@@ -376,7 +376,7 @@ export const LoginForm = ({
             if (errorField) setErrorField('none')
           }}
           onSubmitEditing={() => void onPressNext()}
-          blurOnSubmit={false} // HACK: https://github.com/facebook/react-native/issues/21911#issuecomment-558343069 Keyboard blur behavior is now handled in onSubmitEditing
+          submitBehavior="submit" // HACK: https://github.com/facebook/react-native/issues/21911#issuecomment-558343069 Keyboard blur behavior is now handled in onSubmitEditing
           editable={!isProcessing}
           accessibilityHint={l`Enter your password`}
           onLayout={
@@ -425,7 +425,7 @@ export const LoginForm = ({
             autoFocus
             autoComplete="one-time-code"
             returnKeyType="done"
-            blurOnSubmit={false} // prevents flickering due to onSubmitEditing going to next field
+            submitBehavior="submit" // prevents flickering due to onSubmitEditing going to next field
             value={authFactorToken}
             onChangeText={text => {
               setAuthFactorToken(text)
