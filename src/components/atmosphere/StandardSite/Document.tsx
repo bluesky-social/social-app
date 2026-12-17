@@ -38,8 +38,6 @@ const COMPACT_ACTION_ROW_PADDING = [a.px_lg, a.pt_sm, a.pb_md]
 const THUMBNAIL_SIZE = 96
 /** A banner standing in for an article's image is half its height. */
 const BANNER_ASPECT_RATIO = CARD_ASPECT_RATIO * 2
-/** How much the card's background washes out a banner, so it reads as decoration. */
-const BANNER_OVERLAY_OPACITY = 0.6
 
 /**
  * People the viewer follows who recommended the document within the same
@@ -81,8 +79,6 @@ export function Document({
 }: DocumentProps) {
   const {t: l} = useLingui()
   const t = useTheme()
-  // Darkens the author's banner the same way in every theme.
-  const darkTheme = useTheme('dark')
   const haptics = useHaptics()
   const moderationOpts = useModerationOpts()
   const {hovered, hoverProps} = useCardHover()
@@ -184,18 +180,6 @@ export function Document({
                 useAppleWebpCodec
                 style={[a.w_full, a.h_full]}
               />
-              {banner && (
-                <View
-                  style={[
-                    a.absolute,
-                    a.inset_0,
-                    {
-                      backgroundColor: darkTheme.palette.contrast_25,
-                      opacity: BANNER_OVERLAY_OPACITY,
-                    },
-                  ]}
-                />
-              )}
             </View>
           )}
           {(!!view.publisher ||
