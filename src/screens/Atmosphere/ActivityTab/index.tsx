@@ -274,6 +274,12 @@ function RecommendedHeader({
       testID="activityFeedRecommendedHeader"
       title={l`Recommended for you`}
       subtitle={caughtUp ? l`You’re all caught up` : undefined}
+      description={l({
+        message:
+          'Your Atmosphere activity feed is based on who you follow. Follow people active in the Atmosphere to see their content here!',
+        comment:
+          'Under the “Recommended for you” heading in the Activity feed, which follows the viewer’s activity.',
+      })}
       divider={divider}
     />
   )

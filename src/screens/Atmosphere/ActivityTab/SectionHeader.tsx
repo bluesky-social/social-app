@@ -7,12 +7,15 @@ import {Text} from '#/components/Typography'
 export function SectionHeader({
   title,
   subtitle,
+  description,
   divider,
   testID,
 }: {
   title: string
   /** Above the title, in smaller text. */
   subtitle?: string
+  /** Below the title, explaining what follows. */
+  description?: string
   /**
    * Whether to separate it from the row above with a border. Not needed for
    * the first row, or below a row with its own border.
@@ -41,6 +44,17 @@ export function SectionHeader({
       <Text role="heading" style={[a.text_xl, a.font_bold, t.atoms.text]}>
         {title}
       </Text>
+      {description && (
+        <Text
+          style={[
+            a.pt_xs,
+            a.text_sm,
+            a.leading_snug,
+            t.atoms.text_contrast_medium,
+          ]}>
+          {description}
+        </Text>
+      )}
     </View>
   )
 }
