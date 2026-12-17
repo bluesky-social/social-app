@@ -2,11 +2,14 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
+import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
 import {
   type AtmosphereFeedback,
   AtmosphereFeedbackProvider,
 } from '#/screens/Atmosphere/feedback'
+import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
+import {type app} from '#/lexicons'
 import {ActivityRow} from '../components/ActivityRow'
 import {
   type ActivityRow as ActivityRowModel,
@@ -333,6 +336,59 @@ describe('ActivityRow', () => {
       }),
     )
     expectHeader('Eric published 3 articles', 'pckt')
+  })
+
+  describe.each([
+    [NSID.document, article(), 'published 3 articles'],
+    [NSID.recommend, article(), 'recommended 3 articles'],
+    [NSID.subscription, publication(), 'subscribed to 3 publications'],
+    [NSID.gallery, gallery(), 'posted 3 galleries'],
+  ])('a %s actor group', (collection, view, sentence) => {
+    it('links its count to every item in the group, and logs it', () => {
+      const row = rowOf(actorGroup({actor: eric, collection, view, count: 3}))
+      if (row.kind !== 'card') throw new Error('Expected a card')
+      render(
+        <I18nProvider i18n={i18n}>
+          <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
+            <ActivityRow row={row} position={0} />
+          </AtmosphereMetricsScope>
+        </I18nProvider>,
+      )
+      expect(screen.getByText(`Eric ${sentence}`)).toBeTruthy()
+      const link = screen.getByTestId('activityGroupLink')
+      expect(link).toHaveTextContent(sentence.split(' ').slice(-2).join(' '))
+      expect(row.subjectUris).toHaveLength(3)
+      expect(link.props.accessibilityValue).toEqual({
+        text: makeActivityListLink(row.subjectUris!),
+      })
+      fireEvent.press(link)
+      expect(mockMetric).toHaveBeenCalledWith('atmosphere:activity:viewAll', {
+        tab: 'combined',
+        surface: 'tab',
+        subjectCount: 3,
+        collection,
+        source: 'sentence',
+      })
+    })
+
+    it('doesn’t link the count of one item', () => {
+      const entry = actorGroup({
+        actor: eric,
+        collection,
+        view,
+        count: 2,
+      }) as app.bsky.unspecced.getAtmosphereTimelineV2.ActivityActorGroup
+      // Two activities on the same item, e.g. a recommend redone.
+      const subject = entry.activities[0].subject
+      renderEntry({
+        ...entry,
+        activities: entry.activities.map(a => ({...a, subject})),
+      } as TimelineEntry)
+      expect(
+        screen.getByText(`Eric ${sentence.replace('3', '2')}`),
+      ).toBeTruthy()
+      expect(screen.queryByTestId('activityGroupLink')).toBeNull()
+    })
   })
 
   it('shows only the time for an unrecognized publisher', () => {

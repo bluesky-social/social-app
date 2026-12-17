@@ -6,12 +6,13 @@ import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
 import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {Document} from '#/components/atmosphere/StandardSite/Document'
+import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import {ActivityGroupList} from '../components/ActivityGroupList'
+import {getActivityGroupLayout} from '../groupLayout'
 import {type TimelineEntry, toActivityRows} from '../rows'
 import {
   actorGroup,
-  article,
   eric,
   gallery,
   label,
@@ -25,7 +26,7 @@ const mockMetric = jest.fn()
 const mockTap = jest.fn()
 
 jest.mock('#/features/feedFeedback', () => ({useFeedFeedbackCore: jest.fn()}))
-// Masks blurred cards; the row for publications leaves them out instead.
+// Masks blurred cards; the "more" row leaves them out instead.
 jest.mock('../components/ActivityContentHider', () => ({
   ActivityContentHider: ({children}: {children: React.ReactNode}) => children,
 }))
@@ -80,6 +81,13 @@ jest.mock('#/components/Link', () => {
 jest.mock('#/components/atmosphere/StandardSite/Document', () => ({
   Document: jest.fn(() => null),
 }))
+jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => ({
+  PublicationCard: jest.fn(() => null),
+}))
+jest.mock('expo-image', () => ({Image: jest.fn(() => null)}))
+jest.mock('#/components/MediaInsetBorder', () => ({
+  MediaInsetBorder: () => null,
+}))
 jest.mock('#/components/atmosphere/PhotoCard', () => ({
   PhotoCard: jest.fn(() => null),
 }))
@@ -109,13 +117,14 @@ function named(title: string) {
 /** Renders the list for an actor group, and returns its row and items. */
 function renderGroup(entry: TimelineEntry) {
   const [row] = toActivityRows(page([entry]), 0, moderationOpts)
-  if (row.kind !== 'card' || !row.groupItems) {
+  const layout = row.kind === 'card' && getActivityGroupLayout(row)
+  if (row.kind !== 'card' || !row.groupItems || !layout) {
     throw new Error('expected a group')
   }
   render(
     <I18nProvider i18n={i18n}>
       <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
-        <ActivityGroupList row={row} groupItems={row.groupItems} position={0} />
+        <ActivityGroupList row={row} layout={layout} position={0} />
       </AtmosphereMetricsScope>
     </I18nProvider>,
   )
@@ -138,6 +147,7 @@ describe('ActivityGroupList', () => {
         count: 7,
       }),
     )
+    expect(PublicationCard).not.toHaveBeenCalled()
     expect(screen.getByTestId('activityGroupListTitle').props.children).toBe(
       '6 more publications',
     )
@@ -156,25 +166,7 @@ describe('ActivityGroupList', () => {
     })
   })
 
-  it('names the only other publication without counting more', () => {
-    const {rest} = renderGroup(
-      actorGroup({
-        actor: eric,
-        collection: NSID.subscription,
-        view: named('Alpha'),
-        moreViews: [named('Beta')],
-        count: 2,
-      }),
-    )
-    expect(screen.getByTestId('activityGroupListTitle').props.children).toBe(
-      '1 more publication',
-    )
-    expect(screen.getByTestId('activityGroupListNames').props.children).toBe(
-      rest[0].content.view.title,
-    )
-  })
-
-  it('counts a blurred publication, but doesn’t name or show it', () => {
+  it('counts a blurred item, but doesn’t name or show it', () => {
     renderGroup(
       actorGroup({
         actor: eric,
@@ -196,89 +188,42 @@ describe('ActivityGroupList', () => {
     expect(PublicationIcon).toHaveBeenCalledTimes(1)
   })
 
-  it('lists articles with an image as cards, and one row for the others', () => {
-    const {rest} = renderGroup(
-      actorGroup({
-        actor: eric,
-        collection: NSID.document,
-        view: article('a.pckt.blog', {image: 'https://cdn.example.com/a.jpg'}),
-        moreViews: [
-          article('b.pckt.blog', {
-            title: 'Pictured',
-            image: 'https://cdn.example.com/b.jpg',
-          }),
-          article('c.pckt.blog', {title: 'Plain'}),
-          article('d.pckt.blog', {title: 'Plainer'}),
-        ],
-        count: 5,
-      }),
-    )
-    expect(Document).toHaveBeenCalledTimes(1)
-    expect(jest.mocked(Document).mock.calls[0][0]).toMatchObject({
-      variant: 'compact',
-      view: {title: 'Pictured'},
-    })
-    // Two hydrated text-only articles, and one that isn't hydrated.
-    expect(screen.getByTestId('activityGroupListTitle').props.children).toBe(
-      '3 more articles',
-    )
-    const plain = rest
-      .map(item => item.content.view.title)
-      .filter(title => title !== 'Pictured')
-    expect(screen.getByTestId('activityGroupListNames').props.children).toBe(
-      `${plain[0]}, ${plain[1]} and 1 more`,
-    )
-    expect(PublicationIcon).toHaveBeenCalledTimes(2)
-  })
-
-  it('shows the icon of a publication the articles share once', () => {
-    const publisher = {...publication(), uri: 'https://blog.test' as const}
+  it('shows the only other publication as a compact card', () => {
     renderGroup(
       actorGroup({
         actor: eric,
-        collection: NSID.document,
-        view: article('a.pckt.blog'),
-        moreViews: [
-          article('b.pckt.blog', {publisher}),
-          article('c.pckt.blog', {publisher}),
-        ],
-        count: 3,
-      }),
-    )
-    expect(PublicationIcon).toHaveBeenCalledTimes(1)
-  })
-
-  it('lists only cards when every other article has an image', () => {
-    renderGroup(
-      actorGroup({
-        actor: eric,
-        collection: NSID.document,
-        view: article('a.pckt.blog', {image: 'https://cdn.example.com/a.jpg'}),
-        moreViews: [
-          article('b.pckt.blog', {image: 'https://cdn.example.com/b.jpg'}),
-        ],
+        collection: NSID.subscription,
+        view: named('Alpha'),
+        moreViews: [named('Beta')],
         count: 2,
       }),
     )
-    expect(Document).toHaveBeenCalledTimes(1)
-    expect(screen.queryByTestId('activityGroupListMore')).toBeNull()
+    expect(jest.mocked(PublicationCard).mock.calls[0][0]).toMatchObject({
+      variant: 'compact',
+      view: {title: 'Beta'},
+    })
+    expect(screen.queryByTestId('activityGroupMore')).toBeNull()
   })
 
-  it('keeps compact cards for galleries', () => {
+  it('shows a compact gallery, then a row with photos for the rest', () => {
     renderGroup(
       actorGroup({
         actor: eric,
         collection: NSID.gallery,
         view: gallery(),
-        moreViews: [gallery()],
-        count: 2,
+        moreViews: [gallery(), gallery()],
+        count: 5,
       }),
     )
     expect(PhotoCard).toHaveBeenCalledTimes(1)
-    expect(screen.queryByTestId('activityGroupListTitle')).toBeNull()
+    expect(Document).not.toHaveBeenCalled()
+    expect(screen.getByTestId('activityGroupListTitle').props.children).toBe(
+      '3 more galleries',
+    )
+    expect(screen.getByTestId('activityGroupListImages')).toBeTruthy()
   })
 
-  it('logs opening the rest of the publications', () => {
+  it('logs opening the rest of the group', () => {
     renderGroup(
       actorGroup({
         actor: eric,

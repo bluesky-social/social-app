@@ -1,4 +1,5 @@
 import {View} from 'react-native'
+import {Image} from 'expo-image'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
@@ -12,56 +13,33 @@ import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
 import {Link} from '#/components/Link'
+import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {type app} from '#/lexicons'
-import {type ActivityCardRow, type ActivityGroupItem} from '../rows'
+import {getMoreRowImages, type MoreRowImage} from '../../moreRowImages'
+import {type ActivityCardRow, type ActivityGroupItem} from '../../rows'
 
-/** How many icons the row shows. */
-const MAX_ICONS = 3
 /** How many of its items the row names. */
 const MAX_NAMES = 2
-const ICON_SIZE = 36
-const ICON_OVERLAP = 12
-/** Sets each icon apart from the one it overlaps. */
-const ICON_RING = 2
-
-type Publication = app.bsky.embed.external.ViewArticlePublication
-
-/** The publication whose icon stands for an item: itself, or an article's. */
-function getPublication({uri, content}: ActivityGroupItem) {
-  switch (content.type) {
-    case 'publication':
-      return {uri, view: content.view}
-    case 'article':
-      return content.view.publisher && {uri, view: content.view.publisher}
-    case 'gallery':
-    case 'livestream':
-      return undefined
-  }
-}
-
-/** The picture `PublicationIcon` ends up showing for a publication. */
-function getPicture(view: Publication) {
-  return view.logo ?? getPublicationAuthor(view)?.avatar ?? view.uri
-}
+const IMAGE_SIZE = 36
+const IMAGE_OVERLAP = 12
+/** Sets each image apart from the one it overlaps. */
+const IMAGE_RING = 2
 
 /**
- * Part of an actor group, below its cards: one row that counts the items it
- * stands for, shows and names a few of them, and opens them all.
+ * Part of an actor group, below its compact cards: one row that counts the
+ * items it stands for, shows and names a few of them, and opens them all.
  */
-export function ActivityGroupMore({
+export function MoreRow({
   row,
-  type,
-  items,
   uris,
+  items,
 }: {
   row: ActivityCardRow
-  type: 'article' | 'publication'
-  /** The hydrated items the row stands for, which it can show and name. */
-  items: ActivityGroupItem[]
   /** Every subject the row opens. Only some are hydrated, as `items`. */
   uris: string[]
+  /** The drawable items the row stands for, which it can show and name. */
+  items: ActivityGroupItem[]
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -75,26 +53,15 @@ export function ActivityGroupMore({
   } = useInteractionState()
 
   const count = uris.length
-  if (!count) return null
-
+  const images = getMoreRowImages(items)
   // The row has no mask to click through, so it leaves blurred items out.
-  const visible = items.filter(item => !item.moderation.blur)
-  // Articles share their publication's icon; show each picture once.
-  const pictures = new Set<string>()
-  const icons = visible
-    .flatMap(item => getPublication(item) ?? [])
-    .filter(publication => {
-      const picture = getPicture(publication.view)
-      if (pictures.has(picture)) return false
-      pictures.add(picture)
-      return true
-    })
-    .slice(0, MAX_ICONS)
-  const names = visible
+  const names = items
+    .filter(item => !item.moderation.blur)
     .map(item => item.content.view.title.trim())
     .filter(Boolean)
     .slice(0, MAX_NAMES)
 
+  // A group is all one collection, so all one type.
   const title = {
     article: l({
       message: plural(count, {
@@ -111,7 +78,17 @@ export function ActivityGroupMore({
       comment:
         'Below one of the publications someone subscribed to, opens the rest of them.',
     }),
-  }[type]
+    gallery: l({
+      message: plural(count, {
+        one: '# more gallery',
+        other: '# more galleries',
+      }),
+      comment:
+        'Below a few of someone’s photo galleries, opens the rest of them.',
+    }),
+    // Livestreams only show in the live now row.
+    livestream: '',
+  }[row.content.type]
 
   const list = names.join(', ')
   const unnamed = count - names.length
@@ -123,7 +100,7 @@ export function ActivityGroupMore({
             other: `${list} and # more`,
           }),
           comment:
-            'Names a few articles or publications in a list, then counts the others, e.g. “Lab Notes, The Tropopause and 4 more”.',
+            'Names a few articles, publications or galleries in a list, then counts the others, e.g. “Lab Notes, The Tropopause and 4 more”.',
         })
       : list
 
@@ -163,7 +140,7 @@ export function ActivityGroupMore({
           a.py_md,
           a.px_lg,
         ]}>
-        {icons.length > 0 && <Icons publications={icons} />}
+        {images.length > 0 && <ImageStack images={images} />}
         <View style={[a.flex_1, a.gap_2xs]}>
           <Text
             testID="activityGroupListTitle"
@@ -187,36 +164,50 @@ export function ActivityGroupMore({
   )
 }
 
-/** Overlapping publication icons, the first on top, as in `AvatarStack`. */
-function Icons({
-  publications,
-}: {
-  publications: {uri: string; view: Publication}[]
-}) {
+/** Overlapping rounded-square images, the first on top, as in `AvatarStack`. */
+function ImageStack({images}: {images: MoreRowImage[]}) {
   const t = useTheme()
   return (
     <View
-      testID="activityGroupListIcons"
-      // Lines the first icon up with the card's padding, not its ring.
-      style={[a.flex_row, a.align_center, {marginLeft: -ICON_RING}]}>
-      {publications.map(({uri, view}, i) => (
+      testID="activityGroupListImages"
+      // Lines the first image up with the card's padding, not its ring.
+      style={[a.flex_row, a.align_center, {marginLeft: -IMAGE_RING}]}>
+      {images.map((image, i) => (
         <View
-          key={uri}
+          key={image.key}
           style={[
             {
-              marginLeft: i ? -ICON_OVERLAP : 0,
-              borderWidth: ICON_RING,
-              borderRadius: a.rounded_sm.borderRadius + ICON_RING,
+              marginLeft: i ? -IMAGE_OVERLAP : 0,
+              borderWidth: IMAGE_RING,
+              borderRadius: a.rounded_sm.borderRadius + IMAGE_RING,
               // Close to the card's tinted background.
               borderColor: t.atoms.bg_contrast_25.backgroundColor,
-              zIndex: publications.length - i,
+              zIndex: images.length - i,
             },
           ]}>
-          <PublicationIcon
-            view={view}
-            size={ICON_SIZE}
-            author={getPublicationAuthor(view)}
-          />
+          {image.type === 'publication' ? (
+            <PublicationIcon
+              view={image.view}
+              size={IMAGE_SIZE}
+              author={getPublicationAuthor(image.view)}
+            />
+          ) : (
+            <View
+              style={[
+                a.rounded_sm,
+                a.overflow_hidden,
+                t.atoms.bg_contrast_25,
+                {width: IMAGE_SIZE, height: IMAGE_SIZE},
+              ]}>
+              <Image
+                source={{uri: image.uri}}
+                contentFit="cover"
+                accessibilityIgnoresInvertColors
+                style={[a.w_full, a.h_full]}
+              />
+              <MediaInsetBorder opaque style={[a.rounded_sm]} />
+            </View>
+          )}
         </View>
       ))}
     </View>

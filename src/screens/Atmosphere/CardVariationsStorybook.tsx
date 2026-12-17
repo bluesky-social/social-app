@@ -10,6 +10,7 @@ import {
   ActivityContentCard,
   ActivityRow,
 } from '#/screens/Atmosphere/activity/components/ActivityRow'
+import {getActivityGroupLayout} from '#/screens/Atmosphere/activity/groupLayout'
 import {type ActivityCardRow} from '#/screens/Atmosphere/activity/rows'
 import {useRecommendedPublicationsQuery} from '#/screens/Atmosphere/ActivityTab/interstitials/useRecommendedPublicationsQuery'
 import {LiveNowRow} from '#/screens/Atmosphere/ActivityTab/LiveNowRow'
@@ -199,7 +200,7 @@ function rowTags(row: ActivityCardRow): Tags {
   const tags = [COLLECTION_LABELS[row.collection]]
   if (row.grouping === 'actorGroup') tags.push('one person, several items')
   if (row.grouping === 'subjectGroup') tags.push('several people, one item')
-  if (row.groupItems) tags.push('list below')
+  if (getActivityGroupLayout(row)) tags.push('list below')
   const details: string[] = []
   if (row.otherActorCount) details.push('“and others”')
   if (row.moderation.blur) details.push('content warning')

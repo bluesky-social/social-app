@@ -1799,17 +1799,18 @@ export type Events = {
     /** Streams in the row when it was first shown. */
     streamCount: number
   }
-  /** The user opened the rest of an actor group in the activity list. */
+  /** The user opened an actor group's items in the activity list. */
   'atmosphere:activity:viewAll': AtmosphereMetricContext & {
     /** How many items the list opens. */
     subjectCount: number
     collection: string
     /**
-     * - `moreLink`: the "+N more galleries" link below a gallery group.
-     * - `moreRow`: the "N more articles" or "N more publications" row below
-     *   an article or publication group.
+     * - `sentence`: the count in the header sentence, e.g. "8 articles",
+     *   which opens every item in the group.
+     * - `moreRow`: the "N more articles", "N more publications" or "N more
+     *   galleries" row below the group's cards, which opens the rest.
      */
-    source: 'moreLink' | 'moreRow'
+    source: 'sentence' | 'moreRow'
   }
 
   'geo:debug': {}

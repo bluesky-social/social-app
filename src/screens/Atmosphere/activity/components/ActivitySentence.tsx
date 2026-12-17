@@ -1,5 +1,10 @@
-import {Plural, Trans} from '@lingui/react/macro'
+import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
+import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
+import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
+import {atoms as a, useTheme} from '#/alf'
+import {InlineLinkText} from '#/components/Link'
+import {useAnalytics} from '#/analytics'
 import {place, site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
 
@@ -29,7 +34,9 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} published{' '}
-          <Plural value={count} one="# article" other="# articles" />
+          <ContentCount row={row}>
+            <Plural value={count} one="# article" other="# articles" />
+          </ContentCount>
         </Trans>
       ) : (
         <Trans>{actor} published an article</Trans>
@@ -60,7 +67,9 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} recommended{' '}
-          <Plural value={count} one="# article" other="# articles" />
+          <ContentCount row={row}>
+            <Plural value={count} one="# article" other="# articles" />
+          </ContentCount>
         </Trans>
       ) : (
         <Trans>{actor} recommended an article</Trans>
@@ -91,7 +100,9 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} subscribed to{' '}
-          <Plural value={count} one="# publication" other="# publications" />
+          <ContentCount row={row}>
+            <Plural value={count} one="# publication" other="# publications" />
+          </ContentCount>
         </Trans>
       ) : (
         <Trans>{actor} subscribed to a publication</Trans>
@@ -101,7 +112,9 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} posted{' '}
-          <Plural value={count} one="# gallery" other="# galleries" />
+          <ContentCount row={row}>
+            <Plural value={count} one="# gallery" other="# galleries" />
+          </ContentCount>
         </Trans>
       ) : (
         <Trans>{actor} posted a gallery</Trans>
@@ -111,4 +124,45 @@ export function ActivitySentence({
     case place.stream.livestream.$type:
       return null
   }
+}
+
+/**
+ * Links the content count in an actor group of more than one subject, e.g.
+ * "8 articles", to every subject, the lead included.
+ */
+function ContentCount({
+  row,
+  children,
+}: {
+  row: ActivityCardRow
+  children: React.ReactNode
+}) {
+  const {t: l} = useLingui()
+  const t = useTheme()
+  const ax = useAnalytics()
+  const metricContext = useAtmosphereMetricContext()
+  const {subjectUris} = row
+
+  if (row.grouping !== 'actorGroup' || !subjectUris || subjectUris.length < 2) {
+    return children
+  }
+
+  return (
+    <InlineLinkText
+      testID="activityGroupLink"
+      to={makeActivityListLink(subjectUris)}
+      label={l`View all activity`}
+      onPress={() => {
+        if (!metricContext) return
+        ax.metric('atmosphere:activity:viewAll', {
+          ...metricContext,
+          subjectCount: subjectUris.length,
+          collection: row.collection,
+          source: 'sentence',
+        })
+      }}
+      style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
+      {children}
+    </InlineLinkText>
+  )
 }

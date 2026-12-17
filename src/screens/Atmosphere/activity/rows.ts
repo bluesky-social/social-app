@@ -83,10 +83,12 @@ export type ActivityCardRow = {
    */
   subjectUris?: AtUriString[]
   /**
-   * Every visible item in an actor group, starting with `content`, when
-   * there's more than one. Ordered by `sortGroupItems`, not by time. The rest show as a list below
-   * `content`'s card. Only some subjects are hydrated, so `subjectUris` can
-   * list more. Unset for livestreams, which only show in the live now row.
+   * Every visible item in an actor group of more than one subject, starting
+   * with `content`. Ordered by `sortGroupItems`, not by time. Only some
+   * subjects are hydrated, so `subjectUris` can list more, and this can hold
+   * just `content`. `getActivityGroupLayout` decides what shows below
+   * `content`'s card. Unset for livestreams, which only show in the live now
+   * row.
    */
   groupItems?: ActivityGroupItem[]
   indexedAt: string
@@ -165,6 +167,7 @@ function toActivityRow(
     })
   }
   if (bsky.isType(timeline.activityActorGroup, entry)) {
+    const subjectUris = distinct(entry.activities.map(a => a.subject))
     // The newest few subjects are hydrated, each moderated on its own.
     const rows = entry.subjects.map(subject =>
       toCardRow(moderationOpts, {
@@ -174,7 +177,7 @@ function toActivityRow(
         otherActorCount: 0,
         activityCount: entry.activities.length,
         grouping: 'actorGroup',
-        subjectUris: distinct(entry.activities.map(a => a.subject)),
+        subjectUris,
         indexedAt: entry.indexedAt,
         subject,
         related: [],
@@ -195,7 +198,7 @@ function toActivityRow(
     // With no card to show, report the newest subject's warning, if any.
     if (!cards.length) return rows[0]
     if (
-      cards.length === 1 ||
+      subjectUris.length < 2 ||
       entry.collection === place.stream.livestream.$type
     ) {
       return cards[0].row

@@ -17,6 +17,7 @@ import {
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {site} from '#/lexicons'
 import {getActivityCardMetric} from '../cards'
+import {type ActivityGroupLayout, getActivityGroupLayout} from '../groupLayout'
 import {
   type ActivityCardRow,
   type ActivityRow as ActivityRowModel,
@@ -37,6 +38,7 @@ export function ActivityRow({
   divider?: boolean
 }) {
   const t = useTheme()
+  const layout = row.kind === 'card' ? getActivityGroupLayout(row) : undefined
   return (
     <View
       testID={row.kind === 'card' ? 'activityRow' : 'activityWarningRow'}
@@ -47,12 +49,11 @@ export function ActivityRow({
         a.py_md,
         position === 0 && a.pt_2xl,
         // A little more room after a group's list.
-        row.kind === 'card' &&
-          row.groupItems && {paddingBottom: a.pb_md.paddingBottom + 8},
+        layout && {paddingBottom: a.pb_md.paddingBottom + 8},
         divider && [a.border_b, t.atoms.border_contrast_low],
       ]}>
       {row.kind === 'card' ? (
-        <ActivityCard row={row} position={position} />
+        <ActivityCard row={row} layout={layout} position={position} />
       ) : (
         <ActivityWarning />
       )}
@@ -62,9 +63,12 @@ export function ActivityRow({
 
 function ActivityCard({
   row,
+  layout,
   position,
 }: {
   row: ActivityCardRow
+  /** What shows below the card, from `getActivityGroupLayout`. */
+  layout: ActivityGroupLayout | undefined
   position: number
 }) {
   return (
@@ -87,12 +91,8 @@ function ActivityCard({
           />
         </AtmosphereContentItem>
       </ActivityContentHider>
-      {row.groupItems && (
-        <ActivityGroupList
-          row={row}
-          groupItems={row.groupItems}
-          position={position}
-        />
+      {layout && (
+        <ActivityGroupList row={row} layout={layout} position={position} />
       )}
     </>
   )

@@ -41,9 +41,9 @@ function galleryGroup(count: number): ActivityCardRow {
 
 describe('getActivityImpressions', () => {
   it('counts the lead and each compact card, with their place in the group', () => {
-    const impressions = getActivityImpressions(galleryGroup(4), 3)
+    // Two extra galleries both show as compact cards.
+    const impressions = getActivityImpressions(galleryGroup(3), 3)
 
-    // Galleries show two compact cards; the fourth is behind "+1 more".
     expect(
       impressions.map(({uri, position, activityGroupPosition}) => ({
         uri,
