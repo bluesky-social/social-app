@@ -28,6 +28,7 @@ import {atoms as a, useTheme} from '#/alf'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
+import {FeedHint} from './FeedHint'
 import {FeaturedAppsInterstitial} from './interstitials/FeaturedAppsInterstitial'
 import {RecommendedPublicationsInterstitial} from './interstitials/RecommendedPublicationsInterstitial'
 import {LiveNowRow} from './LiveNowRow'
@@ -146,7 +147,13 @@ export function ActivityTab({
       onRefresh={() => void onRefresh()}
       onEndReached={() => void onEndReached()}
       onEndReachedThreshold={4}
-      ListHeaderComponent={<LiveNowRow livestreams={data.livestreams} />}
+      ListHeaderComponent={
+        <>
+          {/* Without activity, the recommendations header explains instead. */}
+          {rows.some(row => row.kind === 'activity') && <FeedHint />}
+          <LiveNowRow livestreams={data.livestreams} />
+        </>
+      }
       ListEmptyComponent={<EmptyState />}
       ListFooterComponent={
         <ListFooter
@@ -276,7 +283,7 @@ function RecommendedHeader({
       subtitle={caughtUp ? l`You’re all caught up` : undefined}
       description={l({
         message:
-          'Your Atmosphere activity feed is based on who you follow. Follow people active in the Atmosphere to see their content here!',
+          'This feed is built from who you follow. Follow more to see their content here.',
         comment:
           'Under the “Recommended for you” heading in the Activity feed, which follows the viewer’s activity.',
       })}
