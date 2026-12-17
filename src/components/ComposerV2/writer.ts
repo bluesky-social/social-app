@@ -37,9 +37,7 @@ export class WriteRejectedError extends Error {
 /**
  * Publish one successful thread plan through its authenticated PDS client.
  * Planning remains no-write; call this only from an explicit publish action.
- * DebugComposer is the current caller; production composer UI wiring is
- * deferred to a separate PR. Callers must serialize or disable
- * duplicate submissions. A 4xx refusal throws WriteRejectedError and
+ * Callers must serialize or disable duplicate submissions. A 4xx refusal throws WriteRejectedError and
  * committed nothing. Any other failure (transport, abort, 5xx) leaves the
  * outcome ambiguous: retain this exact plan for reconciliation and do not
  * blindly retry or create a new plan with different record keys. This function

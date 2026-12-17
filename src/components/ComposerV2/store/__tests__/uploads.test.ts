@@ -206,17 +206,16 @@ describe('real media workers', () => {
     })
     await flush()
 
-    expect(compressImage).toHaveBeenCalledWith({
-      image: expect.objectContaining({
+    expect(compressImage).toHaveBeenCalledWith(
+      expect.objectContaining({
         source: expect.objectContaining({
           path: 'file:///source.jpg',
           width: 1200,
           height: 800,
         }),
       }),
-      maxDimension: 4000,
-      maxSize: 2000000,
-    })
+      {maxDimension: 4000, maxSize: 2000000},
+    )
     expect(uploadBlob).toHaveBeenCalledWith(
       expect.anything(),
       'file:///compressed.jpg',
@@ -1035,14 +1034,13 @@ describe('real media workers', () => {
         expect(getImageDimensions).toHaveBeenCalledWith(uri)
         expect(compressImage).toHaveBeenCalledWith(
           expect.objectContaining({
-            image: expect.objectContaining({
-              source: expect.objectContaining({
-                path: uri,
-                width: 900,
-                height: 600,
-              }),
+            source: expect.objectContaining({
+              path: uri,
+              width: 900,
+              height: 600,
             }),
           }),
+          expect.anything(),
         )
         expect(sourceMetadata).toHaveBeenCalledWith({
           metadata: {

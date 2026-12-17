@@ -141,8 +141,7 @@ export function Outer({
       setDisableDrag: () => {},
       isWithinDialog: true,
       isHeightConstrained: false,
-      shouldMeasureContentHeight: false,
-      setDesiredContentHeight: () => {},
+      setContentScrollViewTag: () => {},
     }),
     [close, preventDismiss],
   )
@@ -156,6 +155,8 @@ export function Outer({
             <Pressable
               accessibilityHint={undefined}
               accessibilityLabel={_(msg`Close active dialog`)}
+              // The Pressable creates the stacking context for the overlay.
+              style={a.z_10}
               onPointerDown={e => {
                 pressStartTarget.current = e.target
               }}
@@ -164,7 +165,6 @@ export function Outer({
                 style={[
                   web(a.fixed),
                   a.inset_0,
-                  a.z_10,
                   a.px_xl,
                   webOptions?.alignCenter ? a.justify_center : undefined,
                   a.align_center,
@@ -229,7 +229,7 @@ export function Inner({
         // note: flatten is required for some reason -sfn
         style={flatten([
           a.relative,
-          a.rounded_md,
+          a.rounded_xl,
           a.w_full,
           a.border,
           t.atoms.bg,

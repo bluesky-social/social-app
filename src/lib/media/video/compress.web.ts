@@ -108,8 +108,11 @@ export async function compressVideo(
 }
 
 async function probeWithMediaBunny(blob: Blob): Promise<ProbedMetadata> {
-  const {ALL_FORMATS, BlobSource, Input} = await loadMediaBunny()
-  const input = new Input({source: new BlobSource(blob), formats: ALL_FORMATS})
+  const {INPUT_FORMATS, BlobSource, Input} = await loadMediaBunny()
+  const input = new Input({
+    source: new BlobSource(blob),
+    formats: INPUT_FORMATS,
+  })
   try {
     const videoTrack = await input.getPrimaryVideoTrack()
     if (!videoTrack) {
@@ -228,7 +231,7 @@ async function doCompression(
   const {onProgress, signal} = opts
 
   const {
-    ALL_FORMATS,
+    INPUT_FORMATS,
     BlobSource,
     BufferTarget,
     Conversion,
@@ -240,7 +243,7 @@ async function doCompression(
 
   const input = new Input({
     source: new BlobSource(blob),
-    formats: ALL_FORMATS,
+    formats: INPUT_FORMATS,
   })
 
   // Get video track to determine dimensions for codec check

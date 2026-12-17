@@ -1,6 +1,7 @@
 import {View} from 'react-native'
 import {type ModerationUI} from '@bsky/sdk/moderation'
 
+import {useSession} from '#/state/session'
 import {atoms as a, useTheme} from '#/alf'
 import {ButtonText} from '#/components/Button'
 import {Link} from '#/components/Link'
@@ -32,6 +33,7 @@ export function PreviewContent({
   openTestID?: string
 }) {
   const t = useTheme()
+  const {currentAccount} = useSession()
 
   return (
     <ContentHider testID={testID} modui={moderation}>
@@ -54,7 +56,10 @@ export function PreviewContent({
               ))}
             </View>
           ) : null}
-          {!loading && to && openLabel ? (
+          {!loading &&
+          currentAccount?.status !== 'takendown' &&
+          to &&
+          openLabel ? (
             <View style={[a.align_start]}>
               <Link
                 testID={openTestID}

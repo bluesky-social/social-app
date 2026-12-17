@@ -1,5 +1,5 @@
 import {memo, useMemo, useState} from 'react'
-import {type Insets} from 'react-native'
+import {type Insets, Platform} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {type RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {msg} from '@lingui/core/macro'
@@ -9,13 +9,14 @@ import {makeProfileLink} from '#/lib/routes/links'
 import {shareUrl} from '#/lib/sharing'
 import {toShareUrl} from '#/lib/strings/url-helpers'
 import {type Shadow} from '#/state/cache/post-shadow'
-import {useFeedFeedbackContext} from '#/state/feed-feedback'
 import {EventStopper} from '#/view/com/util/EventStopper'
+import {type ThreadItemPostNumbering} from '#/screens/PostThread/components/ThreadItemPostNumber'
 import {native} from '#/alf'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ArrowShareRightIcon} from '#/components/icons/ArrowShareRight'
 import * as Menu from '#/components/Menu'
 import {useMenuControl} from '#/components/Menu'
 import {useAnalytics} from '#/analytics'
+import {useFeedFeedbackContext} from '#/features/feedFeedback'
 import {type app} from '#/lexicons'
 import {PostControlButton, PostControlButtonIcon} from '../PostControlButton'
 import {ShareMenuItems} from './ShareMenuItems'
@@ -28,6 +29,7 @@ let ShareMenuButton = ({
   richText,
   timestamp,
   threadgateRecord,
+  postNumbering,
   onShare,
   hitSlop,
   logContext,
@@ -39,6 +41,7 @@ let ShareMenuButton = ({
   richText: RichTextAPI
   timestamp: string
   threadgateRecord?: app.bsky.feed.threadgate.Main
+  postNumbering?: ThreadItemPostNumbering
   onShare: () => void
   hitSlop?: Insets
   logContext: 'FeedItem' | 'PostThreadItem' | 'Post' | 'ImmersiveVideo'
@@ -80,7 +83,12 @@ let ShareMenuButton = ({
   )
 
   const onNativeLongPress = () => {
-    ax.metric('share:press:nativeShare', {})
+    ax.metric('share:press:nativeShare', {
+      uri: post.uri,
+      authorDid: post.author.did,
+      entryPoint: 'LongPress',
+      os: Platform.OS,
+    })
     const urip = new AtUri(post.uri)
     const href = makeProfileLink(post.author, 'post', urip.rkey)
     const url = toShareUrl(href)
@@ -123,7 +131,9 @@ let ShareMenuButton = ({
             richText={richText}
             timestamp={timestamp}
             threadgateRecord={threadgateRecord}
+            postNumbering={postNumbering}
             onShare={onShare}
+            logContext={logContext}
           />
         )}
       </Menu.Root>

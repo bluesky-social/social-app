@@ -1,5 +1,7 @@
 import {useCallback} from 'react'
 
+import type {TemporaryPushClient} from './notifications'
+
 export function useNotificationsRegistration() {}
 
 export function useRequestNotificationsPermission() {
@@ -15,3 +17,5 @@ export function useGetAndRegisterPushToken() {
 export async function decrementBadgeCount(_by: number) {}
 
 export async function resetBadgeCount() {}
+
+export async function unregisterPushToken(_clients: TemporaryPushClient[]) {}

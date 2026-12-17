@@ -1,48 +1,33 @@
-import {
-  cacheDirectory,
-  makeDirectoryAsync,
-  moveAsync,
-} from 'expo-file-system/legacy'
+import {Directory, File, Paths} from 'expo-file-system'
 import {nanoid} from 'nanoid/non-secure'
 
 import {IS_NATIVE} from '#/env'
 
-let _imageCacheDirectory: string
+let _imageCacheDirectory: Directory
 
-export function getImageCacheDirectory(): string | null {
+export function getImageCacheDirectory(): Directory | null {
   if (IS_NATIVE) {
-    return (_imageCacheDirectory ??= joinPath({
-      base: cacheDirectory!,
-      path: 'bsky-composer',
-    }))
+    return (_imageCacheDirectory ??= new Directory(
+      Paths.cache,
+      'bsky-composer',
+    ))
   }
 
   return null
 }
 
-export async function moveIfNecessary({from}: {from: string}) {
+export async function moveIfNecessary(from: string) {
   const cacheDir = IS_NATIVE && getImageCacheDirectory()
 
-  if (cacheDir && !from.startsWith(cacheDir)) {
-    const to = joinPath({base: cacheDir, path: nanoid(36)})
+  if (cacheDir && !from.startsWith(cacheDir.uri)) {
+    const source = new File(from.startsWith('/') ? `file://${from}` : from)
+    const destination = new File(cacheDir, nanoid(36))
 
-    await makeDirectoryAsync(cacheDir, {intermediates: true})
-    await moveAsync({from, to})
+    cacheDir.create({idempotent: true, intermediates: true})
+    await source.move(destination)
 
-    return to
+    return destination.uri
   }
 
   return from
-}
-
-export function joinPath({base, path}: {base: string; path: string}) {
-  if (base.endsWith('/')) {
-    if (path.startsWith('/')) {
-      return base.slice(0, -1) + path
-    }
-    return base + path
-  } else if (path.startsWith('/')) {
-    return base + path
-  }
-  return base + '/' + path
 }

@@ -1,9 +1,11 @@
 import {createContext, useContext, useMemo, useState} from 'react'
 
 import {type AgeAssuranceRedirectDialogState} from '#/components/ageAssurance/AgeAssuranceRedirectDialog'
+import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
 import * as Dialog from '#/components/Dialog'
 import {type Screen} from '#/components/dialogs/EmailDialog/types'
 import {type ReportSubject} from '#/components/moderation/ReportDialog'
+import {type ReportDialogProps} from '#/components/moderation/ReportDialog/types'
 
 type Control = Dialog.DialogControlProps
 
@@ -25,7 +27,11 @@ type ControlsContext = {
     share?: boolean
   }>
   ageAssuranceRedirectDialogControl: StatefulControl<AgeAssuranceRedirectDialogState>
-  reportDialogControl: StatefulControl<{subject: ReportSubject}>
+  reportDialogControl: StatefulControl<{
+    subject: ReportSubject
+    onAfterSubmit?: ReportDialogProps['onAfterSubmit']
+  }>
+  atmosphereFirstActionWelcomeDialogControl: StatefulControl<AtmosphereFirstActionSubject>
 }
 
 const ControlsContext = createContext<ControlsContext | null>(null)
@@ -55,7 +61,10 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
     useStatefulDialogControl<AgeAssuranceRedirectDialogState>()
   const reportDialogControl = useStatefulDialogControl<{
     subject: ReportSubject
+    onAfterSubmit?: ReportDialogProps['onAfterSubmit']
   }>()
+  const atmosphereFirstActionWelcomeDialogControl =
+    useStatefulDialogControl<AtmosphereFirstActionSubject>()
 
   const ctx = useMemo<ControlsContext>(
     () => ({
@@ -66,6 +75,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       linkWarningDialogControl,
       ageAssuranceRedirectDialogControl,
       reportDialogControl,
+      atmosphereFirstActionWelcomeDialogControl,
     }),
     [
       mutedWordsDialogControl,
@@ -75,6 +85,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       linkWarningDialogControl,
       ageAssuranceRedirectDialogControl,
       reportDialogControl,
+      atmosphereFirstActionWelcomeDialogControl,
     ],
   )
 

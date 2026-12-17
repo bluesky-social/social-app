@@ -5,6 +5,7 @@ import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
+import {useTLDs} from '#/lib/hooks/useTLDs'
 import {shareUrl} from '#/lib/sharing'
 import {isPossiblyAUrl, splitApexDomain} from '#/lib/strings/url-helpers'
 import {atoms as a, useBreakpoints, useTheme, web} from '#/alf'
@@ -142,10 +143,14 @@ function LinkWarningDialogInner({
 
 function LinkBox({href}: {href: string}) {
   const t = useTheme()
+  const tlds = useTLDs()
   const [scheme, hostname, rest] = useMemo(() => {
     try {
       const urlp = new URL(href)
-      const [subdomain, apexdomain] = splitApexDomain(urlp.hostname)
+      // Until tldts loads, the whole hostname is emphasised
+      const [subdomain, apexdomain] = tlds
+        ? splitApexDomain(urlp.hostname, tlds)
+        : ['', urlp.hostname]
       return [
         urlp.protocol + '//' + subdomain,
         apexdomain,
@@ -154,7 +159,7 @@ function LinkBox({href}: {href: string}) {
     } catch {
       return ['', href, '']
     }
-  }, [href])
+  }, [href, tlds])
   return (
     <View
       style={[

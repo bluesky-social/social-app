@@ -12,10 +12,10 @@ jest.mock('#/view/com/composer/videos/metadata', () => ({
   getVideoMetadata: (...args: [File | string, string?]) =>
     mockSharedGetVideoMetadata(...args),
 }))
-const mockSafeDeleteAsync = jest.fn()
+const mockSafeDelete = jest.fn()
 jest.mock('#/lib/media/manip', () => ({
   getImageDim: jest.fn(),
-  safeDeleteAsync: (...args: unknown[]) => mockSafeDeleteAsync(...args),
+  safeDelete: (...args: unknown[]) => mockSafeDelete(...args),
 }))
 
 import {videoUploadDependencies} from '#/components/ComposerV2/store/uploadDependencies'
@@ -153,7 +153,7 @@ describe('platform output release', () => {
   test('native deletes the file; web images revoke; web video is a no-op', () => {
     void releaseCompressedImage({uri: 'file:///out.jpg'})
     void releaseCompressedVideo({uri: 'file:///out.mp4'})
-    expect(mockSafeDeleteAsync.mock.calls).toEqual([
+    expect(mockSafeDelete.mock.calls).toEqual([
       ['file:///out.jpg'],
       ['file:///out.mp4'],
     ])
@@ -162,6 +162,6 @@ describe('platform output release', () => {
     releaseCompressedImageWeb({uri: 'blob:out'})
     releaseCompressedVideoWeb({uri: 'blob:source'})
     expect(revokeObjectURL.mock.calls).toEqual([['blob:out']])
-    expect(mockSafeDeleteAsync).toHaveBeenCalledTimes(2)
+    expect(mockSafeDelete).toHaveBeenCalledTimes(2)
   })
 })

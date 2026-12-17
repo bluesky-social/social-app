@@ -28,6 +28,8 @@ export interface LinkMeta {
    */
   associatedRefs?: app.bsky.embed.external.External['associatedRefs']
   view?: app.bsky.embed.external.View
+  /** Hydrated Atmosphere card data (article, publication, etc.), if any. */
+  data?: app.bsky.embed.external.View['data']
 }
 
 type CardybLinkMetaResponse = {
@@ -40,11 +42,14 @@ type CardybLinkMetaResponse = {
   associated_refs?: LinkMeta['associatedRefs']
   view?: LinkMeta['view']
   external_view?: LinkMeta['view']
+  data?: LinkMeta['data']
 }
 
 export async function getLinkMeta(
   url: string,
   timeout = 15e3,
+  /** Called only when starting a metadata request for an external HTTP(S) URL. */
+  onFetchStart?: () => void,
 ): Promise<LinkMeta> {
   if (isBskyAppUrl(url) && !parseStarterPackUri(url)) {
     return {
@@ -83,10 +88,17 @@ export async function getLinkMeta(
     return meta
   }
 
+  const isExternalUrl =
+    (urlp.protocol === 'https:' || urlp.protocol === 'http:') &&
+    urlp.hostname !== 'bsky.app' &&
+    !urlp.hostname.endsWith('.bsky.app')
   const controller = new AbortController()
   const to = setTimeout(() => controller.abort(), timeout || 5e3)
 
   try {
+    if (isExternalUrl) {
+      onFetchStart?.()
+    }
     const response = await fetch(
       `${LINK_META_PROXY('')}${encodeURIComponent(url)}`,
       {signal: controller.signal},
@@ -104,6 +116,7 @@ export async function getLinkMeta(
     meta.title = body.title
     meta.associatedRefs = body.associated_refs
     meta.view = body.view || body.external_view
+    meta.data = body.data
     if (shouldFollowRedirect) {
       meta.url = body.url
     }

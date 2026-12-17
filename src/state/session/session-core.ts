@@ -13,11 +13,14 @@ import {features} from '#/analytics'
 import {
   buildAppviewClient,
   buildChatClient,
+  buildFirstPartyProxyClient,
   buildPdsClient,
+  buildThirdPartyProxyClient,
   getPublicAppviewClient,
   getUnauthenticatedThrowingClient,
   routeSessionToPds,
 } from './clients'
+import {createSessionDiagnostics, reportSessionFailure} from './diagnostics'
 import {addSessionErrorLog} from './logging'
 import {
   configureModerationForAccount,
@@ -53,12 +56,14 @@ function deriveServiceUrl(session: PasswordSession | null): URL {
   )
 }
 
-/** The three clients over one `PasswordSession`, the bundle's sole auth core. */
+/** The clients over one `PasswordSession`, the bundle's sole auth core. */
 export type SessionBundle = {
   session: PasswordSession
   appviewClient: Client
   pdsClient: Client
   chatClient: Client
+  firstPartyProxyClient: Client
+  thirdPartyProxyClient: Client
   readonly service: URL
 }
 
@@ -84,7 +89,7 @@ export function registerBundleKillSwitch(
 }
 
 /**
- * Build the three clients over a session.
+ * Build the clients over a session.
  *
  * `storedPdsUrl` pins PDS routing for requests made before a refresh has
  * delivered a didDoc - see {@link routeSessionToPds}, which explains why the
@@ -111,6 +116,8 @@ export function buildBundle(
     appviewClient: buildAppviewClient(agent),
     pdsClient: buildPdsClient(agent),
     chatClient: buildChatClient(agent),
+    firstPartyProxyClient: buildFirstPartyProxyClient(agent),
+    thirdPartyProxyClient: buildThirdPartyProxyClient(agent),
     get service() {
       return deriveServiceUrl(session)
     },
@@ -170,17 +177,23 @@ export function makeSessionHooks({
       })
     }
   }
+  const diagnostics = createSessionDiagnostics(networkAwareFetch)
   const hooks: PasswordSessionOptions = {
     fetch: (input, init) => {
       if (killed) {
         throw new Error('session disposed')
       }
-      return networkAwareFetch(input, init)
+      return diagnostics.fetch(input, init)
     },
     onUpdated(data) {
       dispatch('update', data)
     },
     onDeleted(data) {
+      if (!armed && !killed) {
+        reportSessionFailure(diagnostics, {
+          phase: 'initialization',
+        })
+      }
       dispatch('expired', data)
     },
     onUpdateFailure() {
@@ -190,6 +203,7 @@ export function makeSessionHooks({
   return Object.assign(hooks, {
     arm() {
       armed = true
+      diagnostics.bind(getBundle())
     },
     kill() {
       killed = true
@@ -204,6 +218,8 @@ export type PublicSessionBundle = {
   appviewClient: Client
   pdsClient: Client
   chatClient: Client
+  firstPartyProxyClient: Client
+  thirdPartyProxyClient: Client
   readonly service: URL
 }
 
@@ -228,6 +244,8 @@ export function createPublicSessionBundle(): PublicSessionBundle {
     appviewClient: getPublicAppviewClient(),
     pdsClient: getUnauthenticatedThrowingClient(),
     chatClient: getUnauthenticatedThrowingClient(),
+    firstPartyProxyClient: getUnauthenticatedThrowingClient(),
+    thirdPartyProxyClient: getUnauthenticatedThrowingClient(),
     service: new URL(PUBLIC_BSKY_SERVICE),
   }
 }

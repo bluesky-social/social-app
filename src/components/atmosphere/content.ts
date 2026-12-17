@@ -1,0 +1,50 @@
+import {type $Typed} from '@atproto/lex'
+
+import {app} from '#/lexicons'
+import * as bsky from '#/types/bsky'
+
+/** The view each card renders, already checked to be renderable. */
+export type AtmosphereContent =
+  | {type: 'article'; view: app.bsky.embed.external.ViewArticle}
+  | {type: 'publication'; view: app.bsky.embed.external.ViewArticlePublication}
+  | {type: 'gallery'; view: app.bsky.embed.external.ViewGallery}
+  | {type: 'livestream'; view: app.bsky.embed.external.ViewLivestream}
+
+export function getAssociatedProfile(
+  profiles?: app.bsky.actor.defs.ProfileViewBasic[],
+): app.bsky.actor.defs.ProfileViewBasic | undefined {
+  const profile = profiles?.[0]
+  /*
+   * Associated profiles from the appview omit `$type`, so a `$type` check
+   * would reject valid profiles. Fully validate instead, which permits an
+   * implicit `$type`.
+   */
+  return bsky.matches(app.bsky.actor.defs.profileViewBasic, profile)
+    ? profile
+    : undefined
+}
+
+/** The most images a gallery card shows from one gallery. */
+const MAX_GALLERY_IMAGES = 10
+
+/**
+ * Valid, supported images in server order, capped at ten. Unsupported union
+ * members and images that fail schema validation are skipped.
+ */
+export function getGalleryImages(
+  gallery: app.bsky.embed.external.ViewGallery,
+): $Typed<app.bsky.embed.external.ViewGalleryImage>[] {
+  return gallery.items
+    .filter(
+      (item): item is $Typed<app.bsky.embed.external.ViewGalleryImage> =>
+        bsky.isType(app.bsky.embed.external.viewGalleryImage, item) &&
+        bsky.matches(app.bsky.embed.external.viewGalleryImage, item),
+    )
+    .slice(0, MAX_GALLERY_IMAGES)
+}
+
+export function getGalleryImage(
+  gallery: app.bsky.embed.external.ViewGallery,
+): $Typed<app.bsky.embed.external.ViewGalleryImage> | undefined {
+  return getGalleryImages(gallery)[0]
+}

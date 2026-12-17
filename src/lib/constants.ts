@@ -62,6 +62,7 @@ export function FEEDBACK_FORM_URL({
 
 export const MAX_DISPLAY_NAME = 64
 export const MAX_DESCRIPTION = 256
+export const MAX_PRONOUNS = 20
 
 export const MAX_GRAPHEME_LENGTH = 300
 
@@ -97,6 +98,10 @@ export const STAGING_DEFAULT_FEED = (rkey: string) =>
 export const PROD_FEEDS = [
   `feedgen|${PROD_DEFAULT_FEED('whats-hot')}`,
   `feedgen|${PROD_DEFAULT_FEED('thevids')}`,
+  `feedgen|${PROD_DEFAULT_FEED('atmosphere-activity')}`,
+  `feedgen|${PROD_DEFAULT_FEED('atmosphere-articles')}`,
+  `feedgen|${PROD_DEFAULT_FEED('atmosphere-publications')}`,
+  `feedgen|${PROD_DEFAULT_FEED('atmosphere-galleries')}`,
 ]
 
 export const STAGING_FEEDS = [
@@ -163,6 +168,19 @@ export const BSKY_FEED_OWNER_DIDS = [
 
 export const TRENDING_DID = 'did:plc:qrz3lhbyuxbeilrc6nekdqme'
 export const TRENDING_HANDLE = 'trending.bsky.app'
+
+/**
+ * Service DIDs of our own feed generators, mirroring the appview's
+ * `BSKY_FEEDGEN_DIDS` (bsky-infra `appview_bsky_feedgen_dids`). The appview
+ * only forwards `x-atproto-*` headers to these.
+ */
+export const BSKY_FEEDGEN_DIDS: string[] = [
+  'did:web:discover.bsky.app',
+  'did:web:recs.bsky.app',
+  'did:plc:vbhkj3ctoccyhckoktyfyrop', // staging
+  TRENDING_DID,
+  BSKY_APP_ACCOUNT_DID,
+]
 
 export const DISCOVER_FEED_URI =
   'at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot'
@@ -284,6 +302,11 @@ export const CHAT_PROXY_SERVICE: Service = `${CHAT_PROXY_DID}#bsky_chat`
  * client-level one like {@link CHAT_PROXY_SERVICE}.
  */
 export const MOD_PROXY_SERVICE: Service = `${MOD_PROXY_DID || api.moderation.did}#atproto_labeler`
+
+/** Bluesky's own moderation service, which may be overridden for local Ozone. */
+export function isBlueskyModerationService(did: string) {
+  return did === (MOD_PROXY_DID || api.moderation.did)
+}
 
 /**
  * The notification service's proxy target, in the `did#service_id` form a lex

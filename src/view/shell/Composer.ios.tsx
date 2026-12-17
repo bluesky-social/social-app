@@ -1,6 +1,5 @@
 import {useEffect, useState} from 'react'
-import {Modal, View} from 'react-native'
-import {SystemBars} from 'react-native-edge-to-edge'
+import {Modal, StatusBar, View} from 'react-native'
 import {SafeAreaProvider} from 'react-native-safe-area-context'
 
 import {useComposerState} from '#/state/shell/composer'
@@ -8,6 +7,7 @@ import {ComposePost, useComposerCancelRef} from '#/view/com/composer/Composer'
 import {atoms as a, BreakpointWidthContext, useTheme} from '#/alf'
 import {SheetCompatProvider as TooltipSheetCompatProvider} from '#/components/Tooltip'
 import {IS_IPAD, IS_LIQUID_GLASS} from '#/env'
+import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 
 export function Composer() {
   const t = useTheme()
@@ -17,14 +17,20 @@ export function Composer() {
 
   const open = !!state
 
+  // The Modal keeps rendering while it slides out, after the state is
+  // cleared, so keep showing the edit composer until it opens again
+  const [editPost, setEditPost] = useState(state?.editPost)
+  if (state && state.editPost !== editPost) {
+    setEditPost(state.editPost)
+  }
+
   useEffect(() => {
     if (open && !IS_LIQUID_GLASS) {
-      const entry = SystemBars.pushStackEntry({
-        style: {
-          statusBar: 'light',
-        },
+      const entry = StatusBar.pushStackEntry({
+        barStyle: 'light-content',
+        animated: true,
       })
-      return () => SystemBars.popStackEntry(entry)
+      return () => StatusBar.popStackEntry(entry)
     }
   }, [open])
 
@@ -53,17 +59,22 @@ export function Composer() {
           style={[a.flex_1, t.atoms.bg]}>
           <BreakpointWidthContext value={width}>
             <TooltipSheetCompatProvider>
-              <ComposePost
-                cancelRef={ref}
-                replyTo={state?.replyTo}
-                onPost={state?.onPost}
-                onPostSuccess={state?.onPostSuccess}
-                quote={state?.quote}
-                mention={state?.mention}
-                text={state?.text}
-                imageUris={state?.imageUris}
-                videoUri={state?.videoUri}
-              />
+              {editPost ? (
+                <EditPostComposer cancelRef={ref} post={editPost} />
+              ) : (
+                <ComposePost
+                  cancelRef={ref}
+                  replyTo={state?.replyTo}
+                  onPost={state?.onPost}
+                  onPostSuccess={state?.onPostSuccess}
+                  quote={state?.quote}
+                  quoteUri={state?.quoteUri}
+                  mention={state?.mention}
+                  text={state?.text}
+                  imageUris={state?.imageUris}
+                  videoUri={state?.videoUri}
+                />
+              )}
             </TooltipSheetCompatProvider>
           </BreakpointWidthContext>
         </View>

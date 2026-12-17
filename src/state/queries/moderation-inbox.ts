@@ -14,7 +14,11 @@ import {matchXrpcError} from '#/lib/xrpc-error'
 import {logger} from '#/logger'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
-import {useAppviewClient, useSession} from '#/state/session'
+import {
+  useFirstPartyProxyClient,
+  useLabelerProxyClient,
+  useSession,
+} from '#/state/session'
 import * as Toast from '#/components/Toast'
 import {tools} from '#/lexicons'
 
@@ -28,7 +32,7 @@ type ActionedSubjectsFilter = NonNullable<
 >
 
 export function useModerationInboxReportsQuery(filter: ReportsFilter) {
-  const client = useAppviewClient()
+  const client = useFirstPartyProxyClient()
   const {currentAccount, hasSession} = useSession()
   const did = currentAccount?.did
 
@@ -54,13 +58,11 @@ export function useModerationInboxReportsQuery(filter: ReportsFilter) {
 export function useModerationInboxReportQuery({
   moderationService,
   id,
-  enabled = true,
 }: {
   moderationService?: DidString
   id?: number
-  enabled?: boolean
 }) {
-  const client = useAppviewClient()
+  const client = useLabelerProxyClient(moderationService)
   const {currentAccount, hasSession} = useSession()
   const did = currentAccount?.did
 
@@ -82,15 +84,14 @@ export function useModerationInboxReportQuery({
       )
     },
     staleTime: STALE.MINUTES.ONE,
-    enabled:
-      enabled && hasSession && !!did && !!moderationService && id !== undefined,
+    enabled: hasSession && !!did && !!moderationService && id !== undefined,
   })
 }
 
 export function useModerationInboxActionedSubjectsQuery(
   filter: ActionedSubjectsFilter,
 ) {
-  const client = useAppviewClient()
+  const client = useFirstPartyProxyClient()
   const {currentAccount, hasSession} = useSession()
   const did = currentAccount?.did
 
@@ -114,7 +115,7 @@ export function useModerationInboxActionedSubjectsQuery(
 }
 
 export function useModerationInboxAccountStatusQuery() {
-  const client = useAppviewClient()
+  const client = useFirstPartyProxyClient()
   const {currentAccount, hasSession} = useSession()
   const did = currentAccount?.did
 
@@ -134,13 +135,11 @@ export function useModerationInboxAccountStatusQuery() {
 export function useModerationInboxSubjectQuery({
   moderationService,
   subject,
-  enabled = true,
 }: {
   moderationService?: DidString
   subject?: tools.ozone.inbox.getActionedSubject.$Params['subject']
-  enabled?: boolean
 }) {
-  const client = useAppviewClient()
+  const client = useLabelerProxyClient(moderationService)
   const {currentAccount, hasSession} = useSession()
   const did = currentAccount?.did
 
@@ -164,14 +163,14 @@ export function useModerationInboxSubjectQuery({
     initialPageParam: undefined as string | undefined,
     getNextPageParam: page => page.cursor,
     staleTime: STALE.MINUTES.ONE,
-    enabled: enabled && hasSession && !!did && !!moderationService && !!subject,
+    enabled: hasSession && !!did && !!moderationService && !!subject,
   })
 }
 
 export function useAppealModerationInboxSubjectMutation(
   moderationService: DidString,
 ) {
-  const client = useAppviewClient()
+  const client = useLabelerProxyClient(moderationService)
 
   return useMutation({
     mutationFn: async (
@@ -219,9 +218,9 @@ export function useModerationInboxCacheMutation() {
           subject,
         })
         await queryClient.cancelQueries({queryKey: subjectQueryKey})
-        queryClient.setQueryData<
+        queryClient.setQueriesData<
           InfiniteData<tools.ozone.inbox.getActionedSubject.$OutputBody>
-        >(subjectQueryKey, data =>
+        >({queryKey: subjectQueryKey}, data =>
           data
             ? {
                 ...data,
@@ -242,8 +241,8 @@ export function useModerationInboxCacheMutation() {
   }
 }
 
-export function useModerationInboxUnreadCountQuery(isEnabled = true) {
-  const client = useAppviewClient()
+export function useModerationInboxUnreadCountQuery() {
+  const client = useFirstPartyProxyClient()
   const {currentAccount, hasSession} = useSession()
   const did = currentAccount?.did
 
@@ -256,14 +255,12 @@ export function useModerationInboxUnreadCountQuery(isEnabled = true) {
         {service: MOD_PROXY_SERVICE},
       ),
     staleTime: STALE.SECONDS.THIRTY,
-    enabled: isEnabled && hasSession && !!did,
+    enabled: hasSession && !!did,
   })
 }
 
-export function useModerationInboxNotificationPreferencesQuery(
-  isEnabled = true,
-) {
-  const client = useAppviewClient()
+export function useModerationInboxNotificationPreferencesQuery() {
+  const client = useFirstPartyProxyClient()
   const {currentAccount, hasSession} = useSession()
   const did = currentAccount?.did
 
@@ -279,13 +276,13 @@ export function useModerationInboxNotificationPreferencesQuery(
         {service: MOD_PROXY_SERVICE},
       ),
     staleTime: STALE.MINUTES.ONE,
-    enabled: isEnabled && hasSession && !!did,
+    enabled: hasSession && !!did,
   })
 }
 
 export function useUpdateModerationInboxNotificationPreferencesMutation() {
   const {t: l} = useLingui()
-  const client = useAppviewClient()
+  const client = useFirstPartyProxyClient()
   const queryClient = useQueryClient()
   const {currentAccount} = useSession()
   const queryKey = createQueryKey(QUERY_KEY_ROOT, {
@@ -328,7 +325,7 @@ export function useUpdateModerationInboxSeenMutation({
   silent?: boolean
 } = {}) {
   const {t: l} = useLingui()
-  const client = useAppviewClient()
+  const client = useFirstPartyProxyClient()
   const queryClient = useQueryClient()
   const {currentAccount} = useSession()
   const queryKey = createQueryKey(QUERY_KEY_ROOT, {did: currentAccount?.did})

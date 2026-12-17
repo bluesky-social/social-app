@@ -1,10 +1,12 @@
 import {describe, expect, it} from '@jest/globals'
+import * as tldts from 'tldts'
 
 import {
   getChatInviteCodeFromUrl,
   isPossiblyAUrl,
   isTrustedUrl,
   linkRequiresWarning,
+  parsePostAtUri,
   splitApexDomain,
 } from '../../../src/lib/strings/url-helpers'
 
@@ -113,6 +115,11 @@ describe('isPossiblyAUrl', () => {
     [' https://domain.com ', true],
     ['http://domain.com/foo', true],
     ['http://domain.com stuff', true],
+    ['Domain.COM', true],
+    ['DOMAIN.COM/foo', true],
+    ['HTTP://domain.com', true],
+    ['HTTPS://domain.com', true],
+    ['Some Domain.COM', false],
   ]
 
   it.each(cases)('given input uri %p, returns %p', (str, expected) => {
@@ -134,12 +141,18 @@ describe('splitApexDomain', () => {
     ['foo.example.nonsense', '', 'foo.example.nonsense'],
     ['foo.bar.example.nonsense', '', 'foo.bar.example.nonsense'],
     ['example.com.example.com', 'example.com.', 'example.com'],
+    ['foo.github.io', '', 'foo.github.io'],
+    ['a.b.foo.github.io', 'a.b.', 'foo.github.io'],
+    ['paypal.com.evil.co.uk', 'paypal.com.', 'evil.co.uk'],
+    ['www.xn--n3h.com', 'www.', 'xn--n3h.com'],
+    ['127.0.0.1', '', '127.0.0.1'],
+    ['localhost', '', 'localhost'],
   ]
 
   it.each(cases)(
     'given input uri %p, returns %p,%p',
     (str, expected1, expected2) => {
-      const output = splitApexDomain(str)
+      const output = splitApexDomain(str, tldts)
       expect(output[0]).toEqual(expected1)
       expect(output[1]).toEqual(expected2)
     },
@@ -221,5 +234,33 @@ describe('getChatInviteCodeFromUrl', () => {
 
   it.each(cases)('given input %p, returns %p', (input, expected) => {
     expect(getChatInviteCodeFromUrl(input)).toEqual(expected)
+  })
+})
+
+describe('parsePostAtUri', () => {
+  type Case = [string | null | undefined, string | undefined]
+
+  const cases: Case[] = [
+    [
+      'at://did:plc:abc123/app.bsky.feed.post/3kabc',
+      'at://did:plc:abc123/app.bsky.feed.post/3kabc',
+    ],
+    // Handle authorities are kept for the post fetch to resolve
+    [
+      'at://alice.bsky.social/app.bsky.feed.post/3kabc',
+      'at://alice.bsky.social/app.bsky.feed.post/3kabc',
+    ],
+    [null, undefined],
+    [undefined, undefined],
+    ['', undefined],
+    ['at://did:plc:abc123', undefined],
+    ['at://did:plc:abc123/app.bsky.feed.post', undefined],
+    ['at://did:plc:abc123/app.bsky.feed.generator/hot', undefined],
+    ['https://bsky.app/profile/alice/post/3kabc', undefined],
+    ['not a uri', undefined],
+  ]
+
+  it.each(cases)('given input %p, returns %p', (input, expected) => {
+    expect(parsePostAtUri(input)).toEqual(expected)
   })
 })

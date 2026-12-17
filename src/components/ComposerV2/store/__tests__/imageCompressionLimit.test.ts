@@ -70,18 +70,16 @@ function createImageFakes() {
       inFlight--
     }
   })
-  const compressImage = jest.fn(
-    async ({image}: {image: {source: {path: string}}}) => {
-      const gate = deferred<PickerImage>()
-      compressions.push({uri: image.source.path, gate})
-      begin()
-      try {
-        return await gate.promise
-      } finally {
-        inFlight--
-      }
-    },
-  )
+  const compressImage = jest.fn(async (image: {source: {path: string}}) => {
+    const gate = deferred<PickerImage>()
+    compressions.push({uri: image.source.path, gate})
+    begin()
+    try {
+      return await gate.promise
+    } finally {
+      inFlight--
+    }
+  })
   const uploadBlob = jest.fn(async (_client: unknown, path: string) => {
     const gate = deferred<{blob: BlobRef}>()
     uploads.push({path, gate})

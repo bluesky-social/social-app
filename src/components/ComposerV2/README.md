@@ -153,8 +153,8 @@ test IDs, and what has been verified by hand.
   `bsky-composer/`, `ImagePicker/`, and `ImageManipulator/` wholesale. Running
   it during uploads deletes their files, so production wiring must decide when
   the composer purges. The store never calls it.
-- **Unmeasured memory risks:** image compression is serialized but has no
-  timeout (a timeout would free the slot while native work continues), and video
+- **Unmeasured memory risks:** image compression is capped at two at a time
+  but has no timeout (a timeout would free the slot while native work continues), and video
   compression has no concurrency cap. Check a thread with 3–4 videos on Android
   and web before changing either.
 
@@ -314,11 +314,14 @@ ignored and a cancelled compression never starts the upload. The store imports
 the compressor from `#/lib/media/image/compress`, not `#/state/gallery`, so
 tests need no UI or native `Platform.Version`.
 
-**Image compression cap:** one image at a time goes through the memory-heavy
-phase (dimension read when unknown, plus `compressImage`), across posts, retries,
-replacements, and stores. A module-level `createConcurrencyLimit({max: 1})` in
-`store/uploadDependencies.ts` is passed to the worker as the required
-`limitImageCompression` dependency. Video and network uploads are unaffected.
+**Image compression cap:** at most `MAX_CONCURRENT_COMPRESSIONS` (2) images go
+through the memory-heavy phase (dimension read when unknown, plus
+`compressImage`) at once, across posts, retries, replacements, and stores. A
+module-level `createConcurrencyLimit` in `store/uploadDependencies.ts` is passed
+to the worker as the required `limitImageCompression` dependency. The shared
+`compressImage` applies the same cap app-wide; the store's limiter exists
+because it also covers the dimension read and drops queued work on
+cancellation. Video and network uploads are unaffected.
 Queued items still report `compressing`; cancelling a queued attempt removes it,
 while cancelling a running one keeps the slot until its compression settles.
 Tests inject their own limiter, never the singleton.
@@ -487,12 +490,10 @@ deterministic and tested through injected release dependencies.
   output it selects. The worker calls the required
   `releaseCompressedImage({uri})` dependency once for that output, after its
   last reader settles, including for a late result of a cancelled attempt.
-  Native deletes the file with `safeDeleteAsync`; web revokes the URL.
-- Intermediate quality/size passes inside the shared `compressImage` are not
-  covered. On web their render and output object URLs leak until page unload;
-  on native their files are removed only by the legacy purge
-  (`purgeTemporaryImageFiles`). Fixing this in shared code is tracked in
-  [APP-3226](https://linear.app/blueskyweb/issue/APP-3226/release-shared-media-compression-scratch-resources-and-avoid).
+  Native deletes the file with `safeDelete`; web revokes the URL.
+- The shared compressor tries qualities in memory (the native module on iOS
+  and Android, a canvas on web) and writes only the selected output, so there
+  are no intermediate files or URLs to release.
 - Only a video result with no `passthroughReason` and no `bytes` is a new file.
   Pass-through, GIF, and web output alias the source, the Android copy, or
   memory, and are never deleted (`releaseCompressedVideo` is a no-op on web).

@@ -1,4 +1,5 @@
 name: publish-web-statics
+run-name: publish-web-statics ${{ inputs.sha }}
 
 # Builds the web app and publishes its statics to S3 under <commit SHA>/, so
 # bskyweb can serve them by setting BSKY_APP_VERSION to that SHA. Publishing
@@ -6,11 +7,10 @@ name: publish-web-statics
 on:
   workflow_dispatch:
     inputs:
-      sourceRef:
+      sha:
         type: string
-        description: Commit SHA to build instead of the branch's latest commit (optional)
-        required: false
-        default: ''
+        description: Full 40-character commit SHA from the release-1.***.* branch you want to deploy
+        required: true
 
 permissions:
   contents: read
@@ -25,6 +25,15 @@ jobs:
       id-token: write
 
     steps:
+      - name: Validate source SHA
+        env:
+          SOURCE_SHA: ${{ inputs.sha }}
+        run: |
+          if [[ ! "$SOURCE_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "::error::sha must be a full 40-character commit SHA"
+            exit 1
+          fi
+
       # Temporary until fixed runner images roll out:
       # https://github.com/actions/runner-images/issues/15018
       - name: Update Ubuntu CA certificates
@@ -35,7 +44,7 @@ jobs:
       - name: ⬇️ Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.sourceRef || github.sha }}
+          ref: ${{ inputs.sha }}
           persist-credentials: false
 
       - name: Resolve build source
@@ -45,7 +54,7 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "version=$(jq -r '.version' package.json)" >> "$GITHUB_OUTPUT"
 
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: 🔧 Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -86,7 +95,7 @@ jobs:
         run: pnpm build-web
 
       - name: ☁️ Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: arn:aws:iam::007404326489:role/social-app-web-statics-ci-publish
           aws-region: us-east-2

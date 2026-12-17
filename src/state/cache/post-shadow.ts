@@ -6,8 +6,7 @@ import {EventEmitter} from 'eventemitter3'
 import {batchedUpdates} from '#/lib/batchedUpdates'
 import {findAllPostsInQueryData as findAllPostsInBookmarksQueryData} from '#/state/queries/bookmarks/useBookmarksQuery'
 import {findAllPostsInQueryData as findAllPostsInExploreFeedPreviewsQueryData} from '#/state/queries/explore-feed-previews'
-import {findAllPostsInQueryData as findAllPostsInNotifsQueryData} from '#/state/queries/notifications/feed'
-import {findAllPostsInQueryData as findAllPostsInGroupedNotifsQueryData} from '#/state/queries/notifications/grouped'
+import {findAllPostsInQueryData as findAllPostsInNotifsQueryData} from '#/state/queries/notifications/grouped'
 import {findAllPostsInQueryData as findAllPostsInFeedQueryData} from '#/state/queries/post-feed'
 import {findAllPostsInQueryData as findAllPostsInQuoteQueryData} from '#/state/queries/post-quotes'
 import {findAllPostsInQueryData as findAllPostsInSearchQueryData} from '#/state/queries/search-posts-v2'
@@ -30,6 +29,14 @@ export interface PostShadow {
   pinned: boolean
   optimisticReplyCount: number | undefined
   bookmarked: boolean | undefined
+  edit:
+    | {
+        cid: app.bsky.feed.defs.PostView['cid']
+        record: app.bsky.feed.defs.PostView['record']
+        editedAt: NonNullable<app.bsky.feed.defs.PostView['editedAt']>
+        embed: app.bsky.feed.defs.PostView['embed']
+      }
+    | undefined
 }
 
 export const POST_TOMBSTONE = Symbol('PostTombstone')
@@ -46,6 +53,16 @@ const shadows: WeakMap<
  */
 export function dangerousGetPostShadow(post: app.bsky.feed.defs.PostView) {
   return shadows.get(post)
+}
+
+/**
+ * Non-reactive `usePostShadow`, for callbacks that read a post outside render.
+ */
+export function getShadowedPost(
+  post: app.bsky.feed.defs.PostView,
+): Shadow<app.bsky.feed.defs.PostView> | typeof POST_TOMBSTONE {
+  const shadow = shadows.get(post)
+  return shadow ? mergeShadow(post, shadow) : castAsShadow(post)
 }
 
 export function usePostShadow(
@@ -143,9 +160,20 @@ function mergeShadow(
     }
   }
 
+  /*
+   * Only apply the edit while the post view still shows the version it was
+   * made against. Once a refetch brings the edited version, it wins.
+   */
+  const edit = shadow.edit && !post.editedAt ? shadow.edit : undefined
+
   return castAsShadow({
     ...post,
-    embed: embed || post.embed,
+    ...(edit && {
+      cid: edit.cid,
+      record: edit.record,
+      editedAt: edit.editedAt,
+    }),
+    embed: embed || edit?.embed || post.embed,
     likeCount: likeCount,
     repostCount: repostCount,
     replyCount: replyCount,
@@ -166,6 +194,21 @@ function mergeShadow(
         'bookmarked' in shadow ? shadow.bookmarked : post.viewer?.bookmarked,
     },
   })
+}
+
+/**
+ * The post record to render: the shadow's, if the viewer just edited the post,
+ * otherwise `record`. Components that take the record separately from the
+ * post view need this to show an edit before the AppView has indexed it.
+ */
+export function getShadowedPostRecord<Record extends app.bsky.feed.post.Main>(
+  post: Shadow<app.bsky.feed.defs.PostView>,
+  record: Record,
+): Record {
+  if (post.record === record || !bsky.isType(app.bsky.feed.post, post.record)) {
+    return record
+  }
+  return post.record as Record
 }
 
 export function updatePostShadow(
@@ -190,9 +233,6 @@ function* findPostsInCache(
     yield post
   }
   for (let post of findAllPostsInNotifsQueryData(queryClient, uri)) {
-    yield post
-  }
-  for (let post of findAllPostsInGroupedNotifsQueryData(queryClient, uri)) {
     yield post
   }
   for (let post of findAllPostsInThreadV2QueryData(queryClient, uri)) {

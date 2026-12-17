@@ -260,7 +260,7 @@ describe('image outputs', () => {
         __uploadWorkers: realUploadWorkers({
           image: {
             getImageDimensions: () => Promise.resolve({width: 10, height: 10}),
-            compressImage: ({image}) => {
+            compressImage: image => {
               const gate = deferred<PickerImage>()
               compressions.push({source: image.source.path, gate})
               return gate.promise

@@ -313,7 +313,7 @@ async function runImageUpload({
             mime: source.mimeType ?? 'image/jpeg',
           },
         }
-        const result = await compressImage({image, ...IMAGE_SIZE_CONFIG_POSTS})
+        const result = await compressImage(image, IMAGE_SIZE_CONFIG_POSTS)
         output = result
         throwIfAborted({signal})
         const prepared = {

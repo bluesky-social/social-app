@@ -38,6 +38,11 @@ init({
    * whose measurements attach to every root span.
    */
   tracesSampleRate: env.IS_INTERNAL ? 1.0 : 0.01,
+  /**
+   * Fraction of sampled transactions that get a Hermes JS profile. TestFlight
+   * only for now, so we can see where JS time goes on real devices.
+   */
+  profilesSampleRate: env.IS_TESTFLIGHT ? 1.0 : 0,
 })
 
 /*

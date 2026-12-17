@@ -1,6 +1,10 @@
 import {View} from 'react-native'
 import {AtUri, isAtUriString} from '@atproto/syntax'
-import {moderatePost, moderateProfile} from '@bsky/sdk/moderation'
+import {
+  matchMuteWords,
+  moderatePost,
+  moderateProfile,
+} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {createSanitizedDisplayName} from '#/lib/moderation/create-sanitized-display-name'
@@ -17,6 +21,9 @@ import {PostAlerts} from '#/components/moderation/PostAlerts'
 import {Text} from '#/components/Typography'
 import {app, type tools} from '#/lexicons'
 import * as bsky from '#/types/bsky'
+import {canShowBskyRecordSnapshot} from './bskyRecordSnapshot'
+import {BskyRecordSnapshotPreview} from './BskyRecordSnapshotPreview'
+import {isEditedSinceReport, postCidMatch} from './postCidMatch'
 
 type Report = Pick<
   tools.ozone.inbox.getReport.$OutputBody['report'],
@@ -29,38 +36,49 @@ export function PostSubjectPreview({
   uri,
   subjectLabel,
   allowOwnRecordSnapshot = false,
+  allowReportRecordSnapshot = false,
 }: {
   report: Report
   enforcement?: tools.ozone.inbox.defs.EnforcementView
   uri: AtUri
   subjectLabel: string
   allowOwnRecordSnapshot?: boolean
+  allowReportRecordSnapshot?: boolean
 }) {
   const t = useTheme()
   const {i18n, t: l} = useLingui()
   const moderationOpts = useModerationOpts()
   const {currentAccount, hasSession} = useSession()
   const postQuery = usePostQuery(uri.toString())
-  // Do not present an edited post as the content that was reported.
-  const post =
+  const cidMatch =
     postQuery.data &&
     'cid' in report.subject &&
-    report.subject.cid === postQuery.data.cid
-      ? postQuery.data
-      : undefined
-  const record = bsky.matches(app.bsky.feed.post, report.record)
-    ? report.record
-    : post && bsky.matches(app.bsky.feed.post, post.record)
+    postCidMatch(postQuery.data, report.subject.cid)
+  const isEdited =
+    !cidMatch &&
+    !!postQuery.data &&
+    'cid' in report.subject &&
+    isEditedSinceReport(postQuery.data, report.subject.cid, report.record)
+  const post = cidMatch || isEdited ? postQuery.data : undefined
+  const isOwnPost = hasSession && uri.host === currentAccount?.did
+  // A blob match identifies the current media, not the original post text.
+  const record =
+    cidMatch === 'embed' &&
+    post &&
+    bsky.matches(app.bsky.feed.post, post.record, {strict: false})
       ? post.record
-      : undefined
+      : bsky.matches(app.bsky.feed.post, report.record)
+        ? report.record
+        : post && bsky.matches(app.bsky.feed.post, post.record, {strict: false})
+          ? post.record
+          : undefined
   /*
-   * Ozone can return the owner's removed record even when appview cannot.
-   * Report previews still require a live, moderated post with the same CID.
+   * Ozone can return the owner's removed record even when AppView cannot.
+   * Reported records use the separate text-only fallback below.
    */
   const canUseSnapshot =
     allowOwnRecordSnapshot &&
-    hasSession &&
-    uri.host === currentAccount?.did &&
+    isOwnPost &&
     bsky.matches(app.bsky.feed.post, report.record)
   const parentUri =
     record?.reply && isAtUriString(record.reply.parent.uri, {strict: false})
@@ -77,7 +95,21 @@ export function PostSubjectPreview({
       : undefined
   const moderation =
     post && moderationOpts ? moderatePost(post, moderationOpts) : undefined
+  // Edits can only change text and langs, so check the reported version's too.
+  if (isEdited && moderation && moderationOpts && record && !isOwnPost) {
+    moderation.addMutedWord(
+      matchMuteWords({
+        mutedWords: moderationOpts.prefs.mutedWords,
+        text: record.text,
+        facets: record.facets,
+        outlineTags: record.tags,
+        languages: record.langs,
+        actor: post?.author,
+      }),
+    )
+  }
   const canOpenPost =
+    currentAccount?.status !== 'takendown' &&
     post &&
     moderation &&
     postQuery.isSuccess &&
@@ -95,6 +127,27 @@ export function PostSubjectPreview({
       <Trans>“{record.text}”</Trans>
     </Text>
   ) : null
+
+  if (
+    allowReportRecordSnapshot &&
+    !isLoading &&
+    !post &&
+    canShowBskyRecordSnapshot(uri, report)
+  ) {
+    return (
+      <BskyRecordSnapshotPreview
+        report={report}
+        uri={uri}
+        subjectLabel={subjectLabel}
+        liveLabels={postQuery.data?.labels}
+        liveCid={
+          postQuery.data?.uri === uri.toString()
+            ? postQuery.data.cid
+            : undefined
+        }
+      />
+    )
+  }
 
   return (
     <View testID="moderationInboxPostPreview" style={[a.gap_sm]}>
@@ -117,6 +170,19 @@ export function PostSubjectPreview({
           ) : (
             text
           )}
+          {cidMatch === 'embed' ? (
+            <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+              <Trans>Current version of post</Trans>
+            </Text>
+          ) : isEdited ? (
+            <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+              {isOwnPost ? (
+                <Trans>You edited this post after it was reported</Trans>
+              ) : (
+                <Trans>Post was edited after you reported it</Trans>
+              )}
+            </Text>
+          ) : null}
           <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
             <Trans>
               Posted{' '}

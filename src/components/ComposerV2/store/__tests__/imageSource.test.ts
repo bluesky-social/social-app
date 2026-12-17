@@ -411,7 +411,7 @@ describe('replaceImageSource with the real image worker', () => {
 
     /* The superseded attempt was cancelled before it compressed anything. */
     expect(compressImage).toHaveBeenCalledTimes(1)
-    expect(compressImage.mock.calls[0][0].image.source).toMatchObject({
+    expect(compressImage.mock.calls[0][0].source).toMatchObject({
       path: crop.uri,
       width: 200,
       height: 150,
@@ -444,7 +444,7 @@ describe('replaceImageSource with the real image worker', () => {
       height: 123,
       original,
     })
-    expect(compressImage.mock.calls.at(-1)?.[0].image.source).toMatchObject({
+    expect(compressImage.mock.calls.at(-1)?.[0].source).toMatchObject({
       path: crop.uri,
       width: 321,
       height: 123,

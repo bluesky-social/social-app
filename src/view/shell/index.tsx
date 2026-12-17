@@ -1,8 +1,9 @@
 import {useCallback, useEffect} from 'react'
 import {BackHandler, useWindowDimensions, View} from 'react-native'
 import {Drawer} from 'react-native-drawer-layout'
-import {SystemBars} from 'react-native-edge-to-edge'
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
+import {NavigationBar} from 'expo-navigation-bar'
+import {StatusBar} from 'expo-status-bar'
 import {BottomSheetOutlet} from '@bsky.app/bottom-sheet'
 import {updateActiveViewAsync} from '@bsky.app/expo-bluesky-swiss-army/src/VisibilityView'
 import {useNavigation, useNavigationState} from '@react-navigation/native'
@@ -23,10 +24,11 @@ import {
 import {useCloseAnyActiveElement} from '#/state/util'
 import {ErrorBoundary} from '#/view/com/util/ErrorBoundary'
 import {Deactivated} from '#/screens/Deactivated'
-import {Takendown} from '#/screens/Takendown'
+import {TakendownNavigator} from '#/screens/TakendownNavigator'
 import {atoms as a, select, useBreakpoints, useTheme} from '#/alf'
 import {setSystemUITheme} from '#/alf/util/systemUI'
 import {AgeAssuranceRedirectDialog} from '#/components/ageAssurance/AgeAssuranceRedirectDialog'
+import {GlobalAtmosphereFirstActionWelcomeDialog} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
 import {EmailDialog} from '#/components/dialogs/EmailDialog'
 import {InAppBrowserConsentDialog} from '#/components/dialogs/InAppBrowserConsent'
 import {LinkWarningDialog} from '#/components/dialogs/LinkWarning'
@@ -117,6 +119,7 @@ function ShellInner() {
       <Lightbox />
       <NuxDialogs />
       <GlobalReportDialog />
+      <GlobalAtmosphereFirstActionWelcomeDialog />
 
       {/* Until policy update has been completed by the user, don't render anything that is portaled */}
       {policyUpdateState.completed && (
@@ -231,6 +234,7 @@ export function Shell() {
   const aa = useAgeAssurance()
   const {currentAccount} = useSession()
   const fullyExpandedCount = useDialogFullyExpandedCountContext()
+  const {gtMobile} = useBreakpoints()
 
   useIntentHandler()
   useOTAUpdateRecovery()
@@ -241,22 +245,23 @@ export function Shell() {
 
   return (
     <View testID="mobileShellView" style={[a.h_full, t.atoms.bg]}>
-      <SystemBars
-        hidden={{
-          statusBar: false,
-          navigationBar: false,
-        }}
-        style={{
-          statusBar:
-            t.name !== 'light' ||
-            (IS_IOS && !IS_LIQUID_GLASS && fullyExpandedCount > 0)
-              ? 'light'
-              : 'dark',
-          navigationBar: t.name !== 'light' ? 'light' : 'dark',
-        }}
+      <StatusBar
+        animated
+        hidden={false}
+        verticalBarBehaviorIOS={gtMobile ? 'automatic' : 'disabled'}
+        style={
+          t.name !== 'light' ||
+          (IS_IOS && !IS_LIQUID_GLASS && fullyExpandedCount > 0)
+            ? 'light'
+            : 'dark'
+        }
+      />
+      <NavigationBar
+        hidden={false}
+        style={t.name !== 'light' ? 'light' : 'dark'}
       />
       {currentAccount?.status === 'takendown' ? (
-        <Takendown />
+        <TakendownNavigator />
       ) : currentAccount?.status === 'deactivated' ? (
         <Deactivated />
       ) : (

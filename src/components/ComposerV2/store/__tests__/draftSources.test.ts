@@ -258,7 +258,7 @@ describe('web: restored object URLs', () => {
     await flush()
 
     expect(getImageDimensions).toHaveBeenCalledWith(url)
-    expect(compressImage.mock.calls[0][0].image.source).toMatchObject({
+    expect(compressImage.mock.calls[0][0].source).toMatchObject({
       path: url,
       width: 300,
       height: 200,

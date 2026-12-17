@@ -18,6 +18,10 @@ import {useProfileQuery} from '#/state/queries/profile'
 import {type SessionAccount, useSession} from '#/state/session'
 import {useOnboardingState} from '#/state/shell'
 import {
+  EditPostsAnnouncement,
+  enabled as isEditPostsAnnouncementEnabled,
+} from '#/components/dialogs/nuxs/EditPostsAnnouncement'
+import {
   enabled as isGroupChatsAnnouncementEnabled,
   GroupChatsAnnouncement,
 } from '#/components/dialogs/nuxs/GroupChatsAnnouncement'
@@ -25,10 +29,6 @@ import {
   enabled as isInviteFriendsAnnouncementEnabled,
   InviteFriendsAnnouncement,
 } from '#/components/dialogs/nuxs/InviteFriendsAnnouncement'
-import {
-  enabled as isIPadBetaAnnouncementEnabled,
-  IPadBetaAnnouncement,
-} from '#/components/dialogs/nuxs/IPadBetaAnnouncement'
 import {isSnoozed, snooze, unsnooze} from '#/components/dialogs/nuxs/snoozing'
 import {type EnabledCheckProps} from '#/components/dialogs/nuxs/utils'
 import {useAnalytics} from '#/analytics'
@@ -45,8 +45,8 @@ const queuedNuxs: {
   enabled?: (props: EnabledCheckProps) => boolean
 }[] = [
   {
-    id: Nux.IPadBetaAnnouncement,
-    enabled: isIPadBetaAnnouncementEnabled,
+    id: Nux.EditPostsAnnouncement,
+    enabled: isEditPostsAnnouncementEnabled,
   },
   {
     id: Nux.GroupChatsAnnouncement,
@@ -203,7 +203,7 @@ function Inner({
   return (
     <Context.Provider value={ctx}>
       {/*For example, activeNux === Nux.NeueTypography && <NeueTypography />*/}
-      {activeNux === Nux.IPadBetaAnnouncement && <IPadBetaAnnouncement />}
+      {activeNux === Nux.EditPostsAnnouncement && <EditPostsAnnouncement />}
       {activeNux === Nux.GroupChatsAnnouncement && <GroupChatsAnnouncement />}
       {/*
         Mounted unconditionally: it gates the announcement on `activeNux`

@@ -30,7 +30,6 @@ import {isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
 import {usePostAuthorShadowFilter} from '#/state/cache/profile-shadow'
 import {listenPostCreated} from '#/state/events'
-import {useFeedFeedbackContext} from '#/state/feed-feedback'
 import {useTrendingSettings} from '#/state/preferences/trending'
 import {STALE} from '#/state/queries'
 import {
@@ -61,6 +60,7 @@ import {
   PostFeedVideoGridRowPlaceholder,
   useVideoGridColumns,
 } from '#/components/feeds/PostFeedVideoGridRow'
+import {RepliesFeedLimited} from '#/components/feeds/RepliesFeedLimited'
 import {FeedTrendingTopicsInterstitial} from '#/components/interstitials/FeedTrendingTopics'
 import {TrendingVideos as TrendingVideosInterstitial} from '#/components/interstitials/TrendingVideos'
 import {isStandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed/utils'
@@ -68,6 +68,7 @@ import {PostFeedSkeleton} from '#/components/PostFeedSkeleton'
 import {RichText} from '#/components/RichText'
 import {useAnalytics} from '#/analytics'
 import {IS_IOS, IS_NATIVE, IS_WEB} from '#/env'
+import {useFeedFeedbackContext} from '#/features/feedFeedback'
 import {DiscoverFeedLiveEventFeedsAndTrendingBanner} from '#/features/liveEvents/components/DiscoverFeedLiveEventFeedsAndTrendingBanner'
 import {
   isStatusStillActive,
@@ -303,6 +304,7 @@ let PostFeed = ({
     error,
     refetch,
     hasNextPage,
+    isPageFillLimited,
     isFetchingNextPage,
     fetchNextPage,
   } = usePostFeedQuery(feed, feedParams, opts)
@@ -319,7 +321,20 @@ let PostFeed = ({
   }, [lastFetchedAt])
 
   const checkForNew = useNonReactiveCallback(async () => {
-    if (!data?.pages[0] || isFetching || !onHasNew || !enabled || disablePoll) {
+    /*
+     * An empty feed with a cursor is still being topped up by
+     * `useAutoPagination`. Refetching it from the top here would cancel that
+     * top-up and throw its pages away, and the empty result would trigger
+     * another check, looping forever.
+     */
+    if (
+      !data?.pages[0] ||
+      isFetching ||
+      (isEmpty && hasNextPage) ||
+      !onHasNew ||
+      !enabled ||
+      disablePoll
+    ) {
       return
     }
 
@@ -443,7 +458,8 @@ let PostFeed = ({
     } else if (
       feedType === 'author' &&
       (feedTab === 'posts_and_author_threads' ||
-        feedTab === 'posts_with_replies')
+        feedTab === 'posts_with_replies' ||
+        feedTab === 'posts_and_replies_only')
     ) {
       feedKind = 'profile'
     }
@@ -809,7 +825,7 @@ let PostFeed = ({
   const renderItem = useCallback(
     ({item: row, index: rowIndex}: ListRenderItemInfo<FeedRow>) => {
       if (row.type === 'empty') {
-        return renderEmptyState()
+        return isPageFillLimited ? <RepliesFeedLimited /> : renderEmptyState()
       } else if (row.type === 'error') {
         return (
           <PostFeedErrorMessage
@@ -932,6 +948,7 @@ let PostFeed = ({
     },
     [
       renderEmptyState,
+      isPageFillLimited,
       feed,
       error,
       onPressTryAgain,
@@ -947,8 +964,15 @@ let PostFeed = ({
     ],
   )
 
+  const shouldRenderPageFillLimit =
+    isPageFillLimited && !isEmpty && !isFetching && !isError
   const shouldRenderEndOfFeed =
-    !hasNextPage && !isEmpty && !isFetching && !isError && !!renderEndOfFeed
+    !hasNextPage &&
+    !isPageFillLimited &&
+    !isEmpty &&
+    !isFetching &&
+    !isError &&
+    !!renderEndOfFeed
   const bottomBarOffset = useBottomBarOffset()
   const FeedFooter = useCallback(() => {
     /*
@@ -966,6 +990,10 @@ let PostFeed = ({
         <ActivityIndicator />
         <View style={{height: offset}} />
       </View>
+    ) : shouldRenderPageFillLimit ? (
+      <View style={{minHeight: offset}}>
+        <RepliesFeedLimited hasPosts />
+      </View>
     ) : shouldRenderEndOfFeed ? (
       <View style={{minHeight: offset}}>{renderEndOfFeed()}</View>
     ) : (
@@ -973,6 +1001,7 @@ let PostFeed = ({
     )
   }, [
     isFetchingNextPage,
+    shouldRenderPageFillLimit,
     shouldRenderEndOfFeed,
     renderEndOfFeed,
     headerOffset,
@@ -1159,7 +1188,7 @@ let PostFeed = ({
         }}
         onScrolledDownChange={handleScrolledDownChange}
         onEndReached={() => void onEndReached()}
-        onEndReachedThreshold={2} // number of posts left to trigger load more
+        onEndReachedThreshold={2} // screen heights from the end, not posts
         removeClippedSubviews={true}
         extraData={extraData}
         desktopFixedHeight={

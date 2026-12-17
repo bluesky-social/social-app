@@ -114,9 +114,25 @@
           "format": "datetime",
           "description": "When the appeal's report was closed."
         },
+        "appealedAction": {
+          "type": "string",
+          "description": "The action linked when the appeal was filed, when known.",
+          "knownValues": [
+            "takedown",
+            "label"
+          ]
+        },
         "appealableUntil": {
           "type": "string",
           "format": "datetime"
+        },
+        "resolutionAction": {
+          "type": "string",
+          "description": "The corrective action linked to an approved appeal, when known.",
+          "knownValues": [
+            "takedownReversed",
+            "labelRemoved"
+          ]
         }
       },
       "description": "The state of the viewer's appeal against the actions on a subject."
@@ -296,6 +312,20 @@
         }
       }
     },
+    "accountPreview": {
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": "string",
+          "format": "handle"
+        },
+        "profile": {
+          "type": "unknown",
+          "description": "Raw app.bsky.actor.profile record, when available."
+        }
+      },
+      "description": "Current account information, when available; this is not a snapshot of the account at the time of the action."
+    },
     "reportsSummary": {
       "type": "object",
       "required": [
@@ -392,6 +422,11 @@
         "record": {
           "type": "unknown",
           "description": "Raw record JSON for the subject, when the subject is a record and the record is available."
+        },
+        "account": {
+          "ref": "#accountPreview",
+          "type": "ref",
+          "description": "Best-effort current profile information for an account subject."
         },
         "actions": {
           "type": "array",

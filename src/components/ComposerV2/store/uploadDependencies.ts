@@ -2,7 +2,10 @@ import {i18n} from '@lingui/core'
 
 import {uploadBlob} from '#/lib/api/upload-blob'
 import {AbortError} from '#/lib/async/cancelable'
-import {compressImage} from '#/lib/media/image/compress'
+import {
+  compressImage,
+  MAX_CONCURRENT_COMPRESSIONS,
+} from '#/lib/media/image/compress'
 import {getImageDim} from '#/lib/media/manip'
 import {getUriSize} from '#/lib/media/uriSize'
 import {compressVideo} from '#/lib/media/video/compress'
@@ -26,10 +29,14 @@ import {
 /*
  * One module-level limiter, so the cap holds across posts, retries, and
  * overlapping stores, including a replaced store whose old compression is
- * still running. Max 1 is a conservative way to reduce peak memory without
- * device heuristics. Video compression does not use it.
+ * still running. It matches the shared compressImage limit, which caps
+ * compressions app-wide; this one also covers the dimension read and drops
+ * queued work when an attempt is cancelled, which the shared limit cannot.
+ * Video compression does not use it.
  */
-const limitImageCompression = createConcurrencyLimit({max: 1})
+const limitImageCompression = createConcurrencyLimit({
+  max: MAX_CONCURRENT_COMPRESSIONS,
+})
 
 /*
  * Production implementations createThreadStore hands the upload workers.

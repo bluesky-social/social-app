@@ -88,15 +88,24 @@ jest.mock('#/components/PostControls/util', () => ({
   useFormatPostStatCount: () => String,
 }))
 jest.mock('#/analytics', () => ({
-  useAnalytics: () => ({metric: jest.fn()}),
+  useAnalytics: () => ({metric: () => {}}),
 }))
-jest.mock('#/state/feed-feedback', () => ({
+jest.mock('#/features/feedFeedback', () => ({
   useFeedFeedbackContext: () => ({feedDescriptor: undefined}),
+  useFeedItemFeedback: () => ({
+    item: undefined,
+    feedDescriptor: undefined,
+    send: () => {},
+    sendUnspecced: () => {},
+  }),
 }))
 jest.mock('#/lib/routes/links', () => ({makeProfileLink: jest.fn()}))
 jest.mock('#/lib/sharing', () => ({shareUrl: jest.fn()}))
 jest.mock('#/lib/strings/url-helpers', () => ({toShareUrl: jest.fn()}))
-jest.mock('#/alf', () => ({native: (callback: () => void) => callback}))
+jest.mock('#/alf', () => ({
+  native: (callback: () => void) => callback,
+  useBreakpoints: () => ({gtMobile: false}),
+}))
 jest.mock('@lingui/react/macro', () => ({
   useLingui: () => ({t: (message: TemplateStringsArray) => message[0]}),
 }))
@@ -123,8 +132,6 @@ describe('lazy post menu anchoring', () => {
       <PostMenuButton
         testID="post"
         post={post as never}
-        postFeedContext={undefined}
-        postReqId={undefined}
         record={{} as never}
         richText={{} as never}
         timestamp="2026-09-27T00:00:00.000Z"

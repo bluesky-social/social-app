@@ -1,5 +1,5 @@
 import {useEffect} from 'react'
-import {SystemBars} from 'react-native-edge-to-edge'
+import {StatusBar} from 'react-native'
 import Animated, {
   Easing,
   SlideInDown,
@@ -9,6 +9,7 @@ import Animated, {
 import {useComposerState} from '#/state/shell/composer'
 import {ComposePost} from '#/view/com/composer/Composer'
 import {atoms as a, useTheme} from '#/alf'
+import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 
 export function Composer() {
   const state = useComposerState()
@@ -18,12 +19,11 @@ export function Composer() {
 
   useEffect(() => {
     if (open) {
-      const entry = SystemBars.pushStackEntry({
-        style: {
-          statusBar: t.name !== 'light' ? 'light' : 'dark',
-        },
+      const entry = StatusBar.pushStackEntry({
+        barStyle: t.name !== 'light' ? 'light-content' : 'dark-content',
+        animated: true,
       })
-      return () => SystemBars.popStackEntry(entry)
+      return () => StatusBar.popStackEntry(entry)
     }
   }, [open, t.name])
 
@@ -38,17 +38,22 @@ export function Composer() {
       exiting={SlideOutDown.duration(200).easing(Easing.in(Easing.quad))}
       aria-modal
       accessibilityViewIsModal>
-      <ComposePost
-        replyTo={state.replyTo}
-        onPost={state.onPost}
-        onPostSuccess={state.onPostSuccess}
-        quote={state.quote}
-        mention={state.mention}
-        text={state.text}
-        imageUris={state.imageUris}
-        videoUri={state.videoUri}
-        openGallery={state.openGallery}
-      />
+      {state.editPost ? (
+        <EditPostComposer post={state.editPost} />
+      ) : (
+        <ComposePost
+          replyTo={state.replyTo}
+          onPost={state.onPost}
+          onPostSuccess={state.onPostSuccess}
+          quote={state.quote}
+          quoteUri={state.quoteUri}
+          mention={state.mention}
+          text={state.text}
+          imageUris={state.imageUris}
+          videoUri={state.videoUri}
+          openGallery={state.openGallery}
+        />
+      )}
     </Animated.View>
   )
 }

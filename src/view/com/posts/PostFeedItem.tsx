@@ -13,18 +13,14 @@ import {usePalette} from '#/lib/hooks/usePalette'
 import {makeProfileLink} from '#/lib/routes/links'
 import {countLines} from '#/lib/strings/helpers'
 import {
+  getShadowedPostRecord,
   POST_TOMBSTONE,
   type Shadow,
   usePostShadow,
 } from '#/state/cache/post-shadow'
-import {useFeedFeedbackContext} from '#/state/feed-feedback'
 import {unstableCacheProfileView} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
-import {
-  buildPostSourceKey,
-  setUnstablePostSource,
-} from '#/state/unstable-post-source'
 import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
@@ -53,6 +49,13 @@ import {DiscoverDebug} from '#/components/PostControls/DiscoverDebug'
 import {RichText} from '#/components/RichText'
 import {SubtleHover} from '#/components/SubtleHover'
 import {Features, useAnalytics} from '#/analytics'
+import {
+  type FeedItem,
+  FeedItemProvider,
+  repostVia,
+  useFeedFeedbackContext,
+} from '#/features/feedFeedback'
+import {stashPostSource} from '#/features/feedFeedback/postSource'
 import {useActorStatus} from '#/features/liveNow'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -82,7 +85,7 @@ interface FeedItemProps {
 
 export function PostFeedItem({
   post,
-  record,
+  record: recordProp,
   postNumbering,
   reason,
   feedContext,
@@ -104,6 +107,10 @@ export function PostFeedItem({
   onShowLess?: (interaction: app.bsky.feed.defs.Interaction) => void
 }): React.ReactNode {
   const postShadowed = usePostShadow(post)
+  const record =
+    postShadowed === POST_TOMBSTONE
+      ? recordProp
+      : getShadowedPostRecord(postShadowed, recordProp)
   const richText = useMemo(
     () =>
       new RichTextAPI({
@@ -116,28 +123,37 @@ export function PostFeedItem({
     return null
   }
   if (richText && moderation) {
+    const feedItem: FeedItem = {
+      uri: postShadowed.uri,
+      authorDid: postShadowed.author.did,
+      feedContext,
+      reqId,
+      via: repostVia(reason),
+    }
     return (
       <ReportDialogMetadataContext.Provider key={postShadowed.uri}>
-        <FeedItemInner
-          post={postShadowed}
-          record={record}
-          postNumbering={postNumbering}
-          reason={reason}
-          feedContext={feedContext}
-          reqId={reqId}
-          richText={richText}
-          parentAuthor={parentAuthor}
-          showReplyTo={showReplyTo}
-          moderation={moderation}
-          isThreadChild={isThreadChild}
-          isThreadLastChild={isThreadLastChild}
-          isThreadParent={isThreadParent}
-          hideTopBorder={hideTopBorder}
-          isParentBlocked={isParentBlocked}
-          isParentNotFound={isParentNotFound}
-          rootPost={rootPost}
-          onShowLess={onShowLess}
-        />
+        <FeedItemProvider value={feedItem}>
+          <FeedItemInner
+            post={postShadowed}
+            record={record}
+            postNumbering={postNumbering}
+            reason={reason}
+            feedContext={feedContext}
+            reqId={reqId}
+            richText={richText}
+            parentAuthor={parentAuthor}
+            showReplyTo={showReplyTo}
+            moderation={moderation}
+            isThreadChild={isThreadChild}
+            isThreadLastChild={isThreadLastChild}
+            isThreadParent={isThreadParent}
+            hideTopBorder={hideTopBorder}
+            isParentBlocked={isParentBlocked}
+            isParentNotFound={isParentNotFound}
+            rootPost={rootPost}
+            onShowLess={onShowLess}
+          />
+        </FeedItemProvider>
       </ReportDialogMetadataContext.Provider>
     )
   }
@@ -259,7 +275,7 @@ let FeedItemInner = ({
       feedDescriptor,
     })
     unstableCacheProfileView(queryClient, post.author)
-    setUnstablePostSource(buildPostSourceKey(post.uri, post.author.handle), {
+    stashPostSource({
       feedSourceInfo,
       post: {
         post,
@@ -302,19 +318,6 @@ let FeedItemInner = ({
     : undefined
 
   const {isActive: live} = useActorStatus(post.author)
-
-  const viaRepost = useMemo(() => {
-    if (
-      bsky.isType(app.bsky.feed.defs.reasonRepost, reason) &&
-      reason.uri &&
-      reason.cid
-    ) {
-      return {
-        uri: reason.uri,
-        cid: reason.cid,
-      }
-    }
-  }, [reason])
 
   const threadgateHiddenReplies = useMergedThreadgateHiddenReplies({
     threadgateRecord,
@@ -423,7 +426,9 @@ let FeedItemInner = ({
               author={post.author}
               moderation={moderation}
               timestamp={post.indexedAt}
+              editedAt={post.editedAt}
               postHref={href}
+              postUri={post.uri}
               onOpenAuthor={onOpenAuthor}
             />
             {showReplyTo &&
@@ -451,11 +456,9 @@ let FeedItemInner = ({
               richText={richText}
               onPressReply={onPressReply}
               logContext="FeedItem"
-              feedContext={feedContext}
-              reqId={reqId}
               threadgateRecord={threadgateRecord}
+              postNumbering={postNumbering}
               onShowLess={onShowLess}
-              viaRepost={viaRepost}
             />
             <KnownLikers
               post={post}

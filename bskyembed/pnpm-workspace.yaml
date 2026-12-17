@@ -4,4 +4,5 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@atproto/*'
   - '@atproto-labs/*'
+  - '@bsky.app/*'
   - '@bsky/*'

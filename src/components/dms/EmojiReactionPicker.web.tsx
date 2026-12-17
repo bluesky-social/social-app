@@ -82,7 +82,7 @@ function MenuInner({
         }
       }}>
       <View style={[a.flex_row, a.gap_xs]}>
-        {['❤️', '👍', '😆', '👀', '😢'].map(emoji => {
+        {['❤️', '👍', '😂', '👀', '😭'].map(emoji => {
           const alreadyReacted = hasAlreadyReacted(
             message,
             currentAccount?.did,

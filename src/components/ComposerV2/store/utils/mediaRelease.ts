@@ -1,11 +1,11 @@
-import {safeDeleteAsync} from '#/lib/media/manip'
+import {safeDelete} from '#/lib/media/manip'
 
 /**
  * Native: `compressImage` always writes a new file into the composer cache
  * directory, so the selected output is ours to delete.
  */
 export function releaseCompressedImage({uri}: {uri: string}) {
-  return safeDeleteAsync(uri)
+  safeDelete(uri)
 }
 
 /**
@@ -13,7 +13,7 @@ export function releaseCompressedImage({uri}: {uri: string}) {
  * The worker never passes pass-through or GIF results, which alias the source.
  */
 export function releaseCompressedVideo({uri}: {uri: string}) {
-  return safeDeleteAsync(uri)
+  safeDelete(uri)
 }
 
 /**
