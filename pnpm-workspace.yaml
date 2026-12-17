@@ -36,7 +36,6 @@ allowBuilds:
   'protobufjs': false
   'unrs-resolver': true
 patchedDependencies:
-  '@bsky.app/video@0.4.2': patches/@bsky.app__video@0.4.2.patch
   '@expo/cli@59.0.6': patches/@expo__cli@59.0.6.patch
   '@formatjs/bigdecimal@0.2.5': patches/@formatjs__bigdecimal@0.2.5.patch
   '@react-native-async-storage/async-storage@2.2.0': patches/@react-native-async-storage__async-storage@2.2.0.patch
