@@ -115,9 +115,9 @@
     "prettier": "prettier --check ."
   },
   "dependencies": {
-    "@atproto/common-web": "0.5.22",
-    "@atproto/lex": "0.8.3",
-    "@atproto/lex-password-session": "0.4.0",
+    "@atproto/common-web": "0.5.23",
+    "@atproto/lex": "0.8.4",
+    "@atproto/lex-password-session": "0.4.1",
     "@atproto/syntax": "0.8.0",
     "@braintree/sanitize-url": "^6.0.2",
     "@bsky.app/alf": "^0.2.2",
