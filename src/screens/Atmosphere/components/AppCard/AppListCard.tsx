@@ -151,36 +151,18 @@ export function AppListCard({
   )
 }
 
-/** The app's place in a ranked list, as a number in a circle. */
+/** The app's place in a ranked list, e.g. “#1”. */
 function Rank({rank}: {rank: number}) {
   const t = useTheme()
+  const {t: l} = useLingui()
 
   return (
-    <View
-      style={[
-        a.align_center,
-        a.justify_center,
-        a.rounded_full,
-        t.atoms.bg_contrast_25,
-        t.atoms.border_contrast_low,
-        {
-          // Matches the known followers' faces.
-          minWidth: AVATAR_SIZE,
-          height: AVATAR_SIZE,
-          paddingHorizontal: 4,
-          borderWidth: 1.5,
-        },
-      ]}>
-      <Text
-        style={[
-          a.text_xs,
-          a.font_bold,
-          t.atoms.text,
-          {lineHeight: AVATAR_SIZE - 3},
-        ]}>
-        {rank}
-      </Text>
-    </View>
+    <Text style={[a.text_xs, a.font_bold, t.atoms.text_contrast_medium]}>
+      {l({
+        message: `#${rank}`,
+        comment: 'Rank of an app in a ranked list, e.g. “#1”.',
+      })}
+    </Text>
   )
 }
 
