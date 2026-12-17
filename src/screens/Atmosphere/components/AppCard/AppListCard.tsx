@@ -22,9 +22,6 @@ const AVATAR_SIZE = 24
 /** `AvatarStack`'s default overlap. */
 const AVATAR_OVERLAP = AVATAR_SIZE / 3
 const MAX_FACES = 3
-const RANK_SIZE = 20
-/** How far the rank badge hangs off the logo's top-left corner. */
-const RANK_OFFSET = -6
 
 /**
  * An app as a row in the apps listing: logo, name and category, a line of
@@ -38,7 +35,7 @@ export function AppListCard({
 }: {
   app: app.bsky.unspecced.getAtmosphereApps.AppCard
   metric: AppMetric
-  /** The app's place in a ranked list, shown as a badge on its logo. */
+  /** The app's place in a ranked list, shown before its title. */
   rank?: number
 }) {
   const {t: l} = useLingui()
@@ -81,53 +78,23 @@ export function AppListCard({
                 a.py_sm,
                 bg,
               ]}>
-              <View>
-                <View
-                  style={[
-                    a.rounded_md,
-                    a.overflow_hidden,
-                    t.atoms.bg_contrast_50,
-                    {width: LOGO_SIZE, height: LOGO_SIZE},
-                  ]}>
-                  {app.logo ? (
-                    <>
-                      <Image
-                        source={app.logo}
-                        contentFit="cover"
-                        accessible={false}
-                        style={[a.absolute, a.inset_0]}
-                      />
-                      <MediaInsetBorder style={[a.rounded_md]} />
-                    </>
-                  ) : undefined}
-                </View>
-                {rank !== undefined ? (
-                  <View
-                    style={[
-                      a.absolute,
-                      a.align_center,
-                      a.justify_center,
-                      a.rounded_full,
-                      {
-                        top: RANK_OFFSET,
-                        left: RANK_OFFSET,
-                        minWidth: RANK_SIZE,
-                        height: RANK_SIZE,
-                        paddingHorizontal: 4,
-                        borderWidth: 1.5,
-                        backgroundColor: t.palette.black,
-                      },
-                      t.atoms.border_contrast_low,
-                    ]}>
-                    <Text
-                      style={[
-                        a.text_xs,
-                        a.font_bold,
-                        {color: t.palette.white, lineHeight: RANK_SIZE - 3},
-                      ]}>
-                      {rank}
-                    </Text>
-                  </View>
+              <View
+                style={[
+                  a.rounded_md,
+                  a.overflow_hidden,
+                  t.atoms.bg_contrast_50,
+                  {width: LOGO_SIZE, height: LOGO_SIZE},
+                ]}>
+                {app.logo ? (
+                  <>
+                    <Image
+                      source={app.logo}
+                      contentFit="cover"
+                      accessible={false}
+                      style={[a.absolute, a.inset_0]}
+                    />
+                    <MediaInsetBorder style={[a.rounded_md]} />
+                  </>
                 ) : undefined}
               </View>
               <View style={[a.flex_1, a.gap_2xs]}>
@@ -135,6 +102,15 @@ export function AppListCard({
                   emoji
                   numberOfLines={1}
                   style={[a.text_md, a.leading_snug]}>
+                  {rank !== undefined ? (
+                    <Text style={[a.text_md, t.atoms.text_contrast_medium]}>
+                      {`${l({
+                        message: `#${rank}`,
+                        comment:
+                          'Rank of an app in a ranked list, before its name, e.g. “#1”.',
+                      })} `}
+                    </Text>
+                  ) : undefined}
                   <Text emoji style={[a.text_md, a.font_bold, t.atoms.text]}>
                     {app.title}
                   </Text>
