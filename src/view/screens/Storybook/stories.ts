@@ -23,6 +23,15 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         ),
       },
       {
+        id: 'emoji-fallback',
+        title: 'Emoji fallback',
+        component: lazy(() =>
+          import('./EmojiFallback').then(module => ({
+            default: module.EmojiFallback,
+          })),
+        ),
+      },
+      {
         id: 'spacing',
         title: 'Spacing',
         component: lazy(() =>

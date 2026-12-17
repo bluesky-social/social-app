@@ -417,9 +417,6 @@ importers:
       emoji-mart:
         specifier: ^5.6.0
         version: 5.6.0
-      emoji-regex:
-        specifier: ^10.4.0
-        version: 10.6.0
       eventemitter3:
         specifier: ^5.0.1
         version: 5.0.4

@@ -1,11 +1,8 @@
-import {Children} from 'react'
 import {
   type StyleProp,
   type TextProps as RNTextProps,
   type TextStyle,
 } from 'react-native'
-import {UITextView} from '@bsky.app/react-native-uitextview'
-import createEmojiRegex from 'emoji-regex'
 
 import {
   type Alf,
@@ -14,7 +11,7 @@ import {
   flatten,
   type MutableTextStyle,
 } from '#/alf'
-import {IS_IOS, IS_NATIVE} from '#/env'
+import {IS_NATIVE} from '#/env'
 
 /**
  * Ensures that `lineHeight` defaults to a relative value of `1`, or applies
@@ -51,7 +48,6 @@ export function normalizeTextStyles(
   return s
 }
 
-export type StringChild = string | (string | null)[]
 export type TextProps = RNTextProps & {
   /**
    * Lets the user select text, to use the native copy and paste functionality.
@@ -67,52 +63,10 @@ export type TextProps = RNTextProps & {
    */
   title?: string
   /**
-   * Whether the children could possibly contain emoji.
+   * @deprecated No-op. iOS used to need emoji wrapped in a system-font Text;
+   * the swiss army module now gives every font the system emoji fallback.
    */
   emoji?: boolean
-}
-
-const EMOJI = createEmojiRegex()
-
-export function childHasEmoji(children: React.ReactNode) {
-  let hasEmoji = false
-  Children.forEach(children, child => {
-    if (typeof child === 'string' && createEmojiRegex().test(child)) {
-      hasEmoji = true
-    }
-  })
-  return hasEmoji
-}
-
-export function renderChildrenWithEmoji(
-  children: React.ReactNode,
-  props: Omit<TextProps, 'children'> = {},
-  emoji: boolean,
-) {
-  if (!IS_IOS || !emoji) {
-    return children
-  }
-  return Children.map(children, child => {
-    if (typeof child !== 'string') return child
-
-    const emojis = child.match(EMOJI)
-
-    if (emojis === null) {
-      return child
-    }
-
-    return child.split(EMOJI).map((stringPart, index) => [
-      stringPart,
-      emojis[index] ? (
-        <UITextView
-          {...props}
-          style={[props?.style, {fontFamily: 'System'}]}
-          key={index}>
-          {emojis[index]}
-        </UITextView>
-      ) : null,
-    ])
-  })
 }
 
 const SINGLE_EMOJI_RE =
