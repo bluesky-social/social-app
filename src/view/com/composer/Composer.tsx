@@ -1744,7 +1744,6 @@ let ComposerPost = memo(function ComposerPost({
 
   const onPhotoPasted = useCallback(
     async (uri: string) => {
-      if (post.poll) return
       if (
         uri.startsWith('data:video/') ||
         (IS_WEB && uri.startsWith('data:image/gif'))
@@ -1767,7 +1766,7 @@ let ComposerPost = memo(function ComposerPost({
         onImageAdd([res])
       }
     },
-    [post.id, post.poll, onSelectVideo, onImageAdd, l],
+    [post.id, onSelectVideo, onImageAdd, l],
   )
 
   useHideKeyboardOnBackground()
@@ -2293,7 +2292,7 @@ function ComposerFooter({
     isMediaSelectionDisabled = isMaxVideos
     selectedAssetsCount = 1
   } else {
-    isMediaSelectionDisabled = !!media || hasPoll
+    isMediaSelectionDisabled = !!media
   }
 
   const onImageAdd = useAddImagesWithCap(images.length, dispatch)
@@ -2382,14 +2381,11 @@ function ComposerFooter({
                 disabled={
                   media?.type === 'images' || media?.type === 'gallery'
                     ? isMaxImages
-                    : !!media || hasPoll
+                    : !!media
                 }
                 onAdd={onImageAdd}
               />
-              <SelectGifBtn
-                onSelectGif={onSelectGif}
-                disabled={!!media || hasPoll}
-              />
+              <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
               {isPollsEnabled && canAddPoll && (
                 <PollButton
                   onPress={() => {
@@ -2399,12 +2395,7 @@ function ComposerFooter({
                       textInputRef.current?.focus()
                     }
                   }}
-                  disabled={
-                    hasPoll ||
-                    !!media ||
-                    !!post.embed.quote ||
-                    !!post.embed.link
-                  }
+                  disabled={hasPoll || !!post.embed.quote}
                 />
               )}
               {IS_WEB && gtPhone ? (

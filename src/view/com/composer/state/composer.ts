@@ -86,7 +86,10 @@ export type PostDraft = {
   richtext: RichText
   labels: SelfLabel[]
   embed: EmbedDraft
-  /** A post holds a poll or an embed, not both. */
+  /**
+   * A poll can sit alongside media or a link card, but not a quote, since a
+   * post's embed holds one of a record or a poll.
+   */
   poll?: PollDraft
   shortenedGraphemeLength: number
 }
@@ -367,7 +370,7 @@ export function composerReducer(
 }
 
 function postReducer(state: PostDraft, action: PostAction): PostDraft {
-  if (state.poll && isEmbedAddAction(action)) {
+  if (state.poll && isQuoteAddAction(action)) {
     return state
   }
   switch (action.type) {
@@ -636,7 +639,7 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
       }
     }
     case 'poll_add': {
-      if (state.poll || hasEmbed(state.embed)) {
+      if (state.poll || state.embed.quote) {
         return state
       }
       return {...state, poll: createPollDraft()}
@@ -662,17 +665,8 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
   }
 }
 
-function hasEmbed(embed: EmbedDraft) {
-  return !!(embed.media || embed.quote || embed.link)
-}
-
-function isEmbedAddAction(action: PostAction) {
-  return (
-    action.type === 'embed_add_images' ||
-    action.type === 'embed_add_video' ||
-    action.type === 'embed_add_uri' ||
-    action.type === 'embed_add_gif'
-  )
+function isQuoteAddAction(action: PostAction) {
+  return action.type === 'embed_add_uri' && isBskyPostUrl(action.uri)
 }
 
 export function createComposerState({
