@@ -13,15 +13,11 @@ import * as bsky from '#/types/bsky'
  */
 
 type Profile = bsky.profile.AnyProfileView
-type ExploreData = app.bsky.unspecced.getAtmosphereExploreTab.$OutputBody
-type ExploreSection = ExploreData[
-  'articles' | 'publications' | 'photos' | 'livestreams']
 
 /** Every lexicon view `mapViewProfiles` accepts. */
 type MappableView = NonNullable<
   | app.bsky.unspecced.getAtmosphereTimelineV2.ActivitySubject['view']
   | app.bsky.unspecced.getAtmosphereRecordViews.RecordView['view']
-  | ExploreSection['items'][number]['view']
 >
 
 export type ProfileMapper = <P extends Profile>(profile: P) => P
@@ -41,31 +37,6 @@ export function mapTimelinePageProfiles<Page extends TimelinePage>(
         ? map(view)
         : view,
     ),
-  }
-}
-
-/** The Explore endpoint's data with every profile in its views mapped. */
-export function mapExploreProfiles(
-  data: ExploreData,
-  map: ProfileMapper,
-): ExploreData {
-  function mapSection<S extends {items: {view: MappableView}[]}>(
-    section: S,
-  ): S {
-    return {
-      ...section,
-      items: section.items.map(item => ({
-        ...item,
-        view: mapViewProfiles(item.view, map),
-      })),
-    }
-  }
-  return {
-    ...data,
-    articles: mapSection(data.articles),
-    publications: mapSection(data.publications),
-    photos: mapSection(data.photos),
-    livestreams: mapSection(data.livestreams),
   }
 }
 

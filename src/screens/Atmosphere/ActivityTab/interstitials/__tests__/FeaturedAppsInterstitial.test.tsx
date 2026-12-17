@@ -2,14 +2,15 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {type FeaturedApp} from '#/screens/Atmosphere/data/exploreData'
+import {type AtmosphereApp} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {AvatarStack} from '#/components/AvatarStack'
 import {FeaturedAppsInterstitial} from '../FeaturedAppsInterstitial'
 
 const mockMetric = jest.fn()
+const mockOpenDialog = jest.fn()
 const mockGalleryFocus = {focusRef: jest.fn(), tabIndex: 0, onFocus: jest.fn()}
 let mockIsPending = false
-let mockApps: FeaturedApp[] = []
+let mockApps: AtmosphereApp[] = []
 
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: mockMetric}),
@@ -17,16 +18,18 @@ jest.mock('#/analytics', () => ({
 jest.mock('#/screens/Atmosphere/metrics/context', () => ({
   useAtmosphereMetricContext: () => ({tab: 'combined', surface: 'tab'}),
 }))
-jest.mock('#/screens/Atmosphere/data/useAtmosphereExploreQuery', () => ({
-  useAtmosphereExploreQuery: () => ({data: {}, isPending: mockIsPending}),
-}))
 jest.mock('#/screens/Atmosphere/data/useAtmosphereAppsQuery', () => ({
-  useAtmosphereAppsQuery: () => ({data: {}, isPending: false}),
-}))
-jest.mock('#/screens/Atmosphere/data/exploreData', () => ({
-  getAtmosphereExploreApps: () => mockApps,
-  getAtmosphereApps: () =>
-    Array.from({length: 97}, (_, i) => ({id: `app${i}`, title: `App ${i}`})),
+  useAtmosphereFeaturedAppsQuery: () => ({
+    data: mockIsPending ? undefined : mockApps,
+    isPending: mockIsPending,
+  }),
+  useAtmosphereAppsQuery: () => ({
+    data: Array.from({length: 97}, (_, i) => ({
+      id: `app${i}`,
+      title: `App ${i}`,
+    })),
+    isPending: false,
+  }),
 }))
 jest.mock('#/screens/Atmosphere/metrics/apps', () => ({
   getAppMetric: ({position}: {position: number}) => ({
@@ -50,6 +53,20 @@ jest.mock('#/alf', () => ({
     atoms: new Proxy({}, {get: () => ({})}),
     palette: {primary_500: '#0085ff'},
   }),
+  utils: {alpha: (color: string) => color},
+  web: () => undefined,
+  ThemeProvider: ({children}: {children: React.ReactNode}) => children,
+}))
+jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+jest.mock('react-native-reanimated', () => ({useReducedMotion: () => true}))
+jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
+  AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
+}))
+jest.mock('#/components/Dialog', () => ({
+  useDialogControl: () => ({open: mockOpenDialog}),
+}))
+jest.mock('#/screens/Atmosphere/components/AppCard/AppDialog', () => ({
+  AppDialog: () => null,
 }))
 jest.mock('#/components/Gallery', () => {
   const {View} =
@@ -68,6 +85,7 @@ jest.mock('#/components/Gallery', () => {
     }: {
       children: (focus: typeof mockGalleryFocus) => React.ReactNode
     }) => children(mockGalleryFocus),
+    useItemCursorStyle: () => undefined,
   }
 })
 jest.mock('#/components/Skeleton', () => {
@@ -78,12 +96,6 @@ jest.mock('#/components/Skeleton', () => {
 jest.mock('#/components/icons/Arrow', () => ({
   ArrowRight_Stroke2_Corner0_Rounded: () => null,
 }))
-jest.mock('#/components/icons/ChainLink', () => ({
-  ChainLink_Stroke2_Corner0_Rounded: () => null,
-}))
-jest.mock('#/components/icons/Square', () => ({
-  SquareArrowTopRight_Stroke2_Corner0_Rounded: () => null,
-}))
 jest.mock('#/components/icons/Window', () => ({
   Window_Stroke2_Corner2_Rounded: () => null,
 }))
@@ -91,38 +103,6 @@ jest.mock('#/components/Typography', () => {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {Text}
-})
-jest.mock('#/components/Link', () => {
-  const {Pressable} =
-    jest.requireActual<typeof import('react-native')>('react-native')
-  return {
-    Link: ({
-      to,
-      label,
-      testID,
-      onPress,
-      onFocus,
-      tabIndex,
-    }: {
-      to: string
-      label: string
-      testID?: string
-      onPress?: () => void
-      onFocus?: () => void
-      tabIndex?: -1 | 0
-    }) => (
-      <Pressable
-        testID={testID}
-        accessibilityRole="link"
-        accessibilityLabel={label}
-        accessibilityHint=""
-        accessibilityValue={{text: to}}
-        tabIndex={tabIndex}
-        onFocus={onFocus}
-        onPress={onPress}
-      />
-    ),
-  }
 })
 jest.mock('#/components/Button', () => {
   const {Pressable} =
@@ -133,19 +113,29 @@ jest.mock('#/components/Button', () => {
       label,
       testID,
       onPress,
+      onFocus,
+      tabIndex,
     }: {
-      children: (state: {hovered: boolean}) => React.ReactNode
+      children:
+        | React.ReactNode
+        | ((state: {hovered: boolean; pressed: boolean}) => React.ReactNode)
       label: string
       testID?: string
       onPress: () => void
+      onFocus?: () => void
+      tabIndex?: -1 | 0
     }) => (
       <Pressable
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint=""
+        tabIndex={tabIndex}
+        onFocus={onFocus}
         onPress={onPress}>
-        {children({hovered: false})}
+        {typeof children === 'function'
+          ? children({hovered: false, pressed: false})
+          : children}
       </Pressable>
     ),
     ButtonText: ({children}: {children: React.ReactNode}) => children,
@@ -163,11 +153,11 @@ function renderInterstitial(onPressSeeMore?: () => void) {
   )
 }
 
-const app: FeaturedApp = {
+const app: AtmosphereApp = {
   id: 'app',
   title: 'Test app',
   url: 'https://example.com/app',
-  backgroundImage: 'https://example.com/bg.jpg',
+  banner: 'https://example.com/bg.jpg',
   profile: {
     did: 'did:plc:6ayddqghxhciedbaofoxkcbs',
     handle: 'app.test',
@@ -181,40 +171,46 @@ const app: FeaturedApp = {
   },
 }
 
+/** Apps without profiles, so they don't add follower rows. */
+function otherApps(count: number): AtmosphereApp[] {
+  return Array.from({length: count}, (_, i) => ({
+    id: `other${i}`,
+    title: `Other app ${i}`,
+  }))
+}
+
 beforeEach(() => {
   jest.clearAllMocks()
   mockIsPending = false
-  mockApps = [app]
+  // Eight featured apps, so the feed's half has four.
+  mockApps = [app, ...otherApps(7)]
 })
 
 it('ends the carousel with a card that opens all apps', () => {
   const onPressSeeMore = jest.fn()
   renderInterstitial(onPressSeeMore)
 
-  expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
+  expect(screen.getByRole('heading')).toHaveTextContent('Featured apps')
   expect(screen.getByText('View more apps')).toBeTruthy()
-  expect(screen.getByText('90+ apps in the Atmosphere')).toBeTruthy()
 
-  fireEvent.press(screen.getByRole('button', {name: 'View all apps'}))
+  fireEvent.press(screen.getByRole('button', {name: 'View more apps'}))
 
   expect(onPressSeeMore).toHaveBeenCalledTimes(1)
-  expect(mockMetric).toHaveBeenCalledWith('atmosphere:section:seeMore', {
-    tab: 'combined',
-    surface: 'tab',
-    section: 'apps',
-    destinationTab: 'apps',
-  })
+  expect(mockMetric).toHaveBeenCalledWith(
+    'atmosphere:interstitial:featuredApps:seeMore',
+    {tab: 'combined', surface: 'tab'},
+  )
 })
 
 it('shows the header but no end card while pending', () => {
   mockIsPending = true
   renderInterstitial(jest.fn())
 
-  expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
+  expect(screen.getByRole('heading')).toHaveTextContent('Featured apps')
   expect(screen.queryByRole('button')).toBeNull()
 })
 
-it('preserves card content, links, focus, and metrics', () => {
+it('preserves card content, focus, and metrics', () => {
   renderInterstitial()
 
   expect(screen.getByTestId('atmosphereAppsGallery')).toBeTruthy()
@@ -225,35 +221,48 @@ it('preserves card content, links, focus, and metrics', () => {
     size: 18,
   })
 
-  const website = screen.getByRole('link', {name: 'Visit the Test app website'})
-  const profile = screen.getByRole('link', {name: 'View Test app profile'})
-  expect(website.props.accessibilityValue).toEqual({text: app.url})
-  expect(profile.props.accessibilityValue).toEqual({text: '/profile/app.test'})
-  expect(website.props.tabIndex).toBe(0)
-  expect(profile.props.tabIndex).toBe(0)
-  fireEvent(website, 'focus')
+  const card = screen.getByRole('button', {name: 'View details for Test app'})
+  expect(card.props.tabIndex).toBe(0)
+  fireEvent(card, 'focus')
   expect(mockGalleryFocus.onFocus).toHaveBeenCalledTimes(1)
 
-  fireEvent.press(website)
-  fireEvent.press(profile)
-  const context = {
-    tab: 'combined',
-    surface: 'tab',
-    position: 0,
-    hasSocialProof: true,
-    source: 'featuredCard',
-  }
+  fireEvent.press(card)
+  expect(mockOpenDialog).toHaveBeenCalledTimes(1)
   expect(mockMetric.mock.calls).toEqual([
-    ['atmosphere:app:websitePressed', context],
-    ['atmosphere:app:profilePressed', context],
+    [
+      'atmosphere:appCard:detailsOpened',
+      {
+        tab: 'combined',
+        surface: 'tab',
+        interstitial: 'featuredApps',
+        position: 0,
+        hasSocialProof: true,
+      },
+    ],
   ])
 })
 
 it('omits View all without a navigation callback', () => {
   renderInterstitial()
 
-  expect(screen.getByRole('header')).toHaveTextContent('Featured apps')
-  expect(screen.queryByRole('button')).toBeNull()
+  expect(screen.getByRole('heading')).toHaveTextContent('Featured apps')
+  expect(screen.queryByRole('button', {name: 'View more apps'})).toBeNull()
+})
+
+it('shows the first half of the featured apps', () => {
+  mockApps = [app, ...otherApps(8)]
+  renderInterstitial()
+
+  expect(screen.getByText('Test app')).toBeTruthy()
+  expect(screen.getByText('Other app 3')).toBeTruthy()
+  expect(screen.queryByText('Other app 4')).toBeNull()
+})
+
+it('hides when its half has fewer than three apps', () => {
+  mockApps = [app, ...otherApps(3)]
+  renderInterstitial(jest.fn())
+
+  expect(screen.queryByTestId('activityFeedFeaturedApps')).toBeNull()
 })
 
 it('hides an empty loaded interstitial', () => {

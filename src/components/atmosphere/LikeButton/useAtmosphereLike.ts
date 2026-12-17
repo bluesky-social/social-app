@@ -34,6 +34,8 @@ type AtmosphereLikeKind = 'recommend' | 'favorite' | 'subscribe'
 
 /** The parts of an article or gallery view a like needs. */
 type LikeableView = {
+  /** Names a publication in subscription toasts. */
+  title?: string
   likeCount?: number
   viewer?: {like?: AtUriString}
   associatedRefs?: com.atproto.repo.strongRef.Main[]
@@ -47,6 +49,7 @@ export function toSubscribableView(
   view: app.bsky.embed.external.ViewArticlePublication,
 ): LikeableView {
   return {
+    title: view.title,
     likeCount: view.subscriptionCount,
     // Keeps an unknown viewer unknown, so `canLike` stays false.
     viewer: view.viewer && {like: view.viewer.subscription},
@@ -232,6 +235,30 @@ export function useAtmosphereLike(
    */
   const canLike = !!subjectUri && (!did || !!view.viewer)
 
+  /** Confirms a subscription change once it's saved. */
+  const showSubscriptionToast = (subscribed: boolean) => {
+    const title = view.title?.trim()
+    let message: string
+    if (subscribed) {
+      message = title
+        ? l({
+            message: `Subscribed to ${title}`,
+            context: 'toast',
+            comment: '{title} is the name of a publication, e.g. a blog.',
+          })
+        : l({message: 'Subscribed', context: 'toast'})
+    } else {
+      message = title
+        ? l({
+            message: `Unsubscribed from ${title}`,
+            context: 'toast',
+            comment: '{title} is the name of a publication, e.g. a blog.',
+          })
+        : l({message: 'Unsubscribed', context: 'toast'})
+    }
+    Toast.show(message, {type: 'success'})
+  }
+
   const toggle = () => {
     // Nothing to write, so no haptics, metrics or welcome either.
     if (!canLike) return
@@ -242,11 +269,13 @@ export function useAtmosphereLike(
         if (isLiked) {
           if (key) updateShadow(key, undefined, view)
           await queueToggle(false)
+          if (kind === 'subscribe') showSubscriptionToast(false)
         } else {
           if (key) updateShadow(key, 'pending', view)
           if (welcome.subject) firstActionWelcome.onCreate(welcome.subject)
           await queueToggle(true)
           sendFeedback?.('app.bsky.feed.defs#interactionLike')
+          if (kind === 'subscribe') showSubscriptionToast(true)
         }
       } catch (e) {
         // A newer toggle replaced this one.

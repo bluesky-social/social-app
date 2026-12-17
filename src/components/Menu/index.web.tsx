@@ -1,4 +1,4 @@
-import {forwardRef, useCallback, useId, useMemo, useState} from 'react'
+import {forwardRef, useCallback, useId, useMemo, useRef, useState} from 'react'
 import {Pressable, type StyleProp, type TextStyle, View} from 'react-native'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
@@ -179,15 +179,34 @@ export function Trigger({
 export function Outer({children, style, onCloseAutoFocus}: OuterProps) {
   const t = useTheme()
   const {reduceMotionEnabled} = useA11y()
+  const contentRef = useRef<HTMLDivElement>(null)
 
   return (
     <DropdownMenu.Portal>
       <DropdownMenu.Content
+        ref={contentRef}
         sideOffset={5}
         collisionPadding={{left: 5, right: 5, bottom: 5}}
         loop
         aria-label="Test"
         onCloseAutoFocus={onCloseAutoFocus}
+        onPointerDownOutside={e => {
+          /*
+           * The open menu makes the page inert, but a trigger that opts back
+           * into pointer events (e.g. inside a `box-none` overlay) can still
+           * be pressed. Dismissing here would let that press reopen the menu,
+           * so leave closing it to the trigger's own press.
+           */
+          const triggerId = contentRef.current?.getAttribute('aria-labelledby')
+          const target = e.detail.originalEvent.target
+          if (
+            triggerId &&
+            target instanceof Element &&
+            target.closest(`#${CSS.escape(triggerId)}`)
+          ) {
+            e.preventDefault()
+          }
+        }}
         className="dropdown-menu-transform-origin dropdown-menu-constrain-size">
         <View
           style={[

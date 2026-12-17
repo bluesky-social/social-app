@@ -1,39 +1,45 @@
 import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {Image} from 'expo-image'
+import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {CARD_ASPECT_RATIO} from '#/lib/constants'
 import {useHaptics} from '#/lib/haptics'
-import {makeProfileLink} from '#/lib/routes/links'
 import {shareUrl} from '#/lib/sharing'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {toNiceDomain} from '#/lib/strings/url-helpers'
-import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useTheme} from '#/alf'
-import {AppName} from '#/components/atmosphere/AppName'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
+import {ActionRowAppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
 import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
-import {getAssociatedProfile} from '#/components/atmosphere/content'
-import {KnownLikers} from '#/components/atmosphere/Likes/KnownLikers'
-import {LikeButton} from '#/components/atmosphere/Likes/LikeButton'
+import {CardBackgroundTint} from '#/components/atmosphere/CardBackgroundTint'
 import {
-  toSubscribableView,
-  useAtmosphereLike,
-  useAtmosphereLiked,
-} from '#/components/atmosphere/Likes/useAtmosphereLike'
-import {getAtmosphereProvider} from '#/components/atmosphere/providers'
+  getAssociatedProfile,
+  getProfileBanner,
+  getProfileName,
+} from '#/components/atmosphere/content'
+import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
-import {getLegiblePublicationTheme} from '#/components/atmosphere/StandardSite/utils'
-import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
-import {CheckThick_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
-import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
-import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
-import {InlineLinkText, Link} from '#/components/Link'
-import {MediaInsetBorder} from '#/components/MediaInsetBorder'
+import {usePublicationSubscribeMenuItem} from '#/components/atmosphere/StandardSite/usePublicationSubscribeMenuItem'
+import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
+import {useCardHover} from '#/components/atmosphere/useCardHover'
+import {Link} from '#/components/Link'
 import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
+
+const ACTION_ROW_PADDING = [a.px_lg, a.py_md]
+const COMPACT_ACTION_ROW_PADDING = [a.px_lg, a.pt_sm, a.pb_md]
+const THUMBNAIL_SIZE = 96
+/** A banner standing in for an article's image is half its height. */
+const BANNER_ASPECT_RATIO = CARD_ASPECT_RATIO * 2
+/** How much the card's background washes out a banner, so it reads as decoration. */
+const BANNER_OVERLAY_OPACITY = 0.6
 
 /**
  * People the viewer follows who recommended the document within the same
@@ -48,175 +54,246 @@ export type DocumentRecommenders = {
 
 type DocumentProps = ssTypes.PublicApiProps & {
   view: app.bsky.embed.external.ViewArticle
-  /** `compact` uses the generated header even when the article has an image. */
+  /**
+   * `compact` leaves out the description and shows only the article's own
+   * image, as a thumbnail beside the title.
+   */
   variant?: 'default' | 'compact'
   /** Shown ahead of the view's `knownLikers`. */
   recommenders?: DocumentRecommenders
+  /** Without a publication, shows the author's avatar and name in its place. */
+  enableAuthorBylineFallback?: boolean
   style?: StyleProp<ViewStyle>
 }
 
 /**
- * An article card with a full-width image or a publication-colored title
- * header. Only the image and title open the article, leaving publication,
- * profile and recommendation actions independent.
+ * An article card: a full-width image, its own or its author's banner, then
+ * its byline, title and description. The whole card opens the article.
  */
 export function Document({
   view,
   variant = 'default',
   recommenders,
+  enableAuthorBylineFallback = false,
   onPressCallback,
   onShareCallback,
   style,
 }: DocumentProps) {
   const {t: l} = useLingui()
   const t = useTheme()
+  // Darkens the author's banner the same way in every theme.
+  const darkTheme = useTheme('dark')
   const haptics = useHaptics()
+  const moderationOpts = useModerationOpts()
+  const {hovered, hoverProps} = useCardHover()
+  const borderColor = hovered
+    ? t.atoms.border_contrast_medium
+    : t.atoms.border_contrast_low
   const author = getAssociatedProfile(view.associatedProfiles)
-  const label = view.title || l`Open link to ${toNiceDomain(view.uri)}`
-  const hasImage = variant !== 'compact' && !!view.image
-  const headerTheme =
-    view.publisher && getLegiblePublicationTheme(view.publisher)
-
-  const linkProps = {
-    to: view.uri,
-    shouldProxy: true,
-    // Titles are the article's own, not a claim about where it links.
-    disableMismatchWarning: true,
-    accessibilityHint: '',
-    onPress: () => {
-      haptics.tap()
-      onPressCallback?.()
-    },
-    onLongPress: IS_NATIVE
-      ? () => {
-          haptics.longPress()
-          onShareCallback?.()
-          void shareUrl(view.uri)
-        }
-      : undefined,
-  }
+  /*
+   * Without an image of its own, an article uses its author's banner, unless
+   * moderation blurs it or can't check it yet.
+   */
+  const banner =
+    !view.image &&
+    author &&
+    moderationOpts &&
+    !moderateProfile(author, moderationOpts).ui('banner').blur
+      ? getProfileBanner(author)
+      : undefined
+  const image = view.image ?? banner
+  const compact = variant === 'compact'
+  const hasImage = !compact && !!image
+  const thumbnail = compact ? view.image : undefined
+  /*
+   * A document's publisher may not list its own associated records, but the
+   * document's include the publication.
+   */
+  const publicationAuthor =
+    view.publisher &&
+    (getPublicationAuthor(view.publisher) ?? getPublicationAuthor(view))
+  const bylineAuthor = enableAuthorBylineFallback ? author : undefined
+  const handle = author && sanitizeHandle(author.handle, '@')
+  // The card is one link, so its label carries the text a screen reader would otherwise skip.
+  const label = [
+    view.title || l`Open link to ${toNiceDomain(view.uri)}`,
+    view.publisher
+      ? handle
+        ? l({
+            message: `${view.publisher.title} by ${handle}`,
+            comment:
+              'Screen reader text for the publication an article is from, then its author, e.g. “Field Notes by @alice.com”.',
+          })
+        : view.publisher.title
+      : bylineAuthor && getProfileName(bylineAuthor, moderationOpts),
+    view.description.trim(),
+  ]
+    .filter(Boolean)
+    .join(', ')
 
   return (
     <View
       testID="document"
+      {...hoverProps}
       style={[
         a.w_full,
         a.overflow_hidden,
         a.rounded_lg,
         a.border,
         t.atoms.bg,
-        t.atoms.border_contrast_low,
+        borderColor,
         style,
       ]}>
-      {hasImage ? (
-        <Link
-          {...linkProps}
-          testID="documentImage"
-          label={label}
-          style={[a.w_full, a.aspect_card, t.atoms.bg_contrast_25]}>
-          <Image
-            source={{uri: view.image}}
-            contentFit="cover"
-            accessibilityIgnoresInvertColors
-            loading="lazy"
-            useAppleWebpCodec
-            style={[a.w_full, a.h_full]}
-          />
-          <MediaInsetBorder style={[a.rounded_0]} />
-        </Link>
-      ) : (
-        <View
-          testID="documentGeneratedHeader"
-          style={[
-            a.p_lg,
-            t.scheme === 'light'
-              ? t.atoms.bg_contrast_50
-              : t.atoms.bg_contrast_25,
-            headerTheme && {backgroundColor: headerTheme.accent},
-            {gap: 48},
-          ]}>
-          {view.publisher && (
-            <PublicationHeader
-              publication={view.publisher}
-              author={author}
-              theme={headerTheme}
-            />
-          )}
-          {!!view.title && (
-            <InlineLinkText
-              {...linkProps}
-              testID="documentTitle"
-              label={label}
-              emoji
-              numberOfLines={3}
+      <CardBackgroundTint />
+      <Link
+        testID="documentLink"
+        to={view.uri}
+        shouldProxy
+        label={label}
+        accessibilityHint=""
+        onPress={() => {
+          haptics.tap()
+          onPressCallback?.()
+        }}
+        onLongPress={
+          IS_NATIVE
+            ? () => {
+                haptics.longPress()
+                onShareCallback?.()
+                void shareUrl(view.uri)
+              }
+            : undefined
+        }
+        style={compact ? a.flex_row : [a.flex_col, a.align_stretch]}>
+        <View style={compact && a.flex_1}>
+          {hasImage && (
+            <View
+              testID="documentImage"
               style={[
-                a.text_2xl,
-                a.font_bold,
-                a.leading_tight,
-                t.atoms.text,
-                headerTheme && {color: headerTheme.accentForeground},
+                a.w_full,
+                banner ? {aspectRatio: BANNER_ASPECT_RATIO} : a.aspect_card,
+                a.border_b,
+                t.atoms.bg_contrast_25,
+                borderColor,
               ]}>
-              {view.title}
-            </InlineLinkText>
+              <Image
+                source={{uri: image}}
+                contentFit="cover"
+                accessibilityIgnoresInvertColors
+                loading="lazy"
+                useAppleWebpCodec
+                style={[a.w_full, a.h_full]}
+              />
+              {banner && (
+                <View
+                  style={[
+                    a.absolute,
+                    a.inset_0,
+                    {
+                      backgroundColor: darkTheme.palette.contrast_25,
+                      opacity: BANNER_OVERLAY_OPACITY,
+                    },
+                  ]}
+                />
+              )}
+            </View>
           )}
-        </View>
-      )}
-      {((hasImage && !!view.title) || !!view.description.trim()) && (
-        <View style={[a.gap_sm, a.px_lg, a.pt_lg]}>
-          {hasImage && !!view.title && (
-            <InlineLinkText
-              {...linkProps}
-              testID="documentTitle"
-              label={label}
-              emoji
-              numberOfLines={3}
-              style={[a.text_xl, a.font_bold, a.leading_tight, t.atoms.text]}>
-              {view.title}
-            </InlineLinkText>
+          {(!!view.publisher ||
+            !!bylineAuthor ||
+            !!view.title ||
+            !!view.description.trim()) && (
+            <View
+              style={
+                compact
+                  ? [a.gap_xs, a.px_lg, a.pt_md]
+                  : [a.gap_sm, a.px_lg, a.pt_lg]
+              }>
+              {view.publisher ? (
+                <PublicationHeader
+                  publication={view.publisher}
+                  publicationAuthor={publicationAuthor}
+                  author={author}
+                />
+              ) : (
+                bylineAuthor && <AuthorHeader author={bylineAuthor} />
+              )}
+              {!!view.title && (
+                <Text
+                  testID="documentTitle"
+                  emoji
+                  numberOfLines={compact ? 2 : 3}
+                  style={[
+                    compact
+                      ? [a.text_md, a.leading_snug]
+                      : [a.text_2xl, a.leading_tight],
+                    a.font_bold,
+                    t.atoms.text,
+                  ]}>
+                  {view.title}
+                </Text>
+              )}
+              {!compact && !!view.description.trim() && (
+                <Text
+                  emoji
+                  numberOfLines={3}
+                  style={[
+                    a.text_sm,
+                    a.leading_snug,
+                    t.atoms.text_contrast_high,
+                  ]}>
+                  {view.description}
+                </Text>
+              )}
+            </View>
           )}
-          {!!view.description.trim() && (
-            <Text
-              emoji
-              numberOfLines={3}
-              style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
-              {view.description}
-            </Text>
-          )}
-        </View>
-      )}
-      <View style={[a.flex_row, a.align_center, a.gap_lg, a.px_lg, a.py_sm]}>
-        <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-          <LikeButton view={view} kind="recommend" testID="documentRecommend" />
-          <KnownLikers view={view} leadingProfiles={recommenders?.actors} />
-        </View>
-        <AtmosphereShareMenu item={view} />
-        <View style={a.ml_auto}>
-          <DocumentMenu view={view} author={author} />
-        </View>
-      </View>
-      {hasImage && view.publisher && (
-        <View
-          testID="documentPublicationBar"
-          style={[
-            a.mx_sm,
-            a.mb_sm,
-            a.p_sm,
-            a.rounded_md,
-            a.border,
-            t.atoms.bg_contrast_25,
-            t.atoms.border_contrast_low,
-            headerTheme && {
-              backgroundColor: headerTheme.accent,
-              borderColor: headerTheme.accent,
-            },
-          ]}>
-          <PublicationHeader
-            publication={view.publisher}
-            author={author}
-            theme={headerTheme}
+          <ActionButton.RowSpacer
+            style={compact ? COMPACT_ACTION_ROW_PADDING : ACTION_ROW_PADDING}
           />
         </View>
-      )}
+        {!!thumbnail && (
+          <View
+            testID="documentThumbnail"
+            style={[
+              a.mt_md,
+              a.mr_md,
+              a.mb_md,
+              a.rounded_md,
+              a.overflow_hidden,
+              t.atoms.bg_contrast_25,
+              {width: THUMBNAIL_SIZE, height: THUMBNAIL_SIZE},
+            ]}>
+            <Image
+              source={{uri: thumbnail}}
+              contentFit="cover"
+              accessibilityIgnoresInvertColors
+              loading="lazy"
+              useAppleWebpCodec
+              style={[a.w_full, a.h_full]}
+            />
+          </View>
+        )}
+      </Link>
+      <ActionButton.Row
+        style={compact ? COMPACT_ACTION_ROW_PADDING : ACTION_ROW_PADDING}>
+        <LikeButton
+          view={view}
+          kind="recommend"
+          testID="documentRecommend"
+          leadingProfiles={recommenders?.actors}
+        />
+        <AtmosphereShareMenu item={view} />
+        {compact ? (
+          // Beside the share button when there's a thumbnail, to stay clear of it.
+          <View style={!thumbnail && a.ml_auto}>
+            <DocumentMenu view={view} author={author} />
+          </View>
+        ) : (
+          <View style={[a.ml_auto, a.flex_row, a.align_center, a.gap_sm]}>
+            <ActionRowAppName providerId={view.providerId} />
+            <DocumentMenu view={view} author={author} />
+          </View>
+        )}
+      </ActionButton.Row>
     </View>
   )
 }
@@ -225,43 +302,14 @@ export function Document({
  * The card menu, plus subscribing to and unsubscribing from the article's
  * publication when the viewer's subscription state is known.
  */
-export function DocumentMenu({
+function DocumentMenu({
   view,
   author,
-  includeSharing,
 }: {
   view: app.bsky.embed.external.ViewArticle
   author?: app.bsky.actor.defs.ProfileViewBasic
-  includeSharing?: boolean
 }) {
-  const {t: l} = useLingui()
-  const publication = view.publisher
-  const {canLike, isLiked, toggle} = useAtmosphereLike(
-    publication ? toSubscribableView(publication) : {},
-    'subscribe',
-    'cardMenu',
-    {subject: publication && {kind: 'subscribe', view: publication}},
-  )
-  const title = publication?.title.trim()
-
-  let subscribeLabel: string
-  if (isLiked) {
-    subscribeLabel = title
-      ? l({
-          message: `Unsubscribe from ${title}`,
-          comment:
-            'Menu item on an article. {title} is the name of the publication it was published in.',
-        })
-      : l`Unsubscribe from publication`
-  } else {
-    subscribeLabel = title
-      ? l({
-          message: `Subscribe to ${title}`,
-          comment:
-            'Menu item on an article. {title} is the name of the publication it was published in.',
-        })
-      : l`Subscribe to publication`
-  }
+  const subscribe = usePublicationSubscribeMenuItem(view.publisher)
 
   return (
     <AtmosphereCardMenu
@@ -270,195 +318,104 @@ export function DocumentMenu({
       item={view}
       reportableTypes={[site.standard.document.$type]}
       author={author}
-      includeSharing={includeSharing}>
-      {publication && canLike && (
+      variant="ghost">
+      {subscribe && (
         <Menu.Item
           testID="documentSubscribe"
-          label={subscribeLabel}
-          onPress={toggle}>
-          <Menu.ItemText>{subscribeLabel}</Menu.ItemText>
-          <Menu.ItemIcon icon={isLiked ? XIcon : PlusIcon} position="right" />
+          label={subscribe.label}
+          onPress={subscribe.onPress}>
+          <Menu.ItemText>{subscribe.label}</Menu.ItemText>
+          <Menu.ItemIcon icon={subscribe.icon} position="right" />
         </Menu.Item>
       )}
     </AtmosphereCardMenu>
   )
 }
 
-/**
- * The publication's icon and name, which opens the publication, and a byline
- * with the author's linked handle and the publication's app when known.
- */
+/** The publication on one line: its icon and name, then the author's handle. */
 function PublicationHeader({
   publication,
+  publicationAuthor,
   author,
-  theme,
 }: {
   publication: app.bsky.embed.external.ViewArticlePublication
+  /** Owns the publication, for its icon when it has no logo. */
+  publicationAuthor?: app.bsky.actor.defs.ProfileViewBasic
+  /** Wrote the document. */
   author?: app.bsky.actor.defs.ProfileViewBasic
-  /** Validated publication colors for the header and its subscribed pill. */
-  theme?: ReturnType<typeof getLegiblePublicationTheme>
 }) {
-  const {t: l} = useLingui()
   const t = useTheme()
-  const logPress = useLogContentPress()
-  const onAuthorPress = useCardAuthorPress()
-  const color = theme?.accentForeground
   const handle = author && sanitizeHandle(author.handle, '@')
-  const provider = getAtmosphereProvider(publication.providerId)
-  const authorLink = author && handle && (
-    <InlineLinkText
-      testID="documentAuthor"
-      to={makeProfileLink(author)}
-      onPress={() => onAuthorPress(author.did)}
-      label={l`View profile of ${handle}`}
-      style={[
-        a.text_xs,
-        a.leading_tight,
-        t.atoms.text_contrast_medium,
-        color && {color},
-      ]}>
-      {handle}
-    </InlineLinkText>
+  const name = (
+    <Text
+      testID="documentPublication"
+      emoji
+      style={[a.text_sm, a.font_bold, a.leading_snug, t.atoms.text]}>
+      {publication.title}
+    </Text>
   )
-  const appName = provider && (
-    <AppName app={provider} color={color} size="xs">
-      {provider.name}
-    </AppName>
-  )
-  const publicationLabel = l({
-    message: `Open publication: ${publication.title}`,
-    comment:
-      'Accessibility label for a link to the publication an article was published in. {title} is its name, written by its author.',
-  })
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
-      <Link
-        testID="documentPublicationIcon"
-        to={publication.uri}
-        shouldProxy
-        onPress={() => logPress('publication')}
-        label={publicationLabel}
-        accessibilityHint=""
-        style={[a.flex_shrink_0, a.rounded_sm]}>
-        <PublicationIcon view={publication} size={36} />
-      </Link>
-      <View style={[a.flex_1, a.gap_2xs, {minWidth: 0}]}>
-        <View style={[a.flex_row, a.align_center, a.gap_xs]}>
-          <Text
-            emoji
-            numberOfLines={1}
-            style={[
-              a.flex_1,
-              a.text_sm,
-              a.leading_tight,
-              t.atoms.text_contrast_medium,
-              color && {color},
-            ]}>
-            <Trans comment="The publication an article is from. The publication name links to its website.">
-              From:{' '}
-              <InlineLinkText
-                testID="documentPublication"
-                to={publication.uri}
-                shouldProxy
-                onPress={() => logPress('publication')}
-                disableMismatchWarning
-                label={publicationLabel}
-                emoji
-                style={[
-                  a.text_sm,
-                  a.font_bold,
-                  a.leading_tight,
-                  t.atoms.text,
-                  color && {color},
-                ]}>
-                {publication.title}
-              </InlineLinkText>
-            </Trans>
-          </Text>
-          <SubscribedPill publication={publication} theme={theme} />
-        </View>
-        {(authorLink || appName) && (
-          <Text
-            numberOfLines={1}
-            style={[
-              a.text_xs,
-              a.leading_tight,
-              t.atoms.text_contrast_medium,
-              color && {color},
-            ]}>
-            {authorLink && appName ? (
-              <Trans comment="Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.">
-                by {authorLink} on {appName}
-              </Trans>
-            ) : authorLink ? (
-              <Trans comment="Under the name of the publication an article was published in. The handle links to the author's profile.">
-                by {authorLink}
-              </Trans>
-            ) : (
-              <Trans comment="The app a publication is on, e.g. on Leaflet. The app name includes its icon.">
-                on {appName}
-              </Trans>
-            )}
-          </Text>
+      <PublicationIcon
+        view={publication}
+        size={20}
+        author={publicationAuthor}
+      />
+      <Text
+        emoji
+        numberOfLines={1}
+        style={[
+          a.flex_shrink,
+          a.text_sm,
+          a.leading_snug,
+          t.atoms.text_contrast_medium,
+        ]}>
+        {handle ? (
+          <Trans comment="The publication an article is from, then its author, e.g. “Field Notes by @alice.com”.">
+            {name} by <Text testID="documentAuthor">{handle}</Text>
+          </Trans>
+        ) : (
+          name
         )}
-      </View>
+      </Text>
     </View>
   )
 }
 
-/** Marks a publication the viewer subscribes to, including optimistically. */
-function SubscribedPill({
-  publication,
-  theme,
+/** Without a publication, the author on one line: avatar and name. */
+function AuthorHeader({
+  author,
 }: {
-  publication: app.bsky.embed.external.ViewArticlePublication
-  /** The pill inverts the surrounding publication colors when available. */
-  theme?: ReturnType<typeof getLegiblePublicationTheme>
+  author: app.bsky.actor.defs.ProfileViewBasic
 }) {
   const t = useTheme()
-  const isSubscribed = useAtmosphereLiked(
-    toSubscribableView(publication),
-    'subscribe',
-  )
-  if (!isSubscribed) return null
+  const moderationOpts = useModerationOpts()
+  const moderation = moderationOpts
+    ? moderateProfile(author, moderationOpts)
+    : undefined
+  const name = getProfileName(author, moderationOpts)
 
   return (
-    <View
-      testID="documentSubscribedPill"
-      style={[
-        a.flex_row,
-        a.flex_shrink_0,
-        a.align_center,
-        a.gap_2xs,
-        {paddingHorizontal: 6},
-      ]}>
-      {/*
-       * The background extends past the text vertically without taking up
-       * space, so the pill doesn't push the byline down.
-       */}
-      <View
-        style={[
-          a.absolute,
-          a.rounded_xs,
-          {top: -2, bottom: -2, left: 0, right: 0},
-          {backgroundColor: theme?.accentForeground ?? t.palette.primary_100},
-        ]}
+    <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+      <UserAvatar
+        type="user"
+        size={20}
+        avatar={author.avatar}
+        moderation={moderation?.ui('avatar')}
       />
-      {/* A View, unlike a bare icon, paints above the background on web. */}
-      <View>
-        <CheckIcon size="2xs" fill={theme?.accent ?? t.palette.primary_700} />
-      </View>
       <Text
+        testID="documentAuthorName"
+        emoji
+        numberOfLines={1}
         style={[
-          a.text_2xs,
-          a.font_semi_bold,
-          a.leading_tight,
-          {color: theme?.accent ?? t.palette.primary_700},
+          a.flex_shrink,
+          a.text_sm,
+          a.font_bold,
+          a.leading_snug,
+          t.atoms.text,
         ]}>
-        <Trans comment="Next to the name of a publication the viewer subscribes to">
-          Subscribed
-        </Trans>
+        {name}
       </Text>
     </View>
   )

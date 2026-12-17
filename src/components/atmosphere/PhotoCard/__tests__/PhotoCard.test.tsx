@@ -5,7 +5,6 @@ import {PhotoCard} from '../index'
 
 const mockLogPress = jest.fn()
 const mockFeedback = jest.fn()
-const mockAuthorPress = jest.fn()
 
 jest.mock('@lingui/react', () => ({
   useLingui: () => ({_: (value: {message: string}) => value.message}),
@@ -35,7 +34,7 @@ jest.mock('#/components/atmosphere/PhotoCard/Blur', () => ({
 jest.mock('#/components/Link', () => {
   const {View} =
     jest.requireActual<typeof import('react-native')>('react-native')
-  return {Link: View, InlineLinkText: View}
+  return {Link: View}
 })
 jest.mock('#/components/Typography', () => {
   const {Text} =
@@ -46,7 +45,7 @@ jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => undefined,
 }))
 jest.mock('#/view/com/util/UserAvatar', () => ({
-  PreviewableUserAvatar: () => null,
+  UserAvatar: () => null,
 }))
 jest.mock('#/screens/Atmosphere/feedback', () => ({
   useAtmosphereFeedback: () => mockFeedback,
@@ -54,18 +53,17 @@ jest.mock('#/screens/Atmosphere/feedback', () => ({
 jest.mock('#/screens/Atmosphere/metrics/context', () => ({
   useLogContentPress: () => mockLogPress,
 }))
-jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
-  useCardAuthorPress: () => mockAuthorPress,
-}))
-jest.mock('#/components/atmosphere/Likes/KnownLikers', () => ({
-  KnownLikers: () => null,
-}))
-jest.mock('#/components/atmosphere/Likes/LikeButton', () => ({
+jest.mock('#/components/atmosphere/LikeButton', () => ({
   LikeButton: () => null,
 }))
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: () => null,
 }))
+jest.mock('#/components/atmosphere/ActionButton', () => {
+  const {View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {Row: View, RowSpacer: () => null}
+})
 jest.mock('#/components/atmosphere/AtmosphereShareMenu', () => ({
   AtmosphereShareMenu: () => null,
 }))
@@ -132,17 +130,11 @@ it.each([
   },
 )
 
-it('keeps profile actions separate from gallery clicks', () => {
+it('logs and sends feedback when the gallery is opened', () => {
   const onPress = jest.fn()
   render(<PhotoCard view={view} onPressCallback={onPress} />)
 
-  fireEvent.press(screen.getByTestId('photoCardAuthor'))
-  expect(mockAuthorPress).toHaveBeenCalledWith(author.did)
-  expect(mockLogPress).not.toHaveBeenCalled()
-  expect(mockFeedback).not.toHaveBeenCalled()
-  expect(onPress).not.toHaveBeenCalled()
-
-  fireEvent.press(screen.getByTestId('photoCardCover'))
+  fireEvent.press(screen.getByTestId('photoCardLink'))
   expect(mockLogPress).toHaveBeenCalledTimes(1)
   expect(onPress).toHaveBeenCalledTimes(1)
   expect(mockFeedback).toHaveBeenCalledTimes(1)

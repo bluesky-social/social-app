@@ -219,8 +219,6 @@ describe('content attribution', () => {
       tab: 'combined',
       surface: 'appDialog',
       ...ITEM,
-      destination: 'external',
-      source: 'card',
     })
   })
 })

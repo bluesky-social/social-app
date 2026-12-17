@@ -1,55 +1,65 @@
 import {type StyleProp, View, type ViewStyle} from 'react-native'
-import {AtUri} from '@atproto/syntax'
+import {Image} from 'expo-image'
+import {moderateProfile} from '@bsky/sdk/moderation'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
-import {makeProfileLink} from '#/lib/routes/links'
 import {shareUrl} from '#/lib/sharing'
 import {sanitizeHandle} from '#/lib/strings/handles'
+import {toNiceDomain} from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
-import {atoms as a, useTheme} from '#/alf'
-import {AppName} from '#/components/atmosphere/AppName'
+import {atoms as a, ThemeProvider, useBreakpoints, useTheme, utils} from '#/alf'
+import {contrastRatio} from '#/alf/util/colorGeneration'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
+import {ActionRowAppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
+import {CardBackgroundTint} from '#/components/atmosphere/CardBackgroundTint'
+import {getProfileBanner} from '#/components/atmosphere/content'
 import {
   toSubscribableView,
   useAtmosphereLike,
   useAtmosphereLikeCount,
-} from '#/components/atmosphere/Likes/useAtmosphereLike'
+} from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {isActorHidden} from '#/components/atmosphere/moderation'
-import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
+import {usePublicationSubscribeMenuItem} from '#/components/atmosphere/StandardSite/usePublicationSubscribeMenuItem'
 import {
-  getLegiblePublicationTheme,
-  isStandardSitePublicationUri,
+  getPublicationAuthor,
+  getPublicationCardTheme,
 } from '#/components/atmosphere/StandardSite/utils'
-import {useCardAuthorPress} from '#/components/atmosphere/useCardAuthorPress'
+import {useCardHover} from '#/components/atmosphere/useCardHover'
 import {AvatarStack} from '#/components/AvatarStack'
-import {Button, ButtonIcon, ButtonText} from '#/components/Button'
-import {type ItemFocusProps} from '#/components/Gallery'
+import * as Gallery from '#/components/Gallery'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
-import {InlineLinkText, Link} from '#/components/Link'
+import {Link} from '#/components/Link'
+import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {type app, site} from '#/lexicons'
 
 type PublicationView = app.bsky.embed.external.ViewArticlePublication
-type Profile = app.bsky.actor.defs.ProfileViewBasic
+type CardTheme = NonNullable<ReturnType<typeof getPublicationCardTheme>>
 
-const ICON_SIZE = 48
+const ICON_SIZE = 56
+const COMPACT_ICON_SIZE = 40
+/** Profile banners are 3:1. */
+const BANNER_ASPECT_RATIO = 3
 
 /**
- * A publication card for the Atmosphere screens: its icon, name, author and
- * app, description, subscribers, then a subscribe button and a menu. Only the
- * icon and name open the publication, leaving the rest free for other
- * actions.
+ * A publication card for the Atmosphere screens: its author's banner, then its
+ * icon, name, domain and description, then a subscribe button, its
+ * subscribers and a menu. The whole card opens the publication.
  */
 export function PublicationCard({
   view,
+  variant = 'default',
+  themed = false,
+  forceMobileLayout = false,
   preview,
   onPressCallback,
   onShareCallback,
@@ -58,22 +68,130 @@ export function PublicationCard({
 }: ssTypes.PreviewProps &
   ssTypes.PublicApiProps & {
     view: PublicationView
+    /**
+     * `compact` is a single row: the icon, name, author and subscriber count,
+     * then the menu and subscribe button.
+     */
+    variant?: 'default' | 'compact'
+    /**
+     * Uses the publication's own colors, if it has a full, legible set.
+     * Opt-in, since not every publication's colors suit a card.
+     */
+    themed?: boolean
+    /**
+     * Lays the card out as on a phone, for narrow cards on bigger screens,
+     * e.g. in a carousel. The subscribers get their own line, or in `compact`,
+     * subscribing moves into the menu.
+     */
+    forceMobileLayout?: boolean
     style?: StyleProp<ViewStyle>
-    /** In a gallery, makes the icon link the slide's focus target. */
-    focusProps?: ItemFocusProps
+    /** In a gallery, makes the card's link the slide's focus target. */
+    focusProps?: Gallery.ItemFocusProps
+  }) {
+  const lightTheme = useTheme('light')
+  const darkTheme = useTheme('dark')
+  const cardTheme = themed ? getPublicationCardTheme(view) : undefined
+  /*
+   * A themed card takes whichever app theme's text reads best on its
+   * background, so the parts it doesn't color, like the menu, fit in.
+   */
+  const themeName = cardTheme
+    ? (contrastRatio(cardTheme.background, lightTheme.atoms.text.color) ?? 0) >
+      (contrastRatio(cardTheme.background, darkTheme.atoms.text.color) ?? 0)
+      ? 'light'
+      : 'dark'
+    : undefined
+  const card = (
+    <Card
+      view={view}
+      variant={variant}
+      cardTheme={cardTheme}
+      forceMobileLayout={forceMobileLayout}
+      preview={preview}
+      onPressCallback={onPressCallback}
+      onShareCallback={onShareCallback}
+      style={style}
+      focusProps={focusProps}
+    />
+  )
+
+  return themeName ? (
+    <ThemeProvider theme={themeName}>{card}</ThemeProvider>
+  ) : (
+    card
+  )
+}
+
+function Card({
+  view,
+  variant,
+  cardTheme,
+  forceMobileLayout,
+  preview,
+  onPressCallback,
+  onShareCallback,
+  style,
+  focusProps,
+}: ssTypes.PreviewProps &
+  ssTypes.PublicApiProps & {
+    view: PublicationView
+    variant: 'default' | 'compact'
+    cardTheme?: CardTheme
+    forceMobileLayout: boolean
+    style?: StyleProp<ViewStyle>
+    focusProps?: Gallery.ItemFocusProps
   }) {
   const t = useTheme()
   const {t: l} = useLingui()
   const haptics = useHaptics()
-  const headerTheme = getLegiblePublicationTheme(view)
+  const moderationOpts = useModerationOpts()
   const author = getPublicationAuthor(view)
-  const label = view.title ? l`View ${view.title}` : l`View publication`
-
+  const subscribers = useSubscribers(view)
+  const domain = toNiceDomain(view.uri)
+  const {gtMobile} = useBreakpoints()
+  // Subscribers join the actions on a wide card, and get their own line on a narrow one.
+  const wide = gtMobile && !forceMobileLayout
+  const {hovered, hoverProps} = useCardHover()
+  const cursorStyle = Gallery.useItemCursorStyle()
+  const colors = cardTheme
+    ? {
+        background: cardTheme.background,
+        border: utils.alpha(cardTheme.foreground, hovered ? 0.3 : 0.15),
+        text: cardTheme.foreground,
+        subtle: utils.alpha(cardTheme.foreground, 0.65),
+      }
+    : {
+        // Close to the tinted background, to ring the subscribers' avatars.
+        background: t.atoms.bg_contrast_25.backgroundColor,
+        border: (hovered
+          ? t.atoms.border_contrast_medium
+          : t.atoms.border_contrast_low
+        ).borderColor,
+        text: t.atoms.text.color,
+        subtle: t.atoms.text_contrast_medium.color,
+      }
+  // Leaves out a banner moderation blurs, or can't check yet.
+  const banner =
+    author &&
+    moderationOpts &&
+    !moderateProfile(author, moderationOpts).ui('banner').blur
+      ? getProfileBanner(author)
+      : undefined
+  // The card is one link, so its label carries the text a screen reader would otherwise skip.
+  const label = [
+    view.title ? l`View ${view.title}` : l`View publication`,
+    domain,
+    view.description?.trim(),
+    subscribers.summary,
+  ]
+    .filter(Boolean)
+    .join(', ')
   const linkProps = {
+    testID: 'publicationLink',
+    ref: focusProps?.focusRef,
+    tabIndex: focusProps?.tabIndex,
     to: view.uri,
     shouldProxy: true,
-    // The name is the publication's own, not a claim about where it links.
-    disableMismatchWarning: true,
     label,
     accessibilityHint: '',
     onPress: () => {
@@ -87,190 +205,237 @@ export function PublicationCard({
           void shareUrl(view.uri)
         }
       : undefined,
+    onFocus: focusProps?.onFocus,
   }
+  const cardStyle = [
+    a.w_full,
+    a.overflow_hidden,
+    a.rounded_lg,
+    a.border,
+    cardTheme ? {backgroundColor: cardTheme.background} : t.atoms.bg,
+    {borderColor: colors.border},
+    preview && a.pointer_events_none,
+  ]
 
-  return (
-    <View
-      testID="publicationCard"
-      style={[
-        a.w_full,
-        a.overflow_hidden,
-        a.rounded_lg,
-        a.border,
-        t.atoms.bg,
-        t.atoms.border_contrast_low,
-        preview && a.pointer_events_none,
-        style,
-      ]}>
+  if (variant === 'compact') {
+    const handle = author && sanitizeHandle(author.handle, '@')
+    const byline = [
+      handle &&
+        l({
+          message: `by ${handle}`,
+          comment:
+            'Under the name of a publication: who writes it, e.g. “by @alice.com”.',
+        }),
+      subscribers.summary,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+
+    return (
       <View
-        testID="publicationHeader"
-        style={[
-          a.flex_row,
-          a.align_center,
-          a.gap_md,
-          a.p_md,
-          t.atoms.bg_contrast_25,
-          headerTheme && {backgroundColor: headerTheme.accent},
-        ]}>
+        testID="publicationCard"
+        {...hoverProps}
+        style={[cardStyle, a.flex_row, a.align_center, style]}>
+        {!cardTheme && <CardBackgroundTint />}
         <Link
           {...linkProps}
-          testID="publicationIcon"
-          ref={focusProps?.focusRef}
-          tabIndex={focusProps?.tabIndex}
-          onFocus={focusProps?.onFocus}
-          style={[a.flex_shrink_0, a.rounded_sm]}>
-          <PublicationIcon view={view} size={ICON_SIZE} />
-        </Link>
-        <View style={[a.flex_1, a.gap_2xs]}>
-          <InlineLinkText
-            {...linkProps}
-            testID="publicationTitle"
-            emoji
-            numberOfLines={2}
-            style={[
-              a.text_lg,
-              a.font_bold,
-              a.leading_tight,
-              t.atoms.text,
-              headerTheme && {color: headerTheme.accentForeground},
-            ]}>
-            {view.title}
-          </InlineLinkText>
-          <Byline
+          style={[
+            a.flex_1,
+            a.flex_row,
+            a.align_center,
+            a.justify_start,
+            a.gap_md,
+            a.py_md,
+            a.pl_lg,
+            cursorStyle,
+          ]}>
+          <PublicationIcon
             view={view}
+            size={COMPACT_ICON_SIZE}
             author={author}
-            color={headerTheme?.accentForeground}
           />
-        </View>
-      </View>
-
-      <View style={[a.gap_sm, a.px_md, a.pt_md]}>
-        {!!view.description?.trim() && (
-          <Text
-            emoji
-            numberOfLines={3}
-            style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
-            {view.description}
-          </Text>
-        )}
-        <Subscribers view={view} />
-      </View>
-
-      <View
-        style={[
-          a.flex_row,
-          a.align_center,
-          a.gap_sm,
-          a.px_md,
-          a.pt_md,
-          a.pb_md,
-          // At the bottom when stretched, as in a gallery.
-          a.mt_auto,
-        ]}>
-        {!preview && <SubscribeButton view={view} />}
+          <View style={[a.flex_1, a.gap_2xs]}>
+            <Text
+              testID="publicationTitle"
+              emoji
+              numberOfLines={1}
+              style={[
+                a.text_md,
+                a.font_bold,
+                a.leading_snug,
+                {color: colors.text},
+              ]}>
+              {view.title}
+            </Text>
+            {!!byline && (
+              <Text
+                testID="publicationByline"
+                numberOfLines={1}
+                style={[a.text_sm, a.leading_snug, {color: colors.subtle}]}>
+                {byline}
+              </Text>
+            )}
+          </View>
+        </Link>
         {!preview && (
-          <View style={a.ml_auto}>
-            <AtmosphereCardMenu
-              inline
-              type="publication"
-              item={view}
-              reportableTypes={[site.standard.publication.$type]}
+          <View
+            style={[a.flex_row, a.align_center, a.gap_sm, a.pl_sm, a.pr_lg]}>
+            <PublicationMenu
+              view={view}
               author={author}
+              includeSubscribe={!wide}
             />
+            {wide && <SubscribeButton view={view} cardTheme={cardTheme} />}
           </View>
         )}
       </View>
+    )
+  }
+
+  return (
+    <View testID="publicationCard" {...hoverProps} style={[cardStyle, style]}>
+      {/* A themed card keeps its publication's background as is. */}
+      {!cardTheme && <CardBackgroundTint />}
+      <Link
+        {...linkProps}
+        // Fills a stretched card, as in a gallery, so the actions sit at the bottom.
+        style={[
+          a.flex_grow,
+          a.flex_col,
+          a.align_stretch,
+          a.justify_start,
+          cursorStyle,
+        ]}>
+        {!!banner && (
+          <View
+            testID="publicationBanner"
+            style={[
+              a.w_full,
+              a.border_b,
+              t.atoms.bg_contrast_25,
+              {aspectRatio: BANNER_ASPECT_RATIO, borderColor: colors.border},
+            ]}>
+            <Image
+              source={{uri: banner}}
+              contentFit="cover"
+              accessibilityIgnoresInvertColors
+              loading="lazy"
+              style={[a.w_full, a.h_full]}
+            />
+          </View>
+        )}
+
+        <View style={[a.gap_md, a.px_lg, a.pt_lg, preview && a.pb_lg]}>
+          <View style={[a.flex_row, a.align_center, a.gap_md]}>
+            <PublicationIcon view={view} size={ICON_SIZE} author={author} />
+            <View style={[a.flex_1, a.gap_2xs]}>
+              <Text
+                testID="publicationTitle"
+                emoji
+                numberOfLines={2}
+                style={[
+                  a.text_xl,
+                  a.font_bold,
+                  a.leading_tight,
+                  {color: colors.text},
+                ]}>
+                {view.title}
+              </Text>
+              <Text
+                testID="publicationDomain"
+                numberOfLines={1}
+                style={[a.text_sm, a.leading_snug, {color: colors.subtle}]}>
+                {domain}
+              </Text>
+            </View>
+          </View>
+          {!!view.description?.trim() && (
+            <Text
+              emoji
+              numberOfLines={3}
+              style={[a.text_sm, a.leading_snug, {color: colors.text}]}>
+              {view.description}
+            </Text>
+          )}
+          {(preview || !wide) && (
+            <Subscribers
+              {...subscribers}
+              color={colors.subtle}
+              ringColor={colors.background}
+            />
+          )}
+        </View>
+
+        {!preview && (
+          <ActionButton.RowSpacer style={[a.p_lg, a.pt_md, a.mt_auto]} />
+        )}
+      </Link>
+      {!preview && (
+        <ActionButton.Row style={[a.p_lg, a.pt_md, a.gap_sm]}>
+          <SubscribeButton view={view} cardTheme={cardTheme} />
+          {/* Passes taps through to the card's link. */}
+          <View pointerEvents="none" style={[a.flex_1]}>
+            {wide && (
+              <Subscribers
+                {...subscribers}
+                color={colors.subtle}
+                ringColor={colors.background}
+              />
+            )}
+          </View>
+          <ActionRowAppName
+            providerId={view.providerId}
+            color={colors.subtle}
+          />
+          <PublicationMenu view={view} author={author} />
+        </ActionButton.Row>
+      )}
     </View>
   )
 }
 
-/** The publication's owner: the repo that holds its publication record. */
-export function getPublicationAuthor(
-  view: PublicationView,
-): Profile | undefined {
-  const publicationRef = view.associatedRefs?.find(isStandardSitePublicationUri)
-  const authorDid = publicationRef && new AtUri(publicationRef.uri).host
-  return authorDid
-    ? view.associatedProfiles?.find(p => p.did === authorDid)
-    : undefined
-}
-
-/**
- * "by @handle on [icon] App". The handle opens the author's profile; the app
- * is the one the appview attributes the publication to.
- */
-function Byline({
+/** The card menu, optionally with subscribing for cards without the button. */
+function PublicationMenu({
   view,
   author,
-  color,
+  includeSubscribe = false,
 }: {
   view: PublicationView
-  author?: Profile
-  /** Foreground color when rendered on a publication-colored header. */
-  color?: string
+  author?: app.bsky.actor.defs.ProfileViewBasic
+  includeSubscribe?: boolean
 }) {
-  const {t: l} = useLingui()
-  const t = useTheme()
-  const onAuthorPress = useCardAuthorPress()
-  const provider = getAtmosphereProvider(view.providerId)
-  const handle = author && sanitizeHandle(author.handle, '@')
-  const textStyle = [
-    a.text_sm,
-    a.leading_snug,
-    t.atoms.text_contrast_medium,
-    color && {color},
-  ]
-
-  if (!author || !handle) {
-    if (!provider) return null
-    return (
-      <Text numberOfLines={1} style={textStyle}>
-        <Trans comment='The app a publication is on, e.g. "on Leaflet". The app name includes its icon.'>
-          on{' '}
-          <AppName app={provider} color={color}>
-            {provider.name}
-          </AppName>
-        </Trans>
-      </Text>
-    )
-  }
-
-  const handleLink = (
-    <InlineLinkText
-      testID="publicationAuthor"
-      to={makeProfileLink(author)}
-      onPress={() => onAuthorPress(author.did)}
-      label={l`View profile of ${handle}`}
-      style={textStyle}>
-      {handle}
-    </InlineLinkText>
+  const subscribe = usePublicationSubscribeMenuItem(
+    includeSubscribe ? view : undefined,
   )
 
   return (
-    <Text numberOfLines={1} style={textStyle}>
-      {provider ? (
-        <Trans comment='Under the name of a publication: who writes it and the app it is on, e.g. "by @alice.com on Leaflet". The handle links to their profile, and the app name includes its icon.'>
-          by {handleLink} on{' '}
-          <AppName app={provider} color={color}>
-            {provider.name}
-          </AppName>
-        </Trans>
-      ) : (
-        <Trans comment='Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.'>
-          by {handleLink}
-        </Trans>
+    <AtmosphereCardMenu
+      inline
+      variant="ghost"
+      type="publication"
+      item={view}
+      reportableTypes={[site.standard.publication.$type]}
+      author={author}>
+      {subscribe && (
+        <Menu.Item
+          testID="publicationSubscribeMenuItem"
+          label={subscribe.label}
+          onPress={subscribe.onPress}>
+          <Menu.ItemText>{subscribe.label}</Menu.ItemText>
+          <Menu.ItemIcon icon={subscribe.icon} position="right" />
+        </Menu.Item>
       )}
-    </Text>
+    </AtmosphereCardMenu>
   )
 }
 
 /**
- * Up to three subscribers' avatars, preferring people the viewer follows,
- * then the total and how many of them the viewer follows.
+ * Up to three subscribers to show, preferring people the viewer follows, and
+ * the total and how many of them the viewer follows, e.g. "31 subscribers · 2
+ * you follow".
  */
-function Subscribers({view}: {view: PublicationView}) {
+function useSubscribers(view: PublicationView) {
   const {t: l, i18n} = useLingui()
-  const t = useTheme()
   const moderationOpts = useModerationOpts()
   const {currentAccount} = useSession()
   const count = useAtmosphereLikeCount(toSubscribableView(view), 'subscribe')
@@ -286,9 +451,7 @@ function Subscribers({view}: {view: PublicationView}) {
     )
     .slice(0, 3)
 
-  if (!count && !profiles.length) return null
-
-  const details = [
+  const summary = [
     count > 0 &&
       l({
         message: plural(count, {
@@ -306,24 +469,42 @@ function Subscribers({view}: {view: PublicationView}) {
         comment:
           'How many of a publication’s subscribers the viewer follows, after the number of subscribers, e.g. “31 subscribers · 2 you follow”.',
       }),
-  ].filter(Boolean)
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  return {profiles, summary}
+}
+
+/** The subscribers' avatars and summary, from `useSubscribers`. */
+function Subscribers({
+  profiles,
+  summary,
+  color,
+  ringColor,
+}: ReturnType<typeof useSubscribers> & {
+  color: string
+  /** The card's background, to ring each avatar. */
+  ringColor: string
+}) {
+  if (!summary && !profiles.length) return null
 
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
       {profiles.length > 0 && (
         <View accessible={false} pointerEvents="none">
-          <AvatarStack profiles={profiles} size={20} overlap={6} />
+          <AvatarStack
+            profiles={profiles}
+            size={20}
+            overlap={6}
+            backgroundColor={ringColor}
+          />
         </View>
       )}
       <Text
         numberOfLines={1}
-        style={[
-          a.flex_1,
-          a.text_sm,
-          a.leading_snug,
-          t.atoms.text_contrast_medium,
-        ]}>
-        {details.join(' · ')}
+        style={[a.flex_1, a.text_sm, a.leading_snug, {color}]}>
+        {summary}
       </Text>
     </View>
   )
@@ -334,7 +515,14 @@ function Subscribers({view}: {view: PublicationView}) {
  * publication record to subscribe to, or the viewer's subscription is
  * unknown, since subscribing then could create a duplicate.
  */
-function SubscribeButton({view}: {view: PublicationView}) {
+function SubscribeButton({
+  view,
+  cardTheme,
+}: {
+  view: PublicationView
+  /** Colors the button with the publication's accent. */
+  cardTheme?: CardTheme
+}) {
   const {t: l} = useLingui()
   const {
     canLike,
@@ -347,7 +535,7 @@ function SubscribeButton({view}: {view: PublicationView}) {
   if (!canLike) return null
 
   return (
-    <Button
+    <ActionButton.Root
       testID="publicationSubscribe"
       label={
         isSubscribed
@@ -360,11 +548,16 @@ function SubscribeButton({view}: {view: PublicationView}) {
               comment: 'Button that subscribes to a publication',
             })
       }
-      size="small"
-      color={isSubscribed ? 'primary_subtle' : 'secondary'}
+      active={isSubscribed}
+      colors={
+        cardTheme && {
+          color: cardTheme.accentForeground,
+          backgroundColor: cardTheme.accent,
+        }
+      }
       onPress={toggle}>
-      <ButtonIcon icon={isSubscribed ? CheckIcon : PlusIcon} />
-      <ButtonText>
+      <ActionButton.Icon icon={isSubscribed ? CheckIcon : PlusIcon} />
+      <ActionButton.Text>
         {isSubscribed ? (
           <Trans comment="On a button, once the viewer has subscribed to a publication">
             Subscribed
@@ -374,7 +567,7 @@ function SubscribeButton({view}: {view: PublicationView}) {
             Subscribe
           </Trans>
         )}
-      </ButtonText>
-    </Button>
+      </ActionButton.Text>
+    </ActionButton.Root>
   )
 }

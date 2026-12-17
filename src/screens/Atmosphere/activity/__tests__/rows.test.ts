@@ -121,7 +121,7 @@ describe('toActivityRows', () => {
     ])
     expect(row.subjectUris).toHaveLength(5)
 
-    // One visible card is a plain row, not a list.
+    // With just one visible card, the group still lists it as the lead.
     const single = cardOf(
       actorGroup({
         actor: eric,
@@ -131,7 +131,9 @@ describe('toActivityRows', () => {
         count: 2,
       }),
     )
-    expect(single.groupItems).toBeUndefined()
+    expect(single.groupItems?.map(item => item.uri)).toEqual([
+      recordUri(eric, NSID.document, '0'),
+    ])
   })
 
   it('maps a subject group to its distinct actors, newest first', () => {

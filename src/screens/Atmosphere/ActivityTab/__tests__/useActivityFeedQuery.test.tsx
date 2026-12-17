@@ -3,6 +3,7 @@ import {renderHook, waitFor} from '@testing-library/react-native'
 
 import {
   article,
+  livestream,
   moderationOpts as mockModerationOpts,
 } from '#/screens/Atmosphere/activity/__tests__/fixtures'
 import {app} from '#/lexicons'
@@ -24,9 +25,6 @@ jest.mock('#/state/preferences/moderation-opts', () => ({
 }))
 jest.mock('#/state/queries/preferences', () => ({
   usePreferencesQuery: () => ({data: undefined}),
-}))
-jest.mock('#/screens/Atmosphere/activity/components/LivestreamCard', () => ({
-  isLive: () => false,
 }))
 jest.mock('#/env', () => ({IS_WEB: false}))
 jest.mock('#/storage', () => ({device: {get: jest.fn()}}))
@@ -95,4 +93,20 @@ it('does not invent a feedback destination if recommendations fail', async () =>
   const {result} = renderHook(() => useActivityFeedQuery(), {wrapper})
   await waitFor(() => expect(result.current.isSuccess).toBe(true))
   expect(result.current.data?.recommendations).toBeUndefined()
+})
+
+it('leaves recommended livestreams to the live now row', async () => {
+  mockCall.mockImplementation(endpoint =>
+    endpoint === app.bsky.unspecced.getAtmosphereTimelineV2
+      ? Promise.resolve({feed: [], relatedViews: []})
+      : Promise.resolve({
+          ...response,
+          items: [{view: livestream()}, ...response.items],
+        }),
+  )
+  const {result} = renderHook(() => useActivityFeedQuery(), {wrapper})
+  await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  expect(
+    result.current.data?.recommendations?.items.map(item => item.content.type),
+  ).toEqual(['article'])
 })

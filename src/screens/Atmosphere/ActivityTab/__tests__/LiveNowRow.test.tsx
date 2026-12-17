@@ -76,6 +76,7 @@ jest.mock('#/components/Gallery', () => ({
   Root: ({children}: {children: React.ReactNode}) => children,
   Item: ({children}: {children: (props: object) => React.ReactNode}) =>
     children({}),
+  useItemCursorStyle: () => undefined,
 }))
 
 const stream: Livestream = {
@@ -131,11 +132,14 @@ it.each([1, 2])('shows %s live streams and logs one impression', count => {
   )
   expect(screen.getAllByText('Riley Rivers')).toHaveLength(count)
   expect(mockMetric).toHaveBeenCalledTimes(1)
-  expect(mockMetric).toHaveBeenCalledWith('atmosphere:liveNow:seen', {
-    surface: 'tab',
-    tab: 'combined',
-    streamCount: count,
-  })
+  expect(mockMetric).toHaveBeenCalledWith(
+    'atmosphere:interstitial:liveNow:seen',
+    {
+      surface: 'tab',
+      tab: 'combined',
+      streamCount: count,
+    },
+  )
 })
 
 it('keeps stream and profile presses separate', () => {

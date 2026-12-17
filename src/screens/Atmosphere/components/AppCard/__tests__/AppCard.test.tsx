@@ -1,55 +1,77 @@
 import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
-import {render as renderComponent, screen} from '@testing-library/react-native'
+import {
+  fireEvent,
+  render as renderComponent,
+  screen,
+} from '@testing-library/react-native'
 
 import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {ThemeProvider} from '#/alf'
 import {AvatarStack} from '#/components/AvatarStack'
 import {type app as lexApp} from '#/lexicons'
 
+const mockMetric = jest.fn()
+const mockOpenDialog = jest.fn()
+
 jest.mock('#/analytics', () => ({
-  useAnalytics: () => ({metric: jest.fn()}),
+  useAnalytics: () => ({metric: mockMetric}),
+}))
+jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+  useAtmosphereMetricContext: () => ({tab: 'combined', surface: 'tab'}),
+}))
+jest.mock('#/components/Dialog', () => ({
+  useDialogControl: () => ({open: mockOpenDialog}),
+}))
+jest.mock('../AppDialog', () => ({AppDialog: () => null}))
+jest.mock('expo-linear-gradient', () => ({LinearGradient: () => null}))
+jest.mock('react-native-reanimated', () => ({useReducedMotion: () => true}))
+jest.mock('#/components/MediaInsetBorder', () => ({
+  MediaInsetBorder: () => null,
+}))
+jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
+  AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
 }))
 jest.mock('expo-image', () => ({Image: () => null}))
 jest.mock('../AppBanner', () => ({AppBanner: () => null}))
 jest.mock('#/components/AvatarStack', () => ({
   AvatarStack: jest.fn(() => null),
 }))
-jest.mock('#/components/icons/ChainLink', () => ({
-  ChainLink_Stroke2_Corner0_Rounded: () => null,
-}))
-jest.mock('#/components/icons/Square', () => ({
-  SquareArrowTopRight_Stroke2_Corner0_Rounded: () => null,
-}))
 jest.mock('#/components/Typography', () => {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {Text}
 })
-jest.mock('#/components/Button', () => ({
-  ButtonText: ({children}: {children: React.ReactNode}) => children,
-  ButtonIcon: () => null,
-}))
-jest.mock('#/components/Link', () => {
+jest.mock('#/components/Button', () => {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
-    Link: ({
-      to,
+    Button: ({
+      children,
       label,
       testID,
+      onPress,
+      style,
     }: {
-      to: string
+      children:
+        | React.ReactNode
+        | ((state: {hovered: boolean; pressed: boolean}) => React.ReactNode)
       label: string
       testID?: string
+      onPress: () => void
+      style?: object
     }) => (
       <Pressable
         testID={testID}
-        accessibilityRole="link"
+        style={style}
+        accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint=""
-        accessibilityValue={{text: to}}
-      />
+        onPress={onPress}>
+        {typeof children === 'function'
+          ? children({hovered: false, pressed: false})
+          : children}
+      </Pressable>
     ),
   }
 })
@@ -59,14 +81,18 @@ jest.mock('#/alf', () => {
   const ThemeContext = createContext<'light' | 'dark' | 'dim'>('light')
   return {
     atoms: new Proxy({}, {get: () => ({})}),
-    useTheme: () => {
-      const name = useContext(ThemeContext)
+    useTheme: (override?: 'light' | 'dark' | 'dim') => {
+      const contextName = useContext(ThemeContext)
+      const name = override ?? contextName
       const color = {light: '#111111', dark: '#eeeeee', dim: '#dddddd'}[name]
       return {
         name,
-        atoms: new Proxy({}, {get: () => ({color})}),
+        atoms: new Proxy({}, {get: () => ({color, backgroundColor: color})}),
+        palette: new Proxy({}, {get: () => color}),
       }
     },
+    utils: {alpha: (color: string) => color},
+    web: () => undefined,
     ThemeProvider: ({
       theme,
       children,
@@ -101,19 +127,20 @@ beforeEach(() => {
 })
 
 describe('AppCard', () => {
-  it.each([
-    ['light', '#111111'],
-    ['dark', '#eeeeee'],
-    ['dim', '#dddddd'],
-  ] as const)('uses the current %s theme', (theme, color) => {
-    render(
-      <ThemeProvider theme={theme}>
-        <AppCard metric={metric} app={app} />
-      </ThemeProvider>,
-    )
+  it.each(['light', 'dark', 'dim'] as const)(
+    'draws on the dark theme in the %s theme',
+    theme => {
+      render(
+        <ThemeProvider theme={theme}>
+          <AppCard metric={metric} app={app} />
+        </ThemeProvider>,
+      )
 
-    expect(screen.getByText(app.description!)).toHaveStyle({color})
-  })
+      expect(screen.getByText(app.description!)).toHaveStyle({
+        color: '#eeeeee',
+      })
+    },
+  )
 
   it.each([
     [0, '0 followers on Bluesky'],
@@ -178,33 +205,39 @@ describe('AppCard', () => {
     expect(screen.queryByText(/followers? on Bluesky/)).toBeNull()
   })
 
-  it('links Website to the app url', () => {
+  it.each([
+    ['#3366ff', '#3366ff'],
+    ['red', '#eeeeee'],
+    [undefined, '#eeeeee'],
+  ])('colors the card with overlayColor %s', (overlayColor, color) => {
+    render(<AppCard metric={metric} app={{...app, overlayColor}} />)
+
+    expect(screen.getByTestId('appCard')).toHaveStyle({backgroundColor: color})
+  })
+
+  it.each([
+    ['a light', '#ffee88', '#111111'],
+    ['a dark', '#223344', '#eeeeee'],
+  ])('picks legible text on %s overlayColor', (_, overlayColor, color) => {
+    render(<AppCard metric={metric} app={{...app, overlayColor}} />)
+
+    expect(screen.getByText(app.description!)).toHaveStyle({color})
+  })
+
+  it('opens the details dialog and logs it', () => {
     render(<AppCard metric={metric} app={app} />)
 
-    expect(
-      screen.getByTestId('featuredAppVisit').props.accessibilityValue,
-    ).toEqual({text: app.url})
-  })
-
-  it('links View profile to the profile', () => {
-    render(<AppCard metric={metric} app={app} />)
-
-    expect(
-      screen.getByTestId('featuredAppProfile').props.accessibilityValue,
-    ).toEqual({text: '/profile/app.test'})
-  })
-
-  it('hides Website without a url', () => {
-    render(<AppCard metric={metric} app={{...app, url: undefined}} />)
-
-    expect(screen.queryByTestId('featuredAppVisit')).toBeNull()
-    expect(screen.getByTestId('featuredAppProfile')).toBeTruthy()
-  })
-
-  it('hides View profile without a profile', () => {
-    render(<AppCard metric={metric} app={{...app, profile: undefined}} />)
-
-    expect(screen.getByTestId('featuredAppVisit')).toBeTruthy()
-    expect(screen.queryByTestId('featuredAppProfile')).toBeNull()
+    fireEvent.press(
+      screen.getByRole('button', {name: 'View details for Test app'}),
+    )
+    expect(mockOpenDialog).toHaveBeenCalledTimes(1)
+    expect(mockMetric).toHaveBeenCalledWith(
+      'atmosphere:appCard:detailsOpened',
+      {
+        tab: 'combined',
+        surface: 'tab',
+        ...metric,
+      },
+    )
   })
 })

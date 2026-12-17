@@ -3,25 +3,26 @@ import {Plural, Trans, useLingui} from '@lingui/react/macro'
 import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
-import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
 import {InlineLinkText} from '#/components/Link'
-import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {place, site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
-import {isLive} from './LivestreamCard'
 
 /**
  * The "<actor> <did something>" sentence. Each case is a full sentence so
- * translators never have to stitch fragments together. The app it happened
+ * translators never have to stitch fragments together. Only the names stand
+ * out; the rest inherits the surrounding medium-contrast text. The app it happened
  * on is shown with the time, not here.
  */
 export function ActivitySentence({
   row,
+  position,
   actor,
   secondActor,
 }: {
   row: ActivityCardRow
+  /** The row's position in its list. */
+  position: number
   /** The rendered actor name, linked to their profile. */
   actor: React.ReactNode
   /** A second actor to name in a subject group, rendered like `actor`. */
@@ -36,7 +37,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} published{' '}
-          <ContentCount row={row}>
+          <ContentCount row={row} position={position}>
             <Plural value={count} one="# article" other="# articles" />
           </ContentCount>
         </Trans>
@@ -49,10 +50,8 @@ export function ActivitySentence({
         return others > 0 ? (
           <Trans comment='Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.'>
             {actor}, {secondActor}, and{' '}
-            <Strong>
-              <Plural value={others} one="# other" other="# others" />
-            </Strong>{' '}
-            recommended an article
+            <Plural value={others} one="# other" other="# others" /> recommended
+            an article
           </Trans>
         ) : (
           <Trans comment='Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.'>
@@ -63,10 +62,7 @@ export function ActivitySentence({
       if (others > 0) {
         return (
           <Trans>
-            {actor} and{' '}
-            <Strong>
-              <Plural value={others} one="# other" other="# others" />
-            </Strong>{' '}
+            {actor} and <Plural value={others} one="# other" other="# others" />{' '}
             recommended an article
           </Trans>
         )
@@ -74,7 +70,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} recommended{' '}
-          <ContentCount row={row}>
+          <ContentCount row={row} position={position}>
             <Plural value={count} one="# article" other="# articles" />
           </ContentCount>
         </Trans>
@@ -87,10 +83,8 @@ export function ActivitySentence({
         return others > 0 ? (
           <Trans comment='Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.'>
             {actor}, {secondActor}, and{' '}
-            <Strong>
-              <Plural value={others} one="# other" other="# others" />
-            </Strong>{' '}
-            subscribed to a publication
+            <Plural value={others} one="# other" other="# others" /> subscribed
+            to a publication
           </Trans>
         ) : (
           <Trans comment='Two people subscribed to a publication, e.g. "Eric and Dan subscribed to a publication". {actor} and {secondActor} are names.'>
@@ -101,10 +95,7 @@ export function ActivitySentence({
       if (others > 0) {
         return (
           <Trans>
-            {actor} and{' '}
-            <Strong>
-              <Plural value={others} one="# other" other="# others" />
-            </Strong>{' '}
+            {actor} and <Plural value={others} one="# other" other="# others" />{' '}
             subscribed to a publication
           </Trans>
         )
@@ -112,7 +103,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} subscribed to{' '}
-          <ContentCount row={row}>
+          <ContentCount row={row} position={position}>
             <Plural value={count} one="# publication" other="# publications" />
           </ContentCount>
         </Trans>
@@ -124,7 +115,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} posted{' '}
-          <ContentCount row={row}>
+          <ContentCount row={row} position={position}>
             <Plural value={count} one="# gallery" other="# galleries" />
           </ContentCount>
         </Trans>
@@ -132,41 +123,23 @@ export function ActivitySentence({
         <Trans>{actor} posted a gallery</Trans>
       )
 
+    // Livestreams only show in the live now row, never as activity.
     case place.stream.livestream.$type:
-      if (row.content.type === 'livestream' && isLive(row.content.view)) {
-        return count > 1 ? (
-          <Trans>
-            {actor} is live ·{' '}
-            <ContentCount row={row}>
-              <Plural value={count} one="# livestream" other="# livestreams" />
-            </ContentCount>
-          </Trans>
-        ) : (
-          <Trans>{actor} is live</Trans>
-        )
-      }
-      return count > 1 ? (
-        <Trans>
-          {actor} was live{' '}
-          <ContentCount row={row}>
-            <Plural value={count} one="# time" other="# times" />
-          </ContentCount>
-        </Trans>
-      ) : (
-        <Trans>{actor} was live</Trans>
-      )
+      return null
   }
 }
 
 /**
- * Opens the content in an actor group, not the people in a subject group. A
- * group shown as a list has its own link below it instead.
+ * Links the content count in an actor group of more than one subject, e.g.
+ * "8 articles", to every subject, the lead included.
  */
 function ContentCount({
   row,
+  position,
   children,
 }: {
   row: ActivityCardRow
+  position: number
   children: React.ReactNode
 }) {
   const {t: l} = useLingui()
@@ -175,8 +148,8 @@ function ContentCount({
   const metricContext = useAtmosphereMetricContext()
   const {subjectUris} = row
 
-  if (row.grouping !== 'actorGroup' || !subjectUris?.length || row.groupItems) {
-    return <Strong>{children}</Strong>
+  if (row.grouping !== 'actorGroup' || !subjectUris || subjectUris.length < 2) {
+    return children
   }
 
   return (
@@ -186,20 +159,16 @@ function ContentCount({
       label={l`View all activity`}
       onPress={() => {
         if (!metricContext) return
-        ax.metric('atmosphere:activity:viewAll', {
+        ax.metric('atmosphere:activity:group:viewAll', {
           ...metricContext,
           subjectCount: subjectUris.length,
-          collection: row.collection,
+          position,
+          activityCollection: row.collection,
+          source: 'sentence',
         })
       }}
-      style={[a.text_sm, a.font_semi_bold, a.leading_snug, t.atoms.text]}>
+      style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
       {children}
-      {'\u00a0'}
-      <ArrowRightIcon size="xs" fill={t.atoms.text.color} />
     </InlineLinkText>
   )
-}
-
-function Strong({children}: {children: React.ReactNode}) {
-  return <Text style={a.font_semi_bold}>{children}</Text>
 }

@@ -1,11 +1,9 @@
-import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useInterestsDisplayNames} from '#/lib/interests'
-import {atoms as a, useTheme} from '#/alf'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {Sparkle_Stroke2_Corner0_Rounded_Filled as SparkleIcon} from '#/components/icons/Sparkle'
-import {Text} from '#/components/Typography'
+import {Eyebrow} from './Eyebrow'
 
 /** Labels a mixed-in recommendation, without exposing unknown server values. */
 export function RecommendedEyebrow({
@@ -15,45 +13,29 @@ export function RecommendedEyebrow({
   contentType: AtmosphereContent['type']
   feedContext?: string
 }) {
-  const t = useTheme()
   const reason = useRecommendationReason(feedContext)
 
   return (
-    <View
+    <Eyebrow
       testID="recommendedEyebrow"
-      // The icon is about one line tall, so it sits on the first line if the text wraps.
-      style={[a.flex_row, a.align_start, a.gap_xs]}>
-      <SparkleIcon size="sm" style={{color: t.palette.primary_500}} />
-      <Text
-        style={[
-          a.flex_1,
-          a.text_sm,
-          a.leading_snug,
-          t.atoms.text_contrast_medium,
-        ]}>
-        <Text style={[a.text_sm, a.font_semi_bold, a.leading_snug]}>
-          {contentType === 'article' ? (
-            <Trans comment="Eyebrow introducing an individual article recommendation in the Activity feed, optionally followed by a reason.">
-              Recommended article
-            </Trans>
-          ) : contentType === 'gallery' ? (
-            <Trans comment="Eyebrow introducing an individual photo gallery recommendation in the Activity feed, optionally followed by a reason.">
-              Recommended gallery
-            </Trans>
-          ) : (
-            <Trans comment="Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.">
-              Recommended for you
-            </Trans>
-          )}
-        </Text>
-        {reason && (
-          <>
-            {' \u00b7 '}
-            {reason}
-          </>
-        )}
-      </Text>
-    </View>
+      icon={SparkleIcon}
+      titleText={
+        contentType === 'article' ? (
+          <Trans comment="Eyebrow introducing an individual article recommendation in the Activity feed. A reason may appear on the line below.">
+            Recommended article
+          </Trans>
+        ) : contentType === 'gallery' ? (
+          <Trans comment="Eyebrow introducing an individual photo gallery recommendation in the Activity feed. A reason may appear on the line below.">
+            Recommended gallery
+          </Trans>
+        ) : (
+          <Trans comment="Eyebrow introducing an individual recommendation in the Activity feed. A reason may appear on the line below.">
+            Recommended for you
+          </Trans>
+        )
+      }
+      subtitleText={reason}
+    />
   )
 }
 

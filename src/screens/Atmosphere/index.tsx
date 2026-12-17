@@ -59,10 +59,7 @@ function AtmosphereScreenInner() {
       title: l`Activity`,
       component: (
         <ActivityTab
-          onPressSeeMoreApps={() => {
-            tabMetrics.onSeeMoreApps(APPS_TAB_INDEX)
-            pagerRef.current?.setPage(APPS_TAB_INDEX)
-          }}
+          onPressSeeMoreApps={() => pagerRef.current?.setPage(APPS_TAB_INDEX)}
         />
       ),
     },
@@ -75,7 +72,6 @@ function AtmosphereScreenInner() {
         ref={pagerRef}
         testID="atmospherePager"
         initialPage={0}
-        onTabPressed={tabMetrics.onTabPressed}
         onPageSelected={tabMetrics.onPageSelected}
         renderTabBar={props => (
           <Layout.Center style={[a.z_10, web([a.sticky, {top: 0}])]}>

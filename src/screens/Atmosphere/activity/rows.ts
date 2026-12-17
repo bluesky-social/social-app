@@ -14,6 +14,7 @@ import {withPostLinkThumb} from '#/components/atmosphere/StandardSite/utils'
 import {app, place, site, social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {moderateActivity} from './moderation'
+import {sortGroupItems} from './sortGroupItems'
 
 const timeline = app.bsky.unspecced.getAtmosphereTimelineV2
 
@@ -82,10 +83,12 @@ export type ActivityCardRow = {
    */
   subjectUris?: AtUriString[]
   /**
-   * Every visible item in an actor group, newest first and starting with
-   * `content`, when there's more than one. The rest show as a list below
-   * `content`'s card. Only some subjects are hydrated, so `subjectUris` can
-   * list more. Unset for livestreams, which don't have a list design yet.
+   * Every visible item in an actor group of more than one subject, starting
+   * with `content`. Ordered by `sortGroupItems`, not by time. Only some
+   * subjects are hydrated, so `subjectUris` can list more, and this can hold
+   * just `content`. `getActivityGroupLayout` decides what shows below
+   * `content`'s card. Unset for livestreams, which only show in the live now
+   * row.
    */
   groupItems?: ActivityGroupItem[]
   indexedAt: string
@@ -164,6 +167,7 @@ function toActivityRow(
     })
   }
   if (bsky.isType(timeline.activityActorGroup, entry)) {
+    const subjectUris = distinct(entry.activities.map(a => a.subject))
     // The newest few subjects are hydrated, each moderated on its own.
     const rows = entry.subjects.map(subject =>
       toCardRow(moderationOpts, {
@@ -173,29 +177,41 @@ function toActivityRow(
         otherActorCount: 0,
         activityCount: entry.activities.length,
         grouping: 'actorGroup',
-        subjectUris: distinct(entry.activities.map(a => a.subject)),
+        subjectUris,
         indexedAt: entry.indexedAt,
         subject,
         related: [],
       }),
     )
     const cards = rows.flatMap((row, index) =>
-      row?.kind === 'card' ? [{row, uri: entry.subjects[index].ref.uri}] : [],
+      row?.kind === 'card'
+        ? [
+            {
+              row,
+              uri: entry.subjects[index].ref.uri,
+              content: row.content,
+              moderation: row.moderation,
+            },
+          ]
+        : [],
     )
     // With no card to show, report the newest subject's warning, if any.
     if (!cards.length) return rows[0]
-    const [lead] = cards
-    return cards.length > 1 &&
-      entry.collection !== place.stream.livestream.$type
-      ? {
-          ...lead.row,
-          groupItems: cards.map(({row, uri}) => ({
-            uri,
-            content: row.content,
-            moderation: row.moderation,
-          })),
-        }
-      : lead.row
+    if (
+      subjectUris.length < 2 ||
+      entry.collection === place.stream.livestream.$type
+    ) {
+      return cards[0].row
+    }
+    const sorted = sortGroupItems(cards, moderationOpts)
+    return {
+      ...sorted[0].row,
+      groupItems: sorted.map(({uri, content, moderation}) => ({
+        uri,
+        content,
+        moderation,
+      })),
+    }
   }
   if (bsky.isType(timeline.activitySubjectGroup, entry)) {
     const actorDids = distinct(entry.activities.map(a => a.actor))

@@ -95,7 +95,7 @@ export const ExternalEmbedLink = ({
   const t = useTheme()
   const ax = useAnalytics()
   const atmosphereEnabled = ax.features.enabled(
-    ax.features.PostAtmosphereEmbedEnable,
+    ax.features.AtmosphereScreenEnable,
   )
   const {data, error} = useResolveLinkQuery(uri)
   const linkComponent = useMemo(() => {

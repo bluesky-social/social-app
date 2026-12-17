@@ -103,7 +103,7 @@ function useLogLiveNowSeen(streamCount: number) {
   useEffect(() => {
     if (logged.current || !context || !isActive || !streamCount) return
     logged.current = true
-    ax.metric('atmosphere:liveNow:seen', {...context, streamCount})
+    ax.metric('atmosphere:interstitial:liveNow:seen', {...context, streamCount})
   }, [ax, context, isActive, streamCount])
 }
 
@@ -123,7 +123,7 @@ function LiveNowItem({
     <AtmosphereContentItem
       item={getContentMetricContextProps('livestream', view, {
         position,
-        section: 'liveNow',
+        interstitial: 'liveNow',
       })}>
       <LiveNowItemInner view={view} single={single} focusProps={focusProps} />
     </AtmosphereContentItem>
@@ -158,6 +158,7 @@ function LiveNowItemInner({
     )
   const title = view.title.trim()
   const thumbnailWidth = single ? 150 : THUMBNAIL_WIDTH
+  const cursorStyle = Gallery.useItemCursorStyle()
 
   return (
     <View
@@ -177,6 +178,7 @@ function LiveNowItemInner({
           a.rounded_md,
           t.atoms.bg_contrast_25,
           {width: thumbnailWidth, aspectRatio: 16 / 9},
+          cursorStyle,
         ]}>
         {!!view.image && (
           <Image
