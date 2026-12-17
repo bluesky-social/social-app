@@ -17,6 +17,7 @@ import {KeepAwake} from '#/components/KeepAwake'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {useReportDialogMetadataContext} from '#/components/moderation/ReportDialog/ReportDialogMetadataContext'
 import {useVideoMuteState} from '#/components/Post/Embed/VideoEmbed/VideoVolumeContext'
+import {useFeedVideoScope} from '#/features/feedVideoPreload'
 import {type app} from '#/lexicons'
 import {GifPresentationControls} from '../GifPresentationControls'
 import {TimeIndicator} from './TimeIndicator'
@@ -35,7 +36,11 @@ export function VideoEmbedInnerNative({
   embed: app.bsky.embed.video.View
   setStatus: (status: 'playing' | 'paused') => void
   setIsLoading: (isLoading: boolean) => void
-  setIsActive: (isActive: boolean) => void
+  /**
+   * `wasPrepared` is set when the video becomes active: whether a preloaded
+   * player was waiting for it.
+   */
+  setIsActive: (isActive: boolean, wasPrepared?: boolean) => void
   onPlaybackStart: (autoplay: boolean) => void
   onPlaybackProgress: (progressSeconds: number) => void
   /**
@@ -50,6 +55,7 @@ export function VideoEmbedInnerNative({
   const isWithinMessage = useIsWithinMessage()
   const [muted, setMuted] = useVideoMuteState()
   const reportDialogMetadata = useReportDialogMetadataContext()
+  const scope = useFeedVideoScope()
   const maxTimeRemainingSeconds = useRef(0)
   const playbackStartTrackedRef = useRef(false)
 
@@ -75,10 +81,11 @@ export function VideoEmbedInnerNative({
       <BlueskyVideoView
         url={embed.playlist}
         autoplay={autoplay}
+        scope={scope}
         beginMuted={isGif || (autoplayDisabled ? false : muted)}
         style={[a.rounded_sm]}
         onActiveChange={e => {
-          setIsActive(e.nativeEvent.isActive)
+          setIsActive(e.nativeEvent.isActive, e.nativeEvent.wasPrepared)
         }}
         onLoadingChange={e => {
           setIsLoading(e.nativeEvent.isLoading)

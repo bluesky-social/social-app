@@ -74,6 +74,7 @@ import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_INTERNAL, IS_IOS, IS_NATIVE} from '#/env'
+import {VideoPreloadDebugSection} from '#/features/feedVideoPreload/debug/VideoPreloadDebugSection'
 import {useActorStatus} from '#/features/liveNow'
 import {type app} from '#/lexicons'
 import {device, useStorage} from '#/storage'
@@ -551,6 +552,12 @@ function DevOptions() {
         </SettingsList.PressableItem>
       ) : null}
       <SettingsList.Divider />
+      {IS_NATIVE && (
+        <>
+          <VideoPreloadDebugSection />
+          <SettingsList.Divider />
+        </>
+      )}
       <View style={[a.p_xl, a.gap_md]}>
         <Text style={[a.text_lg, a.font_semi_bold]}>
           PolicyUpdate202508 Debug

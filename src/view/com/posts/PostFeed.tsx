@@ -30,6 +30,7 @@ import {isNetworkError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
 import {usePostAuthorShadowFilter} from '#/state/cache/profile-shadow'
 import {listenPostCreated} from '#/state/events'
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useTrendingSettings} from '#/state/preferences/trending'
 import {STALE} from '#/state/queries'
 import {
@@ -69,6 +70,12 @@ import {RichText} from '#/components/RichText'
 import {useAnalytics} from '#/analytics'
 import {IS_IOS, IS_NATIVE, IS_WEB} from '#/env'
 import {useFeedFeedbackContext} from '#/features/feedFeedback'
+import {
+  createQuoteModerator,
+  FeedVideoScopeProvider,
+  getPostVideos,
+  useFeedVideoPreload,
+} from '#/features/feedVideoPreload'
 import {DiscoverFeedLiveEventFeedsAndTrendingBanner} from '#/features/liveEvents/components/DiscoverFeedLiveEventFeedsAndTrendingBanner'
 import {
   isStatusStillActive,
@@ -210,6 +217,7 @@ let PostFeed = ({
   ignoreFilterFor,
   style,
   enabled,
+  isPageFocused = true,
   pollInterval,
   disablePoll,
   scrollElRef,
@@ -220,6 +228,7 @@ let PostFeed = ({
   testID,
   headerOffset = 0,
   progressViewOffset,
+  videoActivationInsetTop = headerOffset,
   desktopFixedHeightOffset,
   ListHeaderComponent,
   extraData,
@@ -234,6 +243,11 @@ let PostFeed = ({
   ignoreFilterFor?: string
   style?: StyleProp<ViewStyle>
   enabled?: boolean
+  /**
+   * Whether this feed's page is the selected one, for feeds in a pager. Its
+   * videos only play and preload while it is (and its screen is focused).
+   */
+  isPageFocused?: boolean
   pollInterval?: number
   disablePoll?: boolean
   scrollElRef?: ListRef
@@ -244,6 +258,12 @@ let PostFeed = ({
   testID?: string
   headerOffset?: number
   progressViewOffset?: number
+  /**
+   * How much of the top of the list is covered by a header drawn over it,
+   * where videos don't count as visible. Defaults to `headerOffset`, which
+   * suits a header fixed over the list; pass 0 for headers that scroll away.
+   */
+  videoActivationInsetTop?: number
   desktopFixedHeightOffset?: number
   ListHeaderComponent?: () => React.ReactElement
   extraData?: Record<string, unknown>
@@ -754,6 +774,27 @@ let PostFeed = ({
     trendingIndices,
   ])
 
+  const moderationOpts = useModerationOpts()
+  const [moderateQuote] = useState(() => createQuoteModerator())
+  const videoPreload = useFeedVideoPreload({
+    rows: feedItems,
+    getVideos: (row: FeedRow) => {
+      /*
+       * Only post rows play videos. Video grid rows and the trending videos
+       * interstitial show thumbnails.
+       */
+      if (row.type !== 'sliceItem') return []
+      const item = row.slice.items[row.indexInSlice]
+      return getPostVideos(
+        item.post,
+        item.moderation,
+        moderateQuote(moderationOpts),
+      )
+    },
+    isFocused: isPageFocused,
+    activationInsetTop: videoActivationInsetTop,
+  })
+
   // events
   // =
   //
@@ -1171,35 +1212,38 @@ let PostFeed = ({
 
   return (
     <View testID={testID} style={style}>
-      <List
-        testID={testID ? `${testID}-flatlist` : undefined}
-        ref={scrollElRef}
-        data={feedItems}
-        keyExtractor={(item: FeedRow) => item.key}
-        renderItem={renderItem}
-        ListFooterComponent={FeedFooter}
-        ListHeaderComponent={ListHeaderComponent}
-        refreshing={isPTRing}
-        onRefresh={() => void onRefresh()}
-        headerOffset={headerOffset}
-        progressViewOffset={progressViewOffset}
-        contentContainerStyle={{
-          minHeight: Dimensions.get('window').height * 1.5,
-        }}
-        onScrolledDownChange={handleScrolledDownChange}
-        onEndReached={() => void onEndReached()}
-        onEndReachedThreshold={2} // screen heights from the end, not posts
-        removeClippedSubviews={true}
-        extraData={extraData}
-        desktopFixedHeight={
-          desktopFixedHeightOffset ? desktopFixedHeightOffset : true
-        }
-        initialNumToRender={initialNumToRenderOverride ?? initialNumToRender}
-        windowSize={9}
-        maxToRenderPerBatch={IS_IOS ? 5 : 1}
-        updateCellsBatchingPeriod={40}
-        onItemSeen={onItemSeen}
-      />
+      <FeedVideoScopeProvider scope={videoPreload.scope}>
+        <List
+          testID={testID ? `${testID}-flatlist` : undefined}
+          ref={scrollElRef}
+          data={feedItems}
+          keyExtractor={(item: FeedRow) => item.key}
+          renderItem={renderItem}
+          ListFooterComponent={FeedFooter}
+          ListHeaderComponent={ListHeaderComponent}
+          refreshing={isPTRing}
+          onRefresh={() => void onRefresh()}
+          headerOffset={headerOffset}
+          progressViewOffset={progressViewOffset}
+          contentContainerStyle={{
+            minHeight: Dimensions.get('window').height * 1.5,
+          }}
+          onScrolledDownChange={handleScrolledDownChange}
+          onEndReached={() => void onEndReached()}
+          onEndReachedThreshold={2} // screen heights from the end, not posts
+          removeClippedSubviews={true}
+          extraData={extraData}
+          desktopFixedHeight={
+            desktopFixedHeightOffset ? desktopFixedHeightOffset : true
+          }
+          initialNumToRender={initialNumToRenderOverride ?? initialNumToRender}
+          windowSize={9}
+          maxToRenderPerBatch={IS_IOS ? 5 : 1}
+          updateCellsBatchingPeriod={40}
+          onItemSeen={onItemSeen}
+          viewabilityConfigCallbackPairs={videoPreload.viewabilityPairs}
+        />
+      </FeedVideoScopeProvider>
     </View>
   )
 }

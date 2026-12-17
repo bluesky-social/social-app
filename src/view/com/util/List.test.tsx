@@ -36,7 +36,6 @@ jest.mock('#/view/com/util/Views', () => ({
   FlatList_INTERNAL:
     jest.requireActual<typeof import('react-native')>('react-native').View,
 }))
-jest.mock('@bsky.app/video', () => ({updateActiveVideoViewAsync: jest.fn()}))
 jest.mock('react-native-worklets', () => ({scheduleOnRN: jest.fn()}))
 jest.mock('react-native-reanimated', () => ({
   useAnimatedProps: (callback: () => unknown) => callback(),
@@ -46,18 +45,29 @@ jest.mock('react-native-reanimated', () => ({
 
 const items = [{key: 'first'}, {key: 'second'}]
 
+type ViewabilityPair = {
+  viewabilityConfig: object
+  onViewableItemsChanged: (info: {
+    viewableItems: ListViewToken[]
+    changed: ListViewToken[]
+  }) => void
+}
+
+function getPairs(screen: ReturnType<typeof render>) {
+  return (
+    screen.getByTestId('list').props as {
+      viewabilityConfigCallbackPairs: ViewabilityPair[] | undefined
+    }
+  ).viewabilityConfigCallbackPairs
+}
+
 it('forwards native view-token indices, including unavailable indices for legacy consumers', () => {
   const seen: unknown[] = []
   const onItemSeen = jest.fn((item: unknown) => seen.push(item))
   const screen = render(
     <List testID="list" data={items} onItemSeen={onItemSeen} />,
   )
-  const {onViewableItemsChanged} = screen.getByTestId('list').props as {
-    onViewableItemsChanged: (info: {
-      viewableItems: ListViewToken[]
-      changed: ListViewToken[]
-    }) => void
-  }
+  const [{onViewableItemsChanged}] = getPairs(screen)!
   const changed: ListViewToken[] = [
     {item: items[0], key: 'first', index: 0, isViewable: false},
     {item: items[1], key: 'second', index: 1, isViewable: true},
@@ -70,6 +80,70 @@ it('forwards native view-token indices, including unavailable indices for legacy
     [items[0], undefined],
   ])
   expect(seen).toEqual([items[1], items[0]])
+})
+
+it('runs extra viewability pairs alongside onItemSeen, keeping the same array', () => {
+  const extraPair: ViewabilityPair = {
+    viewabilityConfig: {itemVisiblePercentThreshold: 1},
+    onViewableItemsChanged: jest.fn(),
+  }
+  const firstOnItemSeen = jest.fn()
+  const nextOnItemSeen = jest.fn()
+  const screen = render(
+    <List
+      testID="list"
+      data={items}
+      onItemSeen={firstOnItemSeen}
+      viewabilityConfigCallbackPairs={[extraPair]}
+    />,
+  )
+  const pairs = getPairs(screen)
+  expect(pairs).toHaveLength(2)
+  expect(pairs?.[0].viewabilityConfig).toEqual({
+    itemVisiblePercentThreshold: 40,
+    minimumViewTime: 500,
+  })
+  expect(pairs?.[1]).toBe(extraPair)
+
+  screen.rerender(
+    <List
+      testID="list"
+      data={items}
+      onItemSeen={nextOnItemSeen}
+      viewabilityConfigCallbackPairs={[extraPair]}
+    />,
+  )
+  expect(getPairs(screen)).toBe(pairs)
+
+  // The onItemSeen pair calls the latest onItemSeen.
+  act(() =>
+    pairs?.[0].onViewableItemsChanged({
+      viewableItems: [],
+      changed: [{item: items[0], key: 'first', index: 0, isViewable: true}],
+    }),
+  )
+  expect(firstOnItemSeen).not.toHaveBeenCalled()
+  expect(nextOnItemSeen).toHaveBeenCalledWith(items[0], 0)
+})
+
+it('applies viewabilityConfig to onItemSeen', () => {
+  const screen = render(
+    <List
+      testID="list"
+      data={items}
+      onItemSeen={jest.fn()}
+      viewabilityConfig={{itemVisiblePercentThreshold: 100}}
+    />,
+  )
+  expect(getPairs(screen)?.[0].viewabilityConfig).toEqual({
+    itemVisiblePercentThreshold: 100,
+  })
+  expect(screen.getByTestId('list').props.viewabilityConfig).toBeUndefined()
+})
+
+it('passes no pairs without onItemSeen or extra pairs', () => {
+  const screen = render(<List testID="list" data={items} />)
+  expect(getPairs(screen)).toBeUndefined()
 })
 
 it('forwards web row indices after the visibility dwell time', () => {

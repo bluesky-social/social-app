@@ -98,6 +98,7 @@ export function FeedSection({
       <PostFeed
         testID="listFeed"
         enabled={isFocused}
+        isPageFocused={isFocused}
         feed={feed}
         pollInterval={60e3}
         disablePoll={hasNew}
@@ -106,6 +107,8 @@ export function FeedSection({
         onScrolledDownChange={setIsScrolledDown}
         renderEmptyState={renderPostsEmpty}
         headerOffset={headerHeight}
+        // The list header scrolls away rather than covering the list.
+        videoActivationInsetTop={0}
       />
       {(isScrolledDown || hasNew) && (
         <LoadLatestBtn
