@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -86,8 +87,8 @@ internal class ConversationNotifications(
             .extractMessagingStyleFromNotification(it.notification)
             ?.messages
             .orEmpty()
-        }.sortedBy { it.timestamp }
-        .plus(NotificationCompat.MessagingStyle.Message(push.text, push.timestamp, sender))
+        }.plus(NotificationCompat.MessagingStyle.Message(push.text, push.timestamp, sender))
+        .sortedBy { it.timestamp }
         .takeLast(MAX_MESSAGES)
 
     val user =
@@ -133,9 +134,13 @@ internal class ConversationNotifications(
           .setLongLived(true)
           .setLocusId(LocusIdCompat(push.shortcutId))
           .setIntent(conversationIntent(push.convoId))
-          // Keep DM contacts out of the launcher's long-press menu
-          .setExcludedFromSurfaces(ShortcutInfoCompat.SURFACE_LAUNCHER)
           .apply {
+            // Keep DM contacts out of the launcher's long-press menu. Before
+            // Android 13, ShortcutManagerCompat doesn't publish excluded
+            // shortcuts at all, so they'd stop being conversations.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+              setExcludedFromSurfaces(ShortcutInfoCompat.SURFACE_LAUNCHER)
+            }
             if (!push.isGroup) setPerson(sender)
             avatar?.let { setIcon(adaptiveIcon(it)) }
           }.build()
