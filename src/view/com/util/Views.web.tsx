@@ -119,9 +119,7 @@ export const FlatList_INTERNAL = forwardRef(function FlatListImpl<ItemT>(
       // around this, we set data-stable-gutters which can then be
       // styled in our external CSS.
       // -prf
-      // @ts-expect-error web only -prf
       props.dataSet = props.dataSet || {}
-      // @ts-expect-error web only -prf
       props.dataSet.stableGutters = '1'
     }
   }

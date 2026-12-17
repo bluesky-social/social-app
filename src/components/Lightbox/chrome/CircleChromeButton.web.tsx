@@ -68,8 +68,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    // @ts-expect-error web-only
     backdropFilter: 'blur(8px)',
+    // @ts-expect-error not in react-native-web's style types
     WebkitBackdropFilter: 'blur(8px)',
   },
   pressed: {

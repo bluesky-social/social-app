@@ -1,22 +1,3 @@
-diff --git a/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm
-index 5333370ec079d4978d6eeb2a79de7cdb1ddad610..378a8ae9d676522d602f06e245e4d22018a29a0e 100644
---- a/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm
-+++ b/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm
-@@ -162,7 +162,13 @@ - (void)dismissViewController:(UIViewController *)modalViewController
-                      animated:(BOOL)animated
-                    completion:(void (^)(void))completion
- {
--  [modalViewController dismissViewControllerAnimated:animated completion:completion];
-+  if (modalViewController.presentedViewController) {
-+    // Dismissing a controller that is itself presenting only dismisses its child, so dismiss both.
-+    UIViewController *presentingViewController = modalViewController.presentingViewController ?: modalViewController;
-+    [presentingViewController dismissViewControllerAnimated:animated completion:completion];
-+  } else {
-+    [modalViewController dismissViewControllerAnimated:animated completion:completion];
-+  }
- }
- 
- - (void)ensurePresentedOnlyIfNeeded
 diff --git a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm
 index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90180691f1 100644
 --- a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm
@@ -192,23 +173,23 @@ index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90
  }
  
 diff --git a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm
-index 14a08b49cb7c93374a2625294bfb082226e6d933..17ad6c431ef0ad4a8e544d1f6f98079653176426 100644
+index bbbead7488c1f6125b76a92e2ca15dabbf7c23a4..f275c2c9eee980a4805c7a590a073575e5682832 100644
 --- a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm
 +++ b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm
-@@ -696,6 +696,8 @@ - (void)prepareForRecycle
+@@ -745,6 +745,8 @@ - (void)prepareForRecycle
    // container frame after zoomScale reset (which may have mutated it in RTL).
    _contentSize = CGSizeZero;
-   _scrollView.contentInset = RCTUIEdgeInsetsFromEdgeInsets(props.contentInset);
+   ((RCTEnhancedScrollView *)_scrollView).baseContentInset = RCTUIEdgeInsetsFromEdgeInsets(props.contentInset);
 +  // The keyboard handler sets the vertical indicator inset directly, outside _props.
 +  _scrollView.scrollIndicatorInsets = RCTUIEdgeInsetsFromEdgeInsets(props.scrollIndicatorInsets);
    // We set the default behavior to "never" so that iOS
    // doesn't do weird things to UIScrollView insets automatically
    // and keeps it as an opt-in behavior.
 diff --git a/React/Fabric/Mounting/ComponentViews/TextInput/RCTTextInputComponentView.mm b/React/Fabric/Mounting/ComponentViews/TextInput/RCTTextInputComponentView.mm
-index 8f55121cd23d27577bab45716d91d6cdad878e41..8bbb6cfea2970fd13b41082767807dfecbb488cb 100644
+index e042d4868a0fcefcf11cd83ca0a5dde9874415b0..3e1a9a9af6aabd71a2fc73ef34b9655cdf203bda 100644
 --- a/React/Fabric/Mounting/ComponentViews/TextInput/RCTTextInputComponentView.mm
 +++ b/React/Fabric/Mounting/ComponentViews/TextInput/RCTTextInputComponentView.mm
-@@ -381,6 +381,10 @@ - (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
+@@ -399,6 +399,10 @@ - (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
      _previousContentSize = _backedTextInputView.contentSize;
      static_cast<const TextInputEventEmitter &>(*_eventEmitter).onContentSizeChange([self _textInputMetrics]);
    }
@@ -219,7 +200,7 @@ index 8f55121cd23d27577bab45716d91d6cdad878e41..8bbb6cfea2970fd13b41082767807dfe
  }
  
  - (void)prepareForRecycle
-@@ -843,6 +847,47 @@ - (void)scrollCursorIntoView
+@@ -910,6 +914,47 @@ - (void)scrollCursorIntoView
    }
  }
  
@@ -268,10 +249,10 @@ index 8f55121cd23d27577bab45716d91d6cdad878e41..8bbb6cfea2970fd13b41082767807dfe
  {
    [_backedTextInputView removeFromSuperview];
 diff --git a/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
-index d44d1e02ca5115d929a6d71516c5c734f2e1b19d..d2b9a33e457fd926d1623130a0ecd8b6a0dfd4bd 100644
+index ce85971d0b8fc27385f20667e508c80ba883189f..ddb95205bcdffc39f46481d53459e9684c90e9e1 100644
 --- a/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
 +++ b/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
-@@ -885,9 +885,17 @@ static void RCTAddContourEffectToLayer(
+@@ -997,9 +997,17 @@ static void RCTAddContourEffectToLayer(
    } else {
      CGSize imageSize = image.size;
      UIEdgeInsets imageCapInsets = image.capInsets;
@@ -290,88 +271,11 @@ index d44d1e02ca5115d929a6d71516c5c734f2e1b19d..d2b9a33e457fd926d1623130a0ecd8b6
      layer.contents = (id)image.CGImage;
      layer.contentsScale = image.scale;
  
-diff --git a/ReactAndroid/hermes-engine/build.gradle.kts b/ReactAndroid/hermes-engine/build.gradle.kts
-index 0a1ea2abc558505f734b584066feef723bb93c00..97d829a24760741d1a3d8cbfa5c6b4c88a080357 100644
---- a/ReactAndroid/hermes-engine/build.gradle.kts
-+++ b/ReactAndroid/hermes-engine/build.gradle.kts
-@@ -119,11 +119,11 @@ val unzipHermes by
-       dependsOn(downloadHermes)
-       from(tarTree(downloadHermesDest)) {
-         eachFile {
--          // We flatten the unzip as the tarball contains a `facebook-hermes-<SHA>`
--          // folder at the top level.
--          if (this.path.startsWith("facebook-hermes-")) {
--            this.path = this.path.substringAfter("/")
--          }
-+          // We flatten the unzip as the tarball contains a single
-+          // `<owner>-hermes-<SHA>` folder at the top level. Strip it regardless
-+          // of the owner, which changes when the repository moves (it went
-+          // from `facebook-hermes-` to `meta-hermes-`).
-+          this.path = this.path.substringAfter("/")
-         }
-       }
-       into(hermesDir)
-diff --git a/ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt b/ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt
-index bcdbee9996758476eee1e055de8d08129837d62d..59d22d96f7d222627b6e86016ad19779e21b0852 100644
---- a/ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt
-+++ b/ReactAndroid/src/main/java/com/facebook/react/fabric/mounting/SurfaceMountingManager.kt
-@@ -335,7 +335,11 @@ internal constructor(
-       logViewHierarchy(parentView, false)
-     }
- 
--    val currParentView = view.parent
-+    var currParentView = view.parent
-+    if (currParentView is ViewGroup && currParentView.indexOfChild(view) == -1) {
-+      currParentView.endViewTransition(view)
-+      currParentView = view.parent
-+    }
-     if (currParentView != null) {
-       val actualParentId = if (currParentView is ViewGroup) currParentView.id else View.NO_ID
-       ReactSoftExceptionLogger.logSoftException(
-diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
-index 289cd0571949e06834b1dcd888c481ef5eaba134..441286622047d0e245aec8c61d8e53ce589cb01d 100644
---- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
-+++ b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
-@@ -740,7 +740,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
- 
-     velocityHelper.calculateVelocity(ev)
-     val action = ev.actionMasked
--    if (action == MotionEvent.ACTION_UP && dragging) {
-+    if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && dragging) {
-       ReactScrollViewHelper.updateFabricScrollState(this)
- 
-       val velocityX = velocityHelper.xVelocity
-diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt
-index b284e2437b96bcfa6052db098ca8def257c62fb5..45806a28b14d26dfb3139072c9c21b2c41711134 100644
---- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt
-+++ b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt
-@@ -598,7 +598,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
- 
-     velocityHelper.calculateVelocity(ev)
-     val action = ev.actionMasked
--    if (action == MotionEvent.ACTION_UP && dragging) {
-+    if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && dragging) {
-       ReactScrollViewHelper.updateFabricScrollState(this)
-       val velocityX = velocityHelper.xVelocity
-       val velocityY = velocityHelper.yVelocity
-diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt
-index b553f6af997d26713d27d5b6771e46e42e1aa2b1..7265c04946edf62d364f2e2810cecc859c4f0682 100644
---- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt
-+++ b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt
-@@ -590,7 +590,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
- 
-     velocityHelper.calculateVelocity(ev)
-     val action = ev.actionMasked
--    if (action == MotionEvent.ACTION_UP && dragging) {
-+    if ((action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) && dragging) {
-       ReactScrollViewHelper.updateFabricScrollState(this)
-       val velocityX = velocityHelper.xVelocity
-       val velocityY = velocityHelper.yVelocity
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt b/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
-index ae2e36ca1ed64d9f6cb44e6c2519a17fcca3ca18..0eeeb63b1225a3c575abb257a79aaef609659e2f 100644
+index cccf2b546b714aa60b308ad063e1b3eb22ceddd4..20837c48c9fc2d63b0b89ab707b03b5d1f75b31f 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
 +++ b/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
-@@ -461,6 +461,13 @@ public open class ReactViewGroup public constructor(context: Context?) :
+@@ -542,6 +542,13 @@ public open class ReactViewGroup public constructor(context: Context?) :
      inSubviewClippingLoop = true
      var clippedSoFar = 0
      for (i in 0..<allChildrenCount) {
@@ -385,7 +289,7 @@ index ae2e36ca1ed64d9f6cb44e6c2519a17fcca3ca18..0eeeb63b1225a3c575abb257a79aaef6
        try {
          updateSubviewClipStatus(clippingRect, i, clippedSoFar, excludedViewsSet)
        } catch (ex: IndexOutOfBoundsException) {
-@@ -498,7 +505,9 @@ public open class ReactViewGroup public constructor(context: Context?) :
+@@ -579,7 +586,9 @@ public open class ReactViewGroup public constructor(context: Context?) :
    ) {
      assertOnUiThread()
  
@@ -397,12 +301,12 @@ index ae2e36ca1ed64d9f6cb44e6c2519a17fcca3ca18..0eeeb63b1225a3c575abb257a79aaef6
      var needUpdateClippingRecursive = false
  
 diff --git a/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp b/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
-index 17b14c439f16534365c1fb41b3f10a4e12f59001..9c46cd9906ad31621534009a6151e0042972d134 100644
+index 8bbc1e1efaadfc1a1a6efa123f4d06bc5df6cd9a..4867579431148fda8b67b0123c592099ad0f5c3d 100644
 --- a/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
 +++ b/ReactCommon/react/renderer/components/text/ParagraphShadowNode.cpp
-@@ -315,6 +315,12 @@ void ParagraphShadowNode::layout(LayoutContext layoutContext) {
+@@ -407,6 +407,12 @@ void ParagraphShadowNode::layout(LayoutContext layoutContext) {
  
-   auto measuredLayout = findUsableLayout();
+   auto measuredLayout = findUsableLayout(layoutContext.pointScaleFactor);
  
 +#ifdef __APPLE__
 +  // [Bluesky] The text view redraws when its attributed string changes.
@@ -413,7 +317,7 @@ index 17b14c439f16534365c1fb41b3f10a4e12f59001..9c46cd9906ad31621534009a6151e004
    if constexpr (
        TextLayoutManagerExtended::supportsPreparedTextLayout() &&
        std::is_constructible_v<
-@@ -342,6 +348,18 @@ void ParagraphShadowNode::layout(LayoutContext layoutContext) {
+@@ -444,6 +450,18 @@ void ParagraphShadowNode::layout(LayoutContext layoutContext) {
      updateStateIfNeeded(content);
    }
  
@@ -433,10 +337,10 @@ index 17b14c439f16534365c1fb41b3f10a4e12f59001..9c46cd9906ad31621534009a6151e004
        .pointScaleFactor = layoutContext.pointScaleFactor,
        .surfaceId = getSurfaceId(),
 diff --git a/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp b/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
-index eaf72fdb2cce606196551822a0e407ae83eca73d..1e57d4aaf305bcd2eee8e09a0c3af7992e716169 100644
+index cca684c3382484271d16e4fb2c1c98b49ad8af59..a7bd84ac8751e3ae096d710de5f001c24f113bb5 100644
 --- a/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
 +++ b/ReactCommon/react/renderer/components/view/YogaLayoutableShadowNode.cpp
-@@ -587,11 +587,20 @@ YogaLayoutableShadowNode& YogaLayoutableShadowNode::cloneChildInPlace(
+@@ -615,11 +615,20 @@ YogaLayoutableShadowNode& YogaLayoutableShadowNode::cloneChildInPlace(
  void YogaLayoutableShadowNode::setSize(Size size) const {
    ensureUnsealed();
  
@@ -461,7 +365,7 @@ index eaf72fdb2cce606196551822a0e407ae83eca73d..1e57d4aaf305bcd2eee8e09a0c3af799
    yogaNode_.setStyle(style);
    yogaNode_.setDirty(true);
  }
-@@ -626,6 +635,10 @@ void YogaLayoutableShadowNode::setPositionType(
+@@ -654,6 +663,10 @@ void YogaLayoutableShadowNode::setPositionType(
    ensureUnsealed();
  
    auto style = yogaNode_.style();
@@ -473,10 +377,10 @@ index eaf72fdb2cce606196551822a0e407ae83eca73d..1e57d4aaf305bcd2eee8e09a0c3af799
    yogaNode_.setStyle(style);
    yogaNode_.setDirty(true);
 diff --git a/ReactCommon/react/renderer/scheduler/Scheduler.cpp b/ReactCommon/react/renderer/scheduler/Scheduler.cpp
-index e74e8025c267022145beca65dbb525b8fc1c7836..1b6123318a0748cb9ef10a36b177b04c72d70ffa 100644
+index a278fb2b3400ef6e73e9e5ec2b1602995fc18cfe..01c53a2abe1bfe6d405657e9fdf3b7518f8a49d3 100644
 --- a/ReactCommon/react/renderer/scheduler/Scheduler.cpp
 +++ b/ReactCommon/react/renderer/scheduler/Scheduler.cpp
-@@ -31,7 +31,8 @@ Scheduler::Scheduler(
+@@ -36,7 +36,8 @@ Scheduler::Scheduler(
      const SchedulerToolbox& schedulerToolbox,
      UIManagerAnimationDelegate* animationDelegate,
      SchedulerDelegate* delegate)
@@ -486,7 +390,7 @@ index e74e8025c267022145beca65dbb525b8fc1c7836..1b6123318a0748cb9ef10a36b177b04c
        contextContainer_(schedulerToolbox.contextContainer) {
    // Creating a container for future `EventDispatcher` instance.
    eventDispatcher_ = std::make_shared<std::optional<const EventDispatcher>>();
-@@ -181,6 +182,12 @@ Scheduler::~Scheduler() {
+@@ -188,6 +189,12 @@ Scheduler::~Scheduler() {
    LOG(WARNING) << "Scheduler::~Scheduler() was called (address: " << this
                 << ").";
  
@@ -499,7 +403,7 @@ index e74e8025c267022145beca65dbb525b8fc1c7836..1b6123318a0748cb9ef10a36b177b04c
    auto weakRuntimeScheduler =
        contextContainer_->find<std::weak_ptr<RuntimeScheduler>>(
            RuntimeSchedulerKey);
-@@ -270,6 +277,19 @@ Scheduler::findComponentDescriptorByHandle_DO_NOT_USE_THIS_IS_BROKEN(
+@@ -278,6 +285,19 @@ Scheduler::findComponentDescriptorByHandle_DO_NOT_USE_THIS_IS_BROKEN(
  #pragma mark - Delegate
  
  void Scheduler::setDelegate(SchedulerDelegate* delegate) {
@@ -519,7 +423,7 @@ index e74e8025c267022145beca65dbb525b8fc1c7836..1b6123318a0748cb9ef10a36b177b04c
    delegate_ = delegate;
  }
  
-@@ -304,7 +324,11 @@ void Scheduler::uiManagerDidFinishTransaction(
+@@ -312,7 +332,11 @@ void Scheduler::uiManagerDidFinishTransaction(
        runtimeScheduler_->scheduleRenderingUpdate(
            surfaceId,
            [delegate = delegate_,
@@ -531,7 +435,7 @@ index e74e8025c267022145beca65dbb525b8fc1c7836..1b6123318a0748cb9ef10a36b177b04c
              delegate->schedulerShouldRenderTransactions(mountingCoordinator);
            });
      } else {
-@@ -330,9 +354,13 @@ void Scheduler::uiManagerDidDispatchCommand(
+@@ -338,9 +362,13 @@ void Scheduler::uiManagerDidDispatchCommand(
      runtimeScheduler_->scheduleRenderingUpdate(
          shadowNode->getSurfaceId(),
          [delegate = delegate_,
@@ -546,10 +450,10 @@ index e74e8025c267022145beca65dbb525b8fc1c7836..1b6123318a0748cb9ef10a36b177b04c
          });
    }
 diff --git a/ReactCommon/react/renderer/scheduler/Scheduler.h b/ReactCommon/react/renderer/scheduler/Scheduler.h
-index 1f5a59d1e1e296629f3d525430d4dcd90c5d4f25..bdac7c974223a72d7b02a2bc65ddf8b1249d02d1 100644
+index 139df24d68d342562131b51a8c232ca721f26628..fef41d3f27e961bf9e26ecbdab7dfe8cdf388742 100644
 --- a/ReactCommon/react/renderer/scheduler/Scheduler.h
 +++ b/ReactCommon/react/renderer/scheduler/Scheduler.h
-@@ -126,6 +126,11 @@ class Scheduler final : public UIManagerDelegate {
+@@ -125,6 +125,11 @@ class Scheduler final : public UIManagerDelegate {
    friend class SurfaceHandler;
  
    SchedulerDelegate *delegate_;
@@ -621,10 +525,10 @@ index 81a0b318e5fefe0a7e4a1f6767fdd08c4e740b39..2678ef3bea87db70a4ee2aec1cbc418e
  
    // Apply font variants to font object.
 diff --git a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.h b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.h
-index a4b9be72c453574998499d3b41bb013e05a3ba3b..a6e2fe7ed1906370ac0af26eda02a1df0319c4ff 100644
+index 2cd7f1bce24745ef33e1e9efdde11a4e55adda17..9f6dfcbb7a98500a73bad2e3b26f55d8c616bc70 100644
 --- a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.h
 +++ b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.h
-@@ -37,6 +37,15 @@ using RCTTextLayoutFragmentEnumerationBlock =
+@@ -39,6 +39,15 @@ using RCTTextLayoutFragmentEnumerationBlock =
                                                  layoutContext:(facebook::react::TextLayoutContext)layoutContext
                                              layoutConstraints:(facebook::react::LayoutConstraints)layoutConstraints;
  
@@ -633,18 +537,18 @@ index a4b9be72c453574998499d3b41bb013e05a3ba3b..a6e2fe7ed1906370ac0af26eda02a1df
 + * of `size`, so that drawAttributedString: at that size doesn't lay it out
 + * again on the main thread. Can be called from any thread.
 + */
-+- (void)prepareAttributedStringForDrawing:(facebook::react::AttributedString)attributedString
++- (void)prepareAttributedStringForDrawing:(const facebook::react::AttributedString &)attributedString
 +                      paragraphAttributes:(facebook::react::ParagraphAttributes)paragraphAttributes
 +                                     size:(CGSize)size;
 +
- - (void)drawAttributedString:(facebook::react::AttributedString)attributedString
+ - (void)drawAttributedString:(const facebook::react::AttributedString &)attributedString
           paragraphAttributes:(facebook::react::ParagraphAttributes)paragraphAttributes
                         frame:(CGRect)frame
 diff --git a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm
-index 5f9847a398faaef208c5b1ea3c507e8019c8803c..c0513743172b74ac2a9687f08f46d57f8b0e648a 100644
+index 3e93b60e64be3b0f9bbd5d15fdb9965e8a5656d7..d32b2eae944aae3a024c34cd9f52b896fb71dfcd 100644
 --- a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm
 +++ b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/RCTTextLayoutManager.mm
-@@ -17,11 +17,133 @@
+@@ -18,11 +18,133 @@
  #import <react/renderer/textlayoutmanager/TextMeasurementRounding.h>
  #import <react/utils/ManagedObjectWrapper.h>
  #import <react/utils/SimpleThreadSafeCache.h>
@@ -778,7 +682,7 @@ index 5f9847a398faaef208c5b1ea3c507e8019c8803c..c0513743172b74ac2a9687f08f46d57f
  }
  
  static NSLineBreakMode RCTNSLineBreakModeFromEllipsizeMode(EllipsizeMode ellipsizeMode)
-@@ -38,6 +160,21 @@ static NSLineBreakMode RCTNSLineBreakModeFromEllipsizeMode(EllipsizeMode ellipsi
+@@ -39,6 +161,21 @@ static NSLineBreakMode RCTNSLineBreakModeFromEllipsizeMode(EllipsizeMode ellipsi
    }
  }
  
@@ -800,7 +704,7 @@ index 5f9847a398faaef208c5b1ea3c507e8019c8803c..c0513743172b74ac2a9687f08f46d57f
  - (TextMeasurement)measureNSAttributedString:(NSAttributedString *)attributedString
                           paragraphAttributes:(ParagraphAttributes)paragraphAttributes
                                 layoutContext:(TextLayoutContext)layoutContext
-@@ -63,10 +200,67 @@ - (TextMeasurement)measureAttributedString:(AttributedString)attributedString
+@@ -64,10 +201,67 @@ - (TextMeasurement)measureAttributedString:(const AttributedString &)attributedS
                               layoutContext:(TextLayoutContext)layoutContext
                           layoutConstraints:(LayoutConstraints)layoutConstraints
  {
@@ -833,7 +737,7 @@ index 5f9847a398faaef208c5b1ea3c507e8019c8803c..c0513743172b74ac2a9687f08f46d57f
 +  return measurement;
 +}
 +
-+- (void)prepareAttributedStringForDrawing:(AttributedString)attributedString
++- (void)prepareAttributedStringForDrawing:(const AttributedString &)attributedString
 +                      paragraphAttributes:(ParagraphAttributes)paragraphAttributes
 +                                     size:(CGSize)size
 +{
@@ -871,8 +775,8 @@ index 5f9847a398faaef208c5b1ea3c507e8019c8803c..c0513743172b74ac2a9687f08f46d57f
 +  _preparedLayouts.add(key, RCTTextLayout{.textStorage = textStorage, .size = size});
  }
  
- - (CGRect)drawingFrameForAttributedString:(AttributedString)attributedString
-@@ -132,10 +326,20 @@ - (void)drawAttributedString:(AttributedString)attributedString
+ - (CGRect)drawingFrameForAttributedString:(const AttributedString &)attributedString
+@@ -133,10 +327,20 @@ - (void)drawAttributedString:(const AttributedString &)attributedString
                         frame:(CGRect)frame
             drawHighlightPath:(void (^_Nullable)(UIBezierPath *highlightPath))block
  {
@@ -918,7 +822,7 @@ index 5f9847a398faaef208c5b1ea3c507e8019c8803c..c0513743172b74ac2a9687f08f46d57f
                                             if (attribute != nullptr) {
                                               [textStorage addAttribute:key value:attribute range:characterRange];
                                             }
-@@ -621,15 +830,16 @@ - (TextMeasurement)_measureTextStorage:(NSTextStorage *)textStorage
+@@ -642,15 +851,16 @@ - (TextMeasurement)_measureTextStorage:(NSTextStorage *)textStorage
                    CGSize attachmentSize = attachment.bounds.size;
                    CGRect glyphRect = [layoutManager boundingRectForGlyphRange:range inTextContainer:textContainer];
  
@@ -945,10 +849,10 @@ index 5f9847a398faaef208c5b1ea3c507e8019c8803c..c0513743172b74ac2a9687f08f46d57f
                    auto rect = facebook::react::Rect{
                        .origin = facebook::react::Point{.x = frame.origin.x, .y = frame.origin.y},
 diff --git a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.h b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.h
-index ce564b01254f423782412453c1b51a7d18cb8026..c842534e75307046cefbefc0be367a629a01a5f6 100644
+index c97994b6068b28081a46b7fa9902e1d59ea378fd..b367da17aeb75fd9ab47b0bdf0e242ca968234f5 100644
 --- a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.h
 +++ b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.h
-@@ -61,6 +61,16 @@ class TextLayoutManager {
+@@ -63,6 +63,16 @@ class TextLayoutManager {
     */
    std::shared_ptr<void> getNativeTextLayoutManager() const;
  
@@ -966,10 +870,10 @@ index ce564b01254f423782412453c1b51a7d18cb8026..c842534e75307046cefbefc0be367a62
    std::shared_ptr<const ContextContainer> contextContainer_;
    std::shared_ptr<void> nativeTextLayoutManager_;
 diff --git a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.mm b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.mm
-index 82cad8fd2eed44f8567e5007a52a755996ac2c95..4f435b528aa43b4109f8d406d6d77fc7342dd9d2 100644
+index 0f2fbe82b8f52eb14cf5f6050bec910ad7b022c8..30a4b591f827bba37727bcc2c582ee79bdfd07b2 100644
 --- a/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.mm
 +++ b/ReactCommon/react/renderer/textlayoutmanager/platform/ios/react/renderer/textlayoutmanager/TextLayoutManager.mm
-@@ -100,6 +100,17 @@
+@@ -117,6 +117,17 @@
    return measurement;
  }
  

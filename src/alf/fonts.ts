@@ -3,7 +3,17 @@ import {type FontVariant, type TextStyle} from 'react-native'
 import {IS_ANDROID, IS_WEB} from '#/env'
 import {type Device, device} from '#/storage'
 
-export type MutableTextStyle = {-readonly [K in keyof TextStyle]: TextStyle[K]}
+/**
+ * `fontSize` and `lineHeight` are narrowed to numbers. react-native-web's types
+ * also allow CSS strings there, which we never use.
+ */
+export type MutableTextStyle = Omit<
+  {-readonly [K in keyof TextStyle]: TextStyle[K]},
+  'fontSize' | 'lineHeight'
+> & {
+  fontSize?: number
+  lineHeight?: number
+}
 
 const WEB_FONT_FAMILIES = `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji"`
 

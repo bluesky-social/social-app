@@ -5,7 +5,7 @@
     "module": "esnext",
     "moduleSuffixes": [".ios", ".android", ".native", ""],
     "lib": ["dom", "esnext"],
-    "types": ["node", "jest"],
+    "types": ["node", "jest", "react-native-web/types"],
     "paths": {
       "#/*": ["./src/*"],
       "crypto": ["./src/platform/crypto.ts"],

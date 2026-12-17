@@ -20,3 +20,10 @@ patch only added the write, which would misalign every field when a scheduled no
 back from SharedPreferences (the only place `NotificationContent` goes through Java serialization;
 the app does not schedule local notifications, so this was latent). `mChannelId` is always null for
 `NotificationContent`; it exists to satisfy `INotificationContent.channelId`.
+
+### SDK 59 port
+
+Same hunks, regenerated against 59.0.2. Upstream dropped `ShortcutBadger` (the `build.gradle` hunk now
+sits after `firebase-messaging`, bumped to 26.0.1) and added a parcel version byte for the new `mImage`
+field. `mChannelId` stays first in both the parcel and the Java serialization, so data written by our
+earlier builds still reads back.

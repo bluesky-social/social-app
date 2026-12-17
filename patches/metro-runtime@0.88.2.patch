@@ -1,0 +1,14 @@
+diff --git a/src/modules/HMRClient.js b/src/modules/HMRClient.js
+index effc21290bf5e8c5f5375989e7ea511f3301d37f..ab7334249a6707f1ce229549a3408e084b22fa13 100644
+--- a/src/modules/HMRClient.js
++++ b/src/modules/HMRClient.js
+@@ -20,6 +20,9 @@ const inject = (hmrModule) => {
+     module: [id, code],
+     sourceURL,
+   } = hmrModule;
++  if (global.__workletsModuleProxy?.propagateModuleUpdate) {
++    global.__workletsModuleProxy.propagateModuleUpdate(code, sourceURL);
++  }
+   Array.from(moduleUpdateRegistry.listeners).forEach(({ listener }) => {
+     try {
+       listener(code, sourceURL);

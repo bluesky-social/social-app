@@ -509,7 +509,6 @@ const styles = StyleSheet.create({
     pointerEvents: 'none',
     alignItems: 'center',
     justifyContent: 'center',
-    // @ts-expect-error web only -prf
     position: 'fixed',
     padding: 16,
     top: 0,

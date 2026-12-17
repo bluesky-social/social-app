@@ -1,7 +1,7 @@
-diff --git a/ios/Utilities/ConstantsProvider.swift b/ios/Utilities/ConstantsProvider.swift
+diff --git a/ios/ExpoModulesCore/Utilities/ConstantsProvider.swift b/ios/ExpoModulesCore/Utilities/ConstantsProvider.swift
 index 372d855472d852d356a15840b5d862e5219ce4a9..3a3c31e87ff7a91692f725b9c78c1e8c637d692b 100644
---- a/ios/Utilities/ConstantsProvider.swift
-+++ b/ios/Utilities/ConstantsProvider.swift
+--- a/ios/ExpoModulesCore/Utilities/ConstantsProvider.swift
++++ b/ios/ExpoModulesCore/Utilities/ConstantsProvider.swift
 @@ -5,13 +5,16 @@ internal final class ConstantsProvider: EXConstantsInterface {
  
    func constants() -> [AnyHashable: Any] {
