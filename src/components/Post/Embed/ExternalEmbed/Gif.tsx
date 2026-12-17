@@ -20,6 +20,7 @@ export function GifEmbed({
   isPreferredAltText,
   hideAlt,
   minMobileAspectRatio = 14 / 9,
+  children,
 }: {
   params: EmbedPlayerParams
   thumb: string | undefined
@@ -27,6 +28,7 @@ export function GifEmbed({
   isPreferredAltText: boolean
   hideAlt?: boolean
   minMobileAspectRatio?: number
+  children?: React.ReactNode
 }) {
   const t = useTheme()
   const {_} = useLingui()
@@ -99,6 +101,7 @@ export function GifEmbed({
               ]}
             />
           )}
+          {children}
         </View>
       </View>
     </ConstrainedImage>
