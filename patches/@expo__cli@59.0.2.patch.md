@@ -27,7 +27,7 @@ install until the key is bumped.
 
 Prebuild-only change; no runtime/app impact.
 
-With Swift Package Manager (SDK 59's default), `expo prebuild` runs React
+With Swift Package Manager, `expo prebuild` runs React
 Native's `setup-apple-spm.js add` without `--product-name`. The script then
 refuses any project with more than one application target ("multiple
 application targets (Bluesky, BlueskyClip); pass --app-name to
@@ -37,4 +37,6 @@ The patch passes the main target's name, from the same `getProjectName`
 helper the rest of prebuild uses, to both `add` and `update`. `update` doesn't
 reuse the target recorded in `.spm-injected.json` and fails the same way.
 
-Present in @expo/cli 59.0.2 (2026-12-16). Unreported upstream.
+Still present in @expo/cli 59.0.3. Reported in
+https://github.com/expo/expo/issues/55713, fixed by
+https://github.com/expo/expo/pull/55714. Drop once a release has it.
