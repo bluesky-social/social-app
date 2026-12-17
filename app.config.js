@@ -74,6 +74,8 @@ module.exports = function (_config) {
       userInterfaceStyle: 'automatic',
       primaryColor: '#006AFF',
       ios: {
+        // From @expo/config-plugins 59.0.2, SwiftPM is opt-in for existing projects
+        useCocoaPods: false,
         supportsTablet: true,
         bundleIdentifier: 'xyz.blueskyweb.app',
         appleTeamId: process.env.EXPO_APPLE_TEAM_ID,
