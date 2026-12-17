@@ -901,7 +901,7 @@ describe('no-write planner', () => {
     expect(Object.values(state.posts)[0].attachments.record).toEqual({
       state: 'failed',
       uri,
-      code: 'blocked-author',
+      code: 'quote-author-blocked',
       retryable: false,
     })
     expect(await plan(state)).toEqual({

@@ -698,12 +698,12 @@ describe('direct record insertion', () => {
     const failed = {
       state: 'failed',
       uri: postLink.record.uri,
-      code: 'blocked-author',
+      code: 'quote-author-blocked',
       retryable: false,
     } as const
     const event = {
       source: 'uri-resolution',
-      code: 'blocked-author',
+      code: 'quote-author-blocked',
       slot: 'record',
       kind: 'validation',
       recovery: 'edit',

@@ -1068,7 +1068,7 @@ export function createThreadStore({
   ) {
     if (destroyed || !state.posts[postId]) return
     linkResolver.cancel({key: linkKey(postId, 'record')})
-    const record = buildRecordAttachment({value})
+    const record = buildRecordAttachment({attachment: value})
     mutateState(s => {
       s.posts[postId] = replaceRecordAttachment(s.posts[postId], record)
       s.isDirty = true

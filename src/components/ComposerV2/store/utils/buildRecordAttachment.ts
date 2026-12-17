@@ -1,4 +1,4 @@
-import {isBlockedQuote} from '#/components/ComposerV2/store/linkResolver'
+import {isQuoteAuthorBlocked} from '#/components/ComposerV2/store/linkResolver'
 import {
   type RecordAttachment,
   type RecordAttachmentValue,
@@ -10,17 +10,20 @@ import {
  * resolver produces, so no path can attach a quote the resolver would refuse.
  */
 export function buildRecordAttachment({
-  value,
+  attachment,
 }: {
-  value: RecordAttachmentValue
+  attachment: RecordAttachmentValue
 }): RecordAttachment {
-  if (value.kind === 'post' && isBlockedQuote({view: value.view})) {
+  if (
+    attachment.kind === 'post' &&
+    isQuoteAuthorBlocked({post: attachment.view})
+  ) {
     return {
       state: 'failed',
-      uri: value.record.uri,
-      code: 'blocked-author',
+      uri: attachment.record.uri,
+      code: 'quote-author-blocked',
       retryable: false,
     }
   }
-  return {state: 'resolved', ...value, record: {...value.record}}
+  return {state: 'resolved', ...attachment, record: {...attachment.record}}
 }

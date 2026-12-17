@@ -38,7 +38,7 @@ export function buildThreadPost({
         ? undefined
         : recordInput.kind === 'uri'
           ? {state: 'pending', uri: recordInput.uri}
-          : buildRecordAttachment({value: recordInput}),
+          : buildRecordAttachment({attachment: recordInput}),
       media,
     },
     ...computePostMediaSelectionsRemaining({media}),

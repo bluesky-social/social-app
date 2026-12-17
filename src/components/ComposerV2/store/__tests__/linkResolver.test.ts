@@ -96,7 +96,7 @@ describe('createLinkResolver', () => {
       attempts[0].resolve(recordLink({kind: 'post', viewer}))
       expect(await result).toMatchObject({
         ok: false,
-        code: 'blocked-author',
+        code: 'quote-author-blocked',
         retryable: false,
       })
     },

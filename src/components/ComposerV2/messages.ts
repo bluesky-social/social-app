@@ -71,7 +71,7 @@ export function getLinkFailureMessage({
     case 'embedding-disabled':
       /* Same copy as the legacy composer, so it reuses its translations. */
       return i18n._(msg`This post's author has disabled quote posts.`)
-    case 'blocked-author':
+    case 'quote-author-blocked':
       /* Same copy as the legacy composer, so it reuses its translations. */
       return i18n._(msg`Cannot interact with a blocked user`)
     case 'unknown':

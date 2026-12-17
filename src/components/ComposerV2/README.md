@@ -234,9 +234,9 @@ internals. Read the section for the area you are touching.
   completed, terminal, removed, or destroyed work.
 - `retryAttachment(postId, slot)` takes `'record'` or `'media'`. It re-resolves
   the slot's same URI only while that slot is a live, retryable failure (for
-  example, never after `embedding-disabled` or `blocked-author`, for a slot in
-  any other state, or after `destroy`). A late result from a superseded attempt
-  is dropped.
+  example, never after `embedding-disabled` or `quote-author-blocked`, for a
+  slot in any other state, or after `destroy`). A late result from a superseded
+  attempt is dropped.
 - User edits dirty the content; initialization, worker progress, URI completion,
   and retries do not.
 - `internalActions.applyUploadStatus` and `applyUploadFailure` are test seams
@@ -269,13 +269,13 @@ URI resolution runs through a store-independent resolver
 replacing or removing one slot cancels only its own work. A superseded or
 cancelled request resolves to nothing, so a stale result can neither overwrite
 current data nor resurrect a removed attachment. The resolver also classifies
-failures (permanent `embedding-disabled` and `blocked-author` versus retryable
-`unknown`); a synchronous resolver throw is treated like a rejection.
+failures (permanent `embedding-disabled` and `quote-author-blocked` versus
+retryable `unknown`); a synchronous resolver throw is treated like a rejection.
 
-`blocked-author` applies to quoted posts only: the viewer blocks the author, is
-blocked by them, or blocks them through a list. Feeds, lists, and starter packs
-by a blocked creator still attach. Every path into the record slot gets the
-same check. The resolver refuses a resolved post, and an already-resolved post
+`quote-author-blocked` applies to quoted posts only: the viewer blocks the
+author, is blocked by them, or blocks them through a list. Feeds, lists, and
+starter packs by a blocked creator still attach. Every path into the record
+slot gets the same check. The resolver refuses a resolved post, and an already-resolved post
 view (an initial `quote` or `setRecordAttachment`) becomes the same failed slot
 without a fetch. Each failure is reported as a `uri-resolution` event, and the
 planner refuses the failed slot like any other.
@@ -549,7 +549,7 @@ captions with a blank language or a repeated language (first wins) are dropped.
   dimensions; the worker resolves MIME type and duration.
 - Leaves `openGallery`, `onPost`, `onPostSuccess`, logging context, close
   behavior, and auth/block checks with the shell caller. The store refuses
-  quotes of blocked authors itself (`blocked-author`).
+  quotes of blocked authors itself (`quote-author-blocked`).
 - Retains a moderation-free reply parent preview (URI/CID, text, languages,
   author, optional embed). It does not fabricate a thread root or infer a reply
   from an embedded quote. New-composition gate defaults come from the caller's
