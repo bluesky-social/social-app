@@ -109,6 +109,15 @@ export function PollEditor({
     }
   const themeButtonText =
     themeButton && themeLine && withContrast(themeLine, themeButton.bg)
+  // One empty option at a time, so blank rows can't pile up
+  const canAddOption = !poll.options.some(o => !hasVisibleText(o.text))
+  /** Faded like the default button's disabled text, which sits near 1.5:1. */
+  const themeAddOptionText =
+    themeButton &&
+    themeButtonText &&
+    (canAddOption
+      ? themeButtonText
+      : compositeColor(themeButtonText, 0.3, themeButton.bg))
   const endLabel =
     'duration' in poll.end
       ? l`Poll ends in ${formatPollDuration(poll.end.duration)}`
@@ -324,18 +333,20 @@ export function PollEditor({
           label={l`Add poll option`}
           size="small"
           color="primary_subtle"
-          // One empty option at a time, so blank rows can't pile up
-          disabled={poll.options.some(o => !hasVisibleText(o.text))}
+          disabled={!canAddOption}
           style={themeButton && {backgroundColor: themeButton.bg}}
-          hoverStyle={themeButton && {backgroundColor: themeButton.bgPressed}}
+          hoverStyle={
+            themeButton &&
+            canAddOption && {backgroundColor: themeButton.bgPressed}
+          }
           onPress={onAddOption}>
-          {themeButtonText ? (
+          {themeAddOptionText ? (
             // ButtonIcon only takes the button's own color
-            <PlusIcon size="sm" fill={themeButtonText} />
+            <PlusIcon size="sm" fill={themeAddOptionText} />
           ) : (
             <ButtonIcon icon={PlusIcon} />
           )}
-          <ButtonText style={themeButtonText && {color: themeButtonText}}>
+          <ButtonText style={themeAddOptionText && {color: themeAddOptionText}}>
             <Trans>Add option</Trans>
           </ButtonText>
         </Button>
