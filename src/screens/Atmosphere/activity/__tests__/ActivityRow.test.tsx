@@ -2,15 +2,11 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
 import {
   type AtmosphereFeedback,
   AtmosphereFeedbackProvider,
 } from '#/screens/Atmosphere/feedback'
-import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
-import {InlineLinkText} from '#/components/Link'
 import {ActivityRow} from '../components/ActivityRow'
 import {getStreamDuration, isLive} from '../components/LivestreamCard'
 import {
@@ -288,7 +284,6 @@ describe('ActivityRow', () => {
         }),
       }),
     )
-    expect(screen.queryByTestId('activityGroupLink')).toBeNull()
   })
 
   const mutedCaelin = {...caelin, viewer: {muted: true}}
@@ -317,16 +312,14 @@ describe('ActivityRow', () => {
         )[0],
       )
       expectHeader(`${names} ${verb}`)
-      // The people count isn't a link; only the names are.
-      expect(screen.queryByTestId('activityGroupLink')).toBeNull()
-      expect(ArrowRightIcon).not.toHaveBeenCalled()
+      // Only the names are links.
       expect(screen.getAllByRole('link')).toHaveLength(linkCount)
       expect(screen.getByRole('link', {name: 'Danielle Yuhan'})).toBeTruthy()
     })
   })
 
-  it('links the recommended article count to the articles, not recommends', () => {
-    const row = rowOf(
+  it('counts the recommended articles, not recommends', () => {
+    renderEntry(
       actorGroup({
         actor: eric,
         collection: NSID.recommend,
@@ -334,18 +327,7 @@ describe('ActivityRow', () => {
         count: 16,
       }),
     )
-    renderRow(row)
     expectHeader('Eric recommended 16 articles')
-    expect(screen.getByTestId('activityGroupLink')).toHaveTextContent(
-      '16 articles',
-    )
-    expect(
-      screen.getByTestId('activityGroupLink').props.accessibilityValue,
-    ).toEqual({
-      text: makeActivityListLink(
-        row.kind === 'card' ? (row.subjectUris ?? []) : [],
-      ),
-    })
   })
 
   it('names the app of the newest article in a published group', () => {
@@ -360,61 +342,7 @@ describe('ActivityRow', () => {
     expectHeader('Eric published 3 articles', 'pckt')
   })
 
-  const contentGroups = [
-    [NSID.document, article(), 'published', 'articles', 'Leaflet'],
-    [NSID.recommend, article(), 'recommended', 'articles', undefined],
-    [
-      NSID.subscription,
-      publication(),
-      'subscribed to',
-      'publications',
-      undefined,
-    ],
-    [NSID.gallery, gallery(), 'posted', 'galleries', 'Grain'],
-    [NSID.livestream, livestream(), 'was live', 'times', 'Streamplace'],
-  ] as const
-
-  it.each(contentGroups)(
-    'links the %s count to the group with the default hover/focus underline',
-    (collection, view, verb, noun, appName) => {
-      const row = rowOf(actorGroup({actor: eric, collection, view, count: 3}))
-      renderRow(row)
-
-      expectHeader(`Eric ${verb} 3 ${noun}`, appName)
-      const link = screen.getByTestId('activityGroupLink')
-      expect(link).toHaveTextContent(`3 ${noun}`)
-      expect(link).toHaveStyle({color: '#666'})
-      expect(link).not.toHaveStyle({fontWeight: '600'})
-      expect(jest.mocked(ArrowRightIcon).mock.calls[0]?.[0]).toMatchObject({
-        size: 'xs',
-        fill: '#666',
-      })
-      expect(row.kind === 'card' && row.subjectUris).toHaveLength(3)
-      expect(link.props.accessibilityValue).toEqual({
-        text: makeActivityListLink(
-          row.kind === 'card' ? (row.subjectUris ?? []) : [],
-        ),
-      })
-      const props = jest
-        .mocked(InlineLinkText)
-        .mock.calls.find(([props]) => props.testID === 'activityGroupLink')?.[0]
-      expect(props).toBeDefined()
-      expect(props?.disableUnderline).not.toBe(true)
-    },
-  )
-
-  it.each(contentGroups)(
-    'does not link a single-item %s count',
-    (collection, view) => {
-      renderEntry(actorGroup({actor: eric, collection, view, count: 1}))
-
-      expect(screen.queryByTestId('activityGroupLink')).toBeNull()
-      expect(ArrowRightIcon).not.toHaveBeenCalled()
-      expect(screen.queryByText('View all')).toBeNull()
-    },
-  )
-
-  it('keeps a link to grouped streams while the newest one is live', () => {
+  it('counts grouped streams while the newest one is live', () => {
     renderEntry(
       actorGroup({
         actor: camp,
@@ -425,62 +353,6 @@ describe('ActivityRow', () => {
     )
 
     expectHeader('pdx.atproto.camp is live · 3 livestreams', 'Streamplace')
-    expect(screen.getByTestId('activityGroupLink')).toHaveTextContent(
-      '3 livestreams',
-    )
-  })
-
-  it('does not create a broken link when a group has no subject URIs', () => {
-    const row = rowOf(
-      actorGroup({
-        actor: eric,
-        collection: NSID.document,
-        view: article(),
-        count: 3,
-      }),
-    )
-    if (row.kind !== 'card') throw new Error('Expected a card')
-    renderRow({...row, subjectUris: undefined})
-
-    expectHeader('Eric published 3 articles', 'Leaflet')
-    expect(screen.queryByTestId('activityGroupLink')).toBeNull()
-    expect(ArrowRightIcon).not.toHaveBeenCalled()
-  })
-
-  it('logs one group-list event with the tab the count was pressed from', () => {
-    mockMetric.mockClear()
-    const row = rowOf(
-      actorGroup({
-        actor: eric,
-        collection: NSID.document,
-        view: article('paul.pckt.blog'),
-        count: 3,
-      }),
-    )
-    render(
-      <I18nProvider i18n={i18n}>
-        <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
-          <ActivityRow row={row} position={0} />
-        </AtmosphereMetricsScope>
-      </I18nProvider>,
-    )
-
-    fireEvent.press(screen.getByTestId('activityGroupLink'))
-    expect(
-      mockMetric.mock.calls.filter(
-        ([name]) => name === 'atmosphere:activity:viewAll',
-      ),
-    ).toEqual([
-      [
-        'atmosphere:activity:viewAll',
-        {
-          tab: 'combined',
-          surface: 'tab',
-          subjectCount: 3,
-          collection: NSID.document,
-        },
-      ],
-    ])
   })
 
   it.each([

@@ -65,7 +65,7 @@ function AppDialogInner({
     event: 'atmosphere:app:websitePressed' | 'atmosphere:app:profilePressed',
   ) => {
     if (!metricContext) return
-    ax.metric(event, {...metricContext, ...metric, source: 'appDialog'})
+    ax.metric(event, {...metricContext, ...metric})
   }
   const {close} = Dialog.useDialogContext()
   const openLink = useOpenLink()

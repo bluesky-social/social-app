@@ -103,7 +103,7 @@ function useLogLiveNowSeen(streamCount: number) {
   useEffect(() => {
     if (logged.current || !context || !isActive || !streamCount) return
     logged.current = true
-    ax.metric('atmosphere:liveNow:seen', {...context, streamCount})
+    ax.metric('atmosphere:interstitial:liveNow:seen', {...context, streamCount})
   }, [ax, context, isActive, streamCount])
 }
 
@@ -123,7 +123,7 @@ function LiveNowItem({
     <AtmosphereContentItem
       item={getContentMetricContextProps('livestream', view, {
         position,
-        section: 'liveNow',
+        interstitial: 'liveNow',
       })}>
       <LiveNowItemInner view={view} single={single} focusProps={focusProps} />
     </AtmosphereContentItem>

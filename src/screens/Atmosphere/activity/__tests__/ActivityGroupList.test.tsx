@@ -295,6 +295,7 @@ describe('ActivityGroupList', () => {
       surface: 'tab',
       subjectCount: 4,
       collection: NSID.subscription,
+      source: 'moreRow',
     })
   })
 })

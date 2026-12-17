@@ -358,9 +358,9 @@ describe('AtmosphereScreen', () => {
         .filter(([event]) => event === 'atmosphere:tab:displayed')
         .map(([, payload]) => payload),
     ).toEqual([
-      {tab: 'combined', reason: 'focus'},
-      {tab: 'apps', previousTab: 'combined', reason: 'seeMoreApps'},
-      {tab: 'combined', previousTab: 'apps', reason: 'tap'},
+      {tab: 'combined'},
+      {tab: 'apps', previousTab: 'combined'},
+      {tab: 'combined', previousTab: 'apps'},
     ])
   })
 })

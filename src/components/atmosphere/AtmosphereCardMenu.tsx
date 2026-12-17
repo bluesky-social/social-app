@@ -125,21 +125,28 @@ export function AtmosphereCardMenu({
     reportCollection?: string,
   ) => {
     if (!content) return
-    ax.metric('atmosphere:menu:action', {...content, action, reportCollection})
+    ax.metric('atmosphere:menu:action', {
+      ...content,
+      menu: 'options',
+      action,
+      reportCollection,
+    })
   }
   const menuControl = Menu.useMenuControl()
   /** Logs every way the menu opens: press, keyboard (web), and so on. */
   const loggedMenuControl: Menu.MenuControlProps = {
     ...menuControl,
     open: (...args) => {
-      if (content) ax.metric('atmosphere:menu:opened', content)
+      if (content) {
+        ax.metric('atmosphere:menu:opened', {...content, menu: 'options'})
+      }
       menuControl.open(...args)
     },
   }
   const reportDialogControl = useGlobalReportDialogControl()
   const getReportCopy = useGetCopyForSubject()
   const [devModeEnabled] = useDevMode()
-  const sharing = useAtmosphereShareMenu(item)
+  const sharing = useAtmosphereShareMenu(item, 'options')
   let labels: {trigger: string; view: string; report: string}
   switch (type) {
     case 'article': {
@@ -264,6 +271,7 @@ export function AtmosphereCardMenu({
                     testID="atmosphereCardShowMore"
                     label={l`Show more like this`}
                     onPress={() => {
+                      logAction('showMore')
                       sendFeedback('app.bsky.feed.defs#requestMore')
                       Toast.show(
                         l({
@@ -279,6 +287,7 @@ export function AtmosphereCardMenu({
                     testID="atmosphereCardShowLess"
                     label={l`Show less like this`}
                     onPress={() => {
+                      logAction('showLess')
                       sendFeedback('app.bsky.feed.defs#requestLess')
                       Toast.show(
                         l({

@@ -12,7 +12,8 @@ import {type FeedDescriptor} from '#/state/queries/post-feed'
 import {
   type AtmosphereAppMetricContext,
   type AtmosphereContentMetricContext,
-  type AtmosphereInterstitial,
+  type AtmosphereFeedInterstitial,
+  type AtmosphereMenu,
   type AtmosphereMetricContext,
   type AtmosphereProfilePressSource,
   type AtmosphereTab,
@@ -1634,17 +1635,11 @@ export type Events = {
    */
   'atmosphere:tab:displayed': {
     tab: AtmosphereTab
-    /** The tab switched from. Unset for `focus`. */
-    previousTab?: AtmosphereTab
     /**
-     * - `focus`: the screen gained focus, or mounted, on the tab.
-     * - `tap`: the user pressed the tab.
-     * - `swipe`: the user swiped the pager to the tab, which only native
-     *   does.
-     * - `seeMoreApps`: the featured apps interstitial's "View all apps"
-     *   opened Apps.
+     * The tab switched from. Unset when the screen gained focus, or mounted,
+     * on the tab.
      */
-    reason: 'focus' | 'tap' | 'swipe' | 'seeMoreApps'
+    previousTab?: AtmosphereTab
   }
   /**
    * Time with the tab selected, the screen focused, and the app in the
@@ -1664,10 +1659,10 @@ export type Events = {
     endReason: 'switched' | 'blurred' | 'backgrounded'
   }
   /**
-   * Activity feed rows and the activity list only, not content inside
-   * interstitials or the live now row. Each uri counts once until its list is
-   * unmounted, regardless of position or activity group. Switching tabs does
-   * not reset the count.
+   * Activity feed rows, including each card in an actor group, and the
+   * activity list. Not content inside interstitials. Each uri counts once
+   * until its list is unmounted, regardless of position or activity group.
+   * Switching tabs does not reset the count.
    *
    * List waits 500 ms. Native needs 40% of the row visible; web needs any part
    * visible above the bottom 200px of the browser viewport. The platforms use
@@ -1683,20 +1678,12 @@ export type Events = {
    * does not confirm that its site or app opened, or that the content was read.
    *
    * Presses can occur without an impression, including content in
-   * interstitials and the live now row, and revealed blurred cards. Dividing presses by impressions does not give the share of
-   * shown cards that were pressed. Opening an article from an iOS link preview
-   * is not counted (bluesky-social/toolbox#95; not tested on-device).
+   * interstitials and revealed blurred cards. Dividing presses by impressions
+   * does not give the share of shown cards that were pressed. Opening an
+   * article from an iOS link preview is not counted
+   * (bluesky-social/toolbox#95; not tested on-device).
    */
-  'atmosphere:content:press': AtmosphereContentMetricContext & {
-    /** Always `external`, kept so existing queries keep working. */
-    destination: 'external'
-    /**
-     * - `card`: the card itself.
-     * - `publication`: an article card's publication name or icon, which
-     *   opens the publication rather than the article.
-     */
-    source: 'card' | 'publication'
-  }
+  'atmosphere:content:press': AtmosphereContentMetricContext
   /**
    * The signed-in user recommended, favorited or subscribed to content, or
    * undid it. Logged per accepted press; rapid presses can cancel each other's
@@ -1712,34 +1699,32 @@ export type Events = {
     profileDid: string
     source: AtmosphereProfilePressSource
   }
-  /** The user pressed a section's "See more", which switches tabs. */
-  'atmosphere:section:seeMore': AtmosphereMetricContext & {
-    section: 'apps'
-    destinationTab: 'apps'
-  }
   /**
-   * The user opened an app card's details dialog, from the featured apps or
-   * the Apps tab. `tab` tells them apart.
+   * The user pressed the featured apps interstitial's "See more", which
+   * switches to the Apps tab.
+   */
+  'atmosphere:interstitial:featuredApps:seeMore': AtmosphereMetricContext
+  /**
+   * The user opened an app card's details dialog, from the featured apps
+   * interstitial (`interstitial: 'featuredApps'`) or the Apps tab.
    */
   'atmosphere:app:detailsOpened': AtmosphereAppMetricContext
   /**
    * The user pressed an app's website link in its details dialog. Does not
-   * confirm it opened. Before cards opened the dialog, featured cards logged
-   * this directly with `source: 'featuredCard'`.
+   * confirm it opened.
    */
-  'atmosphere:app:websitePressed': AtmosphereAppMetricContext & {
-    source: 'appDialog'
-  }
+  'atmosphere:app:websitePressed': AtmosphereAppMetricContext
   /** The user pressed an app's Bluesky profile link in its details dialog. */
-  'atmosphere:app:profilePressed': AtmosphereAppMetricContext & {
-    source: 'appDialog'
-  }
+  'atmosphere:app:profilePressed': AtmosphereAppMetricContext
   /** The user picked another category in the Apps tab. */
   'atmosphere:apps:categorySelected': AtmosphereMetricContext & {
-    /** Category key, e.g. `writing`, or `all`. */
+    /** Category key, e.g. `writing`, or `all` for the "For you" pill. */
     category: string
     previousCategory: string
-    /** Apps shown in the new category. */
+    /**
+     * Apps in the new category. For `all` that's the whole catalog, though
+     * For you only shows a few of them, in sections.
+     */
     resultCount: number
   }
   /**
@@ -1766,14 +1751,18 @@ export type Events = {
     /** Rows through this page, not unique content or impressions. */
     totalItemCount: number
   }
-  /** The user opened a content card's options menu. */
-  'atmosphere:menu:opened': AtmosphereContentMetricContext
+  /** The user opened one of a content card's menus. */
+  'atmosphere:menu:opened': AtmosphereContentMetricContext & {
+    menu: AtmosphereMenu
+  }
   /**
-   * The user picked an action from a content card's options menu. This is
+   * The user picked an action from one of a content card's menus. This is
    * intent, e.g. `createPost` opens the composer, but doesn't mean they
-   * posted, and `report` opens the report dialog.
+   * posted, and `report` opens the report dialog. `showMore` and `showLess`
+   * send feedback to the feed.
    */
   'atmosphere:menu:action': AtmosphereContentMetricContext & {
+    menu: AtmosphereMenu
     action:
       | 'share'
       | 'copyLink'
@@ -1782,6 +1771,8 @@ export type Events = {
       | 'viewExternal'
       | 'viewProfile'
       | 'report'
+      | 'showMore'
+      | 'showLess'
     /** `report` only: the collection of the record being reported. */
     reportCollection?: string
   }
@@ -1793,28 +1784,32 @@ export type Events = {
    * nothing, which never counts on native but may on web.
    */
   'atmosphere:interstitial:seen': AtmosphereMetricContext & {
-    interstitial: AtmosphereInterstitial
+    /** `liveNow` sits above the feed and logs its own event instead. */
+    interstitial: AtmosphereFeedInterstitial
     /** 0-based, in the feed's rows. */
     position: number
   }
   /**
-   * The live now row above the Activity feed showed streams while the tab was
-   * in view, once per mount. It's at the top of the feed, so this assumes it
-   * was seen. Streams inside it don't log impressions.
+   * The live now interstitial above the Activity feed showed streams while
+   * the tab was in view, once per mount. It's at the top of the feed, so this
+   * assumes it was seen, unlike `atmosphere:interstitial:seen`, which counts
+   * slots in the feed. Streams inside it don't log impressions.
    */
-  'atmosphere:liveNow:seen': AtmosphereMetricContext & {
+  'atmosphere:interstitial:liveNow:seen': AtmosphereMetricContext & {
     /** Streams in the row when it was first shown. */
     streamCount: number
   }
-  /**
-   * The user pressed the live now row's "Go live on Streamplace". Does not
-   * confirm Streamplace opened.
-   */
-  'atmosphere:liveNow:goLivePressed': AtmosphereMetricContext
-  /** The user opened an activity group's full list via its content count. */
+  /** The user opened the rest of an actor group in the activity list. */
   'atmosphere:activity:viewAll': AtmosphereMetricContext & {
+    /** How many items the list opens. */
     subjectCount: number
     collection: string
+    /**
+     * - `moreLink`: the "+N more galleries" link below a gallery group.
+     * - `moreRow`: the "N more articles" or "N more publications" row below
+     *   an article or publication group.
+     */
+    source: 'moreLink' | 'moreRow'
   }
 
   'geo:debug': {}

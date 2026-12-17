@@ -14,14 +14,15 @@ export function AtmosphereShareMenu({item}: {item: {uri: string}}) {
   const {t: l} = useLingui()
   const label = l`Share`
   const triggerLabel = l`Open share menu`
-  const {items, dialog} = useAtmosphereShareMenu(item)
+  const {items, dialog} = useAtmosphereShareMenu(item, 'share')
   const menuControl = Menu.useMenuControl()
   const ax = useAnalytics()
   const content = useAtmosphereContentContext()
   const loggedMenuControl: Menu.MenuControlProps = {
     ...menuControl,
     open: (...args) => {
-      if (content) ax.metric('atmosphere:menu:opened', content)
+      if (content)
+        ax.metric('atmosphere:menu:opened', {...content, menu: 'share'})
       menuControl.open(...args)
     },
   }

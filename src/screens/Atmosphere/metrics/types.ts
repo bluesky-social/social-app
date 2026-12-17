@@ -36,22 +36,23 @@ export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
   appUrl?: string
   /** The app's own category key, e.g. `writing`, if any. */
   appCategory?: string
-  /** 0-based, in the featured apps or the Apps tab's filtered list. */
+  /**
+   * 0-based, in the list the card is in: the featured apps, a For you
+   * section (Featured, Popular or Latest, each starting at 0), or a
+   * category's list.
+   */
   position: number
   /**
-   * Whether the card shows social proof: the app's follower count and/or
-   * people you follow who also follow its Bluesky profile.
+   * Whether the card has social proof to show. Featured cards: the app's
+   * follower count or people you follow who also follow its Bluesky profile.
+   * List rows: only people you follow.
    */
   hasSocialProof: boolean
   /** Apps tab only: the category filter in use, e.g. `all`. */
   selectedCategory?: string
+  /** The interstitial the card is in, e.g. `featuredApps` in Activity. */
+  interstitial?: AtmosphereInterstitial
 }
-
-/**
- * Groups of content outside the feed's own rows: the featured sections the
- * Activity feed's interstitials show, and the live now row above the feed.
- */
-type AtmosphereSection = 'apps' | 'publications' | 'liveNow'
 
 /** One content card, as reported by Atmosphere's content events. */
 export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
@@ -66,12 +67,12 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
   /** The DID in `uri`: whoever owns the content. */
   authorDid: string
   /**
-   * 0-based, in its list or its section. Can differ between events for the
-   * same content.
+   * 0-based, in its list or its interstitial. Can differ between events for
+   * the same content.
    */
   position: number
-  /** The featured section or row the card is in. */
-  section?: Exclude<AtmosphereSection, 'apps'>
+  /** The interstitial the card is in, if any. */
+  interstitial?: AtmosphereInterstitial
   /**
    * Activity only: the collection (record NSID) of the activity that got the
    * content shown, e.g. a recommend, which can differ from `collection`.
@@ -83,6 +84,12 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
    * (`subjectGroup`).
    */
   activityReferrerGrouping?: 'single' | 'actorGroup' | 'subjectGroup'
+  /**
+   * Actor groups only: 0-based, among the group's cards. 0 is the lead card,
+   * and the rest are the compact cards below it. Cards in one group share
+   * `position`.
+   */
+  activityGroupPosition?: number
   /**
    * Activity tab recommendations only, so it's unset on activity: `mixed`
    * when mixed into activity, or `tail` when filling the feed after activity
@@ -101,13 +108,28 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
 /**
  * Where a profile link was pressed:
  * - `activityHeader`: an actor named above activity.
- * - `cardAuthor`: a content card's author, e.g. a gallery's author or an
- *   article's byline.
  * - `cardMenu`: a card menu's "View author profile".
  * - `liveNowRow`: a livestream's handle in the live now row.
  */
 export type AtmosphereProfilePressSource =
-  'activityHeader' | 'cardAuthor' | 'cardMenu' | 'liveNowRow'
+  'activityHeader' | 'cardMenu' | 'liveNowRow'
 
-/** The Activity feed's interstitials, which show featured content between rows. */
-export type AtmosphereInterstitial = 'featuredApps' | 'recommendedPublications'
+/**
+ * The Activity feed's interstitials, which show featured content outside the
+ * feed's own rows: between them, or for `liveNow`, above them.
+ */
+export type AtmosphereInterstitial =
+  'featuredApps' | 'recommendedPublications' | 'liveNow'
+
+/** Interstitials in the feed's rows, unlike `liveNow` above them. */
+export type AtmosphereFeedInterstitial = Exclude<
+  AtmosphereInterstitial,
+  'liveNow'
+>
+
+/**
+ * A content card's menus:
+ * - `options`: the "..." menu.
+ * - `share`: the share button's menu.
+ */
+export type AtmosphereMenu = 'options' | 'share'

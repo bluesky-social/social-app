@@ -152,6 +152,7 @@ export function ActivityGroupMore({
             ...metricContext,
             subjectCount: count,
             collection: row.collection,
+            source: 'moreRow',
           })
         }}
         style={[

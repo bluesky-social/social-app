@@ -191,12 +191,10 @@ it('ends the carousel with a card that opens all apps', () => {
   fireEvent.press(screen.getByRole('button', {name: 'View all apps'}))
 
   expect(onPressSeeMore).toHaveBeenCalledTimes(1)
-  expect(mockMetric).toHaveBeenCalledWith('atmosphere:section:seeMore', {
-    tab: 'combined',
-    surface: 'tab',
-    section: 'apps',
-    destinationTab: 'apps',
-  })
+  expect(mockMetric).toHaveBeenCalledWith(
+    'atmosphere:interstitial:featuredApps:seeMore',
+    {tab: 'combined', surface: 'tab'},
+  )
 })
 
 it('shows the header but no end card while pending', () => {
@@ -228,7 +226,13 @@ it('preserves card content, focus, and metrics', () => {
   expect(mockMetric.mock.calls).toEqual([
     [
       'atmosphere:app:detailsOpened',
-      {tab: 'combined', surface: 'tab', position: 0, hasSocialProof: true},
+      {
+        tab: 'combined',
+        surface: 'tab',
+        interstitial: 'featuredApps',
+        position: 0,
+        hasSocialProof: true,
+      },
     ],
   ])
 })

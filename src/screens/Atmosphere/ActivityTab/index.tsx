@@ -6,6 +6,7 @@ import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {cleanError} from '#/lib/strings/errors'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {List} from '#/view/com/util/List'
+import {getActivityImpressions} from '#/screens/Atmosphere/activity/cards'
 import {ActivityContentHider} from '#/screens/Atmosphere/activity/components/ActivityContentHider'
 import {
   ActivityContentCard,
@@ -60,16 +61,8 @@ export function ActivityTab({
   const logImpression = useLogContentImpression(rows, (row, position) => {
     if (row.kind === 'activity') {
       const {row: activity} = row
-      if (activity.kind !== 'card' || activity.moderation.blur) return
-      return getContentMetricContextProps(
-        activity.content.type,
-        activity.content.view,
-        {
-          position,
-          activityReferrerCollection: activity.collection,
-          activityReferrerGrouping: activity.grouping,
-        },
-      )
+      if (activity.kind !== 'card') return
+      return getActivityImpressions(activity, position)
     }
     if (row.kind === 'recommended') {
       if (row.item.moderation.blur) return

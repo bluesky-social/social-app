@@ -4,7 +4,6 @@ import {useLingui} from '@lingui/react/macro'
 
 import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
-import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
   useAtmosphereMetricContext,
@@ -18,12 +17,10 @@ import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {getActivityCardMetric, getCompactGroupItems} from '../cards'
 import {type ActivityCardRow, type ActivityGroupItem} from '../rows'
 import {ActivityContentHider} from './ActivityContentHider'
 import {ActivityGroupMore} from './ActivityGroupMore'
-
-/** How many of a group's galleries list under its lead card. */
-const MAX_LIST_ITEMS = 2
 
 /**
  * The rest of an actor group, below its lead card. Articles with an image
@@ -44,18 +41,7 @@ export function ActivityGroupList({
   const [lead, ...rest] = groupItems
   // A group is all one collection, so all one type.
   const type = row.content.type
-  const items = rest.filter((item, i) => {
-    switch (item.content.type) {
-      // A text-only compact card is mostly empty, so the row stands for it.
-      case 'article':
-        return !!item.content.view.image
-      case 'gallery':
-        return i < MAX_LIST_ITEMS
-      case 'publication':
-      case 'livestream':
-        return false
-    }
-  })
+  const items = getCompactGroupItems(groupItems)
   const shown = new Set([lead, ...items].map(item => item.uri))
   const remaining = (
     row.subjectUris ?? groupItems.map(item => item.uri)
@@ -69,18 +55,10 @@ export function ActivityGroupList({
         // Stacks the cards as closely under the lead card as each other.
         {marginTop: a.gap_sm.gap - a.gap_md.gap},
       ]}>
-      {items.map(item => (
+      {items.map((item, i) => (
         <ActivityContentHider key={item.uri} moderation={item.moderation}>
           <AtmosphereContentItem
-            item={getContentMetricContextProps(
-              item.content.type,
-              item.content.view,
-              {
-                position,
-                activityReferrerCollection: row.collection,
-                activityReferrerGrouping: row.grouping,
-              },
-            )}>
+            item={getActivityCardMetric(row, item.content, position, i + 1)}>
             <ActivityContentCompactCard content={item.content} />
           </AtmosphereContentItem>
         </ActivityContentHider>
@@ -165,6 +143,7 @@ function MoreLink({
           ...metricContext,
           subjectCount: count,
           collection: row.collection,
+          source: 'moreLink',
         })
       }}
       style={[a.self_start, a.flex_row, a.align_center, a.gap_xs]}>

@@ -14,6 +14,7 @@ import {
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
+import {type AtmosphereInterstitial} from '#/screens/Atmosphere/metrics/types'
 import {atoms as a} from '#/alf'
 import * as Gallery from '#/components/Gallery'
 import {Window_Stroke2_Corner2_Rounded as AppsIcon} from '#/components/icons/Window'
@@ -45,11 +46,7 @@ export function FeaturedAppsInterstitial({
     onPressSeeMore &&
     (() => {
       if (metricContext) {
-        ax.metric('atmosphere:section:seeMore', {
-          ...metricContext,
-          section: 'apps',
-          destinationTab: 'apps',
-        })
+        ax.metric('atmosphere:interstitial:featuredApps:seeMore', metricContext)
       }
       onPressSeeMore()
     })
@@ -68,7 +65,11 @@ export function FeaturedAppsInterstitial({
       {isPending ? (
         <FeaturedAppsSkeleton />
       ) : (
-        <FeaturedApps apps={apps} onPressSeeMore={onPressSeeMoreWithMetric} />
+        <FeaturedApps
+          apps={apps}
+          interstitial="featuredApps"
+          onPressSeeMore={onPressSeeMoreWithMetric}
+        />
       )}
     </InterstitialFrame>
   )
@@ -109,9 +110,12 @@ function AppCardSkeleton() {
  */
 export function FeaturedApps({
   apps,
+  interstitial,
   onPressSeeMore,
 }: {
   apps: AtmosphereApp[]
+  /** The interstitial the carousel is in, for metrics. */
+  interstitial?: AtmosphereInterstitial
   onPressSeeMore?: () => void
 }) {
   const {t: l} = useLingui()
@@ -128,6 +132,7 @@ export function FeaturedApps({
         {apps.map((app, index) => {
           const metric = {
             ...getAppMetric({app, position: index}),
+            interstitial,
             hasSocialProof:
               app.profile?.followersCount != null ||
               !!app.profile?.viewer?.knownFollowers?.followers.length,

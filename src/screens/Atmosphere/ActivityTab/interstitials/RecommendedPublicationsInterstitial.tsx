@@ -60,7 +60,7 @@ export function RecommendedPublicationsInterstitial() {
                           'publication',
                           publication,
                           {
-                            section: 'publications',
+                            interstitial: 'recommendedPublications',
                             position: index,
                             recommendationSource:
                               item.feedContext?.split(':')[0] || undefined,

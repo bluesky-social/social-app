@@ -1,11 +1,5 @@
-import {Plural, Trans, useLingui} from '@lingui/react/macro'
+import {Plural, Trans} from '@lingui/react/macro'
 
-import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
-import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, useTheme} from '#/alf'
-import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
-import {InlineLinkText} from '#/components/Link'
-import {useAnalytics} from '#/analytics'
 import {place, site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
 import {isLive} from './LivestreamCard'
@@ -36,9 +30,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} published{' '}
-          <ContentCount row={row}>
-            <Plural value={count} one="# article" other="# articles" />
-          </ContentCount>
+          <Plural value={count} one="# article" other="# articles" />
         </Trans>
       ) : (
         <Trans>{actor} published an article</Trans>
@@ -69,9 +61,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} recommended{' '}
-          <ContentCount row={row}>
-            <Plural value={count} one="# article" other="# articles" />
-          </ContentCount>
+          <Plural value={count} one="# article" other="# articles" />
         </Trans>
       ) : (
         <Trans>{actor} recommended an article</Trans>
@@ -102,9 +92,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} subscribed to{' '}
-          <ContentCount row={row}>
-            <Plural value={count} one="# publication" other="# publications" />
-          </ContentCount>
+          <Plural value={count} one="# publication" other="# publications" />
         </Trans>
       ) : (
         <Trans>{actor} subscribed to a publication</Trans>
@@ -114,9 +102,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} posted{' '}
-          <ContentCount row={row}>
-            <Plural value={count} one="# gallery" other="# galleries" />
-          </ContentCount>
+          <Plural value={count} one="# gallery" other="# galleries" />
         </Trans>
       ) : (
         <Trans>{actor} posted a gallery</Trans>
@@ -127,9 +113,7 @@ export function ActivitySentence({
         return count > 1 ? (
           <Trans>
             {actor} is live ·{' '}
-            <ContentCount row={row}>
-              <Plural value={count} one="# livestream" other="# livestreams" />
-            </ContentCount>
+            <Plural value={count} one="# livestream" other="# livestreams" />
           </Trans>
         ) : (
           <Trans>{actor} is live</Trans>
@@ -137,55 +121,10 @@ export function ActivitySentence({
       }
       return count > 1 ? (
         <Trans>
-          {actor} was live{' '}
-          <ContentCount row={row}>
-            <Plural value={count} one="# time" other="# times" />
-          </ContentCount>
+          {actor} was live <Plural value={count} one="# time" other="# times" />
         </Trans>
       ) : (
         <Trans>{actor} was live</Trans>
       )
   }
-}
-
-/**
- * Opens the content in an actor group, not the people in a subject group. A
- * group shown as a list has its own link below it instead.
- */
-function ContentCount({
-  row,
-  children,
-}: {
-  row: ActivityCardRow
-  children: React.ReactNode
-}) {
-  const {t: l} = useLingui()
-  const t = useTheme()
-  const ax = useAnalytics()
-  const metricContext = useAtmosphereMetricContext()
-  const {subjectUris} = row
-
-  if (row.grouping !== 'actorGroup' || !subjectUris?.length || row.groupItems) {
-    return children
-  }
-
-  return (
-    <InlineLinkText
-      testID="activityGroupLink"
-      to={makeActivityListLink(subjectUris)}
-      label={l`View all activity`}
-      onPress={() => {
-        if (!metricContext) return
-        ax.metric('atmosphere:activity:viewAll', {
-          ...metricContext,
-          subjectCount: subjectUris.length,
-          collection: row.collection,
-        })
-      }}
-      style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
-      {children}
-      {'\u00a0'}
-      <ArrowRightIcon size="xs" fill={t.atoms.text_contrast_medium.color} />
-    </InlineLinkText>
-  )
 }

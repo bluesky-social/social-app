@@ -2,7 +2,6 @@ import {View} from 'react-native'
 import {Trans} from '@lingui/react/macro'
 
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
-import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
   useLogContentPress,
@@ -17,6 +16,7 @@ import {
 } from '#/components/atmosphere/StandardSite/Document'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {site} from '#/lexicons'
+import {getActivityCardMetric} from '../cards'
 import {
   type ActivityCardRow,
   type ActivityRow as ActivityRowModel,
@@ -73,14 +73,11 @@ function ActivityCard({
       <ActivityHeader row={row} />
       <ActivityContentHider moderation={row.moderation}>
         <AtmosphereContentItem
-          item={getContentMetricContextProps(
-            row.content.type,
-            row.content.view,
-            {
-              position,
-              activityReferrerCollection: row.collection,
-              activityReferrerGrouping: row.grouping,
-            },
+          item={getActivityCardMetric(
+            row,
+            row.content,
+            position,
+            row.groupItems ? 0 : undefined,
           )}>
           <ActivityContentCard
             content={row.content}

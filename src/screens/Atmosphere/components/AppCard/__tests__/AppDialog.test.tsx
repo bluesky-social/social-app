@@ -174,11 +174,11 @@ describe('AppDialog', () => {
     expect(mockMetric.mock.calls).toEqual([
       [
         'atmosphere:app:websitePressed',
-        {tab: 'apps', surface: 'appDialog', ...metric, source: 'appDialog'},
+        {tab: 'apps', surface: 'appDialog', ...metric},
       ],
       [
         'atmosphere:app:profilePressed',
-        {tab: 'apps', surface: 'appDialog', ...metric, source: 'appDialog'},
+        {tab: 'apps', surface: 'appDialog', ...metric},
       ],
     ])
   })
