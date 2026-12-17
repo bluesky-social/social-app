@@ -1,4 +1,4 @@
-import {type QueryClient, useQuery} from '@tanstack/react-query'
+import {useQuery} from '@tanstack/react-query'
 
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
@@ -49,23 +49,4 @@ export function useListConvoMembersQuery({
     staleTime: STALE.MINUTES.THIRTY,
     placeholderData,
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<chat.bsky.actor.defs.ProfileViewBasic, void> {
-  const queryDatas = queryClient.getQueriesData<
-    chat.bsky.actor.defs.ProfileViewBasic[]
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData) continue
-    for (const member of queryData) {
-      if (member.did === did) {
-        yield member
-      }
-    }
-  }
 }

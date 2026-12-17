@@ -1,7 +1,6 @@
 import {type AtUriString} from '@atproto/syntax'
 import {
   type InfiniteData,
-  type QueryClient,
   type QueryKey,
   useInfiniteQuery,
 } from '@tanstack/react-query'
@@ -38,27 +37,4 @@ export function useLikedByQuery(resolvedUri: string | undefined) {
     getNextPageParam: lastPage => lastPage.cursor,
     enabled: !!resolvedUri,
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileView, void> {
-  const queryDatas = queryClient.getQueriesData<
-    InfiniteData<app.bsky.feed.getLikes.$OutputBody>
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData?.pages) {
-      continue
-    }
-    for (const page of queryData?.pages) {
-      for (const like of page.likes) {
-        if (like.actor.did === did) {
-          yield like.actor
-        }
-      }
-    }
-  }
 }

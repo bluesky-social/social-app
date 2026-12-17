@@ -1,4 +1,4 @@
-import {type QueryClient, useQuery} from '@tanstack/react-query'
+import {useQuery} from '@tanstack/react-query'
 
 import {
   aggregateUserInterests,
@@ -53,27 +53,4 @@ export function useGetSuggestedUsersForExploreQuery(props: QueryProps = {}) {
       return {...data, recId: data.recIdStr}
     },
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<app.bsky.actor.defs.ProfileView, void> {
-  const responses =
-    queryClient.getQueriesData<app.bsky.unspecced.getSuggestedUsersForExplore.$OutputBody>(
-      {
-        queryKey: [getSuggestedUsersForExploreQueryKeyRoot],
-      },
-    )
-  for (const [_key, response] of responses) {
-    if (!response) {
-      continue
-    }
-
-    for (const actor of response.actors) {
-      if (actor.did === did) {
-        yield actor
-      }
-    }
-  }
 }

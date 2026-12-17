@@ -2,11 +2,7 @@ import {useCallback, useMemo} from 'react'
 import {type Client} from '@atproto/lex'
 import {type AtUriString} from '@atproto/syntax'
 import {type ModerationOpts, type ModerationUI} from '@bsky/sdk/moderation'
-import {
-  type InfiniteData,
-  type QueryClient,
-  useInfiniteQuery,
-} from '@tanstack/react-query'
+import {type InfiniteData, useInfiniteQuery} from '@tanstack/react-query'
 
 import {useApplyProfileShadow} from '#/state/cache/profile-shadow'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
@@ -16,7 +12,6 @@ import {useAppviewClient, useSession} from '#/state/session'
 import {moderateActivity} from '#/screens/Atmosphere/activity/moderation'
 import {toViewContent} from '#/screens/Atmosphere/activity/rows'
 import {
-  findProfiles,
   mapViewProfiles,
   type ProfileMapper,
 } from '#/screens/Atmosphere/data/mapProfiles'
@@ -24,7 +19,6 @@ import {usePageCache} from '#/screens/Atmosphere/data/pageCache'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {isModerationHidden} from '#/components/atmosphere/moderation'
 import {app} from '#/lexicons'
-import type * as bsky from '#/types/bsky'
 
 /** The most records `getAtmosphereRecordViews` takes. */
 const MAX_URIS_PER_REQUEST = 25
@@ -126,20 +120,4 @@ export function useActivityListQuery(uris: AtUriString[]) {
       [selectArgs, cachedItems],
     ),
   })
-}
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<bsky.profile.AnyProfileView, void> {
-  const queryDatas = queryClient.getQueriesData<InfiniteData<ActivityListPage>>(
-    {queryKey: [useActivityListQueryRoot]},
-  )
-  for (const [, data] of queryDatas) {
-    for (const page of data?.pages ?? []) {
-      for (const {view} of page.items) {
-        yield* findProfiles(did, map => mapViewProfiles(view, map))
-      }
-    }
-  }
 }

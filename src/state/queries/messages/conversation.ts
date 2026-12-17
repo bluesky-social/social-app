@@ -176,22 +176,3 @@ export function useMarkAsReadMutation() {
     },
   })
 }
-
-export function* findAllProfilesInQueryData(
-  queryClient: QueryClient,
-  did: string,
-): Generator<chat.bsky.actor.defs.ProfileViewBasic, void> {
-  const queryDatas = queryClient.getQueriesData<
-    chat.bsky.convo.getConvo.$OutputBody['convo']
-  >({
-    queryKey: [RQKEY_ROOT],
-  })
-  for (const [_queryKey, queryData] of queryDatas) {
-    if (!queryData) continue
-    for (const member of queryData.members) {
-      if (member.did === did) {
-        yield member
-      }
-    }
-  }
-}

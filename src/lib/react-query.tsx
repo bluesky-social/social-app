@@ -13,6 +13,7 @@ import {
 } from '@tanstack/react-query-persist-client'
 
 import {createPersistedQueryStorage} from '#/lib/persisted-query-storage'
+import {getEntityStore} from '#/state/entities'
 import {listenNetworkConfirmed, listenNetworkLost} from '#/state/events'
 import {isQueryPersisted} from '#/state/queries/util'
 import * as env from '#/env'
@@ -119,8 +120,8 @@ focusManager.setEventListener(onFocus => {
   }
 })
 
-const createQueryClient = () =>
-  new QueryClient({
+export const createQueryClient = () => {
+  const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
         // NOTE
@@ -128,9 +129,9 @@ const createQueryClient = () =>
         // so we only selectively want to enable this
         // -prf
         refetchOnWindowFocus: false,
-        // Structural sharing between responses makes it impossible to rely on
-        // "first seen" timestamps on objects to determine if they're fresh.
-        // Disable this optimization so that we can rely on "first seen" timestamps.
+        // Structural sharing would reuse objects across fetches, and the
+        // entity store relies on each fetch producing fresh objects to tell
+        // how old a snapshot is (see trackFetchedAt).
         structuralSharing: false,
         // We don't want to retry queries by default, because in most cases we
         // want to fail early and show a response to the user. There are
@@ -140,6 +141,10 @@ const createQueryClient = () =>
       },
     },
   })
+  // Start tracking fetch times before the first query resolves.
+  getEntityStore(queryClient)
+  return queryClient
+}
 
 const dehydrateOptions: DehydrateOptions = {
   shouldDehydrateMutation: (_: any) => false,

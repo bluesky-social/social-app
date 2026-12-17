@@ -85,19 +85,6 @@ export function mapViewProfiles(
   return mapOwnedView(view, map)
 }
 
-/** The profiles in `walk` with this DID, e.g. for a cache finder. */
-export function findProfiles(
-  did: string,
-  walk: (map: ProfileMapper) => unknown,
-): Profile[] {
-  const found: Profile[] = []
-  walk(profile => {
-    if (profile.did === did) found.push(profile)
-    return profile
-  })
-  return found
-}
-
 /** The parts of an external view that hold profiles. */
 type OwnedView = {
   associatedProfiles?: Profile[]
