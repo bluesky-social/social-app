@@ -115,7 +115,7 @@ function MediaEmbed({
       )
     }
     case 'link': {
-      if (ax.features.enabled(ax.features.PostAtmosphereEmbedEnable)) {
+      if (ax.features.enabled(ax.features.AtmosphereScreenEnable)) {
         const content = getAtmosphereEmbedContent(embed.view)
         if (content) {
           return (

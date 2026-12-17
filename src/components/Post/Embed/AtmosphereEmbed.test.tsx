@@ -24,9 +24,9 @@ let mockOpts: ModerationOpts | undefined
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({
     features: {
-      PostAtmosphereEmbedEnable: 'post_atmosphere_embed:enable',
+      AtmosphereScreenEnable: 'atmosphere_screen:enable',
       enabled: (feature: string) =>
-        feature === 'post_atmosphere_embed:enable' && mockEnabled,
+        feature === 'atmosphere_screen:enable' && mockEnabled,
     },
   }),
 }))
