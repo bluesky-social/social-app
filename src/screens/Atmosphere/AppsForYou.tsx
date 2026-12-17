@@ -66,7 +66,7 @@ function FeaturedSection() {
   return (
     // Lets the carousel scroll to the tab's edges, past the header's padding.
     <Gallery.Bleed>
-      <View testID="atmosphereAppsFeatured" style={[a.gap_md]}>
+      <View testID="atmosphereAppsFeatured" style={[a.gap_md, a.pb_md]}>
         <AppListHeader
           title={l({
             message: 'Featured',
