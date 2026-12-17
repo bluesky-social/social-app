@@ -113,7 +113,18 @@ export function SortableList<T>({
     dragY.set(0)
   }, [currentKeys, data, keyExtractor, state, dragY])
 
+  /*
+   * The drop's worklet holds the handleReorder from the render when the
+   * finger lifted, so read the data through a ref to see any change made
+   * while the drop animated.
+   */
+  const latestData = useRef(data)
+  useLayoutEffect(() => {
+    latestData.current = data
+  }, [data])
+
   const handleReorder = (sortedKeys: string[]) => {
+    const data = latestData.current
     const keys = data.map(item => keyExtractor(item))
     if (
       sortedKeys.length !== keys.length ||
