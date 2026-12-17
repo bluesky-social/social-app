@@ -281,7 +281,7 @@ describe('AtmosphereAppsTab', () => {
     fireEvent.press(screen.getByTestId('pill-all'))
     expect(mockMetric.mock.calls).toEqual([
       [
-        'atmosphere:apps:categorySelected',
+        'atmosphere:appsTab:categorySelected',
         {
           tab: 'apps',
           surface: 'tab',
@@ -291,7 +291,7 @@ describe('AtmosphereAppsTab', () => {
         },
       ],
       [
-        'atmosphere:apps:categorySelected',
+        'atmosphere:appsTab:categorySelected',
         {
           tab: 'apps',
           surface: 'tab',

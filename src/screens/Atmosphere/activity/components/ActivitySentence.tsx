@@ -159,7 +159,7 @@ function ContentCount({
       label={l`View all activity`}
       onPress={() => {
         if (!metricContext) return
-        ax.metric('atmosphere:activity:viewAll', {
+        ax.metric('atmosphere:activity:group:viewAll', {
           ...metricContext,
           subjectCount: subjectUris.length,
           position,

@@ -235,13 +235,16 @@ describe('ActivityGroupList', () => {
     )
     fireEvent.press(screen.getByTestId('activityGroupListMore'))
     expect(mockTap).toHaveBeenCalledTimes(1)
-    expect(mockMetric).toHaveBeenCalledWith('atmosphere:activity:viewAll', {
-      tab: 'combined',
-      surface: 'tab',
-      subjectCount: 4,
-      position: 0,
-      activityCollection: NSID.subscription,
-      source: 'moreRow',
-    })
+    expect(mockMetric).toHaveBeenCalledWith(
+      'atmosphere:activity:group:viewAll',
+      {
+        tab: 'combined',
+        surface: 'tab',
+        subjectCount: 4,
+        position: 0,
+        activityCollection: NSID.subscription,
+        source: 'moreRow',
+      },
+    )
   })
 })

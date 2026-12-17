@@ -227,10 +227,13 @@ describe('AppCard', () => {
       screen.getByRole('button', {name: 'View details for Test app'}),
     )
     expect(mockOpenDialog).toHaveBeenCalledTimes(1)
-    expect(mockMetric).toHaveBeenCalledWith('atmosphere:app:detailsOpened', {
-      tab: 'combined',
-      surface: 'tab',
-      ...metric,
-    })
+    expect(mockMetric).toHaveBeenCalledWith(
+      'atmosphere:appCard:detailsOpened',
+      {
+        tab: 'combined',
+        surface: 'tab',
+        ...metric,
+      },
+    )
   })
 })

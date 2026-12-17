@@ -362,14 +362,17 @@ describe('ActivityRow', () => {
         text: makeActivityListLink(row.subjectUris!),
       })
       fireEvent.press(link)
-      expect(mockMetric).toHaveBeenCalledWith('atmosphere:activity:viewAll', {
-        tab: 'combined',
-        surface: 'tab',
-        subjectCount: 3,
-        position: 0,
-        activityCollection: collection,
-        source: 'sentence',
-      })
+      expect(mockMetric).toHaveBeenCalledWith(
+        'atmosphere:activity:group:viewAll',
+        {
+          tab: 'combined',
+          surface: 'tab',
+          subjectCount: 3,
+          position: 0,
+          activityCollection: collection,
+          source: 'sentence',
+        },
+      )
     })
 
     it('doesn’t link the count of one item', () => {

@@ -62,7 +62,7 @@ export function AppListCard({
         accessibilityHint=""
         onPress={() => {
           if (metricContext) {
-            ax.metric('atmosphere:app:detailsOpened', {
+            ax.metric('atmosphere:appCard:detailsOpened', {
               ...metricContext,
               ...metric,
             })

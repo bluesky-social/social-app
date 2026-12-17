@@ -62,7 +62,9 @@ function AppDialogInner({
   const ax = useAnalytics()
   const metricContext = useAtmosphereMetricContext()
   const logPress = (
-    event: 'atmosphere:app:websitePressed' | 'atmosphere:app:profilePressed',
+    event:
+      | 'atmosphere:appDialog:websitePressed'
+      | 'atmosphere:appDialog:profilePressed',
   ) => {
     if (!metricContext) return
     ax.metric(event, {...metricContext, ...metric})
@@ -111,7 +113,7 @@ function AppDialogInner({
                 size="large"
                 style={[a.flex_1, a.justify_center, {minWidth: 130}]}
                 onPress={e => {
-                  logPress('atmosphere:app:websitePressed')
+                  logPress('atmosphere:appDialog:websitePressed')
                   return closeThen(e, () => openLink(url))
                 }}>
                 <ButtonText>{l`Website`}</ButtonText>
@@ -127,7 +129,7 @@ function AppDialogInner({
                 size="large"
                 style={[a.flex_1, a.justify_center, {minWidth: 180}]}
                 onPress={e => {
-                  logPress('atmosphere:app:profilePressed')
+                  logPress('atmosphere:appDialog:profilePressed')
                   return closeThen(e, () =>
                     navigation.navigate('Profile', {name: profile.did}),
                   )

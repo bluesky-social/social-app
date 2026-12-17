@@ -173,11 +173,11 @@ describe('AppDialog', () => {
     fireEvent.press(screen.getByTestId('appDialogProfile'))
     expect(mockMetric.mock.calls).toEqual([
       [
-        'atmosphere:app:websitePressed',
+        'atmosphere:appDialog:websitePressed',
         {tab: 'apps', surface: 'appDialog', ...metric},
       ],
       [
-        'atmosphere:app:profilePressed',
+        'atmosphere:appDialog:profilePressed',
         {tab: 'apps', surface: 'appDialog', ...metric},
       ],
     ])

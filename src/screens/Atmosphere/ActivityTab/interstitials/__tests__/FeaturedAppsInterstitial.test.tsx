@@ -225,7 +225,7 @@ it('preserves card content, focus, and metrics', () => {
   expect(mockOpenDialog).toHaveBeenCalledTimes(1)
   expect(mockMetric.mock.calls).toEqual([
     [
-      'atmosphere:app:detailsOpened',
+      'atmosphere:appCard:detailsOpened',
       {
         tab: 'combined',
         surface: 'tab',

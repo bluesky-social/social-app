@@ -136,7 +136,7 @@ export function AtmosphereAppsTab() {
           onSelectTab={key => {
             if (key === activeKey) return
             if (metricContext) {
-              ax.metric('atmosphere:apps:categorySelected', {
+              ax.metric('atmosphere:appsTab:categorySelected', {
                 ...metricContext,
                 category: key,
                 previousCategory: activeKey,

@@ -1659,6 +1659,17 @@ export type Events = {
     endReason: 'switched' | 'blurred' | 'backgrounded'
   }
   /**
+   * How a tab's or activity list's first load went for the user, logged once
+   * per mount, when its outcome is in view. A load that settles while the
+   * user is away logs when they come back.
+   */
+  'atmosphere:content:loaded': AtmosphereMetricContext & {
+    state: 'populated' | 'empty' | 'error'
+    itemCount: number
+  }
+  /** The user pulled to refresh a tab or activity list. */
+  'atmosphere:content:refresh': AtmosphereMetricContext
+  /**
    * Activity feed rows, including each card in an actor group, and the
    * activity list. Not content inside interstitials. Each uri counts once
    * until its list is unmounted, regardless of position or activity group.
@@ -1694,50 +1705,6 @@ export type Events = {
     action: 'add' | 'remove'
     source: 'card' | 'cardMenu'
   }
-  /** The user pressed a link to someone's profile. */
-  'atmosphere:profile:press': AtmosphereMetricContext & {
-    profileDid: string
-    source: AtmosphereProfilePressSource
-  }
-  /**
-   * The user pressed the featured apps interstitial's "See more", which
-   * switches to the Apps tab.
-   */
-  'atmosphere:interstitial:featuredApps:seeMore': AtmosphereMetricContext
-  /**
-   * The user opened an app card's details dialog, from the featured apps
-   * interstitial (`interstitial: 'featuredApps'`) or the Apps tab.
-   */
-  'atmosphere:app:detailsOpened': AtmosphereAppMetricContext
-  /**
-   * The user pressed an app's website link in its details dialog. Does not
-   * confirm it opened.
-   */
-  'atmosphere:app:websitePressed': AtmosphereAppMetricContext
-  /** The user pressed an app's Bluesky profile link in its details dialog. */
-  'atmosphere:app:profilePressed': AtmosphereAppMetricContext
-  /** The user picked another category in the Apps tab. */
-  'atmosphere:apps:categorySelected': AtmosphereMetricContext & {
-    /** Category key, e.g. `writing`, or `all` for the "For you" pill. */
-    category: string
-    previousCategory: string
-    /**
-     * Apps in the new category. For `all` that's the whole catalog, though
-     * For you only shows a few of them, in sections.
-     */
-    resultCount: number
-  }
-  /**
-   * How a tab's or activity list's first load went for the user, logged once
-   * per mount, when its outcome is in view. A load that settles while the
-   * user is away logs when they come back.
-   */
-  'atmosphere:content:loaded': AtmosphereMetricContext & {
-    state: 'populated' | 'empty' | 'error'
-    itemCount: number
-  }
-  /** The user pulled to refresh a tab or activity list. */
-  'atmosphere:content:refresh': AtmosphereMetricContext
   /**
    * Activity or the activity list added a page after the initial load.
    * Initial/cached pages and refetches with no added pages do not count.
@@ -1776,6 +1743,27 @@ export type Events = {
     /** `report` only: the collection of the record being reported. */
     reportCollection?: string
   }
+  /** The user pressed a link to someone's profile. */
+  'atmosphere:profile:press': AtmosphereMetricContext & {
+    profileDid: string
+    source: AtmosphereProfilePressSource
+  }
+  /** The user opened an actor group's items in the activity list. */
+  'atmosphere:activity:group:viewAll': AtmosphereMetricContext & {
+    /** How many items the list opens. */
+    subjectCount: number
+    /** The group's 0-based position in its list, as on its cards. */
+    position: number
+    /** The collection (record NSID) of the group's activity. */
+    activityCollection: string
+    /**
+     * - `sentence`: the count in the header sentence, e.g. "8 articles",
+     *   which opens every item in the group.
+     * - `moreRow`: the "N more articles", "N more publications" or "N more
+     *   galleries" row below the group's cards, which opens the rest.
+     */
+    source: 'sentence' | 'moreRow'
+  }
   /**
    * An interstitial's slot in the Activity feed was seen, once per slot until
    * the feed is unmounted, with the same visibility rules and inactive-tab
@@ -1799,21 +1787,33 @@ export type Events = {
     /** Streams in the row when it was first shown. */
     streamCount: number
   }
-  /** The user opened an actor group's items in the activity list. */
-  'atmosphere:activity:viewAll': AtmosphereMetricContext & {
-    /** How many items the list opens. */
-    subjectCount: number
-    /** The group's 0-based position in its list, as on its cards. */
-    position: number
-    /** The collection (record NSID) of the group's activity. */
-    activityCollection: string
+  /**
+   * The user pressed the featured apps interstitial's "See more", which
+   * switches to the Apps tab.
+   */
+  'atmosphere:interstitial:featuredApps:seeMore': AtmosphereMetricContext
+  /**
+   * The user opened an app card's details dialog, from the featured apps
+   * interstitial (`interstitial: 'featuredApps'`) or the Apps tab.
+   */
+  'atmosphere:appCard:detailsOpened': AtmosphereAppMetricContext
+  /**
+   * The user pressed an app's website link in its details dialog. Does not
+   * confirm it opened.
+   */
+  'atmosphere:appDialog:websitePressed': AtmosphereAppMetricContext
+  /** The user pressed an app's Bluesky profile link in its details dialog. */
+  'atmosphere:appDialog:profilePressed': AtmosphereAppMetricContext
+  /** The user picked another category in the Apps tab. */
+  'atmosphere:appsTab:categorySelected': AtmosphereMetricContext & {
+    /** Category key, e.g. `writing`, or `all` for the "For you" pill. */
+    category: string
+    previousCategory: string
     /**
-     * - `sentence`: the count in the header sentence, e.g. "8 articles",
-     *   which opens every item in the group.
-     * - `moreRow`: the "N more articles", "N more publications" or "N more
-     *   galleries" row below the group's cards, which opens the rest.
+     * Apps in the new category. For `all` that's the whole catalog, though
+     * For you only shows a few of them, in sections.
      */
-    source: 'sentence' | 'moreRow'
+    resultCount: number
   }
 
   'geo:debug': {}

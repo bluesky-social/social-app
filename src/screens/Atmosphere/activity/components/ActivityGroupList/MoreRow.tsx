@@ -128,7 +128,7 @@ export function MoreRow({
         onPress={() => {
           haptics.tap()
           if (!metricContext) return
-          ax.metric('atmosphere:activity:viewAll', {
+          ax.metric('atmosphere:activity:group:viewAll', {
             ...metricContext,
             subjectCount: count,
             position,
