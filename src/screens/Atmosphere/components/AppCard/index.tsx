@@ -264,7 +264,7 @@ export function AppCard({
                 <Text
                   emoji
                   numberOfLines={3}
-                  style={[a.text_md, a.leading_snug, t.atoms.text]}>
+                  style={[a.text_sm, a.leading_snug, t.atoms.text]}>
                   {app.description}
                 </Text>
               ) : undefined}
