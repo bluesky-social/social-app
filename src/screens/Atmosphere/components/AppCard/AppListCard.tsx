@@ -35,7 +35,7 @@ export function AppListCard({
 }: {
   app: app.bsky.unspecced.getAtmosphereApps.AppCard
   metric: AppMetric
-  /** The app's place in a ranked list, shown before its title. */
+  /** The app's place in a ranked list, shown before its known followers. */
   rank?: number
 }) {
   const {t: l} = useLingui()
@@ -46,6 +46,8 @@ export function AppListCard({
   const categories = useAtmosphereAppCategories()
   const category = categories.find(({key}) => key === app.category)?.label
   const knownFollowers = app.profile?.viewer?.knownFollowers
+  const showKnownFollowers =
+    !!knownFollowers && shouldShowKnownFollowers(knownFollowers)
 
   if (!app.title) return null
 
@@ -102,15 +104,6 @@ export function AppListCard({
                   emoji
                   numberOfLines={1}
                   style={[a.text_md, a.leading_snug]}>
-                  {rank !== undefined ? (
-                    <Text style={[a.text_md, t.atoms.text_contrast_medium]}>
-                      {`${l({
-                        message: `#${rank}`,
-                        comment:
-                          'Rank of an app in a ranked list, before its name, e.g. “#1”.',
-                      })} `}
-                    </Text>
-                  ) : undefined}
                   <Text emoji style={[a.text_md, a.font_bold, t.atoms.text]}>
                     {app.title}
                   </Text>
@@ -133,12 +126,21 @@ export function AppListCard({
                   </Text>
                 ) : undefined}
               </View>
-              {knownFollowers && shouldShowKnownFollowers(knownFollowers) ? (
-                <KnownFollowersPile
-                  followers={knownFollowers.followers}
-                  count={knownFollowers.count}
-                  backgroundColor={bg.backgroundColor}
-                />
+              {rank !== undefined || showKnownFollowers ? (
+                <View style={[a.flex_row, a.align_center]}>
+                  {rank !== undefined ? (
+                    <View style={[a.pr_md]}>
+                      <Rank rank={rank} />
+                    </View>
+                  ) : undefined}
+                  {knownFollowers && showKnownFollowers ? (
+                    <KnownFollowersPile
+                      followers={knownFollowers.followers}
+                      count={knownFollowers.count}
+                      backgroundColor={bg.backgroundColor}
+                    />
+                  ) : undefined}
+                </View>
               ) : undefined}
             </View>
           )
@@ -146,6 +148,39 @@ export function AppListCard({
       </Button>
       <AppDialog control={control} app={app} metric={metric} />
     </>
+  )
+}
+
+/** The app's place in a ranked list, as a number in a circle. */
+function Rank({rank}: {rank: number}) {
+  const t = useTheme()
+
+  return (
+    <View
+      style={[
+        a.align_center,
+        a.justify_center,
+        a.rounded_full,
+        t.atoms.bg_contrast_25,
+        t.atoms.border_contrast_low,
+        {
+          // Matches the known followers' faces.
+          minWidth: AVATAR_SIZE,
+          height: AVATAR_SIZE,
+          paddingHorizontal: 4,
+          borderWidth: 1.5,
+        },
+      ]}>
+      <Text
+        style={[
+          a.text_xs,
+          a.font_bold,
+          t.atoms.text,
+          {lineHeight: AVATAR_SIZE - 3},
+        ]}>
+        {rank}
+      </Text>
+    </View>
   )
 }
 
