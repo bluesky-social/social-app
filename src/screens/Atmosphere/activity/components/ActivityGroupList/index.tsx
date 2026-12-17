@@ -1,5 +1,6 @@
 import {View} from 'react-native'
 
+import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {
   AtmosphereContentItem,
@@ -35,7 +36,7 @@ export function ActivityGroupList({
       style={[
         a.gap_sm,
         // Stacks the cards as closely under the lead card as each other.
-        {marginTop: a.gap_sm.gap - a.gap_md.gap},
+        {marginTop: a.gap_sm.gap - HEADER_GAP},
       ]}>
       {layout.compact.map((item, i) => (
         <ActivityContentHider key={item.uri} moderation={item.moderation}>

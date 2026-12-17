@@ -9,6 +9,7 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
+import {HEADER_AVATAR_SIZE} from '#/screens/Atmosphere/activity/const'
 import {useLogProfilePress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
@@ -23,9 +24,8 @@ import {site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
 import {ActivitySentence} from './ActivitySentence'
 
-const AVATAR_SIZE = 32
 /** Matches `AvatarStack`'s default overlap and ring. */
-const STACK_OVERLAP = AVATAR_SIZE / 3
+const STACK_OVERLAP = HEADER_AVATAR_SIZE / 3
 const STACK_RING = 1
 
 export function ActivityHeader({
@@ -46,13 +46,13 @@ export function ActivityHeader({
 
   return (
     // Top-aligned, since names can wrap the sentence.
-    <View style={[a.flex_row, a.align_start, a.gap_md]}>
+    <View style={[a.flex_row, a.align_start, a.gap_sm]}>
       {actors.length > 1 ? (
         <ActorAvatarStack actors={actors} />
       ) : (
         <PreviewableUserAvatar
           type="user"
-          size={AVATAR_SIZE}
+          size={HEADER_AVATAR_SIZE}
           profile={actor}
           moderation={
             moderationOpts
@@ -120,7 +120,7 @@ function ActorAvatarStack({actors}: {actors: ActivityCardRow['actors']}) {
           ]}>
           <PreviewableUserAvatar
             type="user"
-            size={AVATAR_SIZE - STACK_RING * 2}
+            size={HEADER_AVATAR_SIZE - STACK_RING * 2}
             profile={actor}
             moderation={
               moderationOpts

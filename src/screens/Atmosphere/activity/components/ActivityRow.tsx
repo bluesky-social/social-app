@@ -1,6 +1,7 @@
 import {View} from 'react-native'
 import {Trans} from '@lingui/react/macro'
 
+import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {
   AtmosphereContentItem,
@@ -43,10 +44,10 @@ export function ActivityRow({
     <View
       testID={row.kind === 'card' ? 'activityRow' : 'activityWarningRow'}
       style={[
-        a.gap_md,
         a.px_lg,
         // Rows' padding together makes the gap between them.
         a.py_md,
+        {gap: HEADER_GAP},
         position === 0 && a.pt_2xl,
         // A little more room after a group's list.
         layout && {paddingBottom: a.pb_md.paddingBottom + 8},

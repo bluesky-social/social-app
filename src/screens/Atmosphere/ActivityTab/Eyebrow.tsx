@@ -1,5 +1,6 @@
 import {View} from 'react-native'
 
+import {HEADER_AVATAR_SIZE} from '#/screens/Atmosphere/activity/const'
 import {atoms as a, useTheme} from '#/alf'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {Text} from '#/components/Typography'
@@ -26,14 +27,17 @@ export function Eyebrow({
   const t = useTheme()
 
   return (
-    <View testID={testID} style={[a.flex_row, a.align_center, a.gap_md]}>
-      {/* Matches the avatar size in ActivityHeader. */}
+    <View testID={testID} style={[a.flex_row, a.align_center, a.gap_sm]}>
       <View
         style={[
           a.align_center,
           a.justify_center,
           a.rounded_full,
-          {width: 32, height: 32, backgroundColor: t.palette.primary_50},
+          {
+            width: HEADER_AVATAR_SIZE,
+            height: HEADER_AVATAR_SIZE,
+            backgroundColor: t.palette.primary_50,
+          },
         ]}>
         <Icon size="sm" fill={t.palette.primary_500} />
       </View>

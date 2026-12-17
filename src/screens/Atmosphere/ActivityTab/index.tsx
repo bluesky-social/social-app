@@ -12,6 +12,7 @@ import {
   ActivityContentCard,
   ActivityRow,
 } from '#/screens/Atmosphere/activity/components/ActivityRow'
+import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
 import {
   type AtmosphereFeedback,
   AtmosphereFeedbackProvider,
@@ -238,7 +239,7 @@ function RecommendedRow({
   return (
     <View
       testID="activityFeedRecommendedRow"
-      style={[a.gap_md, a.px_lg, a.py_md]}>
+      style={[a.px_lg, a.py_md, {gap: HEADER_GAP}]}>
       {eyebrow && (
         <RecommendedEyebrow
           contentType={content.type}

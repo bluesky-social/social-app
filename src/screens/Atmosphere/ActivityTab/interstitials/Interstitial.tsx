@@ -1,5 +1,6 @@
 import {View} from 'react-native'
 
+import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
 import {atoms as a, useTheme} from '#/alf'
 import {Button} from '#/components/Button'
 import * as Gallery from '#/components/Gallery'
@@ -29,7 +30,7 @@ export function InterstitialFrame({
 }) {
   return (
     <Gallery.Bleed>
-      <View testID={testID} style={[a.gap_md, a.py_md]}>
+      <View testID={testID} style={[a.py_md, {gap: HEADER_GAP}]}>
         <View style={[a.px_lg]}>
           <Eyebrow
             icon={icon}
