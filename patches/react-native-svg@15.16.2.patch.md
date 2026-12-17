@@ -1,4 +1,4 @@
-# react-native-svg@15.16.0.patch
+# react-native-svg@15.16.2.patch
 
 Three independent changes:
 
@@ -40,12 +40,3 @@ imports it, so it is left alone.
 These are header-only deletions (no preimage, as `pnpm patch-commit` writes
 them), which pnpm's applier handles; `git apply` refuses them, so check the
 content hunks with `git apply --check --exclude='lib/typescript/*'`.
-
-## 15.16.0 port
-
-Regenerated against the pristine 15.16.0 tarball. The content hunks are
-unchanged: `PathView.java` and `src/web/utils/prepare.ts` are byte-identical to
-15.15.4, and the compiled `prepare.js` files only changed outside the hunks
-(optional-chaining output). Only the `index` lines changed, including the
-deletion of `elements.web.d.ts`/`.map`, whose contents changed upstream
-(`Defs` now extends `WebShape<PropsWithChildren<BaseProps>>`).
