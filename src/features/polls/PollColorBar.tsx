@@ -71,6 +71,8 @@ export function PollColorBar({
             accessibilityLabel={labels[theme]}
             accessibilityHint={l`Sets the poll’s color`}
             accessibilityState={{selected, checked: selected}}
+            // Web reads the checked state from ARIA, not accessibilityState
+            aria-checked={selected}
             hitSlop={6}
             onPress={() => {
               if (selected) return
