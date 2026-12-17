@@ -290,7 +290,9 @@ export function useNotificationsHandler() {
           } satisfies Notifications.NotificationBehavior)
         }
 
-        logger.debug('useNotificationsHandler: incoming', {e, payload})
+        logger.debug('useNotificationsHandler: incoming', {
+          reason: payload.reason,
+        })
 
         if (
           isChatNotificationPayload(payload) &&
