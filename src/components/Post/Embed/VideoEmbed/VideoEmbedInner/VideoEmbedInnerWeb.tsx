@@ -12,6 +12,7 @@ import type * as HlsTypes from 'hls.js'
 
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {hasPlaybackStarted} from '#/lib/media/video/analytics'
+import {useAutoplayDisabled} from '#/state/preferences'
 import {atoms as a} from '#/alf'
 import {AltBadgeWithDialog} from '#/components/AltBadgeWithDialog'
 import {useFullscreen} from '#/components/hooks/useFullscreen'
@@ -53,6 +54,7 @@ export function VideoEmbedInnerWeb({
   const {t: l} = useLingui()
   const [isFullscreen] = useFullscreen(containerRef)
   const isGif = embed.presentation === 'gif'
+  const autoplayDisabled = useAutoplayDisabled()
   const reportDialogMetadata = useReportDialogMetadataContext()
   const playbackStartTrackedRef = useRef(false)
 
@@ -64,6 +66,7 @@ export function VideoEmbedInnerWeb({
 
   const {hlsRef, loop, updateCuePositions} = useHLS({
     playlist: embed.playlist,
+    loop: isGif || !autoplayDisabled,
     setHasSubtitleTrack,
     setError,
     videoRef,
@@ -196,12 +199,14 @@ function canPlayBskyVideoCodecs(): boolean {
 
 function useHLS({
   playlist,
+  loop,
   setHasSubtitleTrack,
   setError,
   videoRef,
   setHlsLoading,
 }: {
   playlist: string
+  loop: boolean
   setHasSubtitleTrack: (v: boolean) => void
   setError: (v: Error | null) => void
   videoRef: React.RefObject<HTMLVideoElement | null>
@@ -482,7 +487,7 @@ function useHLS({
 
     // use `loop` prop on `<video>` element if the starting frag is high quality.
     // otherwise, we need to do it with an event listener as we may need to manually flush the frag
-    if (!hasLowQualityFragmentAtStart) return
+    if (!loop || !hasLowQualityFragmentAtStart) return
 
     const abortController = new AbortController()
     const {signal} = abortController
@@ -502,11 +507,11 @@ function useHLS({
     return () => {
       abortController.abort()
     }
-  }, [videoRef, flushOnLoop, hasLowQualityFragmentAtStart])
+  }, [videoRef, flushOnLoop, loop, hasLowQualityFragmentAtStart])
 
   return {
     hlsRef,
-    loop: !hasLowQualityFragmentAtStart,
+    loop: loop && !hasLowQualityFragmentAtStart,
     updateCuePositions,
   }
 }
