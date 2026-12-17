@@ -1,6 +1,11 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useImperativeHandle, useState} from 'react'
 import {RefreshControl, View} from 'react-native'
-import {useSharedValue, withTiming} from 'react-native-reanimated'
+import type Animated from 'react-native-reanimated'
+import {
+  useAnimatedRef,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
@@ -21,6 +26,7 @@ import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {IS_WEB} from '#/env'
 
 /**
  * The apps in a category tab. For you (`all`) gets the whole catalog and
@@ -32,8 +38,13 @@ function filterByCategory(apps: AtmosphereApp[], key: string) {
   return key === 'all' ? apps : apps.filter(app => app.category === key)
 }
 
-export function AtmosphereAppsTab() {
+export function AtmosphereAppsTab({
+  ref,
+}: {
+  ref?: React.Ref<{scrollToTopAndRefresh: () => void}>
+}) {
   const t = useTheme()
+  const scrollRef = useAnimatedRef<Animated.ScrollView>()
   const {t: l} = useLingui()
   const {data, isError, isPending, refetch} = useAtmosphereAppsQuery()
   const [selectedKey, setSelectedKey] = useState('all')
@@ -78,6 +89,19 @@ export function AtmosphereAppsTab() {
     }
   }
 
+  useImperativeHandle(ref, () => ({
+    scrollToTopAndRefresh() {
+      // The window scrolls on web, not the tab's scroll view.
+      if (IS_WEB) {
+        window.scrollTo({top: 0})
+      } else {
+        scrollRef.current?.scrollTo({y: 0, animated: true})
+      }
+      metrics.logRefresh()
+      void refetch()
+    },
+  }))
+
   const refreshControl = (
     <RefreshControl
       refreshing={isRefreshing}
@@ -99,6 +123,7 @@ export function AtmosphereAppsTab() {
   if (!data) {
     return (
       <Layout.Content
+        ref={scrollRef}
         testID="atmosphereAppsTab"
         alwaysBounceVertical
         refreshControl={refreshControl}
@@ -125,6 +150,7 @@ export function AtmosphereAppsTab() {
 
   return (
     <Layout.Content
+      ref={scrollRef}
       testID="atmosphereAppsTab"
       alwaysBounceVertical
       refreshControl={refreshControl}

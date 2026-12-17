@@ -25,6 +25,7 @@ jest.mock('@lingui/react', () => ({
 const mockProgress: {get: () => number} = {get: () => 0}
 
 jest.mock('react-native-reanimated', () => ({
+  useAnimatedRef: () => ({current: null}),
   useSharedValue: (initial: number) => {
     const {useState} = require('react') as typeof import('react')
     return useState(() => {

@@ -45,7 +45,7 @@ import {
   seededRandom,
 } from './mix'
 
-const useActivityFeedQueryRoot = 'useActivityFeedQuery'
+export const useActivityFeedQueryRoot = 'useActivityFeedQuery'
 
 const INTERSTITIALS: ActivityFeedInterstitial[] = [
   {key: 'featuredApps', type: 'featuredApps'},

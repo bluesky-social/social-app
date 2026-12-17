@@ -1,11 +1,14 @@
-import {useState} from 'react'
+import {useImperativeHandle, useRef, useState} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
+import {useQueryClient} from '@tanstack/react-query'
 
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {cleanError} from '#/lib/strings/errors'
+import {truncateAndInvalidate} from '#/state/queries/util'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
-import {List} from '#/view/com/util/List'
+import {List, type ListMethods} from '#/view/com/util/List'
+import {LoadLatestBtn} from '#/view/com/util/load-latest/LoadLatestBtn'
 import {getActivityImpressions} from '#/screens/Atmosphere/activity/cards'
 import {ActivityContentHider} from '#/screens/Atmosphere/activity/components/ActivityContentHider'
 import {
@@ -28,6 +31,7 @@ import {atoms as a, useTheme} from '#/alf'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
+import {IS_NATIVE} from '#/env'
 import {FeedHint} from './FeedHint'
 import {FeaturedAppsInterstitial} from './interstitials/FeaturedAppsInterstitial'
 import {RecommendedPublicationsInterstitial} from './interstitials/RecommendedPublicationsInterstitial'
@@ -35,7 +39,10 @@ import {LiveNowRow} from './LiveNowRow'
 import {type ActivityFeedRow, type RecommendedItem} from './mix'
 import {RecommendedEyebrow} from './RecommendedEyebrow'
 import {SectionHeader} from './SectionHeader'
-import {useActivityFeedQuery} from './useActivityFeedQuery'
+import {
+  useActivityFeedQuery,
+  useActivityFeedQueryRoot,
+} from './useActivityFeedQuery'
 import {useRecommendationFeedback} from './useRecommendationFeedback'
 
 /**
@@ -43,11 +50,16 @@ import {useRecommendationFeedback} from './useRecommendationFeedback'
  * then filling the feed once activity runs out.
  */
 export function ActivityTab({
+  ref,
   onPressSeeMoreApps,
 }: {
+  ref?: React.Ref<{scrollToTopAndRefresh: () => void}>
   onPressSeeMoreApps?: () => void
 }) {
   const {t: l} = useLingui()
+  const queryClient = useQueryClient()
+  const listRef = useRef<ListMethods>(null)
+  const [isScrolledDown, setIsScrolledDown] = useState(false)
   const {
     data,
     error,
@@ -102,6 +114,15 @@ export function ActivityTab({
     }
   }
 
+  /** Back to the first page, refetched, like a feed's "load latest". */
+  function scrollToTopAndRefresh() {
+    listRef.current?.scrollToOffset({offset: 0, animated: IS_NATIVE})
+    metrics.logRefresh()
+    void truncateAndInvalidate(queryClient, [useActivityFeedQueryRoot])
+  }
+
+  useImperativeHandle(ref, () => ({scrollToTopAndRefresh}))
+
   async function onEndReached() {
     if (isFetchingNextPage || !hasNextPage || isError) return
     await fetchNextPage()
@@ -125,48 +146,59 @@ export function ActivityTab({
   }
 
   return (
-    <List
-      testID="activityFeedList"
-      data={rows}
-      keyExtractor={(row: ActivityFeedRow) => row.key}
-      renderItem={({item, index}: {item: ActivityFeedRow; index: number}) => (
-        <ActivityFeedItem
-          row={item}
-          position={index}
-          previous={rows[index - 1]}
-          onPressSeeMoreApps={onPressSeeMoreApps}
-          feedback={
-            item.kind === 'recommended'
-              ? feedback.forItem(item.item)
-              : undefined
-          }
+    <>
+      <List
+        ref={listRef}
+        testID="activityFeedList"
+        data={rows}
+        keyExtractor={(row: ActivityFeedRow) => row.key}
+        renderItem={({item, index}: {item: ActivityFeedRow; index: number}) => (
+          <ActivityFeedItem
+            row={item}
+            position={index}
+            previous={rows[index - 1]}
+            onPressSeeMoreApps={onPressSeeMoreApps}
+            feedback={
+              item.kind === 'recommended'
+                ? feedback.forItem(item.item)
+                : undefined
+            }
+          />
+        )}
+        onItemSeen={onItemSeen}
+        onScrolledDownChange={setIsScrolledDown}
+        refreshing={isPTRing}
+        onRefresh={() => void onRefresh()}
+        onEndReached={() => void onEndReached()}
+        onEndReachedThreshold={4}
+        ListHeaderComponent={
+          <>
+            {/* Without activity, the recommendations header explains instead. */}
+            {rows.some(row => row.kind === 'activity') && <FeedHint />}
+            <LiveNowRow livestreams={data.livestreams} />
+          </>
+        }
+        ListEmptyComponent={<EmptyState />}
+        ListFooterComponent={
+          <ListFooter
+            isFetchingNextPage={isFetchingNextPage}
+            hasNextPage={hasNextPage}
+            error={isError ? cleanError(error) : undefined}
+            onRetry={() => fetchNextPage()}
+          />
+        }
+        sideBorders={false}
+        // The default of 21 keeps about 10 screens of heavy cards mounted each way.
+        windowSize={9}
+      />
+      {isScrolledDown && (
+        <LoadLatestBtn
+          onPress={scrollToTopAndRefresh}
+          label={l`Scroll to top and refresh`}
+          showIndicator={false}
         />
       )}
-      onItemSeen={onItemSeen}
-      refreshing={isPTRing}
-      onRefresh={() => void onRefresh()}
-      onEndReached={() => void onEndReached()}
-      onEndReachedThreshold={4}
-      ListHeaderComponent={
-        <>
-          {/* Without activity, the recommendations header explains instead. */}
-          {rows.some(row => row.kind === 'activity') && <FeedHint />}
-          <LiveNowRow livestreams={data.livestreams} />
-        </>
-      }
-      ListEmptyComponent={<EmptyState />}
-      ListFooterComponent={
-        <ListFooter
-          isFetchingNextPage={isFetchingNextPage}
-          hasNextPage={hasNextPage}
-          error={isError ? cleanError(error) : undefined}
-          onRetry={() => fetchNextPage()}
-        />
-      }
-      sideBorders={false}
-      // The default of 21 keeps about 10 screens of heavy cards mounted each way.
-      windowSize={9}
-    />
+    </>
   )
 }
 
