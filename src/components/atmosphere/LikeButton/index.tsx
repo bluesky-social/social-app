@@ -180,7 +180,10 @@ export function LikeButton({
         motion={config.iconMotion}
       />
       {shownCount && <ActionButton.Count>{shownCount}</ActionButton.Count>}
-      <ActionButton.FacePile profiles={knownLikers} />
+      <ActionButton.FacePile
+        profiles={knownLikers}
+        count={view.viewer?.knownLikerCount}
+      />
     </>
   )
 

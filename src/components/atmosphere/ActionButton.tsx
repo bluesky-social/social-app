@@ -329,8 +329,14 @@ export function Count({children}: {children: string}) {
  */
 export function FacePile({
   profiles,
+  count = 0,
 }: {
   profiles: app.bsky.actor.defs.ProfileViewBasic[]
+  /**
+   * Everyone the pile stands for, when `profiles` is only a sample of them,
+   * e.g. a view's `knownLikerCount`. Never less than `profiles.length`.
+   */
+  count?: number
 }) {
   const t = useTheme()
   const {i18n} = useLingui()
@@ -338,7 +344,8 @@ export function FacePile({
 
   if (!profiles.length) return null
 
-  const overflow = profiles.length > MAX_FACES
+  const total = Math.max(count, profiles.length)
+  const overflow = total > MAX_FACES
   const shown = profiles.slice(0, overflow ? MAX_FACES - 1 : MAX_FACES)
 
   return (
@@ -373,6 +380,8 @@ export function FacePile({
               paddingHorizontal: 2,
               paddingRight: 4,
               marginLeft: -FACE_OVERLAP,
+              // The stack's faces are z-indexed without isolation, so outrank them.
+              zIndex: MAX_FACES,
               borderWidth: FACE_RING,
               borderColor: backgroundColor,
             },
@@ -383,7 +392,7 @@ export function FacePile({
               t.atoms.text_contrast_high,
               {fontSize: 8.5, lineHeight: 10},
             ]}>
-            +{formatCount(i18n, profiles.length - shown.length)}
+            +{formatCount(i18n, total - shown.length)}
           </TypographyText>
         </View>
       )}
