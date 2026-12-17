@@ -22,11 +22,9 @@ const AVATAR_SIZE = 24
 /** `AvatarStack`'s default overlap. */
 const AVATAR_OVERLAP = AVATAR_SIZE / 3
 const MAX_FACES = 3
-/**
- * Fits most two-digit ranks, so the logos line up down a ranked list. Ranks
- * are right-aligned, so each sits the row's gap from its logo.
- */
-const RANK_WIDTH = 16
+const RANK_SIZE = 20
+/** How far the rank badge hangs off the logo's top-left corner. */
+const RANK_OFFSET = -6
 
 /**
  * An app as a row in the apps listing: logo, name and category, a line of
@@ -40,7 +38,7 @@ export function AppListCard({
 }: {
   app: app.bsky.unspecced.getAtmosphereApps.AppCard
   metric: AppMetric
-  /** The app's place in a ranked list, shown before its logo. */
+  /** The app's place in a ranked list, shown as a badge on its logo. */
   rank?: number
 }) {
   const {t: l} = useLingui()
@@ -83,35 +81,53 @@ export function AppListCard({
                 a.py_sm,
                 bg,
               ]}>
-              {rank !== undefined ? (
-                <Text
+              <View>
+                <View
                   style={[
-                    a.text_md,
-                    a.font_bold,
-                    a.text_right,
-                    t.atoms.text_contrast_medium,
-                    {minWidth: RANK_WIDTH},
+                    a.rounded_md,
+                    a.overflow_hidden,
+                    t.atoms.bg_contrast_50,
+                    {width: LOGO_SIZE, height: LOGO_SIZE},
                   ]}>
-                  {rank}
-                </Text>
-              ) : undefined}
-              <View
-                style={[
-                  a.rounded_md,
-                  a.overflow_hidden,
-                  t.atoms.bg_contrast_50,
-                  {width: LOGO_SIZE, height: LOGO_SIZE},
-                ]}>
-                {app.logo ? (
-                  <>
-                    <Image
-                      source={app.logo}
-                      contentFit="cover"
-                      accessible={false}
-                      style={[a.absolute, a.inset_0]}
-                    />
-                    <MediaInsetBorder style={[a.rounded_md]} />
-                  </>
+                  {app.logo ? (
+                    <>
+                      <Image
+                        source={app.logo}
+                        contentFit="cover"
+                        accessible={false}
+                        style={[a.absolute, a.inset_0]}
+                      />
+                      <MediaInsetBorder style={[a.rounded_md]} />
+                    </>
+                  ) : undefined}
+                </View>
+                {rank !== undefined ? (
+                  <View
+                    style={[
+                      a.absolute,
+                      a.align_center,
+                      a.justify_center,
+                      a.rounded_full,
+                      {
+                        top: RANK_OFFSET,
+                        left: RANK_OFFSET,
+                        minWidth: RANK_SIZE,
+                        height: RANK_SIZE,
+                        paddingHorizontal: 4,
+                        borderWidth: 1.5,
+                        backgroundColor: t.palette.black,
+                      },
+                      t.atoms.border_contrast_low,
+                    ]}>
+                    <Text
+                      style={[
+                        a.text_xs,
+                        a.font_bold,
+                        {color: t.palette.white, lineHeight: RANK_SIZE - 3},
+                      ]}>
+                      {rank}
+                    </Text>
+                  </View>
                 ) : undefined}
               </View>
               <View style={[a.flex_1, a.gap_2xs]}>
