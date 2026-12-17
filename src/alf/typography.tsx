@@ -73,6 +73,13 @@ export type TextProps = RNTextProps & {
 }
 
 const EMOJI = createEmojiRegex()
+/**
+ * Every match of `EMOJI` contains at least one of these. Below U+203C it only
+ * uses © and ®, plus `#*0-9` and ZWJ, which only appear in sequences with
+ * higher code points. Checking this first skips the much slower `EMOJI` regex
+ * for most text, including handles, bidi-wrapped names and curly quotes.
+ */
+const MAYBE_EMOJI = /[\xA9\xAE\u203C-\uFFFF]/
 
 export function childHasEmoji(children: React.ReactNode) {
   let hasEmoji = false
@@ -92,8 +99,12 @@ export function renderChildrenWithEmoji(
   if (!IS_IOS || !emoji) {
     return children
   }
+  // Same result as Children.map, without its overhead
+  if (typeof children === 'string' && !MAYBE_EMOJI.test(children)) {
+    return [children]
+  }
   return Children.map(children, child => {
-    if (typeof child !== 'string') return child
+    if (typeof child !== 'string' || !MAYBE_EMOJI.test(child)) return child
 
     const emojis = child.match(EMOJI)
 
