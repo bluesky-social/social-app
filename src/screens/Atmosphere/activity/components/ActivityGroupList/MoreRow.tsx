@@ -7,7 +7,10 @@ import {useHaptics} from '#/lib/haptics'
 import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
 import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
-import {CardBackgroundTint} from '#/components/atmosphere/CardBackgroundTint'
+import {
+  CardBackgroundTint,
+  useCardBackgroundColor,
+} from '#/components/atmosphere/CardBackgroundTint'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
@@ -171,6 +174,7 @@ export function MoreRow({
 /** Overlapping rounded-square images, the first on top, as in `AvatarStack`. */
 function ImageStack({images}: {images: MoreRowImage[]}) {
   const t = useTheme()
+  const cardBackgroundColor = useCardBackgroundColor()
   return (
     <View
       testID="activityGroupListImages"
@@ -184,8 +188,7 @@ function ImageStack({images}: {images: MoreRowImage[]}) {
               marginLeft: i ? -IMAGE_OVERLAP : 0,
               borderWidth: IMAGE_RING,
               borderRadius: a.rounded_sm.borderRadius + IMAGE_RING,
-              // Close to the card's tinted background.
-              borderColor: t.atoms.bg_contrast_25.backgroundColor,
+              borderColor: cardBackgroundColor,
               zIndex: images.length - i,
             },
           ]}>

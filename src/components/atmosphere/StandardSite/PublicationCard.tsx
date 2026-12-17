@@ -16,7 +16,10 @@ import {contrastRatio} from '#/alf/util/colorGeneration'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {ActionRowAppName} from '#/components/atmosphere/AppName'
 import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
-import {CardBackgroundTint} from '#/components/atmosphere/CardBackgroundTint'
+import {
+  CardBackgroundTint,
+  useCardBackgroundColor,
+} from '#/components/atmosphere/CardBackgroundTint'
 import {getProfileBanner} from '#/components/atmosphere/content'
 import {
   toSubscribableView,
@@ -153,6 +156,7 @@ function Card({
   const wide = gtMobile && !forceMobileLayout
   const {hovered, hoverProps} = useCardHover()
   const cursorStyle = Gallery.useItemCursorStyle()
+  const cardBackgroundColor = useCardBackgroundColor()
   const colors = cardTheme
     ? {
         background: cardTheme.background,
@@ -161,8 +165,8 @@ function Card({
         subtle: utils.alpha(cardTheme.foreground, 0.65),
       }
     : {
-        // Close to the tinted background, to ring the subscribers' avatars.
-        background: t.atoms.bg_contrast_25.backgroundColor,
+        // Rings the subscribers' avatars.
+        background: cardBackgroundColor,
         border: (hovered
           ? t.atoms.border_contrast_medium
           : t.atoms.border_contrast_low
