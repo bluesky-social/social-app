@@ -35,10 +35,7 @@ import {
 } from '#/components/atmosphere/content'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
-import {
-  getLegiblePublicationTheme,
-  getPublicationTheme,
-} from '#/components/atmosphere/StandardSite/utils'
+import {getPublicationTheme} from '#/components/atmosphere/StandardSite/utils'
 import {Button, ButtonText} from '#/components/Button'
 import {shouldShowKnownFollowers} from '#/components/KnownFollowers'
 import {getAtmosphereEmbedContent} from '#/components/Post/Embed/AtmosphereEmbed'
@@ -113,10 +110,9 @@ type Tags = [tags: string[], details: string[]]
 
 function colorTag(publication: Publication | undefined) {
   if (!publication) return 'no publication'
-  if (!getPublicationTheme(publication)) return 'no publication colors'
-  return getLegiblePublicationTheme(publication)
+  return getPublicationTheme(publication)
     ? 'publication colors'
-    : 'publication colors below 4.5:1'
+    : 'no publication colors'
 }
 
 function articleTags(view: Article, hasRecommenders = false): Tags {
@@ -337,7 +333,6 @@ function CarouselCard({
 function contentEdits(content: AtmosphereContent) {
   const edits: {changed: string; content: AtmosphereContent}[] = []
   const legible = {accent: '#1f3d2b', accentForeground: '#f4f1e8'}
-  const illegible = {accent: '#eeeeee', accentForeground: '#ffffff'}
   switch (content.type) {
     case 'article': {
       const view = content.view
@@ -354,10 +349,6 @@ function contentEdits(content: AtmosphereContent) {
         edit('image removed, publication colors set', {
           image: undefined,
           publisher: withTheme(legible),
-        })
-        edit('image removed, low-contrast publication colors', {
-          image: undefined,
-          publisher: withTheme(illegible),
         })
         edit('image removed, publication colors cleared', {
           image: undefined,
@@ -389,7 +380,6 @@ function contentEdits(content: AtmosphereContent) {
           content: {type: 'publication', view: {...view, ...next}},
         })
       edit('publication colors set', {theme: legible})
-      edit('low-contrast publication colors', {theme: illegible})
       edit('publication colors cleared', {theme: undefined})
       edit('logo removed', {logo: undefined})
       edit('description cleared', {description: ''})

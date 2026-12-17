@@ -3,12 +3,6 @@ import {AtUri} from '@atproto/syntax'
 import {contrastRatio, hexToRgb, rgbToHex} from '#/alf/util/colorGeneration'
 import {type app, type com, site} from '#/lexicons'
 
-export function isStandardSiteDocumentUri(
-  ref: com.atproto.repo.strongRef.Main,
-) {
-  return new AtUri(ref.uri).collection === site.standard.document.$type
-}
-
 export function isStandardSitePublicationUri(
   ref: com.atproto.repo.strongRef.Main,
 ) {
@@ -29,18 +23,6 @@ export function getPublicationAuthor(view: {
   return authorDid
     ? view.associatedProfiles?.find(p => p.did === authorDid)
     : undefined
-}
-
-export function isStandardSiteUri(ref: com.atproto.repo.strongRef.Main) {
-  return new AtUri(ref.uri).collection.startsWith('site.standard.')
-}
-
-export function isStandardSiteEmbed(
-  view:
-    | app.bsky.embed.external.ViewArticle
-    | app.bsky.embed.external.ViewArticlePublication,
-) {
-  return view.associatedRefs?.some(ref => isStandardSiteUri(ref))
 }
 
 /**
@@ -122,18 +104,4 @@ export function getPublicationCardTheme(
     return
   }
   return {background, foreground, accent, accentForeground}
-}
-
-/** Publication colors with enough contrast for header text (WCAG AA). */
-export function getLegiblePublicationTheme(
-  view: app.bsky.embed.external.ViewArticlePublication,
-) {
-  const theme = getPublicationTheme(view)
-  if (
-    !theme ||
-    (contrastRatio(theme.accent, theme.accentForeground) ?? 0) < 4.5
-  ) {
-    return undefined
-  }
-  return theme
 }

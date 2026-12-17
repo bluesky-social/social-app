@@ -1,10 +1,7 @@
 import {type app, type com, site} from '#/lexicons'
 import {
-  getLegiblePublicationTheme,
   getPublicationCardTheme,
   getPublicationTheme,
-  isStandardSiteDocumentUri,
-  isStandardSiteEmbed,
   isStandardSitePublicationUri,
   withPostLinkThumb,
 } from '../utils'
@@ -26,40 +23,7 @@ function makeArticle(
   }
 }
 
-describe('isStandardSiteEmbed', () => {
-  it('returns true when any associated ref is in the site.standard namespace', () => {
-    expect(
-      isStandardSiteEmbed(
-        makeArticle({
-          associatedRefs: [ref(site.standard.publication.$type)],
-        }),
-      ),
-    ).toBe(true)
-  })
-
-  it('returns false for unrelated associated refs', () => {
-    expect(
-      isStandardSiteEmbed(
-        makeArticle({associatedRefs: [ref('app.bsky.feed.post')]}),
-      ),
-    ).toBe(false)
-  })
-
-  it('returns falsy when associatedRefs is missing', () => {
-    expect(isStandardSiteEmbed(makeArticle())).toBeFalsy()
-  })
-})
-
 describe('StandardSite record refs', () => {
-  it('matches the exact document collection', () => {
-    expect(isStandardSiteDocumentUri(ref(site.standard.document.$type))).toBe(
-      true,
-    )
-    expect(
-      isStandardSiteDocumentUri(ref(`${site.standard.document.$type}.other`)),
-    ).toBe(false)
-  })
-
   it('matches the exact publication collection', () => {
     expect(
       isStandardSitePublicationUri(ref(site.standard.publication.$type)),
@@ -109,19 +73,6 @@ describe('getPublicationTheme', () => {
   ])('keeps ALF defaults for an absent or invalid pair: %j', theme => {
     expect(getPublicationTheme(publication(theme))).toBeUndefined()
   })
-
-  it.each([
-    {accent: '#4a7318', legible: true},
-    {accent: '#eeeeee', legible: false},
-  ])(
-    'only keeps a legible pair for publication headers: $accent',
-    ({accent, legible}) => {
-      const theme = {accent, accentForeground: '#ffffff'}
-      expect(getLegiblePublicationTheme(publication(theme))).toEqual(
-        legible ? theme : undefined,
-      )
-    },
-  )
 })
 
 describe('getPublicationCardTheme', () => {
