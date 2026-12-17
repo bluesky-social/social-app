@@ -31,9 +31,9 @@ import {
   getPublicationAuthor,
   getPublicationCardTheme,
 } from '#/components/atmosphere/StandardSite/utils'
+import {useCardHover} from '#/components/atmosphere/useCardHover'
 import {AvatarStack} from '#/components/AvatarStack'
 import {type ItemFocusProps} from '#/components/Gallery'
-import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {Link} from '#/components/Link'
@@ -151,11 +151,7 @@ function Card({
   const {gtMobile} = useBreakpoints()
   // Subscribers join the actions on a wide card, and get their own line on a narrow one.
   const wide = gtMobile && !forceMobileLayout
-  const {
-    state: hovered,
-    onIn: onHoverIn,
-    onOut: onHoverOut,
-  } = useInteractionState()
+  const {hovered, hoverProps} = useCardHover()
   const colors = cardTheme
     ? {
         background: cardTheme.background,
@@ -191,8 +187,6 @@ function Card({
     .join(', ')
   const linkProps = {
     testID: 'publicationLink',
-    onHoverIn,
-    onHoverOut,
     ref: focusProps?.focusRef,
     tabIndex: focusProps?.tabIndex,
     to: view.uri,
@@ -239,6 +233,7 @@ function Card({
     return (
       <View
         testID="publicationCard"
+        {...hoverProps}
         style={[cardStyle, a.flex_row, a.align_center, style]}>
         {!cardTheme && <CardBackgroundTint />}
         <Link
@@ -296,7 +291,7 @@ function Card({
   }
 
   return (
-    <View testID="publicationCard" style={[cardStyle, style]}>
+    <View testID="publicationCard" {...hoverProps} style={[cardStyle, style]}>
       {/* A themed card keeps its publication's background as is. */}
       {!cardTheme && <CardBackgroundTint />}
       <Link

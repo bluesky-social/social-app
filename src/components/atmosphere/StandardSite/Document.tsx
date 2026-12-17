@@ -26,7 +26,7 @@ import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationI
 import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
 import {usePublicationSubscribeMenuItem} from '#/components/atmosphere/StandardSite/usePublicationSubscribeMenuItem'
 import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
-import {useInteractionState} from '#/components/hooks/useInteractionState'
+import {useCardHover} from '#/components/atmosphere/useCardHover'
 import {Link} from '#/components/Link'
 import * as Menu from '#/components/Menu'
 import {Text} from '#/components/Typography'
@@ -85,12 +85,7 @@ export function Document({
   const darkTheme = useTheme('dark')
   const haptics = useHaptics()
   const moderationOpts = useModerationOpts()
-  // The border is on the card around the link, so the link reports its hover.
-  const {
-    state: hovered,
-    onIn: onHoverIn,
-    onOut: onHoverOut,
-  } = useInteractionState()
+  const {hovered, hoverProps} = useCardHover()
   const borderColor = hovered
     ? t.atoms.border_contrast_medium
     : t.atoms.border_contrast_low
@@ -139,6 +134,7 @@ export function Document({
   return (
     <View
       testID="document"
+      {...hoverProps}
       style={[
         a.w_full,
         a.overflow_hidden,
@@ -151,8 +147,6 @@ export function Document({
       <CardBackgroundTint />
       <Link
         testID="documentLink"
-        onHoverIn={onHoverIn}
-        onHoverOut={onHoverOut}
         to={view.uri}
         shouldProxy
         label={label}

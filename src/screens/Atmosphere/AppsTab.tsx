@@ -23,8 +23,10 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 
 /**
- * The apps in a category tab. For you (`all`) counts every app, including
- * ones with a missing or unknown category.
+ * The apps in a category tab. For you (`all`) gets the whole catalog and
+ * shows curated sections from it, so it doesn't list every app. Category is
+ * required in the CMS, so every app has one, but only known categories get a
+ * pill.
  */
 function filterByCategory(apps: AtmosphereApp[], key: string) {
   return key === 'all' ? apps : apps.filter(app => app.category === key)

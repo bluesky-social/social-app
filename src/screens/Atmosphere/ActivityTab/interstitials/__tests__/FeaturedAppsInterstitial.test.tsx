@@ -188,7 +188,7 @@ it('ends the carousel with a card that opens all apps', () => {
   expect(screen.getByRole('heading')).toHaveTextContent('Featured apps')
   expect(screen.getByText('View more apps')).toBeTruthy()
 
-  fireEvent.press(screen.getByRole('button', {name: 'View all apps'}))
+  fireEvent.press(screen.getByRole('button', {name: 'View more apps'}))
 
   expect(onPressSeeMore).toHaveBeenCalledTimes(1)
   expect(mockMetric).toHaveBeenCalledWith(
@@ -241,7 +241,7 @@ it('omits View all without a navigation callback', () => {
   renderInterstitial()
 
   expect(screen.getByRole('heading')).toHaveTextContent('Featured apps')
-  expect(screen.queryByRole('button', {name: 'View all apps'})).toBeNull()
+  expect(screen.queryByRole('button', {name: 'View more apps'})).toBeNull()
 })
 
 it('shows the first half of the featured apps', () => {

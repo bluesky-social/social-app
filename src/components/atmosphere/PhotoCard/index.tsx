@@ -24,12 +24,7 @@ import {
 } from '#/components/atmosphere/content'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
-import {
-  COMPACT_HOVER_SCALE,
-  HOVER_SCALE,
-  HOVER_TRANSITION,
-} from '#/components/atmosphere/PhotoCard/hover'
-import {useInteractionState} from '#/components/hooks/useInteractionState'
+import {useCardHover} from '#/components/atmosphere/useCardHover'
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {type app, social} from '#/lexicons'
@@ -58,14 +53,7 @@ export function PhotoCard({
    */
   const t = useTheme('dark')
   const appTheme = useTheme()
-  const reducedMotion = useReducedMotion()
-  const {
-    state: hovered,
-    onIn: onHoverIn,
-    onOut: onHoverOut,
-  } = useInteractionState()
-  const hoverScale = variant === 'compact' ? COMPACT_HOVER_SCALE : HOVER_SCALE
-  const scale = hovered ? hoverScale : 1
+  const {hovered, hoverProps} = useCardHover()
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
   const images = getGalleryImages(view)
@@ -103,6 +91,7 @@ export function PhotoCard({
     <ThemeProvider theme="dark">
       <View
         testID="photoCard"
+        {...hoverProps}
         style={[
           a.w_full,
           a.overflow_hidden,
@@ -120,8 +109,6 @@ export function PhotoCard({
         <Link
           {...linkProps}
           testID="photoCardLink"
-          onHoverIn={onHoverIn}
-          onHoverOut={onHoverOut}
           // The card is one link, so its label carries the author and caption too.
           label={[
             images[0].alt || galleryLabel,
@@ -141,27 +128,12 @@ export function PhotoCard({
             />
             <PhotoStack images={images} photoCount={photoCount} />
           </View>
-          <PhotoCardBlur
-            uri={images[0].thumbnail}
-            enabled={blur}
-            scale={scale}
-          />
+          <PhotoCardBlur uri={images[0].thumbnail} enabled={blur} />
 
           <View style={[a.absolute, a.bottom_0, a.left_0, a.right_0]}>
             <View
               pointerEvents="none"
-              style={[
-                a.absolute,
-                a.inset_0,
-                {
-                  top: -160,
-                  // Grows upward over the photo on hover.
-                  transformOrigin: 'bottom',
-                  transform: [{scaleY: scale}],
-                },
-                !reducedMotion &&
-                  web({transitionProperty: 'transform', ...HOVER_TRANSITION}),
-              ]}>
+              style={[a.absolute, a.inset_0, {top: -160}]}>
               <LinearGradient
                 testID="photoCardGradient"
                 colors={[

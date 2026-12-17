@@ -53,9 +53,11 @@ The authenticated Activity timeline (`getAtmosphereTimelineV2`) uses the
 session's appview client. Its feed contains activity items, actor groups, and
 subject groups, with actor profiles in `relatedViews`. “View all” on an actor
 group hydrates the subjects of the group's activities through
-`getAtmosphereRecordViews`, 25 at a time. The Apps tab lists the full
-`getAtmosphereApps` catalog; the Activity tab's featured apps carousel requests
-the `featured` category and opens the Apps tab with “See more”.
+`getAtmosphereRecordViews`, 25 at a time. The Apps tab loads the
+`getAtmosphereApps` catalog: For you shows curated sections from it, and each
+category pill lists that category's apps. The Activity tab's featured apps
+carousel requests the `featured` category and opens the Apps tab with “See
+more”.
 
 ## Exception: `place.stream.badge.defs`
 

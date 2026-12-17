@@ -172,9 +172,9 @@ export function FeaturedApps({
 }
 
 /**
- * Previews the full catalog with a grid of logos, favoring apps that aren't
- * already in the carousel, and how many apps there are. Shows placeholder
- * logos while the catalog loads, and just the title if it fails.
+ * Previews the catalog with a grid of logos, favoring apps that aren't
+ * already in the carousel. Shows placeholder logos while the catalog loads,
+ * and just the title if it fails.
  */
 function ViewMoreApps({
   featuredIds,
@@ -198,7 +198,7 @@ function ViewMoreApps({
   return (
     <InterstitialViewMoreCard
       testID="activityFeedFeaturedAppsViewMore"
-      label={l`View all apps`}
+      label={l`View more apps`}
       title={l`View more apps`}
       preview={
         isPending ? (
