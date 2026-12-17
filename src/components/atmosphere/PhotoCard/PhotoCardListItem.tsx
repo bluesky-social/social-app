@@ -12,6 +12,7 @@ import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
+import {useOpenGalleryViewer} from '#/components/atmosphere/GalleryViewer/scope'
 import {
   LIST_ITEM_IMAGE_SIZE,
   ListItemDetails,
@@ -40,6 +41,7 @@ export function PhotoCardListItem({
   const t = useTheme()
   const style = useListItemDetailsStyle()
   const onAuthorPress = useCardAuthorPress()
+  const openViewer = useOpenGalleryViewer(view.uri)
   const images = getGalleryImages(view)
   const author = getAssociatedProfile(view.associatedProfiles)
   const handle = author && sanitizeHandle(author.handle, '@')
@@ -58,7 +60,14 @@ export function PhotoCardListItem({
         })
       : l`Open photo gallery`,
     accessibilityHint: '',
-    onPress: () => onPressCallback?.(),
+    onPress: () => {
+      onPressCallback?.()
+      if (openViewer) {
+        openViewer()
+        // Stops the link from opening the gallery's app too.
+        return false
+      }
+    },
   }
 
   if (!images.length) return null

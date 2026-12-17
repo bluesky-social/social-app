@@ -15,11 +15,16 @@ import {atoms as a, useTheme, web} from '#/alf'
 import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
+import {
+  ArrowsDiagonalIn_Stroke2_Corner2_Rounded as InsetIcon,
+  ArrowsDiagonalOut_Stroke2_Corner2_Rounded as EdgeToEdgeIcon,
+} from '#/components/icons/ArrowsDiagonal'
 import {Beaker_Stroke2_Corner2_Rounded as BeakerIcon} from '#/components/icons/Beaker'
 import {CircleInfo_Stroke2_Corner0_Rounded as InfoIcon} from '#/components/icons/CircleInfo'
 import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
+import {useAtmosphereCardLayout} from '#/storage/hooks/atmosphere-card-layout'
 import {ActivityTab} from './ActivityTab'
 import {AtmosphereAppsTab} from './AppsTab'
 import {AtmosphereMetricsScope} from './metrics/context'
@@ -108,6 +113,9 @@ function AtmosphereScreenInner() {
                 </View>
               </Layout.Header.Content>
               <Layout.Header.Slot>
+                <CardLayoutToggle />
+              </Layout.Header.Slot>
+              <Layout.Header.Slot>
                 <Button
                   testID="atmosphereFeedbackButton"
                   label={l`Share feedback about the Atmosphere`}
@@ -115,7 +123,7 @@ function AtmosphereScreenInner() {
                   color="secondary"
                   size="small"
                   shape="round"
-                  hitSlop={{...HITSLOP_10, right: 4}}
+                  hitSlop={{...HITSLOP_10, left: 4, right: 4}}
                   style={a.bg_transparent}
                   onPress={() => {
                     ax.metric('atmosphere:feedback:open', {
@@ -174,5 +182,41 @@ function AtmosphereScreenInner() {
         description={l`Have some thoughts about the new Atmosphere screens? Share it here!`}
       />
     </Layout.Screen>
+  )
+}
+
+/**
+ * Switches the Activity feed between inset cards with rounded corners and
+ * cards that run full width under a header. Sized and colored like the other
+ * header buttons.
+ */
+function CardLayoutToggle() {
+  const {t: l} = useLingui()
+  const [layout, setLayout] = useAtmosphereCardLayout()
+  const isEdge = layout === 'edge'
+  return (
+    <Button
+      testID="atmosphereCardLayoutToggle"
+      label={
+        isEdge
+          ? l({
+              message: 'Show cards inset',
+              comment:
+                'Button in the Atmosphere header that switches feed cards to rounded cards with space around them.',
+            })
+          : l({
+              message: 'Show cards edge to edge',
+              comment:
+                'Button in the Atmosphere header that switches feed cards to run the full width of the screen.',
+            })
+      }
+      color="secondary"
+      size="small"
+      shape="round"
+      hitSlop={{...HITSLOP_10, right: 4}}
+      style={a.bg_transparent}
+      onPress={() => setLayout(isEdge ? 'inset' : 'edge')}>
+      <ButtonIcon icon={isEdge ? InsetIcon : EdgeToEdgeIcon} size="lg" />
+    </Button>
   )
 }

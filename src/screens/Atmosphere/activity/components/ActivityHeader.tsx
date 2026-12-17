@@ -23,7 +23,14 @@ import {place, site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
 import {ActivitySentence} from './ActivitySentence'
 
-export function ActivityHeader({row}: {row: ActivityCardRow}) {
+export function ActivityHeader({
+  row,
+  menu,
+}: {
+  row: ActivityCardRow
+  /** The card's menu, at the end of the header. */
+  menu?: React.ReactNode
+}) {
   const t = useTheme()
   const moderationOpts = useModerationOpts()
   const logProfilePress = useLogProfilePress('activityHeader')
@@ -75,6 +82,7 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
           )}
         </TimeElapsed>
       </View>
+      {menu}
     </View>
   )
 }

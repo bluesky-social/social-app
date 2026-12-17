@@ -229,10 +229,13 @@ export function DocumentMenu({
   view,
   author,
   includeSharing,
+  transparent,
 }: {
   view: app.bsky.embed.external.ViewArticle
   author?: app.bsky.actor.defs.ProfileViewBasic
   includeSharing?: boolean
+  /** For a trigger that sits on an image or a colored surface. */
+  transparent?: boolean
 }) {
   const {t: l} = useLingui()
   const publication = view.publisher
@@ -266,6 +269,7 @@ export function DocumentMenu({
   return (
     <AtmosphereCardMenu
       inline
+      transparent={transparent}
       type="article"
       item={view}
       reportableTypes={[site.standard.document.$type]}

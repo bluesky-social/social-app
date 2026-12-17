@@ -40,14 +40,14 @@ jest.mock('#/components/Gallery', () => ({
   Item: ({children}: {children: (focusProps: object) => React.ReactNode}) =>
     children({}),
 }))
-jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => {
+jest.mock('#/components/atmosphere/StandardSite/PublicationCover', () => {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
   const {useAtmosphereFeedback} = jest.requireActual<
     typeof import('#/screens/Atmosphere/feedback')
   >('#/screens/Atmosphere/feedback')
   return {
-    PublicationCard: ({onPressCallback}: {onPressCallback: () => void}) => {
+    PublicationCover: ({onPressCallback}: {onPressCallback: () => void}) => {
       const feedback = useAtmosphereFeedback()
       return (
         <>

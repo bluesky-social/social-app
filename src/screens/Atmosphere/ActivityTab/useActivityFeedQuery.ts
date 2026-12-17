@@ -4,6 +4,7 @@ import {
   type InfiniteData,
   type QueryClient,
   useInfiniteQuery,
+  useQueryClient,
 } from '@tanstack/react-query'
 
 import {
@@ -37,8 +38,14 @@ import {
   getAssociatedProfile,
 } from '#/components/atmosphere/content'
 import {isModerationHidden} from '#/components/atmosphere/moderation'
+import {prefetchLatestPublicationDocuments} from '#/components/atmosphere/StandardSite/latestDocuments'
 import {app} from '#/lexicons'
-import type * as bsky from '#/types/bsky'
+import * as bsky from '#/types/bsky'
+import {
+  getStandalonePublicationViews,
+  getTimelineViews,
+  preloadAuthorBanners,
+} from './authorBanners'
 import {
   type ActivityFeedInterstitial,
   mixActivityFeed,
@@ -57,6 +64,11 @@ export type Livestream = Extract<AtmosphereContent, {type: 'livestream'}>
 
 /** How many recommendations to fetch; the endpoint has no further pages. */
 const RECOMMENDATION_LIMIT = 50
+/**
+ * The longest the first page waits for its publications' newest articles, in
+ * milliseconds. Past it the page shows and the lists fill in.
+ */
+const FIRST_PAGE_ARTICLES_WAIT = 500
 
 type Recommendations =
   app.bsky.unspecced.getAtmosphereRecommendedActivity.$OutputBody
@@ -84,6 +96,7 @@ type SelectArgs = {
  */
 export function useActivityFeedQuery() {
   const client = useAppviewClient()
+  const queryClient = useQueryClient()
   const {currentAccount} = useSession()
   const viewer = currentAccount?.did
   const {contentLanguages} = useLanguagePrefs()
@@ -136,12 +149,50 @@ export function useActivityFeedQuery() {
         {cursor: pageParam},
         {signal},
       )
-      if (pageParam) return {timeline: await timelineRequest}
+      /*
+       * Article cards without an image borrow their author's banner, so those
+       * profiles load with the page and the cards render at their final size.
+       */
+      /*
+       * Publication cards list their newest articles, read from each
+       * author's PDS. The first page waits a moment for them, so the cards
+       * on screen render with the list; later pages load off screen.
+       */
+      const preloadArticles = (page: ActivityFeedPage, wait: number) => {
+        const recommended = (page.recommendations?.items ?? []).flatMap(
+          ({view}) =>
+            bsky.isType(app.bsky.embed.external.viewArticlePublication, view)
+              ? [view]
+              : [],
+        )
+        const loading = prefetchLatestPublicationDocuments(queryClient, [
+          ...getStandalonePublicationViews(page.timeline.feed),
+          ...recommended,
+        ])
+        return Promise.race([
+          loading,
+          new Promise(resolve => setTimeout(resolve, wait)),
+        ])
+      }
+      const preload = (page: ActivityFeedPage) =>
+        Promise.all([
+          preloadAuthorBanners({
+            views: [
+              ...getTimelineViews(page.timeline.feed),
+              ...(page.recommendations?.items.map(item => item.view) ?? []),
+            ],
+            client,
+            queryClient,
+            signal,
+          }),
+          preloadArticles(page, pageParam ? 0 : FIRST_PAGE_ARTICLES_WAIT),
+        ]).then(() => page)
+      if (pageParam) return preload({timeline: await timelineRequest})
       const [timeline, recommendations] = await Promise.all([
         timelineRequest,
         fetchRecommendations(signal).catch(() => undefined),
       ])
-      return {timeline, recommendations}
+      return preload({timeline, recommendations})
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: page => page.timeline.cursor,

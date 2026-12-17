@@ -9,7 +9,10 @@ import {List} from '#/view/com/util/List'
 import {ActivityContentHider} from '#/screens/Atmosphere/activity/components/ActivityContentHider'
 import {
   ActivityContentCard,
+  ActivityContentMenu,
   ActivityRow,
+  EDGE_HEADER_STYLE,
+  getImagePriority,
 } from '#/screens/Atmosphere/activity/components/ActivityRow'
 import {
   type AtmosphereFeedback,
@@ -24,16 +27,26 @@ import {
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {atoms as a, useTheme} from '#/alf'
 import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
+import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {GalleryViewerScope} from '#/components/atmosphere/GalleryViewer/scope'
 import {ListFooter} from '#/components/Lists'
-import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
+import {type app} from '#/lexicons'
+import {useAtmosphereCardLayout} from '#/storage/hooks/atmosphere-card-layout'
+import {ActivityFeedSkeleton} from './ActivityFeedSkeleton'
 import {FeaturedAppsInterstitial} from './interstitials/FeaturedAppsInterstitial'
 import {RecommendedPublicationsInterstitial} from './interstitials/RecommendedPublicationsInterstitial'
 import {LiveNowRow} from './LiveNowRow'
 import {type ActivityFeedRow, type RecommendedItem} from './mix'
-import {RecommendedEyebrow} from './RecommendedEyebrow'
+import {RecommendationHeader} from './RecommendationHeader'
 import {useActivityFeedQuery} from './useActivityFeedQuery'
 import {useRecommendationFeedback} from './useRecommendationFeedback'
+
+/**
+ * How many items an actor group lists below its card. Mirrors
+ * `MAX_LIST_ITEMS` in `ActivityGroupList`.
+ */
+const GROUP_LIST_ITEMS = 2
 
 /**
  * The viewer's activity in time order, with recommended activity mixed in and
@@ -54,6 +67,8 @@ export function ActivityTab({
     hasNextPage,
     isFetchingNextPage,
   } = useActivityFeedQuery()
+  const [cardLayout] = useAtmosphereCardLayout()
+  const edgeToEdge = cardLayout === 'edge'
   const [isPTRing, setIsPTRing] = useState(false)
   const rows = data?.pages.flat() ?? []
   const feedback = useRecommendationFeedback(data?.recommendations)
@@ -121,58 +136,91 @@ export function ActivityTab({
         }}
       />
     ) : (
-      <View
-        testID="activityFeedLoading"
-        style={[a.align_center, a.justify_center, a.py_5xl]}>
-        <Loader size="xl" />
-      </View>
+      <ActivityFeedSkeleton edgeToEdge={edgeToEdge} />
     )
   }
 
   return (
-    <List
-      testID="activityFeedList"
-      data={rows}
-      keyExtractor={(row: ActivityFeedRow) => row.key}
-      renderItem={({item, index}: {item: ActivityFeedRow; index: number}) => (
-        <ActivityFeedItem
-          row={item}
-          position={index}
-          previous={rows[index - 1]}
-          onPressSeeMoreApps={onPressSeeMoreApps}
-          feedback={
-            item.kind === 'recommended'
-              ? feedback.forItem(item.item)
-              : undefined
-          }
-        />
-      )}
-      onItemSeen={onItemSeen}
-      refreshing={isPTRing}
-      onRefresh={() => void onRefresh()}
-      onEndReached={() => void onEndReached()}
-      onEndReachedThreshold={4}
-      ListHeaderComponent={<LiveNowRow livestreams={data.livestreams} />}
-      ListEmptyComponent={<EmptyState />}
-      ListFooterComponent={
-        <ListFooter
-          isFetchingNextPage={isFetchingNextPage}
-          hasNextPage={hasNextPage}
-          error={isError ? cleanError(error) : undefined}
-          onRetry={() => fetchNextPage()}
-        />
-      }
-      sideBorders={false}
-      // The default of 21 keeps about 10 screens of heavy cards mounted each way.
-      windowSize={9}
-    />
+    <GalleryViewerScope galleries={getGalleries(rows)}>
+      <List
+        testID="activityFeedList"
+        data={rows}
+        keyExtractor={(row: ActivityFeedRow) => row.key}
+        // Rows redraw when the card layout changes.
+        extraData={cardLayout}
+        renderItem={({item, index}: {item: ActivityFeedRow; index: number}) => (
+          <ActivityFeedItem
+            row={item}
+            position={index}
+            previous={rows[index - 1]}
+            edgeToEdge={edgeToEdge}
+            onPressSeeMoreApps={onPressSeeMoreApps}
+            feedback={
+              item.kind === 'recommended'
+                ? feedback.forItem(item.item)
+                : undefined
+            }
+          />
+        )}
+        onItemSeen={onItemSeen}
+        refreshing={isPTRing}
+        onRefresh={() => void onRefresh()}
+        onEndReached={() => void onEndReached()}
+        onEndReachedThreshold={4}
+        ListHeaderComponent={<LiveNowRow livestreams={data.livestreams} />}
+        ListEmptyComponent={<EmptyState />}
+        ListFooterComponent={
+          <ListFooter
+            isFetchingNextPage={isFetchingNextPage}
+            hasNextPage={hasNextPage}
+            error={isError ? cleanError(error) : undefined}
+            onRetry={() => fetchNextPage()}
+          />
+        }
+        sideBorders={false}
+        // The default of 21 keeps about 10 screens of heavy cards mounted each way.
+        windowSize={9}
+      />
+    </GalleryViewerScope>
   )
+}
+
+/**
+ * The galleries the viewer can page through, in feed order: each card's own
+ * gallery, those listed below it in an actor group, and recommended ones.
+ * Blurred ones are left out, so the viewer never shows them past their blur.
+ */
+function getGalleries(rows: ActivityFeedRow[]) {
+  const galleries: app.bsky.embed.external.ViewGallery[] = []
+  const seen = new Set<string>()
+  function add(content: AtmosphereContent, blur: boolean) {
+    if (content.type !== 'gallery' || blur || seen.has(content.view.uri)) {
+      return
+    }
+    seen.add(content.view.uri)
+    galleries.push(content.view)
+  }
+  for (const row of rows) {
+    if (row.kind === 'recommended') {
+      add(row.item.content, row.item.moderation.blur)
+    } else if (row.kind === 'activity' && row.row.kind === 'card') {
+      const card = row.row
+      add(card.content, card.moderation.blur)
+      // The first group item is the card itself.
+      for (const item of card.groupItems?.slice(1, 1 + GROUP_LIST_ITEMS) ??
+        []) {
+        add(item.content, item.moderation.blur)
+      }
+    }
+  }
+  return galleries
 }
 
 function ActivityFeedItem({
   row,
   position,
   previous,
+  edgeToEdge,
   feedback,
   onPressSeeMoreApps,
 }: {
@@ -181,6 +229,7 @@ function ActivityFeedItem({
   position: number
   /** The row above, if any. */
   previous: ActivityFeedRow | undefined
+  edgeToEdge: boolean
   feedback: AtmosphereFeedback | undefined
   onPressSeeMoreApps?: () => void
 }) {
@@ -189,7 +238,14 @@ function ActivityFeedItem({
 
   switch (row.kind) {
     case 'activity':
-      return <ActivityRow row={row.row} position={position} divider={false} />
+      return (
+        <ActivityRow
+          row={row.row}
+          position={position}
+          divider={false}
+          edgeToEdge={edgeToEdge}
+        />
+      )
     case 'recommended':
       return (
         <RecommendedRow
@@ -197,6 +253,7 @@ function ActivityFeedItem({
           eyebrow={row.eyebrow}
           position={position}
           feedback={feedback}
+          edgeToEdge={edgeToEdge}
         />
       )
     case 'recommendedHeader':
@@ -236,32 +293,48 @@ function RecommendedRow({
   eyebrow,
   position,
   feedback,
+  edgeToEdge,
 }: {
   item: RecommendedItem
+  /** Mixed into activity, so it says it's a recommendation and why. */
   eyebrow: boolean
   position: number
   feedback: AtmosphereFeedback | undefined
+  edgeToEdge: boolean
 }) {
+  const t = useTheme()
   const {content, moderation, feedContext} = item
   return (
-    <View
-      testID="activityFeedRecommendedRow"
-      style={[a.gap_md, a.px_lg, a.py_md]}>
-      {eyebrow && (
-        <RecommendedEyebrow
-          contentType={content.type}
-          feedContext={feedContext}
-        />
-      )}
-      <ActivityContentHider moderation={moderation}>
-        <AtmosphereContentItem
-          item={getRecommendedMetricContext(item, eyebrow, position)}>
-          <AtmosphereFeedbackProvider value={feedback}>
-            <ActivityContentCard content={content} />
-          </AtmosphereFeedbackProvider>
-        </AtmosphereContentItem>
-      </ActivityContentHider>
-    </View>
+    <AtmosphereContentItem
+      item={getRecommendedMetricContext(item, eyebrow, position)}>
+      <AtmosphereFeedbackProvider value={feedback}>
+        <View
+          testID="activityFeedRecommendedRow"
+          style={
+            edgeToEdge
+              ? [a.border_b, t.atoms.border_contrast_low]
+              : [a.gap_md, a.px_lg, a.py_md]
+          }>
+          {eyebrow && (
+            <View style={edgeToEdge && EDGE_HEADER_STYLE}>
+              <RecommendationHeader
+                contentType={content.type}
+                feedContext={feedContext}
+                menu={<ActivityContentMenu content={content} />}
+              />
+            </View>
+          )}
+          <ActivityContentHider moderation={moderation}>
+            <ActivityContentCard
+              content={content}
+              imagePriority={getImagePriority(position)}
+              edgeToEdge={edgeToEdge}
+              underHeader={eyebrow ? 'recommendation' : undefined}
+            />
+          </ActivityContentHider>
+        </View>
+      </AtmosphereFeedbackProvider>
+    </AtmosphereContentItem>
   )
 }
 

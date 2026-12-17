@@ -2,57 +2,72 @@ import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useInterestsDisplayNames} from '#/lib/interests'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, useTheme, utils} from '#/alf'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {Sparkle_Stroke2_Corner0_Rounded_Filled as SparkleIcon} from '#/components/icons/Sparkle'
 import {Text} from '#/components/Typography'
 
-/** Labels a mixed-in recommendation, without exposing unknown server values. */
-export function RecommendedEyebrow({
+/**
+ * A recommendation's header, laid out like an activity header: a sparkle
+ * where the avatar goes, what it is, then why it was picked.
+ */
+export function RecommendationHeader({
   contentType,
   feedContext,
+  menu,
 }: {
   contentType: AtmosphereContent['type']
   feedContext?: string
+  /** The card's menu, at the end of the header. */
+  menu?: React.ReactNode
 }) {
   const t = useTheme()
   const reason = useRecommendationReason(feedContext)
-
   return (
+    // Both lines are kept to one line, so the icon and menu can center on them.
     <View
-      testID="recommendedEyebrow"
-      // The icon is about one line tall, so it sits on the first line if the text wraps.
-      style={[a.flex_row, a.align_start, a.gap_xs]}>
-      <SparkleIcon size="sm" style={{color: t.palette.primary_500}} />
-      <Text
+      testID="recommendationHeader"
+      style={[a.flex_row, a.align_center, a.gap_md]}>
+      <View
         style={[
-          a.flex_1,
-          a.text_sm,
-          a.leading_snug,
-          t.atoms.text_contrast_medium,
+          a.align_center,
+          a.justify_center,
+          a.rounded_full,
+          {
+            width: 32,
+            height: 32,
+            backgroundColor: utils.alpha(t.palette.primary_500, 0.12),
+          },
         ]}>
-        <Text style={[a.text_sm, a.font_semi_bold, a.leading_snug]}>
+        <SparkleIcon size="sm" style={{color: t.palette.primary_500}} />
+      </View>
+      <View style={[a.flex_1]}>
+        <Text
+          numberOfLines={1}
+          style={[a.text_sm, a.leading_snug, a.font_semi_bold, t.atoms.text]}>
           {contentType === 'article' ? (
-            <Trans comment="Eyebrow introducing an individual article recommendation in the Activity feed, optionally followed by a reason.">
+            <Trans comment="Header above an article recommended in the Activity feed, followed by why it was picked.">
               Recommended article
             </Trans>
           ) : contentType === 'gallery' ? (
-            <Trans comment="Eyebrow introducing an individual photo gallery recommendation in the Activity feed, optionally followed by a reason.">
+            <Trans comment="Header above a photo gallery recommended in the Activity feed, followed by why it was picked.">
               Recommended gallery
             </Trans>
           ) : (
-            <Trans comment="Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.">
+            <Trans comment="Header above a recommendation in the Activity feed, followed by why it was picked.">
               Recommended for you
             </Trans>
           )}
         </Text>
         {reason && (
-          <>
-            {' \u00b7 '}
+          <Text
+            numberOfLines={1}
+            style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
             {reason}
-          </>
+          </Text>
         )}
-      </Text>
+      </View>
+      {menu}
     </View>
   )
 }
@@ -68,7 +83,7 @@ function useRecommendationReason(feedContext: string | undefined) {
       return l({
         message: 'Based on people you follow',
         comment:
-          'Recommendation reason in the Activity feed: the content was posted by someone the viewer follows.',
+          'Recommendation reason: the content was posted by someone the viewer follows.',
       })
     case 'atmosphere_friends':
       return l({

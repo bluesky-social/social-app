@@ -55,22 +55,22 @@ jest.mock('#/components/moderation/ContentHider', () => {
       createElement(View, {...props, testID: 'contentHider'}),
   }
 })
-jest.mock('#/components/atmosphere/StandardSite/Document', () => {
+jest.mock('#/components/atmosphere/StandardSite/DocumentCover', () => {
   const {View} =
     jest.requireActual<typeof import('react-native')>('react-native')
   const {createElement} = jest.requireActual<typeof import('react')>('react')
   return {
-    Document: (props: object) =>
-      createElement(View, {...props, testID: 'document'}),
+    DocumentCover: (props: object) =>
+      createElement(View, {...props, testID: 'documentCover'}),
   }
 })
-jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => {
+jest.mock('#/components/atmosphere/StandardSite/PublicationCover', () => {
   const {View} =
     jest.requireActual<typeof import('react-native')>('react-native')
   const {createElement} = jest.requireActual<typeof import('react')>('react')
   return {
-    PublicationCard: (props: object) =>
-      createElement(View, {...props, testID: 'publicationCard'}),
+    PublicationCover: (props: object) =>
+      createElement(View, {...props, testID: 'publicationCover'}),
   }
 })
 jest.mock('#/components/atmosphere/PhotoCard', () => {
@@ -209,8 +209,8 @@ beforeEach(() => {
 })
 
 it.each([
-  {data: article, testID: 'document'},
-  {data: publication, testID: 'publicationCard'},
+  {data: article, testID: 'documentCover'},
+  {data: publication, testID: 'publicationCover'},
   {data: gallery, testID: 'photoCard'},
 ])(
   'renders $testID from hydrated data and forwards open/style props',
@@ -230,16 +230,16 @@ it.each([
 )
 
 it.each([
-  {image: 'cover', link: `${external.uri}/l-quote/1_0-1_20`, expected: 'thumb'},
+  {image: 'cover', link: `${external.uri}/l-quote/1_0-1_20`, expected: 'cover'},
   {
     image: undefined,
     link: `${external.uri}/l-quote/1_0-1_20`,
-    expected: 'thumb',
+    expected: undefined,
   },
   {image: 'cover', link: external.uri, expected: 'cover'},
   {image: undefined, link: external.uri, expected: undefined},
 ] as const)(
-  'uses the $expected image for an article (image: $image, link: $link)',
+  'never uses the link preview image for an article (image: $image, link: $link)',
   ({image, link, expected}) => {
     const thumb = 'https://cdn.test/thumb.jpg'
     const cover = 'https://owner.test/cover.jpg'
@@ -251,7 +251,7 @@ it.each([
         }}
       />,
     )
-    expect(screen.getByTestId('document').props.view).toEqual(
+    expect(screen.getByTestId('documentCover').props.view).toEqual(
       expect.objectContaining({image: expected && {thumb, cover}[expected]}),
     )
   },
@@ -273,7 +273,7 @@ it.each([false, true])(
     expect(
       screen.getByTestId(atProvider ? 'atCard' : 'standardSiteEmbed'),
     ).toBeTruthy()
-    expect(screen.queryByTestId('document')).toBeNull()
+    expect(screen.queryByTestId('documentCover')).toBeNull()
   },
 )
 
@@ -303,7 +303,7 @@ it.each(Object.values(PostEmbedViewContext))(
     render(
       <Embed embed={embed(article)} viewContext={viewContext} isWithinQuote />,
     )
-    expect(screen.getByTestId('document')).toBeTruthy()
+    expect(screen.getByTestId('documentCover')).toBeTruthy()
   },
 )
 
@@ -324,7 +324,7 @@ it('renders hydrated media alongside a quoted record', () => {
       }}
     />,
   )
-  expect(screen.getByTestId('document')).toBeTruthy()
+  expect(screen.getByTestId('documentCover')).toBeTruthy()
   expect(screen.getByText('Deleted')).toBeTruthy()
 })
 

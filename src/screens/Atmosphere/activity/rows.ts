@@ -10,7 +10,6 @@ import {
   isActorHidden,
   isModerationHidden,
 } from '#/components/atmosphere/moderation'
-import {withPostLinkThumb} from '#/components/atmosphere/StandardSite/utils'
 import {app, place, site, social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {moderateActivity} from './moderation'
@@ -249,12 +248,11 @@ function toCardRow(
     return {kind: 'warning', key, reason: 'unsupported-entry'}
   }
   if (!actor) return {kind: 'warning', key, reason: 'missing-actor'}
-  const viewContent = toContent(collection, subject.view)
-  if (!viewContent) {
+  const content = toContent(collection, subject.view)
+  if (!content) {
     return {kind: 'warning', key, reason: 'unexpected-content'}
   }
-  const {content, imagePost} = withPostImage(viewContent, subject)
-  const moderation = moderateActivity(content, actor, moderationOpts, imagePost)
+  const moderation = moderateActivity(content, actor, moderationOpts)
   if (isModerationHidden(moderation)) return undefined
   return {
     kind: 'card',
@@ -266,27 +264,6 @@ function toCardRow(
     moderation,
     ...rest,
   }
-}
-
-/**
- * Articles shared via a quote link can borrow the link card image from their
- * linked Bluesky post, if that card points at this document (see
- * `withPostLinkThumb`). The post is returned so its media moderation applies
- * to the borrowed image.
- */
-function withPostImage(
-  content: AtmosphereContent,
-  {ref, bskyPostView}: Subject,
-): {content: AtmosphereContent; imagePost?: app.bsky.feed.defs.PostView} {
-  if (content.type !== 'article') return {content}
-  const embed = bskyPostView?.embed
-  if (!bsky.isType(app.bsky.embed.external.view, embed)) return {content}
-  if (!embed.external.associatedRefs?.some(({uri}) => uri === ref.uri)) {
-    return {content}
-  }
-  const view = withPostLinkThumb(content.view, embed.external)
-  if (view === content.view) return {content}
-  return {content: {...content, view}, imagePost: bskyPostView}
 }
 
 /** The content each collection's activities target. */

@@ -142,6 +142,19 @@ export function LINK_FAVICON_PROXY() {
   return IS_DEV ? STAGING_LINK_FAVICON_PROXY : PROD_LINK_FAVICON_PROXY
 }
 
+export const STAGING_LINK_IMAGE_PROXY =
+  'https://cardyb.staging.bsky.dev/v1/image?url='
+
+export const PROD_LINK_IMAGE_PROXY = 'https://cardyb.bsky.app/v1/image?url='
+
+/**
+ * Serves an image with CORS headers, so a web page can read its pixels when
+ * the image's own host doesn't allow that.
+ */
+export function LINK_IMAGE_PROXY() {
+  return IS_DEV ? STAGING_LINK_IMAGE_PROXY : PROD_LINK_IMAGE_PROXY
+}
+
 export const STATUS_PAGE_URL = 'https://status.bsky.app/'
 
 // Hitslop constants
