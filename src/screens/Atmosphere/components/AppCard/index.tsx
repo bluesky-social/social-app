@@ -21,10 +21,10 @@ import {AppFollowers} from './AppCardParts'
 import {useAtmosphereAppCategories} from './appCategories'
 import {AppDialog} from './AppDialog'
 
-const LOGO_SIZE = 66
+const LOGO_SIZE = 60
 const LOGO_SHADOW = '0 2px 8px rgba(0, 0, 0, 0.3)'
 /** Also the featured apps skeleton's height. */
-export const APP_CARD_MIN_HEIGHT = 340
+export const APP_CARD_MIN_HEIGHT = 320
 /** The card's width in a carousel. */
 export const APP_CARD_WIDTH = 340
 /**
@@ -264,7 +264,12 @@ export function AppCard({
                 <Text
                   emoji
                   numberOfLines={3}
-                  style={[a.text_sm, a.leading_snug, t.atoms.text]}>
+                  style={[
+                    a.text_sm,
+                    a.leading_snug,
+                    t.atoms.text,
+                    {minHeight: 60},
+                  ]}>
                   {app.description}
                 </Text>
               ) : undefined}
