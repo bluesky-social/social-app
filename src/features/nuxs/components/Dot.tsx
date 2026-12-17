@@ -3,19 +3,20 @@ import {View, type ViewStyle} from 'react-native'
 import {atoms as a, useTheme} from '#/alf'
 
 /**
- * The little blue dot used to nudge a user towards a certain feature. The dot
- * is absolutely positioned, and is intended to be configured by passing in
- * positional styles via `top`, `bottom`, `left`, and `right` props.
+ * The little blue dot used to nudge a user towards a certain feature. Use
+ * `inline` to place it in the surrounding layout. By default it is absolutely
+ * positioned via the `top`, `bottom`, `left`, and `right` props.
  */
 export function Dot({
   top,
   bottom,
   left,
   right,
-}: Pick<ViewStyle, 'top' | 'bottom' | 'left' | 'right'>) {
+  inline = false,
+}: Pick<ViewStyle, 'top' | 'bottom' | 'left' | 'right'> & {inline?: boolean}) {
   const t = useTheme()
   return (
-    <View style={[a.absolute, {top, bottom, left, right}]}>
+    <View style={!inline && [a.absolute, {top, bottom, left, right}]}>
       <View
         style={[
           a.rounded_full,
