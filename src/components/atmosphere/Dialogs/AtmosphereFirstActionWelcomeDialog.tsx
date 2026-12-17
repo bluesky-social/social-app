@@ -121,13 +121,13 @@ function WelcomeContent({
   let savedText: string
   switch (subject.kind) {
     case 'recommend':
-      savedText = l`Your recommendation is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone.`
+      savedText = l`Your recommendation is saved to your account, not to Bluesky. Other apps can see it too, and use it to power user experiences for everyone.`
       break
     case 'favorite':
-      savedText = l`Your favorite is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone.`
+      savedText = l`Your favorite is saved to your account, not to Bluesky. Other apps can see it too, and use it to power user experiences for everyone.`
       break
     case 'subscribe':
-      savedText = l`Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone.`
+      savedText = l`Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power user experiences for everyone.`
       break
   }
 

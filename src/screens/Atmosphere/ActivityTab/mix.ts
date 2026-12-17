@@ -14,10 +14,16 @@ export type RecommendedItem = {
   moderation: ModerationUI
 }
 
-/** Fewest activity rows before each mixed-in recommendation. */
-const MIN_RECOMMENDATION_GAP = 3
-/** Most activity rows before each mixed-in recommendation. */
-const MAX_RECOMMENDATION_GAP = 10
+/**
+ * How many activity rows go before each mixed-in recommendation, by how many
+ * distinct people did the activity so far. Activity from only a few people
+ * repeats itself, so it gets recommendations more often.
+ */
+const RECOMMENDATION_GAPS: {maxActors: number; min: number; max: number}[] = [
+  {maxActors: 3, min: 1, max: 3},
+  {maxActors: 10, min: 3, max: 6},
+  {maxActors: Infinity, min: 8, max: 12},
+]
 /** Content rows before the first interstitial. Headers don't count. */
 const FIRST_INTERSTITIAL_AFTER = 2
 /** Content rows between interstitials after the first. */
@@ -57,12 +63,14 @@ export type ActivityFeedRow =
 
 /**
  * Mixes recommendations, and later interstitials, into the activity timeline.
- * Activity keeps its time order, with a recommendation after a random 3 to 10
- * rows. Once activity runs out, the rest of the recommendations follow under a
- * header, so a viewer with little or no activity still gets a feed.
+ * Activity keeps its time order, with a recommendation after a random number
+ * of rows, fewer when the activity so far comes from fewer people (see
+ * `RECOMMENDATION_GAPS`). Once activity runs out, the rest of the
+ * recommendations follow under a header, so a viewer with little or no
+ * activity still gets a feed.
  *
- * Each page's rows depend only on the pages before it, so loading another
- * page appends rows without moving any already shown.
+ * Each page's rows depend only on it and the pages before it, so loading
+ * another page appends rows without moving any already shown.
  */
 export function mixActivityFeed({
   activityPages,
@@ -94,10 +102,19 @@ export function mixActivityFeed({
   let interstitialsDue = 0
   let activitySinceRecommendation = 0
   let rowCount = 0
-  const nextGap = () =>
-    MIN_RECOMMENDATION_GAP +
-    Math.floor(random() * (MAX_RECOMMENDATION_GAP - MIN_RECOMMENDATION_GAP + 1))
-  let recommendationGap = nextGap()
+  /**
+   * Distinct people who did the activity, through the current page. Counted a
+   * page at a time, so the top of the feed isn't judged on its first row.
+   */
+  const actors = new Set<string>()
+  const nextGap = () => {
+    const {min, max} = RECOMMENDATION_GAPS.find(
+      ({maxActors}) => actors.size <= maxActors,
+    )!
+    return min + Math.floor(random() * (max - min + 1))
+  }
+  /** Drawn once the first page's actors are counted. */
+  let recommendationGap: number | undefined
 
   const takeRecommendation = () => {
     while (nextRecommendation < recommendations.length) {
@@ -108,8 +125,12 @@ export function mixActivityFeed({
 
   const pages = activityPages.map((activityRows, pageIndex) => {
     for (const row of activityRows) {
-      if (row.kind === 'card') shownUris.add(row.content.view.uri)
+      if (row.kind !== 'card') continue
+      shownUris.add(row.content.view.uri)
+      for (const actor of row.actors) actors.add(actor.did)
     }
+    // A gap already underway keeps its length; the next one uses the new count.
+    recommendationGap ??= nextGap()
 
     const rows: ActivityFeedRow[] = []
     /**

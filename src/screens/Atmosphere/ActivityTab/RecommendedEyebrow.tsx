@@ -39,8 +39,21 @@ export function RecommendedEyebrow({
   )
 }
 
+/**
+ * Interest names are title-case labels, which read oddly mid-sentence in
+ * English, e.g. "your interest in Video Games". Acronyms like TV keep their
+ * case. Other languages keep the translation as is, since their casing rules
+ * differ, e.g. German capitalizes nouns.
+ */
+function toInlineInterest(name: string, locale: string) {
+  if (!/^en\b/.test(locale)) return name
+  return name.replace(/\S+/g, word =>
+    word === word.toUpperCase() ? word : word.toLowerCase(),
+  )
+}
+
 function useRecommendationReason(feedContext: string | undefined) {
-  const {t: l} = useLingui()
+  const {t: l, i18n} = useLingui()
   const interests = useInterestsDisplayNames()
   // The server's content language does not control the topic label's language.
   const [source, , topicKey] = feedContext?.split(':') ?? []
@@ -73,13 +86,13 @@ function useRecommendationReason(feedContext: string | undefined) {
     case 'standard_site_topics': {
       const topic =
         topicKey && Object.hasOwn(interests, topicKey)
-          ? interests[topicKey]
+          ? toInlineInterest(interests[topicKey], i18n.locale)
           : undefined
       return topic
         ? l({
             message: `Based on your interest in ${topic}`,
             comment:
-              'Recommendation reason. The topic is an already translated interest name, such as Photography or Video Games.',
+              'Recommendation reason. The topic is an already translated interest name, such as Photography or Video Games, lowercased in English.',
           })
         : l({
             message: 'Based on your interests',
