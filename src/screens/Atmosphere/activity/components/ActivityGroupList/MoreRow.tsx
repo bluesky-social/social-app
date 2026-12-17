@@ -32,10 +32,13 @@ const IMAGE_RING = 2
  */
 export function MoreRow({
   row,
+  position,
   uris,
   items,
 }: {
   row: ActivityCardRow
+  /** The group's position in its list. */
+  position: number
   /** Every subject the row opens. Only some are hydrated, as `items`. */
   uris: string[]
   /** The drawable items the row stands for, which it can show and name. */
@@ -128,7 +131,8 @@ export function MoreRow({
           ax.metric('atmosphere:activity:viewAll', {
             ...metricContext,
             subjectCount: count,
-            collection: row.collection,
+            position,
+            activityCollection: row.collection,
             source: 'moreRow',
           })
         }}

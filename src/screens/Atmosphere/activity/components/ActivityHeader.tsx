@@ -28,7 +28,14 @@ const AVATAR_SIZE = 32
 const STACK_OVERLAP = AVATAR_SIZE / 3
 const STACK_RING = 1
 
-export function ActivityHeader({row}: {row: ActivityCardRow}) {
+export function ActivityHeader({
+  row,
+  position,
+}: {
+  row: ActivityCardRow
+  /** The row's position in its list. */
+  position: number
+}) {
   const t = useTheme()
   const moderationOpts = useModerationOpts()
   const logProfilePress = useLogProfilePress('activityHeader')
@@ -61,6 +68,7 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
           style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
           <ActivitySentence
             row={row}
+            position={position}
             actor={<ActorName actor={actor} />}
             secondActor={
               secondActor ? <ActorName actor={secondActor} /> : undefined

@@ -16,10 +16,13 @@ import {type ActivityCardRow} from '../rows'
  */
 export function ActivitySentence({
   row,
+  position,
   actor,
   secondActor,
 }: {
   row: ActivityCardRow
+  /** The row's position in its list. */
+  position: number
   /** The rendered actor name, linked to their profile. */
   actor: React.ReactNode
   /** A second actor to name in a subject group, rendered like `actor`. */
@@ -34,7 +37,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} published{' '}
-          <ContentCount row={row}>
+          <ContentCount row={row} position={position}>
             <Plural value={count} one="# article" other="# articles" />
           </ContentCount>
         </Trans>
@@ -67,7 +70,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} recommended{' '}
-          <ContentCount row={row}>
+          <ContentCount row={row} position={position}>
             <Plural value={count} one="# article" other="# articles" />
           </ContentCount>
         </Trans>
@@ -100,7 +103,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} subscribed to{' '}
-          <ContentCount row={row}>
+          <ContentCount row={row} position={position}>
             <Plural value={count} one="# publication" other="# publications" />
           </ContentCount>
         </Trans>
@@ -112,7 +115,7 @@ export function ActivitySentence({
       return count > 1 ? (
         <Trans>
           {actor} posted{' '}
-          <ContentCount row={row}>
+          <ContentCount row={row} position={position}>
             <Plural value={count} one="# gallery" other="# galleries" />
           </ContentCount>
         </Trans>
@@ -132,9 +135,11 @@ export function ActivitySentence({
  */
 function ContentCount({
   row,
+  position,
   children,
 }: {
   row: ActivityCardRow
+  position: number
   children: React.ReactNode
 }) {
   const {t: l} = useLingui()
@@ -157,7 +162,8 @@ function ContentCount({
         ax.metric('atmosphere:activity:viewAll', {
           ...metricContext,
           subjectCount: subjectUris.length,
-          collection: row.collection,
+          position,
+          activityCollection: row.collection,
           source: 'sentence',
         })
       }}

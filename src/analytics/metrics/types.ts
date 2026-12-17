@@ -1803,7 +1803,10 @@ export type Events = {
   'atmosphere:activity:viewAll': AtmosphereMetricContext & {
     /** How many items the list opens. */
     subjectCount: number
-    collection: string
+    /** The group's 0-based position in its list, as on its cards. */
+    position: number
+    /** The collection (record NSID) of the group's activity. */
+    activityCollection: string
     /**
      * - `sentence`: the count in the header sentence, e.g. "8 articles",
      *   which opens every item in the group.

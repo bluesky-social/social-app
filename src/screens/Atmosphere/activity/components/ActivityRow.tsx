@@ -73,7 +73,7 @@ function ActivityCard({
 }) {
   return (
     <>
-      <ActivityHeader row={row} />
+      <ActivityHeader row={row} position={position} />
       <ActivityContentHider moderation={row.moderation}>
         <AtmosphereContentItem
           item={getActivityCardMetric(

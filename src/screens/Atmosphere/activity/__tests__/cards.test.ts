@@ -59,6 +59,20 @@ describe('getActivityImpressions', () => {
     )
   })
 
+  it('gives every card the size of the group’s “more” row, if any', () => {
+    const moreCounts = (row: ActivityCardRow) =>
+      getActivityImpressions(row, 0).map(
+        impression => impression.activityGroupMoreCount,
+      )
+    // The lead, one compact card, and a row for the other two.
+    expect(moreCounts(galleryGroup(4))).toEqual([2, 2])
+    expect(moreCounts(galleryGroup(3))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ])
+  })
+
   it('leaves out blurred cards', () => {
     const row = galleryGroup(3)
     const blurred = {

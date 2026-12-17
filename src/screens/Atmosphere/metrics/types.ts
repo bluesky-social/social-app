@@ -77,19 +77,25 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
    * Activity only: the collection (record NSID) of the activity that got the
    * content shown, e.g. a recommend, which can differ from `collection`.
    */
-  activityReferrerCollection?: string
+  activityCollection?: string
   /**
    * Activity only: one activity, one actor's activities on several records
    * (`actorGroup`), or several actors' activity on one record
    * (`subjectGroup`).
    */
-  activityReferrerGrouping?: 'single' | 'actorGroup' | 'subjectGroup'
+  activityGrouping?: 'single' | 'actorGroup' | 'subjectGroup'
   /**
    * Actor groups only: 0-based, among the group's cards. 0 is the lead card,
    * and the rest are the compact cards below it. Cards in one group share
    * `position`.
    */
   activityGroupPosition?: number
+  /**
+   * Actor groups only: how many items the "N more" row below the group's
+   * cards stands for, the same on every card in the group. Unset when the
+   * group has no row.
+   */
+  activityGroupMoreCount?: number
   /**
    * Activity tab recommendations only, so it's unset on activity: `mixed`
    * when mixed into activity, or `tail` when filling the feed after activity

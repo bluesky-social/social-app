@@ -6,7 +6,8 @@ import {type ActivityCardRow} from './rows'
 /**
  * Metrics for one of an activity row's cards. In an actor group,
  * `activityGroupPosition` is 0 for the lead card and counts up through the
- * compact cards below it.
+ * compact cards below it, and `activityGroupMoreCount` is the size of the
+ * "more" row, if any.
  */
 export function getActivityCardMetric(
   row: ActivityCardRow,
@@ -16,9 +17,10 @@ export function getActivityCardMetric(
 ) {
   return getContentMetricContextProps(content.type, content.view, {
     position,
-    activityReferrerCollection: row.collection,
-    activityReferrerGrouping: row.grouping,
+    activityCollection: row.collection,
+    activityGrouping: row.grouping,
     activityGroupPosition,
+    activityGroupMoreCount: getActivityGroupLayout(row)?.more?.uris.length,
   })
 }
 

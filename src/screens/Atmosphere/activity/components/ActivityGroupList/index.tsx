@@ -46,7 +46,12 @@ export function ActivityGroupList({
         </ActivityContentHider>
       ))}
       {layout.more && (
-        <MoreRow row={row} uris={layout.more.uris} items={layout.more.items} />
+        <MoreRow
+          row={row}
+          position={position}
+          uris={layout.more.uris}
+          items={layout.more.items}
+        />
       )}
     </View>
   )

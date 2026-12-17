@@ -366,7 +366,8 @@ describe('ActivityRow', () => {
         tab: 'combined',
         surface: 'tab',
         subjectCount: 3,
-        collection,
+        position: 0,
+        activityCollection: collection,
         source: 'sentence',
       })
     })

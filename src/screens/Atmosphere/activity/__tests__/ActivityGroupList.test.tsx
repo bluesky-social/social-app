@@ -239,7 +239,8 @@ describe('ActivityGroupList', () => {
       tab: 'combined',
       surface: 'tab',
       subjectCount: 4,
-      collection: NSID.subscription,
+      position: 0,
+      activityCollection: NSID.subscription,
       source: 'moreRow',
     })
   })
