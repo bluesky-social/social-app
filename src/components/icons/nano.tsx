@@ -167,8 +167,8 @@ export function withNanoGlyph(
       testID,
       gradient,
       /*
-       * Only the SVG needs this, on web. The glyph is always hidden from
-       * screen readers, see its accessibilityLabel below.
+       * Only the SVG needs this, on web. nano-icons (1.1.0+) hides an
+       * unlabelled glyph from screen readers by default.
        */
       'aria-hidden': _ariaHidden,
       ...rest
