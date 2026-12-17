@@ -22,6 +22,23 @@ const link = {
   thumb: undefined,
 } as unknown as ResolvedLink
 
+/** A post (author) or feed (creator) record whose owner has `viewer` state. */
+function recordLink({
+  kind,
+  viewer,
+}: {
+  kind: 'post' | 'feed'
+  viewer: object
+}): ResolvedLink {
+  const owner = {did: 'did:plc:owner', handle: 'owner.test', viewer}
+  return {
+    type: 'record',
+    kind,
+    record: {uri: `at://did:plc:owner/${kind}/1`, cid: 'cid'},
+    view: kind === 'post' ? {author: owner} : {creator: owner},
+  } as unknown as ResolvedLink
+}
+
 function deferred<T>() {
   let resolve!: (value: T) => void
   let reject!: (cause: unknown) => void
@@ -63,6 +80,38 @@ describe('createLinkResolver', () => {
       retryable: false,
       cause,
     })
+  })
+
+  const blocks = [
+    {blocking: 'at://did:plc:viewer/app.bsky.graph.block/1'},
+    {blockedBy: true},
+    {blockingByList: {uri: 'at://did:plc:viewer/app.bsky.graph.list/1'}},
+  ]
+
+  test.each(blocks)(
+    'a post by a blocked author is a permanent failure: %o',
+    async viewer => {
+      const {attempts, resolver} = setup()
+      const result = resolver.resolve({key: 'a', uri: 'x'})
+      attempts[0].resolve(recordLink({kind: 'post', viewer}))
+      expect(await result).toMatchObject({
+        ok: false,
+        code: 'blocked-author',
+        retryable: false,
+      })
+    },
+  )
+
+  test('an unblocked post and a feed by a blocked creator still resolve', async () => {
+    const {attempts, resolver} = setup()
+    const post = recordLink({kind: 'post', viewer: {blockedBy: false}})
+    const feed = recordLink({kind: 'feed', viewer: {blocking: 'at://x'}})
+    const postResult = resolver.resolve({key: 'a', uri: 'x'})
+    const feedResult = resolver.resolve({key: 'b', uri: 'y'})
+    attempts[0].resolve(post)
+    attempts[1].resolve(feed)
+    expect(await postResult).toEqual({ok: true, link: post})
+    expect(await feedResult).toEqual({ok: true, link: feed})
   })
 
   test('any other rejection is a retryable unknown failure', async () => {

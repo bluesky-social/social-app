@@ -19,12 +19,16 @@ import {
   type ResolvedLink,
   type resolveLink,
 } from '#/lib/api/resolve'
+import {type ComposerOnError} from '#/components/ComposerV2/errors'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   manualUploadWorkers,
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
-import {type AddMediaInput} from '#/components/ComposerV2/store/types'
+import {
+  type AddMediaInput,
+  type ThreadStoreInitialState,
+} from '#/components/ComposerV2/store/types'
 import {classifyUriTarget} from '#/components/ComposerV2/store/utils/classifyUriTarget'
 import {type Gif} from '#/features/gifPicker/types'
 import {type app} from '#/lexicons'
@@ -129,11 +133,19 @@ afterEach(() => {
   jest.useRealTimers()
 })
 
-function makeStore() {
+function makeStore({
+  initialState,
+  onError,
+}: {
+  initialState?: ThreadStoreInitialState
+  onError?: ComposerOnError
+} = {}) {
   let i = 0
   return createThreadStore({
     defaultLanguages: [],
     ...testUploadRuntime,
+    initialState,
+    onError,
     resolvers,
     __createId: () => `id-${++i}`,
     __resolveLink: mockResolveLink,
@@ -672,6 +684,71 @@ describe('direct record insertion', () => {
     store.actions.retryAttachment(root, 'record')
     expect(store.getState()).toBe(before)
     expect(mockResolveLink).toHaveBeenCalledTimes(1)
+  })
+
+  describe('blocked quotes', () => {
+    const blockedPost = {
+      ...postLink,
+      view: {
+        ...postLink.view,
+        author: {viewer: {blocking: 'at://did:plc:viewer/block/1'}},
+      } as unknown as app.bsky.feed.defs.PostView,
+    }
+    const {type: _type, ...blockedValue} = blockedPost
+    const failed = {
+      state: 'failed',
+      uri: postLink.record.uri,
+      code: 'blocked-author',
+      retryable: false,
+    } as const
+    const event = {
+      source: 'uri-resolution',
+      code: 'blocked-author',
+      slot: 'record',
+      kind: 'validation',
+      recovery: 'edit',
+    } as const
+
+    test('a resolved URL fails without a retry and reports the code', async () => {
+      mockResolveLink.mockResolvedValue(blockedPost)
+      const onError = jest.fn<ComposerOnError>()
+      const store = makeStore({onError})
+      const root = rootId(store)
+      store.actions.addUri(root, POST_URL)
+      await flushLinks()
+      expect(store.getState().posts[root].attachments.record).toEqual({
+        ...failed,
+        uri: POST_URL,
+      })
+      expect(onError).toHaveBeenCalledWith(
+        {...event, postId: root},
+        expect.any(Error),
+      )
+      const before = store.getState()
+      store.actions.retryAttachment(root, 'record')
+      expect(store.getState()).toBe(before)
+    })
+
+    test('an explicit initial view fails at initialization', () => {
+      const onError = jest.fn<ComposerOnError>()
+      const store = makeStore({
+        initialState: {posts: [{attachments: {record: blockedValue}}]},
+        onError,
+      })
+      const root = rootId(store)
+      expect(store.getState().posts[root].attachments.record).toEqual(failed)
+      expect(onError).toHaveBeenCalledWith({...event, postId: root}, undefined)
+      expect(mockResolveLink).not.toHaveBeenCalled()
+    })
+
+    test('a directly attached view fails', () => {
+      const onError = jest.fn<ComposerOnError>()
+      const store = makeStore({onError})
+      const root = rootId(store)
+      store.actions.setRecordAttachment(root, blockedValue)
+      expect(store.getState().posts[root].attachments.record).toEqual(failed)
+      expect(onError).toHaveBeenCalledWith({...event, postId: root}, undefined)
+    })
   })
 
   test('retryAttachment does nothing after destroy', async () => {

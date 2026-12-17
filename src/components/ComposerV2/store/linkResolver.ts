@@ -11,9 +11,14 @@ import {
   type ResolvedLink,
   resolveLink,
 } from '#/lib/api/resolve'
+import {type app} from '#/lexicons'
 
-/** Embedding-disabled is permanent; unknown failures can be retried. */
-export type LinkResolutionFailureCode = 'embedding-disabled' | 'unknown'
+/**
+ * Embedding-disabled and blocked-author are permanent; unknown failures can be
+ * retried.
+ */
+export type LinkResolutionFailureCode =
+  'embedding-disabled' | 'blocked-author' | 'unknown'
 
 export type LinkResolution =
   | {ok: true; link: ResolvedLink}
@@ -21,9 +26,9 @@ export type LinkResolution =
       ok: false
       code: LinkResolutionFailureCode
       /**
-       * Whether the failure is worth retrying. Today only EmbeddingDisabledError
-       * is permanent (the author has forbidden quoting); anything else is a
-       * transient or unknown failure.
+       * Whether the failure is worth retrying. Embedding-disabled (the author
+       * has forbidden quoting) and blocked-author are permanent; anything else
+       * is a transient or unknown failure.
        */
       retryable: boolean
       /** The raw thrown value; untrusted, so keep it out of displayed state. */
@@ -41,6 +46,38 @@ export type LinkResolver = {
   cancel(args: {key: string}): void
   /** Drop everything; later resolve calls resolve to undefined. Idempotent. */
   destroy(): void
+}
+
+/**
+ * Whether a post cannot be quoted because the viewer blocks its author, is
+ * blocked by them, or blocks them through a list. Only posts are checked;
+ * feeds, lists, and starter packs by a blocked creator stay attachable.
+ */
+export function isBlockedQuote({
+  view,
+}: {
+  view: app.bsky.feed.defs.PostView | undefined
+}): boolean {
+  /* Appview responses skip schema validation, so tolerate missing fields. */
+  const viewer = view?.author?.viewer
+  return !!(viewer?.blocking || viewer?.blockedBy || viewer?.blockingByList)
+}
+
+/** Classify a successful `resolveLink` result, refusing blocked quotes. */
+function classifyResolved({link}: {link: ResolvedLink}): LinkResolution {
+  if (
+    link.type === 'record' &&
+    link.kind === 'post' &&
+    isBlockedQuote({view: link.view})
+  ) {
+    return {
+      ok: false,
+      code: 'blocked-author',
+      retryable: false,
+      cause: new Error('The quoted post author is blocked'),
+    }
+  }
+  return {ok: true, link}
 }
 
 /** Classify a thrown error from `resolveLink` into a failure result. */
@@ -76,7 +113,7 @@ export function createLinkResolver({
       }
       try {
         return resolve(resolvers, uri).then(
-          link => settle({ok: true, link}),
+          link => settle(classifyResolved({link})),
           cause => settle(classifyFailure({cause})),
         )
       } catch (cause) {

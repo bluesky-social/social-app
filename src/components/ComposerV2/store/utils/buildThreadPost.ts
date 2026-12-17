@@ -6,6 +6,7 @@ import {
   type ThreadPostInitialState,
 } from '#/components/ComposerV2/store/types'
 import {buildPostMediaItem} from '#/components/ComposerV2/store/utils/buildPostMediaItem'
+import {buildRecordAttachment} from '#/components/ComposerV2/store/utils/buildRecordAttachment'
 import {computePostMediaSelectionsRemaining} from '#/components/ComposerV2/store/utils/computePostMediaSelectionsRemaining'
 
 /** Build the first snapshot directly, without actions or background work. */
@@ -37,11 +38,7 @@ export function buildThreadPost({
         ? undefined
         : recordInput.kind === 'uri'
           ? {state: 'pending', uri: recordInput.uri}
-          : {
-              state: 'resolved',
-              ...recordInput,
-              record: {...recordInput.record},
-            },
+          : buildRecordAttachment({value: recordInput}),
       media,
     },
     ...computePostMediaSelectionsRemaining({media}),

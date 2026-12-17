@@ -19,6 +19,7 @@ import {
 import {
   createLinkResolver,
   type LinkResolution,
+  type LinkResolutionFailureCode,
 } from '#/components/ComposerV2/store/linkResolver'
 import {
   createMediaUploads,
@@ -27,6 +28,7 @@ import {
 import type * as types from '#/components/ComposerV2/store/types'
 import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads'
 import {buildPostMediaItem} from '#/components/ComposerV2/store/utils/buildPostMediaItem'
+import {buildRecordAttachment} from '#/components/ComposerV2/store/utils/buildRecordAttachment'
 import {buildThreadPost} from '#/components/ComposerV2/store/utils/buildThreadPost'
 import {
   buildThreadState,
@@ -997,21 +999,14 @@ export function createThreadStore({
         return s
       })
       if (!accepted) return
-      reportError(
-        {
-          source: 'uri-resolution',
-          code,
-          slot: target,
-          postId,
-          kind: unexpected
-            ? 'unexpected'
-            : retryable
-              ? 'operational'
-              : 'validation',
-          recovery: retryable ? 'retry' : 'edit',
-        },
+      reportResolutionFailure({
+        postId,
+        slot: target,
+        code,
+        retryable,
+        unexpected,
         cause,
-      )
+      })
     }
 
     const applyResolved = (link: ResolvedLink) => {
@@ -1063,21 +1058,63 @@ export function createThreadStore({
     })
   }
 
-  /** Direct insertion of a known record replaces only the record slot. */
+  /**
+   * Direct insertion of a known record replaces only the record slot. A quote
+   * of a blocked author lands as the resolver's permanent failure instead.
+   */
   function setRecordAttachment(
     postId: string,
     value: types.RecordAttachmentValue,
   ) {
     if (destroyed || !state.posts[postId]) return
     linkResolver.cancel({key: linkKey(postId, 'record')})
+    const record = buildRecordAttachment({value})
     mutateState(s => {
-      s.posts[postId] = replaceRecordAttachment(s.posts[postId], {
-        state: 'resolved',
-        ...value,
-      })
+      s.posts[postId] = replaceRecordAttachment(s.posts[postId], record)
       s.isDirty = true
       return s
     })
+    if (record.state === 'failed') {
+      reportResolutionFailure({
+        postId,
+        slot: 'record',
+        code: record.code,
+        retryable: record.retryable,
+      })
+    }
+  }
+
+  /** One `uri-resolution` report for a slot that just entered failed state. */
+  function reportResolutionFailure({
+    postId,
+    slot,
+    code,
+    retryable,
+    unexpected = false,
+    cause,
+  }: {
+    postId: string
+    slot: AttachmentSlot
+    code: LinkResolutionFailureCode
+    retryable: boolean
+    unexpected?: boolean
+    cause?: unknown
+  }) {
+    reportError(
+      {
+        source: 'uri-resolution',
+        code,
+        slot,
+        postId,
+        kind: unexpected
+          ? 'unexpected'
+          : retryable
+            ? 'operational'
+            : 'validation',
+        recovery: retryable ? 'retry' : 'edit',
+      },
+      cause,
+    )
   }
 
   function removeRecordAttachment(postId: string) {
@@ -1129,6 +1166,15 @@ export function createThreadStore({
       }
       for (const slot of ['record', 'media'] as const) {
         const attachment = post.attachments[slot]
+        /* Only a blocked explicit quote starts out failed. */
+        if (attachment?.state === 'failed') {
+          reportResolutionFailure({
+            postId,
+            slot,
+            code: attachment.code,
+            retryable: attachment.retryable,
+          })
+        }
         if (attachment?.state === 'pending') {
           applyResolution({
             postId,

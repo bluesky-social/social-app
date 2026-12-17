@@ -227,8 +227,9 @@ internals. Read the section for the area you are touching.
   completed, terminal, removed, or destroyed work.
 - `retryAttachment(postId, slot)` takes `'record'` or `'media'`. It re-resolves
   the slot's same URI only while that slot is a live, retryable failure (for
-  example, never after `embedding-disabled`, for a slot in any other state, or
-  after `destroy`). A late result from a superseded attempt is dropped.
+  example, never after `embedding-disabled` or `blocked-author`, for a slot in
+  any other state, or after `destroy`). A late result from a superseded attempt
+  is dropped.
 - User edits dirty the content; initialization, worker progress, URI completion,
   and retries do not.
 - `internalActions.applyUploadStatus` and `applyUploadFailure` are test seams
@@ -261,8 +262,16 @@ URI resolution runs through a store-independent resolver
 replacing or removing one slot cancels only its own work. A superseded or
 cancelled request resolves to nothing, so a stale result can neither overwrite
 current data nor resurrect a removed attachment. The resolver also classifies
-failures (permanent `embedding-disabled` versus retryable `unknown`); a
-synchronous resolver throw is treated like a rejection.
+failures (permanent `embedding-disabled` and `blocked-author` versus retryable
+`unknown`); a synchronous resolver throw is treated like a rejection.
+
+`blocked-author` applies to quoted posts only: the viewer blocks the author, is
+blocked by them, or blocks them through a list. Feeds, lists, and starter packs
+by a blocked creator still attach. Every path into the record slot gets the
+same check. The resolver refuses a resolved post, and an already-resolved post
+view (an initial `quote` or `setRecordAttachment`) becomes the same failed slot
+without a fetch. Each failure is reported as a `uri-resolution` event, and the
+planner refuses the failed slot like any other.
 
 Upload tasks are keyed by stable media ID, and the registered task object's
 identity is the stale-callback token. Register it before invoking a worker,
@@ -520,11 +529,20 @@ captions with a blank language or a repeated language (first wins) are dropped.
 - Detects at most one record and one media URL from initial facets. Explicit
   quote/local media wins over detected candidates; explicit image plus video is
   rejected. A quote can coexist with images, video, or an external card.
+- Quote precedence is `quote` (a resolved view), then `quoteUri` (an
+  unresolved `{kind: 'uri'}` record the store resolves), then a post URL
+  detected in the text. A quote that cannot be resolved stays in the record
+  slot as an error card; it is not dropped with a toast like the legacy
+  composer did.
+- Rejects an `editPost` intent with `unsupported-edit`, so an edit never
+  silently becomes a new post. Editing lives in `src/features/editPost`, and
+  the shell routes edit intents to its `EditPostComposer`.
 - Preserves a supplied quote strong ref/view without refetching. Image order,
   dimensions, and alt text survive. An intent video keeps its URI and
   dimensions; the worker resolves MIME type and duration.
 - Leaves `openGallery`, `onPost`, `onPostSuccess`, logging context, close
-  behavior, and auth/block checks with the shell caller.
+  behavior, and auth/block checks with the shell caller. The store refuses
+  quotes of blocked authors itself (`blocked-author`).
 - Retains a moderation-free reply parent preview (URI/CID, text, languages,
   author, optional embed). It does not fabricate a thread root or infer a reply
   from an embedded quote. New-composition gate defaults come from the caller's

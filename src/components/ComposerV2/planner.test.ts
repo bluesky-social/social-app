@@ -878,6 +878,38 @@ describe('no-write planner', () => {
     })
   })
 
+  test('refuses a blocked quote, which builds as a failed record slot', async () => {
+    const uri = 'at://did:plc:blocked/app.bsky.feed.post/1'
+    const state = snapshot({
+      posts: [
+        {
+          text: 'quote',
+          attachments: {
+            record: {
+              kind: 'post',
+              record: {uri, cid: 'cid'},
+              view: {
+                uri,
+                cid: 'cid',
+                author: {viewer: {blockedBy: true}},
+              } as unknown as app.bsky.feed.defs.PostView,
+            },
+          },
+        },
+      ],
+    })
+    expect(Object.values(state.posts)[0].attachments.record).toEqual({
+      state: 'failed',
+      uri,
+      code: 'blocked-author',
+      retryable: false,
+    })
+    expect(await plan(state)).toEqual({
+      ok: false,
+      error: expect.objectContaining({code: 'media-failed'}),
+    })
+  })
+
   test('enforces required alt text only as an explicit preflight preference', async () => {
     const missingAlt = snapshot({
       posts: [

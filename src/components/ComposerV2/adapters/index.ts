@@ -35,6 +35,7 @@ export type ComposerAdapterErrorCode =
   | 'unsupported-gallery-entry'
   | 'unsupported-record'
   | 'unsupported-labels'
+  | 'unsupported-edit'
 
 /**
  * A stable, source-local error for input that cannot be represented by the
@@ -80,6 +81,13 @@ export type DraftToInitialStateInput = AdapterOptions & {
  * adapter passes the source through and the video worker resolves the missing
  * metadata, so the source is not probed twice. It still returns a promise, and
  * rejects rather than throws, so callers can treat both adapters alike.
+ *
+ * The quote comes from `quote` (an already-resolved view), then `quoteUri`
+ * (resolved by the store), then a post URL detected in the text.
+ *
+ * An `editPost` intent is rejected with `unsupported-edit`, so an edit never
+ * silently becomes a new post. Editing lives in `#/features/editPost`; the
+ * shell routes edit intents to its `EditPostComposer` instead.
  */
 export function composerOptsToInitialState({
   composerOpts,
@@ -101,6 +109,12 @@ function normalizeComposerOpts({
 }: AdapterOptions & {
   composerOpts: ComposerOpts
 }): ThreadStoreInitialState {
+  if (opts.editPost) {
+    throw new ComposerAdapterError(
+      'unsupported-edit',
+      'Composer intent edits a post; route it to the edit composer instead',
+    )
+  }
   const imageUris = opts.imageUris?.length ? opts.imageUris : undefined
   if (imageUris && opts.videoUri) {
     throw new ComposerAdapterError(
@@ -152,7 +166,9 @@ function normalizeComposerOpts({
         record: {uri: opts.quote.uri, cid: opts.quote.cid},
         view: opts.quote,
       } satisfies RecordAttachmentInput)
-    : undefined
+    : opts.quoteUri
+      ? ({kind: 'uri', uri: opts.quoteUri} satisfies RecordAttachmentInput)
+      : undefined
 
   const detected = detectInitialLinks({text})
   const record =

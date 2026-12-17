@@ -256,6 +256,67 @@ describe('composerOptsToInitialState', () => {
     })
   })
 
+  test('quoteUri becomes an unresolved quote, below quote and above a detected post', async () => {
+    const quoteUri = 'at://did:plc:example/app.bsky.feed.post/intent'
+    const alone = await composerOptsToInitialState({composerOpts: {quoteUri}})
+    expect(alone.posts?.[0].attachments?.record).toEqual({
+      kind: 'uri',
+      uri: quoteUri,
+    })
+
+    const withQuote = await composerOptsToInitialState({
+      composerOpts: {
+        quoteUri,
+        quote: {
+          ...postRef,
+          author: profile,
+        } as unknown as app.bsky.feed.defs.PostView,
+      },
+    })
+    expect(withQuote.posts?.[0].attachments?.record).toMatchObject({
+      kind: 'post',
+      record: postRef,
+    })
+
+    const withDetected = await composerOptsToInitialState({
+      composerOpts: {
+        quoteUri,
+        text: 'look https://bsky.app/profile/alice.test/post/detected',
+        imageUris: [{uri: 'file:///image.jpg', width: 1, height: 1}],
+      },
+    })
+    expect(withDetected.posts?.[0].attachments).toMatchObject({
+      record: {kind: 'uri', uri: quoteUri},
+      media: {kind: 'images'},
+    })
+    expect(withDetected.posts?.[0].text).toBe(
+      'look https://bsky.app/profile/alice.test/post/detected',
+    )
+  })
+
+  test('rejects an edit intent so it never becomes a new post', async () => {
+    const onError = jest.fn<ComposerOnError>()
+    await expect(
+      composerOptsToInitialState({
+        composerOpts: {
+          text: 'ignored',
+          editPost: {
+            ...postRef,
+            author: profile,
+          } as unknown as app.bsky.feed.defs.PostView,
+        },
+        onError,
+      }),
+    ).rejects.toMatchObject({code: 'unsupported-edit'})
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: 'initialization',
+        code: 'unsupported-edit',
+      }),
+      expect.any(ComposerAdapterError),
+    )
+  })
+
   test('passes an intent video through for the worker to prepare, without probing', async () => {
     const initial = await composerOptsToInitialState({
       composerOpts: {
