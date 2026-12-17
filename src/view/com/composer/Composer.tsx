@@ -1935,6 +1935,7 @@ let ComposerPost = memo(function ComposerPost({
             dispatchPost({type: 'poll_reorder_options', optionIds})
           }
           onRemove={() => dispatchPost({type: 'poll_remove'})}
+          onFocus={() => dispatch({type: 'focus_post', postId: post.id})}
         />
       )}
     </View>

@@ -42,6 +42,7 @@ export function PollEditor({
   onChangeOption,
   onReorderOptions,
   onRemove,
+  onFocus,
 }: {
   poll: PollDraft
   /** Also focuses the first option on mount, since the question is done. */
@@ -58,6 +59,8 @@ export function PollEditor({
   onChangeOption: (optionId: string, text: string) => void
   onReorderOptions: (optionIds: string[]) => void
   onRemove: () => void
+  /** Called when an option field gains focus. */
+  onFocus?: () => void
 }) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -124,6 +127,7 @@ export function PollEditor({
         onFocus={() => {
           setFocusedOptionId(option.id)
           setAutoFocusId(id => (id === option.id ? undefined : id))
+          onFocus?.()
         }}
         onBlur={() => setFocusedOptionId(id => (id === option.id ? null : id))}
         onMeasure={height =>
