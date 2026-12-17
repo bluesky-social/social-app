@@ -38,6 +38,7 @@ allowBuilds:
 patchedDependencies:
   '@expo/cli@59.0.2': patches/@expo__cli@59.0.2.patch
   '@formatjs/bigdecimal@0.2.5': patches/@formatjs__bigdecimal@0.2.5.patch
+  '@react-native-async-storage/async-storage@2.2.0': patches/@react-native-async-storage__async-storage@2.2.0.patch
   '@react-native/normalize-colors@0.89.1': patches/@react-native__normalize-colors@0.89.1.patch
   '@sentry/expo-upload-sourcemaps@8.39.0': patches/@sentry__expo-upload-sourcemaps@8.39.0.patch
   'expo-modules-core@59.0.2': patches/expo-modules-core@59.0.2.patch
@@ -47,10 +48,12 @@ patchedDependencies:
   expo@59.0.2: patches/expo@59.0.2.patch
   'metro-runtime@0.88.2': patches/metro-runtime@0.88.2.patch
   'metro@0.88.2': patches/metro@0.88.2.patch
+  react-native-mmkv@3.3.3: patches/react-native-mmkv@3.3.3.patch
   react-native-nano-icons@1.0.1: patches/react-native-nano-icons@1.0.1.patch
   react-native-pager-view@9.0.11: patches/react-native-pager-view@9.0.11.patch
   react-native-screens@4.31.0: patches/react-native-screens@4.31.0.patch
   'react-native-svg@15.16.2': patches/react-native-svg@15.16.2.patch
+  react-native-webview@13.17.0: patches/react-native-webview@13.17.0.patch
   react-native@0.89.1: patches/react-native@0.89.1.patch
 minimumReleaseAgeExclude:
   - '@atproto/*'
