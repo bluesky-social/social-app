@@ -31,7 +31,7 @@ import {
 } from '#/state/queries/post-feed'
 import {
   useFirstPartyProxyClient,
-  useIsCurrentAppviewClient,
+  useIsCurrentSessionClient,
   useThirdPartyProxyClient,
 } from '#/state/session'
 import {getItemsForFeedback} from '#/view/com/posts/PostFeed'
@@ -254,12 +254,12 @@ export function useFeedFeedbackCore({
 
   /*
    * Watch feedback is private, so it also requires the queue's client to still
-   * be the CURRENT signed-in session. This is a live check, so an old queue
+   * belong to the CURRENT signed-in session. This is a live check, so an old queue
    * (or an unmounting child's late segment) may still flush route-only changes
    * for the same client, but nothing after logout or an account switch, even
    * when the provider is removed without re-rendering.
    */
-  const isCurrentAppviewClient = useIsCurrentAppviewClient()
+  const isCurrentSessionClient = useIsCurrentSessionClient()
   const isVideoWatchEnabled = useNonReactiveCallback(() =>
     ax.features.enabled(ax.features.FeedVideoWatchEnable),
   )
@@ -289,7 +289,7 @@ export function useFeedFeedbackCore({
         isInteractionAllowed(
           feedDescriptor,
           interaction,
-          () => isCurrentAppviewClient(client) && isVideoWatchEnabled(),
+          () => isCurrentSessionClient(client) && isVideoWatchEnabled(),
         ),
       send: interactions => {
         /*
@@ -322,7 +322,7 @@ export function useFeedFeedbackCore({
     feedDescriptor,
     proxyDid,
     viewContext,
-    isCurrentAppviewClient,
+    isCurrentSessionClient,
     isVideoWatchEnabled,
     flushStats,
     logFlushed,

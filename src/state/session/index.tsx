@@ -71,12 +71,12 @@ const BundleContext = createContext<SessionBundle | PublicSessionBundle | null>(
 BundleContext.displayName = 'SessionBundleContext'
 
 /**
- * Live check against the session store. See {@link useIsCurrentAppviewClient}.
+ * Live check against the session store. See {@link useIsCurrentSessionClient}.
  */
-const IsCurrentAppviewClientContext = createContext<
+const IsCurrentSessionClientContext = createContext<
   (client: Client) => boolean
 >(() => false)
-IsCurrentAppviewClientContext.displayName = 'IsCurrentAppviewClientContext'
+IsCurrentSessionClientContext.displayName = 'IsCurrentSessionClientContext'
 
 const ApiContext = createContext<SessionApiContext>({
   createAccount: async () => {},
@@ -712,14 +712,16 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
    * being removed by the logout/account switch itself, whose captured values
    * are stale. The store is updated synchronously on dispatch.
    */
-  const isCurrentAppviewClient = useCallback(
+  const isCurrentSessionClient = useCallback(
     (client: Client) => {
       const {currentBundleState} = store.getState()
       const currentBundle = currentBundleState.bundle as unknown as
         SessionBundle | PublicSessionBundle
       return (
         Boolean(currentBundleState.did) &&
-        currentBundle.appviewClient === client
+        (currentBundle.appviewClient === client ||
+          currentBundle.firstPartyProxyClient === client ||
+          currentBundle.thirdPartyProxyClient === client)
       )
     },
     [store],
@@ -763,10 +765,10 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
                 stateContext.currentAccount,
               ),
             })}>
-            <IsCurrentAppviewClientContext.Provider
-              value={isCurrentAppviewClient}>
+            <IsCurrentSessionClientContext.Provider
+              value={isCurrentSessionClient}>
               {children}
-            </IsCurrentAppviewClientContext.Provider>
+            </IsCurrentSessionClientContext.Provider>
           </AnalyticsContext>
         </ApiContext.Provider>
       </StateContext.Provider>
@@ -825,14 +827,14 @@ export function useAppviewClient(): Client {
 }
 
 /**
- * Returns a stable function that checks, at call time, whether `client` is the
- * signed-in account's current appview client. Use it to gate private data that
+ * Returns a stable function that checks, at call time, whether `client` is one
+ * of the signed-in account's current appview or proxy clients. Use it to gate private data that
  * may be sent late, e.g. from cleanup in a subtree that a logout or account
  * switch is removing, before React has re-rendered with the new session.
  * Always false when logged out.
  */
-export function useIsCurrentAppviewClient() {
-  return useContext(IsCurrentAppviewClientContext)
+export function useIsCurrentSessionClient() {
+  return useContext(IsCurrentSessionClientContext)
 }
 
 /**

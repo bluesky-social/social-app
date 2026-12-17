@@ -34,11 +34,12 @@ jest.mock('#/analytics/identifiers', () => ({
 let mockClient: unknown
 /** Mirrors the session provider's live check against its store. */
 let mockSignedIn = true
-const mockIsCurrentAppviewClient = (client: unknown) =>
+const mockIsCurrentSessionClient = (client: unknown) =>
   mockSignedIn && client === mockClient
 jest.mock('#/state/session', () => ({
-  useAppviewClient: () => mockClient,
-  useIsCurrentAppviewClient: () => mockIsCurrentAppviewClient,
+  useFirstPartyProxyClient: () => mockClient,
+  useThirdPartyProxyClient: () => mockClient,
+  useIsCurrentSessionClient: () => mockIsCurrentSessionClient,
 }))
 jest.mock('#/view/com/posts/PostFeed', () => ({getItemsForFeedback: () => []}))
 jest.mock('#/state/queries/feed', () => ({

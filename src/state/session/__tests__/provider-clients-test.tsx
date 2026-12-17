@@ -67,7 +67,7 @@ import {
   Provider,
   useAppviewClient,
   useChatClient,
-  useIsCurrentAppviewClient,
+  useIsCurrentSessionClient,
   useMaybeChatClient,
   useMaybePdsClient,
   usePdsClient,
@@ -195,7 +195,7 @@ describe('client hooks with a session', () => {
   })
 })
 
-describe('useIsCurrentAppviewClient', () => {
+describe('useIsCurrentSessionClient', () => {
   /**
    * Like App.tsx, key the consumer by DID so logout and account switches
    * remove it, and record what its captured check says during cleanup.
@@ -208,7 +208,7 @@ describe('useIsCurrentAppviewClient', () => {
       duringCleanup?: boolean
     } = {}
     function Consumer() {
-      const isCurrent = useIsCurrentAppviewClient()
+      const isCurrent = useIsCurrentSessionClient()
       const client = useAppviewClient()
       useEffect(() => {
         captured.isCurrent = isCurrent
@@ -274,6 +274,21 @@ describe('useIsCurrentAppviewClient', () => {
     })
     expect(captured.duringCleanup).toBe(false)
     expect(isCurrent!(bundleA.appviewClient)).toBe(false)
+    expect(isCurrent!(bundleA.thirdPartyProxyClient)).toBe(false)
     expect(isCurrent!(bundleB.appviewClient)).toBe(true)
+  })
+
+  it('accepts the session proxy clients, not other clients', async () => {
+    const account = makeAccount()
+    const bundle = makeBundle(account)
+    const {api, captured} = renderGuardConsumer()
+    mockLogin.mockResolvedValueOnce({bundle, account})
+    await act(async () => {
+      await api().login({} as never, 'LoginForm')
+    })
+    const {isCurrent} = captured
+    expect(isCurrent!(bundle.firstPartyProxyClient)).toBe(true)
+    expect(isCurrent!(bundle.thirdPartyProxyClient)).toBe(true)
+    expect(isCurrent!(bundle.pdsClient)).toBe(false)
   })
 })
