@@ -8,6 +8,7 @@ import {
   renderChildrenWithEmoji,
   type TextProps,
 } from '#/alf/typography'
+import {IS_WEB} from '#/env'
 
 export type {TextProps}
 export {Text as Span} from 'react-native'
@@ -57,7 +58,8 @@ export function Text({
     selectable,
     numberOfLines,
     style: s,
-    dataSet: Object.assign({tooltip: title}, dataSet || {}),
+    // `dataSet` only exists on react-native-web
+    dataSet: IS_WEB ? Object.assign({tooltip: title}, dataSet) : undefined,
     allowFontScaling,
     ...rest,
   }
