@@ -307,6 +307,8 @@ export const ComposePost = ({
   const [isPublishing, setIsPublishing] = useState(false)
   const [publishingStage, setPublishingStage] = useState('')
   const [error, setError] = useState('')
+  /** Set once the user tries to post a poll without a question. */
+  const [showPollQuestionError, setShowPollQuestionError] = useState(false)
 
   /**
    * Track when a draft was created so we can measure draft age in metrics.
@@ -1055,8 +1057,8 @@ export const ComposePost = ({
       post =>
         isEmptyPost(post) ||
         (post.shortenedGraphemeLength <= MAX_GRAPHEME_LENGTH &&
-          (!post.poll ||
-            (hasVisibleText(post.richtext.text) && isPollValid(post.poll))) &&
+          // A missing question is reported when the user tries to post
+          (!post.poll || isPollValid(post.poll)) &&
           !(
             post.embed.media?.type === 'video' &&
             post.embed.media.video.status === 'error'
@@ -1103,6 +1105,15 @@ export const ComposePost = ({
     }
 
     const {type: emptyType, filteredThread} = getFilteredThread()
+
+    if (
+      filteredThread.posts.some(
+        post => post.poll && !hasVisibleText(post.richtext.text),
+      )
+    ) {
+      setShowPollQuestionError(true)
+      return
+    }
 
     if (emptyType === 'non-trailing' && !skipEmptyConfirmedRef.current) {
       emptyPostsPromptControl.open()
@@ -1577,6 +1588,7 @@ export const ComposePost = ({
                   onClearVideo={clearVideo}
                   onPublish={onComposerPostPublish}
                   onError={setError}
+                  showPollQuestionError={index === 0 && showPollQuestionError}
                 />
                 {IS_WEBFooterSticky && post.id === activePost.id && (
                   <View style={styles.stickyFooterWeb}>{footer}</View>
@@ -1679,6 +1691,7 @@ let ComposerPost = memo(function ComposerPost({
   onSelectVideo,
   onError,
   onPublish,
+  showPollQuestionError = false,
 }: {
   post: PostDraft
   dispatch: (action: ComposerAction) => void
@@ -1697,6 +1710,8 @@ let ComposerPost = memo(function ComposerPost({
   ) => void | Promise<void>
   onError: (error: string) => void
   onPublish: (richtext: RichText) => void
+  /** The user tried to post this post's poll without a question. */
+  showPollQuestionError?: boolean
 }) {
   const {currentAccount} = useSession()
   const currentDid = currentAccount!.did
@@ -1878,6 +1893,7 @@ let ComposerPost = memo(function ComposerPost({
         <PollEditor
           poll={post.poll}
           hasQuestion={hasVisibleText(richtext.text)}
+          showQuestionError={showPollQuestionError}
           onAddOption={() => dispatchPost({type: 'poll_add_option'})}
           onRemoveOption={optionId =>
             dispatchPost({type: 'poll_remove_option', optionId})
