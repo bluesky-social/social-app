@@ -4,6 +4,7 @@ import {useLingui} from '@lingui/react/macro'
 
 import {
   APP_CARD_MIN_HEIGHT,
+  APP_CARD_WIDTH,
   AppCard,
 } from '#/screens/Atmosphere/components/AppCard'
 import {getFeaturedAppsHalf} from '#/screens/Atmosphere/data/featuredApps'
@@ -23,7 +24,6 @@ import * as Skeleton from '#/components/Skeleton'
 import {useAnalytics} from '#/analytics'
 import {InterstitialFrame, InterstitialViewMoreCard} from './Interstitial'
 
-const CARD_WIDTH = 320
 const VIEW_MORE_CARD_WIDTH = 240
 const PREVIEW_LOGO_SIZE = 48
 const PREVIEW_LOGO_COUNT = 6
@@ -98,7 +98,7 @@ function AppCardSkeleton() {
       style={[
         a.flex_shrink_0,
         a.rounded_lg,
-        {width: CARD_WIDTH, height: APP_CARD_MIN_HEIGHT},
+        {width: APP_CARD_WIDTH, height: APP_CARD_MIN_HEIGHT},
       ]}
     />
   )
@@ -141,7 +141,7 @@ export function FeaturedApps({
             <Gallery.Item key={app.id} label={app.title}>
               {focusProps => (
                 <View style={[a.flex_grow]}>
-                  <View style={[a.flex_grow, {width: CARD_WIDTH}]}>
+                  <View style={[a.flex_grow, {width: APP_CARD_WIDTH}]}>
                     <AppCard
                       app={app}
                       metric={metric}

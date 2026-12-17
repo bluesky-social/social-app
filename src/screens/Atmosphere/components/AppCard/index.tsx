@@ -21,10 +21,12 @@ import {AppFollowers} from './AppCardParts'
 import {useAtmosphereAppCategories} from './appCategories'
 import {AppDialog} from './AppDialog'
 
-const LOGO_SIZE = 56
+const LOGO_SIZE = 66
 const LOGO_SHADOW = '0 2px 8px rgba(0, 0, 0, 0.3)'
 /** Also the featured apps skeleton's height. */
-export const APP_CARD_MIN_HEIGHT = 300
+export const APP_CARD_MIN_HEIGHT = 340
+/** The card's width in a carousel. */
+export const APP_CARD_WIDTH = 340
 /**
  * Profile banners are 3:1. The box is a little deeper than that, trimming the
  * banner's sides slightly, so it reaches down behind the logo and name.
@@ -242,9 +244,9 @@ export function AppCard({
                     emoji
                     numberOfLines={1}
                     style={[
-                      a.text_lg,
+                      a.text_2xl,
                       a.font_bold,
-                      a.leading_snug,
+                      a.leading_tight,
                       t.atoms.text,
                     ]}>
                     {app.title}
@@ -262,13 +264,13 @@ export function AppCard({
                 <Text
                   emoji
                   numberOfLines={3}
-                  style={[a.text_sm, a.leading_snug, t.atoms.text]}>
+                  style={[a.text_md, a.leading_snug, t.atoms.text]}>
                   {app.description}
                 </Text>
               ) : undefined}
               <AppFollowers
                 profile={app.profile}
-                size="sm"
+                size="md"
                 color={subtleColor}
               />
             </View>

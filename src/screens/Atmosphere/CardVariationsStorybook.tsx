@@ -20,7 +20,7 @@ import {
   type Livestream,
   useActivityFeedQuery,
 } from '#/screens/Atmosphere/ActivityTab/useActivityFeedQuery'
-import {AppCard} from '#/screens/Atmosphere/components/AppCard'
+import {APP_CARD_WIDTH, AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {
   type AtmosphereApp,
@@ -319,10 +319,16 @@ function ContentCard({
   )
 }
 
-function CarouselCard({children}: {children: React.ReactNode}) {
+function CarouselCard({
+  width = CAROUSEL_CARD_WIDTH,
+  children,
+}: {
+  width?: number
+  children: React.ReactNode
+}) {
   return (
     <View style={[a.px_lg, a.py_md, a.flex_row]}>
-      <View style={{width: CAROUSEL_CARD_WIDTH}}>{children}</View>
+      <View style={{width}}>{children}</View>
     </View>
   )
 }
@@ -524,7 +530,7 @@ function useCandidates() {
       section: 'featuredApp',
       ...withTags(featuredAppTags(item)),
       render: () => (
-        <CarouselCard>
+        <CarouselCard width={APP_CARD_WIDTH}>
           <AppCard app={item} metric={metric} />
         </CarouselCard>
       ),
@@ -549,7 +555,7 @@ function useCandidates() {
         ...withTags(featuredAppTags(item)),
         changed,
         render: () => (
-          <CarouselCard>
+          <CarouselCard width={APP_CARD_WIDTH}>
             <AppCard app={item} metric={metric} />
           </CarouselCard>
         ),

@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {ScrollView, View} from 'react-native'
 
-import {AppCard} from '#/screens/Atmosphere/components/AppCard'
+import {APP_CARD_WIDTH, AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {AppDialog} from '#/screens/Atmosphere/components/AppCard/AppDialog'
 import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
@@ -15,8 +15,6 @@ import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {H2, Text} from '#/components/Typography'
 import {type app} from '#/lexicons'
-
-const CARD_WIDTH = 320
 
 function logo(letter: string, background: string, color = '#fff') {
   return asUri(
@@ -239,7 +237,7 @@ export function AppCardStorybook() {
         <H2>Default</H2>
         <CardBackdrop>
           {apps.map((app, index) => (
-            <View key={app.id} style={{width: CARD_WIDTH}}>
+            <View key={app.id} style={{width: APP_CARD_WIDTH}}>
               <AppCard
                 app={{...app, banner: showImages ? app.banner : undefined}}
                 metric={getAppMetric({app, position: index})}
@@ -277,7 +275,7 @@ export function AppCardStorybook() {
         <View key={title} style={a.gap_md}>
           <H2>{title}</H2>
           <CardBackdrop>
-            <View style={{width: CARD_WIDTH}}>
+            <View style={{width: APP_CARD_WIDTH}}>
               <AppCard
                 app={app}
                 metric={getAppMetric({app, position: index})}
