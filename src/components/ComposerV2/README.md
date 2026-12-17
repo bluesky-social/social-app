@@ -152,11 +152,18 @@ test IDs, and what has been verified by hand.
   native only, run on legacy composer close and from Settings) wipes
   `bsky-composer/`, `ImagePicker/`, and `ImageManipulator/` wholesale. Running
   it during uploads deletes their files, so production wiring must decide when
-  the composer purges. The store never calls it.
+  the composer purges. The store never calls it. Settings > "Clear image
+  cache" also runs `purgeCompressedVideos` (`src/lib/media/video/cleanup.ts`),
+  which deletes every `<UUID>.mp4` in the iOS temp directory and the Android
+  cache directory. That is where the native compressor writes its output, so
+  it includes the store's in-flight or retained compressed videos. A retained
+  output that disappears is caught by the size check on retry and recompressed,
+  but an upload reading the file at that moment would fail. Production wiring
+  must account for both purges.
 - **Unmeasured memory risks:** image compression is capped at two at a time
-  but has no timeout (a timeout would free the slot while native work continues), and video
-  compression has no concurrency cap. Check a thread with 3–4 videos on Android
-  and web before changing either.
+  but has no timeout (a timeout would free the slot while native work
+  continues), and video compression has no concurrency cap. Check a thread with
+  3–4 videos on Android and web before changing either.
 
 ---
 
