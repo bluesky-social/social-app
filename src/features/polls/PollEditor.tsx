@@ -226,8 +226,11 @@ export function PollEditor({
         </Button>
       </View>
 
-      {/* Rows carry the gap below them, so pull the next sibling back up */}
-      <View style={{marginBottom: -a.gap_sm.gap}}>
+      {/*
+       * Rows split the gap above and below them, so a lifted row looks even.
+       * Pull the siblings back in by the outer halves.
+       */}
+      <View style={{marginVertical: -a.gap_xs.gap}}>
         {/* Screen readers follow the view tree, where native drag rows are out of order */}
         {screenReaderEnabled ? (
           poll.options.map(option => (
@@ -323,7 +326,7 @@ function PollOptionRow({
   onMove: (offset: -1 | 1) => void
   onFocus: () => void
   onBlur: () => void
-  /** Reports the row's height, including the gap below it. */
+  /** Reports the row's height, including its half of the gaps around it. */
   onMeasure: (height: number) => void
 }) {
   const t = useTheme()
@@ -332,7 +335,7 @@ function PollOptionRow({
 
   return (
     <View
-      style={[a.flex_row, a.align_center, a.gap_xs, a.pb_sm, t.atoms.bg]}
+      style={[a.flex_row, a.align_center, a.gap_xs, a.py_xs, t.atoms.bg]}
       onLayout={e => onMeasure(Math.ceil(e.nativeEvent.layout.height))}>
       {IS_WEB ? (
         // Web has no accessibility actions, so the handle is pointer-only
