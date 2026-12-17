@@ -33,7 +33,7 @@ import {
 } from '#/components/atmosphere/StandardSite/utils'
 import {useCardHover} from '#/components/atmosphere/useCardHover'
 import {AvatarStack} from '#/components/AvatarStack'
-import {type ItemFocusProps} from '#/components/Gallery'
+import * as Gallery from '#/components/Gallery'
 import {Check_Stroke2_Corner0_Rounded as CheckIcon} from '#/components/icons/Check'
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {Link} from '#/components/Link'
@@ -86,7 +86,7 @@ export function PublicationCard({
     forceMobileLayout?: boolean
     style?: StyleProp<ViewStyle>
     /** In a gallery, makes the card's link the slide's focus target. */
-    focusProps?: ItemFocusProps
+    focusProps?: Gallery.ItemFocusProps
   }) {
   const lightTheme = useTheme('light')
   const darkTheme = useTheme('dark')
@@ -139,7 +139,7 @@ function Card({
     cardTheme?: CardTheme
     forceMobileLayout: boolean
     style?: StyleProp<ViewStyle>
-    focusProps?: ItemFocusProps
+    focusProps?: Gallery.ItemFocusProps
   }) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -152,6 +152,7 @@ function Card({
   // Subscribers join the actions on a wide card, and get their own line on a narrow one.
   const wide = gtMobile && !forceMobileLayout
   const {hovered, hoverProps} = useCardHover()
+  const cursorStyle = Gallery.useItemCursorStyle()
   const colors = cardTheme
     ? {
         background: cardTheme.background,
@@ -246,6 +247,7 @@ function Card({
             a.gap_md,
             a.py_md,
             a.pl_lg,
+            cursorStyle,
           ]}>
           <PublicationIcon
             view={view}
@@ -297,7 +299,13 @@ function Card({
       <Link
         {...linkProps}
         // Fills a stretched card, as in a gallery, so the actions sit at the bottom.
-        style={[a.flex_grow, a.flex_col, a.align_stretch, a.justify_start]}>
+        style={[
+          a.flex_grow,
+          a.flex_col,
+          a.align_stretch,
+          a.justify_start,
+          cursorStyle,
+        ]}>
         {!!banner && (
           <View
             testID="publicationBanner"

@@ -76,6 +76,7 @@ jest.mock('#/components/Gallery', () => ({
   Root: ({children}: {children: React.ReactNode}) => children,
   Item: ({children}: {children: (props: object) => React.ReactNode}) =>
     children({}),
+  useItemCursorStyle: () => undefined,
 }))
 
 const stream: Livestream = {

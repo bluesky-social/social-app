@@ -85,6 +85,7 @@ jest.mock('#/components/Gallery', () => {
     }: {
       children: (focus: typeof mockGalleryFocus) => React.ReactNode
     }) => children(mockGalleryFocus),
+    useItemCursorStyle: () => undefined,
   }
 })
 jest.mock('#/components/Skeleton', () => {
@@ -115,7 +116,9 @@ jest.mock('#/components/Button', () => {
       onFocus,
       tabIndex,
     }: {
-      children: (state: {hovered: boolean; pressed: boolean}) => React.ReactNode
+      children:
+        | React.ReactNode
+        | ((state: {hovered: boolean; pressed: boolean}) => React.ReactNode)
       label: string
       testID?: string
       onPress: () => void
@@ -130,7 +133,9 @@ jest.mock('#/components/Button', () => {
         tabIndex={tabIndex}
         onFocus={onFocus}
         onPress={onPress}>
-        {children({hovered: false, pressed: false})}
+        {typeof children === 'function'
+          ? children({hovered: false, pressed: false})
+          : children}
       </Pressable>
     ),
     ButtonText: ({children}: {children: React.ReactNode}) => children,

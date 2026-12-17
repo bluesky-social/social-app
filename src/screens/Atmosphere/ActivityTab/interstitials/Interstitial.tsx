@@ -64,6 +64,7 @@ export function InterstitialViewMoreCard({
   focusProps: Gallery.ItemFocusProps
 }) {
   const t = useTheme()
+  const cursorStyle = Gallery.useItemCursorStyle()
 
   return (
     <Button
@@ -74,7 +75,7 @@ export function InterstitialViewMoreCard({
       tabIndex={focusProps.tabIndex}
       onFocus={focusProps.onFocus}
       // Stretch, overriding the Button's centering, to fill the slide height.
-      style={[a.flex_grow, a.w_full, a.align_stretch]}>
+      style={[a.flex_grow, a.w_full, a.align_stretch, cursorStyle]}>
       {({hovered}) => (
         <View
           style={[

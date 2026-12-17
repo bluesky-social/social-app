@@ -39,6 +39,7 @@ jest.mock('#/components/Gallery', () => ({
   Root: ({children}: {children: React.ReactNode}) => children,
   Item: ({children}: {children: (focusProps: object) => React.ReactNode}) =>
     children({}),
+  useItemCursorStyle: () => undefined,
 }))
 jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => {
   const {Pressable} =

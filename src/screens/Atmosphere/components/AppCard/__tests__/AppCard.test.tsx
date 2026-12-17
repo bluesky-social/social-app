@@ -53,7 +53,9 @@ jest.mock('#/components/Button', () => {
       onPress,
       style,
     }: {
-      children: (state: {hovered: boolean; pressed: boolean}) => React.ReactNode
+      children:
+        | React.ReactNode
+        | ((state: {hovered: boolean; pressed: boolean}) => React.ReactNode)
       label: string
       testID?: string
       onPress: () => void
@@ -66,7 +68,9 @@ jest.mock('#/components/Button', () => {
         accessibilityLabel={label}
         accessibilityHint=""
         onPress={onPress}>
-        {children({hovered: false, pressed: false})}
+        {typeof children === 'function'
+          ? children({hovered: false, pressed: false})
+          : children}
       </Pressable>
     ),
   }

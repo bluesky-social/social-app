@@ -11,7 +11,7 @@ import {contrastRatio} from '#/alf/util/colorGeneration'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {Button} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
-import {type ItemFocusProps} from '#/components/Gallery'
+import * as Gallery from '#/components/Gallery'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
@@ -59,7 +59,7 @@ export function AppCard({
 }: {
   app: app.bsky.unspecced.getAtmosphereApps.AppCard
   metric: AppMetric
-  focusProps?: ItemFocusProps
+  focusProps?: Gallery.ItemFocusProps
 }) {
   const {t: l} = useLingui()
   const overlayColor = getOverlayColor(app)
@@ -90,6 +90,7 @@ export function AppCard({
     onOut: onHoverOut,
   } = useInteractionState()
   const base = overlayColor ?? t.atoms.bg.backgroundColor
+  const cursorStyle = Gallery.useItemCursorStyle()
 
   if (!app.title) return null
 
@@ -140,175 +141,139 @@ export function AppCard({
               ? appTheme.atoms.border_contrast_medium
               : appTheme.atoms.border_contrast_low,
           {minHeight: APP_CARD_MIN_HEIGHT, backgroundColor: base},
+          cursorStyle,
         ]}>
-        {({pressed}) => (
-          <View style={[a.flex_1, a.justify_end]}>
-            {app.banner ? (
+        <View style={[a.flex_1, a.justify_end]}>
+          {app.banner ? (
+            <View
+              accessible={false}
+              importantForAccessibility="no-hide-descendants"
+              /*
+               * The blend only sees its nearest stacking context, and every
+               * View is one on web, so this one carries the color to blend
+               * the banner with.
+               */
+              style={[a.absolute, a.inset_0, {backgroundColor: base}]}>
               <View
-                accessible={false}
-                importantForAccessibility="no-hide-descendants"
-                /*
-                 * The blend only sees its nearest stacking context, and every
-                 * View is one on web, so this one carries the color to blend
-                 * the banner with.
-                 */
-                style={[a.absolute, a.inset_0, {backgroundColor: base}]}>
-                <View
-                  style={[
-                    a.absolute,
-                    bannerBox,
-                    {opacity: BANNER_OPACITY, mixBlendMode: 'luminosity'},
-                  ]}>
-                  <Image
-                    source={app.banner}
-                    contentFit="cover"
-                    accessibilityIgnoresInvertColors
-                    style={[a.absolute, a.inset_0]}
-                  />
-                </View>
-                {/* Melts the banner's lower edge into the card's color. */}
-                <LinearGradient
-                  colors={[utils.alpha(base, 0), base]}
-                  locations={[0.5, 1]}
-                  style={[a.absolute, bannerBox]}
-                />
-              </View>
-            ) : undefined}
-
-            <View>
-              <View
-                pointerEvents="none"
                 style={[
                   a.absolute,
-                  a.inset_0,
-                  {
-                    top: -32,
-                    // Grows upward over the banner on hover.
-                    transformOrigin: 'bottom',
-                    transform: [{scaleY: hovered ? GRADIENT_HOVER_SCALE : 1}],
-                  },
-                  !reducedMotion &&
-                    web({
-                      transitionProperty: 'transform',
-                      transitionDuration: '400ms',
-                      transitionTimingFunction: GRADIENT_EASING,
-                    }),
+                  bannerBox,
+                  {opacity: BANNER_OPACITY, mixBlendMode: 'luminosity'},
                 ]}>
-                <LinearGradient
-                  colors={[
-                    utils.alpha(base, 0),
-                    utils.alpha(base, 0.15),
-                    utils.alpha(base, 0.55),
-                    utils.alpha(base, 0.9),
-                    base,
-                  ]}
-                  /*
-                   * Light behind the logo and name, where the banner shows
-                   * through, and close to solid by the description.
-                   */
-                  locations={[0, 0.3, 0.5, 0.7, 1]}
+                <Image
+                  source={app.banner}
+                  contentFit="cover"
+                  accessibilityIgnoresInvertColors
                   style={[a.absolute, a.inset_0]}
                 />
               </View>
-              <View style={[a.gap_md, a.p_lg]}>
-                <View style={[a.flex_row, a.align_center, a.gap_md]}>
-                  {app.logo ? (
-                    <View
-                      style={[
-                        a.relative,
-                        a.rounded_md,
-                        // Lifts the logo off the card.
-                        {
-                          width: LOGO_SIZE,
-                          height: LOGO_SIZE,
-                          boxShadow: LOGO_SHADOW,
-                        },
-                      ]}>
-                      <Image
-                        source={app.logo}
-                        contentFit="cover"
-                        accessible={false}
-                        style={[
-                          a.rounded_md,
-                          {width: LOGO_SIZE, height: LOGO_SIZE},
-                        ]}
-                      />
-                      <MediaInsetBorder style={[a.rounded_md]} />
-                    </View>
-                  ) : undefined}
-                  <View style={[a.flex_1, a.gap_2xs]}>
-                    <Text
-                      emoji
-                      numberOfLines={1}
-                      style={[
-                        a.text_lg,
-                        a.font_bold,
-                        a.leading_snug,
-                        t.atoms.text,
-                      ]}>
-                      {app.title}
-                    </Text>
-                    {category ? (
-                      <Text
-                        numberOfLines={1}
-                        style={[
-                          a.text_sm,
-                          a.leading_snug,
-                          {color: subtleColor},
-                        ]}>
-                        {category}
-                      </Text>
-                    ) : undefined}
-                  </View>
-                </View>
-                {app.description ? (
-                  <Text
-                    emoji
-                    numberOfLines={3}
-                    style={[a.text_sm, a.leading_snug, t.atoms.text]}>
-                    {app.description}
-                  </Text>
-                ) : undefined}
-                <View style={[a.flex_row, a.align_center, a.gap_md]}>
-                  <View style={[a.flex_1]}>
-                    <AppFollowers
-                      profile={app.profile}
-                      size="sm"
-                      color={subtleColor}
-                    />
-                  </View>
-                  {/* Looks like a button, but the whole card is the button. */}
+              {/* Melts the banner's lower edge into the card's color. */}
+              <LinearGradient
+                colors={[utils.alpha(base, 0), base]}
+                locations={[0.5, 1]}
+                style={[a.absolute, bannerBox]}
+              />
+            </View>
+          ) : undefined}
+
+          <View>
+            <View
+              pointerEvents="none"
+              style={[
+                a.absolute,
+                a.inset_0,
+                {
+                  top: -32,
+                  // Grows upward over the banner on hover.
+                  transformOrigin: 'bottom',
+                  transform: [{scaleY: hovered ? GRADIENT_HOVER_SCALE : 1}],
+                },
+                !reducedMotion &&
+                  web({
+                    transitionProperty: 'transform',
+                    transitionDuration: '400ms',
+                    transitionTimingFunction: GRADIENT_EASING,
+                  }),
+              ]}>
+              <LinearGradient
+                colors={[
+                  utils.alpha(base, 0),
+                  utils.alpha(base, 0.15),
+                  utils.alpha(base, 0.55),
+                  utils.alpha(base, 0.9),
+                  base,
+                ]}
+                /*
+                 * Light behind the logo and name, where the banner shows
+                 * through, and close to solid by the description.
+                 */
+                locations={[0, 0.3, 0.5, 0.7, 1]}
+                style={[a.absolute, a.inset_0]}
+              />
+            </View>
+            <View style={[a.gap_md, a.p_lg]}>
+              <View style={[a.flex_row, a.align_center, a.gap_md]}>
+                {app.logo ? (
                   <View
                     style={[
-                      a.rounded_full,
+                      a.relative,
+                      a.rounded_md,
+                      // Lifts the logo off the card.
                       {
-                        paddingVertical: 8,
-                        paddingHorizontal: 14,
-                        backgroundColor:
-                          hovered || pressed
-                            ? t.palette.contrast_975
-                            : t.palette.contrast_900,
+                        width: LOGO_SIZE,
+                        height: LOGO_SIZE,
+                        boxShadow: LOGO_SHADOW,
                       },
                     ]}>
-                    <Text
+                    <Image
+                      source={app.logo}
+                      contentFit="cover"
+                      accessible={false}
                       style={[
-                        a.text_sm,
-                        a.font_medium,
-                        a.leading_snug,
-                        t.atoms.text_inverted,
-                      ]}>
-                      {l({
-                        message: 'Details',
-                        comment:
-                          'Label on a featured app card, styled like a button. Pressing the card opens a sheet with the app’s details and website. Keep it short.',
-                      })}
-                    </Text>
+                        a.rounded_md,
+                        {width: LOGO_SIZE, height: LOGO_SIZE},
+                      ]}
+                    />
+                    <MediaInsetBorder style={[a.rounded_md]} />
                   </View>
+                ) : undefined}
+                <View style={[a.flex_1, a.gap_2xs]}>
+                  <Text
+                    emoji
+                    numberOfLines={1}
+                    style={[
+                      a.text_lg,
+                      a.font_bold,
+                      a.leading_snug,
+                      t.atoms.text,
+                    ]}>
+                    {app.title}
+                  </Text>
+                  {category ? (
+                    <Text
+                      numberOfLines={1}
+                      style={[a.text_sm, a.leading_snug, {color: subtleColor}]}>
+                      {category}
+                    </Text>
+                  ) : undefined}
                 </View>
               </View>
+              {app.description ? (
+                <Text
+                  emoji
+                  numberOfLines={3}
+                  style={[a.text_sm, a.leading_snug, t.atoms.text]}>
+                  {app.description}
+                </Text>
+              ) : undefined}
+              <AppFollowers
+                profile={app.profile}
+                size="sm"
+                color={subtleColor}
+              />
             </View>
           </View>
-        )}
+        </View>
       </Button>
       {/* The sheet leaves the card, so it takes the app's own theme. */}
       <AppThemeProvider>

@@ -158,6 +158,7 @@ function LiveNowItemInner({
     )
   const title = view.title.trim()
   const thumbnailWidth = single ? 150 : THUMBNAIL_WIDTH
+  const cursorStyle = Gallery.useItemCursorStyle()
 
   return (
     <View
@@ -177,6 +178,7 @@ function LiveNowItemInner({
           a.rounded_md,
           t.atoms.bg_contrast_25,
           {width: thumbnailWidth, aspectRatio: 16 / 9},
+          cursorStyle,
         ]}>
         {!!view.image && (
           <Image
