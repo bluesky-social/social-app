@@ -31,8 +31,8 @@ export function isSignupQueued(accessJwt: string | undefined) {
  * byte-stable serialization. `service` and `pdsUrl` are normalized through
  * `new URL().toString()` for a stable trailing slash.
  *
- * `pdsUrl` comes from the DID document or a pre-refresh stored value. It does
- * not fall back to the login service.
+ * `pdsUrl` comes from the DID document or a pre-refresh stored value (dropped
+ * if malformed). It does not fall back to the login service.
  */
 export function sessionDataToSessionAccount(
   session: SessionData | null | undefined,
@@ -43,7 +43,9 @@ export function sessionDataToSessionAccount(
     return undefined
   }
   const normalizedService = new URL(service).toString()
-  const pdsUrl = extractPdsEndpoint(session.didDoc) ?? storedPdsUrl
+  const pdsUrl =
+    extractPdsEndpoint(session.didDoc) ??
+    (storedPdsUrl && canParseUrl(storedPdsUrl) ? storedPdsUrl : undefined)
   return {
     service: normalizedService,
     did: session.did,

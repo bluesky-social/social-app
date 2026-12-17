@@ -200,6 +200,15 @@ describe('sessionDataToSessionAccount', () => {
     expect(account.pdsUrl).toBe(`${PDS_URL}/`)
   })
 
+  it('drops a malformed stored PDS instead of throwing', () => {
+    const account = sessionDataToSessionAccount(
+      makeSessionData({didDoc: undefined}),
+      'https://bsky.social',
+      'not a url',
+    )!
+    expect(account.pdsUrl).toBe(undefined)
+  })
+
   it('derives isSelfHosted from the service URL', () => {
     const hosted = sessionDataToSessionAccount(
       makeSessionData(),
