@@ -5,14 +5,12 @@ import {useFocusEffect} from '@react-navigation/native'
 import {onAppStateChange} from '#/lib/appState'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {type AtmosphereTab} from '#/screens/Atmosphere/metrics/types'
-import {createTabTaps} from '#/screens/Notifications/tabTaps'
 import {useAnalytics} from '#/analytics'
 import {type Metrics} from '#/analytics/metrics'
 
 /**
  * Logs `atmosphere:tab:displayed` and `atmosphere:tab:duration` for the
- * Atmosphere pager. Wire the returned handlers to the pager, and call
- * `onSeeMoreApps` just before switching pages for "View all apps".
+ * Atmosphere pager. Wire `onPageSelected` to the pager.
  * Also returns the tab in view and whether it's showing, for the tabs'
  * metrics scopes.
  */
@@ -23,8 +21,6 @@ export function useTabMetrics(tabs: readonly AtmosphereTab[]) {
   const isForeground = useRef(AppState.currentState !== 'background')
   /** When the tab in view came into view, while it's still in view. */
   const shownAt = useRef<number | undefined>(undefined)
-  const [tabTaps] = useState(createTabTaps)
-  const [seeMoreTaps] = useState(createTabTaps)
   const [view, setView] = useState<{
     page: number
     isShowing: boolean
@@ -57,7 +53,7 @@ export function useTabMetrics(tabs: readonly AtmosphereTab[]) {
   useFocusEffect(
     useNonReactiveCallback(() => {
       isFocused.current = true
-      logDisplayed({tab: tabs[page.current], reason: 'focus'}, page.current)
+      logDisplayed({tab: tabs[page.current]}, page.current)
       startShowing()
       return () => {
         stopShowing('blurred')
@@ -81,28 +77,13 @@ export function useTabMetrics(tabs: readonly AtmosphereTab[]) {
 
   return {
     ...view,
-    onTabPressed: (index: number) => {
-      // Re-pressing the tab in view doesn't switch pages
-      if (index !== page.current) tabTaps.tap(index)
-    },
-    onSeeMoreApps: (index: number) => seeMoreTaps.tap(index),
     onPageSelected: (index: number) => {
       // Native also reports the page it starts on
       if (index === page.current) return
-      // Take both, so neither is left to mislabel a later swipe
-      const isSeeMore = seeMoreTaps.take(index)
-      const isTap = tabTaps.take(index)
       stopShowing('switched')
       const previousTab = tabs[page.current]
       page.current = index
-      logDisplayed(
-        {
-          tab: tabs[index],
-          previousTab,
-          reason: isSeeMore ? 'seeMoreApps' : isTap ? 'tap' : 'swipe',
-        },
-        index,
-      )
+      logDisplayed({tab: tabs[index], previousTab}, index)
       startShowing()
     },
   }

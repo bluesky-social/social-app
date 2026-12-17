@@ -1,8 +1,8 @@
 import {View} from 'react-native'
 import {Trans} from '@lingui/react/macro'
 
+import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
-import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
   useLogContentPress,
@@ -17,6 +17,8 @@ import {
 } from '#/components/atmosphere/StandardSite/Document'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {site} from '#/lexicons'
+import {getActivityCardMetric} from '../cards'
+import {type ActivityGroupLayout, getActivityGroupLayout} from '../groupLayout'
 import {
   type ActivityCardRow,
   type ActivityRow as ActivityRowModel,
@@ -24,7 +26,6 @@ import {
 import {ActivityContentHider} from './ActivityContentHider'
 import {ActivityGroupList} from './ActivityGroupList'
 import {ActivityHeader} from './ActivityHeader'
-import {LivestreamCard} from './LivestreamCard'
 
 export function ActivityRow({
   row,
@@ -38,22 +39,22 @@ export function ActivityRow({
   divider?: boolean
 }) {
   const t = useTheme()
+  const layout = row.kind === 'card' ? getActivityGroupLayout(row) : undefined
   return (
     <View
       testID={row.kind === 'card' ? 'activityRow' : 'activityWarningRow'}
       style={[
-        a.gap_md,
         a.px_lg,
         // Rows' padding together makes the gap between them.
         a.py_md,
+        {gap: HEADER_GAP},
         position === 0 && a.pt_2xl,
-        // A little more room after a group's list, which has no bottom edge.
-        row.kind === 'card' &&
-          row.groupItems && {paddingBottom: a.pb_md.paddingBottom + 8},
+        // A little more room after a group's list.
+        layout && {paddingBottom: a.pb_md.paddingBottom + 8},
         divider && [a.border_b, t.atoms.border_contrast_low],
       ]}>
       {row.kind === 'card' ? (
-        <ActivityCard row={row} position={position} />
+        <ActivityCard row={row} layout={layout} position={position} />
       ) : (
         <ActivityWarning />
       )}
@@ -63,24 +64,24 @@ export function ActivityRow({
 
 function ActivityCard({
   row,
+  layout,
   position,
 }: {
   row: ActivityCardRow
+  /** What shows below the card, from `getActivityGroupLayout`. */
+  layout: ActivityGroupLayout | undefined
   position: number
 }) {
   return (
     <>
-      <ActivityHeader row={row} />
+      <ActivityHeader row={row} position={position} />
       <ActivityContentHider moderation={row.moderation}>
         <AtmosphereContentItem
-          item={getContentMetricContextProps(
-            row.content.type,
-            row.content.view,
-            {
-              position,
-              activityReferrerCollection: row.collection,
-              activityReferrerGrouping: row.grouping,
-            },
+          item={getActivityCardMetric(
+            row,
+            row.content,
+            position,
+            row.groupItems ? 0 : undefined,
           )}>
           <ActivityContentCard
             content={row.content}
@@ -91,12 +92,8 @@ function ActivityCard({
           />
         </AtmosphereContentItem>
       </ActivityContentHider>
-      {row.groupItems && (
-        <ActivityGroupList
-          row={row}
-          groupItems={row.groupItems}
-          position={position}
-        />
+      {layout && (
+        <ActivityGroupList row={row} layout={layout} position={position} />
       )}
     </>
   )
@@ -113,10 +110,13 @@ export function ActivityWarning() {
 export function ActivityContentCard({
   content,
   recommenders,
+  enableAuthorBylineFallback = false,
 }: {
   content: AtmosphereContent
   /** Shown in an article's social proof. */
   recommenders?: DocumentRecommenders
+  /** For recommended items: articles without a publication show their author. */
+  enableAuthorBylineFallback?: boolean
 }) {
   const logPress = useLogContentPress()
   const sendFeedback = useAtmosphereFeedback()
@@ -131,6 +131,7 @@ export function ActivityContentCard({
         <Document
           view={content.view}
           recommenders={recommenders}
+          enableAuthorBylineFallback={enableAuthorBylineFallback}
           onPressCallback={onPress}
           onShareCallback={onShare}
         />
@@ -145,7 +146,8 @@ export function ActivityContentCard({
       )
     case 'gallery':
       return <PhotoCard view={content.view} />
+    // Livestreams only show in the live now row, never as activity.
     case 'livestream':
-      return <LivestreamCard content={content} />
+      return null
   }
 }

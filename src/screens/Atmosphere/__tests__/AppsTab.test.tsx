@@ -3,9 +3,11 @@ import {createDeferrable} from '@atproto/common-web'
 import {act, fireEvent, render, screen} from '@testing-library/react-native'
 
 import {AtmosphereAppsTab} from '#/screens/Atmosphere/AppsTab'
-import {useAtmosphereAppsQuery} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+import {
+  type AtmosphereApp,
+  useAtmosphereAppsQuery,
+} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
-import {type app} from '#/lexicons'
 
 const mockMetric = jest.fn()
 jest.mock('#/analytics', () => ({
@@ -41,6 +43,21 @@ jest.mock('react-native-reanimated', () => ({
 jest.mock('#/components/KnownFollowers', () => ({
   shouldShowKnownFollowers: () => false,
 }))
+
+// For you's sections pick from every app, so this lists what it receives.
+jest.mock('#/screens/Atmosphere/AppsForYou', () => {
+  const {Text, View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    AppsForYou: ({apps}: {apps: {id: string; title: string}[]}) => (
+      <View testID="appsForYou">
+        {apps.map(app => (
+          <Text key={app.id}>{app.title}</Text>
+        ))}
+      </View>
+    ),
+  }
+})
 
 jest.mock('#/screens/Atmosphere/data/useAtmosphereAppsQuery', () => ({
   useAtmosphereAppsQuery: jest.fn(),
@@ -87,11 +104,11 @@ jest.mock('#/view/com/util/error/ErrorMessage', () => {
   }
 })
 
-jest.mock('#/screens/Atmosphere/components/AppCard/AppCardCompact', () => {
+jest.mock('#/screens/Atmosphere/components/AppCard/AppListCard', () => {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
-    AppCardCompact: ({app}: {app: {title: string}}) => <Text>{app.title}</Text>,
+    AppListCard: ({app}: {app: {title: string}}) => <Text>{app.title}</Text>,
   }
 })
 
@@ -146,23 +163,18 @@ function setQuery(result: Partial<ReturnType<typeof useAtmosphereAppsQuery>>) {
 }
 
 const url = 'https://example.com/app'
-const data: app.bsky.unspecced.getAtmosphereApps.$OutputBody = {
-  apps: [
-    {id: 'blog', title: 'Blog app', url, category: 'writing'},
-    {id: 'photo', title: 'Photo app', url, category: 'photography'},
-    {id: 'game', title: 'Game app', url, category: 'games'},
-    {id: 'social', title: 'Social app', url, category: 'social'},
-    {id: 'dev', title: 'Dev app', url, category: 'dev'},
-    {id: 'audio', title: 'Audio app', url, category: 'audio'},
-    {id: 'event', title: 'Event app', url, category: 'events'},
-    {id: 'util', title: 'Util app', url, category: 'utils'},
-    {id: 'unknown', title: 'Unknown app', url, category: 'new'},
-    {id: 'missing', title: 'Missing app', url},
-    /* Invalid cards never render, so they must not create a pill. */
-    {id: 'invalid', title: '', url, category: 'video'},
-    {id: 'invalid-feed', title: 'No URL', category: 'feeds'},
-  ],
-}
+const data: AtmosphereApp[] = [
+  {id: 'blog', title: 'Blog app', url, category: 'writing'},
+  {id: 'photo', title: 'Photo app', url, category: 'photography'},
+  {id: 'game', title: 'Game app', url, category: 'games'},
+  {id: 'social', title: 'Social app', url, category: 'social'},
+  {id: 'dev', title: 'Dev app', url, category: 'dev'},
+  {id: 'audio', title: 'Audio app', url, category: 'audio'},
+  {id: 'event', title: 'Event app', url, category: 'events'},
+  {id: 'util', title: 'Util app', url, category: 'utils'},
+  {id: 'unknown', title: 'Unknown app', url, category: 'new'},
+  {id: 'missing', title: 'Missing app', url},
+]
 
 const populatedKeys = [
   'all',
@@ -208,11 +220,12 @@ describe('AtmosphereAppsTab', () => {
     expect(refetch).toHaveBeenCalledTimes(1)
   })
 
-  it('shows every valid app under All, including uncategorized ones', () => {
+  it('gives For you every app, including uncategorized ones', () => {
     setQuery({data})
     render(<AtmosphereAppsTab />)
 
     expect(screen.getByTestId('selectedTab').props.children).toBe('all')
+    expect(screen.getByTestId('appsForYou')).toBeTruthy()
     for (const title of [
       'Blog app',
       'Photo app',
@@ -268,7 +281,7 @@ describe('AtmosphereAppsTab', () => {
     fireEvent.press(screen.getByTestId('pill-all'))
     expect(mockMetric.mock.calls).toEqual([
       [
-        'atmosphere:apps:categorySelected',
+        'atmosphere:appsTab:categorySelected',
         {
           tab: 'apps',
           surface: 'tab',
@@ -278,7 +291,7 @@ describe('AtmosphereAppsTab', () => {
         },
       ],
       [
-        'atmosphere:apps:categorySelected',
+        'atmosphere:appsTab:categorySelected',
         {
           tab: 'apps',
           surface: 'tab',
@@ -298,13 +311,13 @@ describe('AtmosphereAppsTab', () => {
     for (const label of ['Social', 'Dev', 'Audio', 'Events', 'Utils']) {
       expect(screen.getByText(label)).toBeTruthy()
     }
-    /* Video has only an invalid app and Feeds none that render. */
+    // No apps in either.
     expect(screen.queryByText('Video')).toBeNull()
     expect(screen.queryByText('Feeds')).toBeNull()
   })
 
   it('keeps All and the empty message for an empty response', () => {
-    setQuery({data: {apps: []}})
+    setQuery({data: []})
     render(<AtmosphereAppsTab />)
 
     expect(pillKeys()).toEqual(['all'])
@@ -317,7 +330,7 @@ describe('AtmosphereAppsTab', () => {
     fireEvent.press(screen.getByTestId('pill-dev'))
     expect(screen.getByTestId('selectedTab').props.children).toBe('dev')
 
-    setQuery({data: {apps: data.apps.filter(app => app.category !== 'dev')}})
+    setQuery({data: data.filter(app => app.category !== 'dev')})
     rerender(<AtmosphereAppsTab />)
 
     expect(screen.getByTestId('selectedTab').props.children).toBe('all')
@@ -333,9 +346,7 @@ describe('AtmosphereAppsTab', () => {
     fireEvent.press(screen.getByTestId('pill-dev'))
     expect(mockProgress.get()).toBe(5)
 
-    setQuery({
-      data: {apps: data.apps.filter(app => app.category !== 'photography')},
-    })
+    setQuery({data: data.filter(app => app.category !== 'photography')})
     rerender(<AtmosphereAppsTab />)
 
     expect(screen.getByTestId('selectedTab').props.children).toBe('dev')

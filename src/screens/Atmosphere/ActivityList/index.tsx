@@ -142,6 +142,7 @@ function ActivityListContent({uris}: {uris: AtUriString[]}) {
       onEndReachedThreshold={4}
       ListFooterComponent={
         <ListFooter
+          style={a.border_t_0}
           isFetchingNextPage={isFetchingNextPage}
           hasNextPage={hasNextPage}
           error={isError ? cleanError(error) : undefined}

@@ -55,9 +55,8 @@ it.each([
   ['standard_site_topics', 'Based on your interests'],
 ])('renders the reason for %s', (feedContext, reason) => {
   setup(feedContext)
-  expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(
-    `Recommended article · ${reason}`,
-  )
+  expect(screen.getByText('Recommended article')).toBeTruthy()
+  expect(screen.getByText(reason)).toBeTruthy()
 })
 
 it.each([
@@ -65,7 +64,7 @@ it.each([
   '',
   'unknown:en:photography',
   'standard_site_topics_extra',
-])('omits the reason and separator for %s', feedContext => {
+])('omits the reason for %s', feedContext => {
   setup(feedContext)
   expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(
     /^Recommended article$/,
@@ -73,22 +72,18 @@ it.each([
 })
 
 it.each([
-  {feedContext: undefined, label: 'Recommended gallery'},
-  {
-    feedContext: 'grain:en',
-    label: 'Recommended gallery · Popular in the Atmosphere',
-  },
-])('labels a gallery with context $feedContext', ({feedContext, label}) => {
+  {feedContext: undefined, reason: undefined},
+  {feedContext: 'grain:en', reason: 'Popular in the Atmosphere'},
+])('labels a gallery with context $feedContext', ({feedContext, reason}) => {
   setup(feedContext, 'gallery')
 
-  expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(label)
+  expect(screen.getByText('Recommended gallery')).toBeTruthy()
+  if (reason) expect(screen.getByText(reason)).toBeTruthy()
 })
 
 it('updates the translated topic with the viewer language, not the content language', () => {
   const i18n = setup('standard_site_topics:de:photography')
-  expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(
-    'Recommended article · Based on your interest in Photography',
-  )
+  expect(screen.getByText('Based on your interest in Photography')).toBeTruthy()
 
   act(() => {
     i18n.loadAndActivate({
@@ -97,7 +92,5 @@ it('updates the translated topic with the viewer language, not the content langu
     })
   })
 
-  expect(screen.getByTestId('recommendedEyebrow')).toHaveTextContent(
-    'Recommended article · Based on your interest in Fotografía',
-  )
+  expect(screen.getByText('Based on your interest in Fotografía')).toBeTruthy()
 })

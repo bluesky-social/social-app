@@ -4,7 +4,7 @@ import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useAnalytics} from '#/analytics'
 import {
   type AtmosphereContentMetricContext,
-  type AtmosphereInterstitial,
+  type AtmosphereFeedInterstitial,
   type AtmosphereMetricContext,
   type AtmosphereProfilePressSource,
   type AtmosphereSurface,
@@ -62,14 +62,8 @@ export function useAtmosphereContentContext() {
 export function useLogContentPress() {
   const ax = useAnalytics()
   const content = useAtmosphereContentContext()
-  return (source: 'card' | 'publication' = 'card') => {
-    if (content) {
-      ax.metric('atmosphere:content:press', {
-        ...content,
-        destination: 'external',
-        source,
-      })
-    }
+  return () => {
+    if (content) ax.metric('atmosphere:content:press', content)
   }
 }
 
@@ -143,18 +137,22 @@ export function AtmosphereContentItem({
 }
 
 /**
- * Logs each content item once per mounted list, using List's onItemSeen.
- * Inactive notifications wait until activation, then only count content
- * still eligible in the current data. This is a queue, not a visibility map.
+ * Logs each content item once per mounted list, using List's onItemSeen. A
+ * list item can hold several, e.g. an activity group's cards. Inactive
+ * notifications wait until activation, then only count content still
+ * eligible in the current data. This is a queue, not a visibility map.
  */
 export function useLogContentImpression<T>(
   items: readonly T[],
-  getItem: (item: T, position: number) => Item | undefined,
+  getItems: (item: T, position: number) => Item | Item[] | undefined,
 ) {
   const ax = useAnalytics()
   return useLogSeen(
     items,
-    getItem,
+    (item: T, position: number) => {
+      const content = getItems(item, position)
+      return content ? [content].flat() : []
+    },
     item => item.uri,
     (scope, item) =>
       ax.metric('atmosphere:content:impression', {
@@ -171,14 +169,14 @@ export function useLogInterstitialSeen<T>(
   getSlot: (
     item: T,
     position: number,
-  ) => {key: string; interstitial: AtmosphereInterstitial} | undefined,
+  ) => {key: string; interstitial: AtmosphereFeedInterstitial} | undefined,
 ) {
   const ax = useAnalytics()
   return useLogSeen(
     items,
     (item: T, position: number) => {
       const slot = getSlot(item, position)
-      return slot && {...slot, position}
+      return slot ? [{...slot, position}] : []
     },
     slot => slot.key,
     (scope, {interstitial, position}) =>
@@ -192,13 +190,14 @@ export function useLogInterstitialSeen<T>(
 }
 
 /**
- * Calls `emit` once per key while the list is mounted, using List's
- * onItemSeen. Notifications while the scope is inactive wait until it's
- * active, then only count entries still in the current data.
+ * Calls `emit` once per key while the list is mounted, for each of a list
+ * item's entries, using List's onItemSeen. Notifications while the scope is
+ * inactive wait until it's active, then only count entries still in the
+ * current data.
  */
 function useLogSeen<T, E>(
   items: readonly T[],
-  getEntry: (item: T, position: number) => E | undefined,
+  getEntries: (item: T, position: number) => E[],
   getKey: (entry: E) => string,
   emit: (scope: Scope, entry: E) => void,
 ) {
@@ -228,22 +227,23 @@ function useLogSeen<T, E>(
   useEffect(() => {
     if (!scope?.isActive || !pending.current.size) return
     for (const [position, row] of items.entries()) {
-      const entry = getEntry(row, position)
-      if (entry && isPending(entry)) log(entry)
+      for (const entry of getEntries(row, position)) {
+        if (isPending(entry)) log(entry)
+      }
     }
     pending.current.clear()
-  }, [scope?.isActive, items, getEntry, isPending, log])
+  }, [scope?.isActive, items, getEntries, isPending, log])
 
   return useNonReactiveCallback((row: T, position: number | undefined) => {
     // List callbacks can still arrive after unmount or a data replacement.
     if (!mounted.current || !scope) return
     if (position == null || items[position] !== row) return
-    const entry = getEntry(row, position)
-    if (!entry) return
-    if (scope.isActive) {
-      log(entry)
-    } else if (!seen.current.has(getKey(entry))) {
-      pending.current.add(getKey(entry))
+    for (const entry of getEntries(row, position)) {
+      if (scope.isActive) {
+        log(entry)
+      } else if (!seen.current.has(getKey(entry))) {
+        pending.current.add(getKey(entry))
+      }
     }
   })
 }

@@ -18,7 +18,6 @@ import {STALE} from '#/state/queries'
 import {usePreferencesQuery} from '#/state/queries/preferences'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
-import {isLive} from '#/screens/Atmosphere/activity/components/LivestreamCard'
 import {moderateActivity} from '#/screens/Atmosphere/activity/moderation'
 import {
   type ActivityRow,
@@ -224,6 +223,8 @@ function toRecommendedItems(
     ({view, feedContext}): RecommendedItem[] => {
       const content = toViewContent(mapViewProfiles(view, applyProfileShadow))
       if (!content || seen.has(content.view.uri)) return []
+      // Livestreams only show in the live now row.
+      if (content.type === 'livestream') return []
       const moderation = moderateActivity(
         content,
         getAssociatedProfile(content.view.associatedProfiles),
@@ -242,6 +243,15 @@ function toRecommendedItems(
       ]
     },
   )
+}
+
+/**
+ * Whether a stream is live. The appview sets `active` when Streamplace's
+ * `lastSeenAt` heartbeat is within 2 minutes of serving the view, but an
+ * `endedAt` always means the stream is over.
+ */
+function isLive(view: app.bsky.embed.external.ViewLivestream) {
+  return view.active && !view.endedAt
 }
 
 /**

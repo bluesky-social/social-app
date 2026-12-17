@@ -13,10 +13,10 @@ import {
   useLogProfilePress,
 } from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
-import {Button, ButtonIcon} from '#/components/Button'
 import {type ItemFocusProps} from '#/components/Gallery'
 import {Clipboard_Stroke2_Corner2_Rounded as ClipboardIcon} from '#/components/icons/Clipboard'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as EllipsisIcon} from '#/components/icons/DotGrid'
@@ -36,7 +36,7 @@ import {
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {type Metrics} from '#/analytics/metrics'
-import {type app, place, site, social} from '#/lexicons'
+import {type app, site, social} from '#/lexicons'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 
 const BUTTON_VISUAL_ADJUSTMENT = 4
@@ -49,7 +49,6 @@ const DEV_RECORD_TYPES = {
   article: [site.standard.document.$type, site.standard.publication.$type],
   photo: [social.grain.gallery.$type],
   publication: [site.standard.publication.$type],
-  livestream: [place.stream.livestream.$type],
 } as const
 
 /**
@@ -65,8 +64,8 @@ export function AtmosphereCardMenu({
   author,
   focusProps,
   inline = false,
-  transparent = false,
-  includeSharing = type === 'publication' || type === 'livestream',
+  variant = 'filled',
+  includeSharing = type === 'publication',
   offsetY = 0,
   offsetX = 0,
   children,
@@ -74,7 +73,6 @@ export function AtmosphereCardMenu({
   | {type: 'article'; item: app.bsky.embed.external.ViewArticle}
   | {type: 'photo'; item: app.bsky.embed.external.ViewGallery}
   | {type: 'publication'; item: app.bsky.embed.external.ViewArticlePublication}
-  | {type: 'livestream'; item: app.bsky.embed.external.ViewLivestream}
 ) & {
   /**
    * Collections whose associated records may be reported from this card.
@@ -91,11 +89,11 @@ export function AtmosphereCardMenu({
    * pinned to the card's top-right corner. The offsets are then ignored.
    */
   inline?: boolean
-  /** Only shows the dots at rest, with a background on hover or press. */
-  transparent?: boolean
+  /** `ghost` shows only the dots at rest, with the pill on hover or press. */
+  variant?: 'filled' | 'ghost'
   /**
    * Starts the menu with the share actions. Defaults to on for cards without
-   * their own share button: publications and livestreams.
+   * their own share button: publications.
    */
   includeSharing?: boolean
   /**
@@ -125,21 +123,28 @@ export function AtmosphereCardMenu({
     reportCollection?: string,
   ) => {
     if (!content) return
-    ax.metric('atmosphere:menu:action', {...content, action, reportCollection})
+    ax.metric('atmosphere:menu:action', {
+      ...content,
+      menu: 'options',
+      action,
+      reportCollection,
+    })
   }
   const menuControl = Menu.useMenuControl()
   /** Logs every way the menu opens: press, keyboard (web), and so on. */
   const loggedMenuControl: Menu.MenuControlProps = {
     ...menuControl,
     open: (...args) => {
-      if (content) ax.metric('atmosphere:menu:opened', content)
+      if (content) {
+        ax.metric('atmosphere:menu:opened', {...content, menu: 'options'})
+      }
       menuControl.open(...args)
     },
   }
   const reportDialogControl = useGlobalReportDialogControl()
   const getReportCopy = useGetCopyForSubject()
   const [devModeEnabled] = useDevMode()
-  const sharing = useAtmosphereShareMenu(item)
+  const sharing = useAtmosphereShareMenu(item, 'options')
   let labels: {trigger: string; view: string; report: string}
   switch (type) {
     case 'article': {
@@ -179,13 +184,6 @@ export function AtmosphereCardMenu({
         report: l`Report publication`,
       }
       break
-    case 'livestream':
-      labels = {
-        trigger: l`Livestream options`,
-        view: l`View livestream`,
-        report: l`Report livestream`,
-      }
-      break
   }
 
   const getCopyUriLabel = (collection: string) => {
@@ -195,9 +193,8 @@ export function AtmosphereCardMenu({
       case site.standard.publication.$type:
         return l`Copy publication AT URI`
       case social.grain.gallery.$type:
-        return l`Copy gallery AT URI`
       default:
-        return l`Copy livestream AT URI`
+        return l`Copy gallery AT URI`
     }
   }
 
@@ -234,23 +231,18 @@ export function AtmosphereCardMenu({
       <Menu.Root control={loggedMenuControl}>
         <Menu.Trigger label={labels.trigger}>
           {({props}) => (
-            <Button
+            <ActionButton.Root
               {...props}
               testID="atmosphereCardMenuTrigger"
               label={labels.trigger}
-              size="tiny"
-              shape="round"
-              color="secondary"
-              variant="ghost"
-              style={transparent && a.bg_transparent}
-              hitSlop={8}
+              variant={variant}
               tabIndex={focusProps?.tabIndex}
               onFocus={() => {
                 props.onFocus()
                 focusProps?.onFocus()
               }}>
-              <ButtonIcon icon={EllipsisIcon} size="sm" />
-            </Button>
+              <ActionButton.Icon icon={EllipsisIcon} />
+            </ActionButton.Root>
           )}
         </Menu.Trigger>
         {/* Cards can force a theme, but their menus follow the app's. */}
@@ -269,6 +261,7 @@ export function AtmosphereCardMenu({
                     testID="atmosphereCardShowMore"
                     label={l`Show more like this`}
                     onPress={() => {
+                      logAction('showMore')
                       sendFeedback('app.bsky.feed.defs#requestMore')
                       Toast.show(
                         l({
@@ -284,6 +277,7 @@ export function AtmosphereCardMenu({
                     testID="atmosphereCardShowLess"
                     label={l`Show less like this`}
                     onPress={() => {
+                      logAction('showLess')
                       sendFeedback('app.bsky.feed.defs#requestLess')
                       Toast.show(
                         l({

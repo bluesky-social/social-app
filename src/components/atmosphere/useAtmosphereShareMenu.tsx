@@ -7,6 +7,7 @@ import {shareUrl} from '#/lib/sharing'
 import {useRequireAuth, useSession} from '#/state/session'
 import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
 import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
+import {type AtmosphereMenu} from '#/screens/Atmosphere/metrics/types'
 import {useDialogControl} from '#/components/Dialog'
 import {SendViaChatDialog} from '#/components/dms/dialogs/ShareViaChatDialog'
 import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ArrowOutOfBoxIcon} from '#/components/icons/ArrowOutOfBox'
@@ -20,7 +21,11 @@ import {type Metrics} from '#/analytics/metrics'
 import {IS_WEB} from '#/env'
 
 /** Sharing actions shared by the dedicated share and overflow menus. */
-export function useAtmosphereShareMenu({uri}: {uri: string}) {
+export function useAtmosphereShareMenu(
+  {uri}: {uri: string},
+  /** The menu the items are in, for metrics. */
+  menu: AtmosphereMenu,
+) {
   const {t: l} = useLingui()
   const navigation = useNavigation<NavigationProp>()
   const {hasSession} = useSession()
@@ -33,11 +38,7 @@ export function useAtmosphereShareMenu({uri}: {uri: string}) {
   const content = useAtmosphereContentContext()
   const logAction = (action: Metrics['atmosphere:menu:action']['action']) => {
     if (!content) return
-    ax.metric('atmosphere:menu:action', {
-      ...content,
-      action,
-      reportCollection: undefined,
-    })
+    ax.metric('atmosphere:menu:action', {...content, menu, action})
   }
   const canSendViaChat = hasSession && aa.state.access === aa.Access.Full
   const shareLabel = IS_WEB ? l`Copy link` : l`Share`

@@ -10,10 +10,7 @@ import {
   ActivityContentCard,
   ActivityRow,
 } from '#/screens/Atmosphere/activity/components/ActivityRow'
-import {
-  isLive,
-  LivestreamCard,
-} from '#/screens/Atmosphere/activity/components/LivestreamCard'
+import {getActivityGroupLayout} from '#/screens/Atmosphere/activity/groupLayout'
 import {type ActivityCardRow} from '#/screens/Atmosphere/activity/rows'
 import {useRecommendedPublicationsQuery} from '#/screens/Atmosphere/ActivityTab/interstitials/useRecommendedPublicationsQuery'
 import {LiveNowRow} from '#/screens/Atmosphere/ActivityTab/LiveNowRow'
@@ -23,10 +20,13 @@ import {
   type Livestream,
   useActivityFeedQuery,
 } from '#/screens/Atmosphere/ActivityTab/useActivityFeedQuery'
-import {AppCard} from '#/screens/Atmosphere/components/AppCard'
-import {AppCardCompact} from '#/screens/Atmosphere/components/AppCard/AppCardCompact'
-import {useAtmosphereAppsQuery} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
-import {useAtmosphereExploreQuery} from '#/screens/Atmosphere/data/useAtmosphereExploreQuery'
+import {APP_CARD_WIDTH, AppCard} from '#/screens/Atmosphere/components/AppCard'
+import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
+import {
+  type AtmosphereApp,
+  useAtmosphereAppsQuery,
+  useAtmosphereFeaturedAppsQuery,
+} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, useTheme} from '#/alf'
 import {
@@ -60,16 +60,12 @@ import * as bsky from '#/types/bsky'
 type Article = app.bsky.embed.external.ViewArticle
 type Publication = app.bsky.embed.external.ViewArticlePublication
 type Gallery = app.bsky.embed.external.ViewGallery
-type LivestreamView = app.bsky.embed.external.ViewLivestream
-type FeaturedApp = app.bsky.unspecced.getAtmosphereExploreTab.AppCard
-type ListedApp = app.bsky.unspecced.getAtmosphereApps.AppCard
 type PostView = app.bsky.feed.defs.PostView
 
 type Section =
   | 'article'
   | 'publication'
   | 'gallery'
-  | 'livestream'
   | 'liveNow'
   | 'activityRow'
   | 'recommended'
@@ -82,7 +78,6 @@ const SECTIONS: {id: Section; title: string}[] = [
   {id: 'article', title: 'Article cards'},
   {id: 'publication', title: 'Publication cards'},
   {id: 'gallery', title: 'Photo cards'},
-  {id: 'livestream', title: 'Livestream cards'},
   {id: 'liveNow', title: 'Live now row'},
   {id: 'activityRow', title: 'Activity rows'},
   {id: 'recommended', title: 'Recommended for you'},
@@ -170,12 +165,6 @@ function galleryTags(view: Gallery): Tags {
   return [tags, details]
 }
 
-function livestreamTags(view: LivestreamView): Tags {
-  const tags = [isLive(view) ? 'live' : 'ended']
-  if (!view.image) tags.push('no thumbnail')
-  return [tags, view.description ? [] : ['no description']]
-}
-
 function contentTags(content: AtmosphereContent, hasRecommenders = false) {
   switch (content.type) {
     case 'article':
@@ -184,8 +173,9 @@ function contentTags(content: AtmosphereContent, hasRecommenders = false) {
       return publicationTags(content.view)
     case 'gallery':
       return galleryTags(content.view)
+    // Livestreams only show in the live now row.
     case 'livestream':
-      return livestreamTags(content.view)
+      return [[], []] satisfies Tags
   }
 }
 
@@ -210,24 +200,24 @@ function rowTags(row: ActivityCardRow): Tags {
   const tags = [COLLECTION_LABELS[row.collection]]
   if (row.grouping === 'actorGroup') tags.push('one person, several items')
   if (row.grouping === 'subjectGroup') tags.push('several people, one item')
-  if (row.groupItems) tags.push('list below')
+  if (getActivityGroupLayout(row)) tags.push('list below')
   const details: string[] = []
   if (row.otherActorCount) details.push('“and others”')
   if (row.moderation.blur) details.push('content warning')
   return [tags, details]
 }
 
-function featuredAppTags(item: FeaturedApp): Tags {
+function featuredAppTags(item: AtmosphereApp): Tags {
   const details: string[] = []
   if (!item.description) details.push('no description')
   if (!item.logo) details.push('no logo')
   if (shouldShowKnownFollowers(item.profile?.viewer?.knownFollowers)) {
     details.push('known followers')
   }
-  return [[item.backgroundImage ? 'banner' : 'no banner'], details]
+  return [[item.banner ? 'banner' : 'no banner'], details]
 }
 
-function listedAppTags(item: ListedApp): Tags {
+function listedAppTags(item: AtmosphereApp): Tags {
   const tags = [
     item.description ? 'description' : 'no description',
     item.logo ? 'logo' : 'no logo',
@@ -329,10 +319,16 @@ function ContentCard({
   )
 }
 
-function CarouselCard({children}: {children: React.ReactNode}) {
+function CarouselCard({
+  width = CAROUSEL_CARD_WIDTH,
+  children,
+}: {
+  width?: number
+  children: React.ReactNode
+}) {
   return (
     <View style={[a.px_lg, a.py_md, a.flex_row]}>
-      <View style={{width: CAROUSEL_CARD_WIDTH}}>{children}</View>
+      <View style={{width}}>{children}</View>
     </View>
   )
 }
@@ -435,32 +431,10 @@ function contentEdits(content: AtmosphereContent) {
   return edits
 }
 
-function livestreamEdits(view: LivestreamView) {
-  const start = new Date(view.startedAt ?? view.createdAt ?? Date.now())
-  const ended: LivestreamView = {
-    ...view,
-    active: false,
-    endedAt: new Date(
-      start.getTime() + 95 * 60_000,
-    ).toISOString() as LivestreamView['endedAt'],
-  }
-  return [
-    {changed: 'stream ended', view: ended},
-    {
-      changed: 'stream ended, thumbnail removed',
-      view: {...ended, image: undefined},
-    },
-    {
-      changed: 'stream ended, description cleared',
-      view: {...ended, description: ''},
-    },
-  ]
-}
-
 function useCandidates() {
   const moderationOpts = useModerationOpts()
   const {data: activity} = useActivityFeedQuery()
-  const {data: explore} = useAtmosphereExploreQuery()
+  const {data: featuredApps} = useAtmosphereFeaturedAppsQuery()
   const {data: apps} = useAtmosphereAppsQuery()
   const {data: recommendedPublications} = useRecommendedPublicationsQuery()
   const posts = useCachedAtmospherePosts()
@@ -471,6 +445,8 @@ function useCandidates() {
   const contents: AtmosphereContent[] = []
 
   const addContent = (content: AtmosphereContent, hasRecommenders = false) => {
+    // Livestreams only show in the live now row.
+    if (content.type === 'livestream') return
     contents.push(content)
     candidates.push({
       section: content.type,
@@ -513,24 +489,16 @@ function useCandidates() {
                 feedContext={item.feedContext}
               />
             )}
-            <ActivityContentCard content={item.content} />
+            <ActivityContentCard
+              content={item.content}
+              enableAuthorBylineFallback
+            />
           </View>
         ),
       })
     }
   }
 
-  for (const livestream of livestreams) {
-    candidates.push({
-      section: 'livestream',
-      ...withTags(livestreamTags(livestream.view)),
-      render: () => (
-        <View style={[a.px_lg, a.py_md]}>
-          <LivestreamCard content={livestream} />
-        </View>
-      ),
-    })
-  }
   if (livestreams.length) {
     candidates.push({
       section: 'liveNow',
@@ -554,43 +522,27 @@ function useCandidates() {
         />
       ),
     })
-    for (const {changed, view} of livestreamEdits(livestreams[0].view)) {
-      const content: Livestream = {type: 'livestream', view}
-      candidates.push({
-        section: 'livestream',
-        ...withTags(livestreamTags(view)),
-        changed,
-        render: () => (
-          <View style={[a.px_lg, a.py_md]}>
-            <LivestreamCard content={content} />
-          </View>
-        ),
-      })
-    }
   }
 
-  explore?.apps.forEach((item, position) => {
+  featuredApps?.forEach((item, position) => {
     const metric = getAppMetric({app: item, position})
     candidates.push({
       section: 'featuredApp',
       ...withTags(featuredAppTags(item)),
       render: () => (
-        <CarouselCard>
-          <AppCard
-            app={{...item, $type: undefined, banner: item.backgroundImage}}
-            metric={metric}
-          />
+        <CarouselCard width={APP_CARD_WIDTH}>
+          <AppCard app={item} metric={metric} />
         </CarouselCard>
       ),
     })
   })
-  const firstFeatured = explore?.apps[0]
+  const firstFeatured = featuredApps?.[0]
   if (firstFeatured) {
     const metric = getAppMetric({app: firstFeatured, position: 0})
-    const edits: {changed: string; item: FeaturedApp}[] = [
+    const edits: {changed: string; item: AtmosphereApp}[] = [
       {
         changed: 'banner removed',
-        item: {...firstFeatured, backgroundImage: undefined},
+        item: {...firstFeatured, banner: undefined},
       },
       {
         changed: 'description cleared',
@@ -603,33 +555,26 @@ function useCandidates() {
         ...withTags(featuredAppTags(item)),
         changed,
         render: () => (
-          <CarouselCard>
-            <AppCard
-              app={{...item, $type: undefined, banner: item.backgroundImage}}
-              metric={metric}
-            />
+          <CarouselCard width={APP_CARD_WIDTH}>
+            <AppCard app={item} metric={metric} />
           </CarouselCard>
         ),
       })
     }
   }
 
-  apps?.apps.forEach((item, position) => {
+  apps?.forEach((item, position) => {
     const metric = getAppMetric({app: item, position})
     candidates.push({
       section: 'listedApp',
       ...withTags(listedAppTags(item)),
-      render: () => (
-        <View style={[a.px_lg, a.py_md]}>
-          <AppCardCompact app={item} metric={metric} />
-        </View>
-      ),
+      render: () => <AppListCard app={item} metric={metric} />,
     })
   })
-  const firstListed = apps?.apps[0]
+  const firstListed = apps?.[0]
   if (firstListed) {
     const metric = getAppMetric({app: firstListed, position: 0})
-    const edits: {changed: string; item: ListedApp}[] = [
+    const edits: {changed: string; item: AtmosphereApp}[] = [
       {changed: 'description cleared', item: {...firstListed, description: ''}},
       {changed: 'logo removed', item: {...firstListed, logo: undefined}},
     ]
@@ -638,21 +583,13 @@ function useCandidates() {
         section: 'listedApp',
         ...withTags(listedAppTags(item)),
         changed,
-        render: () => (
-          <View style={[a.px_lg, a.py_md]}>
-            <AppCardCompact app={item} metric={metric} />
-          </View>
-        ),
+        render: () => <AppListCard app={item} metric={metric} />,
       })
     }
   }
 
-  const publications = [
-    ...(recommendedPublications?.items.map(item => item.content.view) ?? []),
-    ...(explore?.publications.items.map(item => item.view) ?? []).filter(view =>
-      bsky.isType(app.bsky.embed.external.viewArticlePublication, view),
-    ),
-  ] as Publication[]
+  const publications =
+    recommendedPublications?.items.map(item => item.content.view) ?? []
   for (const view of publications) {
     contents.push({type: 'publication', view})
     candidates.push({
@@ -737,7 +674,7 @@ function useCandidates() {
 
   return {
     variants: group(candidates),
-    isLoading: !activity || !explore || !apps,
+    isLoading: !activity || !featuredApps || !apps,
   }
 }
 

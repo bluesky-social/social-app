@@ -1,13 +1,13 @@
-import {type StyleProp, View, type ViewStyle} from 'react-native'
-import {useReducedMotion} from 'react-native-reanimated'
+import {type StyleProp, type ViewStyle} from 'react-native'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
 import {formatCount} from '#/view/com/util/numeric/format'
-import {atoms as a, useTheme, web} from '#/alf'
+import {web} from '#/alf'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
-import {useAtmosphereLike} from '#/components/atmosphere/Likes/useAtmosphereLike'
-import {Button} from '#/components/Button'
+import {useAtmosphereLike} from '#/components/atmosphere/LikeButton/useAtmosphereLike'
+import {useKnownLikers} from '#/components/atmosphere/LikeButton/useKnownLikers'
 import {HoverTooltip} from '#/components/HoverTooltip'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {
@@ -18,15 +18,13 @@ import {
   Sparkle_Stroke2_Corner0_Rounded as SparkleIcon,
   Sparkle_Stroke2_Corner0_Rounded_Filled as SparkleFilledIcon,
 } from '#/components/icons/Sparkle'
-import {Text} from '#/components/Typography'
-
-/** Padding for the absolutely positioned button bg */
-const BUTTON_BG_PADDING = 6
+import {type app} from '#/lexicons'
 
 /** Eases in gently and settles softly, like something with a little weight. */
 const NATURAL_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)'
 
 type Icon = React.ComponentType<SVGIconProps>
+type Profile = app.bsky.actor.defs.ProfileViewBasic
 
 /** Subscribing has its own button, on publication cards. */
 type LikeButtonSubject = Exclude<
@@ -41,7 +39,7 @@ const KINDS: Record<
     icon: Icon
     /** Once liked. */
     activeIcon: Icon
-    /** Web only, and left out when the user prefers reduced motion. */
+    /** Web only; see `ActionButton.Icon`. */
     iconMotion: {rest: StyleProp<ViewStyle>; hovered: StyleProp<ViewStyle>}
   }
 > = {
@@ -79,13 +77,21 @@ const KINDS: Record<
 }
 
 /**
- * The icon and count that favorite a gallery or recommend an article, or undo
- * it. Read-only when the view has no record to like.
+ * The icon, count and known likers' faces that favorite a gallery or recommend
+ * an article, or undo it. Read-only when the view has no record to like.
  */
 export function LikeButton({
   testID,
+  leadingProfiles,
   ...subject
-}: LikeButtonSubject & {testID?: string}) {
+}: LikeButtonSubject & {
+  testID?: string
+  /**
+   * Already moderated, shown ahead of the view's known likers, e.g. related
+   * activity from the same stretch of timeline.
+   */
+  leadingProfiles?: Profile[]
+}) {
   const {t: l, i18n} = useLingui()
   const {kind, view} = subject
   const {canLike, isLiked, likeCount, toggle} = useAtmosphereLike(
@@ -94,6 +100,7 @@ export function LikeButton({
     'card',
     {subject},
   )
+  const knownLikers = useKnownLikers(view, leadingProfiles)
 
   const count = formatCount(i18n, likeCount)
   const shownCount = likeCount > 0 ? count : undefined
@@ -102,12 +109,19 @@ export function LikeButton({
   let tooltip: string
   switch (kind) {
     case 'favorite':
-      tooltip = l({
-        message: 'Favorite',
-        context: 'tooltip',
-        comment:
-          'Tooltip shown when hovering the heart button on a photo gallery. Favoriting is like liking a post. Keep it short; it names the action, not its state.',
-      })
+      tooltip = isLiked
+        ? l({
+            message: 'Un-favorite',
+            context: 'tooltip',
+            comment:
+              'Tooltip shown when hovering the heart button on a photo gallery the viewer already favorited. Un-favoriting is like unliking a post. Keep it short; it names the action, not its state.',
+          })
+        : l({
+            message: 'Favorite',
+            context: 'tooltip',
+            comment:
+              'Tooltip shown when hovering the heart button on a photo gallery. Favoriting is like liking a post. Keep it short; it names the action, not its state.',
+          })
       countLabel = l({
         message: plural(likeCount, {
           one: `${count} favorite`,
@@ -128,12 +142,19 @@ export function LikeButton({
           })
       break
     case 'recommend':
-      tooltip = l({
-        message: 'Recommend',
-        context: 'tooltip',
-        comment:
-          'Tooltip shown when hovering the sparkle button on an article. Recommending is like liking a post. Keep it short; it names the action, not its state.',
-      })
+      tooltip = isLiked
+        ? l({
+            message: 'Un-recommend',
+            context: 'tooltip',
+            comment:
+              'Tooltip shown when hovering the sparkle button on an article the viewer already recommended. Un-recommending is like unliking a post. Keep it short; it names the action, not its state.',
+          })
+        : l({
+            message: 'Recommend',
+            context: 'tooltip',
+            comment:
+              'Tooltip shown when hovering the sparkle button on an article. Recommending is like liking a post. Keep it short; it names the action, not its state.',
+          })
       countLabel = l({
         message: plural(likeCount, {
           one: `${count} recommendation`,
@@ -151,103 +172,43 @@ export function LikeButton({
       break
   }
 
+  const config = KINDS[kind]
+  const pill = (
+    <>
+      <ActionButton.Icon
+        icon={isLiked ? config.activeIcon : config.icon}
+        motion={config.iconMotion}
+      />
+      {shownCount && <ActionButton.Count>{shownCount}</ActionButton.Count>}
+      <ActionButton.FacePile
+        profiles={knownLikers}
+        count={view.viewer?.knownLikerCount}
+      />
+    </>
+  )
+
   if (!canLike) {
     return (
-      <View accessible accessibilityLabel={countLabel} accessibilityHint="">
-        <LikePill kind={kind} liked={isLiked} count={shownCount} />
-      </View>
+      <ActionButton.Root label={countLabel} active={isLiked}>
+        {pill}
+      </ActionButton.Root>
     )
   }
 
   return (
-    <HoverTooltip label={tooltip} color="primary">
-      <Button
+    <HoverTooltip label={tooltip} color="subtle">
+      <ActionButton.Root
         testID={testID}
         label={l({
           message: `${action}, ${countLabel}`,
           comment:
             'Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.',
         })}
-        hitSlop={BUTTON_BG_PADDING}
-        onPress={toggle}>
-        {({hovered, focused, pressed}) => (
-          <LikePill
-            kind={kind}
-            liked={isLiked}
-            count={shownCount}
-            hovered={hovered || focused || pressed}
-          />
-        )}
-      </Button>
+        active={isLiked}
+        onPress={toggle}
+        style={{marginLeft: -3}}>
+        {pill}
+      </ActionButton.Root>
     </HoverTooltip>
-  )
-}
-
-/**
- * The icon and count, blue once liked. Hovered, a pill appears behind them.
- * The pill's left padding is pulled back out with a negative margin, so the
- * icon stays on the text line either way.
- */
-function LikePill({
-  kind,
-  liked,
-  count,
-  hovered = false,
-}: {
-  kind: LikeButtonKind
-  liked: boolean
-  /** Formatted, or undefined to show the icon alone. */
-  count?: string
-  /** Hovered, focused or pressed. */
-  hovered?: boolean
-}) {
-  const t = useTheme()
-  const reducedMotion = useReducedMotion()
-  const highlighted = liked || hovered
-  const config = KINDS[kind]
-  const Icon = liked ? config.activeIcon : config.icon
-  const color = highlighted
-    ? t.palette.primary_700
-    : t.atoms.text_contrast_medium.color
-
-  return (
-    <View style={[a.relative, a.flex_row, a.align_center, a.gap_xs]}>
-      <View
-        style={[
-          a.absolute,
-          a.rounded_full,
-          {
-            top: -BUTTON_BG_PADDING,
-            bottom: -BUTTON_BG_PADDING,
-            left: -BUTTON_BG_PADDING,
-            right: count ? -(BUTTON_BG_PADDING + 4) : -BUTTON_BG_PADDING,
-          },
-          !reducedMotion &&
-            web([a.transition_color, a.transition_timing_default]),
-          hovered && {
-            backgroundColor: liked
-              ? t.palette.primary_100
-              : t.palette.primary_50,
-          },
-        ]}
-      />
-      <View
-        style={[
-          !reducedMotion &&
-            web([config.iconMotion.rest, hovered && config.iconMotion.hovered]),
-        ]}>
-        <Icon size="sm" fill={color} />
-      </View>
-      {count && (
-        <Text
-          style={[
-            a.text_sm,
-            a.font_medium,
-            {color, fontVariant: ['tabular-nums']},
-          ]}>
-          {count}
-        </Text>
-      )}
-    </View>
   )
 }

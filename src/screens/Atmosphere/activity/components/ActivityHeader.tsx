@@ -9,6 +9,7 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
+import {HEADER_AVATAR_SIZE} from '#/screens/Atmosphere/activity/const'
 import {useLogProfilePress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
@@ -16,14 +17,25 @@ import {
   type AtmosphereProvider,
   getAtmosphereProvider,
 } from '#/components/atmosphere/providers'
-import {AvatarStack} from '#/components/AvatarStack'
 import {InlineLinkText} from '#/components/Link'
+import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
-import {place, site, social} from '#/lexicons'
+import {site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
 import {ActivitySentence} from './ActivitySentence'
 
-export function ActivityHeader({row}: {row: ActivityCardRow}) {
+/** Matches `AvatarStack`'s default overlap and ring. */
+const STACK_OVERLAP = HEADER_AVATAR_SIZE / 3
+const STACK_RING = 1
+
+export function ActivityHeader({
+  row,
+  position,
+}: {
+  row: ActivityCardRow
+  /** The row's position in its list. */
+  position: number
+}) {
   const t = useTheme()
   const moderationOpts = useModerationOpts()
   const logProfilePress = useLogProfilePress('activityHeader')
@@ -34,14 +46,13 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
 
   return (
     // Top-aligned, since names can wrap the sentence.
-    <View style={[a.flex_row, a.align_start, a.gap_md]}>
+    <View style={[a.flex_row, a.align_start, a.gap_sm]}>
       {actors.length > 1 ? (
-        // The names link to each profile, so the stack is just decoration.
-        <AvatarStack profiles={actors} size={32} />
+        <ActorAvatarStack actors={actors} />
       ) : (
         <PreviewableUserAvatar
           type="user"
-          size={32}
+          size={HEADER_AVATAR_SIZE}
           profile={actor}
           moderation={
             moderationOpts
@@ -52,9 +63,12 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
         />
       )}
       <View style={[a.flex_1]}>
-        <Text emoji style={[a.text_sm, a.leading_snug, t.atoms.text]}>
+        <Text
+          emoji
+          style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
           <ActivitySentence
             row={row}
+            position={position}
             actor={<ActorName actor={actor} />}
             secondActor={
               secondActor ? <ActorName actor={secondActor} /> : undefined
@@ -79,6 +93,48 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
   )
 }
 
+/**
+ * Overlapping avatars like `AvatarStack`, but each one links to its profile
+ * with a hover card.
+ */
+function ActorAvatarStack({actors}: {actors: ActivityCardRow['actors']}) {
+  const t = useTheme()
+  const moderationOpts = useModerationOpts()
+  const logProfilePress = useLogProfilePress('activityHeader')
+
+  return (
+    <View style={[a.flex_row, a.align_center]}>
+      {actors.map((actor, i) => (
+        <View
+          key={actor.did}
+          style={[
+            a.rounded_full,
+            t.atoms.bg_contrast_25,
+            {
+              marginLeft: i ? -STACK_OVERLAP : 0,
+              borderWidth: STACK_RING,
+              borderColor: t.atoms.bg.backgroundColor,
+              // Earlier avatars sit on top, as in `AvatarStack`.
+              zIndex: actors.length - i,
+            },
+          ]}>
+          <PreviewableUserAvatar
+            type="user"
+            size={HEADER_AVATAR_SIZE - STACK_RING * 2}
+            profile={actor}
+            moderation={
+              moderationOpts
+                ? moderateProfile(actor, moderationOpts).ui('avatar')
+                : undefined
+            }
+            onBeforePress={() => logProfilePress(actor.did)}
+          />
+        </View>
+      ))}
+    </View>
+  )
+}
+
 /** An actor's name in the header sentence, linked to their profile. */
 function ActorName({actor}: {actor: ActivityCardRow['actor']}) {
   const t = useTheme()
@@ -92,15 +148,16 @@ function ActorName({actor}: {actor: ActivityCardRow['actor']}) {
   )
 
   return (
-    <InlineLinkText
-      to={makeProfileLink(actor)}
-      label={name}
-      onPress={() => logProfilePress(actor.did)}
-      emoji
-      disableUnderline
-      style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
-      {name}
-    </InlineLinkText>
+    <ProfileHoverCard did={actor.did} inline>
+      <InlineLinkText
+        to={makeProfileLink(actor)}
+        label={name}
+        onPress={() => logProfilePress(actor.did)}
+        emoji
+        style={[a.text_sm, a.font_medium, t.atoms.text]}>
+        {name}
+      </InlineLinkText>
+    </ProfileHoverCard>
   )
 }
 
@@ -121,9 +178,6 @@ function getActivityApp({
       break
     case social.grain.gallery.$type:
       if (content.type !== 'gallery') return undefined
-      break
-    case place.stream.livestream.$type:
-      if (content.type !== 'livestream') return undefined
       break
     default:
       return undefined

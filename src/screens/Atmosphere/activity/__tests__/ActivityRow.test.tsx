@@ -9,10 +9,8 @@ import {
 } from '#/screens/Atmosphere/feedback'
 import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
-import {InlineLinkText} from '#/components/Link'
+import {type app} from '#/lexicons'
 import {ActivityRow} from '../components/ActivityRow'
-import {getStreamDuration, isLive} from '../components/LivestreamCard'
 import {
   type ActivityRow as ActivityRowModel,
   type TimelineEntry,
@@ -22,14 +20,12 @@ import {
   actorGroup,
   article,
   caelin,
-  camp,
   danielle,
   debbie,
   eric,
   gallery,
   item,
   label,
-  livestream,
   manton,
   moderationOpts,
   NSID,
@@ -58,7 +54,7 @@ jest.mock('#/alf', () => ({
   useAlf: () => ({fonts: {scaleMultiplier: 1}}),
   useTheme: () => ({
     atoms: new Proxy(
-      {text: {color: '#111'}},
+      {text: {color: '#111'}, text_contrast_medium: {color: '#666'}},
       {get: (target, key) => target[key as keyof typeof target] ?? {}},
     ),
     palette: {primary_500: '#0085ff'},
@@ -194,10 +190,6 @@ jest.mock('#/components/atmosphere/PhotoCard', () => ({
 jest.mock('../components/ActivityGroupList', () => ({
   ActivityGroupList: () => null,
 }))
-jest.mock('../components/LivestreamCard', () => ({
-  ...jest.requireActual('../components/LivestreamCard'),
-  LivestreamCard: () => null,
-}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
 
@@ -288,7 +280,6 @@ describe('ActivityRow', () => {
         }),
       }),
     )
-    expect(screen.queryByTestId('activityGroupLink')).toBeNull()
   })
 
   const mutedCaelin = {...caelin, viewer: {muted: true}}
@@ -317,16 +308,14 @@ describe('ActivityRow', () => {
         )[0],
       )
       expectHeader(`${names} ${verb}`)
-      // The people count isn't a link; only the names are.
-      expect(screen.queryByTestId('activityGroupLink')).toBeNull()
-      expect(ArrowRightIcon).not.toHaveBeenCalled()
+      // Only the names are links.
       expect(screen.getAllByRole('link')).toHaveLength(linkCount)
       expect(screen.getByRole('link', {name: 'Danielle Yuhan'})).toBeTruthy()
     })
   })
 
-  it('links the recommended article count to the articles, not recommends', () => {
-    const row = rowOf(
+  it('counts the recommended articles, not recommends', () => {
+    renderEntry(
       actorGroup({
         actor: eric,
         collection: NSID.recommend,
@@ -334,18 +323,7 @@ describe('ActivityRow', () => {
         count: 16,
       }),
     )
-    renderRow(row)
     expectHeader('Eric recommended 16 articles')
-    expect(screen.getByTestId('activityGroupLink')).toHaveTextContent(
-      '16 articles',
-    )
-    expect(
-      screen.getByTestId('activityGroupLink').props.accessibilityValue,
-    ).toEqual({
-      text: makeActivityListLink(
-        row.kind === 'card' ? (row.subjectUris ?? []) : [],
-      ),
-    })
   })
 
   it('names the app of the newest article in a published group', () => {
@@ -360,141 +338,61 @@ describe('ActivityRow', () => {
     expectHeader('Eric published 3 articles', 'pckt')
   })
 
-  const contentGroups = [
-    [NSID.document, article(), 'published', 'articles', 'Leaflet'],
-    [NSID.recommend, article(), 'recommended', 'articles', undefined],
-    [
-      NSID.subscription,
-      publication(),
-      'subscribed to',
-      'publications',
-      undefined,
-    ],
-    [NSID.gallery, gallery(), 'posted', 'galleries', 'Grain'],
-    [NSID.livestream, livestream(), 'was live', 'times', 'Streamplace'],
-  ] as const
-
-  it.each(contentGroups)(
-    'links the %s count to the group with the default hover/focus underline',
-    (collection, view, verb, noun, appName) => {
+  describe.each([
+    [NSID.document, article(), 'published 3 articles'],
+    [NSID.recommend, article(), 'recommended 3 articles'],
+    [NSID.subscription, publication(), 'subscribed to 3 publications'],
+    [NSID.gallery, gallery(), 'posted 3 galleries'],
+  ])('a %s actor group', (collection, view, sentence) => {
+    it('links its count to every item in the group, and logs it', () => {
       const row = rowOf(actorGroup({actor: eric, collection, view, count: 3}))
-      renderRow(row)
-
-      expectHeader(`Eric ${verb} 3 ${noun}`, appName)
+      if (row.kind !== 'card') throw new Error('Expected a card')
+      render(
+        <I18nProvider i18n={i18n}>
+          <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
+            <ActivityRow row={row} position={0} />
+          </AtmosphereMetricsScope>
+        </I18nProvider>,
+      )
+      expect(screen.getByText(`Eric ${sentence}`)).toBeTruthy()
       const link = screen.getByTestId('activityGroupLink')
-      expect(link).toHaveTextContent(`3 ${noun}`)
-      expect(link).toHaveStyle({fontWeight: '600', color: '#111'})
-      expect(jest.mocked(ArrowRightIcon).mock.calls[0]?.[0]).toMatchObject({
-        size: 'xs',
-        fill: '#111',
-      })
-      expect(row.kind === 'card' && row.subjectUris).toHaveLength(3)
+      expect(link).toHaveTextContent(sentence.split(' ').slice(-2).join(' '))
+      expect(row.subjectUris).toHaveLength(3)
       expect(link.props.accessibilityValue).toEqual({
-        text: makeActivityListLink(
-          row.kind === 'card' ? (row.subjectUris ?? []) : [],
-        ),
+        text: makeActivityListLink(row.subjectUris!),
       })
-      const props = jest
-        .mocked(InlineLinkText)
-        .mock.calls.find(([props]) => props.testID === 'activityGroupLink')?.[0]
-      expect(props).toBeDefined()
-      expect(props?.disableUnderline).not.toBe(true)
-    },
-  )
-
-  it.each(contentGroups)(
-    'does not link a single-item %s count',
-    (collection, view) => {
-      renderEntry(actorGroup({actor: eric, collection, view, count: 1}))
-
-      expect(screen.queryByTestId('activityGroupLink')).toBeNull()
-      expect(ArrowRightIcon).not.toHaveBeenCalled()
-      expect(screen.queryByText('View all')).toBeNull()
-    },
-  )
-
-  it('keeps a link to grouped streams while the newest one is live', () => {
-    renderEntry(
-      actorGroup({
-        actor: camp,
-        collection: NSID.livestream,
-        view: livestream({active: true, endedAt: undefined}),
-        count: 3,
-      }),
-    )
-
-    expectHeader('pdx.atproto.camp is live · 3 livestreams', 'Streamplace')
-    expect(screen.getByTestId('activityGroupLink')).toHaveTextContent(
-      '3 livestreams',
-    )
-  })
-
-  it('does not create a broken link when a group has no subject URIs', () => {
-    const row = rowOf(
-      actorGroup({
-        actor: eric,
-        collection: NSID.document,
-        view: article(),
-        count: 3,
-      }),
-    )
-    if (row.kind !== 'card') throw new Error('Expected a card')
-    renderRow({...row, subjectUris: undefined})
-
-    expectHeader('Eric published 3 articles', 'Leaflet')
-    expect(screen.queryByTestId('activityGroupLink')).toBeNull()
-    expect(ArrowRightIcon).not.toHaveBeenCalled()
-  })
-
-  it('logs one group-list event with the tab the count was pressed from', () => {
-    mockMetric.mockClear()
-    const row = rowOf(
-      actorGroup({
-        actor: eric,
-        collection: NSID.document,
-        view: article('paul.pckt.blog'),
-        count: 3,
-      }),
-    )
-    render(
-      <I18nProvider i18n={i18n}>
-        <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
-          <ActivityRow row={row} position={0} />
-        </AtmosphereMetricsScope>
-      </I18nProvider>,
-    )
-
-    fireEvent.press(screen.getByTestId('activityGroupLink'))
-    expect(
-      mockMetric.mock.calls.filter(
-        ([name]) => name === 'atmosphere:activity:viewAll',
-      ),
-    ).toEqual([
-      [
-        'atmosphere:activity:viewAll',
+      fireEvent.press(link)
+      expect(mockMetric).toHaveBeenCalledWith(
+        'atmosphere:activity:group:viewAll',
         {
           tab: 'combined',
           surface: 'tab',
           subjectCount: 3,
-          collection: NSID.document,
+          position: 0,
+          activityCollection: collection,
+          source: 'sentence',
         },
-      ],
-    ])
-  })
+      )
+    })
 
-  it.each([
-    [false, 'was live'],
-    [true, 'is live'],
-  ])('renders a livestream (live: %s)', (live, verb) => {
-    renderEntry(
-      item({
-        actor: camp,
-        collection: NSID.livestream,
-        view: livestream(live ? {active: true, endedAt: undefined} : {}),
-      }),
-    )
-    // No display name, so the handle stands in.
-    expectHeader(`pdx.atproto.camp ${verb}`, 'Streamplace')
+    it('doesn’t link the count of one item', () => {
+      const entry = actorGroup({
+        actor: eric,
+        collection,
+        view,
+        count: 2,
+      }) as app.bsky.unspecced.getAtmosphereTimelineV2.ActivityActorGroup
+      // Two activities on the same item, e.g. a recommend redone.
+      const subject = entry.activities[0].subject
+      renderEntry({
+        ...entry,
+        activities: entry.activities.map(a => ({...a, subject})),
+      } as TimelineEntry)
+      expect(
+        screen.getByText(`Eric ${sentence.replace('3', '2')}`),
+      ).toBeTruthy()
+      expect(screen.queryByTestId('activityGroupLink')).toBeNull()
+    })
   })
 
   it('shows only the time for an unrecognized publisher', () => {
@@ -527,28 +425,5 @@ describe('ActivityRow', () => {
     expect(
       screen.getByText('This activity can’t be shown right now.'),
     ).toBeTruthy()
-  })
-})
-
-describe('isLive', () => {
-  it('requires an active stream with no endedAt', () => {
-    expect(isLive(livestream({active: true, endedAt: undefined}))).toBe(true)
-    expect(isLive(livestream({active: true}))).toBe(false)
-    expect(isLive(livestream({active: false, endedAt: undefined}))).toBe(false)
-  })
-})
-
-describe('getStreamDuration', () => {
-  it('formats ended streams and skips live or invalid ones', () => {
-    expect(
-      getStreamDuration('2026-11-09T00:00:00Z', '2026-11-09T03:50:23Z'),
-    ).toBe('3:50:23')
-    expect(
-      getStreamDuration('2026-11-09T00:00:00Z', '2026-11-09T00:04:05Z'),
-    ).toBe('4:05')
-    expect(getStreamDuration('2026-11-09T00:00:00Z', undefined)).toBeUndefined()
-    expect(
-      getStreamDuration('2026-11-09T01:00:00Z', '2026-11-09T00:00:00Z'),
-    ).toBeUndefined()
   })
 })

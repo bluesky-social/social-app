@@ -35,7 +35,12 @@ export function RecommendedPublicationsInterstitial() {
     <InterstitialFrame
       testID="activityFeedRecommendedPublications"
       icon={PublicationIcon}
-      title={l`Recommended publications`}>
+      title={l`Recommended publications`}
+      subtitle={l({
+        message: 'Longform writing across many platforms',
+        comment:
+          'Under the “Recommended publications” heading in the Activity feed.',
+      })}>
       <View style={a.px_lg}>
         {isPending ? (
           <RecommendedPublicationsSkeleton />
@@ -55,7 +60,7 @@ export function RecommendedPublicationsInterstitial() {
                           'publication',
                           publication,
                           {
-                            section: 'publications',
+                            interstitial: 'recommendedPublications',
                             position: index,
                             recommendationSource:
                               item.feedContext?.split(':')[0] || undefined,
@@ -97,6 +102,8 @@ function RecommendedPublication({
   return (
     <PublicationCard
       view={publication}
+      // Carousel cards are phone-width on every screen.
+      forceMobileLayout
       onPressCallback={() => {
         logPress()
         sendFeedback?.('app.bsky.feed.defs#clickthroughItem')

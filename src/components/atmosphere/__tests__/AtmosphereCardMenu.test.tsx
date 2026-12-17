@@ -133,6 +133,21 @@ jest.mock('#/components/Button', () => {
     ButtonIcon: () => null,
   }
 })
+jest.mock('#/components/atmosphere/ActionButton', () => {
+  const {Pressable} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    Root: ({label, testID}: {label: string; testID?: string}) => (
+      <Pressable
+        testID={testID}
+        accessibilityLabel={label}
+        accessibilityHint=""
+      />
+    ),
+    Icon: () => null,
+    Count: () => null,
+  }
+})
 jest.mock('#/components/icons/ArrowOutOfBox', () => ({
   ArrowOutOfBoxModified_Stroke2_Corner2_Rounded: () => null,
 }))
@@ -274,7 +289,6 @@ const items = {
   article: {...view, associatedRefs},
   photo: {...view, items: [], associatedRefs},
   publication: {...view, associatedRefs},
-  livestream: {...view, active: false, associatedRefs},
 }
 type MenuType = keyof typeof items
 const sharingLabels = ['Share', 'Create post', 'Send via chat']
@@ -282,7 +296,6 @@ const defaultReportableTypes: Record<MenuType, string> = {
   article: site.standard.document.$type,
   photo: social.grain.gallery.$type,
   publication: site.standard.publication.$type,
-  livestream: place.stream.livestream.$type,
 }
 
 function renderMenu(
@@ -308,7 +321,7 @@ function renderMenu(
 }
 
 function renderSharingMenu(type: MenuType) {
-  if (type === 'publication' || type === 'livestream') return renderMenu(type)
+  if (type === 'publication') return renderMenu(type)
   return render(
     <AtmosphereFeedbackProvider
       value={mockFeedbackEnabled ? mockSendFeedback : undefined}>
@@ -351,14 +364,6 @@ describe.each([
     'Report this publication',
     publicationRef,
   ],
-  [
-    'livestream',
-    'Livestream options',
-    'View livestream',
-    'Report livestream',
-    'Report this livestream',
-    livestreamRef,
-  ],
 ] as const)(
   'AtmosphereCardMenu %s',
   (type, trigger, viewLabel, fallback, reportLabel, record) => {
@@ -366,8 +371,7 @@ describe.each([
       screen.getAllByRole('menuitem').map(i => i.props.accessibilityLabel)
 
     const allowedCollection = defaultReportableTypes[type]
-    const overflowSharingLabels =
-      type === 'publication' || type === 'livestream' ? sharingLabels : []
+    const overflowSharingLabels = type === 'publication' ? sharingLabels : []
 
     it('omits the profile action without an author', () => {
       renderMenu(type, {}, undefined, undefined, false)
@@ -656,7 +660,6 @@ describe('AtmosphereCardMenu dev mode', () => {
     ['article', ['Copy publication AT URI', 'Copy article AT URI']],
     ['photo', ['Copy gallery AT URI']],
     ['publication', ['Copy publication AT URI']],
-    ['livestream', ['Copy livestream AT URI']],
   ] as const)('offers only the %s records', (type, expected) => {
     mockDevMode = true
     renderMenu(type)
@@ -719,21 +722,21 @@ describe('AtmosphereCardMenu metrics', () => {
         ([event]) => event !== 'atmosphere:profile:press',
       ),
     ).toEqual([
-      ['atmosphere:menu:opened', context],
-      ...[
-        'share',
-        'createPost',
-        'sendViaChat',
-        'viewExternal',
-        'viewProfile',
-      ].map(action => [
+      ['atmosphere:menu:opened', {...context, menu: 'options'}],
+      // A gallery's sharing lives in its share menu.
+      ...['share', 'createPost', 'sendViaChat'].map(action => [
         'atmosphere:menu:action',
-        {...context, action, reportCollection: undefined},
+        {...context, menu: 'share', action},
+      ]),
+      ...['viewExternal', 'viewProfile'].map(action => [
+        'atmosphere:menu:action',
+        {...context, menu: 'options', action, reportCollection: undefined},
       ]),
       [
         'atmosphere:menu:action',
         {
           ...context,
+          menu: 'options',
           action: 'report',
           reportCollection: social.grain.gallery.$type,
         },
@@ -741,16 +744,38 @@ describe('AtmosphereCardMenu metrics', () => {
     ])
   })
 
+  it('logs feedback picks', () => {
+    render(
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive={false}>
+        <AtmosphereContentItem item={card}>
+          <AtmosphereFeedbackProvider value={mockSendFeedback}>
+            <AtmosphereCardMenu
+              type="photo"
+              item={items.photo as never}
+              reportableTypes={[social.grain.gallery.$type]}
+              author={author}
+            />
+          </AtmosphereFeedbackProvider>
+        </AtmosphereContentItem>
+      </AtmosphereMetricsScope>,
+    )
+    fireEvent.press(screen.getByRole('menuitem', {name: 'Show more like this'}))
+    fireEvent.press(screen.getByRole('menuitem', {name: 'Show less like this'}))
+    expect(mockMetric.mock.calls).toEqual(
+      ['showMore', 'showLess'].map(action => [
+        'atmosphere:menu:action',
+        {...context, menu: 'options', action, reportCollection: undefined},
+      ]),
+    )
+  })
+
   it('retains the card context when sharing from the dedicated menu', () => {
     renderInCard(true)
     mockMenuControl?.open()
     fireEvent.press(screen.getByRole('menuitem', {name: 'Share'}))
     expect(mockMetric.mock.calls).toEqual([
-      ['atmosphere:menu:opened', context],
-      [
-        'atmosphere:menu:action',
-        {...context, action: 'share', reportCollection: undefined},
-      ],
+      ['atmosphere:menu:opened', {...context, menu: 'share'}],
+      ['atmosphere:menu:action', {...context, menu: 'share', action: 'share'}],
     ])
   })
 

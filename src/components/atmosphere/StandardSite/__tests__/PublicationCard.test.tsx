@@ -13,6 +13,8 @@ const mockMenu = jest.fn<void, [{author?: object}]>()
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
   useTheme: () => ({atoms: new Proxy({}, {get: () => ({})})}),
+  useBreakpoints: () => ({gtMobile: false}),
+  web: () => undefined,
 }))
 jest.mock('#/env', () => ({
   get IS_NATIVE() {
@@ -33,7 +35,7 @@ jest.mock('#/state/session', () => ({
 jest.mock('#/components/atmosphere/moderation', () => ({
   isActorHidden: () => false,
 }))
-jest.mock('#/components/atmosphere/Likes/useAtmosphereLike', () => ({
+jest.mock('#/components/atmosphere/LikeButton/useAtmosphereLike', () => ({
   toSubscribableView: (view: {subscriptionCount?: number}) => ({
     likeCount: view.subscriptionCount,
   }),
@@ -51,7 +53,7 @@ jest.mock('#/components/Link', () => {
     if (onLongPress) mockLongPresses.push(onLongPress)
     return children
   }
-  return {Link: MockLink, InlineLinkText: MockLink}
+  return {Link: MockLink}
 })
 jest.mock('#/components/Typography', () => {
   const {Text} =
@@ -77,12 +79,8 @@ jest.mock(
 jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
 }))
-jest.mock('#/components/atmosphere/AppName', () => ({
-  AppName: ({children}: {children: React.ReactNode}) => children,
-}))
-jest.mock('#/components/atmosphere/useCardAuthorPress', () => ({
-  useCardAuthorPress: () => () => {},
-}))
+jest.mock('expo-image', () => ({Image: () => null}))
+jest.mock('#/components/Menu', () => ({}))
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: (props: {author?: object}) => {
     mockMenu(props)
@@ -143,25 +141,12 @@ describe('subscribers', () => {
   })
 })
 
-it('names the author and app under the title', () => {
-  render(
-    <PublicationCard
-      view={{
-        ...view,
-        providerId: 'leaflet.pub',
-        associatedProfiles: [owner],
-        associatedRefs: [
-          {
-            uri: `at://${owner.did}/site.standard.publication/abc`,
-            cid: 'bafyreicl6ujc6ncfktctxxroxognfn7d2fqavvrryoc2lv6m4i6hpbkfti',
-          },
-        ],
-      }}
-    />,
-  )
+it('shows the domain under the title', () => {
+  render(<PublicationCard view={view} />)
 
-  // sanitizeHandle wraps the handle in bidi isolation marks.
-  expect(screen.getByText(/^by \W*@owner\.test\W* on Leaflet$/)).toBeTruthy()
+  expect(screen.getByTestId('publicationDomain')).toHaveTextContent(
+    'example.com',
+  )
 })
 
 it('hides the menu in preview', () => {
@@ -194,7 +179,7 @@ it('gives the menu the profile whose repo holds the publication record', () => {
 })
 
 it.each([true, false])(
-  'shares from the icon and title natively, with an optional onShareCallback: %s',
+  'shares from the card link natively, with an optional onShareCallback: %s',
   withCallback => {
     mockIsNative = true
     const onShare = jest.fn()
@@ -207,11 +192,11 @@ it.each([true, false])(
       />,
     )
 
-    expect(mockLongPresses).toHaveLength(2)
-    mockLongPresses.forEach(onLongPress => onLongPress())
-    expect(shareUrl).toHaveBeenCalledTimes(2)
+    expect(mockLongPresses).toHaveLength(1)
+    mockLongPresses[0]()
+    expect(shareUrl).toHaveBeenCalledTimes(1)
     expect(shareUrl).toHaveBeenCalledWith(view.uri)
-    expect(onShare).toHaveBeenCalledTimes(withCallback ? 2 : 0)
+    expect(onShare).toHaveBeenCalledTimes(withCallback ? 1 : 0)
     expect(onPress).not.toHaveBeenCalled()
   },
 )
