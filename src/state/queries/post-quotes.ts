@@ -45,16 +45,27 @@ function removeDuplicateQuotes<P extends {posts: {uri: string}[]}>(
   }))
 }
 
-export function usePostQuotesQuery(
+export function usePostQuotesQuery<
+  TData = InfiniteData<app.bsky.feed.getQuotes.$OutputBody>,
+>(
   resolvedUri: string | undefined,
-  {quoteSort, enabled = true}: {quoteSort: QuotesSort; enabled?: boolean},
+  {
+    quoteSort,
+    enabled = true,
+    select,
+  }: {
+    quoteSort: QuotesSort
+    enabled?: boolean
+    /** Runs after duplicates and detached quotes are dropped. */
+    select?: (data: InfiniteData<app.bsky.feed.getQuotes.$OutputBody>) => TData
+  },
 ) {
   const client = useAppviewClient()
 
   return useInfiniteQuery<
     app.bsky.feed.getQuotes.$OutputBody,
     Error,
-    InfiniteData<app.bsky.feed.getQuotes.$OutputBody>,
+    TData,
     QueryKey,
     RQPageParam
   >({
@@ -71,11 +82,14 @@ export function usePostQuotesQuery(
     initialPageParam: undefined,
     getNextPageParam: lastPage => lastPage.cursor,
     enabled: !!resolvedUri && enabled,
-    select: selectPostQuotes,
+    select: select
+      ? data => select(selectPostQuotes(data))
+      : (selectPostQuotes as (
+          data: InfiniteData<app.bsky.feed.getQuotes.$OutputBody>,
+        ) => TData),
   })
 }
 
-// Module-level so react-query can memoise the selection between renders.
 function selectPostQuotes(
   data: InfiniteData<app.bsky.feed.getQuotes.$OutputBody>,
 ): InfiniteData<app.bsky.feed.getQuotes.$OutputBody> {
@@ -100,23 +114,26 @@ function selectPostQuotes(
 const MAX_EMPTY_PAGE_FETCHES = 5
 
 /**
- * Fetches the next page, and keeps going (up to a limit) while pages come back
- * empty, e.g. every quote on it was a duplicate. Otherwise the list can stop
- * loading, because the end of the list never moves.
+ * Fetches the next page, and keeps going (up to a limit) while the selected
+ * list doesn't grow, e.g. every quote on the new page was a duplicate.
+ * Otherwise the list can stop loading, because the end of the list never moves.
  */
 export async function fetchNextNonEmptyPage(
   fetchNextPage: () => Promise<{
-    data?: {pages: {posts: unknown[]}[]}
+    data?: unknown[]
     hasNextPage: boolean
     isError: boolean
   }>,
+  currentLength: number,
 ) {
+  let length = currentLength
   for (let i = 0; i < MAX_EMPTY_PAGE_FETCHES; i++) {
     const res = await fetchNextPage()
-    const last = res.data?.pages.at(-1)
-    if (!res.hasNextPage || res.isError || !last || last.posts.length > 0) {
+    const nextLength = res.data?.length ?? 0
+    if (!res.hasNextPage || res.isError || nextLength > length) {
       return
     }
+    length = nextLength
   }
 }
 

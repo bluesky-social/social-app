@@ -1,13 +1,12 @@
 import {useCallback, useEffect, useRef, useState} from 'react'
-import {moderatePost, type ModerationDecision} from '@bsky/sdk/moderation'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 
+import {type EnhancedPost, useEnhancer} from '#/lib/enhance'
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
 import {usePostViewTracking} from '#/lib/hooks/usePostViewTracking'
 import {cleanError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
-import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {
   fetchNextNonEmptyPage,
   type QuotesSort,
@@ -20,26 +19,12 @@ import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {List} from '../util/List'
 
-function renderItem({
-  item,
-  index,
-}: {
-  item: {
-    post: app.bsky.feed.defs.PostView
-    moderation: ModerationDecision
-    record: app.bsky.feed.post.Main
-  }
-  index: number
-}) {
-  return <Post post={item.post} hideTopBorder={index === 0} />
+function renderItem({item, index}: {item: EnhancedPost; index: number}) {
+  return <Post post={item} hideTopBorder={index === 0} />
 }
 
-function keyExtractor(item: {
-  post: app.bsky.feed.defs.PostView
-  moderation: ModerationDecision
-  record: app.bsky.feed.post.Main
-}) {
-  return item.post.uri
+function keyExtractor(item: EnhancedPost) {
+  return item.uri
 }
 
 export function PostQuotes({
@@ -65,6 +50,7 @@ export function PostQuotes({
     error: resolveError,
     isLoading: isLoadingUri,
   } = useResolveUriQuery(uri)
+  const enhance = useEnhancer()
   const {
     data,
     isLoading: isLoadingQuotes,
@@ -77,31 +63,17 @@ export function PostQuotes({
   } = usePostQuotesQuery(resolvedUri?.uri, {
     quoteSort,
     enabled: active,
+    select: enhance.paginated.posts,
   })
-
-  const moderationOpts = useModerationOpts()
 
   const isError = Boolean(resolveError || error)
 
   const quotes =
-    data?.pages
-      .flatMap(page =>
-        page.posts.map(post => {
-          if (
-            !bsky.isType(app.bsky.feed.post, post.record) ||
-            !moderationOpts
-          ) {
-            return null
-          }
-          const moderation = moderatePost(post, moderationOpts)
-          return {post, record: post.record, moderation}
-        }),
-      )
-      .filter(item => item !== null) ?? []
+    data?.filter(post => bsky.isType(app.bsky.feed.post, post.record)) ?? []
 
   useEffect(() => {
     if (active && pendingPostViews.current.size > 0) {
-      const quoteUris = new Set(quotes.map(item => item.post.uri))
+      const quoteUris = new Set(quotes.map(post => post.uri))
       for (const post of pendingPostViews.current.values()) {
         if (quoteUris.has(post.uri)) trackPostView(post)
       }
@@ -122,11 +94,11 @@ export function PostQuotes({
   const onEndReached = useCallback(async () => {
     if (isFetchingNextPage || !hasNextPage || isError) return
     try {
-      await fetchNextNonEmptyPage(fetchNextPage)
+      await fetchNextNonEmptyPage(fetchNextPage, data?.length ?? 0)
     } catch (err) {
       logger.error('Failed to load more quotes', {message: err})
     }
-  }, [isFetchingNextPage, hasNextPage, isError, fetchNextPage])
+  }, [isFetchingNextPage, hasNextPage, isError, fetchNextPage, data])
 
   if (quotes.length < 1) {
     return (
@@ -158,11 +130,11 @@ export function PostQuotes({
       onRefresh={onRefresh}
       onEndReached={onEndReached}
       onEndReachedThreshold={4}
-      onItemSeen={(item: (typeof quotes)[number]) => {
+      onItemSeen={(post: EnhancedPost) => {
         if (active) {
-          trackPostView(item.post)
+          trackPostView(post)
         } else {
-          pendingPostViews.current.set(item.post.uri, item.post)
+          pendingPostViews.current.set(post.uri, post)
         }
       }}
       ListFooterComponent={
