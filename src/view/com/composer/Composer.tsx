@@ -1872,6 +1872,7 @@ let ComposerPost = memo(function ComposerPost({
         dispatch={dispatchPost}
         clearVideo={() => onClearVideo(post.id)}
         isActivePost={isActive}
+        hasPoll={!!post.poll}
       />
       {post.poll && (
         <PollEditor
@@ -2050,12 +2051,15 @@ function ComposerEmbeds({
   clearVideo,
   canRemoveQuote,
   isActivePost,
+  hasPoll = false,
 }: {
   embed: EmbedDraft
   dispatch: (action: PostAction) => void
   clearVideo: () => void
   canRemoveQuote: boolean
   isActivePost: boolean
+  /** The poll card below brings its own top margin. */
+  hasPoll?: boolean
 }) {
   const video = embed.media?.type === 'video' ? embed.media.video : null
   return (
@@ -2086,6 +2090,7 @@ function ComposerEmbeds({
             uri={embed.link.uri}
             hasQuote={!!embed.quote}
             onRemove={() => dispatch({type: 'embed_remove_link'})}
+            style={hasPoll && a.mb_0}
           />
         </View>
       )}
