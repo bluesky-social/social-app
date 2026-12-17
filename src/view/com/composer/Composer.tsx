@@ -307,8 +307,11 @@ export const ComposePost = ({
   const [isPublishing, setIsPublishing] = useState(false)
   const [publishingStage, setPublishingStage] = useState('')
   const [error, setError] = useState('')
-  /** Set once the user tries to post a poll without a question. */
-  const [showPollQuestionError, setShowPollQuestionError] = useState(false)
+  /**
+   * Counts attempts to post a poll without a question. Nonzero shows the
+   * error, and each attempt reveals it again.
+   */
+  const [pollQuestionErrorKey, setPollQuestionErrorKey] = useState(0)
 
   /**
    * Track when a draft was created so we can measure draft age in metrics.
@@ -1111,7 +1114,9 @@ export const ComposePost = ({
         post => post.poll && !hasVisibleText(post.richtext.text),
       )
     ) {
-      setShowPollQuestionError(true)
+      // Out of the way, so the error it reveals can be seen
+      Keyboard.dismiss()
+      setPollQuestionErrorKey(key => key + 1)
       return
     }
 
@@ -1422,6 +1427,26 @@ export const ComposePost = ({
   }
 
   const scrollViewRef = useAnimatedRef<Animated.ScrollView>()
+
+  /** Scrolls a view in the composer to the middle of the screen. */
+  const scrollIntoView = (target: React.ComponentRef<typeof View>) => {
+    if (IS_WEB) {
+      const node = target as unknown as HTMLElement
+      node.scrollIntoView?.({behavior: 'smooth', block: 'center'})
+      return
+    }
+    const scrollView = scrollViewRef.current
+    const content = scrollView?.getInnerViewRef()
+    if (!scrollView || !content) return
+    target.measureLayout(content, (_x, y, _width, height) => {
+      scrollView.measure((_x2, _y2, _width2, viewportHeight) => {
+        scrollView.scrollTo({
+          y: Math.max(0, y + height / 2 - viewportHeight / 2),
+          animated: true,
+        })
+      })
+    })
+  }
   useEffect(() => {
     if (composerState.mutableNeedsFocusActive) {
       composerState.mutableNeedsFocusActive = false
@@ -1588,7 +1613,8 @@ export const ComposePost = ({
                   onClearVideo={clearVideo}
                   onPublish={onComposerPostPublish}
                   onError={setError}
-                  showPollQuestionError={index === 0 && showPollQuestionError}
+                  pollQuestionErrorKey={index === 0 ? pollQuestionErrorKey : 0}
+                  onPollErrorShown={scrollIntoView}
                 />
                 {IS_WEBFooterSticky && post.id === activePost.id && (
                   <View style={styles.stickyFooterWeb}>{footer}</View>
@@ -1691,7 +1717,8 @@ let ComposerPost = memo(function ComposerPost({
   onSelectVideo,
   onError,
   onPublish,
-  showPollQuestionError = false,
+  pollQuestionErrorKey = 0,
+  onPollErrorShown,
 }: {
   post: PostDraft
   dispatch: (action: ComposerAction) => void
@@ -1710,8 +1737,9 @@ let ComposerPost = memo(function ComposerPost({
   ) => void | Promise<void>
   onError: (error: string) => void
   onPublish: (richtext: RichText) => void
-  /** The user tried to post this post's poll without a question. */
-  showPollQuestionError?: boolean
+  /** Counts attempts to post this post's poll without a question. */
+  pollQuestionErrorKey?: number
+  onPollErrorShown?: (errorView: React.ComponentRef<typeof View>) => void
 }) {
   const {currentAccount} = useSession()
   const currentDid = currentAccount!.did
@@ -1893,7 +1921,8 @@ let ComposerPost = memo(function ComposerPost({
         <PollEditor
           poll={post.poll}
           hasQuestion={hasVisibleText(richtext.text)}
-          showQuestionError={showPollQuestionError}
+          questionErrorKey={pollQuestionErrorKey}
+          onErrorShown={onPollErrorShown}
           onAddOption={() => dispatchPost({type: 'poll_add_option'})}
           onRemoveOption={optionId =>
             dispatchPost({type: 'poll_remove_option', optionId})

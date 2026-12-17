@@ -1,4 +1,4 @@
-import {Fragment, useState} from 'react'
+import {Fragment, useEffect, useEffectEvent, useRef, useState} from 'react'
 import {AccessibilityInfo, View} from 'react-native'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
@@ -35,7 +35,8 @@ import {
 export function PollEditor({
   poll,
   hasQuestion,
-  showQuestionError = false,
+  questionErrorKey = 0,
+  onErrorShown,
   onAddOption,
   onRemoveOption,
   onChangeOption,
@@ -45,8 +46,13 @@ export function PollEditor({
   poll: PollDraft
   /** Also focuses the first option on mount, since the question is done. */
   hasQuestion: boolean
-  /** The user tried to post without a question. */
-  showQuestionError?: boolean
+  /**
+   * Counts attempts to post without a question. Nonzero shows the error, and
+   * each attempt reveals it again.
+   */
+  questionErrorKey?: number
+  /** Called with the error once it renders, so it can be scrolled into view. */
+  onErrorShown?: (errorView: React.ComponentRef<typeof View>) => void
   onAddOption: () => void
   onRemoveOption: (optionId: string) => void
   onChangeOption: (optionId: string, text: string) => void
@@ -130,7 +136,7 @@ export function PollEditor({
   }
 
   const error = (() => {
-    if (showQuestionError && !hasQuestion) {
+    if (questionErrorKey > 0 && !hasQuestion) {
       return l`Add a question to your poll.`
     }
     if (!hasPollContent(poll)) return
@@ -143,6 +149,16 @@ export function PollEditor({
       return l`Every poll option needs text.`
     }
   })()
+
+  const errorRef = useRef<React.ComponentRef<typeof View>>(null)
+  const revealError = useEffectEvent((message: string) => {
+    if (errorRef.current) onErrorShown?.(errorRef.current)
+    AccessibilityInfo.announceForAccessibility(message)
+  })
+  // Each attempt to post without a question reveals the error, even if it's showing
+  useEffect(() => {
+    if (questionErrorKey > 0) revealError(l`Add a question to your poll.`)
+  }, [questionErrorKey, l])
 
   return (
     <View
@@ -237,7 +253,11 @@ export function PollEditor({
         </Button>
       )}
 
-      {error && <Admonition type="error">{error}</Admonition>}
+      {error && (
+        <View ref={errorRef}>
+          <Admonition type="error">{error}</Admonition>
+        </View>
+      )}
 
       <Prompt.Basic
         control={removePromptControl}
