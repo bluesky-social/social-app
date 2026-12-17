@@ -1123,11 +1123,12 @@ export const ComposePost = ({
       return
     }
 
-    if (
-      filteredThread.posts.some(
-        post => post.poll && !hasVisibleText(post.richtext.text),
-      )
-    ) {
+    const pollMissingQuestion = filteredThread.posts.find(
+      post => post.poll && !hasVisibleText(post.richtext.text),
+    )
+    if (pollMissingQuestion) {
+      // Make the poll's post active, so it isn't dimmed like other thread posts
+      composerDispatch({type: 'focus_post', postId: pollMissingQuestion.id})
       // Out of the way, so the error it reveals can be seen
       Keyboard.dismiss()
       setPollQuestionErrorKey(key => key + 1)
