@@ -37,11 +37,9 @@ import {
   type NavigationProp,
   type SearchParams,
 } from '#/lib/routes/types'
+import {snapshotProfile} from '#/state/entities'
 import {listenSoftReset} from '#/state/events'
-import {
-  unstableCacheProfileView,
-  useProfilesQuery,
-} from '#/state/queries/profile'
+import {useProfilesQuery} from '#/state/queries/profile'
 import {extractFromMe} from '#/state/queries/search-posts-params'
 import {useSession} from '#/state/session'
 import {
@@ -425,7 +423,7 @@ export function SearchScreenShell({
   const handleProfileClick = useCallback(
     (profile: bsky.profile.AnyProfileView) => {
       updateSearchText('')
-      unstableCacheProfileView(queryClient, profile)
+      snapshotProfile(queryClient, profile)
       // Slight delay to avoid updating during push nav animation.
       setTimeout(() => {
         updateProfileHistory(profile)

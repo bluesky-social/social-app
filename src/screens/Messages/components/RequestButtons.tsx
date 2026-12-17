@@ -6,13 +6,11 @@ import {useQueryClient} from '@tanstack/react-query'
 import {type NavigationProp} from '#/lib/routes/types'
 import {useProfileShadow} from '#/state/cache/profile-shadow'
 import {useEmail} from '#/state/email-verification'
+import {snapshotProfile} from '#/state/entities'
 import {useAcceptConversation} from '#/state/queries/messages/accept-conversation'
 import {precacheConvoQuery} from '#/state/queries/messages/conversation'
 import {useLeaveConvo} from '#/state/queries/messages/leave-conversation'
-import {
-  unstableCacheProfileView,
-  useProfileBlockMutationQueue,
-} from '#/state/queries/profile'
+import {useProfileBlockMutationQueue} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import {
   Button,
@@ -174,7 +172,7 @@ export function RejectMenu({
           subject={reportSubject}
           control={reportControl}
           onAfterSubmit={() => {
-            unstableCacheProfileView(queryClient, profile)
+            snapshotProfile(queryClient, profile)
             blockOrDeleteControl.open()
           }}
         />

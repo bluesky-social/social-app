@@ -1,13 +1,11 @@
 import {View} from 'react-native'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {useLingui} from '@lingui/react/macro'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {makeProfileLink} from '#/lib/routes/links'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {type NotificationView} from '#/state/queries/notifications/grouped/types'
-import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import {ProfileBadges} from '#/components/ProfileBadges'
@@ -80,7 +78,6 @@ export function FollowerNotification({
 }) {
   const t = useTheme()
   const {gtMobile} = useBreakpoints()
-  const queryClient = useQueryClient()
   const name = Item.useDisplayName(profile)
 
   const {starterPack} = notification
@@ -117,7 +114,6 @@ export function FollowerNotification({
       isRead={notification.isRead}
       // Lets screen readers reach the follow button
       accessible={false}
-      onBeforePress={() => unstableCacheProfileView(queryClient, profile)}
       style={[a.align_center, a.py_sm]}
       testID={`notification-${notification.type}-${notification.id}`}>
       <PlainAvatar profile={profile} />

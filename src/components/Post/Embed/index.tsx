@@ -1,4 +1,4 @@
-import {useCallback, useMemo} from 'react'
+import {useMemo} from 'react'
 import {View} from 'react-native'
 import {type $Typed} from '@atproto/lex'
 import {AtUri} from '@atproto/syntax'
@@ -9,13 +9,11 @@ import {
 } from '@bsky/sdk/moderation'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Trans} from '@lingui/react/macro'
-import {useQueryClient} from '@tanstack/react-query'
 
 import {getEmbedCreator} from '#/lib/at-card'
 import {makeProfileLink} from '#/lib/routes/links'
 import {getChatInviteCodeFromUrl} from '#/lib/strings/url-helpers'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {unstableCacheProfileView} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import {Link} from '#/view/com/util/Link'
 import {PostMeta} from '#/view/com/util/PostMeta'
@@ -346,7 +344,6 @@ export function QuoteEmbed({
   }, [quote, moderationOpts])
 
   const t = useTheme()
-  const queryClient = useQueryClient()
   const itemUrip = new AtUri(quote.uri)
   const itemHref = makeProfileLink(quote.author, 'post', itemUrip.rkey)
   const itemTitle = `Post by ${quote.author.handle}`
@@ -370,11 +367,6 @@ export function QuoteEmbed({
       ? new RichTextAPI({text: text, facets: facets})
       : undefined
   }, [quote.record])
-
-  const onBeforePress = useCallback(() => {
-    unstableCacheProfileView(queryClient, quote.author)
-    onOpen?.()
-  }, [queryClient, quote.author, onOpen])
 
   const {
     state: hover,
@@ -484,7 +476,7 @@ export function QuoteEmbed({
                   hoverStyle={t.atoms.border_contrast_high}
                   href={itemHref}
                   title={itemTitle}
-                  onBeforePress={onBeforePress}
+                  onBeforePress={onOpen}
                   onPressIn={onPressIn}
                   onPressOut={onPressOut}>
                   {contents}

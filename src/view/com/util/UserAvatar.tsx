@@ -32,12 +32,12 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {isCancelledError} from '#/lib/strings/errors'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {logger} from '#/logger'
+import {snapshotProfile} from '#/state/entities'
 import {
   type ComposerImage,
   compressImage,
   createComposerImage,
 } from '#/state/gallery'
-import {unstableCacheProfileView} from '#/state/queries/unstable-profile-cache'
 import {EditImageDialog} from '#/view/com/composer/photos/EditImageDialog'
 import {atoms as a, tokens, useTheme} from '#/alf'
 import {Button} from '#/components/Button'
@@ -566,7 +566,7 @@ let PreviewableUserAvatar = ({
 
   const onPress = useCallback(() => {
     onBeforePress?.()
-    unstableCacheProfileView(queryClient, profile)
+    snapshotProfile(queryClient, profile)
   }, [profile, queryClient, onBeforePress])
 
   const onOpenLiveStatus = () => {

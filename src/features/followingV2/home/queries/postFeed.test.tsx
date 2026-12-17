@@ -16,8 +16,9 @@ import {act, render, renderHook, waitFor} from '@testing-library/react-native'
 import {PROD_DEFAULT_FEED} from '#/lib/constants'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {logger} from '#/logger'
+import {getEntityStore} from '#/state/entities'
+import {getPostSnapshot} from '#/state/entities/snapshots'
 import {
-  findAllPostsInQueryData,
   resetProfilePostsQueries,
   RQKEY as LEGACY_RQKEY,
   RQKEY_ROOT,
@@ -3015,13 +3016,12 @@ describe('RQKEY', () => {
     expect(queryClient.getQueryData(RQKEY(custom))).toBeUndefined()
   })
 
-  it('is walked by the legacy cache-wide helpers', () => {
+  it('feeds its posts into the entity store snapshots', () => {
     const queryClient = createQueryClient()
+    const {snapshots} = getEntityStore(queryClient)
     queryClient.setQueryData(RQKEY('following'), feedData())
 
-    expect([
-      ...findAllPostsInQueryData(queryClient, feedItem('1').post.uri),
-    ]).toHaveLength(1)
+    expect(getPostSnapshot(snapshots, feedItem('1').post.uri)).toBeDefined()
   })
 
   it('is reached by root invalidation', async () => {
