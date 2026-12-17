@@ -29,7 +29,6 @@ import {
 import {
   hasPollContent,
   hasVisibleText,
-  isPollValid,
   POLL_MAX_OPTIONS,
   POLL_MIN_OPTIONS,
   POLL_OPTION_MAX_GRAPHEMES,
@@ -45,6 +44,7 @@ import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
 export function PollEditor({
   poll,
   hasQuestion,
+  showQuestionError = false,
   onAddOption,
   onRemoveOption,
   onChangeOption,
@@ -55,6 +55,8 @@ export function PollEditor({
   poll: PollDraft
   /** Also focuses the first option on mount, since the question is done. */
   hasQuestion: boolean
+  /** The user tried to post without a question. */
+  showQuestionError?: boolean
   onAddOption: () => void
   onRemoveOption: (optionId: string) => void
   onChangeOption: (optionId: string, text: string) => void
@@ -151,11 +153,11 @@ export function PollEditor({
     if (hasEndPassed) {
       return l`This poll’s end time has passed. Choose a new one.`
     }
-    if (!hasPollContent(poll)) return
-    const isEditing = focusedIndex !== -1
-    if (!hasQuestion && (!isEditing || isPollValid(poll))) {
+    if (showQuestionError && !hasQuestion) {
       return l`Add a question to your poll.`
     }
+    if (!hasPollContent(poll)) return
+    const isEditing = focusedIndex !== -1
     // Skip the focused option and those after it, which haven't been reached
     const reached = isEditing
       ? poll.options.slice(0, focusedIndex)
