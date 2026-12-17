@@ -24,7 +24,6 @@ import {
 import {ActivityContentHider} from './ActivityContentHider'
 import {ActivityGroupList} from './ActivityGroupList'
 import {ActivityHeader} from './ActivityHeader'
-import {LivestreamCard} from './LivestreamCard'
 
 export function ActivityRow({
   row,
@@ -146,7 +145,8 @@ export function ActivityContentCard({
       )
     case 'gallery':
       return <PhotoCard view={content.view} />
+    // Livestreams only show in the live now row, never as activity.
     case 'livestream':
-      return <LivestreamCard content={content} />
+      return null
   }
 }

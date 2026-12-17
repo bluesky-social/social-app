@@ -80,6 +80,8 @@ function toItems(
   return page.items.flatMap(({uri, view}): ActivityListItem[] => {
     const content = toViewContent(mapViewProfiles(view, applyProfileShadow))
     if (!content) return [{uri, content}]
+    // Livestreams only show in the live now row.
+    if (content.type === 'livestream') return []
     const moderation = moderateActivity(content, undefined, moderationOpts)
     return isModerationHidden(moderation) ? [] : [{uri, content, moderation}]
   })

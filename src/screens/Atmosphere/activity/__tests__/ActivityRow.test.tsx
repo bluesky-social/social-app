@@ -8,7 +8,6 @@ import {
 } from '#/screens/Atmosphere/feedback'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {ActivityRow} from '../components/ActivityRow'
-import {getStreamDuration, isLive} from '../components/LivestreamCard'
 import {
   type ActivityRow as ActivityRowModel,
   type TimelineEntry,
@@ -18,14 +17,12 @@ import {
   actorGroup,
   article,
   caelin,
-  camp,
   danielle,
   debbie,
   eric,
   gallery,
   item,
   label,
-  livestream,
   manton,
   moderationOpts,
   NSID,
@@ -190,10 +187,6 @@ jest.mock('#/components/atmosphere/PhotoCard', () => ({
 jest.mock('../components/ActivityGroupList', () => ({
   ActivityGroupList: () => null,
 }))
-jest.mock('../components/LivestreamCard', () => ({
-  ...jest.requireActual('../components/LivestreamCard'),
-  LivestreamCard: () => null,
-}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
 
@@ -342,34 +335,6 @@ describe('ActivityRow', () => {
     expectHeader('Eric published 3 articles', 'pckt')
   })
 
-  it('counts grouped streams while the newest one is live', () => {
-    renderEntry(
-      actorGroup({
-        actor: camp,
-        collection: NSID.livestream,
-        view: livestream({active: true, endedAt: undefined}),
-        count: 3,
-      }),
-    )
-
-    expectHeader('pdx.atproto.camp is live · 3 livestreams', 'Streamplace')
-  })
-
-  it.each([
-    [false, 'was live'],
-    [true, 'is live'],
-  ])('renders a livestream (live: %s)', (live, verb) => {
-    renderEntry(
-      item({
-        actor: camp,
-        collection: NSID.livestream,
-        view: livestream(live ? {active: true, endedAt: undefined} : {}),
-      }),
-    )
-    // No display name, so the handle stands in.
-    expectHeader(`pdx.atproto.camp ${verb}`, 'Streamplace')
-  })
-
   it('shows only the time for an unrecognized publisher', () => {
     renderEntry(
       item({
@@ -400,28 +365,5 @@ describe('ActivityRow', () => {
     expect(
       screen.getByText('This activity can’t be shown right now.'),
     ).toBeTruthy()
-  })
-})
-
-describe('isLive', () => {
-  it('requires an active stream with no endedAt', () => {
-    expect(isLive(livestream({active: true, endedAt: undefined}))).toBe(true)
-    expect(isLive(livestream({active: true}))).toBe(false)
-    expect(isLive(livestream({active: false, endedAt: undefined}))).toBe(false)
-  })
-})
-
-describe('getStreamDuration', () => {
-  it('formats ended streams and skips live or invalid ones', () => {
-    expect(
-      getStreamDuration('2026-11-09T00:00:00Z', '2026-11-09T03:50:23Z'),
-    ).toBe('3:50:23')
-    expect(
-      getStreamDuration('2026-11-09T00:00:00Z', '2026-11-09T00:04:05Z'),
-    ).toBe('4:05')
-    expect(getStreamDuration('2026-11-09T00:00:00Z', undefined)).toBeUndefined()
-    expect(
-      getStreamDuration('2026-11-09T01:00:00Z', '2026-11-09T00:00:00Z'),
-    ).toBeUndefined()
   })
 })

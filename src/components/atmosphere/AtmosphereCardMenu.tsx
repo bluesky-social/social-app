@@ -36,7 +36,7 @@ import {
 import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {type Metrics} from '#/analytics/metrics'
-import {type app, place, site, social} from '#/lexicons'
+import {type app, site, social} from '#/lexicons'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 
 const BUTTON_VISUAL_ADJUSTMENT = 4
@@ -49,7 +49,6 @@ const DEV_RECORD_TYPES = {
   article: [site.standard.document.$type, site.standard.publication.$type],
   photo: [social.grain.gallery.$type],
   publication: [site.standard.publication.$type],
-  livestream: [place.stream.livestream.$type],
 } as const
 
 /**
@@ -66,7 +65,7 @@ export function AtmosphereCardMenu({
   focusProps,
   inline = false,
   variant = 'filled',
-  includeSharing = type === 'publication' || type === 'livestream',
+  includeSharing = type === 'publication',
   offsetY = 0,
   offsetX = 0,
   children,
@@ -74,7 +73,6 @@ export function AtmosphereCardMenu({
   | {type: 'article'; item: app.bsky.embed.external.ViewArticle}
   | {type: 'photo'; item: app.bsky.embed.external.ViewGallery}
   | {type: 'publication'; item: app.bsky.embed.external.ViewArticlePublication}
-  | {type: 'livestream'; item: app.bsky.embed.external.ViewLivestream}
 ) & {
   /**
    * Collections whose associated records may be reported from this card.
@@ -95,7 +93,7 @@ export function AtmosphereCardMenu({
   variant?: 'filled' | 'ghost'
   /**
    * Starts the menu with the share actions. Defaults to on for cards without
-   * their own share button: publications and livestreams.
+   * their own share button: publications.
    */
   includeSharing?: boolean
   /**
@@ -186,13 +184,6 @@ export function AtmosphereCardMenu({
         report: l`Report publication`,
       }
       break
-    case 'livestream':
-      labels = {
-        trigger: l`Livestream options`,
-        view: l`View livestream`,
-        report: l`Report livestream`,
-      }
-      break
   }
 
   const getCopyUriLabel = (collection: string) => {
@@ -202,9 +193,8 @@ export function AtmosphereCardMenu({
       case site.standard.publication.$type:
         return l`Copy publication AT URI`
       case social.grain.gallery.$type:
-        return l`Copy gallery AT URI`
       default:
-        return l`Copy livestream AT URI`
+        return l`Copy gallery AT URI`
     }
   }
 

@@ -2,7 +2,6 @@ import {Plural, Trans} from '@lingui/react/macro'
 
 import {place, site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
-import {isLive} from './LivestreamCard'
 
 /**
  * The "<actor> <did something>" sentence. Each case is a full sentence so
@@ -108,23 +107,8 @@ export function ActivitySentence({
         <Trans>{actor} posted a gallery</Trans>
       )
 
+    // Livestreams only show in the live now row, never as activity.
     case place.stream.livestream.$type:
-      if (row.content.type === 'livestream' && isLive(row.content.view)) {
-        return count > 1 ? (
-          <Trans>
-            {actor} is live ·{' '}
-            <Plural value={count} one="# livestream" other="# livestreams" />
-          </Trans>
-        ) : (
-          <Trans>{actor} is live</Trans>
-        )
-      }
-      return count > 1 ? (
-        <Trans>
-          {actor} was live <Plural value={count} one="# time" other="# times" />
-        </Trans>
-      ) : (
-        <Trans>{actor} was live</Trans>
-      )
+      return null
   }
 }

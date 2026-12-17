@@ -86,7 +86,7 @@ export type ActivityCardRow = {
    * Every visible item in an actor group, starting with `content`, when
    * there's more than one. Ordered by `sortGroupItems`, not by time. The rest show as a list below
    * `content`'s card. Only some subjects are hydrated, so `subjectUris` can
-   * list more. Unset for livestreams, which don't have a list design yet.
+   * list more. Unset for livestreams, which only show in the live now row.
    */
   groupItems?: ActivityGroupItem[]
   indexedAt: string

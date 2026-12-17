@@ -19,7 +19,7 @@ import {
 import {InlineLinkText} from '#/components/Link'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
-import {place, site, social} from '#/lexicons'
+import {site, social} from '#/lexicons'
 import {type ActivityCardRow} from '../rows'
 import {ActivitySentence} from './ActivitySentence'
 
@@ -170,9 +170,6 @@ function getActivityApp({
       break
     case social.grain.gallery.$type:
       if (content.type !== 'gallery') return undefined
-      break
-    case place.stream.livestream.$type:
-      if (content.type !== 'livestream') return undefined
       break
     default:
       return undefined

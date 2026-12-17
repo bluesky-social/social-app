@@ -289,7 +289,6 @@ const items = {
   article: {...view, associatedRefs},
   photo: {...view, items: [], associatedRefs},
   publication: {...view, associatedRefs},
-  livestream: {...view, active: false, associatedRefs},
 }
 type MenuType = keyof typeof items
 const sharingLabels = ['Share', 'Create post', 'Send via chat']
@@ -297,7 +296,6 @@ const defaultReportableTypes: Record<MenuType, string> = {
   article: site.standard.document.$type,
   photo: social.grain.gallery.$type,
   publication: site.standard.publication.$type,
-  livestream: place.stream.livestream.$type,
 }
 
 function renderMenu(
@@ -323,7 +321,7 @@ function renderMenu(
 }
 
 function renderSharingMenu(type: MenuType) {
-  if (type === 'publication' || type === 'livestream') return renderMenu(type)
+  if (type === 'publication') return renderMenu(type)
   return render(
     <AtmosphereFeedbackProvider
       value={mockFeedbackEnabled ? mockSendFeedback : undefined}>
@@ -366,14 +364,6 @@ describe.each([
     'Report this publication',
     publicationRef,
   ],
-  [
-    'livestream',
-    'Livestream options',
-    'View livestream',
-    'Report livestream',
-    'Report this livestream',
-    livestreamRef,
-  ],
 ] as const)(
   'AtmosphereCardMenu %s',
   (type, trigger, viewLabel, fallback, reportLabel, record) => {
@@ -381,8 +371,7 @@ describe.each([
       screen.getAllByRole('menuitem').map(i => i.props.accessibilityLabel)
 
     const allowedCollection = defaultReportableTypes[type]
-    const overflowSharingLabels =
-      type === 'publication' || type === 'livestream' ? sharingLabels : []
+    const overflowSharingLabels = type === 'publication' ? sharingLabels : []
 
     it('omits the profile action without an author', () => {
       renderMenu(type, {}, undefined, undefined, false)
@@ -671,7 +660,6 @@ describe('AtmosphereCardMenu dev mode', () => {
     ['article', ['Copy publication AT URI', 'Copy article AT URI']],
     ['photo', ['Copy gallery AT URI']],
     ['publication', ['Copy publication AT URI']],
-    ['livestream', ['Copy livestream AT URI']],
   ] as const)('offers only the %s records', (type, expected) => {
     mockDevMode = true
     renderMenu(type)

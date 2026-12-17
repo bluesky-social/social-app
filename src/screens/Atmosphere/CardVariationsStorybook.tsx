@@ -10,10 +10,6 @@ import {
   ActivityContentCard,
   ActivityRow,
 } from '#/screens/Atmosphere/activity/components/ActivityRow'
-import {
-  isLive,
-  LivestreamCard,
-} from '#/screens/Atmosphere/activity/components/LivestreamCard'
 import {type ActivityCardRow} from '#/screens/Atmosphere/activity/rows'
 import {useRecommendedPublicationsQuery} from '#/screens/Atmosphere/ActivityTab/interstitials/useRecommendedPublicationsQuery'
 import {LiveNowRow} from '#/screens/Atmosphere/ActivityTab/LiveNowRow'
@@ -63,14 +59,12 @@ import * as bsky from '#/types/bsky'
 type Article = app.bsky.embed.external.ViewArticle
 type Publication = app.bsky.embed.external.ViewArticlePublication
 type Gallery = app.bsky.embed.external.ViewGallery
-type LivestreamView = app.bsky.embed.external.ViewLivestream
 type PostView = app.bsky.feed.defs.PostView
 
 type Section =
   | 'article'
   | 'publication'
   | 'gallery'
-  | 'livestream'
   | 'liveNow'
   | 'activityRow'
   | 'recommended'
@@ -83,7 +77,6 @@ const SECTIONS: {id: Section; title: string}[] = [
   {id: 'article', title: 'Article cards'},
   {id: 'publication', title: 'Publication cards'},
   {id: 'gallery', title: 'Photo cards'},
-  {id: 'livestream', title: 'Livestream cards'},
   {id: 'liveNow', title: 'Live now row'},
   {id: 'activityRow', title: 'Activity rows'},
   {id: 'recommended', title: 'Recommended for you'},
@@ -171,12 +164,6 @@ function galleryTags(view: Gallery): Tags {
   return [tags, details]
 }
 
-function livestreamTags(view: LivestreamView): Tags {
-  const tags = [isLive(view) ? 'live' : 'ended']
-  if (!view.image) tags.push('no thumbnail')
-  return [tags, view.description ? [] : ['no description']]
-}
-
 function contentTags(content: AtmosphereContent, hasRecommenders = false) {
   switch (content.type) {
     case 'article':
@@ -185,8 +172,9 @@ function contentTags(content: AtmosphereContent, hasRecommenders = false) {
       return publicationTags(content.view)
     case 'gallery':
       return galleryTags(content.view)
+    // Livestreams only show in the live now row.
     case 'livestream':
-      return livestreamTags(content.view)
+      return [[], []] satisfies Tags
   }
 }
 
@@ -436,28 +424,6 @@ function contentEdits(content: AtmosphereContent) {
   return edits
 }
 
-function livestreamEdits(view: LivestreamView) {
-  const start = new Date(view.startedAt ?? view.createdAt ?? Date.now())
-  const ended: LivestreamView = {
-    ...view,
-    active: false,
-    endedAt: new Date(
-      start.getTime() + 95 * 60_000,
-    ).toISOString() as LivestreamView['endedAt'],
-  }
-  return [
-    {changed: 'stream ended', view: ended},
-    {
-      changed: 'stream ended, thumbnail removed',
-      view: {...ended, image: undefined},
-    },
-    {
-      changed: 'stream ended, description cleared',
-      view: {...ended, description: ''},
-    },
-  ]
-}
-
 function useCandidates() {
   const moderationOpts = useModerationOpts()
   const {data: activity} = useActivityFeedQuery()
@@ -472,6 +438,8 @@ function useCandidates() {
   const contents: AtmosphereContent[] = []
 
   const addContent = (content: AtmosphereContent, hasRecommenders = false) => {
+    // Livestreams only show in the live now row.
+    if (content.type === 'livestream') return
     contents.push(content)
     candidates.push({
       section: content.type,
@@ -524,17 +492,6 @@ function useCandidates() {
     }
   }
 
-  for (const livestream of livestreams) {
-    candidates.push({
-      section: 'livestream',
-      ...withTags(livestreamTags(livestream.view)),
-      render: () => (
-        <View style={[a.px_lg, a.py_md]}>
-          <LivestreamCard content={livestream} />
-        </View>
-      ),
-    })
-  }
   if (livestreams.length) {
     candidates.push({
       section: 'liveNow',
@@ -558,19 +515,6 @@ function useCandidates() {
         />
       ),
     })
-    for (const {changed, view} of livestreamEdits(livestreams[0].view)) {
-      const content: Livestream = {type: 'livestream', view}
-      candidates.push({
-        section: 'livestream',
-        ...withTags(livestreamTags(view)),
-        changed,
-        render: () => (
-          <View style={[a.px_lg, a.py_md]}>
-            <LivestreamCard content={content} />
-          </View>
-        ),
-      })
-    }
   }
 
   featuredApps?.forEach((item, position) => {
