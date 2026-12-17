@@ -11,9 +11,18 @@ jest.mock('#/components/PostControls/RepostButtonMenu', () => {
   const {View} = require('react-native')
 
   return {
-    RepostButtonMenu: () => <View testID="ipad-repost-menu" />,
+    RepostButtonMenu: ({longPressToQuote}: {longPressToQuote?: boolean}) => (
+      <View
+        testID={longPressToQuote ? 'ipad-repost-menu' : 'web-repost-menu'}
+      />
+    ),
   }
 })
+jest.mock('#/analytics', () => ({
+  useAnalytics: () => ({
+    features: {enabled: () => false, NativeMenusEnable: 'native_menus:enable'},
+  }),
+}))
 jest.mock('#/components/Dialog', () => {
   const {View} = require('react-native')
 

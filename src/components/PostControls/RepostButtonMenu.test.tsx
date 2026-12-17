@@ -1,5 +1,6 @@
 import {fireEvent, render} from '@testing-library/react-native'
 
+import * as InlineMenu from '#/components/InlineMenu'
 import {RepostButtonMenu} from './RepostButtonMenu'
 
 jest.mock('#/state/session', () => ({
@@ -11,8 +12,10 @@ jest.mock('#/alf', () => ({
 }))
 jest.mock('#/components/InlineMenu', () => {
   const {Pressable, Text, View} = require('react-native')
+  const open = jest.fn()
 
   return {
+    __testOpen: open,
     Root: ({children}: React.PropsWithChildren) => <View>{children}</View>,
     Trigger: ({
       children,
@@ -26,7 +29,7 @@ jest.mock('#/components/InlineMenu', () => {
     }) =>
       children({
         control: {open: jest.fn()},
-        props: {accessibilityLabel: label, onPress: jest.fn()},
+        props: {accessibilityLabel: label, onPress: open},
       }),
     Outer: ({children}: React.PropsWithChildren) => <View>{children}</View>,
     Divider: () => <View testID="menuDivider" />,
@@ -66,16 +69,19 @@ jest.mock('./PostControlButton', () => {
     PostControlButton: ({
       children,
       label,
+      onLongPress,
       onPress,
       testID,
     }: React.PropsWithChildren<{
       label?: string
+      onLongPress?: () => void
       onPress?: () => void
       testID?: string
     }>) => (
       <Pressable
         accessibilityHint=""
         accessibilityLabel={label}
+        onLongPress={onLongPress}
         onPress={onPress}
         testID={testID}>
         {children}
@@ -99,6 +105,9 @@ jest.mock('@lingui/react', () => ({
       typeof message === 'string' ? message : message.message,
   }),
 }))
+
+const mockMenuOpen = (InlineMenu as unknown as {__testOpen: jest.Mock})
+  .__testOpen
 
 afterEach(() => {
   jest.clearAllMocks()
@@ -142,5 +151,39 @@ describe('RepostButtonMenu', () => {
     expect(quoteButton.props.accessibilityLabel).toBe('Quote posts disabled')
     fireEvent.press(quoteButton)
     expect(onQuote).not.toHaveBeenCalled()
+  })
+
+  it('opens the menu on long press when quote is disabled', () => {
+    const screen = render(
+      <RepostButtonMenu
+        isReposted={false}
+        onRepost={jest.fn()}
+        onQuote={jest.fn()}
+        embeddingDisabled
+        longPressToQuote
+      />,
+    )
+
+    fireEvent(screen.getByTestId('repostBtn'), 'longPress')
+
+    expect(mockMenuOpen).toHaveBeenCalledTimes(1)
+  })
+
+  it('quotes on long press when quote is enabled', () => {
+    const onQuote = jest.fn()
+    const screen = render(
+      <RepostButtonMenu
+        isReposted={false}
+        onRepost={jest.fn()}
+        onQuote={onQuote}
+        embeddingDisabled={false}
+        longPressToQuote
+      />,
+    )
+
+    fireEvent(screen.getByTestId('repostBtn'), 'longPress')
+
+    expect(onQuote).toHaveBeenCalledTimes(1)
+    expect(mockMenuOpen).not.toHaveBeenCalled()
   })
 })
