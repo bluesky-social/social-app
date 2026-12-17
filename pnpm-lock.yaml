@@ -268,8 +268,8 @@ importers:
         specifier: ^0.8.0
         version: 0.8.0(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(tlds@1.261.0)
       '@bsky.app/video':
-        specifier: 0.4.2
-        version: 0.4.2(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        specifier: 0.5.2
+        version: 0.5.2(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@bsky.app/video-compressor':
         specifier: 0.3.3
         version: 0.3.3(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
@@ -1825,8 +1825,8 @@ packages:
       react: '*'
       react-native: '*'
 
-  '@bsky.app/video@0.4.2':
-    resolution: {integrity: sha512-ENThrqDrDqhymdpBD/yJwUX6sapUJGGS1twrBWIjDXbyFq7ymtSymzpyZXqg1o+cQdY1iLy69D0+Jb2s2Ba52g==}
+  '@bsky.app/video@0.5.2':
+    resolution: {integrity: sha512-b9S3+vH93uXfS5RxbhSQj3Q2LC67BKjONwrc3YzKDlQLwnPGrn28wzGu+x2pO8M3y9iwObtKQAWnjm/GUN6zYA==}
     peerDependencies:
       expo: '*'
       react: '*'
@@ -11117,7 +11117,7 @@ snapshots:
       react: 19.3.0
       react-native: 0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
 
-  '@bsky.app/video@0.4.2(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
+  '@bsky.app/video@0.5.2(expo@58.0.23)(react-native@0.88.1(patch_hash=1214164aa198ab7d008d0c8d430351f918716c922cb8fc0f66f4d95e2a5237d2)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
     dependencies:
       expo: 58.0.23(patch_hash=928cb4167c53b38ce825fa72af267d9faa046b83e189c8cbee672a7d45c2f089)(67b89b5f6a0f794889a126d2dc37305d)
       react: 19.3.0
