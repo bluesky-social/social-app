@@ -19,6 +19,7 @@ import {type Metrics, toClout} from '#/analytics/metrics'
 import {app, com} from '#/lexicons'
 import {useIsThreadMuted, useSetThreadMute} from '../cache/thread-mutes'
 import {findProfileQueryData} from './profile'
+import {useUnobservedMutation} from './util'
 
 const RQKEY_ROOT = 'post'
 export const RQKEY = (postUri: string) => [RQKEY_ROOT, postUri]
@@ -188,7 +189,7 @@ function usePostLikeMutation(
   const postAuthor = post.author
   const pdsClient = usePdsClient()
   const ax = useAnalytics()
-  return useMutation<
+  return useUnobservedMutation<
     {uri: AtUriString}, // responds with the uri of the like
     Error,
     {uri: string; cid: string; via?: {uri: string; cid: string}} // the post's uri and cid, and the repost uri/cid if present
@@ -233,17 +234,19 @@ function usePostUnlikeMutation(
 ) {
   const pdsClient = usePdsClient()
   const ax = useAnalytics()
-  return useMutation<void, Error, {postUri: string; likeUri: string}>({
-    mutationFn: ({postUri, likeUri}) => {
-      ax.metric('post:unlike', {
-        uri: postUri,
-        authorDid: post.author.did,
-        logContext,
-        feedDescriptor,
-      })
-      return pdsClient.call(deleteLike, likeUri as AtUriString)
+  return useUnobservedMutation<void, Error, {postUri: string; likeUri: string}>(
+    {
+      mutationFn: ({postUri, likeUri}) => {
+        ax.metric('post:unlike', {
+          uri: postUri,
+          authorDid: post.author.did,
+          logContext,
+          feedDescriptor,
+        })
+        return pdsClient.call(deleteLike, likeUri as AtUriString)
+      },
     },
-  })
+  )
 }
 
 export function usePostRepostMutationQueue(
@@ -317,7 +320,7 @@ function usePostRepostMutation(
 ) {
   const pdsClient = usePdsClient()
   const ax = useAnalytics()
-  return useMutation<
+  return useUnobservedMutation<
     {uri: AtUriString}, // responds with the uri of the repost
     Error,
     {uri: string; cid: string; via?: {uri: string; cid: string}} // the post's uri and cid, and the repost uri/cid if present
@@ -345,7 +348,11 @@ function usePostUnrepostMutation(
 ) {
   const pdsClient = usePdsClient()
   const ax = useAnalytics()
-  return useMutation<void, Error, {postUri: string; repostUri: string}>({
+  return useUnobservedMutation<
+    void,
+    Error,
+    {postUri: string; repostUri: string}
+  >({
     mutationFn: ({postUri, repostUri}) => {
       ax.metric('post:unrepost', {
         uri: postUri,
