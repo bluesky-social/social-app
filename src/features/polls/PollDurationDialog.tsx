@@ -78,14 +78,15 @@ function DialogInner({
   )
   const customDate =
     pickedDate ?? new Date(Math.ceil((openedAt + duration) / MINUTE) * MINUTE)
-  const [isCustomInvalid, setIsCustomInvalid] = useState(false)
+  const [customError, setCustomError] = useState<'past' | 'skipped'>()
 
   const onDone = () => {
     let end: PollEnd
     if (isCustom) {
+      if (customError === 'skipped') return
       // Time may have passed while the dialog was open
       if (customDate.getTime() <= Date.now()) {
-        setIsCustomInvalid(true)
+        setCustomError('past')
         return
       }
       end = {endsAt: customDate.toISOString()}
@@ -108,7 +109,7 @@ function DialogInner({
           label={l`Poll duration`}
           values={[isCustom ? CUSTOM : String(duration)]}
           onChange={([value]) => {
-            setIsCustomInvalid(false)
+            setCustomError(undefined)
             if (value === CUSTOM) {
               setIsCustom(true)
             } else {
@@ -147,17 +148,31 @@ function DialogInner({
         {isCustom && (
           <EndDatePicker
             value={customDate}
-            onChange={date => {
+            onChange={(date, {skipped} = {}) => {
               setPickedDate(date)
               // Android's time dialog has no minimum, so flag a past time now
-              setIsCustomInvalid(date.getTime() <= Date.now())
+              setCustomError(
+                skipped
+                  ? 'skipped'
+                  : date.getTime() <= Date.now()
+                    ? 'past'
+                    : undefined,
+              )
             }}
             minimumDate={new Date(earliest)}
           />
         )}
-        {isCustomInvalid && (
+        {customError === 'past' && (
           <Admonition type="error">
             <Trans>Choose a time in the future.</Trans>
+          </Admonition>
+        )}
+        {customError === 'skipped' && (
+          <Admonition type="error">
+            <Trans>
+              That time doesn’t exist in your time zone because of a clock
+              change. Choose another time.
+            </Trans>
           </Admonition>
         )}
         <Button

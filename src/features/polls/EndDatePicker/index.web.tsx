@@ -44,7 +44,9 @@ const Input = TextField.createInput(InputBase as unknown as typeof TextInput)
 /** The `YYYY-MM-DDTHH:mm` local time a datetime-local input expects */
 function toInputValue(date: Date) {
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+  // The input clears itself unless the year has at least four digits
+  const year = String(date.getFullYear()).padStart(4, '0')
+  return `${year}-${pad(date.getMonth() + 1)}-${pad(
     date.getDate(),
   )}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
@@ -70,7 +72,9 @@ export function EndDatePicker({
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
           // Without an offset, the input's value parses as local time
           const date = new Date(e.target.value)
-          if (!Number.isNaN(date.getTime())) onChange(date)
+          if (Number.isNaN(date.getTime())) return
+          // A time in a daylight saving gap parses as a different time
+          onChange(date, {skipped: toInputValue(date) !== e.target.value})
         }}
       />
     </TextField.Root>
