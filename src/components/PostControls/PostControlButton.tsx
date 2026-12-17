@@ -2,7 +2,7 @@ import {createContext, useContext, useMemo} from 'react'
 import {type GestureResponderEvent, type Insets, type View} from 'react-native'
 
 import {useHaptics} from '#/lib/haptics'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, useTheme, web} from '#/alf'
 import {Button, type ButtonProps} from '#/components/Button'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {Text, type TextProps} from '#/components/Typography'
@@ -130,7 +130,8 @@ export function PostControlButtonText({style, ...props}: TextProps) {
     <Text
       style={[
         color,
-        a.user_select_none,
+        // no-op on native, where it also makes RN's Text rebuild its style
+        web(a.user_select_none),
         big ? a.text_md : a.text_sm,
         active && a.font_semi_bold,
         // prevent layout shift on android
