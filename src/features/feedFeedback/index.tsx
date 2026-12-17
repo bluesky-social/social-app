@@ -76,10 +76,7 @@ export type UnspeccedInteractionPayload =
   | {type: 'unmuteAuthor'}
   /** `reason` is the report option the user picked. */
   | {type: 'report'; reason?: string}
-  /**
-   * A segment of video watch time. Off behind `FeedVideoWatchEnable`; see
-   * `src/lib/media/video/feedFeedback.md`.
-   */
+  /** A segment of video watch time; see `src/lib/media/video/feedFeedback.md`. */
   | VideoWatchPayload
 
 /**
@@ -118,8 +115,8 @@ export type StateContext = {
   sendInteraction: (interaction: app.bsky.feed.defs.Interaction) => void
   /**
    * Video watch feedback. Only provided by `useFeedFeedback`, and gated there
-   * behind `FeedVideoWatchEnable` and the signed-in session. Use
-   * `useVideoWatchBinding` rather than reading this directly.
+   * on the signed-in session. Use `useVideoWatchBinding` rather than reading
+   * this directly.
    */
   sendVideoWatch?: (interaction: VideoWatchInteraction) => void
   feedDescriptor: FeedDescriptor | undefined
@@ -260,9 +257,6 @@ export function useFeedFeedbackCore({
    * when the provider is removed without re-rendering.
    */
   const isCurrentSessionClient = useIsCurrentSessionClient()
-  const isVideoWatchEnabled = useNonReactiveCallback(() =>
-    ax.features.enabled(ax.features.FeedVideoWatchEnable),
-  )
 
   /*
    * One queue per transport binding (client, feed, proxy, view context). When
@@ -286,10 +280,8 @@ export function useFeedFeedbackCore({
     )
     return createFeedbackQueue({
       isAllowed: interaction =>
-        isInteractionAllowed(
-          feedDescriptor,
-          interaction,
-          () => isCurrentSessionClient(client) && isVideoWatchEnabled(),
+        isInteractionAllowed(feedDescriptor, interaction, () =>
+          isCurrentSessionClient(client),
         ),
       send: interactions => {
         /*
@@ -323,7 +315,6 @@ export function useFeedFeedbackCore({
     proxyDid,
     viewContext,
     isCurrentSessionClient,
-    isVideoWatchEnabled,
     flushStats,
     logFlushed,
   ])

@@ -30,12 +30,6 @@ export enum Features {
   PostEditingNuxEnable = 'post_editing:nux:enable',
   WebAppQrCardEnable = 'web_app_qr_card:enable',
   PollsEnable = 'polls:enable',
-  /**
-   * Provisional private video watch feed feedback. Keep off until the
-   * contract is published and receivers are deployed (see
-   * src/lib/media/video/feedFeedback.md).
-   */
-  FeedVideoWatchEnable = 'feed:video_watch:enable',
 
   // values
   StarterPacksConfig = 'starter_packs:config',

@@ -13,16 +13,11 @@ import {useFeedFeedback} from '#/features/feedFeedback'
 jest.unmock('multiformats/cid')
 
 const mockMetric = jest.fn()
-const mockFeatureEnabled = jest.fn()
 const mockAnalytics = {
   metric: mockMetric,
   logger: {
     useChild: () => ({debug() {}}),
     Context: {FeedFeedback: 'feed-feedback'},
-  },
-  features: {
-    enabled: mockFeatureEnabled,
-    FeedVideoWatchEnable: 'feed:video_watch:enable',
   },
 }
 jest.mock('#/analytics', () => ({useAnalytics: () => mockAnalytics}))
@@ -155,7 +150,6 @@ beforeEach(() => {
   mockSignedIn = true
   jest.useFakeTimers()
   mockMetric.mockReset()
-  mockFeatureEnabled.mockReset().mockReturnValue(true)
 })
 
 afterEach(() => {
@@ -220,36 +214,6 @@ it('sends the watch payload intact through the lex client, batched and deduped',
   expect(mockMetric).toHaveBeenCalledTimes(2)
 })
 
-it('drops watch feedback when the flag is off', async () => {
-  const {client, requests} = makeClient()
-  mockClient = client
-  mockFeatureEnabled.mockReturnValue(false)
-  const {result} = render(DISCOVER)
-
-  act(() => {
-    result.current.sendInteraction({...seen})
-    result.current.sendVideoWatch(watch(0, 'unmounted'))
-  })
-  await settle(10e3)
-
-  expect(requests.map(r => r.body.interactions)).toEqual([[seen]])
-})
-
-it('gates watch feedback on the flag even through sendInteraction', async () => {
-  const {client, requests} = makeClient()
-  mockClient = client
-  mockFeatureEnabled.mockReturnValue(false)
-  const {result} = render(DISCOVER)
-
-  act(() => {
-    result.current.sendInteraction({...seen})
-    result.current.sendInteraction(watch(0))
-  })
-  await settle(10e3)
-
-  expect(requests.map(r => r.body.interactions)).toEqual([[seen]])
-})
-
 it('never sends watch feedback to third-party feeds', async () => {
   const {client, requests} = makeClient()
   mockClient = client
@@ -264,7 +228,6 @@ it('never sends watch feedback to third-party feeds', async () => {
 
   expect(requests.map(r => r.body.interactions)).toEqual([[seen, like]])
   // Not even evaluated, so no exposure is logged for third-party feeds.
-  expect(mockFeatureEnabled).not.toHaveBeenCalled()
 })
 
 it('sends nothing when logged out', async () => {

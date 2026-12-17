@@ -1,9 +1,7 @@
 # Video watch feed feedback
 
 Sends per-segment video watch time to the Bluesky feed that recommended the
-post, through the existing `app.bsky.feed.sendInteractions` call. It's off by
-default behind the `feed:video_watch:enable` GrowthBook flag
-(`Features.FeedVideoWatchEnable`).
+post, through the existing `app.bsky.feed.sendInteractions` call.
 
 ## Status
 
@@ -12,9 +10,9 @@ The client sends `app.bsky.feed.defs#interactionUnspecced` events, whose
 `UnspeccedInteractionPayload` in `src/features/feedFeedback`). No lexicon
 change is needed.
 
-Keep the flag off until the receiving feed generator (Iris, for Discover) keeps
-`interactionUnspecced` events and their `payload`, and the warehouse has
-somewhere to put them. As of 2026-11-24 Iris drops both. That's Algo's work.
+As of 2026-12-17, Iris (Discover's feed generator) logs `interactionUnspecced`
+events only for the payload types it lists in `UNSPECCED_TYPES`, and
+`videoWatch` isn't one of them yet, so it drops these until Algo adds it.
 
 ## Payload
 
@@ -99,7 +97,7 @@ length wasn't known.
 ## Privacy and gating
 
 - Logged in only, sent only to Bluesky's Discover/Trending feeds (never to
-  third-party feeds, like every unspecced event), and only when the flag is on.
+  third-party feeds, like every unspecced event).
   These are checked when a segment is queued and again when the batch is sent.
   Both checks also ask the session provider, live, whether the queue's client
   is still the signed-in session, so queued or late watch events are dropped
