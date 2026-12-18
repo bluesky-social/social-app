@@ -32,8 +32,8 @@ const darkSplashImageUri = RNImage.resolveAssetSource(
   darkSplashImagePointer,
 )!.uri
 
-const INTRO_MS = 200
-const ZOOM_MS = 250
+const INTRO_MS = 150
+const ZOOM_MS = 350
 const FADE_MS = 200
 
 /**
@@ -101,7 +101,6 @@ export function Splash(props: React.PropsWithChildren<Props>) {
   const isDarkMode = colorScheme === 'dark'
 
   const logoAnimation = useAnimatedStyle(() => {
-    const introScale = interpolate(intro.get(), [0, 1], [0.8, 1], 'clamp')
     /*
      * Zoom in log space so the logo grows at a steady perceived rate - a
      * linear scale to a large value covers the screen in the first couple of
@@ -119,10 +118,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
 
     return {
       opacity: introOpacity * outroOpacity,
-      transform: [
-        {translateY: -(insets.top / 2)},
-        {scale: 0.1 * outroScale * introScale},
-      ],
+      transform: [{translateY: -(insets.top / 2)}, {scale: 0.1 * outroScale}],
     }
   })
   const bottomLogoAnimation = useAnimatedStyle(() => {
@@ -167,37 +163,38 @@ export function Splash(props: React.PropsWithChildren<Props>) {
     if (isReady) {
       SplashScreen.hideAsync()
         .then(() => {
+          /*
+           * The logo fades in while it starts to grow, so the whole thing
+           * reads as one motion. The ease-in keeps it small while it fades.
+           */
           intro.set(
-            withTiming(
-              1,
-              {duration: INTRO_MS, easing: Easing.out(Easing.cubic)},
-              () => {
-                'worklet'
-                outroLogo.set(
-                  withTiming(1, {
-                    duration: ZOOM_MS,
-                    easing: Easing.in(Easing.quad),
-                  }),
-                )
-                outroApp.set(
-                  withTiming(1, {
-                    duration: ZOOM_MS + FADE_MS,
-                    easing: Easing.out(Easing.cubic),
-                  }),
-                )
-                outroFade.set(
-                  withDelay(
-                    ZOOM_MS,
-                    withTiming(
-                      1,
-                      {duration: FADE_MS, easing: Easing.out(Easing.quad)},
-                      () => {
-                        scheduleOnRN(onFinish)
-                      },
-                    ),
-                  ),
-                )
-              },
+            withTiming(1, {
+              duration: INTRO_MS,
+              easing: Easing.out(Easing.cubic),
+            }),
+          )
+          outroLogo.set(
+            withTiming(1, {
+              duration: ZOOM_MS,
+              easing: Easing.in(Easing.quad),
+            }),
+          )
+          outroApp.set(
+            withTiming(1, {
+              duration: ZOOM_MS + FADE_MS,
+              easing: Easing.out(Easing.cubic),
+            }),
+          )
+          outroFade.set(
+            withDelay(
+              ZOOM_MS,
+              withTiming(
+                1,
+                {duration: FADE_MS, easing: Easing.out(Easing.quad)},
+                () => {
+                  scheduleOnRN(onFinish)
+                },
+              ),
             ),
           )
         })
