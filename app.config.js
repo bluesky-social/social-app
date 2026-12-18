@@ -464,6 +464,7 @@ module.exports = function (_config) {
         './plugins/withAndroidStylesAccentColorPlugin.js',
         './plugins/withAndroidNoJitpackPlugin.js',
         './plugins/withAndroidPreparedTextLayoutPlugin.js',
+        './plugins/withAndroidEarlyReactHostStartPlugin.js',
         './plugins/withAndroidComposeVersion.js',
         './plugins/withIOSWindowingControlStyle.js',
         './plugins/shareExtension/withShareExtensions.js',
