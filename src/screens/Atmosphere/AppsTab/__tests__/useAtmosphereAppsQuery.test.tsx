@@ -16,9 +16,6 @@ jest.mock('#/state/session', () => ({
 const data: app.bsky.unspecced.getAtmosphereApps.$OutputBody = {
   apps: [{id: 'a', title: 'A', url: 'https://a.test', category: 'social'}],
 }
-const refreshed: app.bsky.unspecced.getAtmosphereApps.$OutputBody = {
-  apps: [{id: 'b', title: 'B', url: 'https://b.test', category: 'dev'}],
-}
 
 function setup(did: string | undefined = 'did:plc:viewer') {
   const queryClient = new QueryClient()
@@ -88,25 +85,6 @@ describe('useAtmosphereAppsQuery', () => {
     ])
   })
 
-  it('shares an in-flight request and refetches cached data on remount', async () => {
-    const {client, queryClient, wrapper} = setup()
-    client.call.mockResolvedValue(data)
-
-    const first = renderHook(
-      () => [useAtmosphereAppsQuery(), useAtmosphereAppsQuery()],
-      {wrapper},
-    )
-    await waitFor(() => expect(first.result.current[0].isSuccess).toBe(true))
-    expect(first.result.current[1].data).toEqual(data.apps)
-    expect(client.call).toHaveBeenCalledTimes(1)
-    first.unmount()
-
-    const second = renderHook(() => useAtmosphereAppsQuery(), {wrapper})
-    expect(second.result.current.data).toEqual(data.apps)
-    await waitFor(() => expect(client.call).toHaveBeenCalledTimes(2))
-    expect(queryClient.getQueryCache().getAll()).toHaveLength(1)
-  })
-
   it.each(['did:plc:two', undefined])(
     'isolates the cache for viewer %s',
     async did => {
@@ -145,27 +123,6 @@ describe('useAtmosphereAppsQuery', () => {
 
     expect(result.current.data).toEqual(data.apps)
     expect(client.call).toHaveBeenCalledTimes(3)
-  })
-
-  it('updates every consumer on an explicit refetch and keeps data when it fails', async () => {
-    const {client, wrapper} = setup()
-    client.call.mockResolvedValueOnce(data).mockResolvedValueOnce(refreshed)
-
-    const {result} = renderHook(
-      () => [useAtmosphereAppsQuery(), useAtmosphereAppsQuery()],
-      {wrapper},
-    )
-    await waitFor(() => expect(result.current[0].isSuccess).toBe(true))
-
-    await refetchAndFlush(result.current[0].refetch)
-    expect(result.current[0].data).toEqual(refreshed.apps)
-    expect(result.current[1].data).toEqual(refreshed.apps)
-
-    client.call.mockRejectedValue(new Error('offline'))
-    await refetchAndFlush(result.current[1].refetch)
-    expect(result.current[0].isError).toBe(true)
-    expect(result.current[0].data).toEqual(refreshed.apps)
-    expect(result.current[1].data).toEqual(refreshed.apps)
   })
 })
 

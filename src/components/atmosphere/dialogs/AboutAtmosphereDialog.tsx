@@ -3,6 +3,7 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme, web} from '#/alf'
 import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
+import {BlogPostButton} from '#/components/atmosphere/dialogs/BlogPostButton'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
@@ -39,18 +40,19 @@ export function AboutAtmosphereDialog({
             a.px_2xl,
             a.pb_2xl,
             a.gap_sm,
-            {paddingTop: IS_WEB ? 60 : 40},
+            {paddingTop: IS_WEB ? 34 : 40},
           ]}>
           <AtmosphereGlowBackground />
           <Text
             role="heading"
-            style={[a.text_3xl, a.font_bold, a.leading_tight, a.pt_sm]}>
+            // Keeps long titles and translations clear of the web close button.
+            style={[a.text_3xl, a.font_bold, a.leading_tight, web(a.pr_4xl)]}>
             <Trans>What is the Atmosphere?</Trans>
           </Text>
           <Text style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
             <Trans>
               An open network of connected apps. Bluesky is one of them, so
-              you’re already part of it!
+              you’re already part of it! Welcome to the social internet :)
             </Trans>
           </Text>
         </View>
@@ -75,7 +77,7 @@ export function AboutAtmosphereDialog({
               description={l`Discover apps, see what people are making, and keep up with people you follow.`}
             />
           </View>
-          <View style={[a.gap_lg]}>
+          <View style={[a.gap_sm]}>
             <Button
               label={l`Got it`}
               color="primary"
@@ -86,15 +88,7 @@ export function AboutAtmosphereDialog({
                 <Trans>Got it</Trans>
               </ButtonText>
             </Button>
-            <Text
-              style={[
-                a.text_sm,
-                a.text_center,
-                a.leading_snug,
-                t.atoms.text_contrast_medium,
-              ]}>
-              <Trans>Welcome to the social internet 😀</Trans>
-            </Text>
+            <BlogPostButton testID="aboutAtmosphereDialogBlogPost" />
           </View>
         </View>
         <Dialog.Close />

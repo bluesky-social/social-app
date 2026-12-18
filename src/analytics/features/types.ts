@@ -29,6 +29,7 @@ export enum Features {
   PollsEnable = 'polls:enable',
 
   // values
+  AtmosphereScreenBlogPostConfig = 'atmosphere_screen:blog_post:config',
   StarterPacksConfig = 'starter_packs:config',
   TrendingDiscoverValues = 'trending_discover:values',
   TrendingExploreTopicsCountValue = 'trending_explore_topics_count:value',

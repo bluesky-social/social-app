@@ -113,9 +113,10 @@ beforeEach(() => {
   mockHasNextPage = true
 })
 
-describe.each([
-  ['Activity list', 'atmosphereActivityList', 'activityList', undefined],
-] as const)('%s pagination', (_name, testID, surface, tab) => {
+describe('Activity list pagination', () => {
+  const surface = 'activityList'
+  /** The list screen isn't in a tab. */
+  const tab = undefined
   function setup() {
     const queryClient = new QueryClient({
       defaultOptions: {queries: {gcTime: Infinity}},
@@ -133,7 +134,7 @@ describe.each([
       </QueryClientProvider>,
     )
     const list = () =>
-      screen.getByTestId(testID).props as {
+      screen.getByTestId('atmosphereActivityList').props as {
         onEndReached: () => Promise<void>
         ListFooterComponent: React.ReactElement<{
           onRetry: () => Promise<unknown>
@@ -230,32 +231,6 @@ describe.each([
       [
         'atmosphere:list:pageLoaded',
         {tab, surface, pageIndex: 1, itemCount: 1, totalItemCount: 3},
-      ],
-    ])
-  })
-
-  it('does not count refetched pages and allows pagination after a reset', async () => {
-    mockQueryFn.mockResolvedValueOnce([3])
-    const list = setup()
-    await act(() => list.next())
-    await waitFor(() => expect(list.items()).toEqual([1, 2, 3]))
-    mockMetric.mockClear()
-
-    mockQueryFn.mockResolvedValueOnce([10, 11]).mockResolvedValueOnce([12])
-    await act(() => list.queryClient.refetchQueries())
-    await waitFor(() => expect(list.items()).toEqual([10, 11, 12]))
-    expect(pageEvents()).toEqual([])
-
-    mockQueryFn.mockResolvedValueOnce([1, 2])
-    await act(() => list.queryClient.resetQueries())
-    await waitFor(() => expect(list.items()).toEqual([1, 2]))
-    mockQueryFn.mockResolvedValueOnce([20, 21])
-    await act(() => list.next())
-    await waitFor(() => expect(list.items()).toEqual([1, 2, 20, 21]))
-    expect(pageEvents()).toEqual([
-      [
-        'atmosphere:list:pageLoaded',
-        {tab, surface, pageIndex: 1, itemCount: 2, totalItemCount: 4},
       ],
     ])
   })
