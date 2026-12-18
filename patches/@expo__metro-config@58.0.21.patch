@@ -1,0 +1,53 @@
+diff --git a/build/transform-plugins/importExportLiveBindings.js b/build/transform-plugins/importExportLiveBindings.js
+index 721d55f09de6c387a139929053bca791b753524a..7c0406a5027e06047e6a5f58a5fbb47e23ff5af1 100644
+--- a/build/transform-plugins/importExportLiveBindings.js
++++ b/build/transform-plugins/importExportLiveBindings.js
+@@ -360,7 +360,8 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                         const local = addModuleSpecifiers(state, source)[importDeclaration.kind];
+                         if (!local || !state.referencedLocals.has(local)) {
+                             continue;
+-                        } else if (importDeclaration.local) {
++                        } else if (importDeclaration.local && !state.opts.importAll) {
++                            // PATCHED: with importAll, default/namespace imports no longer read the `require` local
+                             state.referencedLocals.add(importDeclaration.local);
+                         }
+                     }
+@@ -372,7 +373,13 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                         if (!local || !state.referencedLocals.has(local)) {
+                             // Don't add imports that aren't referenced, unless they're required for a side-effect
+                             // We check for REQUIRE, to make sure we only ever add a single side-effect require
+-                            if (importDeclaration.kind === "REQUIRE" && moduleSpecifiers.sideEffect) {
++                            // PATCHED: with importAll, a used default/namespace import already loads the module
++                            // lazily, so an eager side-effect require here would undo the inlining
++                            const loadedByImportAll = !!state.opts.importAll && [
++                                moduleSpecifiers.DEFAULT,
++                                moduleSpecifiers.NAMESPACE
++                            ].some((specifier)=>specifier && state.referencedLocals.has(specifier));
++                            if (importDeclaration.kind === "REQUIRE" && moduleSpecifiers.sideEffect && !loadedByImportAll) {
+                                 esmStatements.push((0, _helpers.withLocation)((0, _helpers.sideEffectRequireCall)(t, source), importDeclaration.loc));
+                             }
+                             continue;
+@@ -383,10 +390,20 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                                 importStatement = (0, _helpers.requireCall)(t, local, source);
+                                 break;
+                             case "DEFAULT":
+-                                importStatement = wrapDefault(local, importDeclaration.local);
+-                                break;
+                             case "NAMESPACE":
+-                                importStatement = wrapNamespace(local, importDeclaration.local);
++                                // PATCHED: `var x = _$$_IMPORT_ALL('y')` instead of `var x = _interopDefault(_y)`, which
++                                // Metro's inline-requires can inline (it can't inline a call to a module-scope helper)
++                                if (state.opts.importAll) {
++                                    importStatement = t.variableDeclaration("var", [
++                                        t.variableDeclarator(t.identifier(local), t.callExpression(t.identifier(state.opts.importAll), [
++                                            t.stringLiteral(source.value)
++                                        ]))
++                                    ]);
++                                } else if (importDeclaration.kind === "DEFAULT") {
++                                    importStatement = wrapDefault(local, importDeclaration.local);
++                                } else {
++                                    importStatement = wrapNamespace(local, importDeclaration.local);
++                                }
+                                 break;
+                         }
+                         importStatement = (0, _helpers.withLocation)(importStatement, importDeclaration.loc);

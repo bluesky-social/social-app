@@ -36,6 +36,7 @@ allowBuilds:
   'unrs-resolver': true
 patchedDependencies:
   '@expo/cli@58.1.19': patches/@expo__cli@58.1.19.patch
+  '@expo/metro-config@58.0.21': patches/@expo__metro-config@58.0.21.patch
   '@expo/ui@58.0.27': patches/@expo__ui@58.0.27.patch
   '@formatjs/bigdecimal@0.2.5': patches/@formatjs__bigdecimal@0.2.5.patch
   '@react-native/normalize-colors@0.88.1': patches/@react-native__normalize-colors@0.88.1.patch
