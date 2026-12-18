@@ -713,6 +713,25 @@ export function hasRecordEmbed(embed: EmbedDraft) {
   return !!embed.quote || (!!embed.link && isRecordEmbedUri(embed.link.uri))
 }
 
+/**
+ * What a poll's post publishes alongside it, for analytics. Media wins over a
+ * link card, as it does when the post is published.
+ */
+export function getPollMediaType(
+  embed: EmbedDraft,
+): 'none' | 'images' | 'video' | 'gif' | 'link' {
+  switch (embed.media?.type) {
+    case 'images':
+    case 'gallery':
+      return 'images'
+    case 'video':
+      return 'video'
+    case 'gif':
+      return 'gif'
+  }
+  return embed.link ? 'link' : 'none'
+}
+
 export function createComposerState({
   initText,
   initMention,

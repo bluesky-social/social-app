@@ -179,6 +179,7 @@ import {
   composerReducer,
   createComposerState,
   type EmbedDraft,
+  getPollMediaType,
   hasRecordEmbed,
   MAX_GALLERY_IMAGES,
   type PostAction,
@@ -1263,6 +1264,9 @@ export const ComposePost = ({
             isPartOfThread: filteredThread.posts.length > 1,
             hasLink: !!post.embed.link,
             hasQuote: !!post.embed.quote,
+            hasPoll: !!post.poll,
+            pollOptionCount: post.poll?.options.length ?? 0,
+            pollMediaType: post.poll ? getPollMediaType(post.embed) : undefined,
             langs: fromPostLanguages(currentLanguages),
             logContext: 'Composer',
           })

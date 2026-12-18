@@ -532,6 +532,11 @@ export type Events = {
     isPartOfThread: boolean
     hasLink: boolean
     hasQuote: boolean
+    hasPoll: boolean
+    /** 0 without a poll. */
+    pollOptionCount: number
+    /** What else the post carries alongside its poll, if it has one. */
+    pollMediaType?: 'none' | 'images' | 'video' | 'gif' | 'link'
     langs: string
     logContext: 'Composer'
   }
