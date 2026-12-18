@@ -118,7 +118,7 @@ describe('TokenField', () => {
         autoFocus
         autoComplete="one-time-code"
         returnKeyType="done"
-        blurOnSubmit={false}
+        submitBehavior="submit"
         accessibilityHint="Input the code"
         editable={false}
       />,
@@ -127,7 +127,7 @@ describe('TokenField', () => {
     expect(props.autoFocus).toBe(true)
     expect(props.autoComplete).toBe('one-time-code')
     expect(props.returnKeyType).toBe('done')
-    expect(props.blurOnSubmit).toBe(false)
+    expect(props.submitBehavior).toBe('submit')
     expect(props.accessibilityHint).toBe('Input the code')
     expect(props.editable).toBe(false)
   })
