@@ -77,7 +77,9 @@ export function formatReport(warnings: Issue[]) {
   const lines = [
     '### Translation warnings',
     '',
-    `${warnings.length === 1 ? 'This translation has a problem' : `These ${warnings.length} translations have problems`} that don’t break how the string renders, so the check still passes. They’re worth fixing in Crowdin.`,
+    warnings.length === 1
+      ? 'This translation has a problem that doesn’t break how the string renders, so the check still passes. It’s worth fixing in Crowdin.'
+      : `These ${warnings.length} translations have problems that don’t break how the strings render, so the check still passes. They’re worth fixing in Crowdin.`,
   ]
   const byLocale = Object.groupBy(warnings, issue => issue.locale)
   let length = lines.join('\n').length
