@@ -10,20 +10,22 @@ import {useNuxDialogContext} from '#/components/dialogs/nuxs'
 import {Text} from '#/components/Typography'
 import {IS_E2E} from '#/env'
 import {getAccountEditEligibility} from '#/features/editPost/util'
-import {createIsEnabledCheck} from './utils'
+import {createIsEnabledCheck, isExistingUserAsOf} from './utils'
 
 /*
- * Accounts too new to edit would only hit the "account too new" notice, so
- * skip them. The NUX has its own gate so it can roll out after editing itself;
- * check the editing gate first so the NUX gate only tracks exposure for users
- * who can actually edit.
+ * Only for accounts that existed before editing launched (2026-12-17); to
+ * anyone newer it isn't news. Accounts too new to edit would only hit the
+ * "account too new" notice, so skip them too.
  */
 export const enabled = createIsEnabledCheck(props => {
   return (
     !IS_E2E &&
+    isExistingUserAsOf(
+      '2026-12-17T00:00:00.000Z',
+      props.currentProfile.createdAt,
+    ) &&
     getAccountEditEligibility(props.currentProfile.createdAt).eligible &&
-    props.features.enabled(props.features.PostEditingEnable) &&
-    props.features.enabled(props.features.PostEditingNuxEnable)
+    props.features.enabled(props.features.PostEditingEnable)
   )
 })
 
