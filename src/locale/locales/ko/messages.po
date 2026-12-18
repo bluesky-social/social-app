@@ -633,7 +633,7 @@ msgstr "참여 요청 {count, plural, =0 {없음} other {#개}}"
 #. placeholder {1}: formatCount(i18n, count)
 #: src/components/atmosphere/standardSite/PublicationCard.tsx:459
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr "구독자 {count, plural, other {{1}명}}"
+msgstr "구독자 {count, plural, one {{0}명} other {{1}명}}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:58
 msgid "{count, plural, one {# account} other {# accounts}}"
@@ -815,7 +815,7 @@ msgstr "{joinedAllTimeCount, plural, other {#명}}의 사용자가 가입했습�
 #. placeholder {1}: formatCount(i18n, knownCount)
 #: src/components/atmosphere/standardSite/PublicationCard.tsx:467
 msgid "{knownCount, plural, one {{0} you follow} other {{1} you follow}}"
-msgstr "내 팔로우 {knownCount, plural, other {{1}명}}"
+msgstr "내 팔로우 {knownCount, plural, one {{0}명} other {{1}명}}"
 
 #: src/view/shell/desktop/LeftNav.tsx:454
 #: src/view/shell/Drawer.tsx:794
