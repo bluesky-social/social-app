@@ -145,7 +145,7 @@ export function ActivityContentCard({
         />
       )
     case 'gallery':
-      return <PhotoCard view={content.view} />
+      return <PhotoCard view={content.view} onPressCallback={onPress} />
     // Livestreams only show in the live now row, never as activity.
     case 'livestream':
       return null

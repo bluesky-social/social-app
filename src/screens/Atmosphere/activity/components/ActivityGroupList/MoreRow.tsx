@@ -158,7 +158,6 @@ export function MoreRow({
           {!!subtitle && (
             <Text
               testID="activityGroupListNames"
-              emoji
               numberOfLines={1}
               style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
               {subtitle}

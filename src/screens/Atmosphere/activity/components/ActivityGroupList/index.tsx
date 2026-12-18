@@ -86,9 +86,14 @@ function ActivityContentCompactCard({content}: {content: AtmosphereContent}) {
           onShareCallback={onShare}
         />
       )
-    // Logs its own presses.
     case 'gallery':
-      return <PhotoCard variant="compact" view={content.view} />
+      return (
+        <PhotoCard
+          variant="compact"
+          view={content.view}
+          onPressCallback={onPress}
+        />
+      )
     // Livestreams only show in the live now row.
     case 'livestream':
       return null

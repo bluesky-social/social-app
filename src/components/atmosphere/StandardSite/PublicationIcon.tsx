@@ -28,7 +28,6 @@ export function PublicationIcon({
   size: number
   /** The publication's owner, see `getPublicationAuthor`. */
   author?: app.bsky.actor.defs.ProfileViewBasic
-  interacted?: boolean
 }) {
   const t = useTheme()
   const moderationOpts = useModerationOpts()
@@ -75,7 +74,6 @@ export function PublicationIcon({
         },
       ]}>
       <Text
-        emoji
         style={[
           size < SMALL_SIZE ? a.text_xs : a.text_xl,
           a.font_bold,

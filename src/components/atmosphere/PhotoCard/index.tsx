@@ -20,9 +20,7 @@ import {
   getGalleryImages,
   getProfileName,
 } from '#/components/atmosphere/content'
-import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
-import {useLogContentPress} from '#/components/atmosphere/metrics/context'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
 import {useCardHover} from '#/components/atmosphere/useCardHover'
 import {Link} from '#/components/Link'
@@ -54,8 +52,6 @@ export function PhotoCard({
   const t = useTheme('dark')
   const appTheme = useTheme()
   const {hovered, hoverProps} = useCardHover()
-  const logPress = useLogContentPress()
-  const sendFeedback = useAtmosphereFeedback()
   const images = getGalleryImages(view)
   const moderationOpts = useModerationOpts()
   const author = getAssociatedProfile(view.associatedProfiles)
@@ -73,11 +69,7 @@ export function PhotoCard({
     preferNativeApp: true,
     disableMismatchWarning: true,
     accessibilityHint: '',
-    onPress: () => {
-      logPress()
-      sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
-      onPressCallback?.()
-    },
+    onPress: onPressCallback,
   }
   const galleryLabel = view.title
     ? l({
@@ -153,7 +145,6 @@ export function PhotoCard({
               <Author profile={author} />
               {!!caption && (
                 <Text
-                  emoji
                   numberOfLines={2}
                   style={[a.text_sm, a.leading_snug, {color: t.palette.white}]}>
                   {caption}
@@ -305,12 +296,9 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
       />
       <Text
         testID="photoCardAuthor"
-        emoji
         numberOfLines={1}
         style={[a.flex_shrink, a.text_md, a.leading_snug, t.atoms.text]}>
-        <Text emoji style={[a.text_md, a.font_bold]}>
-          {name}
-        </Text>
+        <Text style={[a.text_md, a.font_bold]}>{name}</Text>
         {profile.displayName && (
           <Text style={[a.text_md, {color: t.palette.contrast_800}]}>
             {` ${handle}`}

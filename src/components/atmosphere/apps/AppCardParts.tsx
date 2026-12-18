@@ -39,7 +39,6 @@ export function AppIdentity({
       ) : undefined}
       <View style={[a.flex_1, a.gap_2xs]}>
         <Text
-          emoji
           numberOfLines={1}
           style={[a.font_bold, a.leading_snug, titleStyle]}>
           {app.title}

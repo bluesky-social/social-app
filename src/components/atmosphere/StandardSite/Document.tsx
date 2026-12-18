@@ -204,7 +204,6 @@ export function Document({
               {!!view.title && (
                 <Text
                   testID="documentTitle"
-                  emoji
                   numberOfLines={compact ? 2 : 3}
                   style={[
                     compact
@@ -218,7 +217,6 @@ export function Document({
               )}
               {!compact && !!view.description.trim() && (
                 <Text
-                  emoji
                   numberOfLines={3}
                   style={[
                     a.text_sm,
@@ -333,7 +331,6 @@ function PublicationHeader({
   const name = (
     <Text
       testID="documentPublication"
-      emoji
       style={[a.text_sm, a.font_bold, a.leading_snug, t.atoms.text]}>
       {publication.title}
     </Text>
@@ -347,7 +344,6 @@ function PublicationHeader({
         author={publicationAuthor}
       />
       <Text
-        emoji
         numberOfLines={1}
         style={[
           a.flex_shrink,
@@ -390,7 +386,6 @@ function AuthorHeader({
       />
       <Text
         testID="documentAuthorName"
-        emoji
         numberOfLines={1}
         style={[
           a.flex_shrink,

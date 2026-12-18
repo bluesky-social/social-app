@@ -197,7 +197,6 @@ function LiveNowItemInner({
           label={l`Open livestream: ${title}, live on Streamplace`}
           onPress={() => logPress()}
           disableMismatchWarning
-          emoji
           numberOfLines={2}
           style={[
             single ? a.text_lg : a.text_md,
@@ -225,7 +224,6 @@ function LiveNowItemInner({
               </View>
               {!!displayName && (
                 <Text
-                  emoji
                   numberOfLines={1}
                   style={[
                     a.flex_shrink,

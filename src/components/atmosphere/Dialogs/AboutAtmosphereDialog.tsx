@@ -87,7 +87,6 @@ export function AboutAtmosphereDialog({
               </ButtonText>
             </Button>
             <Text
-              emoji
               style={[
                 a.text_sm,
                 a.text_center,

@@ -241,7 +241,6 @@ export function AppFeaturedCard({
                 ) : undefined}
                 <View style={[a.flex_1, a.gap_2xs]}>
                   <Text
-                    emoji
                     numberOfLines={1}
                     style={[
                       a.text_2xl,
@@ -262,7 +261,6 @@ export function AppFeaturedCard({
               </View>
               {app.description ? (
                 <Text
-                  emoji
                   numberOfLines={3}
                   style={[
                     a.text_sm,

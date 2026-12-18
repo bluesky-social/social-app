@@ -63,9 +63,7 @@ export function ActivityHeader({
         />
       )}
       <View style={[a.flex_1]}>
-        <Text
-          emoji
-          style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
+        <Text style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
           <ActivitySentence
             row={row}
             position={position}
@@ -153,7 +151,6 @@ function ActorName({actor}: {actor: ActivityCardRow['actor']}) {
         to={makeProfileLink(actor)}
         label={name}
         onPress={() => logProfilePress(actor.did)}
-        emoji
         style={[a.text_sm, a.font_medium, t.atoms.text]}>
         {name}
       </InlineLinkText>
