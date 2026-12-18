@@ -3,6 +3,7 @@ import {
   AccessibilityInfo,
   Image as RNImage,
   useColorScheme,
+  useWindowDimensions,
   View,
 } from 'react-native'
 import Animated, {
@@ -11,7 +12,6 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated'
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
@@ -33,20 +33,27 @@ const darkSplashImageUri = RNImage.resolveAssetSource(
 )!.uri
 
 const INTRO_MS = 200
-const ANTICIPATION_MS = 100
-const ZOOM_MS = 300
-const FADE_MS = 150
-/*
- * Wait for the full zoom: under the ease-in, the logo only covers a portrait
- * iPad in the last few percent of it.
- */
-const FADE_DELAY_MS = ANTICIPATION_MS + ZOOM_MS
-const ANTICIPATION_SCALE = 0.85
+const ZOOM_MS = 250
+const FADE_MS = 200
+
 /**
- * The logo covers the screen once the notches between the wings are off it:
- * about 40x on a phone, 65x on a portrait iPad.
+ * Smallest logo scale at which the butterfly covers a screen of this size.
+ * At scale 1 the logo is 100pt wide, so one unit of its 64-wide viewBox is
+ * 1.5625pt. From the logo's centre at (32, 33), the gap between the top wings
+ * is 6.7 units up, the gap between the bottom wings 9 units down, and the
+ * notches between upper and lower wings 11 units to each side.
  */
-const MAX_LOGO_SCALE = 100
+function getCoverScale(width: number, height: number, insetTop: number) {
+  const unit = 100 / 64
+  const centerY = height / 2 - insetTop / 2
+  return (
+    Math.max(
+      centerY / (6.7 * unit),
+      (height - centerY) / (9 * unit),
+      width / 2 / (11 * unit),
+    ) * 1.1
+  )
+}
 
 export const Logo = forwardRef(function LogoImpl(props: SvgProps, ref) {
   const width = 1000
@@ -73,11 +80,13 @@ type Props = {
 export function Splash(props: React.PropsWithChildren<Props>) {
   'use no memo'
   const insets = useSafeAreaInsets()
+  const {width, height} = useWindowDimensions()
+  const coverScale = getCoverScale(width, height, insets.top)
   const {gtMobile} = useBreakpoints()
   const intro = useSharedValue(0)
   const outroLogo = useSharedValue(0)
   const outroApp = useSharedValue(0)
-  const outroSplashOpacity = useSharedValue(0)
+  const outroFade = useSharedValue(0)
   const [isAnimationComplete, setIsAnimationComplete] = useState(false)
   const [isImageLoaded, setIsImageLoaded] = useState(false)
   const [isLayoutReady, setIsLayoutReady] = useState(false)
@@ -94,23 +103,19 @@ export function Splash(props: React.PropsWithChildren<Props>) {
   const logoAnimation = useAnimatedStyle(() => {
     const introScale = interpolate(intro.get(), [0, 1], [0.8, 1], 'clamp')
     /*
-     * outroLogo runs 0 -> 1 for the anticipation dip, then 1 -> 2 for the
-     * zoom. The zoom interpolates in log space so it grows at a steady
-     * perceived rate - a linear scale to a large value covers the screen in
-     * the first couple of frames and then spends the rest invisibly huge.
+     * Zoom in log space so the logo grows at a steady perceived rate - a
+     * linear scale to a large value covers the screen in the first couple of
+     * frames and then spends the rest invisibly huge. The zoom ends just as
+     * the logo covers the screen, and it keeps growing while it fades.
      */
-    const p = outroLogo.get()
-    let outroScale = 1
-    if (reduceMotion !== true) {
-      outroScale =
-        p <= 1
-          ? interpolate(p, [0, 1], [1, ANTICIPATION_SCALE], 'clamp')
-          : ANTICIPATION_SCALE *
-            Math.pow(MAX_LOGO_SCALE / ANTICIPATION_SCALE, Math.min(p, 2) - 1)
-    }
+    const outroScale =
+      reduceMotion === true
+        ? 1
+        : Math.pow(coverScale, Math.min(outroLogo.get(), 1)) *
+          (1 + 2 * outroFade.get())
 
     const introOpacity = interpolate(intro.get(), [0, 1], [0, 1], 'clamp')
-    const outroOpacity = 1 - outroSplashOpacity.get()
+    const outroOpacity = 1 - outroFade.get()
 
     return {
       opacity: introOpacity * outroOpacity,
@@ -126,10 +131,15 @@ export function Splash(props: React.PropsWithChildren<Props>) {
     }
   })
 
+  /*
+   * Once the logo covers the screen, drop the splash and fade only the logo.
+   * Fading both together lets the blue show through the white logo.
+   */
   const splashAnimation = useAnimatedStyle(() => {
-    return {
-      opacity: 1 - outroSplashOpacity.get(),
+    if (reduceMotion === true) {
+      return {opacity: 1 - outroFade.get()}
     }
+    return {opacity: outroLogo.get() >= 1 ? 0 : 1}
   })
 
   /**
@@ -164,32 +174,23 @@ export function Splash(props: React.PropsWithChildren<Props>) {
               () => {
                 'worklet'
                 outroLogo.set(
-                  withSequence(
-                    withTiming(1, {
-                      duration: ANTICIPATION_MS,
-                      easing: Easing.out(Easing.quad),
-                    }),
-                    withTiming(2, {
-                      duration: ZOOM_MS,
-                      easing: Easing.in(Easing.quad),
-                    }),
-                  ),
+                  withTiming(1, {
+                    duration: ZOOM_MS,
+                    easing: Easing.in(Easing.quad),
+                  }),
                 )
                 outroApp.set(
-                  withDelay(
-                    ANTICIPATION_MS,
-                    withTiming(1, {
-                      duration: ZOOM_MS + FADE_MS,
-                      easing: Easing.out(Easing.cubic),
-                    }),
-                  ),
+                  withTiming(1, {
+                    duration: ZOOM_MS + FADE_MS,
+                    easing: Easing.out(Easing.cubic),
+                  }),
                 )
-                outroSplashOpacity.set(
+                outroFade.set(
                   withDelay(
-                    FADE_DELAY_MS,
+                    ZOOM_MS,
                     withTiming(
                       1,
-                      {duration: FADE_MS, easing: Easing.linear},
+                      {duration: FADE_MS, easing: Easing.out(Easing.quad)},
                       () => {
                         scheduleOnRN(onFinish)
                       },
@@ -202,7 +203,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
         })
         .catch(() => {})
     }
-  }, [onFinish, intro, outroLogo, outroApp, outroSplashOpacity, isReady])
+  }, [onFinish, intro, outroLogo, outroApp, outroFade, isReady])
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion)
