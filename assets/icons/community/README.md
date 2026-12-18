@@ -17,6 +17,7 @@ The icons in this directory are the marks of third-party services that appear in
 | `Crowdfundr.svg` | [Crowdfundr](https://crowdfundr.com) |
 | `Donorbox.svg` | [Donorbox](https://donorbox.org) |
 | `Etsy.svg` | [Etsy](https://www.etsy.com) |
+| `Fansend.svg` | [fansend](https://www.fansend.co) |
 | `Fantia.svg` | [Fantia](https://fantia.jp) |
 | `Fourthwall.svg` | [Fourthwall](https://fourthwall.com) |
 | `Givebutter.svg` | [Givebutter](https://givebutter.com) |

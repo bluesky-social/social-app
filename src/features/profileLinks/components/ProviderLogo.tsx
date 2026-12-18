@@ -11,6 +11,7 @@ import {Chuffed} from '#/components/icons/community/Chuffed'
 import {Crowdfundr} from '#/components/icons/community/Crowdfundr'
 import {Donorbox} from '#/components/icons/community/Donorbox'
 import {Etsy} from '#/components/icons/community/Etsy'
+import {Fansend} from '#/components/icons/community/Fansend'
 import {Fourthwall} from '#/components/icons/community/Fourthwall'
 import {Github} from '#/components/icons/community/Github'
 import {Givebutter} from '#/components/icons/community/Givebutter'
@@ -50,6 +51,7 @@ const SUPPORT_PROVIDER_LOGOS: Record<SupportProviderLogoName, typeof KoFi> = {
   Crowdfundr,
   Donorbox,
   Etsy,
+  Fansend,
   Fourthwall,
   Github,
   Givebutter,

@@ -15,6 +15,7 @@ export type SupportProviderLogoName =
   | 'Crowdfundr'
   | 'Donorbox'
   | 'Etsy'
+  | 'Fansend'
   | 'Fourthwall'
   | 'Givebutter'
   | 'GiveSendGo'
@@ -82,6 +83,7 @@ export const SUPPORT_PROVIDERS: SupportProvider[] = [
   {name: 'Crowdfundr', logo: 'Crowdfundr', domain: 'crowdfundr.com'},
   {name: 'Donorbox', logo: 'Donorbox', domain: 'donorbox.org'},
   {name: 'Etsy', logo: 'Etsy', domain: 'etsy.com'},
+  {name: 'fansend', logo: 'Fansend', domain: 'fansend.co'},
   {name: 'Fourthwall', logo: 'Fourthwall', domain: 'fourthwall.com'},
   {name: 'Givebutter', logo: 'Givebutter', domain: 'givebutter.com'},
   {name: 'GiveSendGo', logo: 'GiveSendGo', domain: 'givesendgo.com'},
