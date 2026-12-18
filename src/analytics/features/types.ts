@@ -16,7 +16,6 @@ export enum Features {
   GroupChatsDisable = 'group_chats:disable',
   ComposerLanguageDetectionEnable = 'composer:language_detection:enable',
   PostGalleryEmbedEnable = 'post_gallery_embed:enable',
-  PostAtmosphereEmbedEnable = 'post_atmosphere_embed:enable',
   PostFeedKnownLikersEnable = 'post_feed:known_likers:enable',
   PostThreadKnownLikersEnable = 'post_thread:known_likers:enable',
   FollowSortEnable = 'follow_sort:enable',
@@ -29,6 +28,7 @@ export enum Features {
   WebAppQrCardEnable = 'web_app_qr_card:enable',
 
   // values
+  AtmosphereScreenBlogPostConfig = 'atmosphere_screen:blog_post:config',
   StarterPacksConfig = 'starter_packs:config',
   TrendingDiscoverValues = 'trending_discover:values',
   TrendingExploreTopicsCountValue = 'trending_explore_topics_count:value',

@@ -8,7 +8,7 @@ msgstr ""
 "Language: sv\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 09:21\n"
+"PO-Revision-Date: 2026-12-18 23:01\n"
 "Last-Translator: \n"
 "Language-Team: Swedish\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -123,14 +123,9 @@ msgid "{0, plural, one {# day} other {# days}}"
 msgstr "{0, plural, one {# dag} other {# dagar}}"
 
 #. placeholder {0}: profile.followersCount
-#: src/screens/Atmosphere/components/AppCard/AppCardParts.tsx:114
+#: src/components/atmosphere/apps/AppCardParts.tsx:95
 msgid "{0, plural, one {# follower on Bluesky} other {# followers on Bluesky}}"
 msgstr "{0, plural, other {# följare på Bluesky}}"
-
-#. placeholder {0}: knownFollowers.count
-#: src/screens/Atmosphere/components/AppCard/AppKnownFollowers.tsx:49
-msgid "{0, plural, one {# follower you know} other {# followers you know}}"
-msgstr ""
 
 #. placeholder {0}: profile.followersCount ?? 0
 #: src/screens/Profile/ProfileFollowers.tsx:33
@@ -216,12 +211,6 @@ msgstr "{0, plural, one {# sekund} other {# sekunder}}"
 #: src/view/shell/Drawer.tsx:624
 msgid "{0, plural, one {# unread item} other {# unread items}}"
 msgstr "{0, plural, one {# oläst notis} other {# olästa notiser}}"
-
-#. At least this many apps are in the Atmosphere apps catalog, rounded down to a multiple of 10, e.g. "90+ apps in the Atmosphere".
-#. placeholder {0}: Math.floor(count / 10) * 10
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:228
-msgid "{0, plural, one {#+ app in the Atmosphere} other {#+ apps in the Atmosphere}}"
-msgstr ""
 
 #. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
 #. placeholder {0}: view.readingTime
@@ -323,8 +312,14 @@ msgstr "{0} lades till i chatten"
 msgid "{0} and {1} added to chat"
 msgstr "{0} och {1} lades till i chatten"
 
+#. Screen reader text for the publication an article is from, then its author, e.g. “Field Notes by @alice.com”.
+#. placeholder {0}: view.publisher.title
+#: src/components/atmosphere/standardSite/Document.tsx:118
+msgid "{0} by {handle}"
+msgstr "{0} av {handle}"
+
 #. placeholder {0}: app.title
-#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:40
+#: src/components/atmosphere/apps/AppDialog.tsx:40
 msgid "{0} details"
 msgstr "Detaljer för {0}"
 
@@ -561,85 +556,69 @@ msgid "{accountCount, plural, one {# account} other {# accounts}}, {feedCount, p
 msgstr "{accountCount, plural, one {# konto} other {# konton}}, {feedCount, plural, one {# flöde} other {# flöden}}"
 
 #. Accessibility label for a like button, e.g. “Favorite, 3 favorites” or “Recommend, 3 recommendations”. Both parts are already translated.
-#: src/components/atmosphere/Likes/LikeButton.tsx:166
+#: src/components/atmosphere/LikeButton/index.tsx:204
 msgid "{action}, {countLabel}"
 msgstr "{action}, {countLabel}"
 
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:64
+msgid "{actor} and {others, plural, one {# other} other {# others}} recommended an article"
+msgstr "{actor} och {others, plural, one {# annan} other {# andra}} rekommenderade en artikel"
+
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:97
+msgid "{actor} and {others, plural, one {# other} other {# others}} subscribed to a publication"
+msgstr "{actor} och {others, plural, one {# annan} other {# andra}} började prenumerera på en publikation"
+
 #. Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:58
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:57
 msgid "{actor} and {secondActor} recommended an article"
 msgstr "{actor} och {secondActor} rekommenderade en artikel"
 
 #. Two people subscribed to a publication, e.g. "Eric and Dan subscribed to a publication". {actor} and {secondActor} are names.
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:96
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:90
 msgid "{actor} and {secondActor} subscribed to a publication"
 msgstr "{actor} och {secondActor} började prenumerera på en publikation"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:65
-msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
-msgstr ""
-
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:103
-msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
-msgstr ""
-
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:145
-msgid "{actor} is live"
-msgstr ""
-
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:138
-msgid "{actor} is live · <0>{count, plural, one {# livestream} other {# livestreams}}</0>"
-msgstr ""
-
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:125
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:116
 msgid "{actor} posted <0>{count, plural, one {# gallery} other {# galleries}}</0>"
 msgstr "{actor} publicerade <0>{count, plural, one {# galleri} other {# gallerier}}</0>"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:132
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:123
 msgid "{actor} posted a gallery"
 msgstr "{actor} publicerade ett galleri"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:37
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:38
 msgid "{actor} published <0>{count, plural, one {# article} other {# articles}}</0>"
 msgstr "{actor} publicerade <0>{count, plural, one {# artikel} other {# artiklar}}</0>"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:44
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:45
 msgid "{actor} published an article"
 msgstr "{actor} publicerade en artikel"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:75
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:71
 msgid "{actor} recommended <0>{count, plural, one {# article} other {# articles}}</0>"
 msgstr "{actor} rekommenderade <0>{count, plural, one {# artikel} other {# artiklar}}</0>"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:82
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:78
 msgid "{actor} recommended an article"
 msgstr "{actor} rekommenderade en artikel"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:113
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:104
 msgid "{actor} subscribed to <0>{count, plural, one {# publication} other {# publications}}</0>"
 msgstr "{actor} började prenumerera på <0>{count, plural, one {# publikation} other {# publikationer}}</0>"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:120
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:111
 msgid "{actor} subscribed to a publication"
 msgstr "{actor} började prenumerera på en publikation"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:156
-msgid "{actor} was live"
-msgstr ""
-
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:149
-msgid "{actor} was live <0>{count, plural, one {# time} other {# times}}</0>"
-msgstr ""
-
 #. Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:50
-msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
-msgstr ""
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:51
+msgid "{actor}, {secondActor}, and {others, plural, one {# other} other {# others}} recommended an article"
+msgstr "{actor}, {secondActor} och {others, plural, one {# annan} other {# andra}} rekommenderade en artikel"
 
 #. Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:88
-msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
-msgstr ""
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:84
+msgid "{actor}, {secondActor}, and {others, plural, one {# other} other {# others}} subscribed to a publication"
+msgstr "{actor}, {secondActor} och {others, plural, one {# annan} other {# andra}} började prenumerera på en publikation"
 
 #: src/screens/Moderation/index.tsx:178
 msgid "{badge, plural, one {# update} other {# updates}}"
@@ -652,7 +631,7 @@ msgstr "{count, plural, =0 {Inga medlemsförfrågningar} one {# medlemsförfråg
 #. Number of people subscribed to a publication.
 #. placeholder {0}: formatCount(i18n, count)
 #. placeholder {1}: formatCount(i18n, count)
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:293
+#: src/components/atmosphere/standardSite/PublicationCard.tsx:459
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
 msgstr "{count, plural, one {{0} prenumerant} other {{1} prenumeranter}}"
 
@@ -660,14 +639,24 @@ msgstr "{count, plural, one {{0} prenumerant} other {{1} prenumeranter}}"
 msgid "{count, plural, one {# account} other {# accounts}}"
 msgstr "{count, plural, one {# konto} other {# konton}}"
 
-#. How many apps are in the Atmosphere apps catalog.
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:221
-msgid "{count, plural, one {# app in the Atmosphere} other {# apps in the Atmosphere}}"
-msgstr ""
-
 #: src/components/dms/SystemMessageGroup.tsx:38
 msgid "{count, plural, one {# chat update} other {# chat updates}}"
 msgstr "{count, plural, one {# chatthändelse} other {# chatthändelser}}"
+
+#. Below a few of someone’s articles, opens the rest of them.
+#: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:78
+msgid "{count, plural, one {# more article} other {# more articles}}"
+msgstr "{count, plural, one {# artikel till} other {# artiklar till}}"
+
+#. Below a few of someone’s photo galleries, opens the rest of them.
+#: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:93
+msgid "{count, plural, one {# more gallery} other {# more galleries}}"
+msgstr "{count, plural, one {# galleri till} other {# gallerier till}}"
+
+#. Below one of the publications someone subscribed to, opens the rest of them.
+#: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:85
+msgid "{count, plural, one {# more publication} other {# more publications}}"
+msgstr "{count, plural, one {# publicering till} other {# publiceringar till}}"
 
 #. Number of people you follow who also follow this account
 #: src/screens/Notifications/components/NotificationItem/Item/profile.tsx:353
@@ -695,21 +684,6 @@ msgstr "{count, plural, one {# oläst notis} other {# olästa notiser}}"
 #: src/screens/PostThread/components/PostViewCount.tsx:105
 msgid "{count, plural, one {# view} other {# views}}"
 msgstr "{count, plural, one {# visning} other {# visningar}}"
-
-#. Below a list of someone’s articles, opens the rest of them.
-#: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:203
-msgid "{count, plural, one {+# more article} other {+# more articles}}"
-msgstr ""
-
-#. Below a list of someone’s photo galleries, opens the rest of them.
-#: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:210
-msgid "{count, plural, one {+# more gallery} other {+# more galleries}}"
-msgstr ""
-
-#. Below a list of publications someone subscribed to, opens the rest of them.
-#: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:218
-msgid "{count, plural, one {+# more publication} other {+# more publications}}"
-msgstr ""
 
 #: src/features/profileLinks/components/ProfileLinks.tsx:363
 msgid "{count, plural, one {Show # more link} other {Show # more links}}"
@@ -755,16 +729,6 @@ msgstr "{estimatedTimeHrs, plural, one {timme} other {timmar}}"
 #: src/screens/SignupQueued.tsx:240
 msgid "{estimatedTimeMins, plural, one {minute} other {minutes}}"
 msgstr "{estimatedTimeMins, plural, one {minut} other {minuter}}"
-
-#. Number of people who favorited (liked) a photo gallery, read out by screen readers.
-#: src/components/atmosphere/Gallery/GalleryCountPills.tsx:34
-msgid "{favoriteCount, plural, one {{favoriteCountText} favorite} other {{favoriteCountText} favorites}}"
-msgstr "{favoriteCount, plural, one {{favoriteCountText} favoritmarkering} other {{favoriteCountText} favoritmarkeringar}}"
-
-#. Screen reader summary of a photo gallery, e.g. “3 favorites, 12 photos”. Both counts are already translated.
-#: src/components/atmosphere/Gallery/GalleryCountPills.tsx:44
-msgid "{favorites}, {photos}"
-msgstr "{favorites}, {photos}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:83
 msgid "{feedCount, plural, one {# feed} other {# feeds}}"
@@ -849,7 +813,7 @@ msgstr "{joinedAllTimeCount, plural, other {# användare har}} gått med!"
 #. How many of a publication’s subscribers the viewer follows, after the number of subscribers, e.g. “31 subscribers · 2 you follow”.
 #. placeholder {0}: formatCount(i18n, knownCount)
 #. placeholder {1}: formatCount(i18n, knownCount)
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:301
+#: src/components/atmosphere/standardSite/PublicationCard.tsx:467
 msgid "{knownCount, plural, one {{0} you follow} other {{1} you follow}}"
 msgstr "{knownCount, plural, one {Du följer {0}} other {Du följer {1}}}"
 
@@ -872,17 +836,15 @@ msgid "{length} out of {MAX_PRONOUNS} characters"
 msgstr "{length} av {MAX_PRONOUNS} tecken"
 
 #. Number of people who favorited (liked) a photo gallery, read out by screen readers. {count} is already formatted.
-#: src/components/atmosphere/Likes/LikeButton.tsx:111
+#: src/components/atmosphere/LikeButton/index.tsx:127
 msgid "{likeCount, plural, one {{count} favorite} other {{count} favorites}}"
 msgstr "{likeCount, plural, one {{count} favoritmarkering} other {{count} favoritmarkeringar}}"
 
 #. Number of people who recommended (liked) an article, read out by screen readers. {count} is already formatted.
-#: src/components/atmosphere/Likes/LikeButton.tsx:137
+#: src/components/atmosphere/LikeButton/index.tsx:160
 msgid "{likeCount, plural, one {{count} recommendation} other {{count} recommendations}}"
 msgstr "{likeCount, plural, one {{count} rekommendation} other {{count} rekommendationer}}"
 
-#. Accessibility label for a like count on a card.
-#: src/screens/Atmosphere/activity/components/CardStats.tsx:31
 #: src/screens/Post/PostEditHistory.tsx:277
 msgid "{likeCount, plural, one {# like} other {# likes}}"
 msgstr "{likeCount, plural, one {# gillamarkering} other {# gillamarkeringar}}"
@@ -964,6 +926,11 @@ msgstr "{name} och {secondName} återpublicerade ditt inlägg"
 msgid "{name} and {secondName} reposted your repost"
 msgstr "{name} och {secondName} återpublicerade din återpublicering"
 
+#. The publication an article is from, then its author, e.g. “Field Notes by @alice.com”.
+#: src/components/atmosphere/standardSite/Document.tsx:358
+msgid "{name} by <0>{handle}</0>"
+msgstr "{name} av <0>{handle}</0>"
+
 #: src/screens/Notifications/components/NotificationItem/kinds/profile.tsx:196
 msgid "{name} followed you back"
 msgstr "{name} följde dig tillbaka"
@@ -1043,16 +1010,7 @@ msgid "{numMatches, plural, one {# contact found} other {# contacts found}}"
 msgstr "{numMatches, plural, one {# kontakt} other {# kontakter}} hittades"
 
 #. Number of photos in a gallery, read out by screen readers.
-#: src/components/atmosphere/Gallery/GalleryCountPills.tsx:27
-msgid "{photoCount, plural, one {{photoCountText} photo} other {{photoCountText} photos}}"
-msgstr "{photoCount, plural, one {{photoCountText} foto} other {{photoCountText} foton}}"
-
-#. Accessibility label for the number of photos in a gallery.
-#. Number of photos in a gallery, read out by screen readers.
-#. Number of photos in a gallery.
-#: src/components/atmosphere/PhotoCard/index.tsx:62
-#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:98
-#: src/screens/Atmosphere/activity/components/CardStats.tsx:44
+#: src/components/atmosphere/PhotoCard/index.tsx:60
 msgid "{photoCount, plural, one {# photo} other {# photos}}"
 msgstr "{photoCount, plural, one {# foto} other {# foton}}"
 
@@ -1129,21 +1087,19 @@ msgstr "{requestCount}+ förfrågningar"
 msgid "{serviceName} removed your content for violating our <0>Community Guidelines</0>."
 msgstr "{serviceName} har tagit bort ditt innehåll eftersom det bryter mot våra <0>gemenskapsriktlinjer</0>."
 
-#. Number of people subscribed to a publication.
-#. placeholder {0}: formatCount(i18n, subscriberCount)
-#. placeholder {1}: formatCount(i18n, subscriberCount)
-#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:99
-msgid "{subscriberCount, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr ""
-
 #. When and on which app the activity happened, e.g. "6h ago on pckt". {timeElapsed} is already translated. The app name includes its icon. You can reorder the time and app name, e.g. "<0>{appName}</0>で{timeElapsed}".
-#: src/screens/Atmosphere/activity/components/ActivityHeader.tsx:68
+#: src/screens/Atmosphere/ActivityTab/components/ActivityHeader.tsx:82
 msgid "{timeElapsed} on <0>{appName}</0>"
 msgstr "{timeElapsed} på <0>{appName}</0>"
 
 #: src/screens/SavedFeeds.tsx:759
 msgid "{title}. {description}"
 msgstr "{title}. {description}"
+
+#. Names a few articles, publications or galleries in a list, then counts the others, e.g. “Lab Notes, The Tropopause and 4 more”.
+#: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:109
+msgid "{unnamed, plural, one {{list} and # more} other {{list} and # more}}"
+msgstr "{unnamed, plural, other {{list} och # till}}"
 
 #: src/screens/Settings/Settings.tsx:205
 #: src/view/shell/Drawer.tsx:771
@@ -1172,6 +1128,11 @@ msgstr "@{0} på Bluesky"
 #: src/components/Post/Embed/AtCard/index.tsx:160
 msgid "@{displayedHandle}"
 msgstr "@{displayedHandle}"
+
+#. Rank of an app in a ranked list, e.g. “#1”.
+#: src/components/atmosphere/apps/AppListCard.tsx:125
+msgid "#{rank}"
+msgstr ""
 
 #. Number of images beyond the first 3
 #. placeholder {0}: labels.length
@@ -1536,7 +1497,7 @@ msgstr "En liten kawaii-scen utan registrerat bildförhållande"
 msgid "About"
 msgstr "Om"
 
-#: src/screens/Atmosphere/index.tsx:137
+#: src/screens/Atmosphere/index.tsx:139
 msgid "About the Atmosphere"
 msgstr "Om Atmosphere"
 
@@ -1733,8 +1694,8 @@ msgid "Active index {0} (from {1}), {2} user navigation events"
 msgstr "Aktivt index {0} (från {1}), {2} navigeringshändelser"
 
 #: src/Navigation.tsx:208
-#: src/screens/Atmosphere/ActivityList/index.tsx:55
-#: src/screens/Atmosphere/index.tsx:59
+#: src/screens/Atmosphere/ActivityList/index.tsx:53
+#: src/screens/Atmosphere/index.tsx:64
 msgid "Activity"
 msgstr "Aktivitet"
 
@@ -2065,7 +2026,6 @@ msgstr "alice@exempel.com"
 
 #. the default tab in the interests tab bar
 #: src/components/dms/ReactionsDialog.tsx:292
-#: src/screens/Atmosphere/AppsTab.tsx:37
 #: src/screens/Onboarding/StepSuggestedAccounts/index.tsx:205
 msgid "All"
 msgstr "Alla"
@@ -2361,9 +2321,9 @@ msgstr "Ett problem uppstod. Försök igen."
 msgid "An mockup of a iPhone showing the Bluesky app open to the profile of a verified user with a blue checkmark next to their display name."
 msgstr "En visualisering av en iPhone med Bluesky-appen öppen, där profilen till en verifierad användare visas. En blå bockmarkering syns intill användarens visningsnamn."
 
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:51
-msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it!"
-msgstr "Ett öppet nätverk av sammankopplade appar. Eftersom Bluesky är en av dessa appar deltar du redan i nätverket!"
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:53
+msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it! Welcome to the social internet :)"
+msgstr ""
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
@@ -2589,7 +2549,7 @@ msgstr "Tillämpa pull request"
 msgid "Apply update from this channel"
 msgstr "Tillämpa uppdatering från den här kanalen"
 
-#: src/screens/Atmosphere/index.tsx:69
+#: src/screens/Atmosphere/index.tsx:72
 msgid "Apps"
 msgstr "Appar"
 
@@ -2693,13 +2653,13 @@ msgstr "Artikel"
 msgid "Article by {authorName}"
 msgstr "Artikel av {authorName}"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:148
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:132
 msgid "Article options"
 msgstr "Artikelalternativ"
 
 #. Accessibility label for a preview of the article the viewer just recommended. {title} is its title, written by its author.
 #. placeholder {0}: subject.view.title
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:200
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:281
 msgid "Article: {0}"
 msgstr "Artikel: {0}"
 
@@ -2736,7 +2696,7 @@ msgid "AT Protocol FAQ"
 msgstr "Vanliga frågor om AT-protokollet"
 
 #: src/Navigation.tsx:203
-#: src/screens/Atmosphere/index.tsx:87
+#: src/screens/Atmosphere/index.tsx:89
 #: src/view/shell/desktop/LeftNav.tsx:774
 #: src/view/shell/Drawer.tsx:649
 msgid "Atmosphere"
@@ -2744,11 +2704,11 @@ msgstr "Atmosphere"
 
 #. Name for a feature flag
 #: src/analytics/features/index.ts:96
-#: src/screens/Atmosphere/index.tsx:54
+#: src/screens/Atmosphere/index.tsx:59
 msgid "Atmosphere Screen"
 msgstr "Atmosphere-vy"
 
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:16
+#: src/components/atmosphere/apps/categories.ts:16
 msgid "Audio"
 msgstr "Ljud"
 
@@ -2850,12 +2810,12 @@ msgid "Banned user returning"
 msgstr "Användare som kringgår avstängning"
 
 #. Recommendation reason in the Activity feed: the content was posted by someone the viewer follows.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:68
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:63
 msgid "Based on people you follow"
 msgstr "Baserat på personer du följer"
 
 #. Recommendation reason: the content was posted by someone the viewer interacts with, not necessarily someone they follow.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:74
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:69
 msgid "Based on people you interact with"
 msgstr "Baserat på personer du interagerar med"
 
@@ -2867,13 +2827,13 @@ msgstr "Baserat på din enhets plats tror vi att du är i <0>{geolocationString}
 msgid "Based on your device's location, we think you're in <0>{region}</0>."
 msgstr "Baserat på din enhets plats tror vi att du är i <0>{region}</0>."
 
-#. Recommendation reason. The topic is an already translated interest name, such as Photography or Video Games.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:97
+#. Recommendation reason. The topic is an already translated interest name, such as Photography or Video Games, lowercased in English.
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:92
 msgid "Based on your interest in {topic}"
 msgstr "Baserat på ditt intresse av {topic}"
 
 #. Recommendation reason for a topic-based recommendation when its topic has no known translated label.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:102
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:97
 msgid "Based on your interests"
 msgstr "Baserat på dina intressen"
 
@@ -2934,7 +2894,7 @@ msgid "Begin the age assurance process by completing the fields below."
 msgstr "Inled ålderskontrollen med att fylla i fälten nedan."
 
 #: src/components/BetaTag.tsx:23
-#: src/screens/Atmosphere/index.tsx:105
+#: src/screens/Atmosphere/index.tsx:107
 msgid "Beta"
 msgstr "Beta"
 
@@ -3054,7 +3014,7 @@ msgstr "Blockera användare och/eller radera den här konversationen"
 msgid "Block user and/or leave this conversation"
 msgstr "Blockera användare och/eller lämna den här konversationen"
 
-#: src/components/Post/Embed/index.tsx:282
+#: src/components/Post/Embed/index.tsx:285
 #: src/features/postImage/components/StoryImage.tsx:1193
 msgid "Blocked"
 msgstr "Blockerat"
@@ -3092,9 +3052,14 @@ msgstr "Blockering hindrar inte att etiketter sätts på ditt konto, men det hin
 msgid "Blog"
 msgstr "Blogg"
 
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:9
+#: src/components/atmosphere/apps/categories.ts:9
 msgid "Blogging"
 msgstr "Bloggande"
+
+#. Under the “Featured apps” heading in the Activity feed.
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:64
+msgid "Blogging, photos, livestreams and more"
+msgstr "Bloggande, foton, livesändningar med mera"
 
 #. Advanced search: Examples of hashtags
 #: src/screens/Search/components/AdvancedSearchDialog/hooks.tsx:17
@@ -3251,7 +3216,7 @@ msgstr "Bläddra i ämnet {0}"
 msgid "Browse topic {displayName}"
 msgstr "Bläddra inom ämnet {displayName}"
 
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:69
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:71
 msgid "Built on the AT Protocol, so your identity, connections and posts aren’t locked inside one platform."
 msgstr "Byggt på AT-protokollet, vilket innebär att din identitet, dina kontakter och dina inlägg inte är låsta till en och samma plattform."
 
@@ -3279,34 +3244,14 @@ msgstr "Knappar och textfält fungerar utan att dra. Skriv, markera text med pil
 msgid "By {0}"
 msgstr "av {0}"
 
-#. Under the name of the publication an article was published in. The handle links to the author's profile.
-#. Under the name of the publication an article was published in. The handle links to the author's profile.
-#: src/components/atmosphere/StandardSite/Document.tsx:395
-#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:156
-msgid "by {authorLink}"
-msgstr ""
-
-#. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
-#. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
-#: src/components/atmosphere/StandardSite/Document.tsx:391
-#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:152
-msgid "by {authorLink} on {appName}"
-msgstr ""
-
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:88
 msgid "By {authorName}"
 msgstr "av {authorName}"
 
-#. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:259
-msgid "by {handleLink}"
-msgstr ""
-
-#. Under the name of a publication: who writes it and the app it is on, e.g. "by @alice.com on Leaflet". The handle links to their profile, and the app name includes its icon.
-#. placeholder {0}: provider.name
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:252
-msgid "by {handleLink} on <0>{0}</0>"
-msgstr ""
+#. Under the name of a publication: who writes it, e.g. “by @alice.com”.
+#: src/components/atmosphere/standardSite/PublicationCard.tsx:228
+msgid "by {handle}"
+msgstr "av {handle}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:54
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:61
@@ -3314,7 +3259,6 @@ msgid "By {name}"
 msgstr "av {name}"
 
 #. placeholder {0}: authorProfile.handle
-#: src/components/atmosphere/StandardSite/StandardSiteMetaRow.tsx:58
 #: src/components/Post/Embed/StandardSiteEmbed/StandardSiteMetaRow.tsx:77
 msgid "by @{0}"
 msgstr "av @{0}"
@@ -3326,11 +3270,6 @@ msgstr "av @{0}"
 #: src/screens/CustomFeed/components/CustomFeedHeader.tsx:541
 msgid "By <0>{0}</0>"
 msgstr "av <0>{0}</0>"
-
-#. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
-#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:84
-msgid "by <0>{handle}</0>"
-msgstr ""
 
 #. The group chat creator, in the format 'By {displayName}'.
 #: src/components/dms/ChatInvite/Card.tsx:86
@@ -3507,7 +3446,7 @@ msgstr "Kort som går ända ut till behållarens kanter"
 msgid "Cards that change"
 msgstr "Objekt som ändras"
 
-#: src/components/Gallery/index.tsx:458
+#: src/components/Gallery/index.tsx:471
 msgid "carousel"
 msgstr "karusell"
 
@@ -4380,7 +4319,7 @@ msgstr "Byggversion kopierad till urklipp"
 msgid "Copied link to clipboard"
 msgstr "Länken kopierades till urklipp"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:394
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:350
 #: src/components/dms/ChatInvite/Root.tsx:100
 #: src/components/dms/MessageContextMenu.tsx:96
 #: src/components/PostControls/DiscoverDebug.tsx:36
@@ -4419,7 +4358,7 @@ msgstr "Kopiera {display}"
 msgid "Copy App Password"
 msgstr "Kopiera applösenord"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:194
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:171
 msgid "Copy article AT URI"
 msgstr "Kopiera artikelns AT-URI"
 
@@ -4444,7 +4383,7 @@ msgstr "Kopiera kod"
 msgid "Copy DID"
 msgstr "Kopiera DID"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:198
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:176
 msgid "Copy gallery AT URI"
 msgstr "Kopiera galleriets AT-URI"
 
@@ -4456,7 +4395,7 @@ msgstr "Kopiera värd"
 msgid "Copy invite link"
 msgstr "Kopiera inbjudningslänk"
 
-#: src/components/atmosphere/useAtmosphereShareMenu.tsx:43
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:92
 #: src/components/dms/ChatInvite/Root.tsx:92
 #: src/components/ShareDialog/ShareSheet.tsx:175
 #: src/components/StarterPack/ShareDialog.tsx:116
@@ -4490,10 +4429,6 @@ msgstr "Kopiera länk till profil"
 msgid "Copy link to Starter Pack"
 msgstr "Kopiera länk till startpaket"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:200
-msgid "Copy livestream AT URI"
-msgstr ""
-
 #: src/components/dms/MessageContextMenu.tsx:197
 #: src/components/dms/MessageContextMenu.tsx:201
 msgid "Copy message text"
@@ -4509,7 +4444,7 @@ msgstr "Kopiera inläggets AT-URI"
 msgid "Copy post text"
 msgstr "Kopiera inläggstext"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:196
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:173
 msgid "Copy publication AT URI"
 msgstr "Kopiera publikationens AT-URI"
 
@@ -4577,12 +4512,12 @@ msgstr "Kunde inte lämna chatt"
 msgid "Could not leave chat."
 msgstr "Kunde inte lämna chatten."
 
-#: src/screens/Atmosphere/ActivityList/index.tsx:118
-#: src/screens/Atmosphere/ActivityTab/index.tsx:118
+#: src/screens/Atmosphere/ActivityList/index.tsx:116
+#: src/screens/Atmosphere/ActivityTab/index.tsx:135
 msgid "Could not load activity. Please try again."
 msgstr "Kunde inte läsa in aktivitet. Försök igen."
 
-#: src/screens/Atmosphere/AppsTab.tsx:81
+#: src/screens/Atmosphere/AppsTab/index.tsx:123
 msgid "Could not load Atmosphere content. Please try again."
 msgstr "Kunde inte läsa in Atmosphere-innehåll. Försök igen."
 
@@ -4678,17 +4613,17 @@ msgstr "Kunde inte spara bilden"
 msgid "Couldn’t share the image"
 msgstr "Kunde inte dela bilden"
 
-#: src/components/atmosphere/Likes/useAtmosphereLike.ts:268
+#: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:286
 msgctxt "toast"
 msgid "Couldn’t update your favorite"
 msgstr "Kunde inte uppdatera din favoritmarkering"
 
-#: src/components/atmosphere/Likes/useAtmosphereLike.ts:262
+#: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:280
 msgctxt "toast"
 msgid "Couldn’t update your recommendation"
 msgstr "Kunde inte uppdatera din rekommendation"
 
-#: src/components/atmosphere/Likes/useAtmosphereLike.ts:274
+#: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:292
 msgctxt "toast"
 msgid "Couldn’t update your subscription"
 msgstr "Kunde inte uppdatera din prenumeration"
@@ -4811,7 +4746,7 @@ msgstr "Skapa nytt konto"
 msgid "Create or modify an invite link for this group chat"
 msgstr "Skapa eller modifiera en inbjudningslänk för den här gruppchatten"
 
-#: src/components/atmosphere/useAtmosphereShareMenu.tsx:64
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:113
 msgid "Create post"
 msgstr "Skapa inlägg"
 
@@ -5051,7 +4986,7 @@ msgstr "Radera den här listan?"
 msgid "Delete this post?"
 msgstr "Radera det här inlägget?"
 
-#: src/components/Post/Embed/index.tsx:275
+#: src/components/Post/Embed/index.tsx:278
 #: src/features/postImage/components/StoryImage.tsx:1191
 msgid "Deleted"
 msgstr "Raderat"
@@ -5108,7 +5043,7 @@ msgstr "Avskilj citat"
 msgid "Detach quote post?"
 msgstr "Avskilj citatinlägg?"
 
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:15
+#: src/components/atmosphere/apps/categories.ts:15
 msgid "Dev"
 msgstr "Utveckling"
 
@@ -5240,7 +5175,7 @@ msgctxt "feed-name"
 msgid "Discover"
 msgstr "Upptäck"
 
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:75
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:77
 msgid "Discover apps, see what people are making, and keep up with people you follow."
 msgstr "Upptäck appar, se vad andra skapar och håll dig uppdaterad om personer du följer."
 
@@ -5262,6 +5197,7 @@ msgstr "Upptäck nya flöden"
 #: src/components/Dialog/index.tsx:606
 #: src/features/appQrCard/index.tsx:243
 #: src/features/inviteFriends/components/FollowersPromoBanner.tsx:86
+#: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:49
 msgid "Dismiss"
 msgstr "Avvisa"
 
@@ -5852,11 +5788,6 @@ msgstr "Slutobjekt"
 msgid "End of feed"
 msgstr "Slut på flödet"
 
-#. Badge on a livestream thumbnail after the stream has ended. Keep it very short.
-#: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:170
-msgid "ENDED"
-msgstr ""
-
 #: src/features/polls/PollCard.tsx:163
 msgid "Ends voting now and shows the final results"
 msgstr "Avslutar omröstningen nu och visar slutresultatet"
@@ -5976,7 +5907,7 @@ msgstr "Fel vid mottagning av captcha-svar."
 msgid "Error: {error}"
 msgstr "Fel: {error}"
 
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:17
+#: src/components/atmosphere/apps/categories.ts:17
 msgid "Events"
 msgstr "Evenemang"
 
@@ -6506,18 +6437,23 @@ msgid "False information about elections"
 msgstr "Falsk information om val eller röstning"
 
 #. Button that favorites (likes) a photo gallery
-#: src/components/atmosphere/Likes/LikeButton.tsx:125
+#: src/components/atmosphere/LikeButton/index.tsx:141
 msgid "Favorite"
 msgstr "Favoritmarkera"
 
 #. Tooltip shown when hovering the heart button on a photo gallery. Favoriting is like liking a post. Keep it short; it names the action, not its state.
-#: src/components/atmosphere/Likes/LikeButton.tsx:105
+#: src/components/atmosphere/LikeButton/index.tsx:121
 msgctxt "tooltip"
 msgid "Favorite"
 msgstr "Favoritmarkera"
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:64
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:145
+#. Heading for a carousel of apps picked by Bluesky.
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:71
+msgid "Featured"
+msgstr "Utvalda"
+
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:63
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:133
 msgid "Featured apps"
 msgstr "Utvalda appar"
 
@@ -6584,16 +6520,16 @@ msgstr "Otillgängligt flöde"
 msgid "Feedback"
 msgstr "Feedback"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:274
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:289
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:229
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:245
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:317
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:335
 msgctxt "toast"
 msgid "Feedback sent to feed operator"
 msgstr "Feedback skickad till flödesoperatör"
 
+#: src/components/atmosphere/apps/categories.ts:13
 #: src/Navigation.tsx:626
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:13
 #: src/screens/SavedFeeds.tsx:116
 #: src/screens/SavedFeeds.tsx:314
 #: src/screens/Search/SearchResults.tsx:108
@@ -7016,6 +6952,10 @@ msgstr "Av säkerhetsskäl kommer du inte kunna se det här igen. Om du tappar b
 msgid "For the best experience, we recommend using the theme font."
 msgstr "Vi rekommenderar tematypsnittet för bästa upplevelse."
 
+#: src/screens/Atmosphere/AppsTab/index.tsx:65
+msgid "For you"
+msgstr "För dig"
+
 #: src/components/ProgressGuide/FollowDialog.tsx:131
 #: src/screens/Onboarding/StepSuggestedAccounts/index.tsx:353
 #: src/screens/Search/modules/ExploreSuggestedAccounts.tsx:88
@@ -7074,14 +7014,6 @@ msgstr "Från <0/>"
 msgid "From these people"
 msgstr "Från dessa personer"
 
-#. The publication an article is from. The publication name links to its website.
-#. The publication an article is from. The publication name links to its website.
-#. placeholder {0}: publication.title
-#: src/components/atmosphere/StandardSite/Document.tsx:358
-#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:170
-msgid "From: <0>{0}</0>"
-msgstr ""
-
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:105
 msgid "Further violations of our Community Guidelines could lead to permanent suspension."
 msgstr ""
@@ -7105,11 +7037,11 @@ msgstr "Galleri med ett enskilt objekt"
 
 #. Accessibility label for a preview of the photo gallery the viewer just favorited. {title} is its title, written by its author.
 #. placeholder {0}: view.title
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:216
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:297
 msgid "Gallery: {0}"
 msgstr "Galleri: {0}"
 
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:12
+#: src/components/atmosphere/apps/categories.ts:12
 msgid "Games"
 msgstr "Spel"
 
@@ -7390,8 +7322,10 @@ msgstr "Gå till användarens profil"
 msgid "Going live is currently disabled for your account"
 msgstr "Livesändning är för närvarande inaktiverat för ditt konto"
 
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:80
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:86
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:82
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:88
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:156
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:162
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:115
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:120
 #: src/screens/PostThread/components/PostViewCount.tsx:172
@@ -7565,7 +7499,7 @@ msgstr "Hatpropaganda"
 msgid "Have a code? <0>Click here.</0>"
 msgstr "Har du en kod? <0>Klicka här.</0>"
 
-#: src/screens/Atmosphere/index.tsx:174
+#: src/screens/Atmosphere/index.tsx:180
 msgid "Have some thoughts about the new Atmosphere screens? Share it here!"
 msgstr "Har du tankar om de nya Atmosphere-vyerna? Dela med dig av dem här!"
 
@@ -8460,6 +8394,8 @@ msgstr "Senast initierad för {timeAgo} sedan"
 msgid "Last initiated just now"
 msgstr "Senast initierad nyss"
 
+#. Heading for the apps that most recently joined Bluesky.
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:47
 #: src/screens/Hashtag.tsx:99
 #: src/screens/Post/PostQuotes.tsx:90
 #: src/screens/Search/SearchResults.tsx:90
@@ -8898,14 +8834,12 @@ msgid "Lists blocking this user:"
 msgstr "Listor som blockerar den här användaren:"
 
 #. Badge on a livestream thumbnail while it is streaming. Keep it very short.
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:324
+#: src/screens/Atmosphere/ActivityTab/components/LiveNowRow.tsx:326
 msgid "Live"
 msgstr "Live"
 
-#. Badge on a livestream thumbnail while it is streaming. Keep it very short.
 #. Live status indicator on avatar. Should be extremely short, not much space for more than 4 characters
 #: src/features/liveNow/components/LiveIndicator.tsx:46
-#: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:166
 msgid "LIVE"
 msgstr "LIVE"
 
@@ -8941,7 +8875,7 @@ msgstr "Länk till livesändning"
 msgid "Live link: “{0}”"
 msgstr "Länk till livesändning: ”{0}”"
 
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:64
+#: src/screens/Atmosphere/ActivityTab/components/LiveNowRow.tsx:64
 msgid "Live now"
 msgstr "Live nu"
 
@@ -8957,10 +8891,6 @@ msgstr "Livesändning"
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:42
 msgid "Livestream by {authorName}"
 msgstr "Livesändning av {authorName}"
-
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:184
-msgid "Livestream options"
-msgstr ""
 
 #: src/screens/Search/Explore.tsx:84
 msgid "Load more"
@@ -8995,7 +8925,7 @@ msgstr "Läs in nya inlägg från personer du följer"
 msgid "Load older actions"
 msgstr "Läs in äldre åtgärder"
 
-#: src/screens/Atmosphere/AppsTab.tsx:100
+#: src/screens/Atmosphere/AppsTab/index.tsx:143
 msgid "Loading Atmosphere content"
 msgstr "Läser in Atmosphere-innehåll"
 
@@ -9004,7 +8934,7 @@ msgctxt "placeholder"
 msgid "Loading chat…"
 msgstr "Läser in chatt…"
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:82
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:89
 msgid "Loading featured apps"
 msgstr "Läser in utvalda appar"
 
@@ -9024,7 +8954,7 @@ msgstr "Läser in notisinställningar"
 msgid "Loading post interaction settings..."
 msgstr "Läser in inläggets interaktionsinställningar…"
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:118
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:125
 msgid "Loading recommended publications"
 msgstr "Läser in rekommenderade publikationer"
 
@@ -9081,6 +9011,11 @@ msgstr "Logotyp av <0>@sawaratsuki.bsky.social</0>"
 #: src/components/RichTextTag.tsx:59
 msgid "Long press to open tag menu for {0}"
 msgstr "Tryck och håll nere för att öppna taggmenyn för {0}"
+
+#. Under the “Recommended publications” heading in the Activity feed.
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:39
+msgid "Longform writing across many platforms"
+msgstr "Texter i långformat från flera plattformar"
 
 #: src/screens/Feeds/NoSavedFeedsOfAnyType.tsx:44
 msgid "Looks like you haven't saved any feeds! Use our recommendations or browse more below."
@@ -9929,7 +9864,7 @@ msgstr "Inga annonser, ingen påträngande spårning, inga engagemangsfällor. B
 msgid "No app passwords yet"
 msgstr "Du har inga applösenord ännu"
 
-#: src/screens/Atmosphere/AppsTab.tsx:168
+#: src/screens/Atmosphere/AppsTab/index.tsx:209
 msgid "No apps in this category yet."
 msgstr "Inga appar i den här kategorin ännu."
 
@@ -10275,7 +10210,7 @@ msgstr "Obs: Bluesky är en del av det öppna och publika Atmosphere-nätverket.
 msgid "Note: This post is only visible to logged-in users."
 msgstr "Obs: Det här inlägget visas bara för inloggade användare."
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:316
+#: src/screens/Atmosphere/ActivityTab/index.tsx:335
 msgid "Nothing here yet. Check back soon."
 msgstr "Här finns inget att se ännu. Kom tillbaka snart."
 
@@ -10374,25 +10309,6 @@ msgstr "Äldsta svar först"
 msgid "On"
 msgstr "På"
 
-#. The app a publication is on, e.g. on Leaflet. The app name includes its icon.
-#. The app a publication is on, e.g. on Leaflet. The app name includes its icon.
-#: src/components/atmosphere/StandardSite/Document.tsx:399
-#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:160
-msgid "on {appName}"
-msgstr ""
-
-#. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
-#. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
-#. The app a publication is on, e.g. "on Leaflet". The app name includes its icon.
-#. The app a publication is on, e.g. "on Leaflet". The app name includes its icon.
-#. placeholder {0}: provider.name
-#: src/components/atmosphere/PhotoCard/index.tsx:186
-#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:103
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:228
-#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:107
-msgid "on <0>{0}</0>"
-msgstr ""
-
 #: src/screens/Settings/components/AlgoVisibilityOptOut.tsx:43
 msgid "On Bluesky, this means your posts will only appear in the Discover feed to people who follow you. Other apps can choose to use this preference in their own algorithmic recommendations."
 msgstr "På Bluesky innebär det här att dina inlägg bara visas i Upptäck-flödet för personer som följer dig. Andra appar kan välja att använda den här inställningen för sina egna algoritmiska rekommendationer."
@@ -10409,7 +10325,7 @@ msgstr "Återställning av kom-igång-guide"
 msgid "One"
 msgstr "Ett"
 
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:62
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:64
 msgid "One account, many apps"
 msgstr "Ett konto, många appar"
 
@@ -10614,10 +10530,8 @@ msgid "Open full emoji list"
 msgstr "Öppna fullständig emoji-lista"
 
 #. Accessibility label for a link to a photo gallery. {title} is its name, written by its author.
-#. Accessibility label for a link to a photo gallery. {title} is its name, written by its author.
 #. placeholder {0}: view.title
-#: src/components/atmosphere/PhotoCard/index.tsx:81
-#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:54
+#: src/components/atmosphere/PhotoCard/index.tsx:75
 msgid "Open gallery: {0}"
 msgstr "Öppna galleri: {0}"
 
@@ -10645,8 +10559,7 @@ msgid "Open link"
 msgstr "Öppna länk"
 
 #. placeholder {0}: toNiceDomain(view.uri)
-#: src/components/atmosphere/StandardSite/Document.tsx:75
-#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:41
+#: src/components/atmosphere/standardSite/Document.tsx:115
 msgid "Open link to {0}"
 msgstr "Öppna länk till {0}"
 
@@ -10659,13 +10572,8 @@ msgstr "Öppna länk till {niceUrl}"
 msgid "Open list"
 msgstr "Öppna lista"
 
-#. placeholder {0}: view.title
-#: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:41
-msgid "Open livestream: {0}"
-msgstr ""
-
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:169
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:195
+#: src/screens/Atmosphere/ActivityTab/components/LiveNowRow.tsx:170
+#: src/screens/Atmosphere/ActivityTab/components/LiveNowRow.tsx:197
 msgid "Open livestream: {title}, live on Streamplace"
 msgstr "Öppen livestream: {title}, live på Streamplace"
 
@@ -10685,8 +10593,7 @@ msgstr "Öppna inställningar för ignorerade ord och taggar"
 msgid "Open pack"
 msgstr "Öppna paket"
 
-#: src/components/atmosphere/PhotoCard/index.tsx:86
-#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:59
+#: src/components/atmosphere/PhotoCard/index.tsx:80
 msgid "Open photo gallery"
 msgstr "Öppna fotogalleri"
 
@@ -10705,14 +10612,6 @@ msgstr "Öppna meny för inläggsalternativ"
 msgid "Open profile"
 msgstr "Öppna profil"
 
-#. Accessibility label for a link to the publication an article was published in. {title} is its name, written by its author.
-#. Accessibility label for a link to the publication an article was published in. {title} is its name, written by its author.
-#. placeholder {0}: publication.title
-#: src/components/atmosphere/StandardSite/Document.tsx:328
-#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:178
-msgid "Open publication: {0}"
-msgstr ""
-
 #: src/features/inviteFriends/components/ActionButtons.tsx:39
 msgid "Open QR code scanner"
 msgstr "Öppna QR-skannern"
@@ -10722,7 +10621,7 @@ msgstr "Öppna QR-skannern"
 msgid "Open settings"
 msgstr "Öppna inställningar"
 
-#: src/components/atmosphere/AtmosphereShareMenu.tsx:23
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:31
 #: src/components/PostControls/ShareMenu/index.tsx:110
 msgid "Open share menu"
 msgstr "Öppna delningsmeny"
@@ -10771,11 +10670,11 @@ msgstr "Öppnar en dialogruta för att ändra kontoleverantören du loggar in p�
 msgid "Opens a dialog to choose who can interact with this post"
 msgstr "Öppnar en dialogruta där du kan välja vilka som ska få interagera med det här inlägget"
 
-#: src/screens/Atmosphere/index.tsx:138
+#: src/screens/Atmosphere/index.tsx:140
 msgid "Opens a dialog with more information about the Atmosphere"
 msgstr "Öppnar en dialogruta med mer information om Atmosphere"
 
-#: src/screens/Atmosphere/index.tsx:114
+#: src/screens/Atmosphere/index.tsx:116
 msgid "Opens a feedback form"
 msgstr "Öppnar ett feedbackformulär"
 
@@ -10888,7 +10787,7 @@ msgstr "Öppnar den här profilen"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:109
 msgid "Opens view count information and settings"
-msgstr ""
+msgstr "Öppnar information och inställningar för visningsantal"
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
 msgid "Opt out"
@@ -11169,20 +11068,16 @@ msgstr "Telefonnummer"
 msgid "Phone number verified"
 msgstr "Telefonnummer verifierat"
 
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:10
+#: src/components/atmosphere/apps/categories.ts:10
 msgid "Photo"
 msgstr "Foto"
 
-#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:81
-msgid "Photo gallery"
-msgstr ""
-
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:163
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:147
 msgid "Photo options"
 msgstr "Fotoalternativ"
 
 #: src/lib/interests.ts:69
-#: src/screens/Atmosphere/ActivityTab/__tests__/RecommendedEyebrow.test.tsx:96
+#: src/screens/Atmosphere/ActivityTab/__tests__/RecommendedEyebrow.test.tsx:92
 msgid "Photography"
 msgstr "Fotografi"
 
@@ -11452,17 +11347,21 @@ msgid "Poll options"
 msgstr "Omröstningsalternativ"
 
 #. Recommendation reason: this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:110
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:105
 msgid "Popular in the Atmosphere"
 msgstr "Populärt i Atmosphere"
 
 #. Recommendation reason: people with similar tastes to the viewer engaged with this content.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:86
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:81
 msgid "Popular with people who like what you like"
 msgstr "Populärt bland personer som gillar det du gillar"
 
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:39
+msgid "Popular with people you follow"
+msgstr "Populärt bland personer du följer"
+
 #. Recommendation reason: people the viewer interacts with engaged with this content.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:80
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:75
 msgid "Popular with people you interact with"
 msgstr "Populärt bland personer du interagerar med"
 
@@ -11608,7 +11507,7 @@ msgctxt "toast"
 msgid "Post pinned"
 msgstr "Inlägget fästes"
 
-#: src/components/atmosphere/useAtmosphereShareMenu.tsx:69
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:118
 msgid "Post to Bluesky"
 msgstr "Publicera på Bluesky"
 
@@ -11635,7 +11534,7 @@ msgstr "Visningsantal för inlägg"
 msgid "Post view counts"
 msgstr "Visningsantal för inlägg"
 
-#: src/components/Post/Embed/index.tsx:442
+#: src/components/Post/Embed/index.tsx:445
 msgid "Post was edited after being quoted"
 msgstr "Inlägget har redigerats sedan citeringen gjordes"
 
@@ -11855,13 +11754,13 @@ msgstr "Publikation"
 msgid "Publication by {authorName}"
 msgstr "Publikation av {authorName}"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:177
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:161
 msgid "Publication options"
 msgstr "Publikationsalternativ"
 
 #. Accessibility label for a preview of the publication the viewer just subscribed to. {title} is its name, written by its author.
 #. placeholder {0}: subject.view.title
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:225
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:306
 msgid "Publication: {0}"
 msgstr "Publikation: {0}"
 
@@ -12017,7 +11916,7 @@ msgstr "Läs fler svar"
 
 #. Menu item that opens an article on the platform it was published with, e.g. “Read on Leaflet”
 #. placeholder {0}: provider.name
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:150
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:134
 msgid "Read on {0}"
 msgstr "Läs på {0}"
 
@@ -12040,6 +11939,11 @@ msgstr "Läs våra gemenskapsriktlinjer"
 #: src/screens/ModerationInbox/Notice.tsx:299
 msgid "Read our Terms of Service"
 msgstr "Läs våra användarvillkor"
+
+#: src/components/atmosphere/dialogs/BlogPostButton.tsx:22
+#: src/components/atmosphere/dialogs/BlogPostButton.tsx:29
+msgid "Read the blog post"
+msgstr ""
 
 #: src/view/com/auth/SplashScreen.web.tsx:172
 msgid "Read the Bluesky blog"
@@ -12096,34 +12000,34 @@ msgid "Recently used"
 msgstr "Senast använda"
 
 #. Button that recommends (likes) an article
-#: src/components/atmosphere/Likes/LikeButton.tsx:147
+#: src/components/atmosphere/LikeButton/index.tsx:170
 msgid "Recommend"
 msgstr "Rekommendera"
 
 #. Tooltip shown when hovering the sparkle button on an article. Recommending is like liking a post. Keep it short; it names the action, not its state.
-#: src/components/atmosphere/Likes/LikeButton.tsx:131
+#: src/components/atmosphere/LikeButton/index.tsx:154
 msgctxt "tooltip"
 msgid "Recommend"
 msgstr "Rekommendera"
 
-#. Eyebrow introducing an individual article recommendation in the Activity feed, optionally followed by a reason.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:36
+#. Eyebrow introducing an individual article recommendation in the Activity feed. A reason may appear on the line below.
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:24
 msgid "Recommended article"
 msgstr "Rekommenderad artikel"
 
-#. Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.
-#: src/screens/Atmosphere/ActivityTab/index.tsx:303
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:44
+#. Eyebrow introducing an individual recommendation in the Activity feed. A reason may appear on the line below.
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:32
+#: src/screens/Atmosphere/ActivityTab/index.tsx:315
 msgid "Recommended for you"
 msgstr "Rekommenderas för dig"
 
-#. Eyebrow introducing an individual photo gallery recommendation in the Activity feed, optionally followed by a reason.
-#: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:40
+#. Eyebrow introducing an individual photo gallery recommendation in the Activity feed. A reason may appear on the line below.
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:28
 msgid "Recommended gallery"
 msgstr "Rekommenderat galleri"
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:38
-#: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:45
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:38
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:50
 msgid "Recommended publications"
 msgstr "Rekommenderade publikationer"
 
@@ -12373,11 +12277,11 @@ msgid "Remove verification"
 msgstr "Ta bort verifiering"
 
 #. Accessibility label for a button that unfavorites (unlikes) a photo gallery
-#: src/components/atmosphere/Likes/LikeButton.tsx:120
+#: src/components/atmosphere/LikeButton/index.tsx:136
 msgid "Remove your favorite"
 msgstr "Ta bort din favoritmarkering"
 
-#: src/components/atmosphere/Likes/LikeButton.tsx:146
+#: src/components/atmosphere/LikeButton/index.tsx:169
 msgid "Remove your recommendation"
 msgstr "Ta bort din rekommendation"
 
@@ -12385,12 +12289,12 @@ msgstr "Ta bort din rekommendation"
 msgid "Remove your verification for this account?"
 msgstr "Ta bort din verifiering av det här kontot?"
 
-#: src/components/Post/Embed/index.tsx:310
+#: src/components/Post/Embed/index.tsx:313
 #: src/features/postImage/components/StoryImage.tsx:1195
 msgid "Removed by author"
 msgstr "Borttaget av författaren"
 
-#: src/components/Post/Embed/index.tsx:308
+#: src/components/Post/Embed/index.tsx:311
 msgid "Removed by you"
 msgstr "Borttaget av dig"
 
@@ -12601,7 +12505,7 @@ msgstr "Anmäl en länk"
 msgid "Report account"
 msgstr "Anmäl konto"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:156
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:140
 msgid "Report article"
 msgstr "Anmäl artikel"
 
@@ -12632,15 +12536,11 @@ msgstr "Anmäl länk"
 msgid "Report list"
 msgstr "Anmäl lista"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:186
-msgid "Report livestream"
-msgstr ""
-
 #: src/components/dms/MessageContextMenu.tsx:216
 msgid "Report message"
 msgstr "Anmäl meddelande"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:171
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:155
 msgid "Report photo"
 msgstr "Anmäl foto"
 
@@ -12649,7 +12549,7 @@ msgstr "Anmäl foto"
 msgid "Report post"
 msgstr "Anmäl inlägg"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:179
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:163
 msgid "Report publication"
 msgstr "Anmäl publikation"
 
@@ -13243,6 +13143,10 @@ msgstr "Rulla till det besvarade meddelandet"
 msgid "Scroll to top"
 msgstr "Gå till toppen"
 
+#: src/screens/Atmosphere/ActivityTab/index.tsx:198
+msgid "Scroll to top and refresh"
+msgstr ""
+
 #: src/components/dialogs/SearchablePeopleList.tsx:692
 #: src/components/forms/SearchInput.tsx:57
 #: src/components/forms/SearchInput.tsx:59
@@ -13686,8 +13590,8 @@ msgstr "Skicka meddelandet från din telefon"
 msgid "Send verification email"
 msgstr "Skicka e-post för verifiering"
 
-#: src/components/atmosphere/useAtmosphereShareMenu.tsx:75
-#: src/components/atmosphere/useAtmosphereShareMenu.tsx:80
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:124
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:129
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:145
 #: src/components/PostControls/ShareMenu/ShareMenuItems.web.tsx:154
 msgid "Send via chat"
@@ -13826,8 +13730,8 @@ msgstr "Sexuella handlingar eller erotisk nakenhet."
 msgid "Sexually Suggestive"
 msgstr "Sexuellt suggestivt"
 
-#: src/components/atmosphere/AtmosphereShareMenu.tsx:22
-#: src/components/atmosphere/useAtmosphereShareMenu.tsx:43
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:30
+#: src/components/atmosphere/AtmosphereShareMenu.tsx:92
 #: src/components/Link.tsx:447
 #: src/components/MediaPreview.tsx:243
 #: src/components/Post/Embed/ImageContextMenu.tsx:74
@@ -13868,7 +13772,7 @@ msgstr "Dela författarens DID"
 msgid "Share feedback"
 msgstr "Lämna feedback"
 
-#: src/screens/Atmosphere/index.tsx:113
+#: src/screens/Atmosphere/index.tsx:115
 msgid "Share feedback about the Atmosphere"
 msgstr "Skicka feedback om Atmosphere"
 
@@ -13999,7 +13903,7 @@ msgstr "Kortlänkar kan inte läggas till. Ange den fullständiga länken istäl
 #: src/components/moderation/ContentHider.tsx:208
 #: src/components/moderation/LabelPreference.tsx:143
 #: src/components/moderation/PostHider.tsx:137
-#: src/screens/Atmosphere/activity/components/ActivityContentHider.tsx:74
+#: src/screens/Atmosphere/ActivityTab/components/ActivityContentHider.tsx:74
 msgid "Show"
 msgstr "Visa"
 
@@ -14049,8 +13953,8 @@ msgstr "Visa chatthändelser"
 msgid "Show item {0} of {count}"
 msgstr "Visa objekt {0} av {count}"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:285
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:295
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:240
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:251
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:637
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:639
 msgid "Show less like this"
@@ -14074,8 +13978,8 @@ msgstr "Visa listor över användare att välja mellan"
 msgid "Show more"
 msgstr "Visa mer"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:270
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:280
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:224
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:235
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:629
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:631
 msgid "Show more like this"
@@ -14146,7 +14050,7 @@ msgid "Show when you’re live"
 msgstr "Visa att du sänder live"
 
 #. placeholder {0}: tab.label
-#: src/screens/Atmosphere/AppsTab.tsx:145
+#: src/screens/Atmosphere/AppsTab/index.tsx:183
 msgid "Shows {0} apps"
 msgstr "Visa appar i kategorin ”{0}”"
 
@@ -14165,7 +14069,7 @@ msgstr "Visar andra konton som du kan byta till"
 
 #: src/components/moderation/ContentHider.tsx:160
 #: src/components/moderation/PostHider.tsx:91
-#: src/screens/Atmosphere/activity/components/ActivityContentHider.tsx:42
+#: src/screens/Atmosphere/ActivityTab/components/ActivityContentHider.tsx:42
 msgid "Shows the content"
 msgstr "Visar innehållet"
 
@@ -14311,7 +14215,7 @@ msgstr "Hoppa över introduktionen och börja använda ditt konto"
 msgid "Skip to next step"
 msgstr "Hoppa till nästa steg"
 
-#: src/components/Gallery/index.tsx:573
+#: src/components/Gallery/index.tsx:586
 msgid "slide"
 msgstr "slide"
 
@@ -14340,7 +14244,7 @@ msgstr "Skjuter upp påminnelsen"
 msgid "So many thoughts, you should post one"
 msgstr "Så många tankar… Varför inte publicera en?"
 
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:14
+#: src/components/atmosphere/apps/categories.ts:14
 msgid "Social"
 msgstr "Socialt"
 
@@ -14557,7 +14461,7 @@ msgstr "Starta chatt"
 msgid "Start chat with {displayName}"
 msgstr "Starta chatt med {displayName}"
 
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:74
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:76
 msgid "Start exploring here"
 msgstr "Börja utforska här"
 
@@ -14718,8 +14622,8 @@ msgstr "Gör en anmälan via formuläret ”Report non-consensual intimate image
 
 #. Button that subscribes to a publication
 #. Button that subscribes to a publication
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:358
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:373
+#: src/components/atmosphere/standardSite/PublicationCard.tsx:549
+#: src/components/atmosphere/standardSite/PublicationCard.tsx:569
 #: src/screens/ProfileList/components/SubscribeMenu.tsx:75
 msgid "Subscribe"
 msgstr "Prenumerera"
@@ -14735,8 +14639,8 @@ msgstr "Prenumerera med {0}"
 msgid "Subscribe to {publicationTitle} on {0}"
 msgstr "Prenumerera på {publicationTitle} med {0}"
 
-#. Menu item on an article. {title} is the name of the publication it was published in.
-#: src/components/atmosphere/StandardSite/Document.tsx:258
+#. Menu item. {title} is the name of a publication.
+#: src/components/atmosphere/standardSite/usePublicationSubscribeMenuItem.ts:40
 msgid "Subscribe to {title}"
 msgstr "Prenumerera på {title}"
 
@@ -14753,7 +14657,7 @@ msgstr "Prenumerera på kontons aktivitet"
 msgid "Subscribe to Labeler"
 msgstr "Prenumerera på etikettsättare"
 
-#: src/components/atmosphere/StandardSite/Document.tsx:263
+#: src/components/atmosphere/standardSite/usePublicationSubscribeMenuItem.ts:44
 msgid "Subscribe to publication"
 msgstr "Prenumerera på publikation"
 
@@ -14765,12 +14669,21 @@ msgstr "Prenumerera på den här etikettsättaren"
 msgid "Subscribe to this list"
 msgstr "Prenumerera på den här listan"
 
-#. Next to the name of a publication the viewer subscribes to
 #. On a button, once the viewer has subscribed to a publication
-#: src/components/atmosphere/StandardSite/Document.tsx:459
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:369
+#: src/components/atmosphere/standardSite/PublicationCard.tsx:565
 msgid "Subscribed"
 msgstr "Prenumererar"
+
+#: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:238
+msgctxt "toast"
+msgid "Subscribed"
+msgstr "Prenumeration aktiv"
+
+#. {title} is the name of a publication, e.g. a blog.
+#: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:233
+msgctxt "toast"
+msgid "Subscribed to {title}"
+msgstr "Började prenumerera på {title}"
 
 #: src/ageAssurance/components/RedirectOverlay.tsx:251
 #: src/components/ageAssurance/AgeAssuranceRedirectDialog.tsx:160
@@ -15137,11 +15050,6 @@ msgstr "Det var allt!"
 msgid "That's everything!"
 msgstr "Det var allt!"
 
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:162
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:168
-msgid "That's pretty neat"
-msgstr "Smidigt!"
-
 #: src/components/moderation/BlockDialog.tsx:152
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:199
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:443
@@ -15169,10 +15077,6 @@ msgstr "Appen kommer att startas om"
 #: src/screens/ModerationInbox/Notice.tsx:368
 msgid "The appeal window has closed."
 msgstr ""
-
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:179
-msgid "The Atmosphere is just getting started 😀"
-msgstr "Det här är bara början för Atmosphere 😀"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:139
 #: src/lib/moderation/useModerationCauseDescription.ts:126
@@ -15540,7 +15444,7 @@ msgstr "Det här kontot har blockerats av en eller flera av dina modereringslist
 msgid "This action can be undone at any time."
 msgstr "Den här åtgärden kan ångras när som helst."
 
-#: src/screens/Atmosphere/activity/components/ActivityRow.tsx:108
+#: src/screens/Atmosphere/ActivityTab/components/ActivityRow.tsx:98
 msgid "This activity can’t be shown right now."
 msgstr "Den här aktiviteten kan inte visas just nu."
 
@@ -15561,6 +15465,20 @@ msgstr "Denna omprövningsbegäran kommer att skickas till <0>{sourceName}</0>."
 #: src/screens/Messages/components/ChatDisabled.tsx:135
 msgid "This appeal will be sent to Bluesky's moderation service."
 msgstr "Denna omprövningsbegäran kommer att skickas till Blueskys modereringstjänst."
+
+#. {app} is the name of the app the article was made on.
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:188
+msgid "This article is from <0>{app}</0>. Your recommendation is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and write your own articles."
+msgstr ""
+
+#. {domain} is the article’s website, e.g. example.com.
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:195
+msgid "This article lives on <0>{domain}</0>. Your recommendation is saved to your account, so other apps can use it too."
+msgstr ""
+
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:201
+msgid "This article lives on its own website. Your recommendation is saved to your account, so other apps can use it too."
+msgstr ""
 
 #: src/screens/PostThread/components/ThreadItemAnchorNoUnauthenticated.tsx:27
 #: src/screens/PostThread/components/ThreadItemPostNoUnauthenticated.tsx:47
@@ -15673,6 +15591,12 @@ msgstr "Den här funktionen är inte tillgänglig när du är inloggad med ett a
 msgid "This feature is not available while using an App Password. Please sign in with your main password."
 msgstr "Den här funktionen är inte tillgänglig när du är inloggad med ett applösenord. Logga in med ditt vanliga lösenord."
 
+#. Under the “Recommended for you” heading in the Activity feed, which follows the viewer’s activity.
+#: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
+#: src/screens/Atmosphere/ActivityTab/index.tsx:317
+msgid "This feed is built from who you follow. Follow more to see their content here."
+msgstr ""
+
 #: src/view/com/posts/PostFeedErrorMessage.tsx:126
 msgid "This feed is currently receiving high traffic and is temporarily unavailable. Please try again later."
 msgstr "Det här flödet har för närvarande hög trafik och är för tillfället inte tillgängligt. Försök igen senare."
@@ -15690,6 +15614,20 @@ msgstr "Det här flödet är tomt."
 #: src/view/com/posts/FeedShutdownMsg.tsx:104
 msgid "This feed is no longer online. We are showing <0>Discover</0> instead."
 msgstr "Det här flödet är inte längre online. Vi visar <0>Upptäck</0> istället."
+
+#. {app} is the name of the app the gallery was shared on.
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:211
+msgid "This gallery is from <0>{app}</0>. Your favorite is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and share your own photos."
+msgstr ""
+
+#. {domain} is the gallery’s website, e.g. example.com.
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:218
+msgid "This gallery lives on <0>{domain}</0>. Your favorite is saved to your account, so other apps can use it too."
+msgstr ""
+
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:224
+msgid "This gallery lives on its own website. Your favorite is saved to your account, so other apps can use it too."
+msgstr ""
 
 #: src/screens/Messages/components/ChatLocked.tsx:83
 msgid "This group is locked by a moderation action on the owner"
@@ -15834,6 +15772,20 @@ msgstr "Den här profilen visas bara för inloggade användare."
 #: src/view/com/profile/ProfileMenu.tsx:628
 msgid "This profile is only visible to logged-in users. It won't be visible to people who aren't signed in."
 msgstr "Den här profilen är syns bara för inloggade användare. Den syns inte för personer som inte är inloggade."
+
+#. {app} is the name of the app the publication was created on.
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:234
+msgid "This publication is from <0>{app}</0>. Your subscription is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and create your own publication."
+msgstr ""
+
+#. {domain} is the publication’s website, e.g. example.com.
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:241
+msgid "This publication lives on <0>{domain}</0>. Your subscription is saved to your account, so other apps can use it too."
+msgstr ""
+
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:247
+msgid "This publication lives on its own website. Your subscription is saved to your account, so other apps can use it too."
+msgstr ""
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:899
 msgid "This reply will be sorted into a hidden section at the bottom of your thread and will mute notifications for subsequent replies - both for yourself and others."
@@ -16210,6 +16162,18 @@ msgstr "Typ:"
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
 msgstr "Stavfel? Ändrade du dig? Fixa det utan att radera och börja om."
 
+#. Tooltip shown when hovering the heart button on a photo gallery the viewer already favorited. Un-favoriting is like unliking a post. Keep it short; it names the action, not its state.
+#: src/components/atmosphere/LikeButton/index.tsx:115
+msgctxt "tooltip"
+msgid "Un-favorite"
+msgstr "Ta bort favoritmarkering"
+
+#. Tooltip shown when hovering the sparkle button on an article the viewer already recommended. Un-recommending is like unliking a post. Keep it short; it names the action, not its state.
+#: src/components/atmosphere/LikeButton/index.tsx:148
+msgctxt "tooltip"
+msgid "Un-recommend"
+msgstr "Ta bort rekommendation"
+
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:87
 msgid "Unable to access location. You'll need to visit your system settings to enable location services for Bluesky."
 msgstr "Det gick inte att få åtkomst till din plats. Du behöver aktivera platstjänster för Bluesky i dina systeminställningar."
@@ -16525,13 +16489,13 @@ msgid "Unsnooze email reminder"
 msgstr "Återaktivera påminnelse om e-post"
 
 #. Button that unsubscribes from a publication
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:354
+#: src/components/atmosphere/standardSite/PublicationCard.tsx:545
 #: src/screens/Profile/Header/ProfileHeaderLabeler.tsx:394
 msgid "Unsubscribe"
 msgstr "Sluta prenumerera"
 
-#. Menu item on an article. {title} is the name of the publication it was published in.
-#: src/components/atmosphere/StandardSite/Document.tsx:250
+#. Menu item. {title} is the name of a publication.
+#: src/components/atmosphere/standardSite/usePublicationSubscribeMenuItem.ts:33
 msgid "Unsubscribe from {title}"
 msgstr "Sluta prenumerera på {title}"
 
@@ -16540,7 +16504,7 @@ msgstr "Sluta prenumerera på {title}"
 msgid "Unsubscribe from list"
 msgstr "Sluta prenumerera på lista"
 
-#: src/components/atmosphere/StandardSite/Document.tsx:255
+#: src/components/atmosphere/standardSite/usePublicationSubscribeMenuItem.ts:37
 msgid "Unsubscribe from publication"
 msgstr "Sluta prenumerera på publikation"
 
@@ -16548,9 +16512,20 @@ msgstr "Sluta prenumerera på publikation"
 msgid "Unsubscribe from this labeler"
 msgstr "Sluta prenumerera på den här etikettsättaren"
 
+#: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:246
+msgctxt "toast"
+msgid "Unsubscribed"
+msgstr "Prenumerationen avslutades"
+
+#. {title} is the name of a publication, e.g. a blog.
+#: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:241
+msgctxt "toast"
+msgid "Unsubscribed from {title}"
+msgstr "Prenumerationen på {title} avslutades"
+
 #: src/screens/List/ListHiddenScreen.tsx:90
 msgid "Unsubscribed from list"
-msgstr "Avslutade prenumeration på lista"
+msgstr "Prenumerationen på listan avslutades"
 
 #: src/view/com/composer/text-input/TextInput.tsx:129
 msgid "Unsupported clipboard content"
@@ -16706,7 +16681,7 @@ msgstr "Använd det här för att logga in på den andra appen med ditt använda
 msgid "Use your account email address, or another real email address you control, in case KWS or Bluesky needs to contact you."
 msgstr "Använd e-postadressen för ditt konto, eller en annan giltig e-postadress som du har kontroll över, ifall KWS eller Bluesky behöver kontakta dig."
 
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:63
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:65
 msgid "Use your Bluesky account to try apps for blogging, photos, livestreams and more. No starting over."
 msgstr "Använd ditt Bluesky-konto för att prova appar för bloggande, foton, livesändningar och mycket mer. Du slipper börja från noll."
 
@@ -16804,7 +16779,7 @@ msgstr "användare som <0>@{0}</0> följer"
 msgid "users following <0>@{0}</0>"
 msgstr "användare som följer <0>@{0}</0>"
 
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:18
+#: src/components/atmosphere/apps/categories.ts:18
 msgid "Utils"
 msgstr "Verktyg"
 
@@ -16924,9 +16899,9 @@ msgstr "Version {0}"
 msgid "via starter pack <0/> <1>{name}</1>"
 msgstr "via startpaketet <0/> <1>{name}</1>"
 
+#: src/components/atmosphere/apps/categories.ts:11
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoEmbedInnerNative.tsx:128
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoEmbedInnerNative.tsx:194
-#: src/screens/Atmosphere/components/AppCard/appCategories.ts:11
 msgid "Video"
 msgstr "Videoklipp"
 
@@ -16995,8 +16970,7 @@ msgstr "Visa"
 
 #. placeholder {0}: view.source.title
 #. placeholder {0}: view.title
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:70
-#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:54
+#: src/components/atmosphere/standardSite/PublicationCard.tsx:186
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:354
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:694
 msgid "View {0}"
@@ -17030,21 +17004,13 @@ msgstr "Visa {displayName}s profil"
 msgid "View {publicationTitle}"
 msgstr "Visa {publicationTitle}"
 
-#: src/screens/Atmosphere/components/AppCard/index.tsx:88
-msgid "View {title} profile"
-msgstr ""
-
 #: src/screens/Notifications/components/NotificationItem/Item/aggregate.tsx:127
 msgid "View all"
 msgstr "Visa alla"
 
-#: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:186
+#: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:159
 msgid "View all activity"
 msgstr "Visa all aktivitet"
-
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:240
-msgid "View all apps"
-msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/kinds/profile.tsx:135
 msgid "View all followers"
@@ -17078,12 +17044,12 @@ msgstr "Visa alla återpubliceringar som {name} återpublicerade"
 msgid "View all support sites"
 msgstr "Se vilka webbplatser som visas som bidragsknappar"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:155
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:139
 msgid "View article"
 msgstr "Visa artikel"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:315
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:322
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:271
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:278
 msgid "View author profile"
 msgstr "Visa författarens profil"
 
@@ -17095,11 +17061,6 @@ msgstr "Visa blockerad användares profil"
 msgid "View blogpost for more details"
 msgstr "Se blogginlägget för mer information"
 
-#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:124
-#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:134
-msgid "View Bluesky profile"
-msgstr ""
-
 #: src/screens/Log.tsx:72
 msgid "View debug entry"
 msgstr "Visa loggpost"
@@ -17110,7 +17071,8 @@ msgid "View details"
 msgstr "Visa detaljer"
 
 #. placeholder {0}: app.title
-#: src/screens/Atmosphere/components/AppCard/AppCardCompact.tsx:39
+#: src/components/atmosphere/apps/AppFeaturedCard.tsx:115
+#: src/components/atmosphere/apps/AppListCard.tsx:54
 msgid "View details for {0}"
 msgstr "Visa detaljer för {0}"
 
@@ -17139,10 +17101,6 @@ msgstr "Visa väntande medlemsförfrågningar för den här gruppchatten"
 msgid "View information about these labels"
 msgstr "Visa information om de här etiketterna"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:185
-msgid "View livestream"
-msgstr ""
-
 #: src/components/interstitials/TrendingVideos.tsx:201
 #: src/components/interstitials/TrendingVideos.tsx:223
 #: src/screens/Search/modules/ExploreTrendingVideos.tsx:193
@@ -17150,7 +17108,8 @@ msgstr ""
 msgid "View more"
 msgstr "Visa mer"
 
-#: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:241
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:204
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:205
 msgid "View more apps"
 msgstr "Visa fler appar"
 
@@ -17160,11 +17119,11 @@ msgstr "Visa fler trendande videoklipp"
 
 #. Menu item that opens a photo gallery in the app it was posted with, e.g. “View on Grain”
 #. placeholder {0}: provider.name
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:165
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:149
 msgid "View on {0}"
 msgstr "Visa på {0}"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:170
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:154
 msgid "View photo"
 msgstr "Visa foto"
 
@@ -17172,10 +17131,11 @@ msgstr "Visa foto"
 msgid "View post"
 msgstr "Visa inlägg"
 
+#: src/components/atmosphere/apps/AppDialog.tsx:127
+#: src/components/atmosphere/apps/AppDialog.tsx:137
 #: src/components/ProfileHoverCard/index.web.tsx:499
 #: src/components/ProfileHoverCard/index.web.tsx:519
 #: src/components/ProfileHoverCard/index.web.tsx:546
-#: src/screens/Atmosphere/components/AppCard/index.tsx:96
 #: src/view/com/posts/PostFeedErrorMessage.tsx:181
 #: src/view/com/util/PostMeta.tsx:96
 #: src/view/com/util/PostMeta.tsx:124
@@ -17186,19 +17146,12 @@ msgstr "Visa profil"
 msgid "View profile banner"
 msgstr "Visa profilbanderoll"
 
-#: src/components/atmosphere/PhotoCard/index.tsx:332
-#: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:93
-#: src/components/atmosphere/StandardSite/Document.tsx:313
-#: src/components/atmosphere/StandardSite/DocumentListItem.tsx:140
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:243
-#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:92
-#: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:213
+#: src/screens/Atmosphere/ActivityTab/components/LiveNowRow.tsx:215
 msgid "View profile of {handle}"
 msgstr "Visa profilen för {handle}"
 
-#: src/components/atmosphere/AtmosphereCardMenu.tsx:178
-#: src/components/atmosphere/StandardSite/PublicationCard.tsx:70
-#: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:54
+#: src/components/atmosphere/AtmosphereCardMenu.tsx:162
+#: src/components/atmosphere/standardSite/PublicationCard.tsx:186
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:354
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:470
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:501
@@ -17305,13 +17258,9 @@ msgid "Visit site on {0}"
 msgstr "Besök webbplats på {0}"
 
 #. placeholder {0}: app.title
-#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:108
+#: src/components/atmosphere/apps/AppDialog.tsx:111
 msgid "Visit the {0} website"
 msgstr "Besök webbplatsen för {0}"
-
-#: src/screens/Atmosphere/components/AppCard/index.tsx:72
-msgid "Visit the {title} website"
-msgstr ""
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VolumeControl.tsx:80
 msgid "Volume"
@@ -17611,8 +17560,7 @@ msgstr "Vi har vidtagit åtgärder mot ditt konto eftersom du har brutit mot vå
 msgid "We’ve taken action on your account. See your notices for details."
 msgstr "Vi har vidtagit åtgärder mot ditt konto. Se dina besked för detaljer."
 
-#: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:116
-#: src/screens/Atmosphere/components/AppCard/index.tsx:80
+#: src/components/atmosphere/apps/AppDialog.tsx:119
 msgid "Website"
 msgstr "Webbplats"
 
@@ -17620,14 +17568,10 @@ msgstr "Webbplats"
 msgid "Welcome back!"
 msgstr "Välkommen tillbaka!"
 
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:136
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:145
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:132
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:142
 msgid "Welcome to the Atmosphere!"
 msgstr "Välkommen till Atmosphere!"
-
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:97
-msgid "Welcome to the social internet 😀"
-msgstr "Välkommen till det sociala internet 😀"
 
 #: src/components/dialogs/NewskieDialog/index.tsx:119
 msgid "Welcome, friend!"
@@ -17641,8 +17585,8 @@ msgstr "Vad har du för intressen?"
 msgid "What do you want to call your Starter Pack?"
 msgstr "Vad vill du att ditt startpaket ska heta?"
 
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:34
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:48
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:35
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:50
 msgid "What is the Atmosphere?"
 msgstr "Vad är Atmosphere?"
 
@@ -18190,9 +18134,17 @@ msgstr "Du gick med i Bluesky med hjälp av ett startpaket för {timeAgoString} 
 msgid "You joined Bluesky using a Starter Pack just now"
 msgstr "Du gick nyss med i Bluesky med hjälp av ett startpaket"
 
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:148
-msgid "You just interacted with content made outside the Bluesky app, without leaving Bluesky. How neat is that?"
-msgstr "Du interagerade just med innehåll som skapats utanför Bluesky, utan att ens lämna appen. Ganska smart, va?"
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:209
+msgid "You just favorited a gallery made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
+msgstr ""
+
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:186
+msgid "You just recommended an article made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
+msgstr ""
+
+#: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:232
+msgid "You just subscribed to a publication made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
+msgstr ""
 
 #: src/components/moderation/LabelsOnMeDialog.tsx:83
 msgid "You may appeal non-self labels if you feel they were placed in error."
@@ -18354,7 +18306,7 @@ msgstr "Du kommer i fortsättningen att få notiser om {0}!"
 msgid "You'll stay updated with these feeds"
 msgstr "Du kommer att hålla dig uppdaterad med dessa flöden"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:299
+#: src/screens/Atmosphere/ActivityTab/index.tsx:316
 msgid "You’re all caught up"
 msgstr "Du är ikapp"
 
@@ -18614,10 +18566,6 @@ msgstr "Din e-postadress verkar vara ogiltig."
 msgid "Your email has not yet been verified. Please verify your email in order to enjoy all the features of Bluesky."
 msgstr "Din e-post har inte verifierats än. Se till att verifiera din e-post för att kunna använda alla funktioner på Bluesky."
 
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:127
-msgid "Your favorite is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
-msgstr "Dina favoritmarkeringar sparas på ditt konto, inte på Bluesky. Det gör att även andra appar kan se och visa dem i sina användarupplevelser."
-
 #: src/state/shell/progress-guide.tsx:214
 msgid "Your first like!"
 msgstr "Din första gillamarkering!"
@@ -18734,10 +18682,6 @@ msgstr "Din profil samt dina inlägg, flöden och listor kommer inte längre att
 msgid "Your pronouns show next to your handle on your profile."
 msgstr "Dina pronomen visas bredvid ditt användarnamn på din profil."
 
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:124
-msgid "Your recommendation is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
-msgstr "Dina rekommendationer sparas på ditt konto, inte på Bluesky. Det gör att även andra appar kan se och visa dem i sina användarupplevelser."
-
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:91
 msgid "Your removed post has been restored"
 msgstr ""
@@ -18773,13 +18717,9 @@ msgstr "Notiser för dina anmälningar"
 msgid "Your selected interests help us serve you content you care about."
 msgstr "Dina valda intressen hjälper oss att visa dig innehåll som du bryr dig om."
 
-#: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:68
+#: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:70
 msgid "Your stuff stays yours"
 msgstr "Din data förblir din"
-
-#: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:130
-msgid "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
-msgstr "Dina prenumerationer sparas på ditt konto, inte på Bluesky. Det gör att även andra appar kan se och visa dem i sina användarupplevelser."
 
 #: src/view/com/composer/Composer.tsx:1631
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."

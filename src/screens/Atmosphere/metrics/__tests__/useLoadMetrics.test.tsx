@@ -1,6 +1,6 @@
 import {render} from '@testing-library/react-native'
 
-import {AtmosphereMetricsScope} from '../context'
+import {AtmosphereMetricsScope} from '#/components/atmosphere/metrics/context'
 import {useLoadMetrics} from '../useLoadMetrics'
 
 const mockMetric = jest.fn()
