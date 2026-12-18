@@ -10,6 +10,8 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
   useSharedValue,
+  withDelay,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated'
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
@@ -29,6 +31,22 @@ const splashImageUri = RNImage.resolveAssetSource(splashImagePointer)!.uri
 const darkSplashImageUri = RNImage.resolveAssetSource(
   darkSplashImagePointer,
 )!.uri
+
+const INTRO_MS = 200
+const ANTICIPATION_MS = 100
+const ZOOM_MS = 300
+const FADE_MS = 150
+/*
+ * Start fading just before the zoom finishes, which is when the logo first
+ * covers the whole screen.
+ */
+const FADE_DELAY_MS = ANTICIPATION_MS + ZOOM_MS * 0.9
+const ANTICIPATION_SCALE = 0.85
+/**
+ * The logo covers the screen once the notches between the wings are off it:
+ * about 40x on a phone, 65x on a portrait iPad.
+ */
+const MAX_LOGO_SCALE = 100
 
 export const Logo = forwardRef(function LogoImpl(props: SvgProps, ref) {
   const width = 1000
@@ -75,18 +93,24 @@ export function Splash(props: React.PropsWithChildren<Props>) {
 
   const logoAnimation = useAnimatedStyle(() => {
     const introScale = interpolate(intro.get(), [0, 1], [0.8, 1], 'clamp')
-    const outroScale =
-      reduceMotion === true
-        ? 1
-        : interpolate(outroLogo.get(), [0, 0.08, 1], [1, 0.8, 500], 'clamp')
+    /*
+     * outroLogo runs 0 -> 1 for the anticipation dip, then 1 -> 2 for the
+     * zoom. The zoom interpolates in log space so it grows at a steady
+     * perceived rate - a linear scale to a large value covers the screen in
+     * the first couple of frames and then spends the rest invisibly huge.
+     */
+    const p = outroLogo.get()
+    let outroScale = 1
+    if (reduceMotion !== true) {
+      outroScale =
+        p <= 1
+          ? interpolate(p, [0, 1], [1, ANTICIPATION_SCALE], 'clamp')
+          : ANTICIPATION_SCALE *
+            Math.pow(MAX_LOGO_SCALE / ANTICIPATION_SCALE, Math.min(p, 2) - 1)
+    }
 
     const introOpacity = interpolate(intro.get(), [0, 1], [0, 1], 'clamp')
-    const outroOpacity = interpolate(
-      outroSplashOpacity.get(),
-      [0, 0.1, 0.2, 1],
-      [1, 1, 0, 0],
-      'clamp',
-    )
+    const outroOpacity = 1 - outroSplashOpacity.get()
 
     return {
       opacity: introOpacity * outroOpacity,
@@ -104,12 +128,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
 
   const splashAnimation = useAnimatedStyle(() => {
     return {
-      opacity: interpolate(
-        outroSplashOpacity.get(),
-        [0, 0.1, 0.2, 1],
-        [1, 1, 0, 0],
-        'clamp',
-      ),
+      opacity: 1 - outroSplashOpacity.get(),
     }
   })
 
@@ -141,30 +160,41 @@ export function Splash(props: React.PropsWithChildren<Props>) {
           intro.set(
             withTiming(
               1,
-              {duration: 400, easing: Easing.out(Easing.cubic)},
+              {duration: INTRO_MS, easing: Easing.out(Easing.cubic)},
               () => {
                 'worklet'
-                // set these values to check animation at specific point
                 outroLogo.set(
-                  withTiming(
-                    1,
-                    {duration: 1200, easing: Easing.in(Easing.cubic)},
-                    () => {
-                      scheduleOnRN(onFinish)
-                    },
+                  withSequence(
+                    withTiming(1, {
+                      duration: ANTICIPATION_MS,
+                      easing: Easing.out(Easing.quad),
+                    }),
+                    withTiming(2, {
+                      duration: ZOOM_MS,
+                      easing: Easing.in(Easing.quad),
+                    }),
                   ),
                 )
                 outroApp.set(
-                  withTiming(1, {
-                    duration: 1200,
-                    easing: Easing.inOut(Easing.cubic),
-                  }),
+                  withDelay(
+                    ANTICIPATION_MS,
+                    withTiming(1, {
+                      duration: ZOOM_MS + FADE_MS,
+                      easing: Easing.out(Easing.cubic),
+                    }),
+                  ),
                 )
                 outroSplashOpacity.set(
-                  withTiming(1, {
-                    duration: 1200,
-                    easing: Easing.in(Easing.cubic),
-                  }),
+                  withDelay(
+                    FADE_DELAY_MS,
+                    withTiming(
+                      1,
+                      {duration: FADE_MS, easing: Easing.linear},
+                      () => {
+                        scheduleOnRN(onFinish)
+                      },
+                    ),
+                  ),
                 )
               },
             ),
