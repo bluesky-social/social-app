@@ -26,6 +26,16 @@ const LEGACY_CHAT_CHANNEL_IDS = ['chat-messages', 'chat-messages-muted']
  */
 const LEGACY_CHAT_CHANNEL_GROUP_ID = 'chat'
 
+/**
+ * expo's fallback channel, for pushes whose channel doesn't exist. It's also
+ * FCM's default channel (`defaultChannel` in app.config.js), so the FCM SDK
+ * uses it for the pushes it shows itself, rather than making a second
+ * "Miscellaneous" channel. FCM only uses it if it exists, so create it up
+ * front rather than waiting for expo to create it on first use.
+ */
+const FALLBACK_CHANNEL_ID = 'expo_notifications_fallback_notification_channel'
+const LEGACY_FCM_FALLBACK_CHANNEL_ID = 'fcm_fallback_notification_channel'
+
 const MESSAGES_GROUP_ID = 'messages'
 const ACTIVITY_GROUP_ID = 'activity'
 const MODERATION_GROUP_ID = 'moderation'
@@ -58,6 +68,7 @@ export function useNotificationChannels() {
     ]
     const moderationGroup = l`Moderation`
     const moderationChannel = l`Moderation updates`
+    const fallbackChannel = l`Miscellaneous`
 
     /*
      * Android 17 collapses every channel that isn't in a group into a single
@@ -92,6 +103,14 @@ export function useNotificationChannels() {
             importance: Notifications.AndroidImportance.HIGH,
             showBadge: false,
           },
+        ),
+      ),
+      Notifications.setNotificationChannelAsync(FALLBACK_CHANNEL_ID, {
+        name: fallbackChannel,
+        importance: Notifications.AndroidImportance.HIGH,
+      }).then(() =>
+        Notifications.deleteNotificationChannelAsync(
+          LEGACY_FCM_FALLBACK_CHANNEL_ID,
         ),
       ),
     ]).catch(error => {

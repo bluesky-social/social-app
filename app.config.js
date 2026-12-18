@@ -420,6 +420,8 @@ module.exports = function (_config) {
             icon: './assets/icon-android-notification.png',
             color: '#1185fe',
             sounds: PLATFORM === 'ios' ? ['assets/dm.aiff'] : ['assets/dm.mp3'],
+            // Must match FALLBACK_CHANNEL_ID in src/lib/notifications/channels.ts
+            defaultChannel: 'expo_notifications_fallback_notification_channel',
           },
         ],
         './plugins/starterPackAppClipExtension/withStarterPackAppClip.js',
