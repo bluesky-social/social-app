@@ -62,54 +62,41 @@ index 0db6d341549661c2a6cb92deeff92a990f34b0cf..ae5ddb305c56592318ff36102c5d55b4
    });
  
    if (UIManagerJS.getConstants().ViewManagerNames) {
-diff --git a/Libraries/ReactNative/BridgelessUIManager.js.rej b/Libraries/ReactNative/BridgelessUIManager.js.rej
-new file mode 100644
-index 0000000000000000000000000000000000000000..9c9534d2cddfbcae6563e4794d4bfd0c40b40a07
---- /dev/null
-+++ b/Libraries/ReactNative/BridgelessUIManager.js.rej
-@@ -0,0 +1,42 @@
-+diff a/Libraries/ReactNative/BridgelessUIManager.js b/Libraries/ReactNative/BridgelessUIManager.js	(rejected hunks)
-+@@ -64,6 +64,11 @@ const getUIManagerConstants: ?() => {
-+   [viewManagerName: string]: ViewManagerConfig,
-+ } = global.RN$LegacyInterop_UIManager_getConstants;
-+ 
-++const getConstantsForViewManager: ?(
-++  viewManagerName: string,
-++) => ?ViewManagerConfig =
-++  global.RN$LegacyInterop_UIManager_getConstantsForViewManager;
-++
-+ const getUIManagerConstantsCached = (function () {
-+   let wasCalledOnce = false;
-+   let result: {[viewManagerName: string]: ViewManagerConfig} = {};
-+@@ -71,16 +76,23 @@ const getUIManagerConstantsCached = (function () {
-+     if (!wasCalledOnce) {
-+       result = nullthrows(getUIManagerConstants)();
-+       wasCalledOnce = true;
-++      // Android sends only the names of the eager view managers. Build each
-++      // view config on first use. The config is the same.
-++      const eagerViewManagerNames = result.EagerViewManagerNames;
-++      if (Array.isArray(eagerViewManagerNames)) {
-++        delete result.EagerViewManagerNames;
-++        const constants = result;
-++        eagerViewManagerNames.forEach((viewManagerName: string) => {
-++          defineLazyObjectProperty(constants, viewManagerName, {
-++            get: () => nullthrows(getConstantsForViewManager)(viewManagerName),
-++          });
-++        });
-++      }
-+     }
-+     return result;
-+   };
-+ })();
-+ 
-+-const getConstantsForViewManager: ?(
-+-  viewManagerName: string,
-+-) => ?ViewManagerConfig =
-+-  global.RN$LegacyInterop_UIManager_getConstantsForViewManager;
-+-
-+ const getDefaultEventTypes: ?() => ViewManagerConfig =
-+   global.RN$LegacyInterop_UIManager_getDefaultEventTypes;
-+ 
+diff --git a/Libraries/ReactNative/UIManager.js b/Libraries/ReactNative/UIManager.js
+index a97c6a7b3ea7512c4a29c0dd63a2d4d4a2bc11e5..64d433c759758d6ff3d0f883f840a7651daf2a3c 100644
+--- a/Libraries/ReactNative/UIManager.js
++++ b/Libraries/ReactNative/UIManager.js
+@@ -23,9 +23,7 @@ const UIManagerImpl: UIManagerJSInterface =
+     ? require('./BridgelessUIManager').default
+     : require('./PaperUIManager').default;
+ 
+-// $FlowFixMe[cannot-spread-interface]
+-const UIManager: UIManagerJSInterface = {
+-  ...UIManagerImpl,
++const UIManagerOverrides = {
+   /**
+    * Determines the location on screen, width, and height of the given view and
+    * returns the values via an async callback. If successful, the callback will
+@@ -243,4 +241,19 @@ const UIManager: UIManagerJSInterface = {
+   },
+ };
+ 
++// Copy property descriptors instead of spreading UIManagerImpl. In Bridgeless
++// mode, UIManagerImpl may define enumerable lazy ViewManager getters. Spreading
++// the object would invoke every getter during module initialization.
++// $FlowFixMe[incompatible-type] Flow cannot infer properties from descriptors.
++const UIManager: UIManagerJSInterface = Object.create(
++  Object.getPrototypeOf(UIManagerImpl),
++  {
++    ...Object.getOwnPropertyDescriptors(
++      // $FlowFixMe[class-object-subtyping] UIManagerImpl is a runtime object.
++      UIManagerImpl,
++    ),
++    ...Object.getOwnPropertyDescriptors(UIManagerOverrides),
++  },
++);
++
+ export default UIManager;
 diff --git a/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm
 index 5333370ec079d4978d6eeb2a79de7cdb1ddad610..378a8ae9d676522d602f06e245e4d22018a29a0e 100644
 --- a/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm
@@ -877,39 +864,6 @@ index ebbb58c7482b699846d1861afaf4a929471b1c30..13e74bfcb0fcbbae33d7cb5d67d38966
    @JvmStatic
    val defaultExportableEventTypes: Map<String, Any>
      get() = mapOf(
-diff --git a/ReactAndroid/src/main/java/com/facebook/react/uimanager/UIManagerModuleConstantsHelper.kt.rej b/ReactAndroid/src/main/java/com/facebook/react/uimanager/UIManagerModuleConstantsHelper.kt.rej
-new file mode 100644
-index 0000000000000000000000000000000000000000..b5a76874e25b0e084496d6e4d7c5e89dde083104
---- /dev/null
-+++ b/ReactAndroid/src/main/java/com/facebook/react/uimanager/UIManagerModuleConstantsHelper.kt.rej
-@@ -0,0 +1,27 @@
-+diff a/ReactAndroid/src/main/java/com/facebook/react/uimanager/UIManagerModuleConstantsHelper.kt b/ReactAndroid/src/main/java/com/facebook/react/uimanager/UIManagerModuleConstantsHelper.kt	(rejected hunks)
-+@@ -39,6 +39,25 @@ internal object UIManagerModuleConstantsHelper {
-+           ),
-+       )
-+ 
-++  /**
-++   * Generates [UIManagerModule] constants that contain only the names of the eager view managers,
-++   * under `EagerViewManagerNames`. JS builds the config of each one on first use with
-++   * `getConstantsForViewManager`, which returns the same config as [createConstants].
-++   */
-++  @JvmStatic
-++  @JvmName("internal_createConstantsWithEagerViewManagerNames")
-++  internal fun createConstantsWithEagerViewManagerNames(
-++      eagerViewManagerNames: Collection<String>
-++  ): MutableMap<String, Any> {
-++    val constants: MutableMap<String, Any> = UIManagerModuleConstants.constants.toMutableMap()
-++    constants["genericBubblingEventTypes"] = UIManagerModuleConstants.bubblingEventTypeConstants
-++    constants["genericDirectEventTypes"] = UIManagerModuleConstants.directEventTypeConstants
-++    if (eagerViewManagerNames.isNotEmpty()) {
-++      constants["EagerViewManagerNames"] = ArrayList(eagerViewManagerNames)
-++    }
-++    return constants
-++  }
-++
-+   @JvmStatic
-+   val defaultExportableEventTypes: Map<String, Any>
-+     get() =
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
 index 289cd0571949e06834b1dcd888c481ef5eaba134..441286622047d0e245aec8c61d8e53ce589cb01d 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
