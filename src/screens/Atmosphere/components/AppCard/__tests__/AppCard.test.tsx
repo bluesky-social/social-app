@@ -17,7 +17,7 @@ const mockOpenDialog = jest.fn()
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: mockMetric}),
 }))
-jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+jest.mock('#/components/atmosphere/metrics/context', () => ({
   useAtmosphereMetricContext: () => ({tab: 'combined', surface: 'tab'}),
 }))
 jest.mock('#/components/Dialog', () => ({

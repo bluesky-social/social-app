@@ -47,10 +47,10 @@ jest.mock('#/state/preferences/moderation-opts', () => ({
 jest.mock('#/view/com/util/UserAvatar', () => ({
   UserAvatar: () => null,
 }))
-jest.mock('#/screens/Atmosphere/feedback', () => ({
+jest.mock('#/components/atmosphere/feedFeedback', () => ({
   useAtmosphereFeedback: () => mockFeedback,
 }))
-jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+jest.mock('#/components/atmosphere/metrics/context', () => ({
   useLogContentPress: () => mockLogPress,
 }))
 jest.mock('#/components/atmosphere/LikeButton', () => ({

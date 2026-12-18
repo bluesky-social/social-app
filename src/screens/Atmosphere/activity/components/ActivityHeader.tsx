@@ -10,9 +10,9 @@ import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {HEADER_AVATAR_SIZE} from '#/screens/Atmosphere/activity/const'
-import {useLogProfilePress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {AppName} from '#/components/atmosphere/AppName'
+import {useLogProfilePress} from '#/components/atmosphere/metrics/context'
 import {
   type AtmosphereProvider,
   getAtmosphereProvider,

@@ -6,12 +6,12 @@ import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {makeProfileLink} from '#/lib/routes/links'
 import {type NavigationProp} from '#/lib/routes/types'
 import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
+import {atoms as a, useTheme, web} from '#/alf'
 import {
   AtmosphereMetricsRestore,
   useAtmosphereMetricContext,
   useAtmosphereMetricsSnapshot,
-} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, useTheme, web} from '#/alf'
+} from '#/components/atmosphere/metrics/context'
 import {ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {SquareArrowTopRight_Stroke2_Corner0_Rounded as ArrowIcon} from '#/components/icons/Square'

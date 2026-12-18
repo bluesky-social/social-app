@@ -6,8 +6,8 @@ import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
 import {
   type AtmosphereFeedback,
   AtmosphereFeedbackProvider,
-} from '#/screens/Atmosphere/feedback'
-import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
+} from '#/components/atmosphere/feedFeedback'
+import {AtmosphereMetricsScope} from '#/components/atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {type app} from '#/lexicons'
 import {ActivityRow} from '../components/ActivityRow'

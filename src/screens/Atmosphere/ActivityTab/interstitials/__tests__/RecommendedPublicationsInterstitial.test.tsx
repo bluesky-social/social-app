@@ -15,7 +15,7 @@ jest.mock('../useRecommendedPublicationsQuery', () => ({
 }))
 jest.mock('#/features/feedFeedback', () => ({useFeedFeedbackCore: jest.fn()}))
 jest.mock('#/state/session', () => ({useSession: () => ({hasSession: true})}))
-jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+jest.mock('#/components/atmosphere/metrics/context', () => ({
   AtmosphereContentItem: ({children}: {children: React.ReactNode}) => children,
   useLogContentPress: () => mockLogPress,
   useAtmosphereIsActive: () => true,
@@ -45,8 +45,8 @@ jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
   const {useAtmosphereFeedback} = jest.requireActual<
-    typeof import('#/screens/Atmosphere/feedback')
-  >('#/screens/Atmosphere/feedback')
+    typeof import('#/components/atmosphere/feedFeedback')
+  >('#/components/atmosphere/feedFeedback')
   return {
     PublicationCard: ({onPressCallback}: {onPressCallback: () => void}) => {
       const feedback = useAtmosphereFeedback()

@@ -5,8 +5,8 @@ import {useSession} from '#/state/session'
 import {
   type AtmosphereFeedback,
   getAtmosphereFeedbackUri,
-} from '#/screens/Atmosphere/feedback'
-import {useAtmosphereIsActive} from '#/screens/Atmosphere/metrics/context'
+} from '#/components/atmosphere/feedFeedback'
+import {useAtmosphereIsActive} from '#/components/atmosphere/metrics/context'
 import {useFeedFeedbackCore} from '#/features/feedFeedback'
 import {type RecommendedItem} from './mix'
 

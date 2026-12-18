@@ -14,9 +14,9 @@ import {
   useAtmosphereFeaturedAppsQuery,
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
-import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
-import {type AtmosphereInterstitial} from '#/screens/Atmosphere/metrics/types'
 import {atoms as a} from '#/alf'
+import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
+import {type AtmosphereInterstitial} from '#/components/atmosphere/metrics/types'
 import * as Gallery from '#/components/Gallery'
 import {Window_Stroke2_Corner2_Rounded as AppsIcon} from '#/components/icons/Window'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'

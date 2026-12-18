@@ -14,12 +14,12 @@ import {useToggleMutationQueue} from '#/lib/hooks/useToggleMutationQueue'
 import {isNetworkError} from '#/lib/network-error'
 import {logger} from '#/logger'
 import {usePdsClient, useRequireAuth, useSession} from '#/state/session'
-import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
-import {useLogContentAction} from '#/screens/Atmosphere/metrics/context'
 import {
   type AtmosphereFirstActionSubject,
   useAtmosphereFirstActionWelcome,
 } from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
+import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
+import {useLogContentAction} from '#/components/atmosphere/metrics/context'
 import * as Toast from '#/components/Toast'
 import {type app, type com, site, social} from '#/lexicons'
 

@@ -1,6 +1,6 @@
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
+import {AtmosphereMetricsScope} from '#/components/atmosphere/metrics/context'
 import {type app as lexApp} from '#/lexicons'
 import {AppDialog} from '../AppDialog'
 

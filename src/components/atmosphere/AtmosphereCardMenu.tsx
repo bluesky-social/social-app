@@ -7,14 +7,14 @@ import {useNavigation} from '@react-navigation/native'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {type NavigationProp} from '#/lib/routes/types'
 import {useSession} from '#/state/session'
-import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
-import {
-  useAtmosphereContentContext,
-  useLogProfilePress,
-} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
+import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
+import {
+  useAtmosphereContentContext,
+  useLogProfilePress,
+} from '#/components/atmosphere/metrics/context'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
 import {type ItemFocusProps} from '#/components/Gallery'

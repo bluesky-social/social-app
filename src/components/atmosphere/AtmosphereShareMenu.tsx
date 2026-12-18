@@ -1,8 +1,8 @@
 import {useLingui} from '@lingui/react/macro'
 
-import {useAtmosphereContentContext} from '#/screens/Atmosphere/metrics/context'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
+import {useAtmosphereContentContext} from '#/components/atmosphere/metrics/context'
 import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
 import {HoverTooltip} from '#/components/HoverTooltip'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/ArrowShareRight'

@@ -1,5 +1,5 @@
-import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {getContentMetricContextProps} from '#/components/atmosphere/metrics/content'
 import {getActivityGroupLayout} from './groupLayout'
 import {type ActivityCardRow} from './rows'
 

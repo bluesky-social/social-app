@@ -18,10 +18,10 @@ import {
   useAtmosphereAppsQuery,
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
 import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
-import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {TabPills} from '#/screens/Notifications/components/TabPills'
 import {atoms as a, useTheme} from '#/alf'
+import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'

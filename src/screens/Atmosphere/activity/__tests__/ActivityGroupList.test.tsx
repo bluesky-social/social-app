@@ -3,7 +3,7 @@ import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
 import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
-import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
+import {AtmosphereMetricsScope} from '#/components/atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {Document} from '#/components/atmosphere/StandardSite/Document'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
@@ -96,6 +96,7 @@ jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
 }))
 jest.mock('#/components/atmosphere/CardBackgroundTint', () => ({
   CardBackgroundTint: () => null,
+  useCardBackgroundColor: () => undefined,
 }))
 jest.mock('#/components/icons/Chevron', () => ({
   ChevronRight_Stroke2_Corner0_Rounded: () => null,

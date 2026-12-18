@@ -17,17 +17,17 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
+import {atoms as a, useTheme} from '#/alf'
+import {AppName} from '#/components/atmosphere/AppName'
+import {getAssociatedProfile} from '#/components/atmosphere/content'
+import {getContentMetricContextProps} from '#/components/atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
   useAtmosphereIsActive,
   useAtmosphereMetricContext,
   useLogContentPress,
   useLogProfilePress,
-} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, useTheme} from '#/alf'
-import {AppName} from '#/components/atmosphere/AppName'
-import {getAssociatedProfile} from '#/components/atmosphere/content'
+} from '#/components/atmosphere/metrics/context'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import * as Gallery from '#/components/Gallery'
 import {InlineLinkText, Link} from '#/components/Link'

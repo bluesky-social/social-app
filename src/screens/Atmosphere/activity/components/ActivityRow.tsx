@@ -2,14 +2,14 @@ import {View} from 'react-native'
 import {Trans} from '@lingui/react/macro'
 
 import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
-import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
-import {
-  AtmosphereContentItem,
-  useLogContentPress,
-} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
+import {
+  AtmosphereContentItem,
+  useLogContentPress,
+} from '#/components/atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {
   Document,

@@ -1,9 +1,12 @@
 import {createContext, useContext} from 'react'
 import {type AtUriString, parseAtUriString} from '@atproto/syntax'
 
-import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {
+  ATMOSPHERE_CONTENT_COLLECTIONS,
+  type AtmosphereContent,
+} from '#/components/atmosphere/content'
 import {type UnspeccedInteractionPayload} from '#/features/feedFeedback'
-import {type app, place, site, social} from '#/lexicons'
+import {type app} from '#/lexicons'
 
 export type AtmosphereFeedback = (
   event: app.bsky.feed.defs.Interaction['event'],
@@ -22,12 +25,7 @@ export function useAtmosphereFeedback() {
 
 /** External URLs are presentation identities, not feedback record identities. */
 export function getAtmosphereFeedbackUri({type, view}: AtmosphereContent) {
-  const collection = {
-    article: site.standard.document.$type,
-    publication: site.standard.publication.$type,
-    gallery: social.grain.gallery.$type,
-    livestream: place.stream.livestream.$type,
-  }[type]
+  const collection = ATMOSPHERE_CONTENT_COLLECTIONS[type]
   const records = new Set<AtUriString>()
   for (const {uri} of view.associatedRefs ?? []) {
     const parsed = parseAtUriString(uri)

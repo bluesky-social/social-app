@@ -1,10 +1,10 @@
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {AtmosphereFeedbackProvider} from '#/screens/Atmosphere/feedback'
+import {AtmosphereFeedbackProvider} from '#/components/atmosphere/feedFeedback'
 import {
   AtmosphereContentItem,
   AtmosphereMetricsScope,
-} from '#/screens/Atmosphere/metrics/context'
+} from '#/components/atmosphere/metrics/context'
 import * as Menu from '#/components/Menu'
 import {type app, place, site, social} from '#/lexicons'
 import {AtmosphereCardMenu} from '../AtmosphereCardMenu'

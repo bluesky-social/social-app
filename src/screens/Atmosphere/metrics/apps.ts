@@ -1,9 +1,9 @@
-import {shouldShowKnownFollowers} from '#/components/KnownFollowers'
-import {type app} from '#/lexicons'
 import {
   type AtmosphereAppMetricContext,
   type AtmosphereMetricContext,
-} from './types'
+} from '#/components/atmosphere/metrics/types'
+import {shouldShowKnownFollowers} from '#/components/KnownFollowers'
+import {type app} from '#/lexicons'
 
 /** The app card's own part of `AtmosphereAppMetricContext`. */
 export type AppMetric = Omit<

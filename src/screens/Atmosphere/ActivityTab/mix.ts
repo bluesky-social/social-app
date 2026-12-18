@@ -1,8 +1,8 @@
 import {type ModerationUI} from '@bsky/sdk/moderation'
 
 import {type ActivityRow} from '#/screens/Atmosphere/activity/rows'
-import {type AtmosphereFeedInterstitial} from '#/screens/Atmosphere/metrics/types'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {type AtmosphereFeedInterstitial} from '#/components/atmosphere/metrics/types'
 
 /** One recommendation from the recommended activity endpoint. */
 export type RecommendedItem = {

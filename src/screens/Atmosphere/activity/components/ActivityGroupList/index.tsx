@@ -1,13 +1,13 @@
 import {View} from 'react-native'
 
 import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
-import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
+import {atoms as a} from '#/alf'
+import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
 import {
   AtmosphereContentItem,
   useLogContentPress,
-} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a} from '#/alf'
-import {type AtmosphereContent} from '#/components/atmosphere/content'
+} from '#/components/atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {Document} from '#/components/atmosphere/StandardSite/Document'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'

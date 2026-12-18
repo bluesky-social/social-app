@@ -1,16 +1,16 @@
 import {View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
+import {atoms as a, useTheme} from '#/alf'
 import {
   AtmosphereFeedbackProvider,
   useAtmosphereFeedback,
-} from '#/screens/Atmosphere/feedback'
-import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
+} from '#/components/atmosphere/feedFeedback'
+import {getContentMetricContextProps} from '#/components/atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
   useLogContentPress,
-} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, useTheme} from '#/alf'
+} from '#/components/atmosphere/metrics/context'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import * as Gallery from '#/components/Gallery'
 import {Newspaper_Stroke2_Corner2_Rounded as PublicationIcon} from '#/components/icons/Newspaper'

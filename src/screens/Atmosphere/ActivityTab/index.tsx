@@ -16,18 +16,18 @@ import {
   ActivityRow,
 } from '#/screens/Atmosphere/activity/components/ActivityRow'
 import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
+import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
+import {atoms as a, useTheme} from '#/alf'
 import {
   type AtmosphereFeedback,
   AtmosphereFeedbackProvider,
-} from '#/screens/Atmosphere/feedback'
-import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
+} from '#/components/atmosphere/feedFeedback'
+import {getContentMetricContextProps} from '#/components/atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
   useLogContentImpression,
   useLogInterstitialSeen,
-} from '#/screens/Atmosphere/metrics/context'
-import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
-import {atoms as a, useTheme} from '#/alf'
+} from '#/components/atmosphere/metrics/context'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'

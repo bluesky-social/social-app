@@ -5,12 +5,12 @@ import {useLingui} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
 import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
-import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
 import {
   CardBackgroundTint,
   useCardBackgroundColor,
 } from '#/components/atmosphere/CardBackgroundTint'
+import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
 import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
 import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
 import {useInteractionState} from '#/components/hooks/useInteractionState'

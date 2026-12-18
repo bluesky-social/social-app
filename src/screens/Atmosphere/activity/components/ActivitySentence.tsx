@@ -1,8 +1,8 @@
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
 import {makeActivityListLink} from '#/screens/Atmosphere/activity/links'
-import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, useTheme} from '#/alf'
+import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
 import {InlineLinkText} from '#/components/Link'
 import {useAnalytics} from '#/analytics'
 import {place, site, social} from '#/lexicons'

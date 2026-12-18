@@ -10,8 +10,6 @@ import {useLingui} from '@lingui/react/macro'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
-import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, native, ThemeProvider, useTheme, utils, web} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {ActionRowAppName} from '#/components/atmosphere/AppName'
@@ -22,7 +20,9 @@ import {
   getGalleryImages,
   getProfileName,
 } from '#/components/atmosphere/content'
+import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
 import {LikeButton} from '#/components/atmosphere/LikeButton'
+import {useLogContentPress} from '#/components/atmosphere/metrics/context'
 import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
 import {useCardHover} from '#/components/atmosphere/useCardHover'
 import {Link} from '#/components/Link'
