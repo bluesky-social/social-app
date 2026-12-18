@@ -8,7 +8,7 @@ msgstr ""
 "Language: es\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-10 18:19\n"
+"PO-Revision-Date: 2026-12-18 09:21\n"
 "Last-Translator: \n"
 "Language-Team: Spanish\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -23,7 +23,7 @@ msgid "Your account may already be suspended or at risk of suspension. See your 
 msgstr ""
 
 #. placeholder {0}: record.text
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:105
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:127
 msgid "“{0}”"
 msgstr ""
 
@@ -692,7 +692,7 @@ msgid "{count, plural, one {# unread item} other {# unread items}}"
 msgstr "{count, plural, one {# elemento sin leer} other {# elementos sin leer}}"
 
 #. Post view count.
-#: src/screens/PostThread/components/PostViewCount.tsx:81
+#: src/screens/PostThread/components/PostViewCount.tsx:105
 msgid "{count, plural, one {# view} other {# views}}"
 msgstr ""
 
@@ -883,7 +883,7 @@ msgstr ""
 
 #. Accessibility label for a like count on a card.
 #: src/screens/Atmosphere/activity/components/CardStats.tsx:31
-#: src/screens/Post/PostEditHistory.tsx:292
+#: src/screens/Post/PostEditHistory.tsx:277
 msgid "{likeCount, plural, one {# like} other {# likes}}"
 msgstr ""
 
@@ -1107,11 +1107,11 @@ msgstr "{replierDisplayName} respondió a {originalName}"
 msgid "{replierDisplayName} replied to you"
 msgstr "{replierDisplayName} te respondió"
 
-#: src/screens/Post/PostEditHistory.tsx:280
+#: src/screens/Post/PostEditHistory.tsx:265
 msgid "{replyCount, plural, one {# reply} other {# replies}}"
 msgstr ""
 
-#: src/screens/Post/PostEditHistory.tsx:286
+#: src/screens/Post/PostEditHistory.tsx:271
 msgid "{repostCount, plural, one {# repost} other {# reposts}}"
 msgstr ""
 
@@ -1341,7 +1341,7 @@ msgstr "<0>{0}</0> {1, plural, one {guardado} other {guardados}}"
 
 #. Post view count. The number is bold and may use compact notation, such as 1.8K.
 #. placeholder {0}: formatCount(count)
-#: src/screens/PostThread/components/PostViewCount.tsx:91
+#: src/screens/PostThread/components/PostViewCount.tsx:117
 msgid "<0>{0}</0> {count, plural, one {view} other {views}}"
 msgstr ""
 
@@ -1810,11 +1810,11 @@ msgstr "Añadir un texto alternativo (opcional)"
 msgid "Add another account"
 msgstr "Añadir otra cuenta"
 
-#: src/view/com/composer/Composer.tsx:1681
+#: src/view/com/composer/Composer.tsx:1685
 msgid "Add another post"
 msgstr "Añadir otra publicación"
 
-#: src/view/com/composer/Composer.tsx:2354
+#: src/view/com/composer/Composer.tsx:2358
 msgid "Add another post to thread"
 msgstr "Añadir otra publicación al hilo"
 
@@ -2214,7 +2214,7 @@ msgstr "Texto alternativo"
 msgid "Alt text describes images for blind and low-vision users, and helps give context to everyone."
 msgstr "El texto alternativo permite describir las imágenes para los usuarios ciegos o con problemas de visión. Además, ayuda a dar más contexto para todas las personas."
 
-#: src/screens/Post/PostEditHistory.tsx:223
+#: src/screens/Post/PostEditHistory.tsx:208
 msgid "ALT text edited"
 msgstr ""
 
@@ -2309,7 +2309,7 @@ msgstr "Se produjo un error al subir el video. Por favor, verifica tu conexión 
 msgid "An error occurred. {0}"
 msgstr "Se produjo un error. {0}"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:108
+#: src/screens/PostThread/components/PostViewCount.tsx:136
 msgid "An estimate of how many times people saw your post on Bluesky. No one else can see this number."
 msgstr ""
 
@@ -2665,7 +2665,7 @@ msgstr "¿Quieres eliminar esto de tus feeds?"
 msgid "Are you sure you want to rescind your request to join {0}?"
 msgstr "¿Estás seguro de que quieres retirar tu solicitud para unirte a {0}?"
 
-#: src/view/com/composer/Composer.tsx:1819
+#: src/view/com/composer/Composer.tsx:1823
 msgid "Are you sure you'd like to discard this post?"
 msgstr "¿Quieres descartar esta publicación?"
 
@@ -2943,7 +2943,6 @@ msgid "Beta Feature"
 msgstr "Función beta"
 
 #: src/Navigation.tsx:495
-#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
 #: src/screens/Settings/Settings.tsx:269
 #: src/screens/Settings/Settings.tsx:272
@@ -3424,8 +3423,8 @@ msgstr "Se necesita acceso a la cámara"
 #: src/screens/Settings/Settings.tsx:330
 #: src/screens/Takendown.tsx:103
 #: src/screens/Takendown.tsx:106
-#: src/view/com/composer/Composer.tsx:1897
-#: src/view/com/composer/Composer.tsx:1908
+#: src/view/com/composer/Composer.tsx:1901
+#: src/view/com/composer/Composer.tsx:1912
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:44
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:53
 #: src/view/shell/desktop/LeftNav.tsx:267
@@ -3461,7 +3460,7 @@ msgstr "Cancela el inicio de sesión para que puedas verificar tu nombre de usua
 #: src/components/PostControls/index.tsx:152
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:69
 #: src/state/shell/composer/index.tsx:145
-#: src/view/com/composer/Composer.tsx:408
+#: src/view/com/composer/Composer.tsx:409
 msgid "Cannot interact with a blocked user"
 msgstr "No se puede interactuar con un usuario bloqueado"
 
@@ -3643,11 +3642,11 @@ msgstr "Chat bloqueado"
 
 #: src/lib/hooks/useNotificationHandler.ts:204
 msgid "Chat messages - silent"
-msgstr "Mensajes de chat - silencioso"
+msgstr ""
 
 #: src/lib/hooks/useNotificationHandler.ts:195
 msgid "Chat messages - sound"
-msgstr "Mensajes de chat - sonido"
+msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:206
 msgctxt "toast"
@@ -3947,7 +3946,7 @@ msgstr "Clic para reintentar mensaje fallido"
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:165
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:173
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:140
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:78
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:79
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:179
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:188
 #: src/components/dialogs/nuxs/LiveNowBetaDialog.tsx:192
@@ -3988,7 +3987,7 @@ msgid "Close"
 msgstr "Cerrar"
 
 #: src/components/Dialog/index.web.tsx:157
-#: src/components/Dialog/index.web.tsx:377
+#: src/components/Dialog/index.web.tsx:378
 msgid "Close active dialog"
 msgstr "Cerrar diálogo activo"
 
@@ -4068,7 +4067,7 @@ msgstr "Cerrar diálogo de bienvenida"
 msgid "Closes password update alert"
 msgstr "Cierra la alerta de actualización de contraseña"
 
-#: src/view/com/composer/Composer.tsx:1906
+#: src/view/com/composer/Composer.tsx:1910
 msgid "Closes post composer and discards post draft"
 msgstr "Cierra la ventana de redacción y descarta el borrador"
 
@@ -4131,7 +4130,7 @@ msgid "Compose new post"
 msgstr "Escribir nueva publicación"
 
 #. placeholder {0}: MAX_GRAPHEME_LENGTH || 0
-#: src/view/com/composer/Composer.tsx:1781
+#: src/view/com/composer/Composer.tsx:1785
 msgid "Compose posts up to {0, plural, other {# characters}} in length"
 msgstr "Escribir publicaciones de hasta {0, plural, other {# caracteres}}"
 
@@ -4139,11 +4138,11 @@ msgstr "Escribir publicaciones de hasta {0, plural, other {# caracteres}}"
 msgid "Compose reply"
 msgstr "Escribir la respuesta"
 
-#: src/view/com/composer/Composer.tsx:2743
+#: src/view/com/composer/Composer.tsx:2747
 msgid "Compressing GIF..."
 msgstr "Comprimiendo GIF..."
 
-#: src/view/com/composer/Composer.tsx:2745
+#: src/view/com/composer/Composer.tsx:2749
 msgid "Compressing video..."
 msgstr "Comprimiendo video..."
 
@@ -4229,7 +4228,7 @@ msgstr "Contactos eliminados"
 msgid "Content"
 msgstr ""
 
-#: src/screens/PostThread/components/PostViewCount.tsx:118
+#: src/screens/PostThread/components/PostViewCount.tsx:146
 #: src/screens/Settings/ContentAndMediaSettings.tsx:82
 #: src/screens/Settings/Settings.tsx:227
 #: src/screens/Settings/Settings.tsx:230
@@ -4655,7 +4654,7 @@ msgstr ""
 msgid "Couldn’t load more posts. Try again"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:400
+#: src/view/com/composer/Composer.tsx:401
 msgid "Couldn’t load the post to quote"
 msgstr ""
 
@@ -4875,7 +4874,7 @@ msgstr "Chat actual"
 msgid "Current status:"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:153
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:175
 msgid "Current version of post"
 msgstr ""
 
@@ -5031,7 +5030,7 @@ msgstr "Eliminar mi cuenta"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:840
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:842
-#: src/view/com/composer/Composer.tsx:1793
+#: src/view/com/composer/Composer.tsx:1797
 msgid "Delete post"
 msgstr "Borrar la publicación"
 
@@ -5206,9 +5205,9 @@ msgstr "Deshabilitado"
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:102
 #: src/features/editPost/EditPostComposer.tsx:445
 #: src/screens/Profile/Header/EditProfileDialog.tsx:102
-#: src/view/com/composer/Composer.tsx:1571
-#: src/view/com/composer/Composer.tsx:1616
-#: src/view/com/composer/Composer.tsx:1826
+#: src/view/com/composer/Composer.tsx:1575
+#: src/view/com/composer/Composer.tsx:1620
+#: src/view/com/composer/Composer.tsx:1830
 #: src/view/com/composer/drafts/DraftItem.tsx:243
 #: src/view/com/composer/drafts/DraftsButton.tsx:128
 msgid "Discard"
@@ -5220,14 +5219,14 @@ msgstr "Descartar"
 msgid "Discard changes?"
 msgstr "¿Descartar cambios?"
 
-#: src/view/com/composer/Composer.tsx:1569
+#: src/view/com/composer/Composer.tsx:1573
 #: src/view/com/composer/drafts/DraftItem.tsx:240
 #: src/view/com/composer/drafts/DraftsButton.tsx:94
 msgid "Discard draft?"
 msgstr "¿Descartar borrador?"
 
-#: src/view/com/composer/Composer.tsx:1586
-#: src/view/com/composer/Composer.tsx:1818
+#: src/view/com/composer/Composer.tsx:1590
+#: src/view/com/composer/Composer.tsx:1822
 msgid "Discard post?"
 msgstr "¿Descartar publicación?"
 
@@ -5270,7 +5269,7 @@ msgstr "Descartar"
 msgid "Dismiss banner"
 msgstr "Descartar banner"
 
-#: src/view/com/composer/Composer.tsx:2685
+#: src/view/com/composer/Composer.tsx:2689
 msgid "Dismiss error"
 msgstr "Descartar error"
 
@@ -5543,7 +5542,7 @@ msgstr "Editar Feeds"
 msgid "Edit group name"
 msgstr "Editar nombre del grupo"
 
-#: src/screens/Post/PostEditHistory.tsx:64
+#: src/screens/Post/PostEditHistory.tsx:59
 msgid "Edit history"
 msgstr ""
 
@@ -5638,12 +5637,7 @@ msgstr ""
 msgid "Edit post, {0} left"
 msgstr ""
 
-#. Name for a feature flag
-#: src/analytics/features/index.ts:164
-msgid "Edit posts"
-msgstr ""
-
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:69
 msgid "Edit Posts"
 msgstr ""
 
@@ -5693,7 +5687,7 @@ msgstr ""
 #: src/components/Post/Edited.tsx:41
 #: src/components/Post/Edited.tsx:56
 #: src/components/Post/Edited.tsx:102
-#: src/screens/Post/PostEditHistory.tsx:98
+#: src/screens/Post/PostEditHistory.tsx:83
 msgid "Edited"
 msgstr ""
 
@@ -5948,7 +5942,7 @@ msgstr "Ocio"
 msgid "Equal-height cards"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:2763
+#: src/view/com/composer/Composer.tsx:2767
 #: src/view/com/util/error/ErrorScreen.tsx:40
 msgid "Error"
 msgstr "Error"
@@ -6410,7 +6404,7 @@ msgstr "Error al retirar tu solicitud. Inténtalo de nuevo."
 msgid "Failed to resolve location. Please try again."
 msgstr "Error al determinar la ubicación. Inténtalo de nuevo."
 
-#: src/view/com/composer/Composer.tsx:791
+#: src/view/com/composer/Composer.tsx:792
 msgid "Failed to save draft"
 msgstr "Error al guardar el borrador"
 
@@ -6571,7 +6565,7 @@ msgid "Feed menu"
 msgstr "Menú de feed"
 
 #. Name for a feature flag
-#: src/analytics/features/index.ts:183
+#: src/analytics/features/index.ts:167
 msgid "Feed rendering improvements"
 msgstr ""
 
@@ -6616,7 +6610,7 @@ msgid "Feeds ✨"
 msgstr ""
 
 #. Description of a feature flag (Feed rendering improvements)
-#: src/analytics/features/index.ts:189
+#: src/analytics/features/index.ts:173
 msgid "Feeds and lists keep only nearby posts in the page, so performance stays steady however far you scroll."
 msgstr ""
 
@@ -6688,7 +6682,7 @@ msgstr ""
 msgid "Finalizing"
 msgstr "Finalizando"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:84
 msgctxt "edit posts announcement"
 msgid "Finally"
 msgstr ""
@@ -6776,11 +6770,6 @@ msgstr "Buscando amigos..."
 #: src/screens/StarterPack/Wizard/index.tsx:205
 msgid "Finish"
 msgstr "Finalizar"
-
-#. Description of a feature flag (Edit posts)
-#: src/analytics/features/index.ts:170
-msgid "Fix a typo or add alt text in the first five minutes after posting."
-msgstr ""
 
 #: src/screens/Settings/AppIconSettings/useAppIconSets.ts:149
 msgctxt "Name of app icon variant"
@@ -7269,7 +7258,7 @@ msgstr ""
 msgid "GIF"
 msgstr "GIF"
 
-#: src/view/com/composer/Composer.tsx:2768
+#: src/view/com/composer/Composer.tsx:2772
 msgid "GIF uploaded"
 msgstr "GIF subido"
 
@@ -7405,8 +7394,8 @@ msgstr "Transmitir en vivo está actualmente deshabilitado para tu cuenta"
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:86
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:115
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:120
-#: src/screens/PostThread/components/PostViewCount.tsx:144
-#: src/screens/PostThread/components/PostViewCount.tsx:149
+#: src/screens/PostThread/components/PostViewCount.tsx:172
+#: src/screens/PostThread/components/PostViewCount.tsx:177
 #: src/screens/Profile/components/GermButton.tsx:293
 #: src/screens/Profile/components/GermButton.tsx:298
 msgid "Got it"
@@ -7874,7 +7863,7 @@ msgstr "Si eliminas esta lista, no podrás recuperarla."
 msgid "If you have your own domain, you can use that as your handle. This lets you self-verify your identity. <0>Learn more here.</0>"
 msgstr "Si tienes tu propio dominio, puedes usarlo como tu nombre de usuario. Este permite auto-verificar tu identidad. <0>obtén más información</0>."
 
-#: src/screens/PostThread/components/PostViewCount.tsx:113
+#: src/screens/PostThread/components/PostViewCount.tsx:141
 msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
 msgstr ""
 
@@ -8166,7 +8155,7 @@ msgstr "Presentamos la búsqueda de amigos a través de contactos"
 msgid "Introducing group chats"
 msgstr "Presentamos los chats de grupo"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:46
 msgid "Introducing post editing"
 msgstr ""
 
@@ -8320,7 +8309,7 @@ msgid "It's just you right now! Add more people to your starter pack by searchin
 msgstr "¡Solo estás tú por ahora! Agrega más personas a tu paquete de inicio buscando arriba."
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:2704
+#: src/view/com/composer/Composer.tsx:2708
 msgid "Job ID: {0}"
 msgstr "Tarea ID: {0}"
 
@@ -8364,8 +8353,8 @@ msgstr ""
 msgid "Journalism"
 msgstr "Periodismo"
 
-#: src/view/com/composer/Composer.tsx:1614
-#: src/view/com/composer/Composer.tsx:1629
+#: src/view/com/composer/Composer.tsx:1618
+#: src/view/com/composer/Composer.tsx:1633
 #: src/view/com/composer/drafts/DraftsButton.tsx:126
 msgid "Keep editing"
 msgstr "Seguir editando"
@@ -8443,7 +8432,7 @@ msgstr ""
 msgid "Language"
 msgstr "Idioma"
 
-#: src/screens/Post/PostEditHistory.tsx:230
+#: src/screens/Post/PostEditHistory.tsx:215
 msgid "Language changed"
 msgstr ""
 
@@ -10434,11 +10423,11 @@ msgstr "Uno de los destinatarios seleccionados no permite chats de grupo."
 msgid "One of the selected recipients has blocked you and cannot be messaged."
 msgstr "Uno de los destinatarios seleccionados te ha bloqueado y no se le puede enviar mensajes."
 
-#: src/view/com/composer/Composer.tsx:1003
+#: src/view/com/composer/Composer.tsx:1004
 msgid "One or more GIFs is missing alt text."
 msgstr "Falta el texto alternativo en uno o más GIF."
 
-#: src/view/com/composer/Composer.tsx:1000
+#: src/view/com/composer/Composer.tsx:1001
 msgid "One or more images is missing alt text."
 msgstr "Falta el texto alternativo en una o varias imágenes."
 
@@ -10450,11 +10439,11 @@ msgstr "Uno o más de los archivos seleccionados no son compatibles."
 msgid "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 msgstr "Uno o más de los archivos seleccionados son demasiado grandes. El tamaño máximo es de {VIDEO_MAX_SIZE_MB} MB."
 
-#: src/view/com/composer/Composer.tsx:802
+#: src/view/com/composer/Composer.tsx:803
 msgid "One or more posts are too long to save as a draft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {The maximum number of characters is # character.} other {The maximum number of characters is # characters.}}"
 msgstr "Una o más publicaciones son demasiado largas para guardarse como borrador. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {El número máximo de caracteres es #.} other {El número máximo de caracteres es #.}}"
 
-#: src/view/com/composer/Composer.tsx:1010
+#: src/view/com/composer/Composer.tsx:1011
 msgid "One or more videos is missing alt text."
 msgstr "Falta el texto alternativo en uno o más videos."
 
@@ -10471,7 +10460,7 @@ msgstr "Solo {0} puede responder."
 #. placeholder {0}: result.accepted.length
 #. placeholder {1}: next.length
 #. placeholder {2}: next.length
-#: src/view/com/composer/Composer.tsx:236
+#: src/view/com/composer/Composer.tsx:237
 msgid "Only {0} of {1} {2, plural, one {image} other {images}} added; limit is {MAX_GALLERY_IMAGES}"
 msgstr "Solo se añadieron {0} de {1} {2, plural, one {imagen} other {imágenes}}; el límite es {MAX_GALLERY_IMAGES}"
 
@@ -10602,7 +10591,7 @@ msgid "Open drawer menu"
 msgstr "Abrir el menú lateral"
 
 #: src/screens/Messages/components/MessageComposer.tsx:268
-#: src/view/com/composer/Composer.tsx:2331
+#: src/view/com/composer/Composer.tsx:2335
 msgid "Open emoji picker"
 msgstr "Abrir el selector de emojis"
 
@@ -10701,8 +10690,8 @@ msgstr "Abrir"
 msgid "Open photo gallery"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:170
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:174
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:200
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:204
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:51
 msgid "Open post"
 msgstr ""
@@ -10897,8 +10886,8 @@ msgstr "Abre este borrador en el editor"
 msgid "Opens this profile"
 msgstr "Abre este perfil"
 
-#: src/screens/Post/PostEditHistory.tsx:70
-msgid "Opens your beta features settings"
+#: src/screens/PostThread/components/PostViewCount.tsx:109
+msgid "Opens view count information and settings"
 msgstr ""
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
@@ -10949,7 +10938,7 @@ msgstr "O, continúa con otra cuenta."
 msgid "Or, sign in to one of your other accounts."
 msgstr "O inicia sesión con una de tus otras cuentas."
 
-#: src/screens/Post/PostEditHistory.tsx:96
+#: src/screens/Post/PostEditHistory.tsx:81
 msgid "Original"
 msgstr ""
 
@@ -11493,12 +11482,12 @@ msgstr ""
 msgid "Post"
 msgstr "Publicar"
 
-#: src/view/com/composer/Composer.tsx:1973
+#: src/view/com/composer/Composer.tsx:1977
 msgctxt "action"
 msgid "Post"
 msgstr "Publicar"
 
-#: src/screens/PostThread/index.tsx:578
+#: src/screens/PostThread/index.tsx:587
 msgctxt "description"
 msgid "Post"
 msgstr "Publicar"
@@ -11525,12 +11514,12 @@ msgctxt "notifications tab"
 msgid "Post alerts"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1971
+#: src/view/com/composer/Composer.tsx:1975
 msgctxt "action"
 msgid "Post All"
 msgstr "Publicar Todo"
 
-#: src/view/com/composer/Composer.tsx:1628
+#: src/view/com/composer/Composer.tsx:1632
 msgid "Post anyway"
 msgstr "Publicar de todas formas"
 
@@ -11608,7 +11597,7 @@ msgstr "Selección del idioma de la publicación"
 msgid "Post link"
 msgstr "Publicar enlace"
 
-#: src/screens/Post/PostEditHistory.tsx:84
+#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/PostThread/components/ThreadError.tsx:33
 #: src/screens/PostThread/components/ThreadItemPostTombstone.tsx:25
 msgid "Post not found"
@@ -11628,7 +11617,7 @@ msgstr ""
 msgid "Post type"
 msgstr "Tipo de publicación"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:183
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:213
 msgid "Post unavailable"
 msgstr ""
 
@@ -11637,7 +11626,7 @@ msgctxt "toast"
 msgid "Post unpinned"
 msgstr "Publicación desfijado"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:105
+#: src/screens/PostThread/components/PostViewCount.tsx:133
 msgid "Post view count"
 msgstr ""
 
@@ -11648,6 +11637,10 @@ msgstr ""
 
 #: src/components/Post/Embed/index.tsx:442
 msgid "Post was edited after being quoted"
+msgstr ""
+
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:182
+msgid "Post was edited after you reported it"
 msgstr ""
 
 #: src/components/RichTextTag.tsx:61
@@ -11661,8 +11654,8 @@ msgstr ""
 
 #. placeholder {0}: i18n.date(POSTED_AT, { month: 'short', day: 'numeric', year: 'numeric', })
 #. placeholder {0}: i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:157
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:187
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:217
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:35
 msgid "Posted {0}"
 msgstr ""
@@ -11740,7 +11733,7 @@ msgstr ""
 msgid "Previous appeal resolved"
 msgstr ""
 
-#: src/screens/Post/PostEditHistory.tsx:100
+#: src/screens/Post/PostEditHistory.tsx:85
 msgid "Previous edit"
 msgstr ""
 
@@ -11790,11 +11783,11 @@ msgstr "Política de privacidad"
 msgid "Privacy violation of a minor"
 msgstr "Violación de la privacidad de un menor"
 
-#: src/view/com/composer/Composer.tsx:2757
+#: src/view/com/composer/Composer.tsx:2761
 msgid "Processing GIF..."
 msgstr "Procesando GIF..."
 
-#: src/view/com/composer/Composer.tsx:2759
+#: src/view/com/composer/Composer.tsx:2763
 msgid "Processing video..."
 msgstr "Procesando video..."
 
@@ -11873,22 +11866,22 @@ msgid "Publication: {0}"
 msgstr ""
 
 #. Accessibility label for button to publish a single post
-#: src/view/com/composer/Composer.tsx:1957
+#: src/view/com/composer/Composer.tsx:1961
 msgid "Publish post"
 msgstr "Publicar la publicación"
 
 #. Accessibility label for button to publish multiple posts in a thread
-#: src/view/com/composer/Composer.tsx:1952
+#: src/view/com/composer/Composer.tsx:1956
 msgid "Publish posts"
 msgstr "Publicar las publicaciones"
 
 #. Accessibility label for button to publish multiple replies in a thread
-#: src/view/com/composer/Composer.tsx:1941
+#: src/view/com/composer/Composer.tsx:1945
 msgid "Publish replies"
 msgstr "Publicar las respuestas"
 
 #. Accessibility label for button to publish a single reply
-#: src/view/com/composer/Composer.tsx:1946
+#: src/view/com/composer/Composer.tsx:1950
 msgid "Publish reply"
 msgstr "Publicar la respuesta"
 
@@ -12536,11 +12529,11 @@ msgstr "Las respuestas en esta publicación estan deshabilitadas."
 
 #: src/components/dms/MessageContextMenu.tsx:181
 #: src/components/dms/MessageContextMenu.tsx:184
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:100
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:122
 msgid "Reply"
 msgstr "Responder"
 
-#: src/view/com/composer/Composer.tsx:1969
+#: src/view/com/composer/Composer.tsx:1973
 msgctxt "action"
 msgid "Reply"
 msgstr "Responder"
@@ -12573,7 +12566,7 @@ msgstr "Orden de las respuestas"
 msgid "Reply to {handle}"
 msgstr ""
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:99
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:121
 msgid "Reply to {parentName}"
 msgstr ""
 
@@ -13103,22 +13096,22 @@ msgstr "Guardar fecha de nacimiento"
 #: src/screens/SavedFeeds.tsx:130
 #: src/screens/SavedFeeds.tsx:322
 #: src/screens/SavedFeeds.tsx:328
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save changes"
 msgstr "Guardar cambios"
 
-#: src/view/com/composer/Composer.tsx:1581
+#: src/view/com/composer/Composer.tsx:1585
 #: src/view/com/composer/drafts/DraftsButton.tsx:89
 msgid "Save changes?"
 msgstr "¿Guardar cambios?"
 
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save draft"
 msgstr "Guardar borrador"
 
-#: src/view/com/composer/Composer.tsx:1583
+#: src/view/com/composer/Composer.tsx:1587
 #: src/view/com/composer/drafts/DraftsButton.tsx:91
 msgid "Save draft?"
 msgstr "¿Guardar borrador?"
@@ -13401,7 +13394,7 @@ msgstr "Ver las publicaciones sobre #{tag} de esta cuenta"
 
 #. Description of a feature flag (Post view counts)
 #: src/analytics/features/index.ts:154
-msgid "See how often your posts were seen."
+msgid "See how often your posts were seen. No one else can see this number and it can be disabled from your content and media settings."
 msgstr ""
 
 #: src/view/com/auth/SplashScreen.web.tsx:177
@@ -13435,8 +13428,8 @@ msgstr "Ver cuentas sugeridas"
 msgid "See this guide"
 msgstr "Ver esta guía"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:130
-#: src/screens/PostThread/components/PostViewCount.tsx:136
+#: src/screens/PostThread/components/PostViewCount.tsx:158
+#: src/screens/PostThread/components/PostViewCount.tsx:164
 #: src/screens/Settings/ContentAndMediaSettings.tsx:135
 #: src/screens/Settings/ContentAndMediaSettings.tsx:142
 msgid "See view counts on your posts"
@@ -14162,10 +14155,6 @@ msgstr ""
 msgid "Shows {0} notifications"
 msgstr ""
 
-#: src/screens/PostThread/components/PostViewCount.tsx:85
-msgid "Shows how view counts work"
-msgstr ""
-
 #: src/screens/PostThread/components/ThreadItemAnchor.tsx:645
 msgid "Shows information about when this post was created"
 msgstr "Muestra información sobre la fecha de creación de esta publicación"
@@ -14308,7 +14297,7 @@ msgstr "Saltar"
 msgid "Skip contact sharing and continue to the app"
 msgstr "Omitir la compartición de contactos y continuar a la aplicación"
 
-#: src/view/com/composer/Composer.tsx:1626
+#: src/view/com/composer/Composer.tsx:1630
 msgid "Skip empty posts?"
 msgstr "¿Omitir publicaciones vacías?"
 
@@ -15263,7 +15252,7 @@ msgstr "Se ha alcanzado el límite de miembros."
 msgid "The moderation service is temporarily unavailable. Please try again later."
 msgstr "El servicio de moderación no está disponible temporalmente. Inténtalo de nuevo más tarde."
 
-#: src/screens/Post/PostEditHistory.tsx:85
+#: src/screens/Post/PostEditHistory.tsx:70
 msgid "The post may have been deleted."
 msgstr ""
 
@@ -15423,7 +15412,7 @@ msgstr "Hubo un problema al obtener tu información de servicio"
 msgid "There was an issue removing this feed. Please check your internet connection and try again."
 msgstr "Hubo un problema al eliminar este feed. Por favor, verifica tu conexión a internet e inténtalo de nuevo."
 
-#: src/screens/PostThread/components/PostViewCount.tsx:47
+#: src/screens/PostThread/components/PostViewCount.tsx:71
 #: src/screens/Settings/ContentAndMediaSettings.tsx:57
 msgid "There was an issue saving your preference. Please try again."
 msgstr ""
@@ -15833,8 +15822,8 @@ msgstr "Esta publicación fue eliminada por su autor"
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr "Esta publicación será ocultada de los feeds y hilos. Esto no se puede deshacer."
 
-#: src/view/com/composer/Composer.tsx:397
-#: src/view/com/composer/Composer.tsx:1197
+#: src/view/com/composer/Composer.tsx:398
+#: src/view/com/composer/Composer.tsx:1198
 msgid "This post's author has disabled quote posts."
 msgstr "El autor de esta publicación ha deshabilitado las citas."
 
@@ -16205,7 +16194,7 @@ msgstr "Crepúsculo"
 msgid "Two"
 msgstr ""
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:61
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
 msgstr ""
 
@@ -16217,7 +16206,7 @@ msgstr "Autenticación de doble factor (2FA)"
 msgid "Type:"
 msgstr "Tipo:"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:72
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
 msgstr ""
 
@@ -16567,7 +16556,7 @@ msgstr "Dado de baja de la lista"
 msgid "Unsupported clipboard content"
 msgstr "Contenido del portapapeles no admitido"
 
-#: src/view/com/composer/Composer.tsx:1718
+#: src/view/com/composer/Composer.tsx:1722
 msgid "Unsupported video type: {mimeType}"
 msgstr "Tipo de video no aceptado: {mimeType}"
 
@@ -16664,7 +16653,7 @@ msgstr "Subir desde tus archivos"
 msgid "Upload from Library"
 msgstr "Subir desde la biblioteca"
 
-#: src/view/com/composer/Composer.tsx:2750
+#: src/view/com/composer/Composer.tsx:2754
 msgid "Uploading GIF..."
 msgstr "Subiendo GIF..."
 
@@ -16678,7 +16667,7 @@ msgstr "Subiendo imágenes..."
 msgid "Uploading link thumbnail..."
 msgstr "Subiendo miniatura del enlace..."
 
-#: src/view/com/composer/Composer.tsx:2752
+#: src/view/com/composer/Composer.tsx:2756
 msgid "Uploading video..."
 msgstr "Subiendo video..."
 
@@ -16980,7 +16969,7 @@ msgstr "Video no encontrado."
 msgid "Video settings"
 msgstr "Configuración del video"
 
-#: src/view/com/composer/Composer.tsx:2770
+#: src/view/com/composer/Composer.tsx:2774
 msgid "Video uploaded"
 msgstr "Video subido"
 
@@ -16993,13 +16982,13 @@ msgstr "Video: {0}"
 msgid "Videos"
 msgstr "Videos"
 
-#: src/view/com/composer/Composer.tsx:504
-#: src/view/com/composer/Composer.tsx:636
+#: src/view/com/composer/Composer.tsx:505
+#: src/view/com/composer/Composer.tsx:637
 #: src/view/com/composer/SelectMediaButton.tsx:446
 msgid "Videos must be 10 minutes or less."
 msgstr "Los videos deben durar 10 minutos o menos."
 
-#: src/view/com/composer/Composer.tsx:1304
+#: src/view/com/composer/Composer.tsx:1307
 msgctxt "Action to view the post the user just created"
 msgid "View"
 msgstr "Ver"
@@ -17179,7 +17168,7 @@ msgstr ""
 msgid "View photo"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1299
+#: src/view/com/composer/Composer.tsx:1300
 msgid "View post"
 msgstr "Ver publicación"
 
@@ -17576,7 +17565,7 @@ msgstr "Lo sentimos, no se pudo completar tu búsqueda. Inténtalo de nuevo en u
 msgid "We're sorry, you cannot access this screen at this time."
 msgstr "Lo sentimos, no puedes acceder a esta pantalla en este momento."
 
-#: src/view/com/composer/Composer.tsx:1195
+#: src/view/com/composer/Composer.tsx:1196
 msgid "We're sorry! The post you are replying to has been deleted."
 msgstr "¡Lo sentimos! Se ha eliminado la publicación a la que estás respondiendo."
 
@@ -17668,7 +17657,7 @@ msgstr "qué hay de nuevo"
 
 #: src/features/editPost/EditPostComposer.tsx:360
 #: src/view/com/auth/SplashScreen.web.tsx:98
-#: src/view/com/composer/Composer.tsx:1682
+#: src/view/com/composer/Composer.tsx:1686
 #: src/view/com/feeds/ComposerPrompt.tsx:206
 msgid "What's up?"
 msgstr "¿Qué hay de nuevo?"
@@ -17794,7 +17783,7 @@ msgstr "¿Quieres bloquear a este usuario o salir de esta conversación?"
 msgid "Would you like to save this as a draft before viewing your drafts?"
 msgstr "¿Quieres guardarlo como borrador antes de ver tus borradores?"
 
-#: src/view/com/composer/Composer.tsx:1597
+#: src/view/com/composer/Composer.tsx:1601
 msgid "Would you like to save this as a draft to edit later?"
 msgstr "¿Quieres guardarlo como borrador para editarlo más tarde?"
 
@@ -17803,12 +17792,12 @@ msgstr "¿Quieres guardarlo como borrador para editarlo más tarde?"
 msgid "Write a post"
 msgstr "Escribe una publicación"
 
-#: src/view/com/composer/Composer.tsx:1780
+#: src/view/com/composer/Composer.tsx:1784
 msgid "Write post"
 msgstr "Escribe una publicación"
 
 #: src/screens/PostThread/components/ThreadComposePrompt.tsx:98
-#: src/view/com/composer/Composer.tsx:1680
+#: src/view/com/composer/Composer.tsx:1684
 msgid "Write your reply"
 msgstr "Escribe una respuesta"
 
@@ -17969,7 +17958,7 @@ msgstr ""
 
 #: src/lib/hooks/useNotificationHandler.ts:192
 msgid "You can choose whether chat notifications have sound in the chat settings within the app"
-msgstr "Puedes elegir si las notificaciones de chat tienen sonido en la configuración del chat dentro de la aplicación"
+msgstr ""
 
 #: src/screens/Messages/Settings.tsx:165
 #: src/screens/Messages/Settings.tsx:216
@@ -17990,11 +17979,11 @@ msgid "You can now sign in with your new password."
 msgstr "Ahora puedes iniciar sesión con tu nueva contraseña."
 
 #. Toast shown when the user tries to add more images but the post gallery is already at the cap
-#: src/view/com/composer/Composer.tsx:223
+#: src/view/com/composer/Composer.tsx:224
 msgid "You can only add up to {MAX_GALLERY_IMAGES, plural, other {# images}} per post"
 msgstr "Solo puedes añadir hasta {MAX_GALLERY_IMAGES, plural, one {# imagen} other {# imágenes}} por publicación"
 
-#: src/view/com/composer/Composer.tsx:1602
+#: src/view/com/composer/Composer.tsx:1606
 msgid "You can only save drafts up to 1000 characters."
 msgstr "Solo puedes guardar borradores de hasta 1000 caracteres."
 
@@ -18064,6 +18053,10 @@ msgstr "No tienes ningún feed fijado."
 #: src/screens/SavedFeeds.tsx:398
 msgid "You don't have any saved feeds."
 msgstr "No tienes ningún feed guardado."
+
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:180
+msgid "You edited this post after it was reported"
+msgstr ""
 
 #: src/components/contacts/screens/ViewMatches.tsx:320
 msgid "You got here first"
@@ -18143,7 +18136,7 @@ msgstr "Has verificado tu dirección de correo electrónico correctamente. Puede
 msgid "You have temporarily reached the limit for video uploads. Please try again later."
 msgstr "Has alcanzado temporalmente el límite de carga de videos. Inténtalo de nuevo más tarde."
 
-#: src/view/com/composer/Composer.tsx:1592
+#: src/view/com/composer/Composer.tsx:1596
 msgid "You have unsaved changes to this draft, would you like to save them?"
 msgstr "Tienes cambios sin guardar en este borrador, ¿quieres guardarlos?"
 
@@ -18415,7 +18408,7 @@ msgstr "Has llegado al final del contenido activo."
 msgid "You've reached the end of your feed! Find some more accounts to follow."
 msgstr "¡Has llegado al fin de tu feed! Encuentra más cuentas para seguir."
 
-#: src/view/com/composer/Composer.tsx:789
+#: src/view/com/composer/Composer.tsx:790
 msgid "You've reached the maximum number of drafts"
 msgstr "Has alcanzado el número máximo de borradores"
 
@@ -18708,7 +18701,7 @@ msgstr ""
 msgid "Your post was restored"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1295
+#: src/view/com/composer/Composer.tsx:1296
 msgid "Your post was sent"
 msgstr "Tu publicación fue enviada"
 
@@ -18716,7 +18709,7 @@ msgstr "Tu publicación fue enviada"
 msgid "Your post will stay as it was."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1292
+#: src/view/com/composer/Composer.tsx:1293
 msgid "Your posts were sent"
 msgstr "Tus publicaciones fueron enviadas"
 
@@ -18749,7 +18742,7 @@ msgstr ""
 msgid "Your removed post has been restored"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1294
+#: src/view/com/composer/Composer.tsx:1295
 msgid "Your reply was sent"
 msgstr "Tu respuesta fue enviada"
 
@@ -18788,7 +18781,7 @@ msgstr ""
 msgid "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1627
+#: src/view/com/composer/Composer.tsx:1631
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 msgstr "Tu hilo tiene publicaciones vacías que se omitirán. Las publicaciones restantes se publicarán como un hilo."
 

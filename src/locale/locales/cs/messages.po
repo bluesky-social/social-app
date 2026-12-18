@@ -8,7 +8,7 @@ msgstr ""
 "Language: cs\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-10 18:19\n"
+"PO-Revision-Date: 2026-12-18 09:21\n"
 "Last-Translator: \n"
 "Language-Team: Czech\n"
 "Plural-Forms: nplurals=4; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 3;\n"
@@ -23,7 +23,7 @@ msgid "Your account may already be suspended or at risk of suspension. See your 
 msgstr "Váš účet může být pozastaven nebo mu hrozí pozastavení. Podrobnosti najdete ve svých oznámeních."
 
 #. placeholder {0}: record.text
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:105
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:127
 msgid "“{0}”"
 msgstr "„{0}“"
 
@@ -110,7 +110,7 @@ msgstr "(citovaný příspěvek)"
 #. placeholder {0}: poll.totalVotes
 #: src/features/polls/PollCard.tsx:152
 msgid "{0, plural, one {{formattedVotes} vote} other {{formattedVotes} votes}}"
-msgstr ""
+msgstr "{0, plural, one {{formattedVotes} hlas} few {{formattedVotes} hlasy} many {{formattedVotes} hlasů} other {{formattedVotes} hlasů}}"
 
 #. placeholder {0}: labels.length
 #: src/components/moderation/LabelsOnMe.tsx:57
@@ -130,7 +130,7 @@ msgstr "{0, plural, one {# sledující na Bluesky} few {# sledující na Bluesky
 #. placeholder {0}: knownFollowers.count
 #: src/screens/Atmosphere/components/AppCard/AppKnownFollowers.tsx:49
 msgid "{0, plural, one {# follower you know} other {# followers you know}}"
-msgstr "{0, plural, one {# sledující, kterého znáte} few {# sledující, které znáte} many {# sledujících, které znáte} other {# sledujících, které znáte}}"
+msgstr ""
 
 #. placeholder {0}: profile.followersCount ?? 0
 #: src/screens/Profile/ProfileFollowers.tsx:33
@@ -221,7 +221,7 @@ msgstr "{0, plural, one {# nepřečtená položka} few {# nepřečtené položky
 #. placeholder {0}: Math.floor(count / 10) * 10
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:228
 msgid "{0, plural, one {#+ app in the Atmosphere} other {#+ apps in the Atmosphere}}"
-msgstr "{0, plural, one {#+ aplikace v Atmosphere} few {#+ aplikace v Atmosphere} many {#+ aplikací v Atmosphere} other {#+ aplikací v Atmosphere}}"
+msgstr ""
 
 #. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
 #. placeholder {0}: view.readingTime
@@ -577,19 +577,19 @@ msgstr "{actor} a {secondActor} se přihlásili k odběru publikace"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:65
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
-msgstr "{actor} a <0>{others, plural, one {# další repostoval} few {# další repostovali} many {# dalších repotovalo} other {# dalších repostovalo}}</0> váš příspěvek"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:103
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
-msgstr "{actor} a <0>{others, plural, one {# další} few {# další} many {# dalších} other {# dalších}}</0> se přihlásili k odběru publikace"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:145
 msgid "{actor} is live"
-msgstr "{actor} vysílá živě"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:138
 msgid "{actor} is live · <0>{count, plural, one {# livestream} other {# livestreams}}</0>"
-msgstr "{actor} vysílá živě · <0>{count, plural, one {# živé vysílání} few {# živá vysílání} many {# živých vysílání} other {# živých vysílání}}</0>"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:125
 msgid "{actor} posted <0>{count, plural, one {# gallery} other {# galleries}}</0>"
@@ -625,21 +625,21 @@ msgstr "{actor} se přihlásil k odběru publikace"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:156
 msgid "{actor} was live"
-msgstr "{actor} vysílal/a živě"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:149
 msgid "{actor} was live <0>{count, plural, one {# time} other {# times}}</0>"
-msgstr "{actor} vysílal/a živě <0>{count, plural, one {# krát} few {# krát} many {# krát} other {# krát}}</0>"
+msgstr ""
 
 #. Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:50
 msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
-msgstr "{actor}, {secondActor} a <0>{others, plural, one {# další doporučil} few {# další doporučili} many {# dalších doporučilo} other {# dalších doporučilo}}</0> článek"
+msgstr ""
 
 #. Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:88
 msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
-msgstr "{actor}, {secondActor} a <0>{others, plural, one {# další se přihlásili} few {# další se přihlásili} many {# dalších se přihlásilo} other {# dalších se přihlásilo}}</0> k odběru publikace"
+msgstr ""
 
 #: src/screens/Moderation/index.tsx:178
 msgid "{badge, plural, one {# update} other {# updates}}"
@@ -663,7 +663,7 @@ msgstr "{count, plural, one {# účet} few {# účty} many {# účtů} other {# 
 #. How many apps are in the Atmosphere apps catalog.
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:221
 msgid "{count, plural, one {# app in the Atmosphere} other {# apps in the Atmosphere}}"
-msgstr "{count, plural, one {# aplikace v Atmosphere} few {# aplikace v Atmosphere} many {# aplikací v Atmosphere} other {# aplikací v Atmosphere}}"
+msgstr ""
 
 #: src/components/dms/SystemMessageGroup.tsx:38
 msgid "{count, plural, one {# chat update} other {# chat updates}}"
@@ -692,24 +692,24 @@ msgid "{count, plural, one {# unread item} other {# unread items}}"
 msgstr "{count, plural, one {# nepřečtená položka} few {# nepřečtené položky} many {# nepřečtených položek} other {# nepřečtených položek}}"
 
 #. Post view count.
-#: src/screens/PostThread/components/PostViewCount.tsx:81
+#: src/screens/PostThread/components/PostViewCount.tsx:105
 msgid "{count, plural, one {# view} other {# views}}"
 msgstr "{count, plural, one {# zobrazení} few {# zobrazení} many {# zobrazení} other {# zobrazení}}"
 
 #. Below a list of someone’s articles, opens the rest of them.
 #: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:203
 msgid "{count, plural, one {+# more article} other {+# more articles}}"
-msgstr "{count, plural, one {+# další článek} few {+# další články} many {+# dalších článků} other {+# dalších článků}}"
+msgstr ""
 
 #. Below a list of someone’s photo galleries, opens the rest of them.
 #: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:210
 msgid "{count, plural, one {+# more gallery} other {+# more galleries}}"
-msgstr "{count, plural, one {+# další galerie} few {+# další galerie} many {+# dalších galerií} other {+# dalších galerií}}"
+msgstr ""
 
 #. Below a list of publications someone subscribed to, opens the rest of them.
 #: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:218
 msgid "{count, plural, one {+# more publication} other {+# more publications}}"
-msgstr "{count, plural, one {+# další publikace} few {+# další publikace} many {+# dalších publikací} other {+# dalších publikací}}"
+msgstr ""
 
 #: src/features/profileLinks/components/ProfileLinks.tsx:363
 msgid "{count, plural, one {Show # more link} other {Show # more links}}"
@@ -730,7 +730,7 @@ msgstr "{date} v {time}"
 
 #: src/features/polls/PollCard.tsx:191
 msgid "{daysLeft, plural, one {# day left} other {# days left}}"
-msgstr ""
+msgstr "{daysLeft, plural, one {Zbývá # den} few {Zbývají # dny} many {Zbývá # dní} other {Zbývá # dní}}"
 
 #: src/features/editPost/EditPostMenuItem.tsx:66
 msgid "{daysLeft, plural, one {You can edit posts in # day} other {You can edit posts in # days}}"
@@ -818,7 +818,7 @@ msgstr "{hours, plural, one {# hodina} few {# hodiny} many {# hodin} other {# ho
 
 #: src/features/polls/PollCard.tsx:194
 msgid "{hoursLeft, plural, one {# hour left} other {# hours left}}"
-msgstr ""
+msgstr "{hoursLeft, plural, one {zbývá # hodina} few {zbývají # hodiny} many {zbývá # hodin} other {zbývá # hodin}}"
 
 #. Badge indicating post count in a thread, e.g., the 3rd post of 5 total is '3/5'
 #: src/screens/PostThread/components/ThreadItemPostNumber.tsx:145
@@ -883,7 +883,7 @@ msgstr "{likeCount, plural, one {{count} doporučení} few {{count} doporučení
 
 #. Accessibility label for a like count on a card.
 #: src/screens/Atmosphere/activity/components/CardStats.tsx:31
-#: src/screens/Post/PostEditHistory.tsx:292
+#: src/screens/Post/PostEditHistory.tsx:277
 msgid "{likeCount, plural, one {# like} other {# likes}}"
 msgstr "{likeCount, plural, one {# označení To se mi líbí} few {# označení To se mi líbí} many {# označení To se mi líbí} other {# označení To se mi líbí}}"
 
@@ -1107,11 +1107,11 @@ msgstr "{replierDisplayName} odpověděl/a uživateli {originalName}"
 msgid "{replierDisplayName} replied to you"
 msgstr "{replierDisplayName} vám odpověděl/a"
 
-#: src/screens/Post/PostEditHistory.tsx:280
+#: src/screens/Post/PostEditHistory.tsx:265
 msgid "{replyCount, plural, one {# reply} other {# replies}}"
 msgstr "{replyCount, plural, one {# odpověď} few {# odpovědi} many {# odpovědí} other {# odpovědí}}"
 
-#: src/screens/Post/PostEditHistory.tsx:286
+#: src/screens/Post/PostEditHistory.tsx:271
 msgid "{repostCount, plural, one {# repost} other {# reposts}}"
 msgstr "{repostCount, plural, one {# repost} few {# reposty} many {# repostů} other {# repostů}}"
 
@@ -1134,7 +1134,7 @@ msgstr "Služba {serviceName} odstranila váš obsah za porušení našich <0>po
 #. placeholder {1}: formatCount(i18n, subscriberCount)
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:99
 msgid "{subscriberCount, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr "{subscriberCount, plural, one {{0} odběratel} few {{1} odběratelé} many {{1} odběratelů} other {{1} odběratelů}}"
+msgstr ""
 
 #. When and on which app the activity happened, e.g. "6h ago on pckt". {timeElapsed} is already translated. The app name includes its icon. You can reorder the time and app name, e.g. "<0>{appName}</0>で{timeElapsed}".
 #: src/screens/Atmosphere/activity/components/ActivityHeader.tsx:68
@@ -1341,7 +1341,7 @@ msgstr "<0>{0}</0> {1, plural, one {uložení} few {uložení} many {uložení} 
 
 #. Post view count. The number is bold and may use compact notation, such as 1.8K.
 #. placeholder {0}: formatCount(count)
-#: src/screens/PostThread/components/PostViewCount.tsx:91
+#: src/screens/PostThread/components/PostViewCount.tsx:117
 msgid "<0>{0}</0> {count, plural, one {view} other {views}}"
 msgstr "<0>{0}</0> {count, plural, one {zobrazení} few {zobrazení} many {zobrazení} other {zobrazení}}"
 
@@ -1810,11 +1810,11 @@ msgstr "Přidat alternativní text (volitelně)"
 msgid "Add another account"
 msgstr "Přidat jiný účet"
 
-#: src/view/com/composer/Composer.tsx:1681
+#: src/view/com/composer/Composer.tsx:1685
 msgid "Add another post"
 msgstr "Přidat další příspěvek"
 
-#: src/view/com/composer/Composer.tsx:2354
+#: src/view/com/composer/Composer.tsx:2358
 msgid "Add another post to thread"
 msgstr "Přidat další příspěvek do vlákna"
 
@@ -2214,7 +2214,7 @@ msgstr "Alternativní text"
 msgid "Alt text describes images for blind and low-vision users, and helps give context to everyone."
 msgstr "Alternativní text popisuje obrázky pro nevidomé a slabozraké uživatele a pomáhá poskytovat kontext každému."
 
-#: src/screens/Post/PostEditHistory.tsx:223
+#: src/screens/Post/PostEditHistory.tsx:208
 msgid "ALT text edited"
 msgstr "ALT text upraven"
 
@@ -2309,9 +2309,9 @@ msgstr "Při nahrávání videa došlo k chybě. Zkontrolujte prosím připojen�
 msgid "An error occurred. {0}"
 msgstr "Došlo k chybě. {0}"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:108
+#: src/screens/PostThread/components/PostViewCount.tsx:136
 msgid "An estimate of how many times people saw your post on Bluesky. No one else can see this number."
-msgstr ""
+msgstr "Odhad, kolikrát lidé viděli váš příspěvek na Bluesky. Nikdo jiný toto číslo nevidí."
 
 #: src/components/contacts/components/HeroImage.tsx:28
 #: src/components/dialogs/nuxs/FindContactsAnnouncement.tsx:79
@@ -2665,7 +2665,7 @@ msgstr "Opravdu chcete odstranit tuto položku z vašich kanálů?"
 msgid "Are you sure you want to rescind your request to join {0}?"
 msgstr "Opravdu chcete odvolat svou žádost o připojení k {0}?"
 
-#: src/view/com/composer/Composer.tsx:1819
+#: src/view/com/composer/Composer.tsx:1823
 msgid "Are you sure you'd like to discard this post?"
 msgstr "Opravdu chcete zrušit tento příspěvek?"
 
@@ -2943,7 +2943,6 @@ msgid "Beta Feature"
 msgstr "Funkce beta verze"
 
 #: src/Navigation.tsx:495
-#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
 #: src/screens/Settings/Settings.tsx:269
 #: src/screens/Settings/Settings.tsx:272
@@ -3285,14 +3284,14 @@ msgstr "Od {0}"
 #: src/components/atmosphere/StandardSite/Document.tsx:395
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:156
 msgid "by {authorLink}"
-msgstr "od {authorLink}"
+msgstr ""
 
 #. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
 #. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
 #: src/components/atmosphere/StandardSite/Document.tsx:391
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:152
 msgid "by {authorLink} on {appName}"
-msgstr "od {authorLink} na {appName}"
+msgstr ""
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:88
 msgid "By {authorName}"
@@ -3301,13 +3300,13 @@ msgstr "Od {authorName}"
 #. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:259
 msgid "by {handleLink}"
-msgstr "od {handleLink}"
+msgstr ""
 
 #. Under the name of a publication: who writes it and the app it is on, e.g. "by @alice.com on Leaflet". The handle links to their profile, and the app name includes its icon.
 #. placeholder {0}: provider.name
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:252
 msgid "by {handleLink} on <0>{0}</0>"
-msgstr "od {handleLink} na <0>{0}</0>"
+msgstr ""
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:54
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:61
@@ -3331,7 +3330,7 @@ msgstr "Od <0>{0}</0>"
 #. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:84
 msgid "by <0>{handle}</0>"
-msgstr "od <0>{handle}</0>"
+msgstr ""
 
 #. The group chat creator, in the format 'By {displayName}'.
 #: src/components/dms/ChatInvite/Card.tsx:86
@@ -3424,8 +3423,8 @@ msgstr "Je vyžadován přístup ke kameře"
 #: src/screens/Settings/Settings.tsx:330
 #: src/screens/Takendown.tsx:103
 #: src/screens/Takendown.tsx:106
-#: src/view/com/composer/Composer.tsx:1897
-#: src/view/com/composer/Composer.tsx:1908
+#: src/view/com/composer/Composer.tsx:1901
+#: src/view/com/composer/Composer.tsx:1912
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:44
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:53
 #: src/view/shell/desktop/LeftNav.tsx:267
@@ -3461,7 +3460,7 @@ msgstr "Zruší přihlašování, abyste si mohli zkontrolovat uživatelské jm�
 #: src/components/PostControls/index.tsx:152
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:69
 #: src/state/shell/composer/index.tsx:145
-#: src/view/com/composer/Composer.tsx:408
+#: src/view/com/composer/Composer.tsx:409
 msgid "Cannot interact with a blocked user"
 msgstr "Nelze komunikovat s blokovaným uživatelem"
 
@@ -3643,11 +3642,11 @@ msgstr "Konverzace uzamknuta"
 
 #: src/lib/hooks/useNotificationHandler.ts:204
 msgid "Chat messages - silent"
-msgstr "Zprávy v konverzaci - tiché"
+msgstr ""
 
 #: src/lib/hooks/useNotificationHandler.ts:195
 msgid "Chat messages - sound"
-msgstr "Zprávy v konverzaci - zvuk"
+msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:206
 msgctxt "toast"
@@ -3947,7 +3946,7 @@ msgstr "Klikněte pro opakování neúspěšné zprávy"
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:165
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:173
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:140
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:78
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:79
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:179
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:188
 #: src/components/dialogs/nuxs/LiveNowBetaDialog.tsx:192
@@ -3988,7 +3987,7 @@ msgid "Close"
 msgstr "Zavřít"
 
 #: src/components/Dialog/index.web.tsx:157
-#: src/components/Dialog/index.web.tsx:377
+#: src/components/Dialog/index.web.tsx:378
 msgid "Close active dialog"
 msgstr "Zavřít aktivní dialogové okno"
 
@@ -4038,11 +4037,11 @@ msgstr "Zavřít nabídku"
 #: src/features/polls/PollCard.tsx:169
 #: src/features/polls/PollCard.tsx:179
 msgid "Close poll"
-msgstr ""
+msgstr "Zavřít anketu"
 
 #: src/features/polls/PollCard.tsx:177
 msgid "Close poll?"
-msgstr ""
+msgstr "Zavřít anketu?"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:171
 msgid "Close scanner"
@@ -4068,7 +4067,7 @@ msgstr "Zavřít uvítací okno"
 msgid "Closes password update alert"
 msgstr "Zavře upozornění o aktualizaci hesla"
 
-#: src/view/com/composer/Composer.tsx:1906
+#: src/view/com/composer/Composer.tsx:1910
 msgid "Closes post composer and discards post draft"
 msgstr "Zavře editor příspěvku a zahodí koncept příspěvku"
 
@@ -4131,7 +4130,7 @@ msgid "Compose new post"
 msgstr "Vytvořit nový příspěvek"
 
 #. placeholder {0}: MAX_GRAPHEME_LENGTH || 0
-#: src/view/com/composer/Composer.tsx:1781
+#: src/view/com/composer/Composer.tsx:1785
 msgid "Compose posts up to {0, plural, other {# characters}} in length"
 msgstr "Napiš příspěvky dlouhé až {0, plural, one {# znak} few {# znaky} many {# znaků}other {# znaků}}"
 
@@ -4139,11 +4138,11 @@ msgstr "Napiš příspěvky dlouhé až {0, plural, one {# znak} few {# znaky} m
 msgid "Compose reply"
 msgstr "Napište odpověď"
 
-#: src/view/com/composer/Composer.tsx:2743
+#: src/view/com/composer/Composer.tsx:2747
 msgid "Compressing GIF..."
 msgstr "Komprese GIF..."
 
-#: src/view/com/composer/Composer.tsx:2745
+#: src/view/com/composer/Composer.tsx:2749
 msgid "Compressing video..."
 msgstr "Komprese videa..."
 
@@ -4229,7 +4228,7 @@ msgstr "Kontakty odstraněny"
 msgid "Content"
 msgstr "Obsah"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:118
+#: src/screens/PostThread/components/PostViewCount.tsx:146
 #: src/screens/Settings/ContentAndMediaSettings.tsx:82
 #: src/screens/Settings/Settings.tsx:227
 #: src/screens/Settings/Settings.tsx:230
@@ -4414,7 +4413,7 @@ msgstr "Kopírovat"
 
 #: src/components/RichTextTag.tsx:62
 msgid "Copy {display}"
-msgstr ""
+msgstr "Kopírovat {display}"
 
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:197
 msgid "Copy App Password"
@@ -4493,7 +4492,7 @@ msgstr "Kopírovat odkaz na Startovací balíček"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:200
 msgid "Copy livestream AT URI"
-msgstr "Kopírovat AT URI živého vysílání"
+msgstr ""
 
 #: src/components/dms/MessageContextMenu.tsx:197
 #: src/components/dms/MessageContextMenu.tsx:201
@@ -4655,7 +4654,7 @@ msgstr "Nepodařilo se načíst další účty, zkuste to znovu"
 msgid "Couldn’t load more posts. Try again"
 msgstr "Nepodařilo se načíst další příspěvky. Zkuste to znovu"
 
-#: src/view/com/composer/Composer.tsx:400
+#: src/view/com/composer/Composer.tsx:401
 msgid "Couldn’t load the post to quote"
 msgstr "Nepodařilo se načíst příspěvek k citování"
 
@@ -4875,7 +4874,7 @@ msgstr "Aktuální konverzace"
 msgid "Current status:"
 msgstr "Aktuální stav:"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:153
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:175
 msgid "Current version of post"
 msgstr "Aktuální verze příspěvku"
 
@@ -5031,7 +5030,7 @@ msgstr "Smazat můj účet"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:840
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:842
-#: src/view/com/composer/Composer.tsx:1793
+#: src/view/com/composer/Composer.tsx:1797
 msgid "Delete post"
 msgstr "Smazat příspěvek"
 
@@ -5206,9 +5205,9 @@ msgstr "Neaktivní"
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:102
 #: src/features/editPost/EditPostComposer.tsx:445
 #: src/screens/Profile/Header/EditProfileDialog.tsx:102
-#: src/view/com/composer/Composer.tsx:1571
-#: src/view/com/composer/Composer.tsx:1616
-#: src/view/com/composer/Composer.tsx:1826
+#: src/view/com/composer/Composer.tsx:1575
+#: src/view/com/composer/Composer.tsx:1620
+#: src/view/com/composer/Composer.tsx:1830
 #: src/view/com/composer/drafts/DraftItem.tsx:243
 #: src/view/com/composer/drafts/DraftsButton.tsx:128
 msgid "Discard"
@@ -5220,14 +5219,14 @@ msgstr "Zahodit"
 msgid "Discard changes?"
 msgstr "Zahodit změny?"
 
-#: src/view/com/composer/Composer.tsx:1569
+#: src/view/com/composer/Composer.tsx:1573
 #: src/view/com/composer/drafts/DraftItem.tsx:240
 #: src/view/com/composer/drafts/DraftsButton.tsx:94
 msgid "Discard draft?"
 msgstr "Zahodit koncept?"
 
-#: src/view/com/composer/Composer.tsx:1586
-#: src/view/com/composer/Composer.tsx:1818
+#: src/view/com/composer/Composer.tsx:1590
+#: src/view/com/composer/Composer.tsx:1822
 msgid "Discard post?"
 msgstr "Zahodit příspěvek?"
 
@@ -5270,7 +5269,7 @@ msgstr "Odmítnout"
 msgid "Dismiss banner"
 msgstr "Odmítnout banner"
 
-#: src/view/com/composer/Composer.tsx:2685
+#: src/view/com/composer/Composer.tsx:2689
 msgid "Dismiss error"
 msgstr "Odmítnout chybu"
 
@@ -5543,7 +5542,7 @@ msgstr "Upravit kanály"
 msgid "Edit group name"
 msgstr "Upravit název skupiny"
 
-#: src/screens/Post/PostEditHistory.tsx:64
+#: src/screens/Post/PostEditHistory.tsx:59
 msgid "Edit history"
 msgstr "Upravit historii"
 
@@ -5638,14 +5637,9 @@ msgstr "Upravit text příspěvku"
 msgid "Edit post, {0} left"
 msgstr "Upravit příspěvek, zbývá {0}"
 
-#. Name for a feature flag
-#: src/analytics/features/index.ts:164
-msgid "Edit posts"
-msgstr "Upravit příspěvky"
-
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:69
 msgid "Edit Posts"
-msgstr ""
+msgstr "Upravit příspěvky"
 
 #: src/screens/Profile/Header/EditProfileDialog.tsx:372
 #: src/screens/Profile/Header/EditProfileDialog.tsx:379
@@ -5693,7 +5687,7 @@ msgstr "Upravit svůj Startovací balíček"
 #: src/components/Post/Edited.tsx:41
 #: src/components/Post/Edited.tsx:56
 #: src/components/Post/Edited.tsx:102
-#: src/screens/Post/PostEditHistory.tsx:98
+#: src/screens/Post/PostEditHistory.tsx:83
 msgid "Edited"
 msgstr "Upraveno"
 
@@ -5861,11 +5855,11 @@ msgstr "Konec kanálu"
 #. Badge on a livestream thumbnail after the stream has ended. Keep it very short.
 #: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:170
 msgid "ENDED"
-msgstr "UKONČENO"
+msgstr ""
 
 #: src/features/polls/PollCard.tsx:163
 msgid "Ends voting now and shows the final results"
-msgstr ""
+msgstr "Ukončí hlasování nyní a zobrazí konečné výsledky"
 
 #: src/view/com/composer/videos/SubtitleDialog.tsx:200
 msgid "Ensure you have selected a language for each caption file."
@@ -5948,7 +5942,7 @@ msgstr "Zábava"
 msgid "Equal-height cards"
 msgstr "Karty se stejnou výškou"
 
-#: src/view/com/composer/Composer.tsx:2763
+#: src/view/com/composer/Composer.tsx:2767
 #: src/view/com/util/error/ErrorScreen.tsx:40
 msgid "Error"
 msgstr "Chyba"
@@ -6410,7 +6404,7 @@ msgstr "Nepodařilo se zrušit váš požadavek. Zkuste to prosím znovu."
 msgid "Failed to resolve location. Please try again."
 msgstr "Nepodařilo se zjistit polohu. Zkuste to prosím znovu."
 
-#: src/view/com/composer/Composer.tsx:791
+#: src/view/com/composer/Composer.tsx:792
 msgid "Failed to save draft"
 msgstr "Nepodařilo se uložit koncept"
 
@@ -6571,7 +6565,7 @@ msgid "Feed menu"
 msgstr "Nabídka kanálu"
 
 #. Name for a feature flag
-#: src/analytics/features/index.ts:183
+#: src/analytics/features/index.ts:167
 msgid "Feed rendering improvements"
 msgstr "Vylepšení vykreslování kanálů"
 
@@ -6616,7 +6610,7 @@ msgid "Feeds ✨"
 msgstr "Kanály ✨"
 
 #. Description of a feature flag (Feed rendering improvements)
-#: src/analytics/features/index.ts:189
+#: src/analytics/features/index.ts:173
 msgid "Feeds and lists keep only nearby posts in the page, so performance stays steady however far you scroll."
 msgstr "Kanály a seznamy udržují na stránce pouze blízké příspěvky, takže výkon zůstává stabilní, ať už scrollujete jakkoliv daleko."
 
@@ -6682,16 +6676,16 @@ msgstr "Filtry"
 
 #: src/features/polls/PollCard.tsx:157
 msgid "Final results"
-msgstr ""
+msgstr "Konečné výsledky"
 
 #: src/screens/Onboarding/StepFinished/index.tsx:341
 msgid "Finalizing"
 msgstr "Dokončování"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:84
 msgctxt "edit posts announcement"
 msgid "Finally"
-msgstr ""
+msgstr "Konečně"
 
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:146
 msgid "Finally!"
@@ -6776,11 +6770,6 @@ msgstr "Hledání přátel..."
 #: src/screens/StarterPack/Wizard/index.tsx:205
 msgid "Finish"
 msgstr "Dokončit"
-
-#. Description of a feature flag (Edit posts)
-#: src/analytics/features/index.ts:170
-msgid "Fix a typo or add alt text in the first five minutes after posting."
-msgstr "Opravte překlep nebo přidejte alternativní text během prvních pěti minut po publikování příspěvku."
 
 #: src/screens/Settings/AppIconSettings/useAppIconSets.ts:149
 msgctxt "Name of app icon variant"
@@ -7091,7 +7080,7 @@ msgstr "Od těchto lidí"
 #: src/components/atmosphere/StandardSite/Document.tsx:358
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:170
 msgid "From: <0>{0}</0>"
-msgstr "Od: <0>{0}</0>"
+msgstr ""
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:105
 msgid "Further violations of our Community Guidelines could lead to permanent suspension."
@@ -7261,7 +7250,7 @@ msgstr "Začínáme"
 
 #: src/features/appQrCard/index.tsx:203
 msgid "Get the Bluesky app"
-msgstr ""
+msgstr "Získejte aplikaci Bluesky"
 
 #: src/components/MediaPreview.tsx:188
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
@@ -7269,7 +7258,7 @@ msgstr ""
 msgid "GIF"
 msgstr "GIF"
 
-#: src/view/com/composer/Composer.tsx:2768
+#: src/view/com/composer/Composer.tsx:2772
 msgid "GIF uploaded"
 msgstr "GIF nahrán"
 
@@ -7405,8 +7394,8 @@ msgstr "Živé vysílání je pro váš účet aktuálně zakázáno"
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:86
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:115
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:120
-#: src/screens/PostThread/components/PostViewCount.tsx:144
-#: src/screens/PostThread/components/PostViewCount.tsx:149
+#: src/screens/PostThread/components/PostViewCount.tsx:172
+#: src/screens/PostThread/components/PostViewCount.tsx:177
 #: src/screens/Profile/components/GermButton.tsx:293
 #: src/screens/Profile/components/GermButton.tsx:298
 msgid "Got it"
@@ -7874,7 +7863,7 @@ msgstr "Pokud tento seznam smažete, nebudete jej moci obnovit."
 msgid "If you have your own domain, you can use that as your handle. This lets you self-verify your identity. <0>Learn more here.</0>"
 msgstr "Pokud máte vlastní doménu, můžete ji použít jako svoje uživatelské jméno. To vám umožní ověřit vaši identitu. <0>Zjistit více zde.</0>"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:113
+#: src/screens/PostThread/components/PostViewCount.tsx:141
 msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
 msgstr ""
 
@@ -8166,9 +8155,9 @@ msgstr "Představujeme hledání přátel přes kontakty"
 msgid "Introducing group chats"
 msgstr "Představujeme skupinové chaty"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:46
 msgid "Introducing post editing"
-msgstr ""
+msgstr "Představujeme úpravy příspěvků"
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:38
 msgid "Introducing saved posts AKA bookmarks"
@@ -8320,7 +8309,7 @@ msgid "It's just you right now! Add more people to your starter pack by searchin
 msgstr "Zatím jste tu jen vy! Přidejte do svého startovacího balíčku další lidi pomocí vyhledávání výše."
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:2704
+#: src/view/com/composer/Composer.tsx:2708
 msgid "Job ID: {0}"
 msgstr "ID úlohy: {0}"
 
@@ -8364,8 +8353,8 @@ msgstr "Připojil/a se {createdAt}"
 msgid "Journalism"
 msgstr "Žurnalistika"
 
-#: src/view/com/composer/Composer.tsx:1614
-#: src/view/com/composer/Composer.tsx:1629
+#: src/view/com/composer/Composer.tsx:1618
+#: src/view/com/composer/Composer.tsx:1633
 #: src/view/com/composer/drafts/DraftsButton.tsx:126
 msgid "Keep editing"
 msgstr "Pokračovat v úpravách"
@@ -8443,7 +8432,7 @@ msgstr "Rámeček na šířku"
 msgid "Language"
 msgstr "Jazyk"
 
-#: src/screens/Post/PostEditHistory.tsx:230
+#: src/screens/Post/PostEditHistory.tsx:215
 msgid "Language changed"
 msgstr "Jazyk změněn"
 
@@ -8628,7 +8617,7 @@ msgstr "zbývá."
 
 #: src/features/polls/PollCard.tsx:196
 msgid "Less than an hour left"
-msgstr ""
+msgstr "Zbývá méně než hodina"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:352
 msgid "Let me choose"
@@ -8971,7 +8960,7 @@ msgstr "Živé vysílání od {authorName}"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:184
 msgid "Livestream options"
-msgstr "Možnosti živého vysílání"
+msgstr ""
 
 #: src/screens/Search/Explore.tsx:84
 msgid "Load more"
@@ -10093,7 +10082,7 @@ msgstr "Nikdo nemůže posílat zprávy"
 
 #: src/features/polls/PollCard.tsx:178
 msgid "No one will be able to vote once it’s closed. Everyone will be able to see the final results."
-msgstr ""
+msgstr "Po uzavření už nikdo nebude moci hlasovat. Konečné výsledky uvidí všichni."
 
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:22
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:27
@@ -10390,7 +10379,7 @@ msgstr "Zapnuto"
 #: src/components/atmosphere/StandardSite/Document.tsx:399
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:160
 msgid "on {appName}"
-msgstr "na {appName}"
+msgstr ""
 
 #. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
 #. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
@@ -10402,7 +10391,7 @@ msgstr "na {appName}"
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:228
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:107
 msgid "on <0>{0}</0>"
-msgstr "na <0>{0}</0>"
+msgstr ""
 
 #: src/screens/Settings/components/AlgoVisibilityOptOut.tsx:43
 msgid "On Bluesky, this means your posts will only appear in the Discover feed to people who follow you. Other apps can choose to use this preference in their own algorithmic recommendations."
@@ -10434,11 +10423,11 @@ msgstr "Jeden z vybraných příjemců nepovoluje skupinové chaty."
 msgid "One of the selected recipients has blocked you and cannot be messaged."
 msgstr "Jeden z vybraných příjemců vás zablokoval a nelze mu zaslat zprávu."
 
-#: src/view/com/composer/Composer.tsx:1003
+#: src/view/com/composer/Composer.tsx:1004
 msgid "One or more GIFs is missing alt text."
 msgstr "U jednoho nebo více souborů GIF chybí alternativní text."
 
-#: src/view/com/composer/Composer.tsx:1000
+#: src/view/com/composer/Composer.tsx:1001
 msgid "One or more images is missing alt text."
 msgstr "U jednoho nebo více obrázků chybí alternativní text."
 
@@ -10450,11 +10439,11 @@ msgstr "Jeden nebo více vybraných souborů není podporován."
 msgid "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 msgstr "Jeden nebo více vybraných souborů je příliš velký. Maximální velikost je {VIDEO_MAX_SIZE_MB} MB."
 
-#: src/view/com/composer/Composer.tsx:802
+#: src/view/com/composer/Composer.tsx:803
 msgid "One or more posts are too long to save as a draft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {The maximum number of characters is # character.} other {The maximum number of characters is # characters.}}"
 msgstr "Jeden nebo více příspěvků je příliš dlouhých na uložení jako koncept. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {Maximální počet znaků je # znak.} few {Maximální počet znaků jsou # znaky.} many {Maximální počet znaků je # znaků.} other {Maximální počet znaků je # znaků.}}"
 
-#: src/view/com/composer/Composer.tsx:1010
+#: src/view/com/composer/Composer.tsx:1011
 msgid "One or more videos is missing alt text."
 msgstr "U jednoho nebo více videí chybí alternativní text."
 
@@ -10471,7 +10460,7 @@ msgstr "Odpovídat mohou pouze {0}."
 #. placeholder {0}: result.accepted.length
 #. placeholder {1}: next.length
 #. placeholder {2}: next.length
-#: src/view/com/composer/Composer.tsx:236
+#: src/view/com/composer/Composer.tsx:237
 msgid "Only {0} of {1} {2, plural, one {image} other {images}} added; limit is {MAX_GALLERY_IMAGES}"
 msgstr "Přidáno pouze {0} z {1} {2, plural, one {obrázku} few {obrázků} many {obrázků} other {obrázků}}; limit je {MAX_GALLERY_IMAGES}"
 
@@ -10602,7 +10591,7 @@ msgid "Open drawer menu"
 msgstr "Otevřít nabídku"
 
 #: src/screens/Messages/components/MessageComposer.tsx:268
-#: src/view/com/composer/Composer.tsx:2331
+#: src/view/com/composer/Composer.tsx:2335
 msgid "Open emoji picker"
 msgstr "Otevřít výběr emoji"
 
@@ -10673,7 +10662,7 @@ msgstr "Otevřít seznam"
 #. placeholder {0}: view.title
 #: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:41
 msgid "Open livestream: {0}"
-msgstr "Otevřít živé vysílání: {0}"
+msgstr ""
 
 #: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:169
 #: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:195
@@ -10701,8 +10690,8 @@ msgstr "Otevřít balíček"
 msgid "Open photo gallery"
 msgstr "Otevřít fotogalerii"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:170
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:174
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:200
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:204
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:51
 msgid "Open post"
 msgstr "Otevřít příspěvek"
@@ -10722,7 +10711,7 @@ msgstr "Otevřít profil"
 #: src/components/atmosphere/StandardSite/Document.tsx:328
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:178
 msgid "Open publication: {0}"
-msgstr "Otevřít publikaci: {0}"
+msgstr ""
 
 #: src/features/inviteFriends/components/ActionButtons.tsx:39
 msgid "Open QR code scanner"
@@ -10897,8 +10886,8 @@ msgstr "Otevře tento koncept v editoru příspěvků"
 msgid "Opens this profile"
 msgstr "Otevře tento profil"
 
-#: src/screens/Post/PostEditHistory.tsx:70
-msgid "Opens your beta features settings"
+#: src/screens/PostThread/components/PostViewCount.tsx:109
+msgid "Opens view count information and settings"
 msgstr ""
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
@@ -10949,7 +10938,7 @@ msgstr "Nebo pokračujte s jiným účtem."
 msgid "Or, sign in to one of your other accounts."
 msgstr "Nebo se přihlaste k jednomu ze svých dalších účtů."
 
-#: src/screens/Post/PostEditHistory.tsx:96
+#: src/screens/Post/PostEditHistory.tsx:81
 msgid "Original"
 msgstr "Originál"
 
@@ -11186,7 +11175,7 @@ msgstr "Fotografie"
 
 #: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:81
 msgid "Photo gallery"
-msgstr "Fotogalerie"
+msgstr ""
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:163
 msgid "Photo options"
@@ -11460,7 +11449,7 @@ msgstr "Politika"
 
 #: src/features/polls/PollCard.tsx:75
 msgid "Poll options"
-msgstr ""
+msgstr "Možnosti ankety"
 
 #. Recommendation reason: this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:110
@@ -11493,12 +11482,12 @@ msgstr "Rámečky na výšku, čtvercové a na šířku jako prosté potomky. O 
 msgid "Post"
 msgstr "Příspěvek"
 
-#: src/view/com/composer/Composer.tsx:1973
+#: src/view/com/composer/Composer.tsx:1977
 msgctxt "action"
 msgid "Post"
 msgstr "Příspěvek"
 
-#: src/screens/PostThread/index.tsx:578
+#: src/screens/PostThread/index.tsx:587
 msgctxt "description"
 msgid "Post"
 msgstr "Příspěvek"
@@ -11525,12 +11514,12 @@ msgctxt "notifications tab"
 msgid "Post alerts"
 msgstr "Upozornění na příspěvky"
 
-#: src/view/com/composer/Composer.tsx:1971
+#: src/view/com/composer/Composer.tsx:1975
 msgctxt "action"
 msgid "Post All"
 msgstr "Zveřejnit vše"
 
-#: src/view/com/composer/Composer.tsx:1628
+#: src/view/com/composer/Composer.tsx:1632
 msgid "Post anyway"
 msgstr "Přesto odeslat"
 
@@ -11608,7 +11597,7 @@ msgstr "Výběr jazyka příspěvku"
 msgid "Post link"
 msgstr "Odkaz na příspěvek"
 
-#: src/screens/Post/PostEditHistory.tsx:84
+#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/PostThread/components/ThreadError.tsx:33
 #: src/screens/PostThread/components/ThreadItemPostTombstone.tsx:25
 msgid "Post not found"
@@ -11628,7 +11617,7 @@ msgstr "Přidat příspěvek na Bluesky"
 msgid "Post type"
 msgstr "Typ příspěvku"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:183
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:213
 msgid "Post unavailable"
 msgstr "Příspěvek není dostupný"
 
@@ -11637,9 +11626,9 @@ msgctxt "toast"
 msgid "Post unpinned"
 msgstr "Příspěvek odepnut"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:105
+#: src/screens/PostThread/components/PostViewCount.tsx:133
 msgid "Post view count"
-msgstr ""
+msgstr "Počet zobrazení příspěvku"
 
 #. Name for a feature flag
 #: src/analytics/features/index.ts:148
@@ -11650,9 +11639,13 @@ msgstr "Počty zobrazení příspěvku"
 msgid "Post was edited after being quoted"
 msgstr "Příspěvek byl po citování upraven"
 
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:182
+msgid "Post was edited after you reported it"
+msgstr "Příspěvek byl po nahlášení upraven"
+
 #: src/components/RichTextTag.tsx:61
 msgid "Post with {display}"
-msgstr ""
+msgstr "Příspěvek s {display}"
 
 #. Shown in place of the text of a post that has no text, only images, video, a link or a quoted post
 #: src/screens/Notifications/components/NotificationItem/Item/post.tsx:214
@@ -11661,8 +11654,8 @@ msgstr "Příspěvek s médii"
 
 #. placeholder {0}: i18n.date(POSTED_AT, { month: 'short', day: 'numeric', year: 'numeric', })
 #. placeholder {0}: i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:157
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:187
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:217
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:35
 msgid "Posted {0}"
 msgstr "Zveřejněno {0}"
@@ -11740,7 +11733,7 @@ msgstr "Předchozí odvolání zamítnuto"
 msgid "Previous appeal resolved"
 msgstr "Předchozí odvolání vyřešeno"
 
-#: src/screens/Post/PostEditHistory.tsx:100
+#: src/screens/Post/PostEditHistory.tsx:85
 msgid "Previous edit"
 msgstr "Předchozí úprava"
 
@@ -11790,11 +11783,11 @@ msgstr "Zásady ochrany osobních údajů"
 msgid "Privacy violation of a minor"
 msgstr "Porušení soukromí nezletilé osoby"
 
-#: src/view/com/composer/Composer.tsx:2757
+#: src/view/com/composer/Composer.tsx:2761
 msgid "Processing GIF..."
 msgstr "Zpracovávání GIF..."
 
-#: src/view/com/composer/Composer.tsx:2759
+#: src/view/com/composer/Composer.tsx:2763
 msgid "Processing video..."
 msgstr "Zpracovávání videa..."
 
@@ -11873,22 +11866,22 @@ msgid "Publication: {0}"
 msgstr "Publikace: {0}"
 
 #. Accessibility label for button to publish a single post
-#: src/view/com/composer/Composer.tsx:1957
+#: src/view/com/composer/Composer.tsx:1961
 msgid "Publish post"
 msgstr "Publikovat příspěvek"
 
 #. Accessibility label for button to publish multiple posts in a thread
-#: src/view/com/composer/Composer.tsx:1952
+#: src/view/com/composer/Composer.tsx:1956
 msgid "Publish posts"
 msgstr "Publikovat příspěvky"
 
 #. Accessibility label for button to publish multiple replies in a thread
-#: src/view/com/composer/Composer.tsx:1941
+#: src/view/com/composer/Composer.tsx:1945
 msgid "Publish replies"
 msgstr "Publikovat odpovědi"
 
 #. Accessibility label for button to publish a single reply
-#: src/view/com/composer/Composer.tsx:1946
+#: src/view/com/composer/Composer.tsx:1950
 msgid "Publish reply"
 msgstr "Publikovat odpověď"
 
@@ -11918,7 +11911,7 @@ msgstr "QR kód byl stažen!"
 
 #: src/features/appQrCard/index.tsx:209
 msgid "QR code linking to this page in the Bluesky app"
-msgstr ""
+msgstr "QR kód odkazující na tuto stránku v aplikaci Bluesky"
 
 #: src/components/StarterPack/QrCodeDialog.tsx:116
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:99
@@ -12536,11 +12529,11 @@ msgstr "Odpovědi na tento příspěvek jsou zakázány."
 
 #: src/components/dms/MessageContextMenu.tsx:181
 #: src/components/dms/MessageContextMenu.tsx:184
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:100
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:122
 msgid "Reply"
 msgstr "Odpovědět"
 
-#: src/view/com/composer/Composer.tsx:1969
+#: src/view/com/composer/Composer.tsx:1973
 msgctxt "action"
 msgid "Reply"
 msgstr "Odpovědět"
@@ -12573,7 +12566,7 @@ msgstr "Řazení odpovědí"
 msgid "Reply to {handle}"
 msgstr "Odpovědět uživateli {handle}"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:99
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:121
 msgid "Reply to {parentName}"
 msgstr "Odpovědět uživateli {parentName}"
 
@@ -12641,7 +12634,7 @@ msgstr "Nahlásit seznam"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:186
 msgid "Report livestream"
-msgstr "Nahlásit živý přenos"
+msgstr ""
 
 #: src/components/dms/MessageContextMenu.tsx:216
 msgid "Report message"
@@ -13103,22 +13096,22 @@ msgstr "Uložit datum narození"
 #: src/screens/SavedFeeds.tsx:130
 #: src/screens/SavedFeeds.tsx:322
 #: src/screens/SavedFeeds.tsx:328
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save changes"
 msgstr "Uložit změny"
 
-#: src/view/com/composer/Composer.tsx:1581
+#: src/view/com/composer/Composer.tsx:1585
 #: src/view/com/composer/drafts/DraftsButton.tsx:89
 msgid "Save changes?"
 msgstr "Uložit změny?"
 
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save draft"
 msgstr "Uložit koncept"
 
-#: src/view/com/composer/Composer.tsx:1583
+#: src/view/com/composer/Composer.tsx:1587
 #: src/view/com/composer/drafts/DraftsButton.tsx:91
 msgid "Save draft?"
 msgstr "Uložit koncept?"
@@ -13220,7 +13213,7 @@ msgstr "Naskenovat QR kód"
 
 #: src/features/appQrCard/index.tsx:210
 msgid "Scan with your phone camera to open this page on your phone"
-msgstr ""
+msgstr "Naskenujte kamerou telefonu a otevřete tuto stránku v telefonu"
 
 #. placeholder {0}: i18n.date(new Date(enforcement.expiresAt), { dateStyle: 'medium', timeStyle: 'short', })
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:132
@@ -13401,8 +13394,8 @@ msgstr "Zobrazit příspěvky uživatele s #{tag}"
 
 #. Description of a feature flag (Post view counts)
 #: src/analytics/features/index.ts:154
-msgid "See how often your posts were seen."
-msgstr "Zjistěte, jak často byly vaše příspěvky zobrazeny."
+msgid "See how often your posts were seen. No one else can see this number and it can be disabled from your content and media settings."
+msgstr ""
 
 #: src/view/com/auth/SplashScreen.web.tsx:177
 msgid "See jobs at Bluesky"
@@ -13435,12 +13428,12 @@ msgstr "Zobrazit doporučené účty"
 msgid "See this guide"
 msgstr "Zobrazit tohoto průvodce"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:130
-#: src/screens/PostThread/components/PostViewCount.tsx:136
+#: src/screens/PostThread/components/PostViewCount.tsx:158
+#: src/screens/PostThread/components/PostViewCount.tsx:164
 #: src/screens/Settings/ContentAndMediaSettings.tsx:135
 #: src/screens/Settings/ContentAndMediaSettings.tsx:142
 msgid "See view counts on your posts"
-msgstr ""
+msgstr "Zobrazit počty zobrazení u vašich příspěvků"
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/Scrubber.tsx:196
 msgid "Seek slider. Use the arrow keys to seek forwards and backwards, and space to play/pause"
@@ -14162,10 +14155,6 @@ msgstr "Zobrazuje {0} aplikací"
 msgid "Shows {0} notifications"
 msgstr "Zobrazí oznámení v záložce {0}"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:85
-msgid "Shows how view counts work"
-msgstr "Ukazuje, jak fungují počty zobrazení"
-
 #: src/screens/PostThread/components/ThreadItemAnchor.tsx:645
 msgid "Shows information about when this post was created"
 msgstr "Zobrazí informace o tom, kdy byl tento příspěvek vytvořen"
@@ -14308,7 +14297,7 @@ msgstr "Přeskočit"
 msgid "Skip contact sharing and continue to the app"
 msgstr "Přeskočit sdílení kontaktů a pokračovat do aplikace"
 
-#: src/view/com/composer/Composer.tsx:1626
+#: src/view/com/composer/Composer.tsx:1630
 msgid "Skip empty posts?"
 msgstr "Přeskočit prázdné příspěvky?"
 
@@ -15263,7 +15252,7 @@ msgstr "Byl dosažen limit členů."
 msgid "The moderation service is temporarily unavailable. Please try again later."
 msgstr "Moderační služba je dočasně nedostupná. Zkuste to prosím později."
 
-#: src/screens/Post/PostEditHistory.tsx:85
+#: src/screens/Post/PostEditHistory.tsx:70
 msgid "The post may have been deleted."
 msgstr "Příspěvek mohl být smazán."
 
@@ -15423,10 +15412,10 @@ msgstr "Při načítání informací o službě došlo k potížím"
 msgid "There was an issue removing this feed. Please check your internet connection and try again."
 msgstr "Při odebírání tohoto kanálu došlo k chybě. Zkontrolujte prosím připojení k internetu a zkuste to znovu."
 
-#: src/screens/PostThread/components/PostViewCount.tsx:47
+#: src/screens/PostThread/components/PostViewCount.tsx:71
 #: src/screens/Settings/ContentAndMediaSettings.tsx:57
 msgid "There was an issue saving your preference. Please try again."
-msgstr ""
+msgstr "Při ukládání vašich předvoleb došlo k potížím. Zkuste to prosím znovu."
 
 #: src/screens/CustomFeed/components/CustomFeedHeader.tsx:145
 #: src/view/com/posts/FeedShutdownMsg.tsx:53
@@ -15833,8 +15822,8 @@ msgstr "Tento příspěvek byl odstraněn jeho autorem"
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr "Tento příspěvek bude skryt z kanálů a vláken. Tuto akci nelze vrátit zpět."
 
-#: src/view/com/composer/Composer.tsx:397
-#: src/view/com/composer/Composer.tsx:1197
+#: src/view/com/composer/Composer.tsx:398
+#: src/view/com/composer/Composer.tsx:1198
 msgid "This post's author has disabled quote posts."
 msgstr "Autor tohoto příspěvku zakázal citování příspěvků."
 
@@ -16205,9 +16194,9 @@ msgstr "Soumrak"
 msgid "Two"
 msgstr "Dva"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:61
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
-msgstr ""
+msgstr "Dvě ruce držící vytištěný příspěvek. Jedna ruka přeškrtává řádek příspěvku červenou tužkou a pod ním píše nový řádek."
 
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:67
 msgid "Two-factor authentication (2FA)"
@@ -16217,9 +16206,9 @@ msgstr "Dvoufaktorové ověření (2FA)"
 msgid "Type:"
 msgstr "Typ:"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:72
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
-msgstr ""
+msgstr "Překlep? Rozmysleli jste si to? Opravte to bez mazání a začínání od začátku."
 
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:87
 msgid "Unable to access location. You'll need to visit your system settings to enable location services for Bluesky."
@@ -16567,7 +16556,7 @@ msgstr "Odhlášeno ze seznamu"
 msgid "Unsupported clipboard content"
 msgstr "Nepodporovaný obsah schránky"
 
-#: src/view/com/composer/Composer.tsx:1718
+#: src/view/com/composer/Composer.tsx:1722
 msgid "Unsupported video type: {mimeType}"
 msgstr "Nepodporovaný typ videa: {mimeType}"
 
@@ -16664,7 +16653,7 @@ msgstr "Nahrát ze souboru"
 msgid "Upload from Library"
 msgstr "Nahrát z knihovny"
 
-#: src/view/com/composer/Composer.tsx:2750
+#: src/view/com/composer/Composer.tsx:2754
 msgid "Uploading GIF..."
 msgstr "Nahrávání GIF..."
 
@@ -16678,7 +16667,7 @@ msgstr "Nahrávání obrázků..."
 msgid "Uploading link thumbnail..."
 msgstr "Nahrávání náhledu odkazu..."
 
-#: src/view/com/composer/Composer.tsx:2752
+#: src/view/com/composer/Composer.tsx:2756
 msgid "Uploading video..."
 msgstr "Nahrávání videa..."
 
@@ -16980,7 +16969,7 @@ msgstr "Video nenalezeno."
 msgid "Video settings"
 msgstr "Nastavení videa"
 
-#: src/view/com/composer/Composer.tsx:2770
+#: src/view/com/composer/Composer.tsx:2774
 msgid "Video uploaded"
 msgstr "Video nahráno"
 
@@ -16993,13 +16982,13 @@ msgstr "Video: {0}"
 msgid "Videos"
 msgstr "Videa"
 
-#: src/view/com/composer/Composer.tsx:504
-#: src/view/com/composer/Composer.tsx:636
+#: src/view/com/composer/Composer.tsx:505
+#: src/view/com/composer/Composer.tsx:637
 #: src/view/com/composer/SelectMediaButton.tsx:446
 msgid "Videos must be 10 minutes or less."
 msgstr "Videa musí být dlouhá 10 minut nebo méně."
 
-#: src/view/com/composer/Composer.tsx:1304
+#: src/view/com/composer/Composer.tsx:1307
 msgctxt "Action to view the post the user just created"
 msgid "View"
 msgstr "Zobrazit"
@@ -17043,7 +17032,7 @@ msgstr "Zobrazit {publicationTitle}"
 
 #: src/screens/Atmosphere/components/AppCard/index.tsx:88
 msgid "View {title} profile"
-msgstr "Zobrazit profil {title}"
+msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/Item/aggregate.tsx:127
 msgid "View all"
@@ -17055,7 +17044,7 @@ msgstr "Zobrazit veškerou aktivitu"
 
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:240
 msgid "View all apps"
-msgstr "Zobrazit všechny aplikace"
+msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/kinds/profile.tsx:135
 msgid "View all followers"
@@ -17109,7 +17098,7 @@ msgstr "Zobrazit blogový příspěvek pro více informací"
 #: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:124
 #: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:134
 msgid "View Bluesky profile"
-msgstr "Zobrazit profil na Bluesky"
+msgstr ""
 
 #: src/screens/Log.tsx:72
 msgid "View debug entry"
@@ -17152,7 +17141,7 @@ msgstr "Zobrazit informace o těchto štítcích"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:185
 msgid "View livestream"
-msgstr "Zobrazit živé vysílání"
+msgstr ""
 
 #: src/components/interstitials/TrendingVideos.tsx:201
 #: src/components/interstitials/TrendingVideos.tsx:223
@@ -17179,7 +17168,7 @@ msgstr "Zobrazit v {0}"
 msgid "View photo"
 msgstr "Zobrazit fotku"
 
-#: src/view/com/composer/Composer.tsx:1299
+#: src/view/com/composer/Composer.tsx:1300
 msgid "View post"
 msgstr "Zobrazit příspěvek"
 
@@ -17322,7 +17311,7 @@ msgstr "Navštivte web {0}"
 
 #: src/screens/Atmosphere/components/AppCard/index.tsx:72
 msgid "Visit the {title} website"
-msgstr "Navštívit web {title}"
+msgstr ""
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VolumeControl.tsx:80
 msgid "Volume"
@@ -17331,7 +17320,7 @@ msgstr "Hlasitost"
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:93
 msgid "Vote for {0}"
-msgstr ""
+msgstr "Hlasovat pro {0}"
 
 #: src/components/moderation/LabelPreference.tsx:142
 #: src/lib/moderation/useLabelBehaviorDescription.ts:20
@@ -17576,7 +17565,7 @@ msgstr "Omlouváme se, ale vaše vyhledávání nemohlo být dokončeno. Zkuste 
 msgid "We're sorry, you cannot access this screen at this time."
 msgstr "Omlouváme se, k této obrazovce nyní nemáte přístup."
 
-#: src/view/com/composer/Composer.tsx:1195
+#: src/view/com/composer/Composer.tsx:1196
 msgid "We're sorry! The post you are replying to has been deleted."
 msgstr "Omlouváme se! Příspěvek, na který odpovídáte, byl smazán."
 
@@ -17668,7 +17657,7 @@ msgstr "co se děje"
 
 #: src/features/editPost/EditPostComposer.tsx:360
 #: src/view/com/auth/SplashScreen.web.tsx:98
-#: src/view/com/composer/Composer.tsx:1682
+#: src/view/com/composer/Composer.tsx:1686
 #: src/view/com/feeds/ComposerPrompt.tsx:206
 msgid "What's up?"
 msgstr "Co se děje?"
@@ -17794,7 +17783,7 @@ msgstr "Chcete tohoto uživatele zablokovat a/nebo opustit tuto konverzaci?"
 msgid "Would you like to save this as a draft before viewing your drafts?"
 msgstr "Chcete tento příspěvek uložit jako koncept před zobrazením vašich konceptů?"
 
-#: src/view/com/composer/Composer.tsx:1597
+#: src/view/com/composer/Composer.tsx:1601
 msgid "Would you like to save this as a draft to edit later?"
 msgstr "Chcete tento příspěvek uložit jako koncept a upravit ho později?"
 
@@ -17803,12 +17792,12 @@ msgstr "Chcete tento příspěvek uložit jako koncept a upravit ho později?"
 msgid "Write a post"
 msgstr "Napsat příspěvek"
 
-#: src/view/com/composer/Composer.tsx:1780
+#: src/view/com/composer/Composer.tsx:1784
 msgid "Write post"
 msgstr "Napsat příspěvek"
 
 #: src/screens/PostThread/components/ThreadComposePrompt.tsx:98
-#: src/view/com/composer/Composer.tsx:1680
+#: src/view/com/composer/Composer.tsx:1684
 msgid "Write your reply"
 msgstr "Napište svou odpověď"
 
@@ -17969,7 +17958,7 @@ msgstr "Odvolat se můžete jednou proti každému rozhodnutí. Odvolání posou
 
 #: src/lib/hooks/useNotificationHandler.ts:192
 msgid "You can choose whether chat notifications have sound in the chat settings within the app"
-msgstr "V nastavení konverzace v aplikaci si můžete zvolit, zda mají notifikace konverzace vydávat zvuk"
+msgstr ""
 
 #: src/screens/Messages/Settings.tsx:165
 #: src/screens/Messages/Settings.tsx:216
@@ -17990,11 +17979,11 @@ msgid "You can now sign in with your new password."
 msgstr "Nyní se můžete přihlásit pomocí svého nového hesla."
 
 #. Toast shown when the user tries to add more images but the post gallery is already at the cap
-#: src/view/com/composer/Composer.tsx:223
+#: src/view/com/composer/Composer.tsx:224
 msgid "You can only add up to {MAX_GALLERY_IMAGES, plural, other {# images}} per post"
 msgstr "K jednomu příspěvku můžete přidat maximálně {MAX_GALLERY_IMAGES, plural, one {# obrázek} few {# obrázky} many {# obrázků} other {# obrázků}}"
 
-#: src/view/com/composer/Composer.tsx:1602
+#: src/view/com/composer/Composer.tsx:1606
 msgid "You can only save drafts up to 1000 characters."
 msgstr "Koncepty můžete ukládat pouze do délky 1000 znaků."
 
@@ -18064,6 +18053,10 @@ msgstr "Nemáte žádné připnuté kanály."
 #: src/screens/SavedFeeds.tsx:398
 msgid "You don't have any saved feeds."
 msgstr "Nemáte žádné uložené kanály."
+
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:180
+msgid "You edited this post after it was reported"
+msgstr "Tento příspěvek jste upravili poté, co byl nahlášen"
 
 #: src/components/contacts/screens/ViewMatches.tsx:320
 msgid "You got here first"
@@ -18143,7 +18136,7 @@ msgstr "Vaše e-mailová adresa byla úspěšně ověřena. Toto dialogové okno
 msgid "You have temporarily reached the limit for video uploads. Please try again later."
 msgstr "Dočasně jste dosáhli limitu pro nahrávání videí. Zkuste to prosím později."
 
-#: src/view/com/composer/Composer.tsx:1592
+#: src/view/com/composer/Composer.tsx:1596
 msgid "You have unsaved changes to this draft, would you like to save them?"
 msgstr "V tomto konceptu máte neuložené změny, chcete je uložit?"
 
@@ -18415,7 +18408,7 @@ msgstr "Dosáhli jste konce aktivního obsahu."
 msgid "You've reached the end of your feed! Find some more accounts to follow."
 msgstr "Dostali jste se na konec svého kanálu! Najděte si další účty, které můžete sledovat."
 
-#: src/view/com/composer/Composer.tsx:789
+#: src/view/com/composer/Composer.tsx:790
 msgid "You've reached the maximum number of drafts"
 msgstr "Dosáhli jste maximálního počtu konceptů"
 
@@ -18708,7 +18701,7 @@ msgstr "Váš příspěvek byl odstraněn"
 msgid "Your post was restored"
 msgstr "Váš příspěvek byl obnoven"
 
-#: src/view/com/composer/Composer.tsx:1295
+#: src/view/com/composer/Composer.tsx:1296
 msgid "Your post was sent"
 msgstr "Váš příspěvek byl odeslán"
 
@@ -18716,7 +18709,7 @@ msgstr "Váš příspěvek byl odeslán"
 msgid "Your post will stay as it was."
 msgstr "Váš příspěvek zůstane tak, jak byl."
 
-#: src/view/com/composer/Composer.tsx:1292
+#: src/view/com/composer/Composer.tsx:1293
 msgid "Your posts were sent"
 msgstr "Vaše příspěvky byly odeslány"
 
@@ -18749,7 +18742,7 @@ msgstr "Vaše doporučení se ukládá k vašemu účtu, nikoli do Bluesky. Moho
 msgid "Your removed post has been restored"
 msgstr "Váš odstraněný příspěvek byl obnoven"
 
-#: src/view/com/composer/Composer.tsx:1294
+#: src/view/com/composer/Composer.tsx:1295
 msgid "Your reply was sent"
 msgstr "Vaše odpověď byla odeslána"
 
@@ -18788,7 +18781,7 @@ msgstr "Vaše věci zůstávají vaše"
 msgid "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
 msgstr "Vaše odběry jsou uloženy ve vašem účtu, nikoli ve službě Bluesky. Mohou je vidět i jiné aplikace a využít je k vytváření skvělých uživatelských zážitků pro všechny."
 
-#: src/view/com/composer/Composer.tsx:1627
+#: src/view/com/composer/Composer.tsx:1631
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 msgstr "Vaše vlákno obsahuje prázdné příspěvky, které budou přeskočeny. Zbývající příspěvky budou zveřejněny jako vlákno."
 
