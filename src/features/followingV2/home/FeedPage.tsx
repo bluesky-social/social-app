@@ -43,7 +43,24 @@ import {type FeedDescriptor, type FeedParams} from './queries/postFeed'
 
 const POLL_FREQ = 60e3 // 60sec
 
-export function FeedPage({
+/**
+ * A page that has never been focused or adjacent renders an empty placeholder,
+ * so Home doesn't build a skeleton feed for every pinned feed on cold start.
+ * Once mounted, a page stays mounted so its scroll position and data survive.
+ */
+export function FeedPage(props: React.ComponentProps<typeof FeedPageInner>) {
+  const isNear = props.isPageFocused || props.isPageAdjacent
+  const [hasBeenNear, setHasBeenNear] = useState(isNear)
+  if (isNear && !hasBeenNear) {
+    setHasBeenNear(true)
+  }
+  if (!hasBeenNear && !isNear) {
+    return <View testID={props.testID} />
+  }
+  return <FeedPageInner {...props} />
+}
+
+function FeedPageInner({
   testID,
   isPageFocused,
   isPageAdjacent,
