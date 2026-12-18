@@ -1,40 +1,25 @@
 import {useId} from 'react'
 import {View} from 'react-native'
-import Svg, {
-  Circle,
-  Defs,
-  LinearGradient,
-  Mask,
-  Pattern,
-  RadialGradient,
-  Rect,
-  Stop,
-} from 'react-native-svg'
+import Svg, {Defs, RadialGradient, Rect, Stop} from 'react-native-svg'
 
 import {atoms as a, useTheme} from '#/alf'
 
 /*
- * The Atmosphere's background treatment: soft color glows over a dot grid.
+ * The Atmosphere's background treatment: soft color glows.
  * Drawn rather than an image so it fits any size and theme. Fills its parent
  * and is hidden from touches and screen readers.
  */
 
 /** Isn't in the theme palette. */
 const PURPLE = '#7C5CFF'
-/** Distance between dots in the grid. */
-const DOT_SPACING = 16
 
 /**
- * Blue and purple glows from the top corners over a dot grid, all fading into
- * the background below. The signature treatment, used behind dialog headers
+ * Blue and purple glows from the top corners, fading into the background
+ * below. The signature treatment, used behind dialog headers
  * and feed section headers. Its parent needs room at the top for the glows to
  * show.
  */
-export function AtmosphereGlowBackground({
-  fadeDots = true,
-}: {
-  fadeDots?: boolean
-}) {
+export function AtmosphereGlowBackground() {
   const t = useTheme()
   const isLight = t.name === 'light'
 
@@ -54,7 +39,6 @@ export function AtmosphereGlowBackground({
         cy="0%"
         r="50%"
       />
-      <Dots fade={fadeDots} />
     </BackgroundSvg>
   )
 }
@@ -101,52 +85,6 @@ function Glow({
         </RadialGradient>
       </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </>
-  )
-}
-
-/** The dot grid, optionally fading out toward the bottom edge. */
-function Dots({fade}: {fade?: boolean}) {
-  const t = useTheme()
-  const id = useId()
-
-  return (
-    <>
-      <Defs>
-        <Pattern
-          id={`${id}-dots`}
-          patternUnits="userSpaceOnUse"
-          width={DOT_SPACING}
-          height={DOT_SPACING}>
-          <Circle
-            cx={DOT_SPACING / 2}
-            cy={DOT_SPACING / 2}
-            r={1}
-            fill={
-              t.name === 'light'
-                ? t.palette.contrast_300
-                : t.palette.contrast_200
-            }
-          />
-        </Pattern>
-        {fade && (
-          <>
-            <LinearGradient id={`${id}-fade`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor="#fff" stopOpacity={1} />
-              <Stop offset="1" stopColor="#fff" stopOpacity={0} />
-            </LinearGradient>
-            <Mask id={`${id}-mask`}>
-              <Rect width="100%" height="100%" fill={`url(#${id}-fade)`} />
-            </Mask>
-          </>
-        )}
-      </Defs>
-      <Rect
-        width="100%"
-        height="100%"
-        fill={`url(#${id}-dots)`}
-        mask={fade ? `url(#${id}-mask)` : undefined}
-      />
     </>
   )
 }

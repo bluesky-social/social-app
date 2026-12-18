@@ -26,7 +26,7 @@ function BannerImage({source}: {source?: string}) {
       ]}
       accessible={false}
       importantForAccessibility="no-hide-descendants">
-      {!loaded && <AtmosphereGlowBackground fadeDots={false} />}
+      {!loaded && <AtmosphereGlowBackground />}
       {source ? (
         <Image
           source={source}
