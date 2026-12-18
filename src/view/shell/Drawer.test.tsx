@@ -126,9 +126,6 @@ jest.mock('#/view/icons/useLogoVariant', () => ({
   useLogoVariant: () => 'default',
 }))
 jest.mock('#/view/shell/NavSignupCard', () => ({NavSignupCard: () => null}))
-jest.mock('#/features/inviteFriends', () => ({
-  InviteFriendsDialog: () => null,
-}))
 jest.mock('#/features/liveNow', () => ({
   useActorStatus: () => ({isActive: false}),
 }))
