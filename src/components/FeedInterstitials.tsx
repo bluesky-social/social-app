@@ -1,10 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {ScrollView, View} from 'react-native'
-import Animated, {
-  FadeIn,
-  FadeOut,
-  LayoutAnimationConfig,
-} from 'react-native-reanimated'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
@@ -24,7 +19,6 @@ import {
   useGutters,
   useTheme,
   type ViewStyleProp,
-  web,
 } from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
@@ -42,8 +36,6 @@ import {IS_IOS} from '#/env'
 import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 import {FollowDialogWithoutGuide} from './ProgressGuide/FollowDialog'
-
-const DISMISS_ANIMATION_DURATION = 200
 
 const MOBILE_CARD_WIDTH = 165
 const FINAL_CARD_WIDTH = 120
@@ -365,74 +357,72 @@ export function ProfileGrid({
           </View>
         </View>
         <FollowDialogWithoutGuide control={followDialogControl} />
-        <LayoutAnimationConfig skipExiting skipEntering>
-          {isLoading ? (
-            <View
-              style={[a.flex_row, a.gap_sm, a.px_lg, a.overflow_hidden]}
-              accessibilityRole="progressbar"
-              accessibilityLabel={l`Loading suggested profiles`}
-              accessibilityHint="">
-              {Array.from({length: maxLength}, (_, i) => (
-                <View
-                  key={i}
-                  style={[
-                    a.flex_shrink_0,
-                    CARD_SLIDE_PADDING,
-                    {width: CARD_WIDTH},
-                  ]}>
-                  <SuggestedFollowPlaceholder />
-                </View>
-              ))}
-            </View>
-          ) : (
-            <View style={[a.px_lg]}>
-              <Gallery.Root
-                snapToItems
-                stretch
-                label={l`Suggested for you`}
-                testID="suggestedFollowsGallery">
-                {profilesToShow.map((profile, index) => (
-                  <Gallery.Item
-                    key={profile.actor.did}
-                    label={
-                      profile.actor.displayName ||
-                      sanitizeHandle(profile.actor.handle)
-                    }>
-                    {focusProps => (
-                      <SuggestedFollowCard
-                        profile={profile}
-                        position={index}
-                        logContext={logContext}
-                        onDismiss={onDismiss}
-                        focusProps={focusProps}
-                      />
-                    )}
-                  </Gallery.Item>
-                ))}
-                <Gallery.Item key="seeMore">
+        {isLoading ? (
+          <View
+            style={[a.flex_row, a.gap_sm, a.px_lg, a.overflow_hidden]}
+            accessibilityRole="progressbar"
+            accessibilityLabel={l`Loading suggested profiles`}
+            accessibilityHint="">
+            {Array.from({length: maxLength}, (_, i) => (
+              <View
+                key={i}
+                style={[
+                  a.flex_shrink_0,
+                  CARD_SLIDE_PADDING,
+                  {width: CARD_WIDTH},
+                ]}>
+                <SuggestedFollowPlaceholder />
+              </View>
+            ))}
+          </View>
+        ) : (
+          <View style={[a.px_lg]}>
+            <Gallery.Root
+              snapToItems
+              stretch
+              label={l`Suggested for you`}
+              testID="suggestedFollowsGallery">
+              {profilesToShow.map((profile, index) => (
+                <Gallery.Item
+                  key={profile.actor.did}
+                  label={
+                    profile.actor.displayName ||
+                    sanitizeHandle(profile.actor.handle)
+                  }>
                   {focusProps => (
-                    <View
-                      style={[
-                        a.flex_grow,
-                        CARD_SLIDE_PADDING,
-                        {width: FINAL_CARD_WIDTH},
-                      ]}>
-                      <SeeMoreSuggestedProfilesCard
-                        focusProps={focusProps}
-                        onPress={() => {
-                          followDialogControl.open()
-                          ax.metric('suggestedUser:seeMore', {
-                            logContext,
-                          })
-                        }}
-                      />
-                    </View>
+                    <SuggestedFollowCard
+                      profile={profile}
+                      position={index}
+                      logContext={logContext}
+                      onDismiss={onDismiss}
+                      focusProps={focusProps}
+                    />
                   )}
                 </Gallery.Item>
-              </Gallery.Root>
-            </View>
-          )}
-        </LayoutAnimationConfig>
+              ))}
+              <Gallery.Item key="seeMore">
+                {focusProps => (
+                  <View
+                    style={[
+                      a.flex_grow,
+                      CARD_SLIDE_PADDING,
+                      {width: FINAL_CARD_WIDTH},
+                    ]}>
+                    <SeeMoreSuggestedProfilesCard
+                      focusProps={focusProps}
+                      onPress={() => {
+                        followDialogControl.open()
+                        ax.metric('suggestedUser:seeMore', {
+                          logContext,
+                        })
+                      }}
+                    />
+                  </View>
+                )}
+              </Gallery.Item>
+            </Gallery.Root>
+          </View>
+        )}
       </View>
     </Gallery.Bleed>
   )
@@ -461,11 +451,7 @@ function SuggestedFollowCard({
   if (!moderationOpts) return null
 
   return (
-    <Animated.View
-      exiting={FadeOut.duration(DISMISS_ANIMATION_DURATION)}
-      // for web, where the next suggestion takes the dismissed one's place
-      entering={web(FadeIn.delay(DISMISS_ANIMATION_DURATION * 2))}
-      style={[a.flex_grow, CARD_SLIDE_PADDING, {width: CARD_WIDTH}]}>
+    <View style={[a.flex_grow, CARD_SLIDE_PADDING, {width: CARD_WIDTH}]}>
       <ProfileCard.Link
         profile={profile.actor}
         ref={focusProps.focusRef}
@@ -563,7 +549,7 @@ function SuggestedFollowCard({
           </CardOuter>
         )}
       </ProfileCard.Link>
-    </Animated.View>
+    </View>
   )
 }
 
