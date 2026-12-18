@@ -127,18 +127,40 @@ export function buildBundle(
 /**
  * PasswordSession delivers `sessionData` before updating its live getter. The
  * provider uses that payload for rotated tokens and expiry rescue.
+ *
+ * `rotatedFromRefreshJwt` is the refresh token an 'update' replaced. A bundle
+ * that is no longer current may only store its rotation over an entry that
+ * still holds this token.
  */
 export type OnSessionChange = (
   bundle: SessionBundle,
   did: string,
   event: AtpSessionEvent,
   sessionData?: SessionData,
+  rotatedFromRefreshJwt?: string,
 ) => void
 
 /**
+ * The refresh token a session holds right now. Inside `onUpdated` this is the
+ * pre-rotation token, since PasswordSession commits the new data only after
+ * its hooks resolve.
+ */
+function readLiveRefreshJwt(session: PasswordSession): string | undefined {
+  try {
+    return session.destroyed ? undefined : session.session?.refreshJwt
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * Hooks stay inert during initial session preparation. `kill()` disarms them
- * and disables the injected fetch so a disposed session cannot refresh or
- * dispatch.
+ * and disables the injected fetch so a disposed session cannot start a refresh
+ * or dispatch, with one exception: a refresh already in flight when the bundle
+ * was killed has rotated the tokens on the server, so its 'update' is still
+ * forwarded. Dropping it would strand the account on a refresh token whose
+ * grace period runs out. The reducer only lets that update compare-and-set the
+ * stored account.
  */
 export function makeSessionHooks({
   onSessionChange,
@@ -153,8 +175,18 @@ export function makeSessionHooks({
 }) {
   let armed = false
   let killed = false
-  const dispatch = (event: AtpSessionEvent, sessionData?: SessionData) => {
-    if (!armed) {
+  const dispatch = (
+    event: AtpSessionEvent,
+    sessionData?: SessionData,
+    rotatedFromRefreshJwt?: string,
+  ) => {
+    const isKilledRotation =
+      killed &&
+      event === 'update' &&
+      !!sessionData &&
+      !!rotatedFromRefreshJwt &&
+      rotatedFromRefreshJwt !== sessionData.refreshJwt
+    if (!armed && !isKilledRotation) {
       return
     }
     /*
@@ -167,7 +199,13 @@ export function makeSessionHooks({
      */
     try {
       const did = getDid()
-      onSessionChange(getBundle(), did, event, sessionData)
+      onSessionChange(
+        getBundle(),
+        did,
+        event,
+        sessionData,
+        rotatedFromRefreshJwt,
+      )
       if (event !== 'update') {
         addSessionErrorLog(did, event)
       }
@@ -186,7 +224,7 @@ export function makeSessionHooks({
       return diagnostics.fetch(input, init)
     },
     onUpdated(data) {
-      dispatch('update', data)
+      dispatch('update', data, readLiveRefreshJwt(this))
     },
     onDeleted(data) {
       if (!armed && !killed) {

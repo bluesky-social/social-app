@@ -28,6 +28,16 @@ export type Action =
       accountDid: string
       refreshedAccount: SessionAccount | undefined
       sessionEvent: AtpSessionEvent
+      rotatedFromRefreshJwt?: string
+    }
+  | {
+      /*
+       * A session that never became current (an aborted resume) rotated its
+       * tokens on the server. Store them without touching the current bundle.
+       */
+      type: 'stored-detached-rotation'
+      refreshedAccount: SessionAccount
+      rotatedFromRefreshJwt: string
     }
   | {
       type: 'switched-to-account'
@@ -76,16 +86,64 @@ export function getInitialState(persistedAccounts: SessionAccount[]): State {
   }
 }
 
+/**
+ * Store tokens a non-current session rotated, but only over an entry that
+ * still holds the refresh token they were rotated from. The server has already
+ * rotated, so dropping them would leave storage on a token that stops working
+ * once its grace period ends. The compare-and-set keeps them from resurrecting
+ * a logged-out or removed account, or overwriting a newer generation.
+ */
+function compareAndSetRotation(
+  state: State,
+  refreshedAccount: SessionAccount | undefined,
+  rotatedFromRefreshJwt: string | undefined,
+): State {
+  if (!refreshedAccount || !rotatedFromRefreshJwt) {
+    return state
+  }
+  const existingAccount = state.accounts.find(
+    a => a.did === refreshedAccount.did,
+  )
+  if (
+    !existingAccount ||
+    existingAccount.refreshJwt !== rotatedFromRefreshJwt ||
+    refreshedAccount.refreshJwt === rotatedFromRefreshJwt
+  ) {
+    return state
+  }
+  return {
+    ...state,
+    accounts: state.accounts.map(a =>
+      a.did === refreshedAccount.did ? refreshedAccount : a,
+    ),
+    needsPersist: true,
+  }
+}
+
 let reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case 'received-session-event': {
-      const {bundle, accountDid, refreshedAccount, sessionEvent} = action
+      const {
+        bundle,
+        accountDid,
+        refreshedAccount,
+        sessionEvent,
+        rotatedFromRefreshJwt,
+      } = action
       if (bundle !== state.currentBundleState.bundle) {
         /*
          * Stale bundles must neither log out the current account nor restore
-         * tokens after logout or an account switch.
+         * tokens after logout or an account switch. A rotation they completed
+         * is still stored if the entry hasn't moved on.
          */
-        return state
+        if (sessionEvent !== 'update' || refreshedAccount?.did !== accountDid) {
+          return state
+        }
+        return compareAndSetRotation(
+          state,
+          refreshedAccount,
+          rotatedFromRefreshJwt,
+        )
       }
       if (sessionEvent === 'network-error') {
         // Assume it's transient.
@@ -120,6 +178,13 @@ let reducer = (state: State, action: Action): State => {
           : createPublicBundleState(), // Log out if expired.
         needsPersist: true,
       }
+    }
+    case 'stored-detached-rotation': {
+      return compareAndSetRotation(
+        state,
+        action.refreshedAccount,
+        action.rotatedFromRefreshJwt,
+      )
     }
     case 'switched-to-account': {
       const {newAccount, newBundle} = action
