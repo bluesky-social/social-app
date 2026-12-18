@@ -174,7 +174,14 @@ function DrawerLayout({children}: {children: React.ReactNode}) {
   return (
     <Drawer
       renderDrawerContent={renderDrawerContent}
-      drawerStyle={{width: Math.min(400, winDim.width * 0.8)}}
+      drawerStyle={[
+        {width: Math.min(400, winDim.width * 0.8)},
+        /*
+         * The library defaults to white, which shows for the frames between
+         * a swipe starting and the hidden Activity becoming visible.
+         */
+        t.atoms.bg,
+      ]}
       configureGestureHandler={handler => {
         if (swipeEnabled) {
           if (isDrawerOpen) {
