@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react'
+import {useCallback, useState} from 'react'
 import {type LayoutChangeEvent, View} from 'react-native'
 import Animated, {
   Easing,
@@ -11,6 +11,7 @@ import {useLingui} from '@lingui/react/macro'
 import {useFocusEffect} from '@react-navigation/native'
 
 import {useHaptics} from '#/lib/haptics'
+import {useOnKeyChange} from '#/lib/hooks/useOnKeyChange'
 import {useSession} from '#/state/session'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
@@ -66,18 +67,20 @@ export function ProfileHeaderLinks({
   const linkUris = links.flatMap(link => (link.uri ? [link.uri] : []))
   const linkUrisKey = linkUris.join()
 
-  useEffect(() => {
-    if (links.length === 0) return
-    ax.metric('profile:links:impression', {
-      profileDid: profile.did,
-      linkCount: links.length,
-      supportLinkCount,
-      linkUris,
-      isOwnProfile,
-    })
-    // Once per profile and set of links, not on every render.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile.did, linkUrisKey, links.length, supportLinkCount])
+  // Once per profile and set of links, not on every render.
+  useOnKeyChange(
+    links.length > 0 &&
+      `${profile.did} ${linkUrisKey} ${links.length} ${supportLinkCount}`,
+    () => {
+      ax.metric('profile:links:impression', {
+        profileDid: profile.did,
+        linkCount: links.length,
+        supportLinkCount,
+        linkUris,
+        isOwnProfile,
+      })
+    },
+  )
 
   if (links.length === 0) {
     // the header is a column, so a lone button would stretch to full width
