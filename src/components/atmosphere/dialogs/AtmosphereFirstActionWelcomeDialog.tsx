@@ -11,6 +11,7 @@ import {
   getAssociatedProfile,
   getGalleryImages,
 } from '#/components/atmosphere/content'
+import {BlogPostButton} from '#/components/atmosphere/dialogs/BlogPostButton'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
 import {Document} from '#/components/atmosphere/standardSite/Document'
@@ -150,7 +151,7 @@ function WelcomeContent({
           {details}
         </Text>
       </View>
-      <View style={[a.px_2xl, a.pb_xl]}>
+      <View style={[a.px_2xl, a.pb_xl, a.gap_sm]}>
         <Button
           label={l`Got it`}
           color="primary"
@@ -161,6 +162,7 @@ function WelcomeContent({
             <Trans>Got it</Trans>
           </ButtonText>
         </Button>
+        <BlogPostButton testID="atmosphereFirstActionWelcomeDialogBlogPost" />
       </View>
       <Dialog.Close />
     </Dialog.ScrollableInner>
