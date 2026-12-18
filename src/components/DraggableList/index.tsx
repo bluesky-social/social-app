@@ -283,11 +283,70 @@ function SortableItem<T>({
   const lastHapticSlot = useSharedValue(-1)
 
   /**
+   * Ends the active drag with its item in newSlot, committing the new order
+   * if it moved.
+   */
+  const finishDrop = (startSlot: number, newSlot: number) => {
+    'worklet'
+    if (newSlot !== startSlot) {
+      // Compute new slots on the UI thread so animated styles
+      // reflect final positions before React re-renders.
+      const cur = state.get()
+      const sorted: string[] = new Array(itemCount)
+      for (const key in cur.slots) {
+        sorted[cur.slots[key]] = key
+      }
+      const movedKey = sorted[startSlot]
+      sorted.splice(startSlot, 1)
+      sorted.splice(newSlot, 0, movedKey)
+
+      const nextSlots: Record<string, number> = {}
+      for (let i = 0; i < sorted.length; i++) {
+        nextSlots[sorted[i]] = i
+      }
+
+      state.set({
+        slots: nextSlots,
+        activeKey: '',
+        dragStartSlot: -1,
+      })
+      dragY.set(0)
+      scheduleOnRN(onCommitReorder, sorted)
+    } else {
+      const s = state.get()
+      state.set({...s, activeKey: '', dragStartSlot: -1})
+      dragY.set(0)
+      if (onDragEnd) {
+        scheduleOnRN(onDragEnd)
+      }
+    }
+  }
+
+  /** The slot the active item would drop into at the current dragY. */
+  const getDropSlot = (startSlot: number) => {
+    'worklet'
+    const rawSlot = Math.round(
+      (startSlot * itemHeight + dragY.get()) / itemHeight,
+    )
+    return Math.max(0, Math.min(rawSlot, itemCount - 1))
+  }
+
+  /**
    * Makes this item the one being dragged. Returns false if the item has no
    * slot yet.
    */
   const startDrag = () => {
     'worklet'
+    const prev = state.get()
+    /*
+     * A drop still snapping into place commits when its animation finishes,
+     * but resetting dragY below cancels that animation. Commit it now, so a
+     * quick second drag doesn't undo the first. The snap only moves toward
+     * the target slot, so the current position still rounds to it.
+     */
+    if (prev.activeKey !== '' && !isGestureActive.get()) {
+      finishDrop(prev.dragStartSlot, getDropSlot(prev.dragStartSlot))
+    }
     const s = state.get()
     const mySlot = s.slots[itemKey]
     if (mySlot === undefined) {
@@ -356,48 +415,15 @@ function SortableItem<T>({
         return
       }
       const startSlot = state.get().dragStartSlot
-      const rawNewSlot = Math.round(
-        (startSlot * itemHeight + dragY.get()) / itemHeight,
-      )
-      const newSlot = Math.max(0, Math.min(rawNewSlot, itemCount - 1))
+      const newSlot = getDropSlot(startSlot)
       const snapOffset = (newSlot - startSlot) * itemHeight
 
       // Animate to the target slot, then commit.
       dragY.set(
         withTiming(snapOffset, {duration: 200}, finished => {
+          // When interrupted, e.g. by a new drag, the interrupter settles the drop
           if (finished) {
-            if (newSlot !== startSlot) {
-              // Compute new slots on the UI thread so animated styles
-              // reflect final positions before React re-renders.
-              const cur = state.get()
-              const sorted: string[] = new Array(itemCount)
-              for (const key in cur.slots) {
-                sorted[cur.slots[key]] = key
-              }
-              const movedKey = sorted[startSlot]
-              sorted.splice(startSlot, 1)
-              sorted.splice(newSlot, 0, movedKey)
-
-              const nextSlots: Record<string, number> = {}
-              for (let i = 0; i < sorted.length; i++) {
-                nextSlots[sorted[i]] = i
-              }
-
-              state.set({
-                slots: nextSlots,
-                activeKey: '',
-                dragStartSlot: -1,
-              })
-              dragY.set(0)
-              scheduleOnRN(onCommitReorder, sorted)
-            } else {
-              const s = state.get()
-              state.set({...s, activeKey: '', dragStartSlot: -1})
-              dragY.set(0)
-              if (onDragEnd) {
-                scheduleOnRN(onDragEnd)
-              }
-            }
+            finishDrop(startSlot, newSlot)
           }
         }),
       )

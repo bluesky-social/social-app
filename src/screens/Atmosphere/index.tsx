@@ -12,7 +12,9 @@ import {TabBar} from '#/view/com/pager/TabBar'
 import {NotFoundScreen} from '#/view/screens/NotFound'
 import {BetaFeaturesFeedbackDialog} from '#/screens/Settings/components/BetaFeaturesFeedbackDialog'
 import {atoms as a, useTheme, web} from '#/alf'
-import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
+import {AboutAtmosphereDialog} from '#/components/atmosphere/dialogs/AboutAtmosphereDialog'
+import {AtmosphereMetricsScope} from '#/components/atmosphere/metrics/context'
+import {type AtmosphereTab} from '#/components/atmosphere/metrics/types'
 import {Button, ButtonIcon} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {Beaker_Stroke2_Corner2_Rounded as BeakerIcon} from '#/components/icons/Beaker'
@@ -22,11 +24,11 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {ActivityTab} from './ActivityTab'
 import {AtmosphereAppsTab} from './AppsTab'
-import {AtmosphereMetricsScope} from './metrics/context'
-import {type AtmosphereTab} from './metrics/types'
 import {useTabMetrics} from './metrics/useTabMetrics'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'Atmosphere'>
+
+type TabHandle = {scrollToTopAndRefresh: () => void}
 
 /** In pager order, matching the sections below. */
 const TABS: AtmosphereTab[] = ['combined', 'apps']
@@ -47,6 +49,9 @@ function AtmosphereScreenInner() {
   const t = useTheme()
   const {t: l} = useLingui()
   const pagerRef = useRef<PagerRef>(null)
+  const activityTabRef = useRef<TabHandle>(null)
+  const appsTabRef = useRef<TabHandle>(null)
+  const tabRefs = [activityTabRef, appsTabRef]
   const tabMetrics = useTabMetrics(TABS)
   const aboutDialogControl = Dialog.useDialogControl()
   const feedbackDialogControl = Dialog.useDialogControl()
@@ -59,14 +64,12 @@ function AtmosphereScreenInner() {
       title: l`Activity`,
       component: (
         <ActivityTab
-          onPressSeeMoreApps={() => {
-            tabMetrics.onSeeMoreApps(APPS_TAB_INDEX)
-            pagerRef.current?.setPage(APPS_TAB_INDEX)
-          }}
+          ref={activityTabRef}
+          onPressSeeMoreApps={() => pagerRef.current?.setPage(APPS_TAB_INDEX)}
         />
       ),
     },
-    {title: l`Apps`, component: <AtmosphereAppsTab />},
+    {title: l`Apps`, component: <AtmosphereAppsTab ref={appsTabRef} />},
   ]
 
   return (
@@ -75,7 +78,6 @@ function AtmosphereScreenInner() {
         ref={pagerRef}
         testID="atmospherePager"
         initialPage={0}
-        onTabPressed={tabMetrics.onTabPressed}
         onPageSelected={tabMetrics.onPageSelected}
         renderTabBar={props => (
           <Layout.Center style={[a.z_10, web([a.sticky, {top: 0}])]}>
@@ -153,6 +155,10 @@ function AtmosphereScreenInner() {
               testID="atmosphereTabBar"
               items={sections.map(section => section.title)}
               {...props}
+              // Pressing the tab already selected goes back to its top.
+              onPressSelected={index =>
+                tabRefs[index]?.current?.scrollToTopAndRefresh()
+              }
             />
           </Layout.Center>
         )}>

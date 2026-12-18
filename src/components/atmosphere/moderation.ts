@@ -1,10 +1,29 @@
 import {
   moderateProfile,
+  ModerationDecision,
   type ModerationOpts,
   type ModerationUI,
 } from '@bsky/sdk/moderation'
 
+import {moderateExternalView} from '#/lib/moderation/moderateExternalView'
+import {type AtmosphereContent} from '#/components/atmosphere/content'
 import type * as bsky from '#/types/bsky'
+
+/**
+ * Moderation for a content card's record and its owner, plus an article's
+ * publisher. Surfaces merge in whatever else they show alongside it.
+ */
+export function moderateAtmosphereContent(
+  content: AtmosphereContent,
+  opts: ModerationOpts,
+): ModerationDecision {
+  return ModerationDecision.merge(
+    moderateExternalView(content.view, opts),
+    content.type === 'article' && content.view.publisher
+      ? moderateExternalView(content.view.publisher, opts)
+      : undefined,
+  )
+}
 
 /**
  * Cards we drop before rendering: filtered from lists (mutes, muted words,

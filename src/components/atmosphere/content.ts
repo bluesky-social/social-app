@@ -1,6 +1,9 @@
 import {type $Typed} from '@atproto/lex'
+import {moderateProfile, type ModerationOpts} from '@bsky/sdk/moderation'
 
-import {app} from '#/lexicons'
+import {sanitizeDisplayName} from '#/lib/strings/display-names'
+import {sanitizeHandle} from '#/lib/strings/handles'
+import {app, place, site, social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
 /** The view each card renders, already checked to be renderable. */
@@ -9,6 +12,14 @@ export type AtmosphereContent =
   | {type: 'publication'; view: app.bsky.embed.external.ViewArticlePublication}
   | {type: 'gallery'; view: app.bsky.embed.external.ViewGallery}
   | {type: 'livestream'; view: app.bsky.embed.external.ViewLivestream}
+
+/** The record collection each kind of content card is about. */
+export const ATMOSPHERE_CONTENT_COLLECTIONS = {
+  article: site.standard.document.$type,
+  publication: site.standard.publication.$type,
+  gallery: social.grain.gallery.$type,
+  livestream: place.stream.livestream.$type,
+} as const satisfies Record<AtmosphereContent['type'], string>
 
 export function getAssociatedProfile(
   profiles?: app.bsky.actor.defs.ProfileViewBasic[],
@@ -22,6 +33,31 @@ export function getAssociatedProfile(
   return bsky.matches(app.bsky.actor.defs.profileViewBasic, profile)
     ? profile
     : undefined
+}
+
+/** A profile's display name, or its handle, as moderation allows. */
+export function getProfileName(
+  profile: app.bsky.actor.defs.ProfileViewBasic,
+  moderationOpts: ModerationOpts | undefined,
+) {
+  return sanitizeDisplayName(
+    profile.displayName || sanitizeHandle(profile.handle),
+    moderationOpts
+      ? moderateProfile(profile, moderationOpts).ui('displayName')
+      : undefined,
+  )
+}
+
+/**
+ * A profile's banner. The appview includes it in basic profile views since
+ * bluesky-social/atproto#6177, but the published `app.bsky.actor.defs` schema
+ * doesn't list it yet. Validation keeps unknown fields, so it's still there.
+ */
+export function getProfileBanner(
+  profile: app.bsky.actor.defs.ProfileViewBasic,
+): string | undefined {
+  const {banner} = profile as {banner?: unknown}
+  return typeof banner === 'string' ? banner : undefined
 }
 
 /** The most images a gallery card shows from one gallery. */

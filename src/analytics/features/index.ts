@@ -152,25 +152,9 @@ export function getFeatureDescription(feature: Features, i18n: I18n) {
         ),
         description: i18n._(
           msg({
-            message: 'See how often your posts were seen.',
-            comment: 'Description of a feature flag (Post view counts)',
-          }),
-        ),
-      }
-    case Features.PostEditingEnable:
-      return {
-        key: feature,
-        name: i18n._(
-          msg({
-            message: 'Edit posts',
-            comment: 'Name for a feature flag',
-          }),
-        ),
-        description: i18n._(
-          msg({
             message:
-              'Fix a typo or add alt text in the first five minutes after posting.',
-            comment: 'Description of a feature flag (Edit posts)',
+              'See how often your posts were seen. No one else can see this number and it can be disabled from your content and media settings.',
+            comment: 'Description of a feature flag (Post view counts)',
           }),
         ),
       }

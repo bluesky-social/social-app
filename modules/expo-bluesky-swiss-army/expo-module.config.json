@@ -10,7 +10,8 @@
       "ExpoBlueskyNotificationSettingsModule",
       "ExpoBlueskyWidgetInfoModule",
       "ExpoBlueskyInstagramStoryModule"
-    ]
+    ],
+    "appDelegateSubscribers": ["EmojiFallbackAppDelegateSubscriber"]
   },
   "android": {
     "modules": [

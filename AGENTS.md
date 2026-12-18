@@ -297,9 +297,8 @@ needs to read the text.
 ### Typography
 
 `import {Text, H1, H2, P} from '#/components/Typography'`. The `Text` default style
-is `[a.text_sm, a.leading_snug, t.atoms.text]`. Pass the `emoji` prop to any `Text`
-that may contain emoji - user-generated text (display names etc.) almost always
-does, so only omit it for static, emoji-free strings: `<Text emoji>Hello!</Text>`.
+is `[a.text_sm, a.leading_snug, t.atoms.text]`. The `emoji` prop is a deprecated
+no-op; don't add it to new code.
 
 ### Haptics
 

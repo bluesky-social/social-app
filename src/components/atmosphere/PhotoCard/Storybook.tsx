@@ -1,8 +1,8 @@
 import {View} from 'react-native'
 
 import {atoms as a} from '#/alf'
+import {base, kawaii, welcome} from '#/components/atmosphere/fixtures'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {base, kawaii, welcome} from '#/components/atmosphere/PhotoCard/fixtures'
 import {H2, Text} from '#/components/Typography'
 import {type app} from '#/lexicons'
 
@@ -81,6 +81,11 @@ export function PhotoCardStorybook() {
         <View key={example.title} style={a.gap_md}>
           <H2>{example.title}</H2>
           <PhotoCard view={example.view} blur={example.blur} />
+          <PhotoCard
+            variant="compact"
+            view={example.view}
+            blur={example.blur}
+          />
         </View>
       ))}
     </View>
