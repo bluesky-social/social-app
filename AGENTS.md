@@ -569,6 +569,18 @@ Only use `useMemo`/`useCallback` when you have a specific reason, such as:
 - The value is immediately used in an effect's dependency array
 - You're passing a callback to a non-React library that needs referential stability
 
+### Patching dependencies
+
+Every patch in `patches/` needs a `.patch.md` next to it that explains the bug
+and links an upstream PR with the same fix. When the patch backports a fix
+that already landed upstream, link that PR. Open the PR alongside our own,
+before the patch merges. A patch with no upstream PR can't be removed
+deliberately, and it silently breaks on the next upgrade.
+
+If the fix can't go upstream (it is specific to this app, or the project doesn't
+accept outside PRs), say why in the `.patch.md`, and link an upstream issue if
+one exists.
+
 ### Patching react-native
 
 `patches/react-native@<version>.patch` is generated - don't edit it or use
