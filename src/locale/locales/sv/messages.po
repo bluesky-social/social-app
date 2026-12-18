@@ -8,7 +8,7 @@ msgstr ""
 "Language: sv\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-10 18:19\n"
+"PO-Revision-Date: 2026-12-18 09:21\n"
 "Last-Translator: \n"
 "Language-Team: Swedish\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -23,7 +23,7 @@ msgid "Your account may already be suspended or at risk of suspension. See your 
 msgstr ""
 
 #. placeholder {0}: record.text
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:105
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:127
 msgid "“{0}”"
 msgstr "”{0}”"
 
@@ -130,7 +130,7 @@ msgstr "{0, plural, other {# följare på Bluesky}}"
 #. placeholder {0}: knownFollowers.count
 #: src/screens/Atmosphere/components/AppCard/AppKnownFollowers.tsx:49
 msgid "{0, plural, one {# follower you know} other {# followers you know}}"
-msgstr "{0, plural, other {# följare du känner}}"
+msgstr ""
 
 #. placeholder {0}: profile.followersCount ?? 0
 #: src/screens/Profile/ProfileFollowers.tsx:33
@@ -221,7 +221,7 @@ msgstr "{0, plural, one {# oläst notis} other {# olästa notiser}}"
 #. placeholder {0}: Math.floor(count / 10) * 10
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:228
 msgid "{0, plural, one {#+ app in the Atmosphere} other {#+ apps in the Atmosphere}}"
-msgstr "{0, plural, other {#+ appar i Atmosphere}}"
+msgstr ""
 
 #. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
 #. placeholder {0}: view.readingTime
@@ -453,7 +453,7 @@ msgstr "{0}, {1} och {memberCount, plural, one {# annan} other {# andra}} lades 
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:94
 msgid "{0}, {percentLabel}"
-msgstr "{0}, {percentLabel}"
+msgstr ""
 
 #. placeholder {0}: feed.displayName
 #. placeholder {1}: sanitizeHandle(feed.creatorHandle, '@')
@@ -577,19 +577,19 @@ msgstr "{actor} och {secondActor} började prenumerera på en publikation"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:65
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
-msgstr "{actor} och <0>{others, plural, one {# annan} other {# andra}}</0> rekommenderade en artikel"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:103
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
-msgstr "{actor} och <0>{others, plural, one {# annan} other {# andra}}</0> började prenumerera på en publikation"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:145
 msgid "{actor} is live"
-msgstr "{actor} sänder live"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:138
 msgid "{actor} is live · <0>{count, plural, one {# livestream} other {# livestreams}}</0>"
-msgstr "{actor} sänder live · <0>{count, plural, one {# livesändning} other {# livesändningar}}</0>"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:125
 msgid "{actor} posted <0>{count, plural, one {# gallery} other {# galleries}}</0>"
@@ -625,21 +625,21 @@ msgstr "{actor} började prenumerera på en publikation"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:156
 msgid "{actor} was live"
-msgstr "{actor} sände live"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:149
 msgid "{actor} was live <0>{count, plural, one {# time} other {# times}}</0>"
-msgstr "{actor} sände live <0>{count, plural, one {# gång} other {# gånger}}</0>"
+msgstr ""
 
 #. Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:50
 msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
-msgstr "{actor}, {secondActor} och <0>{others, plural, one {# annan} other {# andra}}</0> rekommenderade en artikel"
+msgstr ""
 
 #. Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:88
 msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
-msgstr "{actor}, {secondActor} och <0>{others, plural, one {# annan} other {# andra}}</0> började prenumerera på en publikation"
+msgstr ""
 
 #: src/screens/Moderation/index.tsx:178
 msgid "{badge, plural, one {# update} other {# updates}}"
@@ -663,7 +663,7 @@ msgstr "{count, plural, one {# konto} other {# konton}}"
 #. How many apps are in the Atmosphere apps catalog.
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:221
 msgid "{count, plural, one {# app in the Atmosphere} other {# apps in the Atmosphere}}"
-msgstr "{count, plural, one {# app i Atmosphere} other {# appar i Atmosphere}}"
+msgstr ""
 
 #: src/components/dms/SystemMessageGroup.tsx:38
 msgid "{count, plural, one {# chat update} other {# chat updates}}"
@@ -692,24 +692,24 @@ msgid "{count, plural, one {# unread item} other {# unread items}}"
 msgstr "{count, plural, one {# oläst notis} other {# olästa notiser}}"
 
 #. Post view count.
-#: src/screens/PostThread/components/PostViewCount.tsx:81
+#: src/screens/PostThread/components/PostViewCount.tsx:105
 msgid "{count, plural, one {# view} other {# views}}"
 msgstr "{count, plural, one {# visning} other {# visningar}}"
 
 #. Below a list of someone’s articles, opens the rest of them.
 #: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:203
 msgid "{count, plural, one {+# more article} other {+# more articles}}"
-msgstr "{count, plural, one {+# artikel till} other {+# artiklar till}}"
+msgstr ""
 
 #. Below a list of someone’s photo galleries, opens the rest of them.
 #: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:210
 msgid "{count, plural, one {+# more gallery} other {+# more galleries}}"
-msgstr "{count, plural, one {+# galleri till} other {+# gallerier till}}"
+msgstr ""
 
 #. Below a list of publications someone subscribed to, opens the rest of them.
 #: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:218
 msgid "{count, plural, one {+# more publication} other {+# more publications}}"
-msgstr "{count, plural, one {+# publikation till} other {+# publikationer till}}"
+msgstr ""
 
 #: src/features/profileLinks/components/ProfileLinks.tsx:363
 msgid "{count, plural, one {Show # more link} other {Show # more links}}"
@@ -883,7 +883,7 @@ msgstr "{likeCount, plural, one {{count} rekommendation} other {{count} rekommen
 
 #. Accessibility label for a like count on a card.
 #: src/screens/Atmosphere/activity/components/CardStats.tsx:31
-#: src/screens/Post/PostEditHistory.tsx:292
+#: src/screens/Post/PostEditHistory.tsx:277
 msgid "{likeCount, plural, one {# like} other {# likes}}"
 msgstr "{likeCount, plural, one {# gillamarkering} other {# gillamarkeringar}}"
 
@@ -1107,11 +1107,11 @@ msgstr "{replierDisplayName} svarade {originalName}"
 msgid "{replierDisplayName} replied to you"
 msgstr "{replierDisplayName} svarade dig"
 
-#: src/screens/Post/PostEditHistory.tsx:280
+#: src/screens/Post/PostEditHistory.tsx:265
 msgid "{replyCount, plural, one {# reply} other {# replies}}"
 msgstr "{replyCount, plural,  other {# svar}}"
 
-#: src/screens/Post/PostEditHistory.tsx:286
+#: src/screens/Post/PostEditHistory.tsx:271
 msgid "{repostCount, plural, one {# repost} other {# reposts}}"
 msgstr "{repostCount, plural, one {# återpublicering} other {# återpubliceringar}}"
 
@@ -1134,7 +1134,7 @@ msgstr "{serviceName} har tagit bort ditt innehåll eftersom det bryter mot vår
 #. placeholder {1}: formatCount(i18n, subscriberCount)
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:99
 msgid "{subscriberCount, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr "{subscriberCount, plural, one {{0} prenumerant} other {{1} prenumeranter}}"
+msgstr ""
 
 #. When and on which app the activity happened, e.g. "6h ago on pckt". {timeElapsed} is already translated. The app name includes its icon. You can reorder the time and app name, e.g. "<0>{appName}</0>で{timeElapsed}".
 #: src/screens/Atmosphere/activity/components/ActivityHeader.tsx:68
@@ -1341,7 +1341,7 @@ msgstr "<0>{0}</0> {1, plural, one {sparning} other {sparningar}}"
 
 #. Post view count. The number is bold and may use compact notation, such as 1.8K.
 #. placeholder {0}: formatCount(count)
-#: src/screens/PostThread/components/PostViewCount.tsx:91
+#: src/screens/PostThread/components/PostViewCount.tsx:117
 msgid "<0>{0}</0> {count, plural, one {view} other {views}}"
 msgstr "<0>{0}</0> {count, plural, one {visning} other {visningar}}"
 
@@ -1421,11 +1421,11 @@ msgstr "En samling av populära flöden som du kan hitta på Bluesky, inklusive 
 
 #: src/components/Gallery/Storybook.tsx:46
 msgid "A horizontal strip of any content. Each item keeps its own width and height, and the strip is as tall as the tallest one."
-msgstr ""
+msgstr "En horisontell remsa med valfritt innehåll. Varje objekt behåller sin egen bredd och höjd, och remsan är lika hög som det högsta objektet."
 
 #: src/components/Gallery/Storybook.tsx:236
 msgid "A kawaii scene"
-msgstr ""
+msgstr "En kawaii-scen"
 
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:68
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:87
@@ -1456,7 +1456,7 @@ msgstr "En etikett har tagits bort från ditt inlägg"
 
 #: src/components/Gallery/Storybook.tsx:422
 msgid "A little more content than the first card."
-msgstr ""
+msgstr "Lite mer innehåll än i det första objektet."
 
 #. If last message does not contain text, fall back to "{user} reacted to {a message}"
 #: src/components/dms/getReactionInfo.ts:58
@@ -1527,7 +1527,7 @@ msgstr "En vald mottagare följs inte av avsändaren."
 
 #: src/components/Gallery/Storybook.tsx:249
 msgid "A small kawaii scene with no ratio on record"
-msgstr ""
+msgstr "En liten kawaii-scen utan registrerat bildförhållande"
 
 #: src/Navigation.tsx:564
 #: src/screens/Settings/AboutSettings.tsx:86
@@ -1730,7 +1730,7 @@ msgstr "En åtgärd har vidtagits"
 #. placeholder {2}: nav.events
 #: src/components/Gallery/Storybook.tsx:706
 msgid "Active index {0} (from {1}), {2} user navigation events"
-msgstr ""
+msgstr "Aktivt index {0} (från {1}), {2} navigeringshändelser"
 
 #: src/Navigation.tsx:208
 #: src/screens/Atmosphere/ActivityList/index.tsx:55
@@ -1810,11 +1810,11 @@ msgstr "Lägg till alternativtext (valfritt)"
 msgid "Add another account"
 msgstr "Lägg till ett annat konto"
 
-#: src/view/com/composer/Composer.tsx:1681
+#: src/view/com/composer/Composer.tsx:1685
 msgid "Add another post"
 msgstr "Lägg till ett ytterligare inlägg"
 
-#: src/view/com/composer/Composer.tsx:2354
+#: src/view/com/composer/Composer.tsx:2358
 msgid "Add another post to thread"
 msgstr "Lägg till ytterligare ett inlägg i tråden"
 
@@ -1838,7 +1838,7 @@ msgstr "Lägg till automatiseringsetikett på kontot"
 
 #: src/components/Gallery/Storybook.tsx:586
 msgid "Add card"
-msgstr ""
+msgstr "Lägg till objekt"
 
 #: src/components/dms/EmojiReactionPicker.web.tsx:31
 msgid "Add emoji reaction"
@@ -2214,7 +2214,7 @@ msgstr "Alternativtext"
 msgid "Alt text describes images for blind and low-vision users, and helps give context to everyone."
 msgstr "Alternativtexter beskriver bilder för blinda och användare med nedsatt syn. De hjälper också gemene man med kontext och sammanhang."
 
-#: src/screens/Post/PostEditHistory.tsx:223
+#: src/screens/Post/PostEditHistory.tsx:208
 msgid "ALT text edited"
 msgstr "Alternativtexten redigerades"
 
@@ -2236,7 +2236,7 @@ msgstr "Ett e-postmeddelande angående ditt konto har skickats"
 
 #: src/components/Gallery/Storybook.tsx:804
 msgid "An empty gallery takes up no space. A single item behaves like any other, without dragging or arrow key navigation to go anywhere."
-msgstr ""
+msgstr "Ett tomt galleri tar inte upp något utrymme. Ett ensamt objekt beter sig som vilket annat som helst, d.v.s. ingen förflyttning via draggester eller piltangenter."
 
 #. Accessibility label for the dialog shown when the GIF picker hits an unexpected runtime error and falls back to its error boundary.
 #: src/components/dialogs/LanguageSelectDialog.tsx:344
@@ -2309,7 +2309,7 @@ msgstr "Ett fel uppstod under uppladdningen av videoklippet. Kontrollera din int
 msgid "An error occurred. {0}"
 msgstr "Ett fel uppstod. {0}"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:108
+#: src/screens/PostThread/components/PostViewCount.tsx:136
 msgid "An estimate of how many times people saw your post on Bluesky. No one else can see this number."
 msgstr "En uppskattning av hur många gånger ditt inlägg har setts av andra på Bluesky. Bara du kan se uppskattningen."
 
@@ -2665,7 +2665,7 @@ msgstr "Är du säker på att du vill ta bort det här från dina flöden?"
 msgid "Are you sure you want to rescind your request to join {0}?"
 msgstr "Är du säker på att du vill återkalla din förfrågan om att gå med i {0}?"
 
-#: src/view/com/composer/Composer.tsx:1819
+#: src/view/com/composer/Composer.tsx:1823
 msgid "Are you sure you'd like to discard this post?"
 msgstr "Är du säker på att du vill slänga det här inlägget?"
 
@@ -2710,7 +2710,7 @@ msgstr "Konstnärlig eller icke-erotisk nakenhet."
 #. Share menu item that turns the post into a picture to share or save
 #: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:123
 msgid "As image"
-msgstr ""
+msgstr "Som bild"
 
 #: src/screens/Settings/components/PwiOptOut.tsx:90
 #: src/screens/Settings/components/PwiOptOut.tsx:94
@@ -2943,7 +2943,6 @@ msgid "Beta Feature"
 msgstr "Betafunktion"
 
 #: src/Navigation.tsx:495
-#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
 #: src/screens/Settings/Settings.tsx:269
 #: src/screens/Settings/Settings.tsx:272
@@ -3266,7 +3265,7 @@ msgstr "Knapp som tar dig tillbaka till hemtidslinjen"
 
 #: src/components/Gallery/Storybook.tsx:459
 msgid "Buttons and text fields work without starting a drag. Type, select text with the arrow keys, and click. The last item uses the focus render function to make its own button the keyboard target, which Enter and Space should press."
-msgstr ""
+msgstr "Knappar och textfält fungerar utan att dra. Skriv, markera text med piltangenterna och klicka. Det sista objektet använder fokusrenderingsfunktionen för att göra den egna knappen till nästa tangentbordsfokus. Knappen kan då aktiveras via retur eller mellanslag."
 
 #. The owner (creator) of a group chat.
 #. placeholder {0}: createSanitizedDisplayName( joinLinkPreview.owner, true, moderateProfile( joinLinkPreview.owner, moderationOpts, ).ui('displayName'), )
@@ -3285,14 +3284,14 @@ msgstr "av {0}"
 #: src/components/atmosphere/StandardSite/Document.tsx:395
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:156
 msgid "by {authorLink}"
-msgstr "av {authorLink}"
+msgstr ""
 
 #. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
 #. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
 #: src/components/atmosphere/StandardSite/Document.tsx:391
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:152
 msgid "by {authorLink} on {appName}"
-msgstr "av {authorLink} på {appName}"
+msgstr ""
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:88
 msgid "By {authorName}"
@@ -3301,13 +3300,13 @@ msgstr "av {authorName}"
 #. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:259
 msgid "by {handleLink}"
-msgstr "av {handleLink}"
+msgstr ""
 
 #. Under the name of a publication: who writes it and the app it is on, e.g. "by @alice.com on Leaflet". The handle links to their profile, and the app name includes its icon.
 #. placeholder {0}: provider.name
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:252
 msgid "by {handleLink} on <0>{0}</0>"
-msgstr "av {handleLink} på <0>{0}</0>"
+msgstr ""
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:54
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:61
@@ -3331,7 +3330,7 @@ msgstr "av <0>{0}</0>"
 #. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:84
 msgid "by <0>{handle}</0>"
-msgstr "av <0>{handle}</0>"
+msgstr ""
 
 #. The group chat creator, in the format 'By {displayName}'.
 #: src/components/dms/ChatInvite/Card.tsx:86
@@ -3424,8 +3423,8 @@ msgstr "Kameraåtkomst krävs"
 #: src/screens/Settings/Settings.tsx:330
 #: src/screens/Takendown.tsx:103
 #: src/screens/Takendown.tsx:106
-#: src/view/com/composer/Composer.tsx:1897
-#: src/view/com/composer/Composer.tsx:1908
+#: src/view/com/composer/Composer.tsx:1901
+#: src/view/com/composer/Composer.tsx:1912
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:44
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:53
 #: src/view/shell/desktop/LeftNav.tsx:267
@@ -3461,7 +3460,7 @@ msgstr "Avbryter inloggningen så att du kan kontrollera ditt användarnamn"
 #: src/components/PostControls/index.tsx:152
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:69
 #: src/state/shell/composer/index.tsx:145
-#: src/view/com/composer/Composer.tsx:408
+#: src/view/com/composer/Composer.tsx:409
 msgid "Cannot interact with a blocked user"
 msgstr "Det går inte att interagera med en blockerad användare"
 
@@ -3478,35 +3477,35 @@ msgstr "Undertexter och alternativtexter"
 #: src/components/Gallery/Storybook.tsx:689
 #: src/components/Gallery/Storybook.tsx:694
 msgid "Card {0}"
-msgstr ""
+msgstr "Objekt {0}"
 
 #: src/components/Gallery/Storybook.tsx:418
 msgid "Card {index}"
-msgstr ""
+msgstr "Objekt {index}"
 
 #: src/components/Gallery/Storybook.tsx:324
 msgid "Cards and images of different sizes"
-msgstr ""
+msgstr "Objekt och bilder av olika storlekar"
 
 #: src/components/Gallery/Storybook.tsx:770
 msgid "Cards in a constrained panel"
-msgstr ""
+msgstr "Objekt i en begränsad panel"
 
 #: src/components/Gallery/Storybook.tsx:316
 msgid "Cards of different widths and heights, an image, and a card wider than the gallery. The strip is as tall as the tallest card, and nothing is cropped or resized."
-msgstr ""
+msgstr "Objekt med olika bredder och höjder, en bild samt ett objekt som är bredare än galleriet. Remsan är lika hög som det högsta kortet, och inget beskärs eller ändras i storlek."
 
 #: src/components/Gallery/Storybook.tsx:372
 msgid "Cards stretch to the tallest sibling. Shortening or removing the tall card should let the whole row shrink again."
-msgstr ""
+msgstr "Objekten sträcker sig i linje med det högsta syskonet. Om det högsta objektet görs kortare eller tas bort ska hela raden krympa tillbaka."
 
 #: src/components/Gallery/Storybook.tsx:787
 msgid "Cards that bleed to the container edges"
-msgstr ""
+msgstr "Kort som går ända ut till behållarens kanter"
 
 #: src/components/Gallery/Storybook.tsx:675
 msgid "Cards that change"
-msgstr ""
+msgstr "Objekt som ändras"
 
 #: src/components/Gallery/index.tsx:458
 msgid "carousel"
@@ -3573,7 +3572,7 @@ msgstr "Ändra skäl till anmälan"
 
 #: src/components/Gallery/Storybook.tsx:578
 msgid "Change the items from outside. Resizing, reordering, and revealing are not user navigation, so the event count should only go up when you swipe, drag, or use the arrow keys."
-msgstr ""
+msgstr "Ändra objekten utifrån. Storleksändring, omordning och visning räknas inte som användarnavigering, så händelseräknaren ska endast öka när du sveper, drar eller använder piltangenterna."
 
 #: src/components/Post/Translated/index.tsx:421
 msgid "Change the source language"
@@ -3602,7 +3601,7 @@ msgstr "Ändringar i startpaketet kommer inte att återspeglas i listan efter sk
 
 #: src/components/Gallery/Storybook.tsx:576
 msgid "Changing content"
-msgstr ""
+msgstr "Ändrar innehåll"
 
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:185
 msgid "Changing your password will sign you out. You’ll need to sign in again with your new password."
@@ -3643,11 +3642,11 @@ msgstr "Chatt låst"
 
 #: src/lib/hooks/useNotificationHandler.ts:204
 msgid "Chat messages - silent"
-msgstr "Chattmeddelanden – ljud av"
+msgstr ""
 
 #: src/lib/hooks/useNotificationHandler.ts:195
 msgid "Chat messages - sound"
-msgstr "Chattmeddelanden – ljud på"
+msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:206
 msgctxt "toast"
@@ -3947,7 +3946,7 @@ msgstr "Klicka för att försöka på nytt med misslyckat meddelande"
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:165
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:173
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:140
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:78
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:79
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:179
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:188
 #: src/components/dialogs/nuxs/LiveNowBetaDialog.tsx:192
@@ -3988,7 +3987,7 @@ msgid "Close"
 msgstr "Stäng"
 
 #: src/components/Dialog/index.web.tsx:157
-#: src/components/Dialog/index.web.tsx:377
+#: src/components/Dialog/index.web.tsx:378
 msgid "Close active dialog"
 msgstr "Stäng aktiv dialogruta"
 
@@ -4068,7 +4067,7 @@ msgstr "Stäng välkomstfönster"
 msgid "Closes password update alert"
 msgstr "Stänger avisering om uppdatering av lösenord"
 
-#: src/view/com/composer/Composer.tsx:1906
+#: src/view/com/composer/Composer.tsx:1910
 msgid "Closes post composer and discards post draft"
 msgstr "Stänger inläggsverktyget och slänger utkastet"
 
@@ -4131,7 +4130,7 @@ msgid "Compose new post"
 msgstr "Skriv ett nytt inlägg"
 
 #. placeholder {0}: MAX_GRAPHEME_LENGTH || 0
-#: src/view/com/composer/Composer.tsx:1781
+#: src/view/com/composer/Composer.tsx:1785
 msgid "Compose posts up to {0, plural, other {# characters}} in length"
 msgstr "Skriv inlägg som är upp till {0, plural, other {# tecken}} långa"
 
@@ -4139,11 +4138,11 @@ msgstr "Skriv inlägg som är upp till {0, plural, other {# tecken}} långa"
 msgid "Compose reply"
 msgstr "Skriv svar"
 
-#: src/view/com/composer/Composer.tsx:2743
+#: src/view/com/composer/Composer.tsx:2747
 msgid "Compressing GIF..."
 msgstr "Komprimerar gif-bild…"
 
-#: src/view/com/composer/Composer.tsx:2745
+#: src/view/com/composer/Composer.tsx:2749
 msgid "Compressing video..."
 msgstr "Komprimerar videoklipp…"
 
@@ -4189,7 +4188,7 @@ msgstr "Anslutningsproblem"
 
 #: src/components/Gallery/Storybook.tsx:742
 msgid "Constrained and bleeding containers"
-msgstr ""
+msgstr "Begränsade och överfulla behållare"
 
 #: src/ageAssurance/components/NoAccessScreen.tsx:408
 #: src/components/ageAssurance/AgeAssuranceAccountCard.tsx:129
@@ -4229,7 +4228,7 @@ msgstr "Kontakter borttagna"
 msgid "Content"
 msgstr "Innehåll"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:118
+#: src/screens/PostThread/components/PostViewCount.tsx:146
 #: src/screens/Settings/ContentAndMediaSettings.tsx:82
 #: src/screens/Settings/Settings.tsx:227
 #: src/screens/Settings/Settings.tsx:230
@@ -4493,7 +4492,7 @@ msgstr "Kopiera länk till startpaket"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:200
 msgid "Copy livestream AT URI"
-msgstr "Kopiera livesändningens AT-URI"
+msgstr ""
 
 #: src/components/dms/MessageContextMenu.tsx:197
 #: src/components/dms/MessageContextMenu.tsx:201
@@ -4655,7 +4654,7 @@ msgstr "Kunde inte läsa in fler konton. Försök igen."
 msgid "Couldn’t load more posts. Try again"
 msgstr "Kunde inte läsa in fler inlägg. Försök igen"
 
-#: src/view/com/composer/Composer.tsx:400
+#: src/view/com/composer/Composer.tsx:401
 msgid "Couldn’t load the post to quote"
 msgstr "Kunde inte hitta inlägget som ska citeras"
 
@@ -4696,7 +4695,7 @@ msgstr "Kunde inte uppdatera din prenumeration"
 
 #: src/components/Gallery/Storybook.tsx:469
 msgid "Counter"
-msgstr ""
+msgstr "Räknare"
 
 #: src/components/InternationalPhoneCodeSelect.tsx:80
 msgid "Country code"
@@ -4704,7 +4703,7 @@ msgstr "Landskod"
 
 #: src/components/Gallery/Storybook.tsx:502
 msgid "Counts how many times it was focused and pressed"
-msgstr ""
+msgstr "Räknar antalet fokuseringar och tryckningar"
 
 #. Advanced search: Example of a “none of these words” search. Paired with “cats dogs”.
 #: src/screens/Search/components/AdvancedSearchDialog/index.tsx:268
@@ -4875,7 +4874,7 @@ msgstr "Aktuell chatt"
 msgid "Current status:"
 msgstr "Aktuell status:"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:153
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:175
 msgid "Current version of post"
 msgstr "Aktuell version av inlägget"
 
@@ -5031,7 +5030,7 @@ msgstr "Radera mitt konto"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:840
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:842
-#: src/view/com/composer/Composer.tsx:1793
+#: src/view/com/composer/Composer.tsx:1797
 msgid "Delete post"
 msgstr "Radera inlägg"
 
@@ -5206,9 +5205,9 @@ msgstr "Inaktiverat"
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:102
 #: src/features/editPost/EditPostComposer.tsx:445
 #: src/screens/Profile/Header/EditProfileDialog.tsx:102
-#: src/view/com/composer/Composer.tsx:1571
-#: src/view/com/composer/Composer.tsx:1616
-#: src/view/com/composer/Composer.tsx:1826
+#: src/view/com/composer/Composer.tsx:1575
+#: src/view/com/composer/Composer.tsx:1620
+#: src/view/com/composer/Composer.tsx:1830
 #: src/view/com/composer/drafts/DraftItem.tsx:243
 #: src/view/com/composer/drafts/DraftsButton.tsx:128
 msgid "Discard"
@@ -5220,14 +5219,14 @@ msgstr "Släng"
 msgid "Discard changes?"
 msgstr "Vill du slänga ändringarna?"
 
-#: src/view/com/composer/Composer.tsx:1569
+#: src/view/com/composer/Composer.tsx:1573
 #: src/view/com/composer/drafts/DraftItem.tsx:240
 #: src/view/com/composer/drafts/DraftsButton.tsx:94
 msgid "Discard draft?"
 msgstr "Vill du slänga utkastet?"
 
-#: src/view/com/composer/Composer.tsx:1586
-#: src/view/com/composer/Composer.tsx:1818
+#: src/view/com/composer/Composer.tsx:1590
+#: src/view/com/composer/Composer.tsx:1822
 msgid "Discard post?"
 msgstr "Vill du slänga inlägget?"
 
@@ -5270,7 +5269,7 @@ msgstr "Avvisa"
 msgid "Dismiss banner"
 msgstr "Avvisa banderoll"
 
-#: src/view/com/composer/Composer.tsx:2685
+#: src/view/com/composer/Composer.tsx:2689
 msgid "Dismiss error"
 msgstr "Avvisa fel"
 
@@ -5543,7 +5542,7 @@ msgstr "Redigera flöden"
 msgid "Edit group name"
 msgstr "Redigera gruppnamn"
 
-#: src/screens/Post/PostEditHistory.tsx:64
+#: src/screens/Post/PostEditHistory.tsx:59
 msgid "Edit history"
 msgstr "Redigeringshistorik"
 
@@ -5638,12 +5637,7 @@ msgstr "Redigera inläggstext"
 msgid "Edit post, {0} left"
 msgstr "Redigera inlägg, {0} kvar"
 
-#. Name for a feature flag
-#: src/analytics/features/index.ts:164
-msgid "Edit posts"
-msgstr "Redigering av inlägg"
-
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:69
 msgid "Edit Posts"
 msgstr "Redigera inlägg"
 
@@ -5693,7 +5687,7 @@ msgstr "Redigera ditt startpaket"
 #: src/components/Post/Edited.tsx:41
 #: src/components/Post/Edited.tsx:56
 #: src/components/Post/Edited.tsx:102
-#: src/screens/Post/PostEditHistory.tsx:98
+#: src/screens/Post/PostEditHistory.tsx:83
 msgid "Edited"
 msgstr "Redigerat"
 
@@ -5771,11 +5765,11 @@ msgstr "Inbäddad videospelare"
 
 #: src/components/Gallery/Storybook.tsx:802
 msgid "Empty and single"
-msgstr ""
+msgstr "Tomt och ensamt"
 
 #: src/components/Gallery/Storybook.tsx:811
 msgid "Empty gallery"
-msgstr ""
+msgstr "Tomt galleri"
 
 #: src/components/dialogs/EmailDialog/screens/Manage2FA/Enable.tsx:101
 #: src/components/dialogs/EmailDialog/screens/Manage2FA/Enable.tsx:108
@@ -5848,11 +5842,11 @@ msgstr "Aktiverat"
 
 #: src/components/Gallery/Storybook.tsx:701
 msgid "End"
-msgstr ""
+msgstr "Slut"
 
 #: src/components/Gallery/Storybook.tsx:700
 msgid "End card"
-msgstr ""
+msgstr "Slutobjekt"
 
 #: src/screens/Profile/Sections/Feed.tsx:135
 msgid "End of feed"
@@ -5861,7 +5855,7 @@ msgstr "Slut på flödet"
 #. Badge on a livestream thumbnail after the stream has ended. Keep it very short.
 #: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:170
 msgid "ENDED"
-msgstr "AVSLUTAD"
+msgstr ""
 
 #: src/features/polls/PollCard.tsx:163
 msgid "Ends voting now and shows the final results"
@@ -5946,9 +5940,9 @@ msgstr "Underhållning"
 
 #: src/components/Gallery/Storybook.tsx:401
 msgid "Equal-height cards"
-msgstr ""
+msgstr "Objekt med samma höjd"
 
-#: src/view/com/composer/Composer.tsx:2763
+#: src/view/com/composer/Composer.tsx:2767
 #: src/view/com/util/error/ErrorScreen.tsx:40
 msgid "Error"
 msgstr "Fel"
@@ -6410,7 +6404,7 @@ msgstr "Det gick inte att återkalla din förfrågan. Försök igen."
 msgid "Failed to resolve location. Please try again."
 msgstr "Det gick inte att fastställa din plats. Försök igen."
 
-#: src/view/com/composer/Composer.tsx:791
+#: src/view/com/composer/Composer.tsx:792
 msgid "Failed to save draft"
 msgstr "Det gick inte att spara utkast"
 
@@ -6571,7 +6565,7 @@ msgid "Feed menu"
 msgstr "Meny för flöde"
 
 #. Name for a feature flag
-#: src/analytics/features/index.ts:183
+#: src/analytics/features/index.ts:167
 msgid "Feed rendering improvements"
 msgstr "Förbättrad flödesrendering"
 
@@ -6616,7 +6610,7 @@ msgid "Feeds ✨"
 msgstr "Flöden ✨"
 
 #. Description of a feature flag (Feed rendering improvements)
-#: src/analytics/features/index.ts:189
+#: src/analytics/features/index.ts:173
 msgid "Feeds and lists keep only nearby posts in the page, so performance stays steady however far you scroll."
 msgstr "Flöden och listor behåller endast närliggande inlägg, vilket säkerställer god prestanda oavsett hur långt du scrollar."
 
@@ -6688,7 +6682,7 @@ msgstr "Slutgiltigt resultat"
 msgid "Finalizing"
 msgstr "Slutför"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:84
 msgctxt "edit posts announcement"
 msgid "Finally"
 msgstr "Äntligen"
@@ -6777,11 +6771,6 @@ msgstr "Letar efter vänner…"
 msgid "Finish"
 msgstr "Slutför"
 
-#. Description of a feature flag (Edit posts)
-#: src/analytics/features/index.ts:170
-msgid "Fix a typo or add alt text in the first five minutes after posting."
-msgstr "Rätta ett stavfel eller lägg till en alternativtext inom de första fem minuterna efter publicering."
-
 #: src/screens/Settings/AppIconSettings/useAppIconSets.ts:149
 msgctxt "Name of app icon variant"
 msgid "Flat Black"
@@ -6805,7 +6794,7 @@ msgstr "Fokusera på kodinmatning"
 #: src/components/Gallery/Storybook.tsx:501
 #: src/components/Gallery/Storybook.tsx:523
 msgid "Focus target"
-msgstr ""
+msgstr "Fokusmål"
 
 #: src/lib/hotkeys/index.tsx:73
 msgid "Focus the search field"
@@ -6813,7 +6802,7 @@ msgstr "Fokusera sökfältet"
 
 #: src/components/Gallery/Storybook.tsx:528
 msgid "Focused {focusCount} times"
-msgstr ""
+msgstr "Fokuserad {focusCount} gånger"
 
 #. User is not following this account, click to follow
 #. User is not following this account, click to follow
@@ -7091,7 +7080,7 @@ msgstr "Från dessa personer"
 #: src/components/atmosphere/StandardSite/Document.tsx:358
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:170
 msgid "From: <0>{0}</0>"
-msgstr "Från: <0>{0}</0>"
+msgstr ""
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:105
 msgid "Further violations of our Community Guidelines could lead to permanent suspension."
@@ -7100,7 +7089,7 @@ msgstr ""
 #: src/components/Gallery/Storybook.tsx:43
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:48
 msgid "Gallery"
-msgstr ""
+msgstr "Galleri"
 
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:48
 msgid "Gallery by {authorName}"
@@ -7108,11 +7097,11 @@ msgstr "Galleri av {authorName}"
 
 #: src/components/Gallery/Storybook.tsx:487
 msgid "Gallery text field"
-msgstr ""
+msgstr "Textfält för galleri"
 
 #: src/components/Gallery/Storybook.tsx:819
 msgid "Gallery with one item"
-msgstr ""
+msgstr "Galleri med ett enskilt objekt"
 
 #. Accessibility label for a preview of the photo gallery the viewer just favorited. {title} is its title, written by its author.
 #. placeholder {0}: view.title
@@ -7269,7 +7258,7 @@ msgstr "Hämta Bluesky-appen"
 msgid "GIF"
 msgstr "GIF"
 
-#: src/view/com/composer/Composer.tsx:2768
+#: src/view/com/composer/Composer.tsx:2772
 msgid "GIF uploaded"
 msgstr "Gif-bild uppladdad"
 
@@ -7405,8 +7394,8 @@ msgstr "Livesändning är för närvarande inaktiverat för ditt konto"
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:86
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:115
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:120
-#: src/screens/PostThread/components/PostViewCount.tsx:144
-#: src/screens/PostThread/components/PostViewCount.tsx:149
+#: src/screens/PostThread/components/PostViewCount.tsx:172
+#: src/screens/PostThread/components/PostViewCount.tsx:177
 #: src/screens/Profile/components/GermButton.tsx:293
 #: src/screens/Profile/components/GermButton.tsx:298
 msgid "Got it"
@@ -7874,9 +7863,9 @@ msgstr "Om du raderar den här listan kommer du inte att kunna återställa den.
 msgid "If you have your own domain, you can use that as your handle. This lets you self-verify your identity. <0>Learn more here.</0>"
 msgstr "Om du har en egen domän kan du använda den som ditt användarnamn. Det gör det möjligt för dig att själv verifiera din identitet. <0>Läs mer här.</0>"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:113
+#: src/screens/PostThread/components/PostViewCount.tsx:141
 msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
-msgstr "Om du vill kan du inaktivera visningsantalen nedan. Du kan återaktivera dem när som helst i dina inställningar för <0>Innehåll och media</0>."
+msgstr ""
 
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
 msgid "If you need to update your email, <0>click here</0>."
@@ -7937,11 +7926,11 @@ msgstr "Bild-cachen rensades, frigjorde {0}"
 
 #: src/components/Gallery/Storybook.tsx:199
 msgid "Image content"
-msgstr ""
+msgstr "Bildinnehåll"
 
 #: src/components/Gallery/Storybook.tsx:207
 msgid "Image frames in different shapes"
-msgstr ""
+msgstr "Bildramar i olika former"
 
 #. placeholder {0}: images.length
 #: src/components/images/Gallery/index.tsx:194
@@ -8110,7 +8099,7 @@ msgstr "Felaktigt användarnamn eller lösenord"
 
 #: src/components/Gallery/Storybook.tsx:472
 msgid "Increment counter"
-msgstr ""
+msgstr "Öka"
 
 #: src/screens/Login/SetNewPasswordForm.tsx:128
 msgid "Input new password"
@@ -8136,19 +8125,19 @@ msgstr "Interaktionsinställningar"
 
 #: src/components/Gallery/Storybook.tsx:457
 msgid "Interactive children"
-msgstr ""
+msgstr "Interaktiva underordnade"
 
 #: src/components/Gallery/Storybook.tsx:467
 msgid "Interactive items"
-msgstr ""
+msgstr "Interaktiva objekt"
 
 #: src/components/Gallery/Storybook.tsx:682
 msgid "Intro"
-msgstr ""
+msgstr "Intro"
 
 #: src/components/Gallery/Storybook.tsx:681
 msgid "Intro card"
-msgstr ""
+msgstr "Intro-objekt"
 
 #: src/components/dialogs/nuxs/ActivitySubscriptions.tsx:33
 msgid "Introducing activity notifications"
@@ -8166,7 +8155,7 @@ msgstr "Nu kan du hitta vänner med hjälp av dina kontakter"
 msgid "Introducing group chats"
 msgstr "Nu införs gruppchattar"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:46
 msgid "Introducing post editing"
 msgstr "Nu går det att redigera inlägg"
 
@@ -8320,7 +8309,7 @@ msgid "It's just you right now! Add more people to your starter pack by searchin
 msgstr "Just nu är det bara du! Lägg till fler personer i ditt startpaket genom att söka ovan."
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:2704
+#: src/view/com/composer/Composer.tsx:2708
 msgid "Job ID: {0}"
 msgstr "Jobb-ID: {0}"
 
@@ -8364,8 +8353,8 @@ msgstr "Gick med {createdAt}"
 msgid "Journalism"
 msgstr "Journalistik"
 
-#: src/view/com/composer/Composer.tsx:1614
-#: src/view/com/composer/Composer.tsx:1629
+#: src/view/com/composer/Composer.tsx:1618
+#: src/view/com/composer/Composer.tsx:1633
 #: src/view/com/composer/drafts/DraftsButton.tsx:126
 msgid "Keep editing"
 msgstr "Fortsätt redigera"
@@ -8437,13 +8426,13 @@ msgstr "Etiketter på ditt konto"
 
 #: src/components/Gallery/Storybook.tsx:215
 msgid "Landscape frame"
-msgstr ""
+msgstr "Liggande ram"
 
 #: src/screens/Search/components/AdvancedSearchDialog/index.tsx:357
 msgid "Language"
 msgstr "Språk"
 
-#: src/screens/Post/PostEditHistory.tsx:230
+#: src/screens/Post/PostEditHistory.tsx:215
 msgid "Language changed"
 msgstr "Språkangivelsen ändrades"
 
@@ -8971,7 +8960,7 @@ msgstr "Livesändning av {authorName}"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:184
 msgid "Livestream options"
-msgstr "Alternativ för livesändning"
+msgstr ""
 
 #: src/screens/Search/Explore.tsx:84
 msgid "Load more"
@@ -9116,7 +9105,7 @@ msgstr "Gör justeringar i ditt kontos e-postinställningar"
 
 #: src/components/Gallery/Storybook.tsx:757
 msgid "Make narrow"
-msgstr ""
+msgstr "Gör smalt"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:310
 msgid "Make one for me"
@@ -9128,23 +9117,23 @@ msgstr "Försäkra dig om att det här är den webbplats du tänkt besöka!"
 
 #: src/components/Gallery/Storybook.tsx:631
 msgid "Make the first card taller or shorter"
-msgstr ""
+msgstr "Gör det första objektet mer avlångt eller kortare"
 
 #: src/components/Gallery/Storybook.tsx:641
 msgid "Make the first card wider or narrower"
-msgstr ""
+msgstr "Gör det första objektet bredare eller smalare"
 
 #: src/components/Gallery/Storybook.tsx:751
 msgid "Make the panel narrow"
-msgstr ""
+msgstr "Gör panelen smal"
 
 #: src/components/Gallery/Storybook.tsx:751
 msgid "Make the panel wide"
-msgstr ""
+msgstr "Gör panelen bred"
 
 #: src/components/Gallery/Storybook.tsx:757
 msgid "Make wide"
-msgstr ""
+msgstr "Gör brett"
 
 #: src/screens/Settings/ContentAndMediaSettings.tsx:91
 #: src/screens/Settings/ContentAndMediaSettings.tsx:94
@@ -9242,11 +9231,11 @@ msgstr "Media som kan vara störande eller olämplig för vissa målgrupper."
 
 #: src/components/Gallery/Storybook.tsx:332
 msgid "Medium"
-msgstr ""
+msgstr "Medelstort"
 
 #: src/components/Gallery/Storybook.tsx:331
 msgid "Medium card"
-msgstr ""
+msgstr "Medelstort objekt"
 
 #: src/components/moderation/BlockDialog.tsx:425
 msgid "Member removed from group chat."
@@ -9380,7 +9369,7 @@ msgstr "Media saknas"
 
 #: src/components/Gallery/Storybook.tsx:314
 msgid "Mixed content and sizes"
-msgstr ""
+msgstr "Blandat innehåll och storlekar"
 
 #: src/Navigation.tsx:228
 msgid "Mod inbox settings"
@@ -10390,7 +10379,7 @@ msgstr "På"
 #: src/components/atmosphere/StandardSite/Document.tsx:399
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:160
 msgid "on {appName}"
-msgstr "på {appName}"
+msgstr ""
 
 #. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
 #. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
@@ -10402,7 +10391,7 @@ msgstr "på {appName}"
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:228
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:107
 msgid "on <0>{0}</0>"
-msgstr "på <0>{0}</0>"
+msgstr ""
 
 #: src/screens/Settings/components/AlgoVisibilityOptOut.tsx:43
 msgid "On Bluesky, this means your posts will only appear in the Discover feed to people who follow you. Other apps can choose to use this preference in their own algorithmic recommendations."
@@ -10418,7 +10407,7 @@ msgstr "Återställning av kom-igång-guide"
 
 #: src/components/Gallery/Storybook.tsx:720
 msgid "One"
-msgstr ""
+msgstr "Ett"
 
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:62
 msgid "One account, many apps"
@@ -10434,11 +10423,11 @@ msgstr "En av de valda mottagarna tillåter inte gruppchattar."
 msgid "One of the selected recipients has blocked you and cannot be messaged."
 msgstr "En av de valda mottagarna har blockerat dig och kan inte nås via meddelanden."
 
-#: src/view/com/composer/Composer.tsx:1003
+#: src/view/com/composer/Composer.tsx:1004
 msgid "One or more GIFs is missing alt text."
 msgstr "En eller flera gif-bilder saknar alternativtext."
 
-#: src/view/com/composer/Composer.tsx:1000
+#: src/view/com/composer/Composer.tsx:1001
 msgid "One or more images is missing alt text."
 msgstr "En eller flera bilder saknar alternativtext."
 
@@ -10450,17 +10439,17 @@ msgstr "En eller flera av de filer du valt stöds inte."
 msgid "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 msgstr "En eller flera av de filer du valt är för stora. Maxstorlek är {VIDEO_MAX_SIZE_MB} MB."
 
-#: src/view/com/composer/Composer.tsx:802
+#: src/view/com/composer/Composer.tsx:803
 msgid "One or more posts are too long to save as a draft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {The maximum number of characters is # character.} other {The maximum number of characters is # characters.}}"
 msgstr "Ett eller flera inlägg är för långa för att sparas som utkast. {MAX_DRAFT_GRAPHEME_LENGTH, plural, other {Maximalt antal tecken är #.}}"
 
-#: src/view/com/composer/Composer.tsx:1010
+#: src/view/com/composer/Composer.tsx:1011
 msgid "One or more videos is missing alt text."
 msgstr "Ett eller flera videoklipp saknar alternativtext."
 
 #: src/components/Gallery/Storybook.tsx:822
 msgid "Only"
-msgstr ""
+msgstr "Ensamt"
 
 #. placeholder {0}: settings.map((rule, i) => ( <Fragment key={`rule-${i}`}> <Rule rule={rule} post={post} lists={post.threadgate!.lists} /> <Separator i={i} length={settings.length} /> </Fragment> ))
 #: src/components/WhoCanReply.tsx:305
@@ -10471,7 +10460,7 @@ msgstr "Endast {0} får svara."
 #. placeholder {0}: result.accepted.length
 #. placeholder {1}: next.length
 #. placeholder {2}: next.length
-#: src/view/com/composer/Composer.tsx:236
+#: src/view/com/composer/Composer.tsx:237
 msgid "Only {0} of {1} {2, plural, one {image} other {images}} added; limit is {MAX_GALLERY_IMAGES}"
 msgstr "Endast {0} av {1} {2, plural, one {bild} other {bilder}} lades till. Gränsen är {MAX_GALLERY_IMAGES} bilder"
 
@@ -10485,7 +10474,7 @@ msgstr "Endast administratörer kan avvisa medlemsförfrågningar."
 
 #: src/components/Gallery/Storybook.tsx:821
 msgid "Only card"
-msgstr ""
+msgstr "Ensamt objekt"
 
 #: src/components/intents/GroupChatJoinDialog.tsx:154
 msgid "Only followers can join this group chat."
@@ -10602,7 +10591,7 @@ msgid "Open drawer menu"
 msgstr "Öppna sidpanel"
 
 #: src/screens/Messages/components/MessageComposer.tsx:268
-#: src/view/com/composer/Composer.tsx:2331
+#: src/view/com/composer/Composer.tsx:2335
 msgid "Open emoji picker"
 msgstr "Öppna emoji-väljaren"
 
@@ -10673,7 +10662,7 @@ msgstr "Öppna lista"
 #. placeholder {0}: view.title
 #: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:41
 msgid "Open livestream: {0}"
-msgstr "Öppna livesändning: {0}"
+msgstr ""
 
 #: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:169
 #: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:195
@@ -10701,8 +10690,8 @@ msgstr "Öppna paket"
 msgid "Open photo gallery"
 msgstr "Öppna fotogalleri"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:170
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:174
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:200
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:204
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:51
 msgid "Open post"
 msgstr "Öppna inlägg"
@@ -10722,7 +10711,7 @@ msgstr "Öppna profil"
 #: src/components/atmosphere/StandardSite/Document.tsx:328
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:178
 msgid "Open publication: {0}"
-msgstr "Öppna publikation: {0}"
+msgstr ""
 
 #: src/features/inviteFriends/components/ActionButtons.tsx:39
 msgid "Open QR code scanner"
@@ -10897,9 +10886,9 @@ msgstr "Öppnar det här utkastet i inläggsverktyget"
 msgid "Opens this profile"
 msgstr "Öppnar den här profilen"
 
-#: src/screens/Post/PostEditHistory.tsx:70
-msgid "Opens your beta features settings"
-msgstr "Öppnar dina inställningar för betafunktioner"
+#: src/screens/PostThread/components/PostViewCount.tsx:109
+msgid "Opens view count information and settings"
+msgstr ""
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
 msgid "Opt out"
@@ -10949,7 +10938,7 @@ msgstr "Eller fortsätt med ett annat konto."
 msgid "Or, sign in to one of your other accounts."
 msgstr "Eller logga in på ett av dina andra konton."
 
-#: src/screens/Post/PostEditHistory.tsx:96
+#: src/screens/Post/PostEditHistory.tsx:81
 msgid "Original"
 msgstr "Ursprungligt"
 
@@ -11036,7 +11025,7 @@ msgstr "Ägare måste låsa gruppen innan de kan lämna den."
 
 #: src/components/Gallery/Storybook.tsx:784
 msgid "Padded container"
-msgstr ""
+msgstr "Behållare med utfyllnad"
 
 #: src/components/Lists.tsx:204
 #: src/components/Lists.tsx:219
@@ -11186,7 +11175,7 @@ msgstr "Foto"
 
 #: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:81
 msgid "Photo gallery"
-msgstr "Fotogalleri"
+msgstr ""
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:163
 msgid "Photo options"
@@ -11483,22 +11472,22 @@ msgstr "Porr"
 
 #: src/components/Gallery/Storybook.tsx:209
 msgid "Portrait frame"
-msgstr ""
+msgstr "Stående ram"
 
 #: src/components/Gallery/Storybook.tsx:201
 msgid "Portrait, square, and landscape frames as plain children. The frames, not the gallery, decide the sizes."
-msgstr ""
+msgstr "Stående, kvadratiska och liggande rammar som vanliga underordnade. Det är ramarna och inte galleriet som bestämmer storlekarna."
 
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:36
 msgid "Post"
 msgstr "Inlägg"
 
-#: src/view/com/composer/Composer.tsx:1973
+#: src/view/com/composer/Composer.tsx:1977
 msgctxt "action"
 msgid "Post"
 msgstr "Publicera"
 
-#: src/screens/PostThread/index.tsx:578
+#: src/screens/PostThread/index.tsx:587
 msgctxt "description"
 msgid "Post"
 msgstr "Inlägg"
@@ -11525,12 +11514,12 @@ msgctxt "notifications tab"
 msgid "Post alerts"
 msgstr "Aktivitet från andra"
 
-#: src/view/com/composer/Composer.tsx:1971
+#: src/view/com/composer/Composer.tsx:1975
 msgctxt "action"
 msgid "Post All"
 msgstr "Publicera alla"
 
-#: src/view/com/composer/Composer.tsx:1628
+#: src/view/com/composer/Composer.tsx:1632
 msgid "Post anyway"
 msgstr "Publicera ändå"
 
@@ -11608,7 +11597,7 @@ msgstr "Val av inläggsspråk"
 msgid "Post link"
 msgstr "Publicera länk"
 
-#: src/screens/Post/PostEditHistory.tsx:84
+#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/PostThread/components/ThreadError.tsx:33
 #: src/screens/PostThread/components/ThreadItemPostTombstone.tsx:25
 msgid "Post not found"
@@ -11628,7 +11617,7 @@ msgstr "Publicera på Bluesky"
 msgid "Post type"
 msgstr "Inläggstyp"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:183
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:213
 msgid "Post unavailable"
 msgstr "Inlägget är inte tillgängligt"
 
@@ -11637,7 +11626,7 @@ msgctxt "toast"
 msgid "Post unpinned"
 msgstr "Inlägget lossades"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:105
+#: src/screens/PostThread/components/PostViewCount.tsx:133
 msgid "Post view count"
 msgstr "Visningsantal för inlägg"
 
@@ -11650,6 +11639,10 @@ msgstr "Visningsantal för inlägg"
 msgid "Post was edited after being quoted"
 msgstr "Inlägget har redigerats sedan citeringen gjordes"
 
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:182
+msgid "Post was edited after you reported it"
+msgstr ""
+
 #: src/components/RichTextTag.tsx:61
 msgid "Post with {display}"
 msgstr "Inlägg med {display}"
@@ -11661,8 +11654,8 @@ msgstr "Inlägg med media"
 
 #. placeholder {0}: i18n.date(POSTED_AT, { month: 'short', day: 'numeric', year: 'numeric', })
 #. placeholder {0}: i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:157
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:187
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:217
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:35
 msgid "Posted {0}"
 msgstr "Publicerades {0}"
@@ -11722,7 +11715,7 @@ msgstr "Tryck för att visa följare av det här kontot som också du följer"
 
 #: src/components/Gallery/Storybook.tsx:533
 msgid "Pressed {pressCount} times"
-msgstr ""
+msgstr "Tryckt {pressCount} gånger"
 
 #: src/features/liveEvents/components/LiveEventFeedCardWide.tsx:121
 msgid "Preview"
@@ -11740,7 +11733,7 @@ msgstr ""
 msgid "Previous appeal resolved"
 msgstr ""
 
-#: src/screens/Post/PostEditHistory.tsx:100
+#: src/screens/Post/PostEditHistory.tsx:85
 msgid "Previous edit"
 msgstr "Föregående redigering"
 
@@ -11790,11 +11783,11 @@ msgstr "Integritetspolicy"
 msgid "Privacy violation of a minor"
 msgstr "Kränkning av minderårigs integritet"
 
-#: src/view/com/composer/Composer.tsx:2757
+#: src/view/com/composer/Composer.tsx:2761
 msgid "Processing GIF..."
 msgstr "Bearbetar gif-bild…"
 
-#: src/view/com/composer/Composer.tsx:2759
+#: src/view/com/composer/Composer.tsx:2763
 msgid "Processing video..."
 msgstr "Bearbetar videoklipp…"
 
@@ -11804,7 +11797,7 @@ msgstr "Bearbetar…"
 
 #: src/components/Gallery/Storybook.tsx:288
 msgid "Production image adapter"
-msgstr ""
+msgstr "Produktionsbildadapter"
 
 #: src/view/screens/DebugMod/index.tsx:873
 msgid "profile"
@@ -11873,22 +11866,22 @@ msgid "Publication: {0}"
 msgstr "Publikation: {0}"
 
 #. Accessibility label for button to publish a single post
-#: src/view/com/composer/Composer.tsx:1957
+#: src/view/com/composer/Composer.tsx:1961
 msgid "Publish post"
 msgstr "Publicera inlägg"
 
 #. Accessibility label for button to publish multiple posts in a thread
-#: src/view/com/composer/Composer.tsx:1952
+#: src/view/com/composer/Composer.tsx:1956
 msgid "Publish posts"
 msgstr "Publicera samtliga inlägg"
 
 #. Accessibility label for button to publish multiple replies in a thread
-#: src/view/com/composer/Composer.tsx:1941
+#: src/view/com/composer/Composer.tsx:1945
 msgid "Publish replies"
 msgstr "Publicera samtliga svar"
 
 #. Accessibility label for button to publish a single reply
-#: src/view/com/composer/Composer.tsx:1946
+#: src/view/com/composer/Composer.tsx:1950
 msgid "Publish reply"
 msgstr "Publicera samtliga svar"
 
@@ -12263,11 +12256,11 @@ msgstr "Ta bort filter"
 
 #: src/components/Gallery/Storybook.tsx:617
 msgid "Remove first"
-msgstr ""
+msgstr "Ta bort första"
 
 #: src/components/Gallery/Storybook.tsx:611
 msgid "Remove first card"
-msgstr ""
+msgstr "Ta bort första objektet"
 
 #: src/screens/Messages/ConversationSettings/MemberMenu.tsx:238
 msgid "Remove from chat"
@@ -12308,11 +12301,11 @@ msgstr "Ta bort bild"
 
 #: src/components/Gallery/Storybook.tsx:607
 msgid "Remove last"
-msgstr ""
+msgstr "Ta bort sista"
 
 #: src/components/Gallery/Storybook.tsx:601
 msgid "Remove last card"
-msgstr ""
+msgstr "Ta bort sista objektet"
 
 #: src/features/profileLinks/components/LinkFormDialog.tsx:431
 #: src/features/profileLinks/components/LinkFormDialog.tsx:436
@@ -12536,11 +12529,11 @@ msgstr "Svar är inaktiverat för det här inlägget."
 
 #: src/components/dms/MessageContextMenu.tsx:181
 #: src/components/dms/MessageContextMenu.tsx:184
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:100
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:122
 msgid "Reply"
 msgstr "Svara"
 
-#: src/view/com/composer/Composer.tsx:1969
+#: src/view/com/composer/Composer.tsx:1973
 msgctxt "action"
 msgid "Reply"
 msgstr "Svara"
@@ -12573,7 +12566,7 @@ msgstr "Svarsordning"
 msgid "Reply to {handle}"
 msgstr "Svar till {handle}"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:99
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:121
 msgid "Reply to {parentName}"
 msgstr "Svar till {parentName}"
 
@@ -12641,7 +12634,7 @@ msgstr "Anmäl lista"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:186
 msgid "Report livestream"
-msgstr "Anmäl livesändning"
+msgstr ""
 
 #: src/components/dms/MessageContextMenu.tsx:216
 msgid "Report message"
@@ -13034,7 +13027,7 @@ msgstr "Går tillbaka till föregående steg"
 
 #: src/components/Gallery/Storybook.tsx:669
 msgid "Reveal last"
-msgstr ""
+msgstr "Visa sista"
 
 #: src/components/forms/PasswordField.tsx:74
 msgid "Reveal password"
@@ -13042,15 +13035,15 @@ msgstr "Visa lösenord"
 
 #: src/components/Gallery/Storybook.tsx:661
 msgid "Reveal the last card"
-msgstr ""
+msgstr "Visa sista objektet"
 
 #: src/components/Gallery/Storybook.tsx:627
 msgid "Reverse"
-msgstr ""
+msgstr "Vänd på ordningen"
 
 #: src/components/Gallery/Storybook.tsx:621
 msgid "Reverse the order"
-msgstr ""
+msgstr "Vänd på ordningen"
 
 #: src/screens/ModerationInbox/components/util/reportActionLabel.ts:20
 msgid "Reviewed, no action taken"
@@ -13103,22 +13096,22 @@ msgstr "Spara födelsedatum"
 #: src/screens/SavedFeeds.tsx:130
 #: src/screens/SavedFeeds.tsx:322
 #: src/screens/SavedFeeds.tsx:328
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save changes"
 msgstr "Spara ändringar"
 
-#: src/view/com/composer/Composer.tsx:1581
+#: src/view/com/composer/Composer.tsx:1585
 #: src/view/com/composer/drafts/DraftsButton.tsx:89
 msgid "Save changes?"
 msgstr "Spara ändringar?"
 
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save draft"
 msgstr "Spara utkast"
 
-#: src/view/com/composer/Composer.tsx:1583
+#: src/view/com/composer/Composer.tsx:1587
 #: src/view/com/composer/drafts/DraftsButton.tsx:91
 msgid "Save draft?"
 msgstr "Spara utkast?"
@@ -13401,8 +13394,8 @@ msgstr "Se #{tag}-inlägg av användare"
 
 #. Description of a feature flag (Post view counts)
 #: src/analytics/features/index.ts:154
-msgid "See how often your posts were seen."
-msgstr "Se hur många gånger dina inlägg har visats."
+msgid "See how often your posts were seen. No one else can see this number and it can be disabled from your content and media settings."
+msgstr "Se hur ofta dina inlägg har visats. Ingen annan kan se dessa angivelser, och du kan inaktivera dem i dina inställningar för innehåll och media."
 
 #: src/view/com/auth/SplashScreen.web.tsx:177
 msgid "See jobs at Bluesky"
@@ -13435,8 +13428,8 @@ msgstr "Se föreslagna konton"
 msgid "See this guide"
 msgstr "Se den här guiden"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:130
-#: src/screens/PostThread/components/PostViewCount.tsx:136
+#: src/screens/PostThread/components/PostViewCount.tsx:158
+#: src/screens/PostThread/components/PostViewCount.tsx:164
 #: src/screens/Settings/ContentAndMediaSettings.tsx:135
 #: src/screens/Settings/ContentAndMediaSettings.tsx:142
 msgid "See view counts on your posts"
@@ -14099,7 +14092,7 @@ msgstr "Visa fler svar"
 
 #: src/components/Gallery/Storybook.tsx:651
 msgid "Show or hide the intro card"
-msgstr ""
+msgstr "Visa eller dölj introduktionsobjektet"
 
 #: src/screens/Settings/ThreadPreferences.tsx:99
 msgid "Show post replies in a threaded tree view"
@@ -14161,10 +14154,6 @@ msgstr "Visa appar i kategorin ”{0}”"
 #: src/screens/Notifications/components/TabPills.tsx:431
 msgid "Shows {0} notifications"
 msgstr "Visar notiser för {0}"
-
-#: src/screens/PostThread/components/PostViewCount.tsx:85
-msgid "Shows how view counts work"
-msgstr "Förklarar hur visningsantal fungerar"
 
 #: src/screens/PostThread/components/ThreadItemAnchor.tsx:645
 msgid "Shows information about when this post was created"
@@ -14289,7 +14278,7 @@ msgstr "Från och med"
 
 #: src/components/Gallery/Storybook.tsx:350
 msgid "Sizes: 100×80, 220×160, 140×240, 180×120, and a wide card of {wideCardSize}×100, which is the gallery width of {galleryWidth} plus 80."
-msgstr ""
+msgstr "Storlekar: 100×80, 220×160, 140×240, 180×120 och ett brett objekt på {wideCardSize}×100, vilket är galleriets bredd {galleryWidth} plus 80."
 
 #: src/components/contacts/screens/PhoneInput.tsx:163
 #: src/components/contacts/screens/VerifyNumber.tsx:208
@@ -14308,7 +14297,7 @@ msgstr "Hoppa över"
 msgid "Skip contact sharing and continue to the app"
 msgstr "Hoppa över kontaktdelning och fortsätt till appen"
 
-#: src/view/com/composer/Composer.tsx:1626
+#: src/view/com/composer/Composer.tsx:1630
 msgid "Skip empty posts?"
 msgstr "Hoppa över tomma inlägg?"
 
@@ -14328,11 +14317,11 @@ msgstr "slide"
 
 #: src/components/Gallery/Storybook.tsx:329
 msgid "Small"
-msgstr ""
+msgstr "Litet"
 
 #: src/components/Gallery/Storybook.tsx:327
 msgid "Small card"
-msgstr ""
+msgstr "Litet objekt"
 
 #: src/screens/Settings/AppearanceSettings.tsx:150
 msgid "Smaller"
@@ -14534,7 +14523,7 @@ msgstr "Se vilka som gillar det aktuella inlägget bland de du följer."
 
 #: src/components/Gallery/Storybook.tsx:212
 msgid "Square frame"
-msgstr ""
+msgstr "Kvadratisk ram"
 
 #: src/components/ShareDialog/RecentChats.tsx:333
 msgid "Start a conversation, and it will appear here."
@@ -14686,7 +14675,7 @@ msgstr "Streamar du på Twitch? Ställ in din livestatus på Bluesky för att l�
 
 #: src/components/Gallery/Storybook.tsx:370
 msgid "Stretching cards"
-msgstr ""
+msgstr "Utsträckta objekt"
 
 #: src/components/ageAssurance/AgeAssuranceAppealDialog.tsx:123
 #: src/components/ageAssurance/AgeAssuranceAppealDialog.tsx:129
@@ -14923,15 +14912,15 @@ msgstr "Fortsätt samtalet privat."
 
 #: src/components/Gallery/Storybook.tsx:337
 msgid "Tall"
-msgstr ""
+msgstr "Avlångt"
 
 #: src/components/Gallery/Storybook.tsx:637
 msgid "Tall / short"
-msgstr ""
+msgstr "Avlångt / kort"
 
 #: src/components/Gallery/Storybook.tsx:335
 msgid "Tall card"
-msgstr ""
+msgstr "Avlångt objekt"
 
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:110
 msgid "Tap below to allow Bluesky to access your approximate location via GPS. We will then use that data to more accurately determine the content and features available in your region."
@@ -15017,7 +15006,7 @@ msgstr "Tryck för att visa reaktioner"
 
 #: src/components/Gallery/Storybook.tsx:478
 msgid "Tapped {count} times"
-msgstr ""
+msgstr "Tryckt {count} gånger"
 
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:105
 msgid "Targeted harassment"
@@ -15078,7 +15067,7 @@ msgstr "Textinnehåll och taggar"
 
 #: src/components/Gallery/Storybook.tsx:483
 msgid "Text field"
-msgstr ""
+msgstr "Textfält"
 
 #: src/components/moderation/AppealForm.tsx:130
 #: src/features/liveNow/components/GoLiveDisabledDialog.tsx:120
@@ -15088,7 +15077,7 @@ msgstr "Textinmatningsfält"
 
 #: src/components/Gallery/Storybook.tsx:540
 msgid "Text: “{text}”"
-msgstr ""
+msgstr "Text: ”{text}”"
 
 #: src/view/com/posts/ShowLessFollowup.tsx:39
 msgid "Thank you for your feedback! It has been sent to the feed operator."
@@ -15200,7 +15189,7 @@ msgstr "Blueskys webbapplikation"
 
 #: src/components/Gallery/Storybook.tsx:290
 msgid "The carousel used for post images. Tap an image to open the lightbox, change images, and close it: it should land on the right thumbnail. The first and last images are cropped, and the third learns its size when it loads."
-msgstr ""
+msgstr "Karusellen som används för inläggsbilder. Tryck på en bild för att öppna bildvisaren, byta bilder och stänga den. Den ska landa på den högra miniatyrbilden. Den första och sista bilden är beskurna, och den tredje får sin storlek när den läses in."
 
 #: src/view/screens/CommunityGuidelines.tsx:32
 msgid "The Community Guidelines have been moved to <0/>"
@@ -15248,7 +15237,7 @@ msgstr "Följande inställningar används som standard när du skapar nya inläg
 
 #: src/components/Gallery/Storybook.tsx:744
 msgid "The gallery fills whatever width it has. Inside a bleed ancestor, the first and last items line up with the padded content while the rest run to the outer edge."
-msgstr ""
+msgstr "Galleriet fyller den bredd som finns tillgänglig. Inom en överordnad med utfall justeras det första och sista objektet med det indragna innehållet medan resten sträcker sig till ytterkanten."
 
 #: src/components/ageAssurance/useAgeAssuranceCopy.ts:23
 msgid "The laws in your region require you to verify you're an adult to access certain features. Tap to learn more."
@@ -15263,7 +15252,7 @@ msgstr "Gränsen för antalet medlemmar har nåtts."
 msgid "The moderation service is temporarily unavailable. Please try again later."
 msgstr "Modereringstjänsten är inte tillgänglig för tillfället. Försök igen senare."
 
-#: src/screens/Post/PostEditHistory.tsx:85
+#: src/screens/Post/PostEditHistory.tsx:70
 msgid "The post may have been deleted."
 msgstr "Inlägget kan ha raderats."
 
@@ -15331,7 +15320,7 @@ msgstr "Tiden för att göra redigeringar har gått ut."
 
 #: src/components/Gallery/Storybook.tsx:816
 msgid "The two lines above should touch."
-msgstr ""
+msgstr "De två linjerna ovan ska mötas."
 
 #: src/components/intents/VerifyEmailIntentDialog.tsx:91
 msgid "The verification code you have provided is invalid. Please make sure that you have used the correct verification link or request a new one."
@@ -15423,7 +15412,7 @@ msgstr "Ett problem uppstod med att hämta din serviceinformation"
 msgid "There was an issue removing this feed. Please check your internet connection and try again."
 msgstr "Ett problem uppstod med att ta bort det här flödet. Kontrollera din internetanslutning och försök igen."
 
-#: src/screens/PostThread/components/PostViewCount.tsx:47
+#: src/screens/PostThread/components/PostViewCount.tsx:71
 #: src/screens/Settings/ContentAndMediaSettings.tsx:57
 msgid "There was an issue saving your preference. Please try again."
 msgstr "Ett problem uppstod med att spara din inställning. Försök igen."
@@ -15588,7 +15577,7 @@ msgstr "Alla dina senaste sökningar kommer att tas bort. Det här går inte att
 
 #: src/components/Gallery/Storybook.tsx:426
 msgid "This card has enough text to wrap over many lines. Its siblings should stretch to match its height without stretching any images or imposing a fixed height. When this text disappears, all of the cards should shrink again."
-msgstr ""
+msgstr "Det här objektet har text som tar upp många rader. Dess syskon ska sträckas ut för att matcha dess höjd utan att sträcka ut några bilder eller påtvinga en fast höjd. Om texten försvinner ska alla objekt krympa igen."
 
 #: src/screens/Messages/components/ChatEnded.tsx:55
 msgid "This chat has ended"
@@ -15833,8 +15822,8 @@ msgstr "Det här inlägget har raderats av författaren"
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr "Det här inlägget kommer att hållas dolt från flöden och trådar. Det här kan inte ångras."
 
-#: src/view/com/composer/Composer.tsx:397
-#: src/view/com/composer/Composer.tsx:1197
+#: src/view/com/composer/Composer.tsx:398
+#: src/view/com/composer/Composer.tsx:1198
 msgid "This post's author has disabled quote posts."
 msgstr "Författaren till det här inlägget har inaktiverat citatinlägg."
 
@@ -15983,7 +15972,7 @@ msgstr "Hot eller uppmaningar till våld"
 
 #: src/components/Gallery/Storybook.tsx:726
 msgid "Three"
-msgstr ""
+msgstr "Tre"
 
 #. placeholder {0}: formatTimeRemaining( timeRemaining, )
 #: src/features/editPost/EditPostComposer.tsx:313
@@ -16037,17 +16026,17 @@ msgstr "Idag"
 
 #: src/components/Gallery/Storybook.tsx:657
 msgid "Toggle intro"
-msgstr ""
+msgstr "Visa eller dölj intro"
 
 #: src/components/Gallery/Storybook.tsx:379
 #: src/components/Gallery/Storybook.tsx:385
 msgid "Toggle tall content"
-msgstr ""
+msgstr "Visa eller dölj långt innehåll"
 
 #: src/components/Gallery/Storybook.tsx:389
 #: src/components/Gallery/Storybook.tsx:395
 msgid "Toggle tallest card"
-msgstr ""
+msgstr "Visa eller dölj det mest avlånga objektet"
 
 #: src/screens/Moderation/index.tsx:443
 msgid "Toggle to enable or disable adult content"
@@ -16203,9 +16192,9 @@ msgstr "Tveljus"
 
 #: src/components/Gallery/Storybook.tsx:723
 msgid "Two"
-msgstr ""
+msgstr "Två"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:61
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
 msgstr "Två händer som håller i ett utskrivet inlägg. En hand stryker över en rad i inlägget med en röd penna och börjar på en ny rad nedanför."
 
@@ -16217,7 +16206,7 @@ msgstr "Tvåfaktorsautentisering (2FA)"
 msgid "Type:"
 msgstr "Typ:"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:72
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
 msgstr "Stavfel? Ändrade du dig? Fixa det utan att radera och börja om."
 
@@ -16567,7 +16556,7 @@ msgstr "Avslutade prenumeration på lista"
 msgid "Unsupported clipboard content"
 msgstr "Urklippsinnehåll stöds inte"
 
-#: src/view/com/composer/Composer.tsx:1718
+#: src/view/com/composer/Composer.tsx:1722
 msgid "Unsupported video type: {mimeType}"
 msgstr "Videotypen stöds inte: {mimeType}"
 
@@ -16664,7 +16653,7 @@ msgstr "Ladda upp från Filer"
 msgid "Upload from Library"
 msgstr "Ladda upp från Bibliotek"
 
-#: src/view/com/composer/Composer.tsx:2750
+#: src/view/com/composer/Composer.tsx:2754
 msgid "Uploading GIF..."
 msgstr "Laddar upp  gif-bild…"
 
@@ -16678,7 +16667,7 @@ msgstr "Laddar upp bilder…"
 msgid "Uploading link thumbnail..."
 msgstr "Laddar upp miniatyrbild av länk…"
 
-#: src/view/com/composer/Composer.tsx:2752
+#: src/view/com/composer/Composer.tsx:2756
 msgid "Uploading video..."
 msgstr "Laddar upp video…"
 
@@ -16980,7 +16969,7 @@ msgstr "Videoklippet hittades inte."
 msgid "Video settings"
 msgstr "Inställningar för videoklipp"
 
-#: src/view/com/composer/Composer.tsx:2770
+#: src/view/com/composer/Composer.tsx:2774
 msgid "Video uploaded"
 msgstr "Videoklipp uppladdat"
 
@@ -16993,13 +16982,13 @@ msgstr "Videoklipp: {0}"
 msgid "Videos"
 msgstr "Videoklipp"
 
-#: src/view/com/composer/Composer.tsx:504
-#: src/view/com/composer/Composer.tsx:636
+#: src/view/com/composer/Composer.tsx:505
+#: src/view/com/composer/Composer.tsx:637
 #: src/view/com/composer/SelectMediaButton.tsx:446
 msgid "Videos must be 10 minutes or less."
 msgstr "Videoklipp får vara högst 10 minuter."
 
-#: src/view/com/composer/Composer.tsx:1304
+#: src/view/com/composer/Composer.tsx:1307
 msgctxt "Action to view the post the user just created"
 msgid "View"
 msgstr "Visa"
@@ -17043,7 +17032,7 @@ msgstr "Visa {publicationTitle}"
 
 #: src/screens/Atmosphere/components/AppCard/index.tsx:88
 msgid "View {title} profile"
-msgstr "Visa profilen för {title}"
+msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/Item/aggregate.tsx:127
 msgid "View all"
@@ -17055,7 +17044,7 @@ msgstr "Visa all aktivitet"
 
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:240
 msgid "View all apps"
-msgstr "Visa alla appar"
+msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/kinds/profile.tsx:135
 msgid "View all followers"
@@ -17109,7 +17098,7 @@ msgstr "Se blogginlägget för mer information"
 #: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:124
 #: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:134
 msgid "View Bluesky profile"
-msgstr "Visa Bluesky-profil"
+msgstr ""
 
 #: src/screens/Log.tsx:72
 msgid "View debug entry"
@@ -17152,7 +17141,7 @@ msgstr "Visa information om de här etiketterna"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:185
 msgid "View livestream"
-msgstr "Visa livesändning"
+msgstr ""
 
 #: src/components/interstitials/TrendingVideos.tsx:201
 #: src/components/interstitials/TrendingVideos.tsx:223
@@ -17179,7 +17168,7 @@ msgstr "Visa på {0}"
 msgid "View photo"
 msgstr "Visa foto"
 
-#: src/view/com/composer/Composer.tsx:1299
+#: src/view/com/composer/Composer.tsx:1300
 msgid "View post"
 msgstr "Visa inlägg"
 
@@ -17322,7 +17311,7 @@ msgstr "Besök webbplatsen för {0}"
 
 #: src/screens/Atmosphere/components/AppCard/index.tsx:72
 msgid "Visit the {title} website"
-msgstr "Besök webbplatsen för {title}"
+msgstr ""
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VolumeControl.tsx:80
 msgid "Volume"
@@ -17576,7 +17565,7 @@ msgstr "Tyvärr kunde inte din sökning slutföras. Försök igen om några minu
 msgid "We're sorry, you cannot access this screen at this time."
 msgstr "Tyvärr kan du inte komma åt den här vyn just nu."
 
-#: src/view/com/composer/Composer.tsx:1195
+#: src/view/com/composer/Composer.tsx:1196
 msgid "We're sorry! The post you are replying to has been deleted."
 msgstr "Beklagar! Inlägget du svarar på har raderats."
 
@@ -17668,7 +17657,7 @@ msgstr "hur är läget"
 
 #: src/features/editPost/EditPostComposer.tsx:360
 #: src/view/com/auth/SplashScreen.web.tsx:98
-#: src/view/com/composer/Composer.tsx:1682
+#: src/view/com/composer/Composer.tsx:1686
 #: src/view/com/feeds/ComposerPrompt.tsx:206
 msgid "What's up?"
 msgstr "Vad händer?"
@@ -17772,15 +17761,15 @@ msgstr "Varför borde den här användaren granskas?"
 
 #: src/components/Gallery/Storybook.tsx:345
 msgid "Wide"
-msgstr ""
+msgstr "Brett"
 
 #: src/components/Gallery/Storybook.tsx:647
 msgid "Wide / narrow"
-msgstr ""
+msgstr "Brett / smalt"
 
 #: src/components/Gallery/Storybook.tsx:343
 msgid "Wide card"
-msgstr ""
+msgstr "Brett objekt"
 
 #: src/components/dms/AfterReportDialog.tsx:51
 msgid "Would you like to block this user and/or delete this conversation?"
@@ -17794,7 +17783,7 @@ msgstr "Vill du blockera den här användaren och/eller lämna den här konversa
 msgid "Would you like to save this as a draft before viewing your drafts?"
 msgstr "Vill du spara det här som ett utkast innan du går till dina utkast?"
 
-#: src/view/com/composer/Composer.tsx:1597
+#: src/view/com/composer/Composer.tsx:1601
 msgid "Would you like to save this as a draft to edit later?"
 msgstr "Vill du spara det här som ett utkast så att du kan fortsätta på det senare?"
 
@@ -17803,12 +17792,12 @@ msgstr "Vill du spara det här som ett utkast så att du kan fortsätta på det 
 msgid "Write a post"
 msgstr "Skriv ett inlägg"
 
-#: src/view/com/composer/Composer.tsx:1780
+#: src/view/com/composer/Composer.tsx:1784
 msgid "Write post"
 msgstr "Skriv inlägg"
 
 #: src/screens/PostThread/components/ThreadComposePrompt.tsx:98
-#: src/view/com/composer/Composer.tsx:1680
+#: src/view/com/composer/Composer.tsx:1684
 msgid "Write your reply"
 msgstr "Skriv ditt svar"
 
@@ -17969,7 +17958,7 @@ msgstr "Du kan begära omprövning en gång per beslut. En annan moderator komme
 
 #: src/lib/hooks/useNotificationHandler.ts:192
 msgid "You can choose whether chat notifications have sound in the chat settings within the app"
-msgstr "Du kan välja om chattnotiser har ljud i chattinställningarna i appen"
+msgstr ""
 
 #: src/screens/Messages/Settings.tsx:165
 #: src/screens/Messages/Settings.tsx:216
@@ -17990,11 +17979,11 @@ msgid "You can now sign in with your new password."
 msgstr "Du kan nu logga in med ditt nya lösenord."
 
 #. Toast shown when the user tries to add more images but the post gallery is already at the cap
-#: src/view/com/composer/Composer.tsx:223
+#: src/view/com/composer/Composer.tsx:224
 msgid "You can only add up to {MAX_GALLERY_IMAGES, plural, other {# images}} per post"
 msgstr "Du kan lägga till max {MAX_GALLERY_IMAGES, plural, other {# bilder}} per inlägg"
 
-#: src/view/com/composer/Composer.tsx:1602
+#: src/view/com/composer/Composer.tsx:1606
 msgid "You can only save drafts up to 1000 characters."
 msgstr "Du kan bara spara utkast med upp till 1000 tecken."
 
@@ -18064,6 +18053,10 @@ msgstr "Du har inga fästa flöden."
 #: src/screens/SavedFeeds.tsx:398
 msgid "You don't have any saved feeds."
 msgstr "Du har inga sparade flöden."
+
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:180
+msgid "You edited this post after it was reported"
+msgstr ""
 
 #: src/components/contacts/screens/ViewMatches.tsx:320
 msgid "You got here first"
@@ -18143,7 +18136,7 @@ msgstr "Din e-postadress har verifierats utan problem. Du kan stänga den här d
 msgid "You have temporarily reached the limit for video uploads. Please try again later."
 msgstr "Du har för tillfället nått gränsen för videouppladdningar. Försök igen senare."
 
-#: src/view/com/composer/Composer.tsx:1592
+#: src/view/com/composer/Composer.tsx:1596
 msgid "You have unsaved changes to this draft, would you like to save them?"
 msgstr "Du har osparade ändringar i det här utkastet. Vill du spara dem?"
 
@@ -18415,7 +18408,7 @@ msgstr "Du har nått slutet av det aktiva innehållet."
 msgid "You've reached the end of your feed! Find some more accounts to follow."
 msgstr "Du har nått slutet av ditt flöde! Hitta några fler konton att följa."
 
-#: src/view/com/composer/Composer.tsx:789
+#: src/view/com/composer/Composer.tsx:790
 msgid "You've reached the maximum number of drafts"
 msgstr "Du har nått det maximala antalet utkast"
 
@@ -18708,7 +18701,7 @@ msgstr "Ditt inlägg togs bort"
 msgid "Your post was restored"
 msgstr "Ditt inlägg har återställts"
 
-#: src/view/com/composer/Composer.tsx:1295
+#: src/view/com/composer/Composer.tsx:1296
 msgid "Your post was sent"
 msgstr "Ditt inlägg har skickats"
 
@@ -18716,7 +18709,7 @@ msgstr "Ditt inlägg har skickats"
 msgid "Your post will stay as it was."
 msgstr "Ditt inlägg förblir som det var."
 
-#: src/view/com/composer/Composer.tsx:1292
+#: src/view/com/composer/Composer.tsx:1293
 msgid "Your posts were sent"
 msgstr "Dina inlägg har skickats"
 
@@ -18749,7 +18742,7 @@ msgstr "Dina rekommendationer sparas på ditt konto, inte på Bluesky. Det gör 
 msgid "Your removed post has been restored"
 msgstr ""
 
-#: src/view/com/composer/Composer.tsx:1294
+#: src/view/com/composer/Composer.tsx:1295
 msgid "Your reply was sent"
 msgstr "Ditt svar har skickats"
 
@@ -18788,7 +18781,7 @@ msgstr "Din data förblir din"
 msgid "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
 msgstr "Dina prenumerationer sparas på ditt konto, inte på Bluesky. Det gör att även andra appar kan se och visa dem i sina användarupplevelser."
 
-#: src/view/com/composer/Composer.tsx:1627
+#: src/view/com/composer/Composer.tsx:1631
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 msgstr "Din tråd innehåller tomma inlägg som kommer att hoppas över. De återstående inläggen publiceras som en tråd."
 

@@ -1,9 +1,11 @@
 import {plural} from '@lingui/core/macro'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
+import {useIsMutating} from '@tanstack/react-query'
 
 import {type NavigationProp} from '#/lib/routes/types'
 import {isNetworkError} from '#/lib/strings/errors'
+import {Nux, saveNuxMutationKey, useNux, useSaveNux} from '#/state/queries/nuxs'
 import {
   usePreferencesQuery,
   useSetHidePostViewCountsMutation,
@@ -20,7 +22,14 @@ import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAgeAssurance} from '#/ageAssurance'
 import {useAnalytics} from '#/analytics'
+import {Dot} from '#/features/nuxs/components/Dot'
 import {type app} from '#/lexicons'
+
+const completeViewCountHint = {
+  id: Nux.PostViewCountHint,
+  completed: true,
+  data: undefined,
+} as const
 
 export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
   const t = useTheme()
@@ -33,9 +42,24 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
   const {data: preferences} = usePreferencesQuery()
   const {mutate: setHidePostViewCounts, isPending} =
     useSetHidePostViewCountsMutation()
+  const {nux, status: nuxStatus} = useNux(Nux.PostViewCountHint)
+  const {mutate: saveNux} = useSaveNux()
+  // Keep the hint hidden when another post mounts before preferences refetch.
+  const savingHint = useIsMutating({
+    mutationKey: saveNuxMutationKey,
+    predicate: mutation => mutation.state.variables === completeViewCountHint,
+  })
+  const showHint = nuxStatus === 'ready' && !nux?.completed && savingHint === 0
   const formatCount = useFormatPostStatCount()
   const count = post.viewCount
   const showViewCounts = preferences?.bskyAppState.hidePostViewCounts !== true
+
+  function onPressViewCount() {
+    if (showHint) {
+      saveNux(completeViewCountHint)
+    }
+    control.open()
+  }
 
   function onShowViewCountsChange(show: boolean) {
     ax.metric(show ? 'postViewCounts:show' : 'postViewCounts:hide', {
@@ -82,19 +106,23 @@ export function PostViewCount({post}: {post: app.bsky.feed.defs.PostView}) {
             message: plural(count, {one: '# view', other: '# views'}),
             comment: 'Post view count.',
           })}
-          accessibilityHint={l`Shows how view counts work`}
-          onPress={() => control.open()}>
+          accessibilityHint={l`Opens view count information and settings`}
+          onPress={onPressViewCount}
+          style={a.gap_xs}>
           {({hovered}) => {
             const color = hovered ? t.atoms.text : t.atoms.text_contrast_medium
             return (
-              <Text style={[a.text_sm, color]}>
-                <Trans comment="Post view count. The number is bold and may use compact notation, such as 1.8K.">
-                  <Text style={[a.text_sm, a.font_semi_bold, color]}>
-                    {formatCount(count)}
-                  </Text>{' '}
-                  <Plural value={count} one="view" other="views" />
-                </Trans>
-              </Text>
+              <>
+                <Text style={[a.text_sm, color]}>
+                  <Trans comment="Post view count. The number is bold and may use compact notation, such as 1.8K.">
+                    <Text style={[a.text_sm, a.font_semi_bold, color]}>
+                      {formatCount(count)}
+                    </Text>{' '}
+                    <Plural value={count} one="view" other="views" />
+                  </Trans>
+                </Text>
+                {showHint && <Dot inline />}
+              </>
             )
           }}
         </Button>

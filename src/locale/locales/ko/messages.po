@@ -8,7 +8,7 @@ msgstr ""
 "Language: ko\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-10 18:19\n"
+"PO-Revision-Date: 2026-12-18 09:21\n"
 "Last-Translator: \n"
 "Language-Team: Korean\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -23,7 +23,7 @@ msgid "Your account may already be suspended or at risk of suspension. See your 
 msgstr "내 계정이 이미 정지되었거나 정지될 위험이 있습니다. 자세한 내용은 안내를 확인하세요."
 
 #. placeholder {0}: record.text
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:105
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:127
 msgid "“{0}”"
 msgstr "“{0}”"
 
@@ -110,7 +110,7 @@ msgstr "(인용 게시물)"
 #. placeholder {0}: poll.totalVotes
 #: src/features/polls/PollCard.tsx:152
 msgid "{0, plural, one {{formattedVotes} vote} other {{formattedVotes} votes}}"
-msgstr ""
+msgstr "{0, plural, other {{formattedVotes}표}}"
 
 #. placeholder {0}: labels.length
 #: src/components/moderation/LabelsOnMe.tsx:57
@@ -130,7 +130,7 @@ msgstr "Bluesky 팔로워 {0, plural, other {#명}}"
 #. placeholder {0}: knownFollowers.count
 #: src/screens/Atmosphere/components/AppCard/AppKnownFollowers.tsx:49
 msgid "{0, plural, one {# follower you know} other {# followers you know}}"
-msgstr "내가 아는 팔로워 {0, plural, other {#명}}"
+msgstr ""
 
 #. placeholder {0}: profile.followersCount ?? 0
 #: src/screens/Profile/ProfileFollowers.tsx:33
@@ -568,24 +568,24 @@ msgstr "{action}, {countLabel}"
 #. Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:58
 msgid "{actor} and {secondActor} recommended an article"
-msgstr ""
+msgstr "{actor} 님과 {secondActor} 님이 기사를 추천했습니다"
 
 #. Two people subscribed to a publication, e.g. "Eric and Dan subscribed to a publication". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:96
 msgid "{actor} and {secondActor} subscribed to a publication"
-msgstr ""
+msgstr "{actor} 님과 {secondActor} 님이 발행물을 구독했습니다"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:65
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
-msgstr "{actor} 님 <0>외 {others, plural, other {#명}}</0>이 기사를 추천했습니다"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:103
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
-msgstr "{actor} 님 <0>외 {others, plural, other {#명}}</0>이 발행물을 구독했습니다"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:145
 msgid "{actor} is live"
-msgstr "{actor} 님이 라이브 중입니다"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:138
 msgid "{actor} is live · <0>{count, plural, one {# livestream} other {# livestreams}}</0>"
@@ -625,11 +625,11 @@ msgstr "{actor} 님이 발행물을 구독했습니다"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:156
 msgid "{actor} was live"
-msgstr "{actor} 님이 라이브를 했습니다"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:149
 msgid "{actor} was live <0>{count, plural, one {# time} other {# times}}</0>"
-msgstr "{actor} 님이 <0>{count, plural, other {#번}}</0> 라이브를 했습니다"
+msgstr ""
 
 #. Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:50
@@ -654,7 +654,7 @@ msgstr "참여 요청 {count, plural, =0 {없음} other {#개}}"
 #. placeholder {1}: formatCount(i18n, count)
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:293
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr ""
+msgstr "구독자 {count, plural, other {{1}명}}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:58
 msgid "{count, plural, one {# account} other {# accounts}}"
@@ -692,7 +692,7 @@ msgid "{count, plural, one {# unread item} other {# unread items}}"
 msgstr "읽지 않은 항목 {count, plural, other {#개}}"
 
 #. Post view count.
-#: src/screens/PostThread/components/PostViewCount.tsx:81
+#: src/screens/PostThread/components/PostViewCount.tsx:105
 msgid "{count, plural, one {# view} other {# views}}"
 msgstr "조회 {count, plural, other {#회}}"
 
@@ -730,11 +730,11 @@ msgstr "{date} {time}"
 
 #: src/features/polls/PollCard.tsx:191
 msgid "{daysLeft, plural, one {# day left} other {# days left}}"
-msgstr ""
+msgstr "{daysLeft, plural, other {#일}} 남음"
 
 #: src/features/editPost/EditPostMenuItem.tsx:66
 msgid "{daysLeft, plural, one {You can edit posts in # day} other {You can edit posts in # days}}"
-msgstr ""
+msgstr "{daysLeft, plural, other {#일}} 후에 게시물을 편집할 수 있습니다"
 
 #: src/screens/ModerationInbox/Notice.tsx:411
 msgid "{detailsLength} of {MAX_REPORT_REASON_GRAPHEME_LENGTH} characters used"
@@ -759,7 +759,7 @@ msgstr "{estimatedTimeMins, plural, other {분}}"
 #. Number of people who favorited (liked) a photo gallery, read out by screen readers.
 #: src/components/atmosphere/Gallery/GalleryCountPills.tsx:34
 msgid "{favoriteCount, plural, one {{favoriteCountText} favorite} other {{favoriteCountText} favorites}}"
-msgstr ""
+msgstr "즐겨찾기 {favoriteCount, plural, other {{favoriteCountText}개}}"
 
 #. Screen reader summary of a photo gallery, e.g. “3 favorites, 12 photos”. Both counts are already translated.
 #: src/components/atmosphere/Gallery/GalleryCountPills.tsx:44
@@ -818,7 +818,7 @@ msgstr "{hours, plural, other {#시간}}"
 
 #: src/features/polls/PollCard.tsx:194
 msgid "{hoursLeft, plural, one {# hour left} other {# hours left}}"
-msgstr ""
+msgstr "{hoursLeft, plural, other {#시간}} 남음"
 
 #. Badge indicating post count in a thread, e.g., the 3rd post of 5 total is '3/5'
 #: src/screens/PostThread/components/ThreadItemPostNumber.tsx:145
@@ -851,7 +851,7 @@ msgstr "{joinedAllTimeCount, plural, other {#명}}의 사용자가 가입했습�
 #. placeholder {1}: formatCount(i18n, knownCount)
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:301
 msgid "{knownCount, plural, one {{0} you follow} other {{1} you follow}}"
-msgstr ""
+msgstr "내 팔로우 {knownCount, plural, other {{1}명}}"
 
 #: src/view/shell/desktop/LeftNav.tsx:454
 #: src/view/shell/Drawer.tsx:794
@@ -874,16 +874,16 @@ msgstr "{length}/{MAX_PRONOUNS}자"
 #. Number of people who favorited (liked) a photo gallery, read out by screen readers. {count} is already formatted.
 #: src/components/atmosphere/Likes/LikeButton.tsx:111
 msgid "{likeCount, plural, one {{count} favorite} other {{count} favorites}}"
-msgstr ""
+msgstr "즐겨찾기 {likeCount, plural, other {{count}개}}"
 
 #. Number of people who recommended (liked) an article, read out by screen readers. {count} is already formatted.
 #: src/components/atmosphere/Likes/LikeButton.tsx:137
 msgid "{likeCount, plural, one {{count} recommendation} other {{count} recommendations}}"
-msgstr ""
+msgstr "추천 {likeCount, plural, other {{count}개}}"
 
 #. Accessibility label for a like count on a card.
 #: src/screens/Atmosphere/activity/components/CardStats.tsx:31
-#: src/screens/Post/PostEditHistory.tsx:292
+#: src/screens/Post/PostEditHistory.tsx:277
 msgid "{likeCount, plural, one {# like} other {# likes}}"
 msgstr "좋아요 {likeCount, plural, other {#개}}"
 
@@ -1045,7 +1045,7 @@ msgstr "{numMatches, plural, other {연락처 #개를}} 찾았습니다"
 #. Number of photos in a gallery, read out by screen readers.
 #: src/components/atmosphere/Gallery/GalleryCountPills.tsx:27
 msgid "{photoCount, plural, one {{photoCountText} photo} other {{photoCountText} photos}}"
-msgstr ""
+msgstr "사진 {photoCount, plural, other {{photoCountText}장}}"
 
 #. Accessibility label for the number of photos in a gallery.
 #. Number of photos in a gallery, read out by screen readers.
@@ -1107,13 +1107,13 @@ msgstr "{replierDisplayName} 님이 {originalName} 님에게 보내는 답장"
 msgid "{replierDisplayName} replied to you"
 msgstr "{replierDisplayName} 님이 나에게 보내는 답장"
 
-#: src/screens/Post/PostEditHistory.tsx:280
+#: src/screens/Post/PostEditHistory.tsx:265
 msgid "{replyCount, plural, one {# reply} other {# replies}}"
-msgstr ""
+msgstr "{replyCount, plural, other {# 답글}}"
 
-#: src/screens/Post/PostEditHistory.tsx:286
+#: src/screens/Post/PostEditHistory.tsx:271
 msgid "{repostCount, plural, one {# repost} other {# reposts}}"
-msgstr ""
+msgstr "{repostCount, plural, other {# 재게시}}"
 
 #. The number of requests to join a group chat.
 #: src/screens/Messages/ConversationSettings/MembersAndRequests.tsx:61
@@ -1341,9 +1341,9 @@ msgstr "<0>{0}</0> {1, plural, other {저장}}"
 
 #. Post view count. The number is bold and may use compact notation, such as 1.8K.
 #. placeholder {0}: formatCount(count)
-#: src/screens/PostThread/components/PostViewCount.tsx:91
+#: src/screens/PostThread/components/PostViewCount.tsx:117
 msgid "<0>{0}</0> {count, plural, one {view} other {views}}"
-msgstr "<0>{0}</0> {count, plural, other {조회}}"
+msgstr "{count, plural, other {조회}} <0>{0}</0>회"
 
 #. Like count display, the <0> tags enclose the number of likes in bold (will never be 0)
 #. placeholder {0}: formatPostStatCount(likeCount)
@@ -1538,7 +1538,7 @@ msgstr "정보"
 
 #: src/screens/Atmosphere/index.tsx:137
 msgid "About the Atmosphere"
-msgstr ""
+msgstr "Atmosphere 소개"
 
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:98
 msgid "Abusive or discriminatory behavior"
@@ -1678,7 +1678,7 @@ msgstr "계정 정지됨"
 
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:94
 msgid "Account suspension unchanged"
-msgstr ""
+msgstr "계정 정지 상태 변경 없음"
 
 #: src/screens/ModerationInbox/components/util/reportActionLabel.ts:32
 #: src/screens/ModerationInbox/components/util/reportedSubjectStatus.ts:18
@@ -1810,11 +1810,11 @@ msgstr "대체 텍스트 추가 (선택 사항)"
 msgid "Add another account"
 msgstr "다른 계정 추가"
 
-#: src/view/com/composer/Composer.tsx:1681
+#: src/view/com/composer/Composer.tsx:1685
 msgid "Add another post"
 msgstr "다른 게시물 추가하기"
 
-#: src/view/com/composer/Composer.tsx:2354
+#: src/view/com/composer/Composer.tsx:2358
 msgid "Add another post to thread"
 msgstr "스레드에 다른 게시물 추가"
 
@@ -2119,7 +2119,7 @@ msgstr "다이렉트 메시지 접근 허용"
 
 #: src/features/postImage/PostImageScreen.tsx:274
 msgid "Allow access to your photos to save the image"
-msgstr ""
+msgstr "이미지를 저장하려면 사진에 대한 접근 권한을 허용하세요"
 
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:453
 msgid "Allow anyone to reply"
@@ -2214,9 +2214,9 @@ msgstr "대체 텍스트"
 msgid "Alt text describes images for blind and low-vision users, and helps give context to everyone."
 msgstr "대체 텍스트는 시각장애인과 저시력 사용자를 위해 이미지를 설명하며 모든 사용자의 이해를 돕습니다."
 
-#: src/screens/Post/PostEditHistory.tsx:223
+#: src/screens/Post/PostEditHistory.tsx:208
 msgid "ALT text edited"
-msgstr ""
+msgstr "대체 텍스트 편집됨"
 
 #. placeholder {0}: i18n.number(MAX_ALT_TEXT)
 #: src/view/com/composer/GifAltText.tsx:221
@@ -2309,9 +2309,9 @@ msgstr "동영상을 업로드하는 동안 오류가 발생했습니다. 인터
 msgid "An error occurred. {0}"
 msgstr "오류가 발생했습니다. {0}"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:108
+#: src/screens/PostThread/components/PostViewCount.tsx:136
 msgid "An estimate of how many times people saw your post on Bluesky. No one else can see this number."
-msgstr ""
+msgstr "내 게시물이 Bluesky에서 노출된 횟수의 추정치입니다. 다른 사람에게는 이 숫자가 표시되지 않습니다."
 
 #: src/components/contacts/components/HeroImage.tsx:28
 #: src/components/dialogs/nuxs/FindContactsAnnouncement.tsx:79
@@ -2363,7 +2363,7 @@ msgstr "파란색 체크 표시가 달린 인증된 사용자의 프로필 화�
 
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:51
 msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it!"
-msgstr ""
+msgstr "서로 연결된 앱들로 이루어진 개방형 네트워크입니다. Bluesky도 그중 하나이므로 나도 이미 참여하고 있는 셈이죠!"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
@@ -2523,7 +2523,7 @@ msgstr "이의신청 해결됨"
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:78
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:96
 msgid "Appeal reviewed"
-msgstr ""
+msgstr "이의신청 검토됨"
 
 #: src/screens/ModerationInbox/Notice.tsx:404
 msgid "Appeal submitted"
@@ -2665,7 +2665,7 @@ msgstr "내 피드에서 이 피드를 삭제하시겠습니까?"
 msgid "Are you sure you want to rescind your request to join {0}?"
 msgstr "{0}에 대한 참여 요청을 취소하시겠습니까?"
 
-#: src/view/com/composer/Composer.tsx:1819
+#: src/view/com/composer/Composer.tsx:1823
 msgid "Are you sure you'd like to discard this post?"
 msgstr "이 게시물을 삭제하시겠습니까?"
 
@@ -2710,7 +2710,7 @@ msgstr "선정적이지 않거나 예술적인 나체."
 #. Share menu item that turns the post into a picture to share or save
 #: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:123
 msgid "As image"
-msgstr ""
+msgstr "이미지로 공유"
 
 #: src/screens/Settings/components/PwiOptOut.tsx:90
 #: src/screens/Settings/components/PwiOptOut.tsx:94
@@ -2746,7 +2746,7 @@ msgstr "Atmosphere"
 #: src/analytics/features/index.ts:96
 #: src/screens/Atmosphere/index.tsx:54
 msgid "Atmosphere Screen"
-msgstr ""
+msgstr "Atmosphere 화면"
 
 #: src/screens/Atmosphere/components/AppCard/appCategories.ts:16
 msgid "Audio"
@@ -2852,12 +2852,12 @@ msgstr "정지당한 사용자의 복귀"
 #. Recommendation reason in the Activity feed: the content was posted by someone the viewer follows.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:68
 msgid "Based on people you follow"
-msgstr ""
+msgstr "내가 팔로우하는 사용자 기반"
 
 #. Recommendation reason: the content was posted by someone the viewer interacts with, not necessarily someone they follow.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:74
 msgid "Based on people you interact with"
-msgstr ""
+msgstr "내가 상호작용하는 사용자 기반"
 
 #: src/ageAssurance/components/NoAccessScreen.tsx:187
 msgid "Based on your device's location, we think you're in <0>{geolocationString}</0>."
@@ -2870,12 +2870,12 @@ msgstr "기기 위치를 기반으로 볼 때, <0>{region}</0>에 있는 것으�
 #. Recommendation reason. The topic is an already translated interest name, such as Photography or Video Games.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:97
 msgid "Based on your interest in {topic}"
-msgstr ""
+msgstr "관심 주제 {topic} 기반"
 
 #. Recommendation reason for a topic-based recommendation when its topic has no known translated label.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:102
 msgid "Based on your interests"
-msgstr ""
+msgstr "관심 주제 기반"
 
 #: src/ageAssurance/components/NoAccessScreen.tsx:197
 msgid "Based on your network, we think you're in <0>{geolocationString}</0>. This estimate may be inaccurate if you're using a VPN."
@@ -2943,7 +2943,6 @@ msgid "Beta Feature"
 msgstr "베타 기능"
 
 #: src/Navigation.tsx:495
-#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
 #: src/screens/Settings/Settings.tsx:269
 #: src/screens/Settings/Settings.tsx:272
@@ -3254,7 +3253,7 @@ msgstr "주제 {displayName} 탐색하기"
 
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:69
 msgid "Built on the AT Protocol, so your identity, connections and posts aren’t locked inside one platform."
-msgstr ""
+msgstr "AT 프로토콜을 기반으로 구축되어 내 신원, 연결, 게시물이 특정 플랫폼 하나에 종속되지 않습니다."
 
 #: src/view/com/auth/SplashScreen.web.tsx:169
 msgid "Business"
@@ -3424,8 +3423,8 @@ msgstr "카메라 접근 권한이 필요합니다"
 #: src/screens/Settings/Settings.tsx:330
 #: src/screens/Takendown.tsx:103
 #: src/screens/Takendown.tsx:106
-#: src/view/com/composer/Composer.tsx:1897
-#: src/view/com/composer/Composer.tsx:1908
+#: src/view/com/composer/Composer.tsx:1901
+#: src/view/com/composer/Composer.tsx:1912
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:44
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:53
 #: src/view/shell/desktop/LeftNav.tsx:267
@@ -3461,7 +3460,7 @@ msgstr "사용자 이름을 확인할 수 있도록 로그인을 취소합니다
 #: src/components/PostControls/index.tsx:152
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:69
 #: src/state/shell/composer/index.tsx:145
-#: src/view/com/composer/Composer.tsx:408
+#: src/view/com/composer/Composer.tsx:409
 msgid "Cannot interact with a blocked user"
 msgstr "차단된 사용자와 상호작용할 수 없습니다"
 
@@ -3643,11 +3642,11 @@ msgstr "대화가 잠겼습니다"
 
 #: src/lib/hooks/useNotificationHandler.ts:204
 msgid "Chat messages - silent"
-msgstr "대화 메시지 - 음소거"
+msgstr ""
 
 #: src/lib/hooks/useNotificationHandler.ts:195
 msgid "Chat messages - sound"
-msgstr "대화 메시지 - 소리"
+msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:206
 msgctxt "toast"
@@ -3947,7 +3946,7 @@ msgstr "클릭하여 메시지 다시 보내기"
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:165
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:173
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:140
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:78
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:79
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:179
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:188
 #: src/components/dialogs/nuxs/LiveNowBetaDialog.tsx:192
@@ -3988,7 +3987,7 @@ msgid "Close"
 msgstr "닫기"
 
 #: src/components/Dialog/index.web.tsx:157
-#: src/components/Dialog/index.web.tsx:377
+#: src/components/Dialog/index.web.tsx:378
 msgid "Close active dialog"
 msgstr "열려 있는 대화 상자 닫기"
 
@@ -4038,11 +4037,11 @@ msgstr "매뉴 닫기"
 #: src/features/polls/PollCard.tsx:169
 #: src/features/polls/PollCard.tsx:179
 msgid "Close poll"
-msgstr ""
+msgstr "투표 종료"
 
 #: src/features/polls/PollCard.tsx:177
 msgid "Close poll?"
-msgstr ""
+msgstr "투표를 종료하시겠습니까?"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:171
 msgid "Close scanner"
@@ -4068,13 +4067,13 @@ msgstr "환영 대화 상자 닫기"
 msgid "Closes password update alert"
 msgstr "비밀번호 변경 알림을 닫습니다"
 
-#: src/view/com/composer/Composer.tsx:1906
+#: src/view/com/composer/Composer.tsx:1910
 msgid "Closes post composer and discards post draft"
 msgstr "게시물 작성기를 닫고 게시물 초안을 삭제합니다"
 
 #: src/features/editPost/EditPostComposer.tsx:295
 msgid "Closes the editor and discards your changes"
-msgstr ""
+msgstr "편집기를 닫고 변경 사항을 취소합니다"
 
 #: src/screens/Notifications/components/NotificationItem/Item/group.tsx:286
 #: src/screens/Notifications/components/NotificationItem/Item/group.tsx:493
@@ -4131,7 +4130,7 @@ msgid "Compose new post"
 msgstr "새 게시물 작성하기"
 
 #. placeholder {0}: MAX_GRAPHEME_LENGTH || 0
-#: src/view/com/composer/Composer.tsx:1781
+#: src/view/com/composer/Composer.tsx:1785
 msgid "Compose posts up to {0, plural, other {# characters}} in length"
 msgstr "게시물을 최대 {0, plural, other {#자}}까지 작성할 수 있습니다"
 
@@ -4139,11 +4138,11 @@ msgstr "게시물을 최대 {0, plural, other {#자}}까지 작성할 수 있습
 msgid "Compose reply"
 msgstr "답글 작성하기"
 
-#: src/view/com/composer/Composer.tsx:2743
+#: src/view/com/composer/Composer.tsx:2747
 msgid "Compressing GIF..."
 msgstr "GIF 압축 중…"
 
-#: src/view/com/composer/Composer.tsx:2745
+#: src/view/com/composer/Composer.tsx:2749
 msgid "Compressing video..."
 msgstr "동영상 압축 중…"
 
@@ -4229,7 +4228,7 @@ msgstr "연락처를 제거했습니다"
 msgid "Content"
 msgstr "콘텐츠"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:118
+#: src/screens/PostThread/components/PostViewCount.tsx:146
 #: src/screens/Settings/ContentAndMediaSettings.tsx:82
 #: src/screens/Settings/Settings.tsx:227
 #: src/screens/Settings/Settings.tsx:230
@@ -4414,7 +4413,7 @@ msgstr "복사"
 
 #: src/components/RichTextTag.tsx:62
 msgid "Copy {display}"
-msgstr ""
+msgstr "{display} 복사"
 
 #: src/screens/Settings/components/AddAppPasswordDialog.tsx:197
 msgid "Copy App Password"
@@ -4493,7 +4492,7 @@ msgstr "스타터 팩 링크 복사"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:200
 msgid "Copy livestream AT URI"
-msgstr "라이브 방송 AT URI 복사"
+msgstr ""
 
 #: src/components/dms/MessageContextMenu.tsx:197
 #: src/components/dms/MessageContextMenu.tsx:201
@@ -4655,7 +4654,7 @@ msgstr "계정을 더 불러올 수 없습니다. 다시 시도해 주세요"
 msgid "Couldn’t load more posts. Try again"
 msgstr "게시물을 더 불러올 수 없습니다. 다시 시도하세요"
 
-#: src/view/com/composer/Composer.tsx:400
+#: src/view/com/composer/Composer.tsx:401
 msgid "Couldn’t load the post to quote"
 msgstr "인용할 게시물을 불러올 수 없습니다"
 
@@ -4875,7 +4874,7 @@ msgstr "현재 대화"
 msgid "Current status:"
 msgstr "현재 상태:"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:153
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:175
 msgid "Current version of post"
 msgstr "게시물의 현재 버전"
 
@@ -5031,7 +5030,7 @@ msgstr "내 계정 삭제"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:840
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:842
-#: src/view/com/composer/Composer.tsx:1793
+#: src/view/com/composer/Composer.tsx:1797
 msgid "Delete post"
 msgstr "게시물 삭제"
 
@@ -5206,9 +5205,9 @@ msgstr "사용 안 함"
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:102
 #: src/features/editPost/EditPostComposer.tsx:445
 #: src/screens/Profile/Header/EditProfileDialog.tsx:102
-#: src/view/com/composer/Composer.tsx:1571
-#: src/view/com/composer/Composer.tsx:1616
-#: src/view/com/composer/Composer.tsx:1826
+#: src/view/com/composer/Composer.tsx:1575
+#: src/view/com/composer/Composer.tsx:1620
+#: src/view/com/composer/Composer.tsx:1830
 #: src/view/com/composer/drafts/DraftItem.tsx:243
 #: src/view/com/composer/drafts/DraftsButton.tsx:128
 msgid "Discard"
@@ -5220,14 +5219,14 @@ msgstr "삭제"
 msgid "Discard changes?"
 msgstr "변경 사항 삭제"
 
-#: src/view/com/composer/Composer.tsx:1569
+#: src/view/com/composer/Composer.tsx:1573
 #: src/view/com/composer/drafts/DraftItem.tsx:240
 #: src/view/com/composer/drafts/DraftsButton.tsx:94
 msgid "Discard draft?"
 msgstr "임시 저장을 삭제하시겠습니까?"
 
-#: src/view/com/composer/Composer.tsx:1586
-#: src/view/com/composer/Composer.tsx:1818
+#: src/view/com/composer/Composer.tsx:1590
+#: src/view/com/composer/Composer.tsx:1822
 msgid "Discard post?"
 msgstr "게시물 삭제"
 
@@ -5243,7 +5242,7 @@ msgstr "둘러보기"
 
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:75
 msgid "Discover apps, see what people are making, and keep up with people you follow."
-msgstr ""
+msgstr "앱을 발견하고, 사람들이 무엇을 만들고 있는지 살펴보고, 팔로우하는 사람들의 소식을 받아보세요."
 
 #: src/screens/Search/Explore.tsx:457
 msgid "Discover feeds"
@@ -5270,7 +5269,7 @@ msgstr "닫기"
 msgid "Dismiss banner"
 msgstr "배너 닫기"
 
-#: src/view/com/composer/Composer.tsx:2685
+#: src/view/com/composer/Composer.tsx:2689
 msgid "Dismiss error"
 msgstr "오류 무시"
 
@@ -5527,7 +5526,7 @@ msgstr "{0} 편집"
 
 #: src/features/editPost/EditPostComposer.tsx:565
 msgid "Edit alt text"
-msgstr ""
+msgstr "대체 텍스트 편집"
 
 #: src/view/com/util/UserAvatar.tsx:465
 #: src/view/com/util/UserBanner.tsx:132
@@ -5543,9 +5542,9 @@ msgstr "피드 편집하기"
 msgid "Edit group name"
 msgstr "그룹 이름 편집"
 
-#: src/screens/Post/PostEditHistory.tsx:64
+#: src/screens/Post/PostEditHistory.tsx:59
 msgid "Edit history"
-msgstr ""
+msgstr "편집 기록"
 
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:86
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:90
@@ -5617,12 +5616,12 @@ msgstr "사용자 편집하기"
 #: src/features/editPost/EditPostMenuItem.tsx:39
 #: src/features/editPost/EditPostMenuItem.tsx:48
 msgid "Edit post"
-msgstr ""
+msgstr "게시물 편집"
 
 #: src/features/editPost/EditPostComposer.tsx:332
 msgctxt "action"
 msgid "Edit post"
-msgstr ""
+msgstr "게시물 편집"
 
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:113
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:262
@@ -5631,21 +5630,16 @@ msgstr "게시물 상호작용 설정 편집하기"
 
 #: src/features/editPost/EditPostComposer.tsx:372
 msgid "Edit post text"
-msgstr ""
+msgstr "게시물 텍스트 편집"
 
 #. placeholder {0}: formatTimeRemaining(state.timeRemaining)
 #: src/features/editPost/EditPostMenuItem.tsx:18
 msgid "Edit post, {0} left"
-msgstr ""
+msgstr "게시물 편집, {0} 남음"
 
-#. Name for a feature flag
-#: src/analytics/features/index.ts:164
-msgid "Edit posts"
-msgstr ""
-
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:69
 msgid "Edit Posts"
-msgstr ""
+msgstr "게시물 편집"
 
 #: src/screens/Profile/Header/EditProfileDialog.tsx:372
 #: src/screens/Profile/Header/EditProfileDialog.tsx:379
@@ -5693,14 +5687,14 @@ msgstr "스타터 팩 편집"
 #: src/components/Post/Edited.tsx:41
 #: src/components/Post/Edited.tsx:56
 #: src/components/Post/Edited.tsx:102
-#: src/screens/Post/PostEditHistory.tsx:98
+#: src/screens/Post/PostEditHistory.tsx:83
 msgid "Edited"
-msgstr ""
+msgstr "편집됨"
 
 #: src/components/Post/Edited.tsx:51
 #: src/components/Post/Edited.tsx:78
 msgid "Edited, view edit history"
-msgstr ""
+msgstr "편집됨, 편집 기록 보기"
 
 #: src/lib/interests.ts:59
 msgid "Education"
@@ -5861,11 +5855,11 @@ msgstr "피드 끝"
 #. Badge on a livestream thumbnail after the stream has ended. Keep it very short.
 #: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:170
 msgid "ENDED"
-msgstr "종료됨"
+msgstr ""
 
 #: src/features/polls/PollCard.tsx:163
 msgid "Ends voting now and shows the final results"
-msgstr ""
+msgstr "투표를 지금 종료하고 최종 결과를 표시합니다"
 
 #: src/view/com/composer/videos/SubtitleDialog.tsx:200
 msgid "Ensure you have selected a language for each caption file."
@@ -5948,7 +5942,7 @@ msgstr "엔터테인먼트"
 msgid "Equal-height cards"
 msgstr "높이가 같은 카드"
 
-#: src/view/com/composer/Composer.tsx:2763
+#: src/view/com/composer/Composer.tsx:2767
 #: src/view/com/util/error/ErrorScreen.tsx:40
 msgid "Error"
 msgstr "오류"
@@ -6115,7 +6109,7 @@ msgstr "탐색"
 #. Description of a feature flag (Atmosphere Screen)
 #: src/analytics/features/index.ts:102
 msgid "Explore apps and activity from across the Atmosphere."
-msgstr ""
+msgstr "Atmosphere 전반의 앱과 활동을 둘러보세요."
 
 #: src/components/WelcomeModal.tsx:170
 #: src/components/WelcomeModal.tsx:179
@@ -6410,7 +6404,7 @@ msgstr "요청을 취소하지 못했습니다. 다시 시도해 주세요."
 msgid "Failed to resolve location. Please try again."
 msgstr "위치를 확인하지 못했습니다. 다시 시도해 주세요."
 
-#: src/view/com/composer/Composer.tsx:791
+#: src/view/com/composer/Composer.tsx:792
 msgid "Failed to save draft"
 msgstr "임시 저장하지 못했습니다"
 
@@ -6571,7 +6565,7 @@ msgid "Feed menu"
 msgstr "피드 메뉴"
 
 #. Name for a feature flag
-#: src/analytics/features/index.ts:183
+#: src/analytics/features/index.ts:167
 msgid "Feed rendering improvements"
 msgstr "피드 렌더링 개선"
 
@@ -6616,7 +6610,7 @@ msgid "Feeds ✨"
 msgstr "피드 ✨"
 
 #. Description of a feature flag (Feed rendering improvements)
-#: src/analytics/features/index.ts:189
+#: src/analytics/features/index.ts:173
 msgid "Feeds and lists keep only nearby posts in the page, so performance stays steady however far you scroll."
 msgstr "피드와 리스트는 페이지에 가까운 게시물만 유지하므로, 아무리 멀리 스크롤해도 성능이 안정적으로 유지됩니다."
 
@@ -6682,16 +6676,16 @@ msgstr "필터"
 
 #: src/features/polls/PollCard.tsx:157
 msgid "Final results"
-msgstr ""
+msgstr "최종 결과"
 
 #: src/screens/Onboarding/StepFinished/index.tsx:341
 msgid "Finalizing"
 msgstr "마무리 중"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:84
 msgctxt "edit posts announcement"
 msgid "Finally"
-msgstr ""
+msgstr "드디어"
 
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:146
 msgid "Finally!"
@@ -6776,11 +6770,6 @@ msgstr "친구 찾는 중…"
 #: src/screens/StarterPack/Wizard/index.tsx:205
 msgid "Finish"
 msgstr "완료"
-
-#. Description of a feature flag (Edit posts)
-#: src/analytics/features/index.ts:170
-msgid "Fix a typo or add alt text in the first five minutes after posting."
-msgstr ""
 
 #: src/screens/Settings/AppIconSettings/useAppIconSets.ts:149
 msgctxt "Name of app icon variant"
@@ -7261,7 +7250,7 @@ msgstr "시작하기"
 
 #: src/features/appQrCard/index.tsx:203
 msgid "Get the Bluesky app"
-msgstr ""
+msgstr "Bluesky 앱 받기"
 
 #: src/components/MediaPreview.tsx:188
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
@@ -7269,7 +7258,7 @@ msgstr ""
 msgid "GIF"
 msgstr "GIF"
 
-#: src/view/com/composer/Composer.tsx:2768
+#: src/view/com/composer/Composer.tsx:2772
 msgid "GIF uploaded"
 msgstr "GIF를 업로드했습니다"
 
@@ -7405,8 +7394,8 @@ msgstr "현재 내 계정에서 라이브 시작 기능이 비활성화되어 �
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:86
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:115
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:120
-#: src/screens/PostThread/components/PostViewCount.tsx:144
-#: src/screens/PostThread/components/PostViewCount.tsx:149
+#: src/screens/PostThread/components/PostViewCount.tsx:172
+#: src/screens/PostThread/components/PostViewCount.tsx:177
 #: src/screens/Profile/components/GermButton.tsx:293
 #: src/screens/Profile/components/GermButton.tsx:298
 msgid "Got it"
@@ -7578,7 +7567,7 @@ msgstr "코드가 있나요? <0>이곳을 클릭하세요.</0>"
 
 #: src/screens/Atmosphere/index.tsx:174
 msgid "Have some thoughts about the new Atmosphere screens? Share it here!"
-msgstr ""
+msgstr "새로운 Atmosphere 화면에 대한 의견이 있나요? 여기에 남겨주세요!"
 
 #: src/screens/Signup/StepInfo/index.tsx:338
 msgid "Have we got your location wrong? <0>Tap here to update your location with GPS.</0>"
@@ -7874,7 +7863,7 @@ msgstr "이 리스트를 삭제하면 다시 복구할 수 없습니다."
 msgid "If you have your own domain, you can use that as your handle. This lets you self-verify your identity. <0>Learn more here.</0>"
 msgstr "자체 도메인이 있는 경우 이를 핸들로 사용할 수 있으며, 이를 통해 본인임을 다른 사용자에게 알릴 수 있습니다. <0>자세히 알아보기 (영어)</0>"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:113
+#: src/screens/PostThread/components/PostViewCount.tsx:141
 msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
 msgstr ""
 
@@ -7971,7 +7960,7 @@ msgstr "이미지를 저장했습니다"
 
 #: src/features/postImage/PostImageScreen.tsx:286
 msgid "Image saved to your photos"
-msgstr ""
+msgstr "사진 앱에 이미지를 저장했습니다"
 
 #: src/components/Lightbox/Lightbox.web.tsx:84
 msgid "Image viewer"
@@ -8166,9 +8155,9 @@ msgstr "연락처를 통한 친구 찾기 기능 소개"
 msgid "Introducing group chats"
 msgstr "그룹 대화를 소개합니다"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:46
 msgid "Introducing post editing"
-msgstr ""
+msgstr "게시물 편집 기능 소개"
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:38
 msgid "Introducing saved posts AKA bookmarks"
@@ -8320,7 +8309,7 @@ msgid "It's just you right now! Add more people to your starter pack by searchin
 msgstr "아직은 나밖에 없습니다! 위에서 검색하여 스타터 팩에 더 많은 사용자를 추가해 보세요."
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:2704
+#: src/view/com/composer/Composer.tsx:2708
 msgid "Job ID: {0}"
 msgstr "작업 ID: {0}"
 
@@ -8364,8 +8353,8 @@ msgstr "{createdAt}에 가입함"
 msgid "Journalism"
 msgstr "저널리즘"
 
-#: src/view/com/composer/Composer.tsx:1614
-#: src/view/com/composer/Composer.tsx:1629
+#: src/view/com/composer/Composer.tsx:1618
+#: src/view/com/composer/Composer.tsx:1633
 #: src/view/com/composer/drafts/DraftsButton.tsx:126
 msgid "Keep editing"
 msgstr "계속 작성하기"
@@ -8429,7 +8418,7 @@ msgstr "라벨은 사용자 및 콘텐츠에 대한 주석입니다. 네트워�
 
 #: src/view/com/composer/labels/LabelsBtn.tsx:130
 msgid "Labels can be added when editing a post, but not removed."
-msgstr ""
+msgstr "게시물을 편집할 때 라벨을 추가할 수 있지만 제거할 수는 없습니다."
 
 #: src/components/moderation/LabelsOnMeDialog.tsx:76
 msgid "Labels on your account"
@@ -8443,9 +8432,9 @@ msgstr "가로 프레임"
 msgid "Language"
 msgstr "언어"
 
-#: src/screens/Post/PostEditHistory.tsx:230
+#: src/screens/Post/PostEditHistory.tsx:215
 msgid "Language changed"
-msgstr ""
+msgstr "언어 변경됨"
 
 #: src/Navigation.tsx:279
 msgid "Language Settings"
@@ -8628,7 +8617,7 @@ msgstr "명 남았습니다."
 
 #: src/features/polls/PollCard.tsx:196
 msgid "Less than an hour left"
-msgstr ""
+msgstr "1시간 미만 남음"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:352
 msgid "Let me choose"
@@ -8963,15 +8952,15 @@ msgstr "라이브 상태"
 
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:42
 msgid "Livestream"
-msgstr "라이브 방송"
+msgstr "라이브 스트리밍"
 
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:42
 msgid "Livestream by {authorName}"
-msgstr "{authorName} 님의 라이브 방송"
+msgstr "{authorName} 님의 라이브 스트리밍"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:184
 msgid "Livestream options"
-msgstr "라이브 방송 옵션"
+msgstr ""
 
 #: src/screens/Search/Explore.tsx:84
 msgid "Load more"
@@ -10093,7 +10082,7 @@ msgstr "아무도 메시지를 보낼 수 없습니다"
 
 #: src/features/polls/PollCard.tsx:178
 msgid "No one will be able to vote once it’s closed. Everyone will be able to see the final results."
-msgstr ""
+msgstr "종료된 후에는 아무도 투표할 수 없습니다. 최종 결과는 모두가 볼 수 있습니다."
 
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:22
 #: src/screens/Search/components/AdvancedSearchDialog/RepliesDropdown.tsx:27
@@ -10288,7 +10277,7 @@ msgstr "참고: 이 게시물은 로그인한 사용자만 볼 수 있습니다.
 
 #: src/screens/Atmosphere/ActivityTab/index.tsx:316
 msgid "Nothing here yet. Check back soon."
-msgstr ""
+msgstr "아직 아무것도 없습니다. 나중에 다시 확인해 보세요."
 
 #: src/screens/Bookmarks.tsx:294
 msgid "Nothing saved yet"
@@ -10422,7 +10411,7 @@ msgstr "하나"
 
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:62
 msgid "One account, many apps"
-msgstr ""
+msgstr "하나의 계정, 수많은 앱"
 
 #: src/components/dms/dialogs/NewChatDialog.tsx:108
 #: src/components/dms/dialogs/ShareViaChatDialog.tsx:124
@@ -10434,11 +10423,11 @@ msgstr "선택한 수신자 중 한 명이 그룹 대화를 허용하지 않습�
 msgid "One of the selected recipients has blocked you and cannot be messaged."
 msgstr "선택한 수신자 중 한 명이 당신을 차단했으므로 메시지를 보낼 수 없습니다."
 
-#: src/view/com/composer/Composer.tsx:1003
+#: src/view/com/composer/Composer.tsx:1004
 msgid "One or more GIFs is missing alt text."
 msgstr "하나 이상의 GIF에 대체 텍스트가 누락되었습니다."
 
-#: src/view/com/composer/Composer.tsx:1000
+#: src/view/com/composer/Composer.tsx:1001
 msgid "One or more images is missing alt text."
 msgstr "하나 이상의 이미지에 대체 텍스트가 누락되었습니다."
 
@@ -10450,11 +10439,11 @@ msgstr "선택한 파일 중 지원되지 않는 파일이 있습니다."
 msgid "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 msgstr "선택한 파일 중 크기가 너무 큰 파일이 있습니다. 최대 크기는 {VIDEO_MAX_SIZE_MB} MB입니다."
 
-#: src/view/com/composer/Composer.tsx:802
+#: src/view/com/composer/Composer.tsx:803
 msgid "One or more posts are too long to save as a draft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {The maximum number of characters is # character.} other {The maximum number of characters is # characters.}}"
 msgstr "하나 이상의 게시물이 너무 길어서 임시 저장할 수 없습니다. 최대 글자 수는 {MAX_DRAFT_GRAPHEME_LENGTH, plural, other {#자}}입니다."
 
-#: src/view/com/composer/Composer.tsx:1010
+#: src/view/com/composer/Composer.tsx:1011
 msgid "One or more videos is missing alt text."
 msgstr "하나 이상의 동영상에 대체 텍스트가 누락되었습니다."
 
@@ -10471,7 +10460,7 @@ msgstr "{0}만 답글을 달 수 있습니다."
 #. placeholder {0}: result.accepted.length
 #. placeholder {1}: next.length
 #. placeholder {2}: next.length
-#: src/view/com/composer/Composer.tsx:236
+#: src/view/com/composer/Composer.tsx:237
 msgid "Only {0} of {1} {2, plural, one {image} other {images}} added; limit is {MAX_GALLERY_IMAGES}"
 msgstr "선택한 {1}{2, plural, other {개}}의 이미지 중 {0}개만 추가되었습니다 (최대 {MAX_GALLERY_IMAGES}개)"
 
@@ -10602,7 +10591,7 @@ msgid "Open drawer menu"
 msgstr "서랍 메뉴 열기"
 
 #: src/screens/Messages/components/MessageComposer.tsx:268
-#: src/view/com/composer/Composer.tsx:2331
+#: src/view/com/composer/Composer.tsx:2335
 msgid "Open emoji picker"
 msgstr "이모티콘 선택기 열기"
 
@@ -10673,12 +10662,12 @@ msgstr "리스트 열기"
 #. placeholder {0}: view.title
 #: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:41
 msgid "Open livestream: {0}"
-msgstr "라이브 방송 열기: {0}"
+msgstr ""
 
 #: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:169
 #: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:195
 msgid "Open livestream: {title}, live on Streamplace"
-msgstr ""
+msgstr "라이브 스트리밍 열기: {title}, Streamplace에서 라이브 중"
 
 #: src/components/dms/ActionsWrapper.tsx:41
 msgid "Open message options"
@@ -10699,10 +10688,10 @@ msgstr "팩 열기"
 #: src/components/atmosphere/PhotoCard/index.tsx:86
 #: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:59
 msgid "Open photo gallery"
-msgstr ""
+msgstr "사진 갤러리 열기"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:170
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:174
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:200
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:204
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:51
 msgid "Open post"
 msgstr "게시물 열기"
@@ -10722,7 +10711,7 @@ msgstr "프로필 열기"
 #: src/components/atmosphere/StandardSite/Document.tsx:328
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:178
 msgid "Open publication: {0}"
-msgstr "발행물 열기: {0}"
+msgstr ""
 
 #: src/features/inviteFriends/components/ActionButtons.tsx:39
 msgid "Open QR code scanner"
@@ -10788,7 +10777,7 @@ msgstr "Atmosphere에 대한 추가 정보가 있는 대화 상자를 엽니다"
 
 #: src/screens/Atmosphere/index.tsx:114
 msgid "Opens a feedback form"
-msgstr ""
+msgstr "피드백 양식을 엽니다"
 
 #: src/features/inviteFriends/components/ThemePicker.tsx:40
 msgid "Opens a list of color themes for the QR card"
@@ -10897,9 +10886,9 @@ msgstr "작성기에서 이 임시 저장을 엽니다"
 msgid "Opens this profile"
 msgstr "이 프로필을 엽니다"
 
-#: src/screens/Post/PostEditHistory.tsx:70
-msgid "Opens your beta features settings"
-msgstr ""
+#: src/screens/PostThread/components/PostViewCount.tsx:109
+msgid "Opens view count information and settings"
+msgstr "조회수 정보 및 설정을 엽니다"
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
 msgid "Opt out"
@@ -10949,9 +10938,9 @@ msgstr "또는 다른 계정으로 계속 진행하세요."
 msgid "Or, sign in to one of your other accounts."
 msgstr "또는 다른 계정 중 하나로 로그인하세요."
 
-#: src/screens/Post/PostEditHistory.tsx:96
+#: src/screens/Post/PostEditHistory.tsx:81
 msgid "Original"
-msgstr ""
+msgstr "원본"
 
 #: src/components/OTAChannelNotice.tsx:84
 msgid "OTA channel"
@@ -11460,7 +11449,7 @@ msgstr "정치"
 
 #: src/features/polls/PollCard.tsx:75
 msgid "Poll options"
-msgstr ""
+msgstr "투표 옵션"
 
 #. Recommendation reason: this content is popular across the Atmosphere, the ecosystem of apps built on the AT Protocol.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:110
@@ -11470,12 +11459,12 @@ msgstr "Atmosphere에서 인기"
 #. Recommendation reason: people with similar tastes to the viewer engaged with this content.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:86
 msgid "Popular with people who like what you like"
-msgstr ""
+msgstr "나와 취향이 비슷한 사용자에게 인기"
 
 #. Recommendation reason: people the viewer interacts with engaged with this content.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:80
 msgid "Popular with people you interact with"
-msgstr ""
+msgstr "내가 상호작용하는 사용자에게 인기"
 
 #: src/view/com/composer/labels/LabelsBtn.tsx:169
 msgid "Porn"
@@ -11493,12 +11482,12 @@ msgstr "일반 자식 요소로서의 세로, 정사각형, 가로 프레임. �
 msgid "Post"
 msgstr "게시하기"
 
-#: src/view/com/composer/Composer.tsx:1973
+#: src/view/com/composer/Composer.tsx:1977
 msgctxt "action"
 msgid "Post"
 msgstr "게시하기"
 
-#: src/screens/PostThread/index.tsx:578
+#: src/screens/PostThread/index.tsx:587
 msgctxt "description"
 msgid "Post"
 msgstr "게시물"
@@ -11525,12 +11514,12 @@ msgctxt "notifications tab"
 msgid "Post alerts"
 msgstr "게시물 알림"
 
-#: src/view/com/composer/Composer.tsx:1971
+#: src/view/com/composer/Composer.tsx:1975
 msgctxt "action"
 msgid "Post All"
 msgstr "모두 게시하기"
 
-#: src/view/com/composer/Composer.tsx:1628
+#: src/view/com/composer/Composer.tsx:1632
 msgid "Post anyway"
 msgstr "무시하고 게시"
 
@@ -11608,7 +11597,7 @@ msgstr "게시물 언어 선택"
 msgid "Post link"
 msgstr "게시물 링크"
 
-#: src/screens/Post/PostEditHistory.tsx:84
+#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/PostThread/components/ThreadError.tsx:33
 #: src/screens/PostThread/components/ThreadItemPostTombstone.tsx:25
 msgid "Post not found"
@@ -11628,7 +11617,7 @@ msgstr "Bluesky에 게시하기"
 msgid "Post type"
 msgstr "게시물 유형"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:183
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:213
 msgid "Post unavailable"
 msgstr "사용할 수 없는 게시물"
 
@@ -11637,9 +11626,9 @@ msgctxt "toast"
 msgid "Post unpinned"
 msgstr "게시물을 고정 해제했습니다"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:105
+#: src/screens/PostThread/components/PostViewCount.tsx:133
 msgid "Post view count"
-msgstr ""
+msgstr "게시물 조회수"
 
 #. Name for a feature flag
 #: src/analytics/features/index.ts:148
@@ -11648,11 +11637,15 @@ msgstr "게시물 조회수"
 
 #: src/components/Post/Embed/index.tsx:442
 msgid "Post was edited after being quoted"
-msgstr ""
+msgstr "인용된 후 게시물 편집됨"
+
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:182
+msgid "Post was edited after you reported it"
+msgstr "신고한 후 게시물이 편집되었습니다"
 
 #: src/components/RichTextTag.tsx:61
 msgid "Post with {display}"
-msgstr ""
+msgstr "{display}(으)로 게시"
 
 #. Shown in place of the text of a post that has no text, only images, video, a link or a quoted post
 #: src/screens/Notifications/components/NotificationItem/Item/post.tsx:214
@@ -11661,8 +11654,8 @@ msgstr "미디어가 포함된 게시물"
 
 #. placeholder {0}: i18n.date(POSTED_AT, { month: 'short', day: 'numeric', year: 'numeric', })
 #. placeholder {0}: i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:157
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:187
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:217
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:35
 msgid "Posted {0}"
 msgstr "{0}에 게시함"
@@ -11740,9 +11733,9 @@ msgstr "이전 이의신청 거부됨"
 msgid "Previous appeal resolved"
 msgstr "이전 이의신청 해결됨"
 
-#: src/screens/Post/PostEditHistory.tsx:100
+#: src/screens/Post/PostEditHistory.tsx:85
 msgid "Previous edit"
-msgstr ""
+msgstr "이전 편집"
 
 #: src/components/Lightbox/Lightbox.web.tsx:203
 msgid "Previous image"
@@ -11790,11 +11783,11 @@ msgstr "개인정보 처리방침"
 msgid "Privacy violation of a minor"
 msgstr "미성년자 사생활 침해"
 
-#: src/view/com/composer/Composer.tsx:2757
+#: src/view/com/composer/Composer.tsx:2761
 msgid "Processing GIF..."
 msgstr "GIF 처리 중…"
 
-#: src/view/com/composer/Composer.tsx:2759
+#: src/view/com/composer/Composer.tsx:2763
 msgid "Processing video..."
 msgstr "동영상 처리 중…"
 
@@ -11873,22 +11866,22 @@ msgid "Publication: {0}"
 msgstr "발행물: {0}"
 
 #. Accessibility label for button to publish a single post
-#: src/view/com/composer/Composer.tsx:1957
+#: src/view/com/composer/Composer.tsx:1961
 msgid "Publish post"
 msgstr "게시물 등록하기"
 
 #. Accessibility label for button to publish multiple posts in a thread
-#: src/view/com/composer/Composer.tsx:1952
+#: src/view/com/composer/Composer.tsx:1956
 msgid "Publish posts"
 msgstr "게시물 등록하기"
 
 #. Accessibility label for button to publish multiple replies in a thread
-#: src/view/com/composer/Composer.tsx:1941
+#: src/view/com/composer/Composer.tsx:1945
 msgid "Publish replies"
 msgstr "답글 등록하기"
 
 #. Accessibility label for button to publish a single reply
-#: src/view/com/composer/Composer.tsx:1946
+#: src/view/com/composer/Composer.tsx:1950
 msgid "Publish reply"
 msgstr "답글 등록하기"
 
@@ -11918,7 +11911,7 @@ msgstr "QR 코드를 다운로드했습니다."
 
 #: src/features/appQrCard/index.tsx:209
 msgid "QR code linking to this page in the Bluesky app"
-msgstr ""
+msgstr "Bluesky 앱에서 이 페이지로 연결되는 QR 코드"
 
 #: src/components/StarterPack/QrCodeDialog.tsx:116
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:99
@@ -12116,18 +12109,18 @@ msgstr "추천"
 #. Eyebrow introducing an individual article recommendation in the Activity feed, optionally followed by a reason.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:36
 msgid "Recommended article"
-msgstr ""
+msgstr "추천 기사"
 
 #. Eyebrow introducing an individual recommendation in the Activity feed, optionally followed by a reason.
 #: src/screens/Atmosphere/ActivityTab/index.tsx:303
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:44
 msgid "Recommended for you"
-msgstr ""
+msgstr "나를 위한 추천"
 
 #. Eyebrow introducing an individual photo gallery recommendation in the Activity feed, optionally followed by a reason.
 #: src/screens/Atmosphere/ActivityTab/RecommendedEyebrow.tsx:40
 msgid "Recommended gallery"
-msgstr ""
+msgstr "추천 갤러리"
 
 #: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:38
 #: src/screens/Atmosphere/ActivityTab/interstitials/RecommendedPublicationsInterstitial.tsx:45
@@ -12536,11 +12529,11 @@ msgstr "이 게시물에 대한 답글은 비활성화되어 있습니다."
 
 #: src/components/dms/MessageContextMenu.tsx:181
 #: src/components/dms/MessageContextMenu.tsx:184
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:100
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:122
 msgid "Reply"
 msgstr "답글 보내기"
 
-#: src/view/com/composer/Composer.tsx:1969
+#: src/view/com/composer/Composer.tsx:1973
 msgctxt "action"
 msgid "Reply"
 msgstr "답글 보내기"
@@ -12573,7 +12566,7 @@ msgstr "답글 정렬"
 msgid "Reply to {handle}"
 msgstr "{handle} 님에게 보내는 답글"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:99
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:121
 msgid "Reply to {parentName}"
 msgstr "{parentName} 님에게 보내는 답글"
 
@@ -12641,7 +12634,7 @@ msgstr "리스트 신고"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:186
 msgid "Report livestream"
-msgstr "라이브 방송 신고"
+msgstr ""
 
 #: src/components/dms/MessageContextMenu.tsx:216
 msgid "Report message"
@@ -13103,29 +13096,29 @@ msgstr "생년월일 저장"
 #: src/screens/SavedFeeds.tsx:130
 #: src/screens/SavedFeeds.tsx:322
 #: src/screens/SavedFeeds.tsx:328
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save changes"
 msgstr "변경 사항 저장"
 
-#: src/view/com/composer/Composer.tsx:1581
+#: src/view/com/composer/Composer.tsx:1585
 #: src/view/com/composer/drafts/DraftsButton.tsx:89
 msgid "Save changes?"
 msgstr "변경 사항을 저장하시겠습니까?"
 
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save draft"
 msgstr "임시 저장"
 
-#: src/view/com/composer/Composer.tsx:1583
+#: src/view/com/composer/Composer.tsx:1587
 #: src/view/com/composer/drafts/DraftsButton.tsx:91
 msgid "Save draft?"
 msgstr "임시 저장하시겠습니까?"
 
 #: src/features/editPost/EditPostComposer.tsx:326
 msgid "Save edited post"
-msgstr ""
+msgstr "편집된 게시물 저장하기"
 
 #: src/components/Lightbox/chrome/ImageMenu.tsx:142
 #: src/components/MediaPreview.tsx:237
@@ -13145,7 +13138,7 @@ msgstr "QR 코드 저장"
 
 #: src/features/postImage/PostImageScreen.tsx:324
 msgid "Save the image to your photos"
-msgstr ""
+msgstr "사진 앱에 이미지 저장하기"
 
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:651
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:657
@@ -13220,7 +13213,7 @@ msgstr "QR 코드 스캔"
 
 #: src/features/appQrCard/index.tsx:210
 msgid "Scan with your phone camera to open this page on your phone"
-msgstr ""
+msgstr "휴대폰 카메라로 스캔하여 휴대폰에서 이 페이지를 여세요"
 
 #. placeholder {0}: i18n.date(new Date(enforcement.expiresAt), { dateStyle: 'medium', timeStyle: 'short', })
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:132
@@ -13401,8 +13394,8 @@ msgstr "사용자의 #{tag} 게시물 보기"
 
 #. Description of a feature flag (Post view counts)
 #: src/analytics/features/index.ts:154
-msgid "See how often your posts were seen."
-msgstr "내 게시물이 얼마나 자주 조회되었는지 확인하세요."
+msgid "See how often your posts were seen. No one else can see this number and it can be disabled from your content and media settings."
+msgstr "게시물이 얼마나 자주 조회되었는지 확인하세요. 이 숫자는 다른 사람에게 공개되지 않으며, 콘텐츠 및 미디어 설정에서 비활성화할 수 있습니다."
 
 #: src/view/com/auth/SplashScreen.web.tsx:177
 msgid "See jobs at Bluesky"
@@ -13435,12 +13428,12 @@ msgstr "추천 계정 보기"
 msgid "See this guide"
 msgstr "이 가이드"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:130
-#: src/screens/PostThread/components/PostViewCount.tsx:136
+#: src/screens/PostThread/components/PostViewCount.tsx:158
+#: src/screens/PostThread/components/PostViewCount.tsx:164
 #: src/screens/Settings/ContentAndMediaSettings.tsx:135
 #: src/screens/Settings/ContentAndMediaSettings.tsx:142
 msgid "See view counts on your posts"
-msgstr ""
+msgstr "내 게시물 조회수 보기"
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/Scrubber.tsx:196
 msgid "Seek slider. Use the arrow keys to seek forwards and backwards, and space to play/pause"
@@ -13877,7 +13870,7 @@ msgstr "피드백 공유"
 
 #: src/screens/Atmosphere/index.tsx:113
 msgid "Share feedback about the Atmosphere"
-msgstr ""
+msgstr "Atmosphere에 대한 피드백 공유"
 
 #: src/components/Lightbox/chrome/ImageMenu.tsx:137
 #: src/components/Lightbox/Lightbox.web.tsx:287
@@ -14162,10 +14155,6 @@ msgstr "앱 {0}개를 표시합니다"
 msgid "Shows {0} notifications"
 msgstr "{0} 알림을 표시합니다"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:85
-msgid "Shows how view counts work"
-msgstr "조회수가 어떻게 계산되는지 보여줍니다"
-
 #: src/screens/PostThread/components/ThreadItemAnchor.tsx:645
 msgid "Shows information about when this post was created"
 msgstr "이 게시물이 언제 작성되었는지에 대한 정보를 표시합니다"
@@ -14308,7 +14297,7 @@ msgstr "건너뛰기"
 msgid "Skip contact sharing and continue to the app"
 msgstr "연락처 공유를 건너뛰고 앱으로 바로 이동하기"
 
-#: src/view/com/composer/Composer.tsx:1626
+#: src/view/com/composer/Composer.tsx:1630
 msgid "Skip empty posts?"
 msgstr "빈 게시물을 제외하시겠습니까?"
 
@@ -14570,7 +14559,7 @@ msgstr "{displayName} 님과 대화 시작하기"
 
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:74
 msgid "Start exploring here"
-msgstr ""
+msgstr "여기에서 탐색 시작하기"
 
 #: src/Navigation.tsx:631
 #: src/Navigation.tsx:636
@@ -15151,7 +15140,7 @@ msgstr "그게 다예요!"
 #: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:162
 #: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:168
 msgid "That's pretty neat"
-msgstr ""
+msgstr "꽤 멋지네요"
 
 #: src/components/moderation/BlockDialog.tsx:152
 #: src/screens/Profile/Header/ProfileHeaderStandard.tsx:199
@@ -15183,7 +15172,7 @@ msgstr "이의신청 기간이 종료되었습니다."
 
 #: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:179
 msgid "The Atmosphere is just getting started 😀"
-msgstr ""
+msgstr "Atmosphere는 이제 막 시작됐습니다 😀"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:139
 #: src/lib/moderation/useModerationCauseDescription.ts:126
@@ -15263,9 +15252,9 @@ msgstr "그룹 대화의 최대 인원 제한에 도달했습니다."
 msgid "The moderation service is temporarily unavailable. Please try again later."
 msgstr "검토 서비스를 일시적으로 사용할 수 없습니다. 나중에 다시 시도해 주세요."
 
-#: src/screens/Post/PostEditHistory.tsx:85
+#: src/screens/Post/PostEditHistory.tsx:70
 msgid "The post may have been deleted."
-msgstr ""
+msgstr "게시물이 삭제되었을 수 있습니다."
 
 #: src/view/com/composer/select-language/SuggestedLanguage.tsx:403
 msgid "The post you’re replying to was marked as being written in {suggestedLanguageName} by its author. Would you like to reply in <0>{suggestedLanguageName}</0>?"
@@ -15327,7 +15316,7 @@ msgstr "서비스 이용약관을 다음으로 이동했습니다:"
 
 #: src/features/editPost/EditPostComposer.tsx:463
 msgid "The time for making edits has ended."
-msgstr ""
+msgstr "편집 가능한 시간이 만료되었습니다."
 
 #: src/components/Gallery/Storybook.tsx:816
 msgid "The two lines above should touch."
@@ -15353,7 +15342,7 @@ msgstr "테마"
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:115
 msgid "There are no restrictions on your account. Repeated or serious violations of our Community Guidelines will lead to suspension."
-msgstr ""
+msgstr "내 계정에 제한 사항이 없습니다. 커뮤니티 가이드라인을 반복적으로 또는 심각하게 위반할 경우 계정이 정지될 수 있습니다."
 
 #: src/components/dialogs/BirthDateSettings.tsx:106
 msgid "There is a limit to how often you can change your birthdate. You may need to wait a day or two before updating it again."
@@ -15423,10 +15412,10 @@ msgstr "내 서비스 정보를 가져오는 동안 문제가 발생했습니다
 msgid "There was an issue removing this feed. Please check your internet connection and try again."
 msgstr "이 피드를 삭제하는 동안 문제가 발생했습니다. 인터넷 연결 상태를 확인하고 다시 시도해 주세요."
 
-#: src/screens/PostThread/components/PostViewCount.tsx:47
+#: src/screens/PostThread/components/PostViewCount.tsx:71
 #: src/screens/Settings/ContentAndMediaSettings.tsx:57
 msgid "There was an issue saving your preference. Please try again."
-msgstr ""
+msgstr "환경설정을 저장하는 동안 문제가 발생했습니다. 다시 시도해 주세요."
 
 #: src/screens/CustomFeed/components/CustomFeedHeader.tsx:145
 #: src/view/com/posts/FeedShutdownMsg.tsx:53
@@ -15805,11 +15794,11 @@ msgstr "이 사용자는 나를 차단했습니다"
 
 #: src/features/postImage/PostImageScreen.tsx:346
 msgid "This post can’t be shared as an image."
-msgstr ""
+msgstr "이 게시물은 이미지로 공유할 수 없습니다."
 
 #: src/features/editPost/EditPostComposer.tsx:232
 msgid "This post changed since you started editing it. Close the editor and try again."
-msgstr ""
+msgstr "편집을 시작한 이후 게시물이 변경되었습니다. 편집기를 닫고 다시 시도해 주세요."
 
 #. placeholder {0}: niceDate(i18n, createdAt)
 #. placeholder {1}: niceDate(i18n, indexedAt)
@@ -15833,8 +15822,8 @@ msgstr "작성자가 삭제한 게시물입니다"
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr "이 게시물을 피드와 스레드에서 숨깁니다. 이 작업은 되돌릴 수 없습니다."
 
-#: src/view/com/composer/Composer.tsx:397
-#: src/view/com/composer/Composer.tsx:1197
+#: src/view/com/composer/Composer.tsx:398
+#: src/view/com/composer/Composer.tsx:1198
 msgid "This post's author has disabled quote posts."
 msgstr "이 게시물의 작성자가 인용 게시물을 비활성화했습니다."
 
@@ -15988,7 +15977,7 @@ msgstr "셋"
 #. placeholder {0}: formatTimeRemaining( timeRemaining, )
 #: src/features/editPost/EditPostComposer.tsx:313
 msgid "Time left to edit: {0}"
-msgstr ""
+msgstr "편집 가능한 남은 시간: {0}"
 
 #. placeholder {0}: Number(time) || 0
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/TimeIndicator.tsx:34
@@ -16205,9 +16194,9 @@ msgstr "박명"
 msgid "Two"
 msgstr "둘"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:61
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
-msgstr ""
+msgstr "인쇄된 게시물을 들고 있는 두 손. 한 손은 빨간색 연필로 게시물의 한 줄을 지우고 그 아래에 새 줄을 적고 있습니다."
 
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:67
 msgid "Two-factor authentication (2FA)"
@@ -16217,9 +16206,9 @@ msgstr "2단계 인증"
 msgid "Type:"
 msgstr "유형:"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:72
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
-msgstr ""
+msgstr "오타가 있나요? 생각이 바뀌었나요? 삭제하고 다시 작성할 필요 없이 수정하세요."
 
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:87
 msgid "Unable to access location. You'll need to visit your system settings to enable location services for Bluesky."
@@ -16567,7 +16556,7 @@ msgstr "리스트를 구독 취소했습니다"
 msgid "Unsupported clipboard content"
 msgstr "지원되지 않는 클립보드 콘텐츠"
 
-#: src/view/com/composer/Composer.tsx:1718
+#: src/view/com/composer/Composer.tsx:1722
 msgid "Unsupported video type: {mimeType}"
 msgstr "지원되지 않는 동영상 유형: {mimeType}"
 
@@ -16664,7 +16653,7 @@ msgstr "파일에서 업로드"
 msgid "Upload from Library"
 msgstr "보관함에서 업로드"
 
-#: src/view/com/composer/Composer.tsx:2750
+#: src/view/com/composer/Composer.tsx:2754
 msgid "Uploading GIF..."
 msgstr "GIF 업로드 중…"
 
@@ -16678,7 +16667,7 @@ msgstr "이미지 업로드 중…"
 msgid "Uploading link thumbnail..."
 msgstr "링크 미리보기 업로드 중…"
 
-#: src/view/com/composer/Composer.tsx:2752
+#: src/view/com/composer/Composer.tsx:2756
 msgid "Uploading video..."
 msgstr "동영상 업로드 중…"
 
@@ -16719,7 +16708,7 @@ msgstr "KWS나 Bluesky에서 연락해야 할 경우를 대비하여, 계정 이
 
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:63
 msgid "Use your Bluesky account to try apps for blogging, photos, livestreams and more. No starting over."
-msgstr ""
+msgstr "Bluesky 계정으로 블로그, 사진, 라이브 스트리밍 등 다양한 앱을 이용해 보세요. 처음부터 새로 시작할 필요가 없습니다."
 
 #: src/view/screens/Profile.tsx:447
 msgid "user"
@@ -16980,7 +16969,7 @@ msgstr "동영상을 찾을 수 없습니다."
 msgid "Video settings"
 msgstr "동영상 설정"
 
-#: src/view/com/composer/Composer.tsx:2770
+#: src/view/com/composer/Composer.tsx:2774
 msgid "Video uploaded"
 msgstr "동영상을 업로드했습니다"
 
@@ -16993,13 +16982,13 @@ msgstr "동영상: {0}"
 msgid "Videos"
 msgstr "동영상"
 
-#: src/view/com/composer/Composer.tsx:504
-#: src/view/com/composer/Composer.tsx:636
+#: src/view/com/composer/Composer.tsx:505
+#: src/view/com/composer/Composer.tsx:637
 #: src/view/com/composer/SelectMediaButton.tsx:446
 msgid "Videos must be 10 minutes or less."
 msgstr "동영상은 10분 이하여야 합니다."
 
-#: src/view/com/composer/Composer.tsx:1304
+#: src/view/com/composer/Composer.tsx:1307
 msgctxt "Action to view the post the user just created"
 msgid "View"
 msgstr "보기"
@@ -17043,7 +17032,7 @@ msgstr "{publicationTitle} 보기"
 
 #: src/screens/Atmosphere/components/AppCard/index.tsx:88
 msgid "View {title} profile"
-msgstr "{title} 프로필 보기"
+msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/Item/aggregate.tsx:127
 msgid "View all"
@@ -17055,7 +17044,7 @@ msgstr "모든 활동 보기"
 
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:240
 msgid "View all apps"
-msgstr "모든 앱 보기"
+msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/kinds/profile.tsx:135
 msgid "View all followers"
@@ -17109,7 +17098,7 @@ msgstr "자세한 정보를 위해 블로그 글 보기"
 #: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:124
 #: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:134
 msgid "View Bluesky profile"
-msgstr "Bluesky 프로필 보기"
+msgstr ""
 
 #: src/screens/Log.tsx:72
 msgid "View debug entry"
@@ -17152,7 +17141,7 @@ msgstr "이 라벨에 대한 정보 보기"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:185
 msgid "View livestream"
-msgstr "라이브 방송 보기"
+msgstr ""
 
 #: src/components/interstitials/TrendingVideos.tsx:201
 #: src/components/interstitials/TrendingVideos.tsx:223
@@ -17163,7 +17152,7 @@ msgstr "더 보기"
 
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:241
 msgid "View more apps"
-msgstr ""
+msgstr "더 많은 앱 보기"
 
 #: src/components/interstitials/TrendingVideos.tsx:229
 msgid "View more trending videos"
@@ -17179,7 +17168,7 @@ msgstr "{0}에서 보기"
 msgid "View photo"
 msgstr "사진 보기"
 
-#: src/view/com/composer/Composer.tsx:1299
+#: src/view/com/composer/Composer.tsx:1300
 msgid "View post"
 msgstr "게시물 보기"
 
@@ -17257,7 +17246,7 @@ msgstr "기본 게시물 상호작용 설정 보기"
 #: src/view/com/home/HomeHeaderLayout.web.tsx:59
 #: src/view/com/home/HomeHeaderLayoutMobile.tsx:104
 msgid "View your feeds and explore more"
-msgstr "내 피드를 보거나 새 피드 탐색하기"
+msgstr "내 피드를 보거나 새 피드 찾아보기"
 
 #: src/screens/Moderation/index.tsx:285
 #: src/screens/Takendown.tsx:232
@@ -17322,7 +17311,7 @@ msgstr "{0} 웹사이트 방문"
 
 #: src/screens/Atmosphere/components/AppCard/index.tsx:72
 msgid "Visit the {title} website"
-msgstr "{title} 웹사이트 방문"
+msgstr ""
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VolumeControl.tsx:80
 msgid "Volume"
@@ -17331,7 +17320,7 @@ msgstr "음량"
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:93
 msgid "Vote for {0}"
-msgstr ""
+msgstr "{0}에 투표하기"
 
 #: src/components/moderation/LabelPreference.tsx:142
 #: src/lib/moderation/useLabelBehaviorDescription.ts:20
@@ -17366,7 +17355,7 @@ msgstr "이 리스트를 찾을 수 없습니다. 삭제되었을 수 있습니�
 
 #: src/features/editPost/EditPostComposer.tsx:237
 msgid "We couldn’t confirm your edit went through. Refresh in a moment to check whether it saved."
-msgstr ""
+msgstr "편집이 반영되었는지 확인하지 못했습니다. 잠시 후 새로 고침하여 저장되었는지 확인하세요."
 
 #: src/screens/Login/LoginForm.tsx:344
 msgid "We couldn't find an account with that username. Please check that you've typed it correctly, or <0>set your hosting provider manually</0>."
@@ -17576,7 +17565,7 @@ msgstr "죄송하지만 검색을 완료할 수 없습니다. 몇 분 후에 다
 msgid "We're sorry, you cannot access this screen at this time."
 msgstr "죄송합니다. 현재 이 화면에 접근할 수 없습니다."
 
-#: src/view/com/composer/Composer.tsx:1195
+#: src/view/com/composer/Composer.tsx:1196
 msgid "We're sorry! The post you are replying to has been deleted."
 msgstr "죄송하지만 답글을 달려는 게시물이 삭제되었습니다."
 
@@ -17668,7 +17657,7 @@ msgstr "요즘 어때?"
 
 #: src/features/editPost/EditPostComposer.tsx:360
 #: src/view/com/auth/SplashScreen.web.tsx:98
-#: src/view/com/composer/Composer.tsx:1682
+#: src/view/com/composer/Composer.tsx:1686
 #: src/view/com/feeds/ComposerPrompt.tsx:206
 msgid "What's up?"
 msgstr "무슨 일이 일어나고 있나요?"
@@ -17794,7 +17783,7 @@ msgstr "이 사용자를 차단하거나 대화를 종료하시겠습니까?"
 msgid "Would you like to save this as a draft before viewing your drafts?"
 msgstr "임시 저장 목록으로 이동하기 전에 작성 중인 내용을 저장하시겠습니까?"
 
-#: src/view/com/composer/Composer.tsx:1597
+#: src/view/com/composer/Composer.tsx:1601
 msgid "Would you like to save this as a draft to edit later?"
 msgstr "나중에 다시 작성할 수 있도록 임시 저장하시겠습니까?"
 
@@ -17803,12 +17792,12 @@ msgstr "나중에 다시 작성할 수 있도록 임시 저장하시겠습니까
 msgid "Write a post"
 msgstr "게시물 작성하기"
 
-#: src/view/com/composer/Composer.tsx:1780
+#: src/view/com/composer/Composer.tsx:1784
 msgid "Write post"
 msgstr "게시물 작성"
 
 #: src/screens/PostThread/components/ThreadComposePrompt.tsx:98
-#: src/view/com/composer/Composer.tsx:1680
+#: src/view/com/composer/Composer.tsx:1684
 msgid "Write your reply"
 msgstr "답글 작성하기"
 
@@ -17969,7 +17958,7 @@ msgstr "결정당 한 번만 이의신청할 수 있습니다. 다른 검토자�
 
 #: src/lib/hooks/useNotificationHandler.ts:192
 msgid "You can choose whether chat notifications have sound in the chat settings within the app"
-msgstr "앱 내 대화 설정에서 대화 알림 소리 여부를 선택할 수 있습니다"
+msgstr ""
 
 #: src/screens/Messages/Settings.tsx:165
 #: src/screens/Messages/Settings.tsx:216
@@ -17990,11 +17979,11 @@ msgid "You can now sign in with your new password."
 msgstr "이제 새 비밀번호로 로그인할 수 있습니다."
 
 #. Toast shown when the user tries to add more images but the post gallery is already at the cap
-#: src/view/com/composer/Composer.tsx:223
+#: src/view/com/composer/Composer.tsx:224
 msgid "You can only add up to {MAX_GALLERY_IMAGES, plural, other {# images}} per post"
 msgstr "게시물당 최대 {MAX_GALLERY_IMAGES, plural, other {#개}}의 이미지만 추가할 수 있습니다"
 
-#: src/view/com/composer/Composer.tsx:1602
+#: src/view/com/composer/Composer.tsx:1606
 msgid "You can only save drafts up to 1000 characters."
 msgstr "최대 1000자까지만 임시 저장할 수 있습니다."
 
@@ -18064,6 +18053,10 @@ msgstr "고정된 피드가 없습니다."
 #: src/screens/SavedFeeds.tsx:398
 msgid "You don't have any saved feeds."
 msgstr "저장된 피드가 없습니다."
+
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:180
+msgid "You edited this post after it was reported"
+msgstr "이 게시물이 신고된 후에 편집했습니다"
 
 #: src/components/contacts/screens/ViewMatches.tsx:320
 msgid "You got here first"
@@ -18143,7 +18136,7 @@ msgstr "이메일 주소를 성공적으로 인증했습니다. 이 대화 상�
 msgid "You have temporarily reached the limit for video uploads. Please try again later."
 msgstr "일시적으로 동영상 업로드 한도에 도달했습니다. 나중에 다시 시도해 주세요."
 
-#: src/view/com/composer/Composer.tsx:1592
+#: src/view/com/composer/Composer.tsx:1596
 msgid "You have unsaved changes to this draft, would you like to save them?"
 msgstr "이 초안에 저장되지 않은 변경 사항이 있습니다. 저장하시겠습니까?"
 
@@ -18199,7 +18192,7 @@ msgstr "방금 스타터 팩을 사용하여 Bluesky에 가입했습니다"
 
 #: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:148
 msgid "You just interacted with content made outside the Bluesky app, without leaving Bluesky. How neat is that?"
-msgstr ""
+msgstr "Bluesky를 떠나지 않고도 앱 외부에서 만들어진 콘텐츠와 상호작용했군요. 정말 멋지지 않나요?"
 
 #: src/components/moderation/LabelsOnMeDialog.tsx:83
 msgid "You may appeal non-self labels if you feel they were placed in error."
@@ -18363,7 +18356,7 @@ msgstr "다음 피드를 구독하게 됩니다"
 
 #: src/screens/Atmosphere/ActivityTab/index.tsx:299
 msgid "You’re all caught up"
-msgstr ""
+msgstr "모두 확인했습니다"
 
 #: src/ageAssurance/useVerificationFlow.ts:133
 msgid "You're all set!"
@@ -18415,7 +18408,7 @@ msgstr "활성 콘텐츠의 끝에 도달했습니다."
 msgid "You've reached the end of your feed! Find some more accounts to follow."
 msgstr "피드 끝에 도달했습니다! 팔로우할 계정을 더 찾아보세요."
 
-#: src/view/com/composer/Composer.tsx:789
+#: src/view/com/composer/Composer.tsx:790
 msgid "You've reached the maximum number of drafts"
 msgstr "임시 저장 수가 최대치에 도달했습니다"
 
@@ -18488,7 +18481,7 @@ msgstr "계정이 영구 정지될 위험이 있습니다"
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:84
 msgid "Your account is in good standing"
-msgstr ""
+msgstr "계정이 양호한 상태입니다"
 
 #: src/view/com/composer/state/video.ts:533
 msgid "Your account is not yet old enough to upload videos. Please try again later."
@@ -18623,7 +18616,7 @@ msgstr "내 이메일이 아직 인증되지 않았습니다. Bluesky의 모든 
 
 #: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:127
 msgid "Your favorite is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
-msgstr ""
+msgstr "즐겨찾기는 Bluesky가 아니라 내 계정에 저장됩니다. 다른 앱에서도 이를 볼 수 있으며, 모두를 위한 유용한 사용자 경험을 구현하는 데 활용할 수 있습니다."
 
 #: src/state/shell/progress-guide.tsx:214
 msgid "Your first like!"
@@ -18697,7 +18690,7 @@ msgstr "내 게시물"
 
 #: src/features/editPost/EditPostComposer.tsx:217
 msgid "Your post was edited"
-msgstr ""
+msgstr "게시물를 편집했습니다"
 
 #: src/screens/ModerationInbox/components/hooks/useActionedSubjectLabels.ts:49
 #: src/screens/ModerationInbox/components/util/noticeLabels.ts:84
@@ -18708,15 +18701,15 @@ msgstr "내 게시물이 삭제되었습니다"
 msgid "Your post was restored"
 msgstr "내 게시물이 복원되었습니다"
 
-#: src/view/com/composer/Composer.tsx:1295
+#: src/view/com/composer/Composer.tsx:1296
 msgid "Your post was sent"
 msgstr "게시물을 보냈습니다"
 
 #: src/features/editPost/EditPostComposer.tsx:444
 msgid "Your post will stay as it was."
-msgstr ""
+msgstr "게시물이 이전 상태 그대로 유지됩니다."
 
-#: src/view/com/composer/Composer.tsx:1292
+#: src/view/com/composer/Composer.tsx:1293
 msgid "Your posts were sent"
 msgstr "게시물을 보냈습니다"
 
@@ -18743,13 +18736,13 @@ msgstr "대명사는 프로필의 핸들 옆에 표시됩니다."
 
 #: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:124
 msgid "Your recommendation is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
-msgstr ""
+msgstr "추천은 Bluesky가 아니라 내 계정에 저장됩니다. 다른 앱에서도 이를 볼 수 있으며, 모두를 위한 유용한 사용자 경험을 구현하는 데 활용할 수 있습니다."
 
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:91
 msgid "Your removed post has been restored"
-msgstr ""
+msgstr "삭제되었던 내 게시물이 복구되었습니다"
 
-#: src/view/com/composer/Composer.tsx:1294
+#: src/view/com/composer/Composer.tsx:1295
 msgid "Your reply was sent"
 msgstr "답글을 보냈습니다"
 
@@ -18782,13 +18775,13 @@ msgstr "선택한 관심 주제는 사용자가 관심 있는 콘텐츠를 제�
 
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:68
 msgid "Your stuff stays yours"
-msgstr ""
+msgstr "내 것은 계속 내 것으로"
 
 #: src/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog.tsx:130
 msgid "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
-msgstr ""
+msgstr "구독은 Bluesky가 아니라 내 계정에 저장됩니다. 다른 앱에서도 이를 볼 수 있으며, 모두를 위한 유용한 사용자 경험을 구현하는 데 활용할 수 있습니다."
 
-#: src/view/com/composer/Composer.tsx:1627
+#: src/view/com/composer/Composer.tsx:1631
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 msgstr "스레드에 내용이 없는 게시물이 포함되어 있어 해당 게시물은 제외됩니다. 나머지 게시물은 스레드 형식으로 게시됩니다."
 

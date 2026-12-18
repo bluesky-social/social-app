@@ -8,7 +8,7 @@ msgstr ""
 "Language: eu\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-10 18:19\n"
+"PO-Revision-Date: 2026-12-18 09:21\n"
 "Last-Translator: \n"
 "Language-Team: Basque\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -23,7 +23,7 @@ msgid "Your account may already be suspended or at risk of suspension. See your 
 msgstr "Baliteke zure kontua dagoeneko etenda egotea edo eteteko arriskuan egotea. Ikusi zure jakinarazpenak xehetasun gehiagorako."
 
 #. placeholder {0}: record.text
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:105
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:127
 msgid "“{0}”"
 msgstr "“{0}”"
 
@@ -130,7 +130,7 @@ msgstr "{0, plural, one {jarraitzaile # Bluesky-n} other {# jarraitzaile Bluesky
 #. placeholder {0}: knownFollowers.count
 #: src/screens/Atmosphere/components/AppCard/AppKnownFollowers.tsx:49
 msgid "{0, plural, one {# follower you know} other {# followers you know}}"
-msgstr "{0, plural, one {ezagutzen duzun jarraitzaile #} other {ezagutzen dituzun # jarraitzaile}}"
+msgstr ""
 
 #. placeholder {0}: profile.followersCount ?? 0
 #: src/screens/Profile/ProfileFollowers.tsx:33
@@ -221,7 +221,7 @@ msgstr "{0, plural, one {Elementu bat} other {# elementu}} irakurri gabe"
 #. placeholder {0}: Math.floor(count / 10) * 10
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:228
 msgid "{0, plural, one {#+ app in the Atmosphere} other {#+ apps in the Atmosphere}}"
-msgstr "{0, plural, one {#+ aplikazio Atmospheren} other {#+ aplikazio Atmospheren}}"
+msgstr ""
 
 #. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
 #. placeholder {0}: view.readingTime
@@ -453,7 +453,7 @@ msgstr "{0}, {1} eta {memberCount, plural, one {beste #} other {beste #}} txater
 #. placeholder {0}: option.text
 #: src/features/polls/PollCard.tsx:94
 msgid "{0}, {percentLabel}"
-msgstr "{0}, {percentLabel}"
+msgstr ""
 
 #. placeholder {0}: feed.displayName
 #. placeholder {1}: sanitizeHandle(feed.creatorHandle, '@')
@@ -577,19 +577,19 @@ msgstr "{actor} eta {secondActor} argitalpen batera harpidetu dira"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:65
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
-msgstr "{actor}-k eta <0>{others, plural, one {beste #} other {beste #}}</0>-k artikulu bat gomendatu dute"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:103
 msgid "{actor} and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
-msgstr "{actor} eta <0>{others, plural, one {beste #}  other {beste #}}</0> argitalpen batera harpidetu dira"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:145
 msgid "{actor} is live"
-msgstr "{actor} zuzenean dago"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:138
 msgid "{actor} is live · <0>{count, plural, one {# livestream} other {# livestreams}}</0>"
-msgstr "{actor} zuzenean dago · <0>{count, plural, one {zuzeneko emanaldi #} other {zuzeneko # emanaldi}}</0>"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:125
 msgid "{actor} posted <0>{count, plural, one {# gallery} other {# galleries}}</0>"
@@ -625,21 +625,21 @@ msgstr "{actor} argitalpen batera harpidetu da"
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:156
 msgid "{actor} was live"
-msgstr "{actor} zuzenean egon da"
+msgstr ""
 
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:149
 msgid "{actor} was live <0>{count, plural, one {# time} other {# times}}</0>"
-msgstr "{actor} zuzenean egon da <0>{count, plural, one {behin} other {# aldiz}}</0>"
+msgstr ""
 
 #. Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:50
 msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> recommended an article"
-msgstr "{actor}-k, {secondActor}-k eta <0>{others, plural, one {beste #} other {beste #}}</0>-k artikulu bat gomendatu dute"
+msgstr ""
 
 #. Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/activity/components/ActivitySentence.tsx:88
 msgid "{actor}, {secondActor}, and <0>{others, plural, one {# other} other {# others}}</0> subscribed to a publication"
-msgstr "{actor}, {secondActor} eta <0>{others, plural, one {beste #} other {beste #}}</0> argitalpen batera harpidetu dira"
+msgstr ""
 
 #: src/screens/Moderation/index.tsx:178
 msgid "{badge, plural, one {# update} other {# updates}}"
@@ -663,7 +663,7 @@ msgstr "{count, plural, one {kontu #} other {# kontu}}"
 #. How many apps are in the Atmosphere apps catalog.
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:221
 msgid "{count, plural, one {# app in the Atmosphere} other {# apps in the Atmosphere}}"
-msgstr "{count, plural, one {aplikazio # Atmospheren} other {# aplikazio Atmospheren}}"
+msgstr ""
 
 #: src/components/dms/SystemMessageGroup.tsx:38
 msgid "{count, plural, one {# chat update} other {# chat updates}}"
@@ -692,24 +692,24 @@ msgid "{count, plural, one {# unread item} other {# unread items}}"
 msgstr "{count, plural, one {Elementu bat} other {# elementu}} irakurri gabe"
 
 #. Post view count.
-#: src/screens/PostThread/components/PostViewCount.tsx:81
+#: src/screens/PostThread/components/PostViewCount.tsx:105
 msgid "{count, plural, one {# view} other {# views}}"
 msgstr "{count, plural, one {bistaratze #} other {# bistaratze}}"
 
 #. Below a list of someone’s articles, opens the rest of them.
 #: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:203
 msgid "{count, plural, one {+# more article} other {+# more articles}}"
-msgstr "{count, plural, one {+# artikulu gehiago} other {+# artikulu gehiago}}"
+msgstr ""
 
 #. Below a list of someone’s photo galleries, opens the rest of them.
 #: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:210
 msgid "{count, plural, one {+# more gallery} other {+# more galleries}}"
-msgstr "{count, plural, one {+# galeria gehiago} other {+# galeria gehiago}}"
+msgstr ""
 
 #. Below a list of publications someone subscribed to, opens the rest of them.
 #: src/screens/Atmosphere/activity/components/ActivityGroupList.tsx:218
 msgid "{count, plural, one {+# more publication} other {+# more publications}}"
-msgstr "{count, plural, one {+# argitalpen gehiago} other {+# argitalpen gehiago}}"
+msgstr ""
 
 #: src/features/profileLinks/components/ProfileLinks.tsx:363
 msgid "{count, plural, one {Show # more link} other {Show # more links}}"
@@ -883,7 +883,7 @@ msgstr "{likeCount, plural, one {gomendio {count}} other {{count} gomendio}}"
 
 #. Accessibility label for a like count on a card.
 #: src/screens/Atmosphere/activity/components/CardStats.tsx:31
-#: src/screens/Post/PostEditHistory.tsx:292
+#: src/screens/Post/PostEditHistory.tsx:277
 msgid "{likeCount, plural, one {# like} other {# likes}}"
 msgstr "{likeCount, plural, one {gogoko #} other {# gogoko}}"
 
@@ -1107,11 +1107,11 @@ msgstr "{replierDisplayName}-k {originalName}-ri erantzun dio"
 msgid "{replierDisplayName} replied to you"
 msgstr "{replierDisplayName}-k erantzun dizu"
 
-#: src/screens/Post/PostEditHistory.tsx:280
+#: src/screens/Post/PostEditHistory.tsx:265
 msgid "{replyCount, plural, one {# reply} other {# replies}}"
 msgstr "{replyCount, plural, one {erantzun #} other {# erantzun}}"
 
-#: src/screens/Post/PostEditHistory.tsx:286
+#: src/screens/Post/PostEditHistory.tsx:271
 msgid "{repostCount, plural, one {# repost} other {# reposts}}"
 msgstr "{repostCount, plural, one {berpost #} other {# berpost}}"
 
@@ -1134,7 +1134,7 @@ msgstr "{serviceName}-k zure edukia kendu du gure <0>Komunitatearen Gidalerroak<
 #. placeholder {1}: formatCount(i18n, subscriberCount)
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:99
 msgid "{subscriberCount, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr "{subscriberCount, plural, one {harpidedun {0}} other {{1} harpidedun}}"
+msgstr ""
 
 #. When and on which app the activity happened, e.g. "6h ago on pckt". {timeElapsed} is already translated. The app name includes its icon. You can reorder the time and app name, e.g. "<0>{appName}</0>で{timeElapsed}".
 #: src/screens/Atmosphere/activity/components/ActivityHeader.tsx:68
@@ -1341,7 +1341,7 @@ msgstr "<0>{0}</0> {1, plural, one {gordeta} other {gordeta}}"
 
 #. Post view count. The number is bold and may use compact notation, such as 1.8K.
 #. placeholder {0}: formatCount(count)
-#: src/screens/PostThread/components/PostViewCount.tsx:91
+#: src/screens/PostThread/components/PostViewCount.tsx:117
 msgid "<0>{0}</0> {count, plural, one {view} other {views}}"
 msgstr "<0>{0}</0> {count, plural, one {bistaratze} other {bistaratze}}"
 
@@ -1810,11 +1810,11 @@ msgstr "Gehitu aukerazko testua (hautazkoa)"
 msgid "Add another account"
 msgstr "Gehitu beste kontu bat"
 
-#: src/view/com/composer/Composer.tsx:1681
+#: src/view/com/composer/Composer.tsx:1685
 msgid "Add another post"
 msgstr "Gehitu beste post bat"
 
-#: src/view/com/composer/Composer.tsx:2354
+#: src/view/com/composer/Composer.tsx:2358
 msgid "Add another post to thread"
 msgstr "Gehitu beste post bat harira"
 
@@ -2214,7 +2214,7 @@ msgstr "Aukerazko Testua"
 msgid "Alt text describes images for blind and low-vision users, and helps give context to everyone."
 msgstr "Aukerazko testuak itsu eta ikusmen urriko erabiltzaileentzako irudiak deskribatzen ditu eta guztientzako testuingurua ematen laguntzen du."
 
-#: src/screens/Post/PostEditHistory.tsx:223
+#: src/screens/Post/PostEditHistory.tsx:208
 msgid "ALT text edited"
 msgstr "Aukerazko testua editatu da"
 
@@ -2309,7 +2309,7 @@ msgstr "Errore bat gertatu da bideoa igotzean. Egiaztatu Interneteko konexioa et
 msgid "An error occurred. {0}"
 msgstr "Errore bat gertatu da. {0}"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:108
+#: src/screens/PostThread/components/PostViewCount.tsx:136
 msgid "An estimate of how many times people saw your post on Bluesky. No one else can see this number."
 msgstr "Jendeak Blueskyn zure posta zenbat aldiz ikusi duen estimazioa. Beste inork ezin du zenbaki hau ikusi."
 
@@ -2665,7 +2665,7 @@ msgstr "Ziur zaude hau zure feedetatik ezabatu nahi duzula?"
 msgid "Are you sure you want to rescind your request to join {0}?"
 msgstr "Ziur zaude {0}-n sartzeko eskaera bertan behera utzi nahi duzula?"
 
-#: src/view/com/composer/Composer.tsx:1819
+#: src/view/com/composer/Composer.tsx:1823
 msgid "Are you sure you'd like to discard this post?"
 msgstr "Ziur zaude post hau baztertu nahi duzula?"
 
@@ -2943,7 +2943,6 @@ msgid "Beta Feature"
 msgstr "Beta Ezaugarria"
 
 #: src/Navigation.tsx:495
-#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
 #: src/screens/Settings/Settings.tsx:269
 #: src/screens/Settings/Settings.tsx:272
@@ -3285,14 +3284,14 @@ msgstr "{0}-gatik"
 #: src/components/atmosphere/StandardSite/Document.tsx:395
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:156
 msgid "by {authorLink}"
-msgstr "{authorLink}-rena"
+msgstr ""
 
 #. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
 #. Under the name of the publication an article was published in: the author's linked handle and the app, whose name includes its icon.
 #: src/components/atmosphere/StandardSite/Document.tsx:391
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:152
 msgid "by {authorLink} on {appName}"
-msgstr "{authorLink}-rena hemen: {appName}"
+msgstr ""
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:88
 msgid "By {authorName}"
@@ -3301,13 +3300,13 @@ msgstr "{authorName}-rena"
 #. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:259
 msgid "by {handleLink}"
-msgstr "{handleLink}-rena"
+msgstr ""
 
 #. Under the name of a publication: who writes it and the app it is on, e.g. "by @alice.com on Leaflet". The handle links to their profile, and the app name includes its icon.
 #. placeholder {0}: provider.name
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:252
 msgid "by {handleLink} on <0>{0}</0>"
-msgstr "{handleLink}-rena hemen: <0>{0}</0>"
+msgstr ""
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:54
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:61
@@ -3331,7 +3330,7 @@ msgstr "<0>{0}</0>-gatik"
 #. Under the name of a publication: who writes it, e.g. "by @alice.com". The handle links to their profile.
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:84
 msgid "by <0>{handle}</0>"
-msgstr "<0>{handle}</0>-rena"
+msgstr ""
 
 #. The group chat creator, in the format 'By {displayName}'.
 #: src/components/dms/ChatInvite/Card.tsx:86
@@ -3424,8 +3423,8 @@ msgstr "Kamerarako sarbidea behar da"
 #: src/screens/Settings/Settings.tsx:330
 #: src/screens/Takendown.tsx:103
 #: src/screens/Takendown.tsx:106
-#: src/view/com/composer/Composer.tsx:1897
-#: src/view/com/composer/Composer.tsx:1908
+#: src/view/com/composer/Composer.tsx:1901
+#: src/view/com/composer/Composer.tsx:1912
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:44
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:53
 #: src/view/shell/desktop/LeftNav.tsx:267
@@ -3461,7 +3460,7 @@ msgstr "Ez du saioa hasten erabiltzaile-izena egiaztatu ahal izateko"
 #: src/components/PostControls/index.tsx:152
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:69
 #: src/state/shell/composer/index.tsx:145
-#: src/view/com/composer/Composer.tsx:408
+#: src/view/com/composer/Composer.tsx:409
 msgid "Cannot interact with a blocked user"
 msgstr "Ezin da blokeatutako erabiltzaile batekin elkarreragin"
 
@@ -3643,11 +3642,11 @@ msgstr "Txata itxita"
 
 #: src/lib/hooks/useNotificationHandler.ts:204
 msgid "Chat messages - silent"
-msgstr "Txat mezuak - isilak"
+msgstr ""
 
 #: src/lib/hooks/useNotificationHandler.ts:195
 msgid "Chat messages - sound"
-msgstr "Txat mezuak - soinuarekin"
+msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:206
 msgctxt "toast"
@@ -3947,7 +3946,7 @@ msgstr "Egin klik huts egindako mezua berriro bidaltzen saiatzeko"
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:165
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:173
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:140
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:78
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:79
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:179
 #: src/components/dialogs/nuxs/InitialVerificationAnnouncement.tsx:188
 #: src/components/dialogs/nuxs/LiveNowBetaDialog.tsx:192
@@ -3988,7 +3987,7 @@ msgid "Close"
 msgstr "Itxi"
 
 #: src/components/Dialog/index.web.tsx:157
-#: src/components/Dialog/index.web.tsx:377
+#: src/components/Dialog/index.web.tsx:378
 msgid "Close active dialog"
 msgstr "Itxi elkarrizketa-koadro aktiboa"
 
@@ -4068,7 +4067,7 @@ msgstr "Itxi ongietorri modala"
 msgid "Closes password update alert"
 msgstr "Pasahitzak eguneratzeko alerta ixten du"
 
-#: src/view/com/composer/Composer.tsx:1906
+#: src/view/com/composer/Composer.tsx:1910
 msgid "Closes post composer and discards post draft"
 msgstr "Post-konpositorea ixten du eta post-zirriborroa baztertzen du"
 
@@ -4131,7 +4130,7 @@ msgid "Compose new post"
 msgstr "Idatzi post berria"
 
 #. placeholder {0}: MAX_GRAPHEME_LENGTH || 0
-#: src/view/com/composer/Composer.tsx:1781
+#: src/view/com/composer/Composer.tsx:1785
 msgid "Compose posts up to {0, plural, other {# characters}} in length"
 msgstr "Idatzi {0, plural, other {# karaktere}} gehienezko postak"
 
@@ -4139,11 +4138,11 @@ msgstr "Idatzi {0, plural, other {# karaktere}} gehienezko postak"
 msgid "Compose reply"
 msgstr "Idatzi erantzuna"
 
-#: src/view/com/composer/Composer.tsx:2743
+#: src/view/com/composer/Composer.tsx:2747
 msgid "Compressing GIF..."
 msgstr "GIFa konprimitzen..."
 
-#: src/view/com/composer/Composer.tsx:2745
+#: src/view/com/composer/Composer.tsx:2749
 msgid "Compressing video..."
 msgstr "Bideoa konprimitzen..."
 
@@ -4229,7 +4228,7 @@ msgstr "Kontaktuak kendu dira"
 msgid "Content"
 msgstr "Edukia"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:118
+#: src/screens/PostThread/components/PostViewCount.tsx:146
 #: src/screens/Settings/ContentAndMediaSettings.tsx:82
 #: src/screens/Settings/Settings.tsx:227
 #: src/screens/Settings/Settings.tsx:230
@@ -4493,7 +4492,7 @@ msgstr "Kopiatu Abio Multzoaren esteka"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:200
 msgid "Copy livestream AT URI"
-msgstr "Kopiatu zuzeneko emanaldiaren AT URIa"
+msgstr ""
 
 #: src/components/dms/MessageContextMenu.tsx:197
 #: src/components/dms/MessageContextMenu.tsx:201
@@ -4655,7 +4654,7 @@ msgstr "Ezin izan dira kontu gehiago kargatu, mesedez, saiatu berriro"
 msgid "Couldn’t load more posts. Try again"
 msgstr "Ezin izan dira post gehiago kargatu. Saiatu berriro"
 
-#: src/view/com/composer/Composer.tsx:400
+#: src/view/com/composer/Composer.tsx:401
 msgid "Couldn’t load the post to quote"
 msgstr "Ezin izan da aipatzeko posta kargatu"
 
@@ -4875,7 +4874,7 @@ msgstr "Uneko txata"
 msgid "Current status:"
 msgstr "Uneko egoera:"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:153
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:175
 msgid "Current version of post"
 msgstr "Postaren uneko bertsioa"
 
@@ -5031,7 +5030,7 @@ msgstr "Ezabatu nire kontua"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:840
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:842
-#: src/view/com/composer/Composer.tsx:1793
+#: src/view/com/composer/Composer.tsx:1797
 msgid "Delete post"
 msgstr "Ezabatu posta"
 
@@ -5206,9 +5205,9 @@ msgstr "Desgaituta"
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:102
 #: src/features/editPost/EditPostComposer.tsx:445
 #: src/screens/Profile/Header/EditProfileDialog.tsx:102
-#: src/view/com/composer/Composer.tsx:1571
-#: src/view/com/composer/Composer.tsx:1616
-#: src/view/com/composer/Composer.tsx:1826
+#: src/view/com/composer/Composer.tsx:1575
+#: src/view/com/composer/Composer.tsx:1620
+#: src/view/com/composer/Composer.tsx:1830
 #: src/view/com/composer/drafts/DraftItem.tsx:243
 #: src/view/com/composer/drafts/DraftsButton.tsx:128
 msgid "Discard"
@@ -5220,14 +5219,14 @@ msgstr "Baztertu"
 msgid "Discard changes?"
 msgstr "Aldaketak baztertu?"
 
-#: src/view/com/composer/Composer.tsx:1569
+#: src/view/com/composer/Composer.tsx:1573
 #: src/view/com/composer/drafts/DraftItem.tsx:240
 #: src/view/com/composer/drafts/DraftsButton.tsx:94
 msgid "Discard draft?"
 msgstr "Zirriborroa baztertu?"
 
-#: src/view/com/composer/Composer.tsx:1586
-#: src/view/com/composer/Composer.tsx:1818
+#: src/view/com/composer/Composer.tsx:1590
+#: src/view/com/composer/Composer.tsx:1822
 msgid "Discard post?"
 msgstr "Posta baztertu?"
 
@@ -5270,7 +5269,7 @@ msgstr "Baztertu"
 msgid "Dismiss banner"
 msgstr "Baztertu bannerra"
 
-#: src/view/com/composer/Composer.tsx:2685
+#: src/view/com/composer/Composer.tsx:2689
 msgid "Dismiss error"
 msgstr "Baztertu errorea"
 
@@ -5543,7 +5542,7 @@ msgstr "Editatu Feedak"
 msgid "Edit group name"
 msgstr "Editatu taldearen izena"
 
-#: src/screens/Post/PostEditHistory.tsx:64
+#: src/screens/Post/PostEditHistory.tsx:59
 msgid "Edit history"
 msgstr "Edizio historia"
 
@@ -5638,12 +5637,7 @@ msgstr "Editatu postaren testua"
 msgid "Edit post, {0} left"
 msgstr "Editatu posta, {0} geratzen da"
 
-#. Name for a feature flag
-#: src/analytics/features/index.ts:164
-msgid "Edit posts"
-msgstr "Editatu postak"
-
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:68
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:69
 msgid "Edit Posts"
 msgstr "Editatu postak"
 
@@ -5693,7 +5687,7 @@ msgstr "Editatu zure Abio Multzoa"
 #: src/components/Post/Edited.tsx:41
 #: src/components/Post/Edited.tsx:56
 #: src/components/Post/Edited.tsx:102
-#: src/screens/Post/PostEditHistory.tsx:98
+#: src/screens/Post/PostEditHistory.tsx:83
 msgid "Edited"
 msgstr "Editatua"
 
@@ -5861,7 +5855,7 @@ msgstr "Feedaren amaiera"
 #. Badge on a livestream thumbnail after the stream has ended. Keep it very short.
 #: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:170
 msgid "ENDED"
-msgstr "AMAITUTA"
+msgstr ""
 
 #: src/features/polls/PollCard.tsx:163
 msgid "Ends voting now and shows the final results"
@@ -5948,7 +5942,7 @@ msgstr "Entretenimendua"
 msgid "Equal-height cards"
 msgstr "Altuera bereko txartelak"
 
-#: src/view/com/composer/Composer.tsx:2763
+#: src/view/com/composer/Composer.tsx:2767
 #: src/view/com/util/error/ErrorScreen.tsx:40
 msgid "Error"
 msgstr "Errorea"
@@ -6410,7 +6404,7 @@ msgstr "Ezin izan da zure eskaera bertan behera utzi. Mesedez, saiatu berriro."
 msgid "Failed to resolve location. Please try again."
 msgstr "Ezin izan da kokapena ebatzi. Mesedez, saiatu berriro."
 
-#: src/view/com/composer/Composer.tsx:791
+#: src/view/com/composer/Composer.tsx:792
 msgid "Failed to save draft"
 msgstr "Ezin izan da zirriborroa gorde"
 
@@ -6571,7 +6565,7 @@ msgid "Feed menu"
 msgstr "Feed menua"
 
 #. Name for a feature flag
-#: src/analytics/features/index.ts:183
+#: src/analytics/features/index.ts:167
 msgid "Feed rendering improvements"
 msgstr "Feeda errenderizatzeko hobekuntzak"
 
@@ -6616,7 +6610,7 @@ msgid "Feeds ✨"
 msgstr "Feedak ✨"
 
 #. Description of a feature flag (Feed rendering improvements)
-#: src/analytics/features/index.ts:189
+#: src/analytics/features/index.ts:173
 msgid "Feeds and lists keep only nearby posts in the page, so performance stays steady however far you scroll."
 msgstr "Feedek eta zerrendek orrialdean inguruko postak soilik mantentzen dituzte, errendimendua egonkor manten dadin, nahi bezain urrun korritu arren."
 
@@ -6688,7 +6682,7 @@ msgstr "Azken emaitzak"
 msgid "Finalizing"
 msgstr "Amaitzen"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:83
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:84
 msgctxt "edit posts announcement"
 msgid "Finally"
 msgstr "Azkenean"
@@ -6776,11 +6770,6 @@ msgstr "Lagunak bilatzen..."
 #: src/screens/StarterPack/Wizard/index.tsx:205
 msgid "Finish"
 msgstr "Amaitu"
-
-#. Description of a feature flag (Edit posts)
-#: src/analytics/features/index.ts:170
-msgid "Fix a typo or add alt text in the first five minutes after posting."
-msgstr "Zuzendu akats bat edo gehitu testu alternatiboa argitaratu ondorengo lehen bost minutuetan."
 
 #: src/screens/Settings/AppIconSettings/useAppIconSets.ts:149
 msgctxt "Name of app icon variant"
@@ -7091,7 +7080,7 @@ msgstr "Pertsona hauenak"
 #: src/components/atmosphere/StandardSite/Document.tsx:358
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:170
 msgid "From: <0>{0}</0>"
-msgstr "Hemendik: <0>{0}</0>"
+msgstr ""
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:105
 msgid "Further violations of our Community Guidelines could lead to permanent suspension."
@@ -7269,7 +7258,7 @@ msgstr "Lortu Bluesky aplikazioa"
 msgid "GIF"
 msgstr "GIF"
 
-#: src/view/com/composer/Composer.tsx:2768
+#: src/view/com/composer/Composer.tsx:2772
 msgid "GIF uploaded"
 msgstr "GIFa igo da"
 
@@ -7405,8 +7394,8 @@ msgstr "Zure kontuan desgaituta dago zuzeneko emanaldia"
 #: src/components/atmosphere/Dialogs/AboutAtmosphereDialog.tsx:86
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:115
 #: src/components/dialogs/nuxs/GroupChatsAnnouncement.tsx:120
-#: src/screens/PostThread/components/PostViewCount.tsx:144
-#: src/screens/PostThread/components/PostViewCount.tsx:149
+#: src/screens/PostThread/components/PostViewCount.tsx:172
+#: src/screens/PostThread/components/PostViewCount.tsx:177
 #: src/screens/Profile/components/GermButton.tsx:293
 #: src/screens/Profile/components/GermButton.tsx:298
 msgid "Got it"
@@ -7874,9 +7863,9 @@ msgstr "Zerrenda hau ezabatzen baduzu, ezin izango duzu berreskuratu."
 msgid "If you have your own domain, you can use that as your handle. This lets you self-verify your identity. <0>Learn more here.</0>"
 msgstr "Zure domeinua baduzu, hori erabil dezakezu handle gisa. Honek zure nortasuna egiaztatzeko aukera ematen dizu. <0>Lortu informazio gehiago hemen.</0>"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:113
+#: src/screens/PostThread/components/PostViewCount.tsx:141
 msgid "If you like, you can disable view counts below. You can re-enable them at any time from your <0>Content and media</0> settings."
-msgstr "Nahi izanez gero, behean ikustaldi-kontaketak desgaitu ditzakezu. Edozein unetan berriro gaitu ditzakezu zure <0>Edukia eta multimedia</0> ezarpenetatik."
+msgstr ""
 
 #: src/components/dialogs/EmailDialog/screens/Verify.tsx:282
 msgid "If you need to update your email, <0>click here</0>."
@@ -8166,7 +8155,7 @@ msgstr "Kontaktuen bidez lagunak aurkitzea aurkeztea"
 msgid "Introducing group chats"
 msgstr "Txat taldeak aurkezten"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:45
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:46
 msgid "Introducing post editing"
 msgstr "Postak editatzeko aukera iritsi da"
 
@@ -8320,7 +8309,7 @@ msgid "It's just you right now! Add more people to your starter pack by searchin
 msgstr "Oraintxe bakarrik zaude! Gehitu jende gehiago zure abio multzoari goiko bilaketan."
 
 #. placeholder {0}: videoState.jobId
-#: src/view/com/composer/Composer.tsx:2704
+#: src/view/com/composer/Composer.tsx:2708
 msgid "Job ID: {0}"
 msgstr "Lan ID: {0}"
 
@@ -8364,8 +8353,8 @@ msgstr "Noiz sartuta: {createdAt}"
 msgid "Journalism"
 msgstr "Kazetaritza"
 
-#: src/view/com/composer/Composer.tsx:1614
-#: src/view/com/composer/Composer.tsx:1629
+#: src/view/com/composer/Composer.tsx:1618
+#: src/view/com/composer/Composer.tsx:1633
 #: src/view/com/composer/drafts/DraftsButton.tsx:126
 msgid "Keep editing"
 msgstr "Jarraitu editatzen"
@@ -8443,7 +8432,7 @@ msgstr "Horizontaleko markoa"
 msgid "Language"
 msgstr "Hizkuntza"
 
-#: src/screens/Post/PostEditHistory.tsx:230
+#: src/screens/Post/PostEditHistory.tsx:215
 msgid "Language changed"
 msgstr "Hizkuntza aldatu da"
 
@@ -8971,7 +8960,7 @@ msgstr "{authorName}-ren zuzeneko emisioa"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:184
 msgid "Livestream options"
-msgstr "Zuzeneko emanaldiaren aukerak"
+msgstr ""
 
 #: src/screens/Search/Explore.tsx:84
 msgid "Load more"
@@ -10390,7 +10379,7 @@ msgstr "Aktibatuta"
 #: src/components/atmosphere/StandardSite/Document.tsx:399
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:160
 msgid "on {appName}"
-msgstr "{appName}-en"
+msgstr ""
 
 #. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
 #. The app a photo gallery is on, e.g. "on Grain". The app name includes its icon.
@@ -10402,7 +10391,7 @@ msgstr "{appName}-en"
 #: src/components/atmosphere/StandardSite/PublicationCard.tsx:228
 #: src/components/atmosphere/StandardSite/PublicationCardListItem.tsx:107
 msgid "on <0>{0}</0>"
-msgstr "<0>{0}</0>-en"
+msgstr ""
 
 #: src/screens/Settings/components/AlgoVisibilityOptOut.tsx:43
 msgid "On Bluesky, this means your posts will only appear in the Discover feed to people who follow you. Other apps can choose to use this preference in their own algorithmic recommendations."
@@ -10434,11 +10423,11 @@ msgstr "Hautatutako hartzaileetako batek ez ditu txat taldeak onartzen."
 msgid "One of the selected recipients has blocked you and cannot be messaged."
 msgstr "Hautatutako hartzaileetako batek blokeatu zaitu eta ezin zaio mezurik bidali."
 
-#: src/view/com/composer/Composer.tsx:1003
+#: src/view/com/composer/Composer.tsx:1004
 msgid "One or more GIFs is missing alt text."
 msgstr "GIF bati edo gehiagori aukerazko testua falta zaio."
 
-#: src/view/com/composer/Composer.tsx:1000
+#: src/view/com/composer/Composer.tsx:1001
 msgid "One or more images is missing alt text."
 msgstr "Irudi bati edo gehiagori aukerazko testua falta zaio."
 
@@ -10450,11 +10439,11 @@ msgstr "Hautatutako fitxategi bat edo gehiago ez dira onartzen."
 msgid "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 msgstr "Hautatutako fitxategi bat edo gehiago handiegiak dira. Gehienezko tamaina {VIDEO_MAX_SIZE_MB} MB da."
 
-#: src/view/com/composer/Composer.tsx:802
+#: src/view/com/composer/Composer.tsx:803
 msgid "One or more posts are too long to save as a draft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {The maximum number of characters is # character.} other {The maximum number of characters is # characters.}}"
 msgstr "Post bat edo gehiago luzeegiak dira zirriborro gisa gordetzeko. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {Gehienezko karaktere kopurua karaktere # da.} other {Gehienezko karaktere kopurua # karaktere dira.}}"
 
-#: src/view/com/composer/Composer.tsx:1010
+#: src/view/com/composer/Composer.tsx:1011
 msgid "One or more videos is missing alt text."
 msgstr "Bideo bati edo gehiagori aukerazko testua falta zaio."
 
@@ -10471,7 +10460,7 @@ msgstr "{0}-k bakarrik erantzun dezake."
 #. placeholder {0}: result.accepted.length
 #. placeholder {1}: next.length
 #. placeholder {2}: next.length
-#: src/view/com/composer/Composer.tsx:236
+#: src/view/com/composer/Composer.tsx:237
 msgid "Only {0} of {1} {2, plural, one {image} other {images}} added; limit is {MAX_GALLERY_IMAGES}"
 msgstr "{1}-etik {0} irudi bakarrik gehitu {2, plural, one {da} other {dira}}; muga {MAX_GALLERY_IMAGES} da"
 
@@ -10602,7 +10591,7 @@ msgid "Open drawer menu"
 msgstr "Ireki marrazki menua"
 
 #: src/screens/Messages/components/MessageComposer.tsx:268
-#: src/view/com/composer/Composer.tsx:2331
+#: src/view/com/composer/Composer.tsx:2335
 msgid "Open emoji picker"
 msgstr "Ireki emoji-hautatzailea"
 
@@ -10673,7 +10662,7 @@ msgstr "Ireki zerrenda"
 #. placeholder {0}: view.title
 #: src/screens/Atmosphere/activity/components/LivestreamCard.tsx:41
 msgid "Open livestream: {0}"
-msgstr "Ireki zuzeneko emanaldia: {0}"
+msgstr ""
 
 #: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:169
 #: src/screens/Atmosphere/ActivityTab/LiveNowRow.tsx:195
@@ -10701,8 +10690,8 @@ msgstr "Ireki multzoa"
 msgid "Open photo gallery"
 msgstr "Ireki argazki galeria"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:170
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:174
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:200
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:204
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:51
 msgid "Open post"
 msgstr "Ireki posta"
@@ -10722,7 +10711,7 @@ msgstr "Ireki profila"
 #: src/components/atmosphere/StandardSite/Document.tsx:328
 #: src/components/atmosphere/StandardSite/DocumentListItem.tsx:178
 msgid "Open publication: {0}"
-msgstr "Ireki argitalpena: {0}"
+msgstr ""
 
 #: src/features/inviteFriends/components/ActionButtons.tsx:39
 msgid "Open QR code scanner"
@@ -10897,9 +10886,9 @@ msgstr "Zirriborro hau konpositorean irekitzen du"
 msgid "Opens this profile"
 msgstr "Profil hau irekitzen du"
 
-#: src/screens/Post/PostEditHistory.tsx:70
-msgid "Opens your beta features settings"
-msgstr "Zure beta ezaugarrien ezarpenak irekitzen ditu"
+#: src/screens/PostThread/components/PostViewCount.tsx:109
+msgid "Opens view count information and settings"
+msgstr ""
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
 msgid "Opt out"
@@ -10949,7 +10938,7 @@ msgstr "Edo, jarraitu beste kontu batekin."
 msgid "Or, sign in to one of your other accounts."
 msgstr "Edo, hasi saioa zure beste kontuetako batean."
 
-#: src/screens/Post/PostEditHistory.tsx:96
+#: src/screens/Post/PostEditHistory.tsx:81
 msgid "Original"
 msgstr "Jatorrizkoa"
 
@@ -11186,7 +11175,7 @@ msgstr "Argazkia"
 
 #: src/components/atmosphere/PhotoCard/PhotoCardListItem.tsx:81
 msgid "Photo gallery"
-msgstr "Argazki galeria"
+msgstr ""
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:163
 msgid "Photo options"
@@ -11493,12 +11482,12 @@ msgstr "Erretratu, karratu eta paisaia markoak seme-alaba soil gisa. Markoek, ez
 msgid "Post"
 msgstr "Posteatu"
 
-#: src/view/com/composer/Composer.tsx:1973
+#: src/view/com/composer/Composer.tsx:1977
 msgctxt "action"
 msgid "Post"
 msgstr "Posteatu"
 
-#: src/screens/PostThread/index.tsx:578
+#: src/screens/PostThread/index.tsx:587
 msgctxt "description"
 msgid "Post"
 msgstr "Posteatu"
@@ -11525,12 +11514,12 @@ msgctxt "notifications tab"
 msgid "Post alerts"
 msgstr "Post alertak"
 
-#: src/view/com/composer/Composer.tsx:1971
+#: src/view/com/composer/Composer.tsx:1975
 msgctxt "action"
 msgid "Post All"
 msgstr "Posteatu Dena"
 
-#: src/view/com/composer/Composer.tsx:1628
+#: src/view/com/composer/Composer.tsx:1632
 msgid "Post anyway"
 msgstr "Posteatu hala ere"
 
@@ -11608,7 +11597,7 @@ msgstr "Postaren hizkuntza hautatzea"
 msgid "Post link"
 msgstr "Post esteka"
 
-#: src/screens/Post/PostEditHistory.tsx:84
+#: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/PostThread/components/ThreadError.tsx:33
 #: src/screens/PostThread/components/ThreadItemPostTombstone.tsx:25
 msgid "Post not found"
@@ -11628,7 +11617,7 @@ msgstr "Post bat jarri Blueskyn"
 msgid "Post type"
 msgstr "Post mota"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:183
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:213
 msgid "Post unavailable"
 msgstr "Posta ez dago erabilgarri"
 
@@ -11637,7 +11626,7 @@ msgctxt "toast"
 msgid "Post unpinned"
 msgstr "Postaren aingura kendu da"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:105
+#: src/screens/PostThread/components/PostViewCount.tsx:133
 msgid "Post view count"
 msgstr "Posten bistaratze kopurua"
 
@@ -11650,6 +11639,10 @@ msgstr "Posten bistaratze kopurua"
 msgid "Post was edited after being quoted"
 msgstr "Posta aipatu ondoren editatu zen"
 
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:182
+msgid "Post was edited after you reported it"
+msgstr "Posta salatu ondoren editatu zen"
+
 #: src/components/RichTextTag.tsx:61
 msgid "Post with {display}"
 msgstr "{display} duen posta"
@@ -11661,8 +11654,8 @@ msgstr "Multimedia duen posta"
 
 #. placeholder {0}: i18n.date(POSTED_AT, { month: 'short', day: 'numeric', year: 'numeric', })
 #. placeholder {0}: i18n.date(new Date(record.createdAt), {dateStyle: 'medium'})
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:157
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:187
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:217
 #: src/screens/ModerationInbox/components/SubjectPreview.tsx:35
 msgid "Posted {0}"
 msgstr "{0} posteatuta"
@@ -11740,7 +11733,7 @@ msgstr "Aurreko helegitea ukatuta"
 msgid "Previous appeal resolved"
 msgstr "Aurreko helegitea ebatzita"
 
-#: src/screens/Post/PostEditHistory.tsx:100
+#: src/screens/Post/PostEditHistory.tsx:85
 msgid "Previous edit"
 msgstr "Aurreko edizioa"
 
@@ -11790,11 +11783,11 @@ msgstr "Pribatutasun Politika"
 msgid "Privacy violation of a minor"
 msgstr "Adingabe baten pribatutasun urraketa"
 
-#: src/view/com/composer/Composer.tsx:2757
+#: src/view/com/composer/Composer.tsx:2761
 msgid "Processing GIF..."
 msgstr "GIFa prozesatzen..."
 
-#: src/view/com/composer/Composer.tsx:2759
+#: src/view/com/composer/Composer.tsx:2763
 msgid "Processing video..."
 msgstr "Bideoa prozesatzen..."
 
@@ -11873,22 +11866,22 @@ msgid "Publication: {0}"
 msgstr "Argitalpena: {0}"
 
 #. Accessibility label for button to publish a single post
-#: src/view/com/composer/Composer.tsx:1957
+#: src/view/com/composer/Composer.tsx:1961
 msgid "Publish post"
 msgstr "Argitaratu posta"
 
 #. Accessibility label for button to publish multiple posts in a thread
-#: src/view/com/composer/Composer.tsx:1952
+#: src/view/com/composer/Composer.tsx:1956
 msgid "Publish posts"
 msgstr "Argitaratu postak"
 
 #. Accessibility label for button to publish multiple replies in a thread
-#: src/view/com/composer/Composer.tsx:1941
+#: src/view/com/composer/Composer.tsx:1945
 msgid "Publish replies"
 msgstr "Argitaratu erantzunak"
 
 #. Accessibility label for button to publish a single reply
-#: src/view/com/composer/Composer.tsx:1946
+#: src/view/com/composer/Composer.tsx:1950
 msgid "Publish reply"
 msgstr "Argitaratu erantzuna"
 
@@ -12536,11 +12529,11 @@ msgstr "Mezu honen erantzunak desgaituta daude."
 
 #: src/components/dms/MessageContextMenu.tsx:181
 #: src/components/dms/MessageContextMenu.tsx:184
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:100
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:122
 msgid "Reply"
 msgstr "Erantzun"
 
-#: src/view/com/composer/Composer.tsx:1969
+#: src/view/com/composer/Composer.tsx:1973
 msgctxt "action"
 msgid "Reply"
 msgstr "Erantzun"
@@ -12573,7 +12566,7 @@ msgstr "Erantzunak ordenatzea"
 msgid "Reply to {handle}"
 msgstr "Erantzun {handle}-i"
 
-#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:99
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:121
 msgid "Reply to {parentName}"
 msgstr "Erantzun {parentName}-i"
 
@@ -12641,7 +12634,7 @@ msgstr "Salatu zerrenda"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:186
 msgid "Report livestream"
-msgstr "Salatu zuzeneko emankizuna"
+msgstr ""
 
 #: src/components/dms/MessageContextMenu.tsx:216
 msgid "Report message"
@@ -13103,22 +13096,22 @@ msgstr "Gorde jaiotze data"
 #: src/screens/SavedFeeds.tsx:130
 #: src/screens/SavedFeeds.tsx:322
 #: src/screens/SavedFeeds.tsx:328
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save changes"
 msgstr "Gorde aldaketak"
 
-#: src/view/com/composer/Composer.tsx:1581
+#: src/view/com/composer/Composer.tsx:1585
 #: src/view/com/composer/drafts/DraftsButton.tsx:89
 msgid "Save changes?"
 msgstr "Gorde aldaketak?"
 
-#: src/view/com/composer/Composer.tsx:1609
+#: src/view/com/composer/Composer.tsx:1613
 #: src/view/com/composer/drafts/DraftsButton.tsx:121
 msgid "Save draft"
 msgstr "Gorde zirriborroa"
 
-#: src/view/com/composer/Composer.tsx:1583
+#: src/view/com/composer/Composer.tsx:1587
 #: src/view/com/composer/drafts/DraftsButton.tsx:91
 msgid "Save draft?"
 msgstr "Gorde zirriborroa?"
@@ -13401,8 +13394,8 @@ msgstr "Ikusi erabiltzailearen #{tag} postak"
 
 #. Description of a feature flag (Post view counts)
 #: src/analytics/features/index.ts:154
-msgid "See how often your posts were seen."
-msgstr "Ikusi zure postak zenbat aldiz ikusi diren."
+msgid "See how often your posts were seen. No one else can see this number and it can be disabled from your content and media settings."
+msgstr ""
 
 #: src/view/com/auth/SplashScreen.web.tsx:177
 msgid "See jobs at Bluesky"
@@ -13435,8 +13428,8 @@ msgstr "Ikusi iradokitako kontuak"
 msgid "See this guide"
 msgstr "Ikus gida hau"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:130
-#: src/screens/PostThread/components/PostViewCount.tsx:136
+#: src/screens/PostThread/components/PostViewCount.tsx:158
+#: src/screens/PostThread/components/PostViewCount.tsx:164
 #: src/screens/Settings/ContentAndMediaSettings.tsx:135
 #: src/screens/Settings/ContentAndMediaSettings.tsx:142
 msgid "See view counts on your posts"
@@ -14162,10 +14155,6 @@ msgstr "{0} aplikazio erakusten ditu"
 msgid "Shows {0} notifications"
 msgstr "{0} jakinarazpen erakusten ditu"
 
-#: src/screens/PostThread/components/PostViewCount.tsx:85
-msgid "Shows how view counts work"
-msgstr "Bistaratze kopurua nola funtzionatzen duen erakusten du"
-
 #: src/screens/PostThread/components/ThreadItemAnchor.tsx:645
 msgid "Shows information about when this post was created"
 msgstr "Post hau noiz sortu zenari buruzko informazioa erakusten du"
@@ -14308,7 +14297,7 @@ msgstr "Saltatu"
 msgid "Skip contact sharing and continue to the app"
 msgstr "Saltatu kontaktuak partekatzea eta jarraitu aplikaziora"
 
-#: src/view/com/composer/Composer.tsx:1626
+#: src/view/com/composer/Composer.tsx:1630
 msgid "Skip empty posts?"
 msgstr "Post hutsak saltatu?"
 
@@ -15263,7 +15252,7 @@ msgstr "Kideen mugara iritsi da."
 msgid "The moderation service is temporarily unavailable. Please try again later."
 msgstr "Moderazio zerbitzua aldi baterako ez dago erabilgarri. Mesedez, saiatu berriro geroago."
 
-#: src/screens/Post/PostEditHistory.tsx:85
+#: src/screens/Post/PostEditHistory.tsx:70
 msgid "The post may have been deleted."
 msgstr "Baliteke posta ezabatu izana."
 
@@ -15423,7 +15412,7 @@ msgstr "Arazo bat izan da zure zerbitzu informazioa eskuratzean"
 msgid "There was an issue removing this feed. Please check your internet connection and try again."
 msgstr "Arazo bat izan da feed hau kentzean. Egiaztatu Interneteko konexioa eta saiatu berriro."
 
-#: src/screens/PostThread/components/PostViewCount.tsx:47
+#: src/screens/PostThread/components/PostViewCount.tsx:71
 #: src/screens/Settings/ContentAndMediaSettings.tsx:57
 msgid "There was an issue saving your preference. Please try again."
 msgstr "Arazo bat izan da zure hobespena gordetzean. Mesedez, saiatu berriro."
@@ -15833,8 +15822,8 @@ msgstr "Post hau egileak ezabatu du"
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr "Post hau feed eta harietatik ezkutatuta egongo da. Hau ezin da desegin."
 
-#: src/view/com/composer/Composer.tsx:397
-#: src/view/com/composer/Composer.tsx:1197
+#: src/view/com/composer/Composer.tsx:398
+#: src/view/com/composer/Composer.tsx:1198
 msgid "This post's author has disabled quote posts."
 msgstr "Post honen egileak aipamenak desgaitu ditu."
 
@@ -16205,7 +16194,7 @@ msgstr "Ilunabarra"
 msgid "Two"
 msgstr "Bi"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:60
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:61
 msgid "Two hands holding a printed post. One hand crosses out a line of the post with a red pencil and writes a new line below it."
 msgstr "Bi esku inprimatutako post bat eusten. Esku batek posteko lerro bat marratzen du arkatz gorri batez, eta azpian lerro berri bat idazten du."
 
@@ -16217,7 +16206,7 @@ msgstr "Bi faktoreko autentifikazioa (2FA)"
 msgid "Type:"
 msgstr "Mota:"
 
-#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:71
+#: src/components/dialogs/nuxs/EditPostsAnnouncement.tsx:72
 msgid "Typo? Second thoughts? Fix it without deleting and starting over."
 msgstr "Akatsa? Bigarren pentsamenduak? Konpondu ezabatu eta berriz hasi gabe."
 
@@ -16567,7 +16556,7 @@ msgstr "Zerrendatik harpidetza kenduta"
 msgid "Unsupported clipboard content"
 msgstr "Onartzen ez den arbeleko edukia"
 
-#: src/view/com/composer/Composer.tsx:1718
+#: src/view/com/composer/Composer.tsx:1722
 msgid "Unsupported video type: {mimeType}"
 msgstr "Bideo mota bateraezina: {mimeType}"
 
@@ -16664,7 +16653,7 @@ msgstr "Kargatu Fitxategietatik"
 msgid "Upload from Library"
 msgstr "Kargatu Liburutegitik"
 
-#: src/view/com/composer/Composer.tsx:2750
+#: src/view/com/composer/Composer.tsx:2754
 msgid "Uploading GIF..."
 msgstr "GIFa kargatzen..."
 
@@ -16678,7 +16667,7 @@ msgstr "Irudiak kargatzen..."
 msgid "Uploading link thumbnail..."
 msgstr "Estekaren miniatura kargatzen..."
 
-#: src/view/com/composer/Composer.tsx:2752
+#: src/view/com/composer/Composer.tsx:2756
 msgid "Uploading video..."
 msgstr "Bideoa kargatzen..."
 
@@ -16980,7 +16969,7 @@ msgstr "Ez da bideoa aurkitu."
 msgid "Video settings"
 msgstr "Bideo ezarpenak"
 
-#: src/view/com/composer/Composer.tsx:2770
+#: src/view/com/composer/Composer.tsx:2774
 msgid "Video uploaded"
 msgstr "Bideoa kargatuta"
 
@@ -16993,13 +16982,13 @@ msgstr "Bideoa: {0}"
 msgid "Videos"
 msgstr "Bideoak"
 
-#: src/view/com/composer/Composer.tsx:504
-#: src/view/com/composer/Composer.tsx:636
+#: src/view/com/composer/Composer.tsx:505
+#: src/view/com/composer/Composer.tsx:637
 #: src/view/com/composer/SelectMediaButton.tsx:446
 msgid "Videos must be 10 minutes or less."
 msgstr "Bideoek 10 minutu edo gutxiago iraun behar dute."
 
-#: src/view/com/composer/Composer.tsx:1304
+#: src/view/com/composer/Composer.tsx:1307
 msgctxt "Action to view the post the user just created"
 msgid "View"
 msgstr "Ikusi"
@@ -17043,7 +17032,7 @@ msgstr "Ikusi {publicationTitle}"
 
 #: src/screens/Atmosphere/components/AppCard/index.tsx:88
 msgid "View {title} profile"
-msgstr "Ikusi {title}-ren profila"
+msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/Item/aggregate.tsx:127
 msgid "View all"
@@ -17055,7 +17044,7 @@ msgstr "Ikusi jarduera guztia"
 
 #: src/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial.tsx:240
 msgid "View all apps"
-msgstr "Ikusi aplikazio guztiak"
+msgstr ""
 
 #: src/screens/Notifications/components/NotificationItem/kinds/profile.tsx:135
 msgid "View all followers"
@@ -17109,7 +17098,7 @@ msgstr "Ikusi blogeko argitalpena xehetasun gehiago lortzeko"
 #: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:124
 #: src/screens/Atmosphere/components/AppCard/AppDialog.tsx:134
 msgid "View Bluesky profile"
-msgstr "Ikusi Bluesky profila"
+msgstr ""
 
 #: src/screens/Log.tsx:72
 msgid "View debug entry"
@@ -17152,7 +17141,7 @@ msgstr "Ikusi etiketa hauei buruzko informazioa"
 
 #: src/components/atmosphere/AtmosphereCardMenu.tsx:185
 msgid "View livestream"
-msgstr "Ikusi zuzeneko emanaldia"
+msgstr ""
 
 #: src/components/interstitials/TrendingVideos.tsx:201
 #: src/components/interstitials/TrendingVideos.tsx:223
@@ -17179,7 +17168,7 @@ msgstr "Ikusi {0}-n"
 msgid "View photo"
 msgstr "Ikusi argazkia"
 
-#: src/view/com/composer/Composer.tsx:1299
+#: src/view/com/composer/Composer.tsx:1300
 msgid "View post"
 msgstr "Ikusi posta"
 
@@ -17322,7 +17311,7 @@ msgstr "Bisitatu {0} webgunea"
 
 #: src/screens/Atmosphere/components/AppCard/index.tsx:72
 msgid "Visit the {title} website"
-msgstr "Bisitatu {title} webgunea"
+msgstr ""
 
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/web-controls/VolumeControl.tsx:80
 msgid "Volume"
@@ -17576,7 +17565,7 @@ msgstr "Sentitzen dugu, baina ezin izan da bilaketa osatu. Mesedez, saiatu berri
 msgid "We're sorry, you cannot access this screen at this time."
 msgstr "Sentitzen dugu, momentu honetan ezin zara pantaila honetara sartu."
 
-#: src/view/com/composer/Composer.tsx:1195
+#: src/view/com/composer/Composer.tsx:1196
 msgid "We're sorry! The post you are replying to has been deleted."
 msgstr "Sentitzen dugu! Erantzuten ari zaren posta ezabatu da."
 
@@ -17668,7 +17657,7 @@ msgstr "zer berri"
 
 #: src/features/editPost/EditPostComposer.tsx:360
 #: src/view/com/auth/SplashScreen.web.tsx:98
-#: src/view/com/composer/Composer.tsx:1682
+#: src/view/com/composer/Composer.tsx:1686
 #: src/view/com/feeds/ComposerPrompt.tsx:206
 msgid "What's up?"
 msgstr "Zer da?"
@@ -17794,7 +17783,7 @@ msgstr "Erabiltzaile hau blokeatu eta/edo elkarrizketa hau utzi nahi duzu?"
 msgid "Would you like to save this as a draft before viewing your drafts?"
 msgstr "Zure zirriborroak ikusi aurretik zirriborro gisa gorde nahi al duzu hau?"
 
-#: src/view/com/composer/Composer.tsx:1597
+#: src/view/com/composer/Composer.tsx:1601
 msgid "Would you like to save this as a draft to edit later?"
 msgstr "Zirriborro gisa gorde nahi duzu geroago editatzeko?"
 
@@ -17803,12 +17792,12 @@ msgstr "Zirriborro gisa gorde nahi duzu geroago editatzeko?"
 msgid "Write a post"
 msgstr "Idatzi post bat"
 
-#: src/view/com/composer/Composer.tsx:1780
+#: src/view/com/composer/Composer.tsx:1784
 msgid "Write post"
 msgstr "Idatzi posta"
 
 #: src/screens/PostThread/components/ThreadComposePrompt.tsx:98
-#: src/view/com/composer/Composer.tsx:1680
+#: src/view/com/composer/Composer.tsx:1684
 msgid "Write your reply"
 msgstr "Idatzi zure erantzuna"
 
@@ -17969,7 +17958,7 @@ msgstr "Erabaki bakoitzeko behin egin dezakezu helegitea. Beste moderatzaile bat
 
 #: src/lib/hooks/useNotificationHandler.ts:192
 msgid "You can choose whether chat notifications have sound in the chat settings within the app"
-msgstr "Txat-jakinarazpenek soinua izan dezaketen ala ez aukera dezakezu aplikazioaren txat-ezarpenetan"
+msgstr ""
 
 #: src/screens/Messages/Settings.tsx:165
 #: src/screens/Messages/Settings.tsx:216
@@ -17990,11 +17979,11 @@ msgid "You can now sign in with your new password."
 msgstr "Orain pasahitz berriarekin saioa hasi dezakezu."
 
 #. Toast shown when the user tries to add more images but the post gallery is already at the cap
-#: src/view/com/composer/Composer.tsx:223
+#: src/view/com/composer/Composer.tsx:224
 msgid "You can only add up to {MAX_GALLERY_IMAGES, plural, other {# images}} per post"
 msgstr "Gehienez {MAX_GALLERY_IMAGES, plural, other {# irudi}} gehi ditzakezu post bakoitzeko"
 
-#: src/view/com/composer/Composer.tsx:1602
+#: src/view/com/composer/Composer.tsx:1606
 msgid "You can only save drafts up to 1000 characters."
 msgstr "1000 karaktere arteko zirriborroak soilik gorde ditzakezu."
 
@@ -18064,6 +18053,10 @@ msgstr "Ez duzu feed ainguraturik."
 #: src/screens/SavedFeeds.tsx:398
 msgid "You don't have any saved feeds."
 msgstr "Ez duzu gordetako feedik."
+
+#: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:180
+msgid "You edited this post after it was reported"
+msgstr "Post hau salatu ondoren editatu duzu"
 
 #: src/components/contacts/screens/ViewMatches.tsx:320
 msgid "You got here first"
@@ -18143,7 +18136,7 @@ msgstr "Zure helbide elektronikoa behar bezala egiaztatu duzu. Leiho hau itxi de
 msgid "You have temporarily reached the limit for video uploads. Please try again later."
 msgstr "Bideoak kargatzeko mugara iritsi zara aldi baterako. Mesedez, saiatu berriro geroago."
 
-#: src/view/com/composer/Composer.tsx:1592
+#: src/view/com/composer/Composer.tsx:1596
 msgid "You have unsaved changes to this draft, would you like to save them?"
 msgstr "Zirriborro honetan gorde gabeko aldaketak dituzu, gorde nahi dituzu?"
 
@@ -18415,7 +18408,7 @@ msgstr "Eduki aktiboaren amaierara iritsi zara."
 msgid "You've reached the end of your feed! Find some more accounts to follow."
 msgstr "Zure feedaren amaierara iritsi zara! Bilatu jarraitzeko kontu gehiago."
 
-#: src/view/com/composer/Composer.tsx:789
+#: src/view/com/composer/Composer.tsx:790
 msgid "You've reached the maximum number of drafts"
 msgstr "Gehienezko zirriborro kopurura iritsi zara"
 
@@ -18708,7 +18701,7 @@ msgstr "Zure posta kendu da"
 msgid "Your post was restored"
 msgstr "Zure posta berrezarri da"
 
-#: src/view/com/composer/Composer.tsx:1295
+#: src/view/com/composer/Composer.tsx:1296
 msgid "Your post was sent"
 msgstr "Zure posta bidali da"
 
@@ -18716,7 +18709,7 @@ msgstr "Zure posta bidali da"
 msgid "Your post will stay as it was."
 msgstr "Zure posta zegoen bezala geldituko da."
 
-#: src/view/com/composer/Composer.tsx:1292
+#: src/view/com/composer/Composer.tsx:1293
 msgid "Your posts were sent"
 msgstr "Zure postak bidali dira"
 
@@ -18749,7 +18742,7 @@ msgstr "Zure gomendioa zure kontuan gordetzen da, ez Bluesky-n. Beste aplikazio 
 msgid "Your removed post has been restored"
 msgstr "Zure kendutako posta berrezarri da"
 
-#: src/view/com/composer/Composer.tsx:1294
+#: src/view/com/composer/Composer.tsx:1295
 msgid "Your reply was sent"
 msgstr "Zure erantzuna bidali da"
 
@@ -18788,7 +18781,7 @@ msgstr "Zure gauzak zureak dira"
 msgid "Your subscription is saved to your account, not to Bluesky. Other apps can see it too, and use it to power neat user experiences for everyone."
 msgstr "Zure harpidetza zure kontuan gordetzen da, ez Bluesky-n. Beste aplikazio batzuek ere ikus dezakete, eta erabiltzaile guztientzat esperientzia politak eskaintzeko erabil dezakete."
 
-#: src/view/com/composer/Composer.tsx:1627
+#: src/view/com/composer/Composer.tsx:1631
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 msgstr "Zure hariak saltatuko diren post hutsak ditu. Gainerako postak hari gisa argitaratuko dira."
 

@@ -20,6 +20,7 @@ export enum Nux {
   InviteFriendsAnnouncement = 'InviteFriendsAnnouncement',
   IPadBetaAnnouncement = 'IPadBetaAnnouncement',
   EditPostsAnnouncement = 'EditPostsAnnouncement',
+  PostViewCountHint = 'PostViewCountHint',
 
   /*
    * Blocking announcements. New IDs are required for each new announcement.
@@ -102,6 +103,10 @@ export type AppNux = BaseNux<
       id: Nux.EditPostsAnnouncement
       data: undefined
     }
+  | {
+      id: Nux.PostViewCountHint
+      data: undefined
+    }
 >
 
 export const NuxSchemas: Record<Nux, zod.ZodObject<any> | undefined> = {
@@ -123,4 +128,5 @@ export const NuxSchemas: Record<Nux, zod.ZodObject<any> | undefined> = {
   [Nux.InviteFriendsAnnouncement]: undefined,
   [Nux.IPadBetaAnnouncement]: undefined,
   [Nux.EditPostsAnnouncement]: undefined,
+  [Nux.PostViewCountHint]: undefined,
 }
