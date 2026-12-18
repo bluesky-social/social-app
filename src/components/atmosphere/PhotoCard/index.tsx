@@ -129,13 +129,13 @@ export function PhotoCard({
               <LinearGradient
                 testID="photoCardGradient"
                 colors={[
-                  utils.alpha(t.atoms.bg.backgroundColor, 0),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.035),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.15),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.43),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.7),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.88),
-                  utils.alpha(t.atoms.bg.backgroundColor, 0.96),
+                  utils.alpha(t.palette.contrast_0, 0),
+                  utils.alpha(t.palette.contrast_0, 0.035),
+                  utils.alpha(t.palette.contrast_0, 0.15),
+                  utils.alpha(t.palette.contrast_0, 0.43),
+                  utils.alpha(t.palette.contrast_0, 0.7),
+                  utils.alpha(t.palette.contrast_0, 0.75),
+                  utils.alpha(t.palette.contrast_0, 0.8),
                 ]}
                 locations={[0, 0.15, 0.3, 0.5, 0.7, 0.85, 1]}
                 style={[a.absolute, a.inset_0]}

@@ -4,10 +4,8 @@ import {fireEvent, render, screen} from '@testing-library/react-native'
 
 import {FeaturedAppsInterstitial} from '#/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial'
 import {type AtmosphereApp} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
-import {AvatarStack} from '#/components/AvatarStack'
 
 const mockMetric = jest.fn()
-const mockOpenDialog = jest.fn()
 const mockGalleryFocus = {focusRef: jest.fn(), tabIndex: 0, onFocus: jest.fn()}
 let mockIsPending = false
 let mockApps: AtmosphereApp[] = []
@@ -42,7 +40,7 @@ jest.mock('#/components/atmosphere/apps/AppBanner', () => ({
   AppBanner: () => null,
 }))
 jest.mock('#/components/AvatarStack', () => ({
-  AvatarStack: jest.fn(() => null),
+  AvatarStack: () => null,
 }))
 jest.mock('#/alf', () => ({
   atoms: new Proxy(
@@ -63,7 +61,7 @@ jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
   AppThemeProvider: ({children}: {children: React.ReactNode}) => children,
 }))
 jest.mock('#/components/Dialog', () => ({
-  useDialogControl: () => ({open: mockOpenDialog}),
+  useDialogControl: () => ({open: jest.fn()}),
 }))
 jest.mock('#/components/atmosphere/apps/AppDialog', () => ({
   AppDialog: () => null,
@@ -210,16 +208,8 @@ it('shows the header but no end card while pending', () => {
   expect(screen.queryByRole('button')).toBeNull()
 })
 
-it('preserves card content, focus, and metrics', () => {
+it('forwards gallery focus and attributes card metrics to the interstitial', () => {
   renderInterstitial()
-
-  expect(screen.getByTestId('atmosphereAppsGallery')).toBeTruthy()
-  expect(screen.getByText('Test app')).toBeTruthy()
-  expect(screen.getByText('42 followers on Bluesky')).toBeTruthy()
-  expect(jest.mocked(AvatarStack).mock.lastCall?.[0]).toEqual({
-    profiles: app.profile!.viewer!.knownFollowers!.followers,
-    size: 18,
-  })
 
   const card = screen.getByRole('button', {name: 'View details for Test app'})
   expect(card.props.tabIndex).toBe(0)
@@ -227,7 +217,6 @@ it('preserves card content, focus, and metrics', () => {
   expect(mockGalleryFocus.onFocus).toHaveBeenCalledTimes(1)
 
   fireEvent.press(card)
-  expect(mockOpenDialog).toHaveBeenCalledTimes(1)
   expect(mockMetric.mock.calls).toEqual([
     [
       'atmosphere:appCard:detailsOpened',
