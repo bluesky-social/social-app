@@ -1,5 +1,7 @@
 import {nanoid} from 'nanoid/non-secure'
 
+import {type PollTheme} from '#/features/polls/themes'
+
 export const POLL_MIN_OPTIONS = 2
 export const POLL_MAX_OPTIONS = 6
 export const POLL_OPTION_MAX_GRAPHEMES = 25
@@ -27,6 +29,7 @@ export type PollOptionDraft = {
 export type PollDraft = {
   options: PollOptionDraft[]
   end: PollEnd
+  theme: PollTheme
 }
 
 function createOption(): PollOptionDraft {
@@ -37,6 +40,7 @@ export function createPollDraft(): PollDraft {
   return {
     options: Array.from({length: POLL_MIN_OPTIONS}, createOption),
     end: {duration: POLL_DEFAULT_DURATION},
+    theme: 'default',
   }
 }
 

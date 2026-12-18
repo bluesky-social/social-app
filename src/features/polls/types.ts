@@ -10,6 +10,8 @@ export type PollView = {
   endsAt: string
   /** Set when the creator closed the poll before `endsAt`. */
   closedAt?: string
+  /** Color theme name; unknown names show the default look. */
+  theme?: string
   viewer: {
     /** Index of the option the viewer voted for, if any. */
     votedOption?: number

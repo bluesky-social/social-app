@@ -1949,6 +1949,7 @@ let ComposerPost = memo(function ComposerPost({
             dispatchPost({type: 'poll_reorder_options', optionIds})
           }
           onChangeEnd={end => dispatchPost({type: 'poll_set_end', end})}
+          onChangeTheme={theme => dispatchPost({type: 'poll_set_theme', theme})}
           onRemove={() => dispatchPost({type: 'poll_remove'})}
           onFocus={() => dispatch({type: 'focus_post', postId: post.id})}
         />

@@ -22,6 +22,7 @@ import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Tra
 import * as Prompt from '#/components/Prompt'
 import {Text} from '#/components/Typography'
 import {IS_WEB} from '#/env'
+import {PollColorBar} from '#/features/polls/PollColorBar'
 import {
   formatPollDuration,
   PollDurationDialog,
@@ -36,6 +37,13 @@ import {
   type PollEnd,
   type PollOptionDraft,
 } from '#/features/polls/state'
+import {
+  compositeColor,
+  getPollThemeColors,
+  getPollThemeShades,
+  type PollTheme,
+  withContrast,
+} from '#/features/polls/themes'
 import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
 
 /**
@@ -51,6 +59,7 @@ export function PollEditor({
   onChangeOption,
   onReorderOptions,
   onChangeEnd,
+  onChangeTheme,
   onRemove,
   onFocus,
 }: {
@@ -69,6 +78,7 @@ export function PollEditor({
   onChangeOption: (optionId: string, text: string) => void
   onReorderOptions: (optionIds: string[]) => void
   onChangeEnd: (end: PollEnd) => void
+  onChangeTheme: (theme: PollTheme) => void
   onRemove: () => void
   /** Called when an option field gains focus. */
   onFocus?: () => void
@@ -78,6 +88,39 @@ export function PollEditor({
   const removePromptControl = Prompt.usePromptControl()
   const durationControl = Dialog.useDialogControl()
   const hasEndPassed = useHasPollEndPassed(poll.end)
+  const isLight = t.name === 'light'
+  const themeColors = getPollThemeColors(poll.theme)
+  /*
+   * The card keeps the standard colors; the theme shows on the option text,
+   * the Add option pill and the swatches
+   */
+  const themeLine = themeColors
+    ? getPollThemeShades(themeColors, isLight).line
+    : undefined
+  /** The palette suits the card; option fields need it adjusted to stay readable. */
+  const themeText =
+    themeLine && withContrast(themeLine, t.atoms.bg_contrast_50.backgroundColor)
+  /** The pastel pills suit light mode; darker modes use a wash of the color. */
+  const themeButton = themeColors &&
+    themeLine && {
+      bg: isLight
+        ? themeColors.buttonBg
+        : compositeColor(themeColors.strong, 0.2, t.atoms.bg.backgroundColor),
+      bgPressed: isLight
+        ? themeColors.buttonBgPressed
+        : compositeColor(themeColors.strong, 0.28, t.atoms.bg.backgroundColor),
+    }
+  const themeButtonText =
+    themeButton && themeLine && withContrast(themeLine, themeButton.bg)
+  // One empty option at a time, so blank rows can't pile up
+  const canAddOption = !poll.options.some(o => !hasVisibleText(o.text))
+  /** Faded like the default button's disabled text, which sits near 1.5:1. */
+  const themeAddOptionText =
+    themeButton &&
+    themeButtonText &&
+    (canAddOption
+      ? themeButtonText
+      : compositeColor(themeButtonText, 0.3, themeButton.bg))
   const endLabel =
     'duration' in poll.end
       ? l`Poll ends in ${formatPollDuration(poll.end.duration)}`
@@ -140,6 +183,7 @@ export function PollEditor({
         position={index + 1}
         canRemove={canRemoveOption}
         dragHandle={dragHandle}
+        textColor={themeText}
         autoFocus={option.id === autoFocusId}
         onChangeText={text => onChangeOption(option.id, text)}
         onRemove={() => onRemoveOption(option.id)}
@@ -293,15 +337,26 @@ export function PollEditor({
           label={l`Add poll option`}
           size="small"
           color="primary_subtle"
-          // One empty option at a time, so blank rows can't pile up
-          disabled={poll.options.some(o => !hasVisibleText(o.text))}
+          disabled={!canAddOption}
+          style={themeButton && {backgroundColor: themeButton.bg}}
+          hoverStyle={
+            themeButton &&
+            canAddOption && {backgroundColor: themeButton.bgPressed}
+          }
           onPress={onAddOption}>
-          <ButtonIcon icon={PlusIcon} />
-          <ButtonText>
+          {themeAddOptionText ? (
+            // ButtonIcon only takes the button's own color
+            <PlusIcon size="sm" fill={themeAddOptionText} />
+          ) : (
+            <ButtonIcon icon={PlusIcon} />
+          )}
+          <ButtonText style={themeAddOptionText && {color: themeAddOptionText}}>
             <Trans>Add option</Trans>
           </ButtonText>
         </Button>
       )}
+
+      <PollColorBar value={poll.theme} onChange={onChangeTheme} />
 
       {error && (
         <View ref={errorRef}>
@@ -332,6 +387,7 @@ function PollOptionRow({
   position,
   canRemove,
   dragHandle,
+  textColor,
   autoFocus,
   onChangeText,
   onRemove,
@@ -345,6 +401,8 @@ function PollOptionRow({
   position: number
   canRemove: boolean
   dragHandle: React.ReactNode
+  /** The theme's text color; the default text color when unset. */
+  textColor?: string
   autoFocus: boolean
   onChangeText: (text: string) => void
   onRemove: () => void
@@ -391,6 +449,7 @@ function PollOptionRow({
             label={l`Poll option ${position}`}
             placeholder={l`Option ${position}`}
             value={option.text}
+            style={textColor && {color: textColor}}
             autoFocus={autoFocus}
             onChangeText={text => onChangeText(truncateOption(text))}
             onFocus={onFocus}

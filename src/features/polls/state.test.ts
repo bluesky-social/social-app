@@ -10,6 +10,7 @@ function poll(...texts: string[]): PollDraft {
   return {
     options: texts.map((text, i) => ({id: String(i), text})),
     end: {duration: POLL_DEFAULT_DURATION},
+    theme: 'default',
   }
 }
 
