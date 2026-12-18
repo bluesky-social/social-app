@@ -1,7 +1,7 @@
 import {useEffect, useRef} from 'react'
 
+import {useAtmosphereMetricsSnapshot} from '#/components/atmosphere/metrics/context'
 import {useAnalytics} from '#/analytics'
-import {useAtmosphereMetricsSnapshot} from './context'
 
 /**
  * Logs the load health of a tab or activity list: its first load, and the

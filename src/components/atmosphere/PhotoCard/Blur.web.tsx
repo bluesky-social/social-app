@@ -28,7 +28,7 @@ export function PhotoCardBlur({uri, enabled}: {uri: string; enabled: boolean}) {
         a.overflow_hidden,
         web({
           maskImage:
-            'linear-gradient(transparent 35%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.65) 70%, black)',
+            'linear-gradient(transparent 62%, rgba(0,0,0,0.15) 72%, rgba(0,0,0,0.65) 85%, black)',
         }),
       ]}>
       <Image

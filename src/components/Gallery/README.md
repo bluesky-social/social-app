@@ -202,6 +202,11 @@ while focus is inside the gallery. The arrow keys are left alone when an input,
 text area, select, slider, or editable element has focus, and dragging doesn't
 start from those either. Buttons still click, and are still draggable.
 
+A draggable gallery shows a grab cursor, but pressables set their own pointer
+cursor. Add `useItemCursorStyle()` to a slide's main pressable so it shows the
+gallery's grab (and grabbing mid-drag) instead. Smaller controls inside a slide,
+like a like button, can keep the pointer.
+
 By default the item itself is the focus target. For a slide with a specific
 interactive element, pass a function as children and attach the props to it:
 

@@ -1,6 +1,6 @@
 import {act, renderHook} from '@testing-library/react-native'
 
-import {type AtmosphereTab} from '../types'
+import {type AtmosphereTab} from '#/components/atmosphere/metrics/types'
 import {useTabMetrics} from '../useTabMetrics'
 
 const mockMetric = jest.fn()
@@ -50,7 +50,6 @@ describe('useTabMetrics', () => {
     setup()
     expect(mockMetric).toHaveBeenCalledWith('atmosphere:tab:displayed', {
       tab: 'combined',
-      reason: 'focus',
     })
 
     jest.setSystemTime(1000)
@@ -64,48 +63,22 @@ describe('useTabMetrics', () => {
     act(focus)
     expect(mockMetric).toHaveBeenLastCalledWith('atmosphere:tab:displayed', {
       tab: 'combined',
-      reason: 'focus',
     })
   })
 
-  it('tells taps, swipes, and "See more" apart, once the pager settles', () => {
+  it('logs each tab switch once the pager settles', () => {
     const result = setup()
     mockMetric.mockClear()
 
     jest.setSystemTime(500)
-    act(() => {
-      result.current.onTabPressed(1)
-      result.current.onPageSelected(1)
-    })
+    act(() => result.current.onPageSelected(1))
     expect(mockMetric.mock.calls).toEqual([
       [
         'atmosphere:tab:duration',
         {tab: 'combined', durationMs: 500, endReason: 'switched'},
       ],
-      [
-        'atmosphere:tab:displayed',
-        {tab: 'apps', previousTab: 'combined', reason: 'tap'},
-      ],
+      ['atmosphere:tab:displayed', {tab: 'apps', previousTab: 'combined'}],
     ])
-
-    act(() => result.current.onPageSelected(0))
-    expect(mockMetric).toHaveBeenLastCalledWith('atmosphere:tab:displayed', {
-      tab: 'combined',
-      previousTab: 'apps',
-      reason: 'swipe',
-    })
-
-    // Web reports "See more" as a tab press, too
-    act(() => {
-      result.current.onSeeMoreApps(1)
-      result.current.onTabPressed(1)
-      result.current.onPageSelected(1)
-    })
-    expect(mockMetric).toHaveBeenLastCalledWith('atmosphere:tab:displayed', {
-      tab: 'apps',
-      previousTab: 'combined',
-      reason: 'seeMoreApps',
-    })
 
     // Reporting the same page again is not a switch
     mockMetric.mockClear()

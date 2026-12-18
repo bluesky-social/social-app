@@ -114,7 +114,7 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-document',
         title: 'Document',
         component: lazy(() =>
-          import('#/components/atmosphere/StandardSite/Storybook').then(
+          import('#/components/atmosphere/standardSite/Storybook').then(
             module => ({default: module.DocumentStorybook}),
           ),
         ),
@@ -123,7 +123,7 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-publication',
         title: 'Publication',
         component: lazy(() =>
-          import('#/components/atmosphere/StandardSite/Storybook').then(
+          import('#/components/atmosphere/standardSite/Storybook').then(
             module => ({default: module.PublicationStorybook}),
           ),
         ),
@@ -140,10 +140,19 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         ),
       },
       {
+        id: 'atmosphere-face-pile',
+        title: 'Face pile',
+        component: lazy(() =>
+          import('#/components/atmosphere/FacePile/Storybook').then(module => ({
+            default: module.FacePileStorybook,
+          })),
+        ),
+      },
+      {
         id: 'atmosphere-dialogs',
         title: 'Dialogs',
         component: lazy(() =>
-          import('#/components/atmosphere/Dialogs/Storybook').then(module => ({
+          import('#/components/atmosphere/dialogs/Storybook').then(module => ({
             default: module.AtmosphereDialogsStorybook,
           })),
         ),
@@ -152,18 +161,18 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-app-listing',
         title: 'App listing',
         component: lazy(() =>
-          import('#/screens/Atmosphere/components/AppCard/Storybook').then(
-            module => ({default: module.AppListingStorybook}),
-          ),
+          import('#/components/atmosphere/apps/Storybook').then(module => ({
+            default: module.AppListingStorybook,
+          })),
         ),
       },
       {
         id: 'atmosphere-featured-app-cards',
         title: 'App cards',
         component: lazy(() =>
-          import('#/screens/Atmosphere/components/AppCard/Storybook').then(
-            module => ({default: module.AppCardStorybook}),
-          ),
+          import('#/components/atmosphere/apps/Storybook').then(module => ({
+            default: module.AppFeaturedCardStorybook,
+          })),
         ),
       },
     ],

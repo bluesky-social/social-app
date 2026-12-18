@@ -28,9 +28,12 @@ import {
   addPollOption,
   createPollDraft,
   type PollDraft,
+  type PollEnd,
   removePollOption,
+  reorderPollOptions,
   updatePollOption,
 } from '#/features/polls/state'
+import {type PollTheme} from '#/features/polls/themes'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -119,6 +122,9 @@ export type PostAction =
   | {type: 'poll_add_option'}
   | {type: 'poll_remove_option'; optionId: string}
   | {type: 'poll_update_option'; optionId: string; text: string}
+  | {type: 'poll_reorder_options'; optionIds: string[]}
+  | {type: 'poll_set_end'; end: PollEnd}
+  | {type: 'poll_set_theme'; theme: PollTheme}
 
 export type ThreadDraft = {
   posts: PostDraft[]
@@ -654,6 +660,18 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
     case 'poll_remove_option': {
       if (!state.poll) return state
       return {...state, poll: removePollOption(state.poll, action.optionId)}
+    }
+    case 'poll_reorder_options': {
+      if (!state.poll) return state
+      return {...state, poll: reorderPollOptions(state.poll, action.optionIds)}
+    }
+    case 'poll_set_end': {
+      if (!state.poll) return state
+      return {...state, poll: {...state.poll, end: action.end}}
+    }
+    case 'poll_set_theme': {
+      if (!state.poll) return state
+      return {...state, poll: {...state.poll, theme: action.theme}}
     }
     case 'poll_update_option': {
       if (!state.poll) return state

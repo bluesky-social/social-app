@@ -16,7 +16,6 @@ export enum Features {
   GroupChatsDisable = 'group_chats:disable',
   ComposerLanguageDetectionEnable = 'composer:language_detection:enable',
   PostGalleryEmbedEnable = 'post_gallery_embed:enable',
-  PostAtmosphereEmbedEnable = 'post_atmosphere_embed:enable',
   PostFeedKnownLikersEnable = 'post_feed:known_likers:enable',
   PostThreadKnownLikersEnable = 'post_thread:known_likers:enable',
   FollowSortEnable = 'follow_sort:enable',
@@ -26,8 +25,6 @@ export enum Features {
   PostViewCountsEnable = 'post_view_counts:enable',
   PostImageEnable = 'post_image:enable',
   WebListVirtualizationEnable = 'web_list:virtualization:enable',
-  PostEditingEnable = 'post_editing:enable',
-  PostEditingNuxEnable = 'post_editing:nux:enable',
   WebAppQrCardEnable = 'web_app_qr_card:enable',
   PollsEnable = 'polls:enable',
 
