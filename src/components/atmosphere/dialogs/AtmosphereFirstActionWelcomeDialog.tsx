@@ -170,8 +170,8 @@ function WelcomeContent({
 /**
  * The dialog's intro, and the details under the preview. The details credit
  * the app the content was made on when we know it, otherwise the website it
- * lives on. Each permutation is a whole string so translators see the full
- * sentence.
+ * lives on, in bold. Each permutation is a whole string so translators see the
+ * full sentence.
  */
 function useWelcomeText(subject: AtmosphereFirstActionSubject) {
   const {t: l} = useLingui()
@@ -182,50 +182,71 @@ function useWelcomeText(subject: AtmosphereFirstActionSubject) {
     case 'recommend':
       return {
         intro: l`You just recommended an article made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere.`,
-        details: app
-          ? l({
-              message: `This article was published on ${app}. When you recommended it, that data was saved to your Atmosphere account. You can log into ${app} with the same handle you use here on Bluesky to see your recommendations and start writing your own.`,
-              comment: '{app} is the name of the app the article was made on.',
-            })
-          : domain
-            ? l({
-                message: `This article lives on its own website, ${domain}. When you recommended it, that data was saved to your Atmosphere account, so other apps in the Atmosphere can see it and use it too.`,
-                comment: '{domain} is the article’s website, e.g. example.com.',
-              })
-            : l`This article lives on its own website. When you recommended it, that data was saved to your Atmosphere account, so other apps in the Atmosphere can see it and use it too.`,
+        details: app ? (
+          <Trans comment="{app} is the name of the app the article was made on.">
+            This article is from <Text style={a.font_bold}>{app}</Text>. Your
+            recommendation is saved to your account, so you can sign in to{' '}
+            <Text style={a.font_bold}>{app}</Text> with your Bluesky handle to
+            see it, and write your own articles.
+          </Trans>
+        ) : domain ? (
+          <Trans comment="{domain} is the article’s website, e.g. example.com.">
+            This article lives on <Text style={a.font_bold}>{domain}</Text>.
+            Your recommendation is saved to your account, so other apps can use
+            it too.
+          </Trans>
+        ) : (
+          <Trans>
+            This article lives on its own website. Your recommendation is saved
+            to your account, so other apps can use it too.
+          </Trans>
+        ),
       }
     case 'favorite':
       return {
         intro: l`You just favorited a gallery made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere.`,
-        details: app
-          ? l({
-              message: `This gallery was shared on ${app}. When you favorited it, that data was saved to your Atmosphere account. You can log into ${app} with the same handle you use here on Bluesky to see your favorites and share your own photos.`,
-              comment:
-                '{app} is the name of the app the gallery was shared on.',
-            })
-          : domain
-            ? l({
-                message: `This gallery lives on its own website, ${domain}. When you favorited it, that data was saved to your Atmosphere account, so other apps in the Atmosphere can see it and use it too.`,
-                comment: '{domain} is the gallery’s website, e.g. example.com.',
-              })
-            : l`This gallery lives on its own website. When you favorited it, that data was saved to your Atmosphere account, so other apps in the Atmosphere can see it and use it too.`,
+        details: app ? (
+          <Trans comment="{app} is the name of the app the gallery was shared on.">
+            This gallery is from <Text style={a.font_bold}>{app}</Text>. Your
+            favorite is saved to your account, so you can sign in to{' '}
+            <Text style={a.font_bold}>{app}</Text> with your Bluesky handle to
+            see it, and share your own photos.
+          </Trans>
+        ) : domain ? (
+          <Trans comment="{domain} is the gallery’s website, e.g. example.com.">
+            This gallery lives on <Text style={a.font_bold}>{domain}</Text>.
+            Your favorite is saved to your account, so other apps can use it
+            too.
+          </Trans>
+        ) : (
+          <Trans>
+            This gallery lives on its own website. Your favorite is saved to
+            your account, so other apps can use it too.
+          </Trans>
+        ),
       }
     case 'subscribe':
       return {
         intro: l`You just subscribed to a publication made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere.`,
-        details: app
-          ? l({
-              message: `This publication was created on ${app}. When you subscribed, that data was saved to your Atmosphere account. You can log into ${app} with the same handle you use here on Bluesky to view your subscription and create your own publication.`,
-              comment:
-                '{app} is the name of the app the publication was created on.',
-            })
-          : domain
-            ? l({
-                message: `This publication lives on its own website, ${domain}. When you subscribed, that data was saved to your Atmosphere account, so other apps in the Atmosphere can see it and use it too.`,
-                comment:
-                  '{domain} is the publication’s website, e.g. example.com.',
-              })
-            : l`This publication lives on its own website. When you subscribed, that data was saved to your Atmosphere account, so other apps in the Atmosphere can see it and use it too.`,
+        details: app ? (
+          <Trans comment="{app} is the name of the app the publication was created on.">
+            This publication is from <Text style={a.font_bold}>{app}</Text>.
+            Your subscription is saved to your account, so you can sign in to{' '}
+            <Text style={a.font_bold}>{app}</Text> with your Bluesky handle to
+            see it, and create your own publication.
+          </Trans>
+        ) : domain ? (
+          <Trans comment="{domain} is the publication’s website, e.g. example.com.">
+            This publication lives on <Text style={a.font_bold}>{domain}</Text>.
+            Your subscription is saved to your account, so other apps can use it
+            too.
+          </Trans>
+        ) : (
+          <Trans>
+            This publication lives on its own website. Your subscription is
+            saved to your account, so other apps can use it too.
+          </Trans>
+        ),
       }
   }
 }
