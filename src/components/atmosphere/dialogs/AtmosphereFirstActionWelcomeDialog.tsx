@@ -1,10 +1,11 @@
 import {useEffect, useRef} from 'react'
 import {View} from 'react-native'
+import {LinearGradient} from 'expo-linear-gradient'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {Nux, useNux, useSaveNux} from '#/state/queries/nuxs'
 import {useSession} from '#/state/session'
-import {atoms as a, useTheme, web} from '#/alf'
+import {atoms as a, useTheme, utils, web} from '#/alf'
 import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
 import {
   getAssociatedProfile,
@@ -23,6 +24,11 @@ import {type app} from '#/lexicons'
 
 /** Lets the pressed button's state change register before the dialog opens. */
 const OPEN_DELAY_MS = 500
+
+/** How much of the bottom of the content's card the preview shows. */
+const PREVIEW_HEIGHT = 100
+/** The fade over the top of the preview, into the dialog background. */
+const PREVIEW_FADE_HEIGHT = 60
 
 /**
  * Accounts that have been shown the dialog this session, so it opens once
@@ -126,7 +132,7 @@ function WelcomeContent({
       style={[a.overflow_hidden, web({maxWidth: 500})]}
       contentContainerStyle={[a.px_0, a.pt_0, a.pb_sm]}>
       <View
-        style={[a.px_2xl, a.pb_xl, a.gap_md, {paddingTop: IS_WEB ? 34 : 40}]}>
+        style={[a.px_2xl, a.pb_xs, a.gap_md, {paddingTop: IS_WEB ? 34 : 40}]}>
         <AtmosphereGlowBackground />
         <Text
           role="heading"
@@ -138,7 +144,7 @@ function WelcomeContent({
           {intro}
         </Text>
       </View>
-      <View style={[a.px_2xl, a.pb_xl, a.gap_md]}>
+      <View style={[a.px_2xl, a.pb_xl, a.gap_xl]}>
         <Preview subject={subject} />
         <Text style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_high]}>
           {details}
@@ -234,12 +240,15 @@ function getDomain(uri: string) {
 }
 
 /**
- * The content's own card, showing the viewer's new recommendation, favorite
- * or subscription. It's only a picture of the card: nothing in it responds to
- * touch or focus, and screen readers hear a summary instead.
+ * The bottom of the content's own card, showing the viewer's new
+ * recommendation, favorite or subscription, faded out at the top. It's only a
+ * picture of the card: nothing in it responds to touch or focus, and screen
+ * readers hear a summary instead.
  */
 function Preview({subject}: {subject: AtmosphereFirstActionSubject}) {
   const {t: l} = useLingui()
+  const t = useTheme()
+  const bg = t.atoms.bg.backgroundColor
 
   let card: React.ReactNode
   let label: string
@@ -284,9 +293,12 @@ function Preview({subject}: {subject: AtmosphereFirstActionSubject}) {
       accessible
       accessibilityLabel={label}
       accessibilityHint=""
-      role="group">
+      role="group"
+      // Pins the full-size card to the bottom, clipping its top.
+      style={[a.overflow_hidden, a.justify_end, {maxHeight: PREVIEW_HEIGHT}]}>
       <View
         pointerEvents="none"
+        style={[a.flex_shrink_0]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         ref={node => {
@@ -297,6 +309,19 @@ function Preview({subject}: {subject: AtmosphereFirstActionSubject}) {
         }}>
         {card}
       </View>
+      <LinearGradient
+        key={t.name} // Android doesn't update when the colors change.
+        colors={[bg, bg, utils.alpha(bg, 0.75), utils.alpha(bg, 0)]}
+        locations={[0, 0.15, 0.5, 1]}
+        style={[
+          a.absolute,
+          a.top_0,
+          a.left_0,
+          a.right_0,
+          a.pointer_events_none,
+          {height: PREVIEW_FADE_HEIGHT},
+        ]}
+      />
     </View>
   )
 }
