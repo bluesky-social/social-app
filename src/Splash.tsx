@@ -37,10 +37,10 @@ const ANTICIPATION_MS = 100
 const ZOOM_MS = 300
 const FADE_MS = 150
 /*
- * Start fading just before the zoom finishes, which is when the logo first
- * covers the whole screen.
+ * Wait for the full zoom: under the ease-in, the logo only covers a portrait
+ * iPad in the last few percent of it.
  */
-const FADE_DELAY_MS = ANTICIPATION_MS + ZOOM_MS * 0.9
+const FADE_DELAY_MS = ANTICIPATION_MS + ZOOM_MS
 const ANTICIPATION_SCALE = 0.85
 /**
  * The logo covers the screen once the notches between the wings are off it:
