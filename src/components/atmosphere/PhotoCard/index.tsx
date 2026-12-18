@@ -10,8 +10,6 @@ import {useLingui} from '@lingui/react/macro'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
-import {useLogContentPress} from '#/screens/Atmosphere/metrics/context'
 import {atoms as a, native, ThemeProvider, useTheme, utils, web} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
 import {ActionRowAppName} from '#/components/atmosphere/AppName'
@@ -54,8 +52,6 @@ export function PhotoCard({
   const t = useTheme('dark')
   const appTheme = useTheme()
   const {hovered, hoverProps} = useCardHover()
-  const logPress = useLogContentPress()
-  const sendFeedback = useAtmosphereFeedback()
   const images = getGalleryImages(view)
   const moderationOpts = useModerationOpts()
   const author = getAssociatedProfile(view.associatedProfiles)
@@ -73,11 +69,7 @@ export function PhotoCard({
     preferNativeApp: true,
     disableMismatchWarning: true,
     accessibilityHint: '',
-    onPress: () => {
-      logPress()
-      sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
-      onPressCallback?.()
-    },
+    onPress: onPressCallback,
   }
   const galleryLabel = view.title
     ? l({
@@ -153,7 +145,6 @@ export function PhotoCard({
               <Author profile={author} />
               {!!caption && (
                 <Text
-                  emoji
                   numberOfLines={2}
                   style={[a.text_sm, a.leading_snug, {color: t.palette.white}]}>
                   {caption}
@@ -169,7 +160,6 @@ export function PhotoCard({
           <View style={[a.ml_auto, a.flex_row, a.align_center, a.gap_sm]}>
             <ActionRowAppName providerId={view.providerId} />
             <AtmosphereCardMenu
-              inline
               variant="ghost"
               type="photo"
               item={view}
@@ -305,12 +295,9 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
       />
       <Text
         testID="photoCardAuthor"
-        emoji
         numberOfLines={1}
         style={[a.flex_shrink, a.text_md, a.leading_snug, t.atoms.text]}>
-        <Text emoji style={[a.text_md, a.font_bold]}>
-          {name}
-        </Text>
+        <Text style={[a.text_md, a.font_bold]}>{name}</Text>
         {profile.displayName && (
           <Text style={[a.text_md, {color: t.palette.contrast_800}]}>
             {` ${handle}`}

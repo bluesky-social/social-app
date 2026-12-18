@@ -21,14 +21,14 @@ jest.mock('#/state/session', () => ({
   useRequireAuth: () => (fn: () => Promise<void>) => fn(),
 }))
 jest.mock('#/lib/haptics', () => ({useHaptics: () => ({tap: mockTap})}))
-jest.mock('#/screens/Atmosphere/feedback', () => ({
+jest.mock('#/components/atmosphere/feedFeedback', () => ({
   useAtmosphereFeedback: () => undefined,
 }))
-jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+jest.mock('#/components/atmosphere/metrics/context', () => ({
   useLogContentAction: () => mockLogAction,
 }))
 jest.mock(
-  '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
+  '#/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog',
   () => ({
     useAtmosphereFirstActionWelcome: () => ({onCreate: mockWelcome}),
   }),

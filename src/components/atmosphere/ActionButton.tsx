@@ -6,11 +6,9 @@ import {
   type ViewStyle,
 } from 'react-native'
 import {useReducedMotion} from 'react-native-reanimated'
-import {useLingui} from '@lingui/react/macro'
 
-import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, type Theme, useTheme, utils, web} from '#/alf'
-import {AvatarStack} from '#/components/AvatarStack'
+import {FacePile as BaseFacePile} from '#/components/atmosphere/FacePile'
 import {Button, type ButtonProps} from '#/components/Button'
 import {type Props as SVGIconProps, sizes} from '#/components/icons/common'
 import {Text as TypographyText} from '#/components/Typography'
@@ -70,10 +68,6 @@ const PILL_COLORS: Record<
 }
 
 const FACE_SIZE = 22
-const FACE_OVERLAP = 6
-/** Ring around each face, in the pill's color, separating overlapping faces. */
-const FACE_RING = 2
-const MAX_FACES = 3
 
 /**
  * Holds the action row's place as the last thing in a card's link. Takes the
@@ -323,79 +317,26 @@ export function Count({children}: {children: string}) {
 }
 
 /**
- * Up to three faces of people the viewer knows who did the action, each over
- * the one before. With more, two faces and a "+n" circle for the rest, on top.
- * Decorative: the label covers it. Renders nothing without profiles.
+ * The faces of people the viewer knows who did the action, sized and ringed
+ * for the pill. See `#/components/atmosphere/FacePile`.
  */
 export function FacePile({
   profiles,
-  count = 0,
+  count,
 }: {
   profiles: app.bsky.actor.defs.ProfileViewBasic[]
-  /**
-   * Everyone the pile stands for, when `profiles` is only a sample of them,
-   * e.g. a view's `knownLikerCount`. Never less than `profiles.length`.
-   */
+  /** Everyone the pile stands for, e.g. a view's `knownLikerCount`. */
   count?: number
 }) {
-  const t = useTheme()
-  const {i18n} = useLingui()
   const {backgroundColor} = useActionButtonContext()
-
-  if (!profiles.length) return null
-
-  const total = Math.max(count, profiles.length)
-  const overflow = total > MAX_FACES
-  const shown = profiles.slice(0, overflow ? MAX_FACES - 1 : MAX_FACES)
-
   return (
-    <View
-      style={[
-        a.flex_row,
-        a.align_center,
-        // 8 from a count (which ends in 3), and a tighter end than an icon.
-        {marginLeft: 5, marginRight: -2},
-      ]}
-      accessible={false}
-      pointerEvents="none">
-      <AvatarStack
-        profiles={shown}
-        size={FACE_SIZE}
-        overlap={FACE_OVERLAP}
-        borderWidth={FACE_RING}
-        backgroundColor={backgroundColor}
-        lastOnTop
-      />
-      {overflow && (
-        <View
-          style={[
-            a.align_center,
-            a.justify_center,
-            a.rounded_full,
-            t.atoms.bg_contrast_300,
-            {
-              // Stretches into an oval for wider counts, e.g. "+55".
-              minWidth: FACE_SIZE,
-              height: FACE_SIZE,
-              paddingHorizontal: 2,
-              paddingRight: 4,
-              marginLeft: -FACE_OVERLAP,
-              // The stack's faces are z-indexed without isolation, so outrank them.
-              zIndex: MAX_FACES,
-              borderWidth: FACE_RING,
-              borderColor: backgroundColor,
-            },
-          ]}>
-          <TypographyText
-            style={[
-              a.font_bold,
-              t.atoms.text_contrast_high,
-              {fontSize: 8.5, lineHeight: 10},
-            ]}>
-            +{formatCount(i18n, total - shown.length)}
-          </TypographyText>
-        </View>
-      )}
-    </View>
+    <BaseFacePile
+      profiles={profiles}
+      count={count}
+      size={FACE_SIZE}
+      borderColor={backgroundColor}
+      // 8 from a count (which ends in 3), and a tighter end than an icon.
+      style={{marginLeft: 5, marginRight: -2}}
+    />
   )
 }

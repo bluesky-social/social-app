@@ -1,8 +1,8 @@
 import {View} from 'react-native'
 
 import {atoms as a} from '#/alf'
+import {base, kawaii, welcome} from '#/components/atmosphere/fixtures'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {base, kawaii, welcome} from '#/components/atmosphere/PhotoCard/fixtures'
 import {H2, Text} from '#/components/Typography'
 import {type app} from '#/lexicons'
 

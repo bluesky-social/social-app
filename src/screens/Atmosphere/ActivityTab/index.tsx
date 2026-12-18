@@ -1,52 +1,66 @@
-import {useState} from 'react'
+import {useImperativeHandle, useRef, useState} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
+import {useQueryClient} from '@tanstack/react-query'
 
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {cleanError} from '#/lib/strings/errors'
+import {truncateAndInvalidate} from '#/state/queries/util'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
-import {List} from '#/view/com/util/List'
-import {getActivityImpressions} from '#/screens/Atmosphere/activity/cards'
-import {ActivityContentHider} from '#/screens/Atmosphere/activity/components/ActivityContentHider'
+import {List, type ListMethods} from '#/view/com/util/List'
+import {LoadLatestBtn} from '#/view/com/util/load-latest/LoadLatestBtn'
+import {ActivityContentCard} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentCard'
+import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider'
+import {ActivityRow} from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
+import {FeaturedAppsInterstitial} from '#/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial'
+import {FeedHint} from '#/screens/Atmosphere/ActivityTab/components/FeedHint'
+import {LiveNowRow} from '#/screens/Atmosphere/ActivityTab/components/LiveNowRow'
+import {RecommendedEyebrow} from '#/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow'
+import {RecommendedPublicationsInterstitial} from '#/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial'
+import {SectionHeader} from '#/screens/Atmosphere/ActivityTab/components/SectionHeader'
+import {HEADER_GAP} from '#/screens/Atmosphere/ActivityTab/const'
+import {getActivityImpressions} from '#/screens/Atmosphere/ActivityTab/data/metrics'
 import {
-  ActivityContentCard,
-  ActivityRow,
-} from '#/screens/Atmosphere/activity/components/ActivityRow'
-import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
+  type ActivityFeedRow,
+  type RecommendedItem,
+} from '#/screens/Atmosphere/ActivityTab/data/mix'
+import {
+  useActivityFeedQuery,
+  useActivityFeedQueryRoot,
+} from '#/screens/Atmosphere/ActivityTab/data/useActivityFeedQuery'
+import {useRecommendationFeedback} from '#/screens/Atmosphere/ActivityTab/data/useRecommendationFeedback'
+import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
+import {atoms as a, useTheme} from '#/alf'
 import {
   type AtmosphereFeedback,
   AtmosphereFeedbackProvider,
-} from '#/screens/Atmosphere/feedback'
-import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
+} from '#/components/atmosphere/feedFeedback'
+import {getContentMetricContextProps} from '#/components/atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
   useLogContentImpression,
   useLogInterstitialSeen,
-} from '#/screens/Atmosphere/metrics/context'
-import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
-import {atoms as a, useTheme} from '#/alf'
+} from '#/components/atmosphere/metrics/context'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
-import {FeaturedAppsInterstitial} from './interstitials/FeaturedAppsInterstitial'
-import {RecommendedPublicationsInterstitial} from './interstitials/RecommendedPublicationsInterstitial'
-import {LiveNowRow} from './LiveNowRow'
-import {type ActivityFeedRow, type RecommendedItem} from './mix'
-import {RecommendedEyebrow} from './RecommendedEyebrow'
-import {SectionHeader} from './SectionHeader'
-import {useActivityFeedQuery} from './useActivityFeedQuery'
-import {useRecommendationFeedback} from './useRecommendationFeedback'
+import {IS_NATIVE} from '#/env'
 
 /**
  * The viewer's activity in time order, with recommended activity mixed in and
  * then filling the feed once activity runs out.
  */
 export function ActivityTab({
+  ref,
   onPressSeeMoreApps,
 }: {
+  ref?: React.Ref<{scrollToTopAndRefresh: () => void}>
   onPressSeeMoreApps?: () => void
 }) {
   const {t: l} = useLingui()
+  const queryClient = useQueryClient()
+  const listRef = useRef<ListMethods>(null)
+  const [isScrolledDown, setIsScrolledDown] = useState(false)
   const {
     data,
     error,
@@ -101,6 +115,15 @@ export function ActivityTab({
     }
   }
 
+  /** Back to the first page, refetched, like a feed's "load latest". */
+  function scrollToTopAndRefresh() {
+    listRef.current?.scrollToOffset({offset: 0, animated: IS_NATIVE})
+    metrics.logRefresh()
+    void truncateAndInvalidate(queryClient, [useActivityFeedQueryRoot])
+  }
+
+  useImperativeHandle(ref, () => ({scrollToTopAndRefresh}))
+
   async function onEndReached() {
     if (isFetchingNextPage || !hasNextPage || isError) return
     await fetchNextPage()
@@ -124,42 +147,59 @@ export function ActivityTab({
   }
 
   return (
-    <List
-      testID="activityFeedList"
-      data={rows}
-      keyExtractor={(row: ActivityFeedRow) => row.key}
-      renderItem={({item, index}: {item: ActivityFeedRow; index: number}) => (
-        <ActivityFeedItem
-          row={item}
-          position={index}
-          previous={rows[index - 1]}
-          onPressSeeMoreApps={onPressSeeMoreApps}
-          feedback={
-            item.kind === 'recommended'
-              ? feedback.forItem(item.item)
-              : undefined
-          }
+    <>
+      <List
+        ref={listRef}
+        testID="activityFeedList"
+        data={rows}
+        keyExtractor={(row: ActivityFeedRow) => row.key}
+        renderItem={({item, index}: {item: ActivityFeedRow; index: number}) => (
+          <ActivityFeedItem
+            row={item}
+            position={index}
+            previous={rows[index - 1]}
+            onPressSeeMoreApps={onPressSeeMoreApps}
+            feedback={
+              item.kind === 'recommended'
+                ? feedback.forItem(item.item)
+                : undefined
+            }
+          />
+        )}
+        onItemSeen={onItemSeen}
+        onScrolledDownChange={setIsScrolledDown}
+        refreshing={isPTRing}
+        onRefresh={() => void onRefresh()}
+        onEndReached={() => void onEndReached()}
+        onEndReachedThreshold={4}
+        ListHeaderComponent={
+          <>
+            {/* Without activity, the recommendations header explains instead. */}
+            {rows.some(row => row.kind === 'activity') && <FeedHint />}
+            <LiveNowRow livestreams={data.livestreams} />
+          </>
+        }
+        ListEmptyComponent={<EmptyState />}
+        ListFooterComponent={
+          <ListFooter
+            isFetchingNextPage={isFetchingNextPage}
+            hasNextPage={hasNextPage}
+            error={isError ? cleanError(error) : undefined}
+            onRetry={() => fetchNextPage()}
+          />
+        }
+        sideBorders={false}
+        // The default of 21 keeps about 10 screens of heavy cards mounted each way.
+        windowSize={9}
+      />
+      {isScrolledDown && (
+        <LoadLatestBtn
+          onPress={scrollToTopAndRefresh}
+          label={l`Scroll to top and refresh`}
+          showIndicator={false}
         />
       )}
-      onItemSeen={onItemSeen}
-      refreshing={isPTRing}
-      onRefresh={() => void onRefresh()}
-      onEndReached={() => void onEndReached()}
-      onEndReachedThreshold={4}
-      ListHeaderComponent={<LiveNowRow livestreams={data.livestreams} />}
-      ListEmptyComponent={<EmptyState />}
-      ListFooterComponent={
-        <ListFooter
-          isFetchingNextPage={isFetchingNextPage}
-          hasNextPage={hasNextPage}
-          error={isError ? cleanError(error) : undefined}
-          onRetry={() => fetchNextPage()}
-        />
-      }
-      sideBorders={false}
-      // The default of 21 keeps about 10 screens of heavy cards mounted each way.
-      windowSize={9}
-    />
+    </>
   )
 }
 
@@ -274,6 +314,12 @@ function RecommendedHeader({
       testID="activityFeedRecommendedHeader"
       title={l`Recommended for you`}
       subtitle={caughtUp ? l`You’re all caught up` : undefined}
+      description={l({
+        message:
+          'This feed is built from who you follow. Follow more to see their content here.',
+        comment:
+          'Under the “Recommended for you” heading in the Activity feed, which follows the viewer’s activity.',
+      })}
       divider={divider}
     />
   )

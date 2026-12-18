@@ -3,9 +3,6 @@ import {fireEvent, render, screen} from '@testing-library/react-native'
 import {type app} from '#/lexicons'
 import {PhotoCard} from '../index'
 
-const mockLogPress = jest.fn()
-const mockFeedback = jest.fn()
-
 jest.mock('@lingui/react', () => ({
   useLingui: () => ({_: (value: {message: string}) => value.message}),
 }))
@@ -46,12 +43,6 @@ jest.mock('#/state/preferences/moderation-opts', () => ({
 }))
 jest.mock('#/view/com/util/UserAvatar', () => ({
   UserAvatar: () => null,
-}))
-jest.mock('#/screens/Atmosphere/feedback', () => ({
-  useAtmosphereFeedback: () => mockFeedback,
-}))
-jest.mock('#/screens/Atmosphere/metrics/context', () => ({
-  useLogContentPress: () => mockLogPress,
 }))
 jest.mock('#/components/atmosphere/LikeButton', () => ({
   LikeButton: () => null,
@@ -130,15 +121,10 @@ it.each([
   },
 )
 
-it('logs and sends feedback when the gallery is opened', () => {
+it('calls onPressCallback when the gallery is opened', () => {
   const onPress = jest.fn()
   render(<PhotoCard view={view} onPressCallback={onPress} />)
 
   fireEvent.press(screen.getByTestId('photoCardLink'))
-  expect(mockLogPress).toHaveBeenCalledTimes(1)
   expect(onPress).toHaveBeenCalledTimes(1)
-  expect(mockFeedback).toHaveBeenCalledTimes(1)
-  expect(mockFeedback).toHaveBeenCalledWith(
-    'app.bsky.feed.defs#clickthroughItem',
-  )
 })

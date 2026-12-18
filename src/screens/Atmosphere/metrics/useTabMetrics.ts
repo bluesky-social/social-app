@@ -4,7 +4,7 @@ import {useFocusEffect} from '@react-navigation/native'
 
 import {onAppStateChange} from '#/lib/appState'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
-import {type AtmosphereTab} from '#/screens/Atmosphere/metrics/types'
+import {type AtmosphereTab} from '#/components/atmosphere/metrics/types'
 import {useAnalytics} from '#/analytics'
 import {type Metrics} from '#/analytics/metrics'
 

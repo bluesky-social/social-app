@@ -5,9 +5,9 @@ import {
   article,
   livestream,
   moderationOpts as mockModerationOpts,
-} from '#/screens/Atmosphere/activity/__tests__/fixtures'
+} from '#/screens/Atmosphere/ActivityTab/__tests__/fixtures'
+import {useActivityFeedQuery} from '#/screens/Atmosphere/ActivityTab/data/useActivityFeedQuery'
 import {app} from '#/lexicons'
-import {useActivityFeedQuery} from '../useActivityFeedQuery'
 
 const mockCall = jest.fn()
 jest.mock('#/state/session', () => ({

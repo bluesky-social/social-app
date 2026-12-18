@@ -2,8 +2,8 @@ import {setupI18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {LiveNowRow} from '../LiveNowRow'
-import {type Livestream} from '../useActivityFeedQuery'
+import {LiveNowRow} from '#/screens/Atmosphere/ActivityTab/components/LiveNowRow'
+import {type Livestream} from '#/screens/Atmosphere/ActivityTab/data/useActivityFeedQuery'
 
 const mockMetric = jest.fn()
 const mockContentPress = jest.fn()
@@ -35,7 +35,7 @@ jest.mock('#/alf', () => ({
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: mockMetric}),
 }))
-jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+jest.mock('#/components/atmosphere/metrics/context', () => ({
   AtmosphereContentItem: ({children}: {children: React.ReactNode}) => children,
   useAtmosphereIsActive: () => true,
   useAtmosphereMetricContext: () => ({surface: 'tab', tab: 'combined'}),

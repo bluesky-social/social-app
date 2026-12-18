@@ -1,17 +1,21 @@
-import {type ActivityRow} from '#/screens/Atmosphere/activity/rows'
 import {
   type ActivityFeedRow,
   mixActivityFeed,
   type RecommendedItem,
   seededRandom,
-} from '../mix'
+} from '#/screens/Atmosphere/ActivityTab/data/mix'
+import {type ActivityRow} from '#/screens/Atmosphere/ActivityTab/data/rows'
 
-const activity = (uri: string) =>
+const activityBy = (actor: string, uri: string) =>
   ({
     kind: 'card',
     key: uri,
+    actors: [{did: actor}],
     content: {type: 'article', view: {uri}},
   }) as unknown as ActivityRow
+
+/** Activity from one person. */
+const activity = (uri: string) => activityBy('did:plc:alice', uri)
 
 const recommendation = (uri: string) =>
   ({reqId: 'req', content: {type: 'article', view: {uri}}}) as RecommendedItem
@@ -31,8 +35,14 @@ const describeRows = (rows: ActivityFeedRow[]) =>
   })
 
 const recommendations = ['r1', 'r2', 'r3', 'r4'].map(recommendation)
-/** Always the shortest gap, 3 activity rows. */
-const random = () => 0
+/** Always 3 activity rows apart, with activity from one person (1 to 3). */
+const random = () => 0.7
+
+/** Activity from four people, so gaps are 3 to 6 rows. */
+const fourPeople = (count: number) =>
+  Array.from({length: count}, (_, i) =>
+    activityBy(`did:plc:${i % 4}`, `a${i + 1}`),
+  )
 
 describe('mixActivityFeed', () => {
   it('mixes recommendations into activity, skipping ones already shown', () => {
@@ -140,11 +150,9 @@ describe('mixActivityFeed', () => {
 
   it('never places an interstitial right after a mixed-in recommendation', () => {
     // Gaps of 3, 3, 3 then 4 put the fourth recommendation on the 17th row.
-    const gaps = [0, 0, 0, 0.125]
+    const gaps = [0, 0, 0, 0.3]
     const {pages} = mixActivityFeed({
-      activityPages: [
-        Array.from({length: 15}, (_, i) => activity(`a${i + 1}`)),
-      ],
+      activityPages: [fourPeople(15)],
       recommendations: ['r1', 'r2', 'r3', 'r4', 'r5'].map(recommendation),
       interstitials: [
         {key: 'apps', type: 'featuredApps'},
@@ -164,11 +172,9 @@ describe('mixActivityFeed', () => {
 
   it('never places a mixed-in recommendation right after an interstitial', () => {
     // Gaps of 3, 3, 3 then 5 put the fourth recommendation after the 17th row.
-    const gaps = [0, 0, 0, 0.25]
+    const gaps = [0, 0, 0, 0.6]
     const {pages} = mixActivityFeed({
-      activityPages: [
-        Array.from({length: 15}, (_, i) => activity(`a${i + 1}`)),
-      ],
+      activityPages: [fourPeople(15)],
       recommendations: ['r1', 'r2', 'r3', 'r4', 'r5'].map(recommendation),
       interstitials: [
         {key: 'apps', type: 'featuredApps'},
@@ -186,30 +192,86 @@ describe('mixActivityFeed', () => {
     ])
   })
 
-  it('spaces recommendations 3 to 10 activity rows apart, repeatably', () => {
-    const mix = () =>
-      mixActivityFeed({
-        activityPages: [Array.from({length: 200}, (_, i) => activity(`a${i}`))],
-        recommendations: Array.from({length: 40}, (_, i) =>
-          recommendation(`r${i}`),
-        ),
-        isLastPage: false,
-        random: seededRandom('req'),
-      }).pages[0]
-    const rows = mix()
-    const gaps: number[] = []
-    let run = 0
-    for (const row of rows) {
-      if (row.kind === 'activity') run++
-      else if (row.kind === 'recommended') {
-        gaps.push(run)
-        run = 0
+  it.each([
+    [1, 1, 3],
+    [3, 1, 3],
+    [4, 3, 6],
+    [10, 3, 6],
+    [11, 8, 12],
+  ])(
+    'spaces recommendations for %i actor(s) %i to %i activity rows apart, repeatably',
+    (actorCount, min, max) => {
+      const mix = () =>
+        mixActivityFeed({
+          activityPages: [
+            Array.from({length: 400}, (_, i) =>
+              activityBy(`did:plc:${i % actorCount}`, `a${i}`),
+            ),
+          ],
+          recommendations: Array.from({length: 80}, (_, i) =>
+            recommendation(`r${i}`),
+          ),
+          isLastPage: false,
+          random: seededRandom('req'),
+        }).pages[0]
+      const rows = mix()
+      const gaps: number[] = []
+      let run = 0
+      for (const row of rows) {
+        if (row.kind === 'activity') run++
+        else if (row.kind === 'recommended') {
+          gaps.push(run)
+          run = 0
+        }
       }
-    }
-    expect(gaps.length).toBeGreaterThan(15)
-    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(3)
-    expect(Math.max(...gaps)).toBeLessThanOrEqual(10)
-    expect(new Set(gaps).size).toBeGreaterThan(3)
-    expect(mix()).toEqual(rows)
+      expect(gaps.length).toBeGreaterThan(25)
+      expect(Math.min(...gaps)).toBe(min)
+      expect(Math.max(...gaps)).toBe(max)
+      expect(mix()).toEqual(rows)
+    },
+  )
+
+  it('counts people through the latest page, keeping earlier pages', () => {
+    const firstPage = Array.from({length: 12}, (_, i) => activity(`a${i}`))
+    const secondPage = Array.from({length: 15}, (_, i) =>
+      activityBy(`did:plc:${i}`, `b${i}`),
+    )
+    const before = mixActivityFeed({
+      activityPages: [firstPage],
+      recommendations: Array.from({length: 10}, (_, i) =>
+        recommendation(`r${i}`),
+      ),
+      isLastPage: false,
+      random,
+    })
+    const after = mixActivityFeed({
+      activityPages: [firstPage, secondPage],
+      recommendations: Array.from({length: 10}, (_, i) =>
+        recommendation(`r${i}`),
+      ),
+      isLastPage: false,
+      random,
+    })
+    expect(after.pages[0]).toEqual(before.pages[0])
+    // One person on the first page, then 16 people: gaps of 3, then 11.
+    expect(describeRows(after.pages[1])).toEqual([
+      'b0',
+      'b1',
+      'b2',
+      'mixed:r4',
+      'b3',
+      'b4',
+      'b5',
+      'b6',
+      'b7',
+      'b8',
+      'b9',
+      'b10',
+      'b11',
+      'b12',
+      'b13',
+      'mixed:r5',
+      'b14',
+    ])
   })
 })
