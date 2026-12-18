@@ -22,17 +22,20 @@ import {FAB} from '#/view/com/util/fab/FAB'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {NotFoundScreen} from '#/view/screens/NotFound'
-import {atoms as a, useTheme} from '#/alf'
-import {Button, ButtonIcon} from '#/components/Button'
-import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareArrowIcon} from '#/components/icons/Arrow'
-import {Clock_Stroke2_Corner0_Rounded as ClockIcon} from '#/components/icons/Clock'
+import {atoms as a, useTheme, web} from '#/alf'
+import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import * as Dialog from '#/components/Dialog'
+import {
+  ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon,
+  ArrowShareRight_Stroke2_Corner2_Rounded as ShareArrowIcon,
+} from '#/components/icons/Arrow'
 import {EditBig_Stroke2_Corner2_Rounded as EditIcon} from '#/components/icons/EditBig'
-import {Flame_Stroke2_Corner1_Rounded as FlameIcon} from '#/components/icons/Flame'
+import {TinyChevronBottom_Stroke2_Corner0_Rounded as SortChevronIcon} from '#/components/icons/TinyChevronBottom'
 import * as Layout from '#/components/Layout'
 import * as Menu from '#/components/Menu'
 import {TopicPostList} from '#/components/Post/TopicPostList'
 import {Pressable} from '#/components/Pressable'
-import {Text} from '#/components/Typography'
+import {H2, Text} from '#/components/Typography'
 import {Features, useAnalytics} from '#/analytics'
 import {app} from '#/lexicons'
 
@@ -74,10 +77,16 @@ function TopicFeed({topic}: {topic: string}) {
   const {openComposer} = useOpenComposer()
   const queryClient = useQueryClient()
   const [sort, setSort] = useState<'top' | 'latest'>('top')
+  const aboutControl = Dialog.useDialogControl()
   const results = useSearchPostsV2Query({query: '', topic, sort, enabled: true})
   const topicInfo = useRecentTopic(topic)
-  const count = topicInfo?.postCountWindow
+  const totalCount = topicInfo?.postCount
+  const recentCount = topicInfo?.postCountWindow
   const composeLabel = l`Post about ${topic}`
+  const topLabel = l`Top`
+  const latestLabel = l`Latest`
+  const sortLabel = sort === 'top' ? topLabel : latestLabel
+  const sortButtonLabel = l`Sort topic posts: ${sortLabel}`
 
   const onShare = () => {
     void shareUrl(new URL(makeTopicLink(topic), 'https://bsky.app').toString())
@@ -100,15 +109,30 @@ function TopicFeed({topic}: {topic: string}) {
         <Layout.Header.Outer>
           <Layout.Header.BackButton />
           <Layout.Header.Content align="left">
-            <Layout.Header.TitleText>{topic}</Layout.Header.TitleText>
-            {count !== undefined && (
+            <Pressable
+              testID="topicAboutButton"
+              accessibilityRole="button"
+              accessibilityLabel={l`About ${topic}`}
+              accessibilityHint={l`Explains what topic feeds are`}
+              style={[a.self_start, a.max_w_full]}
+              onPress={() => aboutControl.open()}>
+              <Layout.Header.TitleText>{topic}</Layout.Header.TitleText>
+            </Pressable>
+            {recentCount !== undefined && recentCount > 0 ? (
               <Layout.Header.SubtitleText>
-                {plural(count, {
+                {plural(recentCount, {
                   one: '# recent post',
-                  other: `${formatCount(i18n, count)} recent posts`,
+                  other: `${formatCount(i18n, recentCount)} recent posts`,
                 })}
               </Layout.Header.SubtitleText>
-            )}
+            ) : totalCount !== undefined ? (
+              <Layout.Header.SubtitleText>
+                {plural(totalCount, {
+                  one: '# post',
+                  other: `${formatCount(i18n, totalCount)} posts`,
+                })}
+              </Layout.Header.SubtitleText>
+            ) : null}
           </Layout.Header.Content>
           <Layout.Header.Slot>
             <Button
@@ -122,41 +146,47 @@ function TopicFeed({topic}: {topic: string}) {
               <ButtonIcon icon={ShareArrowIcon} size="md" />
             </Button>
           </Layout.Header.Slot>
-          <Layout.Header.Slot>
+          <View style={a.z_50}>
             <Menu.Root>
-              <Menu.Trigger label={l`Sort topic posts`}>
-                {({props}) => (
+              <Menu.Trigger label={sortButtonLabel}>
+                {({props, control}) => (
                   <Button
-                    label={l`Sort topic posts`}
+                    testID="topicSortButton"
+                    label={sortButtonLabel}
                     size="small"
+                    variant="ghost"
                     color="secondary"
-                    shape="round"
+                    style={[a.px_sm, control.isOpen && t.atoms.bg_contrast_50]}
                     {...props}>
-                    <ButtonIcon
-                      icon={sort === 'top' ? FlameIcon : ClockIcon}
-                      size="md"
+                    <ButtonText>{sortLabel}</ButtonText>
+                    <SortChevronIcon
+                      aria-hidden
+                      size="2xs"
+                      fill={t.atoms.text_contrast_high.color}
                     />
                   </Button>
                 )}
               </Menu.Trigger>
               <Menu.Outer>
                 <Menu.Group>
-                  <Menu.Item label={l`Popular`} onPress={() => setSort('top')}>
-                    <Menu.ItemIcon icon={FlameIcon} />
-                    <Menu.ItemText>{l`Popular`}</Menu.ItemText>
+                  <Menu.Item
+                    label={topLabel}
+                    accessibilityState={{selected: sort === 'top'}}
+                    onPress={() => setSort('top')}>
+                    <Menu.ItemText>{topLabel}</Menu.ItemText>
                     <Menu.ItemRadio selected={sort === 'top'} />
                   </Menu.Item>
                   <Menu.Item
-                    label={l`Recent`}
+                    label={latestLabel}
+                    accessibilityState={{selected: sort === 'latest'}}
                     onPress={() => setSort('latest')}>
-                    <Menu.ItemIcon icon={ClockIcon} />
-                    <Menu.ItemText>{l`Recent`}</Menu.ItemText>
+                    <Menu.ItemText>{latestLabel}</Menu.ItemText>
                     <Menu.ItemRadio selected={sort === 'latest'} />
                   </Menu.Item>
                 </Menu.Group>
               </Menu.Outer>
             </Menu.Root>
-          </Layout.Header.Slot>
+          </View>
         </Layout.Header.Outer>
         {currentAccount && (
           <Pressable
@@ -184,7 +214,7 @@ function TopicFeed({topic}: {topic: string}) {
             <Text
               numberOfLines={1}
               style={[a.flex_shrink, a.text_md, t.atoms.text_contrast_low]}>
-              {composeLabel}
+              {l`Post to this topic`}
             </Text>
           </Pressable>
         )}
@@ -202,6 +232,64 @@ function TopicFeed({topic}: {topic: string}) {
           accessibilityHint=""
         />
       )}
+      <Dialog.Outer
+        control={aboutControl}
+        nativeOptions={{preventExpansion: true}}>
+        <Dialog.Handle />
+        <Dialog.ScrollableInner
+          label={l`About ${topic}`}
+          style={web({maxWidth: 400})}>
+          <View style={a.gap_xl}>
+            <H2
+              accessibilityRole="header"
+              style={[
+                a.text_2xl,
+                a.font_semi_bold,
+                a.leading_snug,
+                web(a.pr_4xl),
+              ]}>
+              {topic}
+            </H2>
+            <View style={[a.flex_row, a.gap_md]}>
+              <View
+                style={[
+                  a.align_center,
+                  a.justify_center,
+                  a.rounded_full,
+                  t.atoms.bg_contrast_50,
+                  {width: 36, height: 36},
+                ]}>
+                <ArrowCornerIcon
+                  aria-hidden
+                  width={18}
+                  fill={t.atoms.text.color}
+                />
+              </View>
+              <View style={[a.flex_1, a.gap_2xs]}>
+                <Text style={[a.text_md, a.font_semi_bold, a.leading_snug]}>
+                  {l`This is a topic feed`}
+                </Text>
+                <Text
+                  style={[
+                    a.text_sm,
+                    a.leading_snug,
+                    t.atoms.text_contrast_medium,
+                  ]}>
+                  {l`Topics bring together posts about the same subject, so you can follow a conversation without following everyone in it. When you post here, your post is added to this topic and shows its name.`}
+                </Text>
+              </View>
+            </View>
+            <Button
+              label={l`Got it`}
+              size="large"
+              color="primary"
+              onPress={() => aboutControl.close()}>
+              <ButtonText>{l`Got it`}</ButtonText>
+            </Button>
+          </View>
+          <Dialog.Close />
+        </Dialog.ScrollableInner>
+      </Dialog.Outer>
     </Layout.Screen>
   )
 }
