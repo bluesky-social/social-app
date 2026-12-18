@@ -68,6 +68,91 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
 
   const MaybeLinkText = opts.linkDisabled ? Text : WebOnlyInlineLinkText
 
+  const byline = (
+    <View style={[a.flex_row, a.align_end, a.flex_shrink]}>
+      <ProfileHoverCard did={author.did}>
+        <View style={[a.flex_row, a.align_end, a.flex_shrink]}>
+          <MaybeLinkText
+            numberOfLines={1}
+            to={profileLink}
+            label={l`View profile`}
+            disableMismatchWarning
+            onPress={opts.linkDisabled ? undefined : onBeforePressAuthor}
+            style={[
+              a.text_md,
+              a.font_semi_bold,
+              t.atoms.text,
+              a.leading_tight,
+              a.flex_shrink_0,
+              {maxWidth: '70%'},
+              web({direction: 'ltr', unicodeBidi: 'isolate'}),
+            ]}>
+            {forceLTR(
+              sanitizeDisplayName(
+                displayName,
+                opts.moderation?.ui('displayName'),
+              ),
+            )}
+          </MaybeLinkText>
+          <ProfileBadges
+            profile={author}
+            size="sm"
+            style={[a.pl_2xs, a.self_center]}
+          />
+          <MaybeLinkText
+            numberOfLines={1}
+            to={profileLink}
+            label={l`View profile`}
+            disableMismatchWarning
+            disableUnderline
+            onPress={opts.linkDisabled ? undefined : onBeforePressAuthor}
+            style={[
+              a.text_md,
+              t.atoms.text_contrast_medium,
+              a.leading_tight,
+              {flexShrink: 10},
+            ]}>
+            {NON_BREAKING_SPACE + sanitizeHandle(handle, '@')}
+          </MaybeLinkText>
+        </View>
+      </ProfileHoverCard>
+
+      <TimeElapsed timestamp={opts.timestamp}>
+        {({timeElapsed}) => (
+          <MaybeLinkText
+            to={opts.postHref}
+            label={timestampLabel}
+            title={timestampLabel}
+            disableMismatchWarning
+            disableUnderline
+            onPress={opts.linkDisabled ? undefined : onBeforePressPost}
+            style={[
+              a.pl_xs,
+              a.text_md,
+              a.leading_tight,
+              t.atoms.text_contrast_medium,
+              web({
+                whiteSpace: 'nowrap',
+              }),
+            ]}>
+            <Text
+              style={[a.text_md, a.leading_tight, t.atoms.text_contrast_medium]}
+              accessible={false}>
+              &middot;{' '}
+            </Text>
+            {timeElapsed}
+          </MaybeLinkText>
+        )}
+      </TimeElapsed>
+      {opts.editedAt && (
+        <EditedIcon
+          post={{author, uri: opts.postUri}}
+          linkDisabled={opts.linkDisabled}
+        />
+      )}
+    </View>
+  )
+
   return (
     <View
       style={[
@@ -80,7 +165,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
         opts.style,
       ]}>
       {opts.showAvatar && (
-        <View style={[a.self_center, a.mr_2xs]}>
+        <View style={[topic ? a.self_start : a.self_center, a.mr_2xs]}>
           <PreviewableUserAvatar
             size={opts.avatarSize || 16}
             profile={author}
@@ -92,93 +177,14 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
           />
         </View>
       )}
-      <View style={[a.flex_row, a.align_end, a.flex_shrink]}>
-        <ProfileHoverCard did={author.did}>
-          <View style={[a.flex_row, a.align_end, a.flex_shrink]}>
-            <MaybeLinkText
-              numberOfLines={1}
-              to={profileLink}
-              label={l`View profile`}
-              disableMismatchWarning
-              onPress={opts.linkDisabled ? undefined : onBeforePressAuthor}
-              style={[
-                a.text_md,
-                a.font_semi_bold,
-                t.atoms.text,
-                a.leading_tight,
-                a.flex_shrink_0,
-                {maxWidth: '70%'},
-                web({direction: 'ltr', unicodeBidi: 'isolate'}),
-              ]}>
-              {forceLTR(
-                sanitizeDisplayName(
-                  displayName,
-                  opts.moderation?.ui('displayName'),
-                ),
-              )}
-            </MaybeLinkText>
-            <ProfileBadges
-              profile={author}
-              size="sm"
-              style={[a.pl_2xs, a.self_center]}
-            />
-            <MaybeLinkText
-              numberOfLines={1}
-              to={profileLink}
-              label={l`View profile`}
-              disableMismatchWarning
-              disableUnderline
-              onPress={opts.linkDisabled ? undefined : onBeforePressAuthor}
-              style={[
-                a.text_md,
-                t.atoms.text_contrast_medium,
-                a.leading_tight,
-                {flexShrink: 10},
-              ]}>
-              {NON_BREAKING_SPACE + sanitizeHandle(handle, '@')}
-            </MaybeLinkText>
-          </View>
-        </ProfileHoverCard>
-
-        {topic && <PostTopic value={topic} />}
-        <TimeElapsed timestamp={opts.timestamp}>
-          {({timeElapsed}) => (
-            <MaybeLinkText
-              to={opts.postHref}
-              label={timestampLabel}
-              title={timestampLabel}
-              disableMismatchWarning
-              disableUnderline
-              onPress={opts.linkDisabled ? undefined : onBeforePressPost}
-              style={[
-                a.pl_xs,
-                a.text_md,
-                a.leading_tight,
-                t.atoms.text_contrast_medium,
-                web({
-                  whiteSpace: 'nowrap',
-                }),
-              ]}>
-              <Text
-                style={[
-                  a.text_md,
-                  a.leading_tight,
-                  t.atoms.text_contrast_medium,
-                ]}
-                accessible={false}>
-                &middot;{' '}
-              </Text>
-              {timeElapsed}
-            </MaybeLinkText>
-          )}
-        </TimeElapsed>
-        {opts.editedAt && (
-          <EditedIcon
-            post={{author, uri: opts.postUri}}
-            linkDisabled={opts.linkDisabled}
-          />
-        )}
-      </View>
+      {topic ? (
+        <View style={a.flex_shrink}>
+          {byline}
+          <PostTopic value={topic} />
+        </View>
+      ) : (
+        byline
+      )}
     </View>
   )
 }

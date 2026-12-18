@@ -1,40 +1,28 @@
 import {View} from 'react-native'
 
 import {atoms as a, useTheme} from '#/alf'
-import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
+import {ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon} from '#/components/icons/Arrow'
 import {Text} from '#/components/Typography'
 
-export function PostTopic({
-  value,
-  large = false,
-}: {
-  value: string
-  large?: boolean
-}) {
+export function PostTopic({value}: {value: string}) {
   const t = useTheme()
   return (
-    <View
-      style={[
-        a.flex_row,
-        a.align_center,
-        a.flex_shrink,
-        a.gap_2xs,
-        a.ml_2xs,
-        {maxWidth: '40%'},
-      ]}>
-      <ChevronRightIcon
+    <View style={[a.flex_row, a.align_center, a.gap_2xs]}>
+      <ArrowCornerIcon
         aria-hidden
-        size="xs"
-        style={t.atoms.text_contrast_medium}
+        width={14}
+        fill={t.atoms.text_contrast_medium.color}
+        style={[a.flex_shrink_0, {transform: [{translateY: -2}]}]}
       />
       <Text
         testID="postTopic"
-        emoji
         numberOfLines={1}
         style={[
           a.flex_shrink,
-          large ? [a.text_lg, a.leading_snug] : [a.text_md, a.leading_tight],
-          t.atoms.text_contrast_medium,
+          a.text_sm,
+          a.font_medium,
+          a.leading_tight,
+          t.atoms.text_contrast_high,
         ]}>
         {value}
       </Text>
