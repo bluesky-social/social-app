@@ -1,6 +1,7 @@
 import {View} from 'react-native'
 import {Trans} from '@lingui/react/macro'
 
+import {ActivityContentCard} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentCard'
 import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider'
 import {ActivityGroupList} from '#/screens/Atmosphere/ActivityTab/components/ActivityGroupList'
 import {ActivityHeader} from '#/screens/Atmosphere/ActivityTab/components/ActivityHeader'
@@ -16,18 +17,7 @@ import {
 } from '#/screens/Atmosphere/ActivityTab/data/rows'
 import {atoms as a, useTheme} from '#/alf'
 import {Admonition} from '#/components/Admonition'
-import {type AtmosphereContent} from '#/components/atmosphere/content'
-import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
-import {
-  AtmosphereContentItem,
-  useLogContentPress,
-} from '#/components/atmosphere/metrics/context'
-import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {
-  Document,
-  type DocumentRecommenders,
-} from '#/components/atmosphere/standardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/standardSite/PublicationCard'
+import {AtmosphereContentItem} from '#/components/atmosphere/metrics/context'
 import {site} from '#/lexicons'
 
 export function ActivityRow({
@@ -108,49 +98,4 @@ export function ActivityWarning() {
       <Trans>This activity can’t be shown right now.</Trans>
     </Admonition>
   )
-}
-
-export function ActivityContentCard({
-  content,
-  recommenders,
-  enableAuthorBylineFallback = false,
-}: {
-  content: AtmosphereContent
-  /** Shown in an article's social proof. */
-  recommenders?: DocumentRecommenders
-  /** For recommended items: articles without a publication show their author. */
-  enableAuthorBylineFallback?: boolean
-}) {
-  const logPress = useLogContentPress()
-  const sendFeedback = useAtmosphereFeedback()
-  const onPress = () => {
-    logPress()
-    sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
-  }
-  const onShare = () => sendFeedback?.('app.bsky.feed.defs#interactionShare')
-  switch (content.type) {
-    case 'article':
-      return (
-        <Document
-          view={content.view}
-          recommenders={recommenders}
-          enableAuthorBylineFallback={enableAuthorBylineFallback}
-          onPressCallback={onPress}
-          onShareCallback={onShare}
-        />
-      )
-    case 'publication':
-      return (
-        <PublicationCard
-          view={content.view}
-          onPressCallback={onPress}
-          onShareCallback={onShare}
-        />
-      )
-    case 'gallery':
-      return <PhotoCard view={content.view} onPressCallback={onPress} />
-    // Livestreams only show in the live now row, never as activity.
-    case 'livestream':
-      return null
-  }
 }

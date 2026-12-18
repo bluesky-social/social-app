@@ -1,5 +1,6 @@
 import {View} from 'react-native'
 
+import {ActivityContentCard} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentCard'
 import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider'
 import {MoreRow} from '#/screens/Atmosphere/ActivityTab/components/MoreRow'
 import {HEADER_GAP} from '#/screens/Atmosphere/ActivityTab/const'
@@ -7,15 +8,7 @@ import {type ActivityGroupLayout} from '#/screens/Atmosphere/ActivityTab/data/gr
 import {getActivityCardMetric} from '#/screens/Atmosphere/ActivityTab/data/metrics'
 import {type ActivityCardRow} from '#/screens/Atmosphere/ActivityTab/data/rows'
 import {atoms as a} from '#/alf'
-import {type AtmosphereContent} from '#/components/atmosphere/content'
-import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
-import {
-  AtmosphereContentItem,
-  useLogContentPress,
-} from '#/components/atmosphere/metrics/context'
-import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {Document} from '#/components/atmosphere/standardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/standardSite/PublicationCard'
+import {AtmosphereContentItem} from '#/components/atmosphere/metrics/context'
 
 /**
  * The rest of an actor group, below its lead card: compact cards, then a row
@@ -42,7 +35,7 @@ export function ActivityGroupList({
         <ActivityContentHider key={item.uri} moderation={item.moderation}>
           <AtmosphereContentItem
             item={getActivityCardMetric(row, item.content, position, i + 1)}>
-            <ActivityContentCompactCard content={item.content} />
+            <ActivityContentCard variant="compact" content={item.content} />
           </AtmosphereContentItem>
         </ActivityContentHider>
       ))}
@@ -56,46 +49,4 @@ export function ActivityGroupList({
       )}
     </View>
   )
-}
-
-/** A compact card for each kind of content that has one. */
-function ActivityContentCompactCard({content}: {content: AtmosphereContent}) {
-  const logPress = useLogContentPress()
-  const sendFeedback = useAtmosphereFeedback()
-  const onPress = () => {
-    logPress()
-    sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
-  }
-  const onShare = () => sendFeedback?.('app.bsky.feed.defs#interactionShare')
-  switch (content.type) {
-    case 'article':
-      return (
-        <Document
-          variant="compact"
-          view={content.view}
-          onPressCallback={onPress}
-          onShareCallback={onShare}
-        />
-      )
-    case 'publication':
-      return (
-        <PublicationCard
-          variant="compact"
-          view={content.view}
-          onPressCallback={onPress}
-          onShareCallback={onShare}
-        />
-      )
-    case 'gallery':
-      return (
-        <PhotoCard
-          variant="compact"
-          view={content.view}
-          onPressCallback={onPress}
-        />
-      )
-    // Livestreams only show in the live now row.
-    case 'livestream':
-      return null
-  }
 }

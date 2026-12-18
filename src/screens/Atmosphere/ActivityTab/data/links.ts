@@ -16,7 +16,14 @@ function toList(uris: string[]) {
   return uris.slice(0, MAX_ACTIVITY_LIST_URIS).join(',')
 }
 
-/** The URIs from an activity list link, dropping any that aren't valid. */
+/**
+ * The URIs from an activity list link, dropping any that aren't valid. A
+ * malformed link, e.g. a stray `%`, has none.
+ */
 export function parseActivityListUris(uris: string) {
-  return decodeURIComponent(uris).split(',').filter(isValidAtUri)
+  try {
+    return decodeURIComponent(uris).split(',').filter(isValidAtUri)
+  } catch {
+    return []
+  }
 }

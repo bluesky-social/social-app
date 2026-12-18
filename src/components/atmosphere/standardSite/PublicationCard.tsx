@@ -411,7 +411,6 @@ function PublicationMenu({
 
   return (
     <AtmosphereCardMenu
-      inline
       variant="ghost"
       type="publication"
       item={view}

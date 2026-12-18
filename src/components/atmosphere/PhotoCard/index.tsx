@@ -160,7 +160,6 @@ export function PhotoCard({
           <View style={[a.ml_auto, a.flex_row, a.align_center, a.gap_sm]}>
             <ActionRowAppName providerId={view.providerId} />
             <AtmosphereCardMenu
-              inline
               variant="ghost"
               type="photo"
               item={view}

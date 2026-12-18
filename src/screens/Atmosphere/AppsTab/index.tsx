@@ -14,6 +14,7 @@ import {sortByKnownFollowers} from '#/screens/Atmosphere/AppsTab/sortApps'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
+  useAtmosphereFeaturedAppsQuery,
 } from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {TabPills} from '#/screens/Notifications/components/TabPills'
@@ -47,6 +48,7 @@ export function AtmosphereAppsTab({
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
   const {t: l} = useLingui()
   const {data, isError, isPending, refetch} = useAtmosphereAppsQuery()
+  const {refetch: refetchFeatured} = useAtmosphereFeaturedAppsQuery()
   const [selectedKey, setSelectedKey] = useState('all')
   const [isRefreshing, setIsRefreshing] = useState(false)
   const ax = useAnalytics()
@@ -79,11 +81,16 @@ export function AtmosphereAppsTab({
     if (selectedIndex === -1) setSelectedKey('all')
   }, [selectedIndex, dragProgress])
 
+  /** For you's featured section has its own query, so refresh it too. */
+  function refetchAll() {
+    return Promise.all([refetch(), refetchFeatured()])
+  }
+
   async function onRefresh() {
     metrics.logRefresh()
     setIsRefreshing(true)
     try {
-      await refetch()
+      await refetchAll()
     } finally {
       setIsRefreshing(false)
     }
@@ -98,7 +105,7 @@ export function AtmosphereAppsTab({
         scrollRef.current?.scrollTo({y: 0, animated: true})
       }
       metrics.logRefresh()
-      void refetch()
+      void refetchAll()
     },
   }))
 

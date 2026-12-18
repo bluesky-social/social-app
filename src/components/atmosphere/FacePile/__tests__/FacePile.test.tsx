@@ -2,7 +2,7 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {render, screen} from '@testing-library/react-native'
 
-import * as ActionButton from '#/components/atmosphere/ActionButton'
+import {FacePile} from '#/components/atmosphere/FacePile'
 import {type app} from '#/lexicons'
 
 jest.mock('react-native-reanimated', () => ({useReducedMotion: () => false}))
@@ -31,14 +31,12 @@ i18n.loadAndActivate({locale: 'en', messages: {}})
 function renderPile(count?: number) {
   render(
     <I18nProvider i18n={i18n}>
-      <ActionButton.Root label="Recommend">
-        <ActionButton.FacePile profiles={profiles} count={count} />
-      </ActionButton.Root>
+      <FacePile profiles={profiles} count={count} />
     </I18nProvider>,
   )
 }
 
-describe('ActionButton.FacePile', () => {
+describe('FacePile', () => {
   it('shows every face when they are everyone', () => {
     renderPile()
     expect(screen.getByText('did:plc:c')).toBeTruthy()

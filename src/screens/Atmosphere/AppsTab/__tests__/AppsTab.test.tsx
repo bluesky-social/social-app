@@ -60,8 +60,10 @@ jest.mock('#/screens/Atmosphere/AppsTab/AppsForYou', () => {
   }
 })
 
+const mockRefetchFeatured = jest.fn()
 jest.mock('#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery', () => ({
   useAtmosphereAppsQuery: jest.fn(),
+  useAtmosphereFeaturedAppsQuery: () => ({refetch: mockRefetchFeatured}),
 }))
 
 jest.mock('#/components/Layout', () => {
@@ -380,6 +382,7 @@ describe('AtmosphereAppsTab', () => {
       void getRefreshControlProps().onRefresh?.()
     })
     expect(refetch).toHaveBeenCalledTimes(1)
+    expect(mockRefetchFeatured).toHaveBeenCalledTimes(1)
     expect(getRefreshControlProps().refreshing).toBe(true)
 
     await act(async () => {

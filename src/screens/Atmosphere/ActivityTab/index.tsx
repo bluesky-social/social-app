@@ -9,11 +9,9 @@ import {truncateAndInvalidate} from '#/state/queries/util'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {List, type ListMethods} from '#/view/com/util/List'
 import {LoadLatestBtn} from '#/view/com/util/load-latest/LoadLatestBtn'
+import {ActivityContentCard} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentCard'
 import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider'
-import {
-  ActivityContentCard,
-  ActivityRow,
-} from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
+import {ActivityRow} from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
 import {FeaturedAppsInterstitial} from '#/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial'
 import {FeedHint} from '#/screens/Atmosphere/ActivityTab/components/FeedHint'
 import {LiveNowRow} from '#/screens/Atmosphere/ActivityTab/components/LiveNowRow'

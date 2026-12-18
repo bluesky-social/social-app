@@ -295,7 +295,6 @@ function DocumentMenu({
 
   return (
     <AtmosphereCardMenu
-      inline
       type="article"
       item={view}
       reportableTypes={[site.standard.document.$type]}

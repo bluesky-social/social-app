@@ -70,5 +70,6 @@ describe('activity list links', () => {
     expect(
       parseActivityListUris(encodeURIComponent(`${uris[0]},nope,`)),
     ).toEqual([uris[0]])
+    expect(parseActivityListUris('%E0%A4%A')).toEqual([])
   })
 })

@@ -76,9 +76,12 @@ jest.mock('#/screens/Atmosphere/ActivityTab/components/ActivityHeader', () => ({
 }))
 jest.mock('#/screens/Atmosphere/ActivityTab/components/ActivityRow', () => ({
   ActivityRow: () => null,
-  ActivityContentCard: () => null,
   ActivityWarning: () => null,
 }))
+jest.mock(
+  '#/screens/Atmosphere/ActivityTab/components/ActivityContentCard',
+  () => ({ActivityContentCard: () => null}),
+)
 jest.mock('#/screens/Atmosphere/ActivityList/useActivityListQuery', () => ({
   useActivityListQuery: () => ({data: {pages: [mockData]}}),
 }))
