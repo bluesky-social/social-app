@@ -275,6 +275,13 @@ export function useListVirtualizer({
   const recompute = useCallback(() => {
     const marker = markerRef.current
     if (!enabledRef.current || !marker || isHidden(marker)) return
+    /*
+     * Entering fullscreen resizes the viewport and can reflow the page behind
+     * it. Moving the window then could unmount the row holding the fullscreen
+     * element (a video), which exits fullscreen. The fullscreenchange
+     * listener below recomputes on the way out.
+     */
+    if (document.fullscreenElement) return
     if (manualAnchoringRef.current === undefined) {
       manualAnchoringRef.current = !hasNativeScrollAnchoring(marker)
     }
@@ -461,10 +468,12 @@ export function useListVirtualizer({
     const target = scrollRootRef?.current ?? window
     target.addEventListener('scroll', scheduleRecompute, {passive: true})
     window.addEventListener('resize', scheduleRecompute)
+    document.addEventListener('fullscreenchange', scheduleRecompute)
     scheduleRecompute()
     return () => {
       target.removeEventListener('scroll', scheduleRecompute)
       window.removeEventListener('resize', scheduleRecompute)
+      document.removeEventListener('fullscreenchange', scheduleRecompute)
     }
   }, [enabled, isActive, scheduleRecompute, scrollRootRef])
 
