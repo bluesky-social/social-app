@@ -23,6 +23,7 @@ import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {LikesStat} from '#/screens/PostThread/components/LikesStat'
+import {PostTopicCard} from '#/screens/PostThread/components/PostTopicCard'
 import {PostViewCount} from '#/screens/PostThread/components/PostViewCount'
 import {ThreadItemAnchorFollowButton} from '#/screens/PostThread/components/ThreadItemAnchorFollowButton'
 import {
@@ -402,6 +403,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 </View>
               )}
             </ContentHider>
+            {topic && <PostTopicCard topic={topic} />}
             <ExpandedPostDetails
               post={item.value.post}
               editedAt={post.editedAt}

@@ -38,6 +38,10 @@ import {SubtleHover} from '#/components/SubtleHover'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
+const POST_LEFT_PADDING = 10
+const AVATAR_LEFT_PADDING = 8
+export const POST_AVATAR_INSET = POST_LEFT_PADDING + AVATAR_LEFT_PADDING
+
 export function Post({
   post,
   showReplyLine,
@@ -280,7 +284,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     paddingRight: 15,
     paddingBottom: 5,
-    paddingLeft: 10,
+    paddingLeft: POST_LEFT_PADDING,
     cursor: 'pointer',
   },
   layout: {
@@ -288,7 +292,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   layoutAvi: {
-    paddingLeft: 8,
+    paddingLeft: AVATAR_LEFT_PADDING,
   },
   layoutContent: {
     flex: 1,

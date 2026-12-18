@@ -1,0 +1,295 @@
+import {useState} from 'react'
+import {View} from 'react-native'
+import {plural} from '@lingui/core/macro'
+import {useLingui} from '@lingui/react/macro'
+import {type NativeStackScreenProps} from '@react-navigation/native-stack'
+import {useQueryClient} from '@tanstack/react-query'
+
+import {HITSLOP_10} from '#/lib/constants'
+import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
+import {makeTopicLink} from '#/lib/routes/links'
+import {type CommonNavigatorParams} from '#/lib/routes/types'
+import {shareUrl} from '#/lib/sharing'
+import {useProfileQuery} from '#/state/queries/profile'
+import {
+  searchPostsV2QueryKey,
+  useSearchPostsV2Query,
+} from '#/state/queries/search-posts-v2'
+import {useSession} from '#/state/session'
+import {useRecentTopic} from '#/view/com/composer/topics/recentTopics'
+import {POST_AVATAR_INSET} from '#/view/com/post/Post'
+import {FAB} from '#/view/com/util/fab/FAB'
+import {formatCount} from '#/view/com/util/numeric/format'
+import {UserAvatar} from '#/view/com/util/UserAvatar'
+import {NotFoundScreen} from '#/view/screens/NotFound'
+import {atoms as a, useTheme, web} from '#/alf'
+import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import * as Dialog from '#/components/Dialog'
+import {
+  ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon,
+  ArrowShareRight_Stroke2_Corner2_Rounded as ShareArrowIcon,
+} from '#/components/icons/Arrow'
+import {EditBig_Stroke2_Corner2_Rounded as EditIcon} from '#/components/icons/EditBig'
+import {TinyChevronBottom_Stroke2_Corner0_Rounded as SortChevronIcon} from '#/components/icons/TinyChevronBottom'
+import * as Layout from '#/components/Layout'
+import * as Menu from '#/components/Menu'
+import {TopicPostList} from '#/components/Post/TopicPostList'
+import {Pressable} from '#/components/Pressable'
+import {H2, Text} from '#/components/Typography'
+import {Features, useAnalytics} from '#/analytics'
+import {app} from '#/lexicons'
+
+export default function TopicFeedScreen({
+  route,
+}: NativeStackScreenProps<CommonNavigatorParams, 'TopicFeed'>) {
+  const {t: l} = useLingui()
+  const ax = useAnalytics()
+  const topic = route.params?.topic
+
+  if (!ax.features.enabled(Features.TopicsEnable)) {
+    return <NotFoundScreen />
+  }
+
+  if (topic && app.bsky.feed.post.topic.matches({value: topic})) {
+    return <TopicFeed key={topic} topic={topic} />
+  }
+
+  return (
+    <Layout.Screen>
+      <Layout.Center>
+        <Layout.Header.Outer>
+          <Layout.Header.BackButton />
+          <Layout.Header.Content>
+            <Layout.Header.TitleText>{l`Topic`}</Layout.Header.TitleText>
+          </Layout.Header.Content>
+        </Layout.Header.Outer>
+        <Text style={a.p_lg}>{l`This topic is unavailable.`}</Text>
+      </Layout.Center>
+    </Layout.Screen>
+  )
+}
+
+function TopicFeed({topic}: {topic: string}) {
+  const {t: l, i18n} = useLingui()
+  const t = useTheme()
+  const {currentAccount} = useSession()
+  const {data: profile} = useProfileQuery({did: currentAccount?.did})
+  const {openComposer} = useOpenComposer()
+  const queryClient = useQueryClient()
+  const [sort, setSort] = useState<'top' | 'latest'>('top')
+  const aboutControl = Dialog.useDialogControl()
+  const results = useSearchPostsV2Query({query: '', topic, sort, enabled: true})
+  const topicInfo = useRecentTopic(topic)
+  const totalCount = topicInfo?.postCount
+  const recentCount = topicInfo?.postCountWindow
+  const composeLabel = l`Post about ${topic}`
+  const topLabel = l`Top`
+  const latestLabel = l`Latest`
+  const sortLabel = sort === 'top' ? topLabel : latestLabel
+  const sortButtonLabel = l`Sort topic posts: ${sortLabel}`
+
+  const onShare = () => {
+    void shareUrl(new URL(makeTopicLink(topic), 'https://bsky.app').toString())
+  }
+
+  const onCompose = () => {
+    openComposer({
+      topic: {value: topic},
+      onPostSuccess: () => {
+        void queryClient.invalidateQueries({
+          queryKey: searchPostsV2QueryKey({query: '', sort, topic}),
+        })
+      },
+    })
+  }
+
+  return (
+    <Layout.Screen>
+      <Layout.Center style={a.z_10}>
+        <Layout.Header.Outer>
+          <Layout.Header.BackButton />
+          <Layout.Header.Content align="left">
+            <Pressable
+              testID="topicAboutButton"
+              accessibilityRole="button"
+              accessibilityLabel={l`About ${topic}`}
+              accessibilityHint={l`Explains what topic feeds are`}
+              style={[a.self_start, a.max_w_full]}
+              onPress={() => aboutControl.open()}>
+              <Layout.Header.TitleText>{topic}</Layout.Header.TitleText>
+            </Pressable>
+            {recentCount !== undefined && recentCount > 0 ? (
+              <Layout.Header.SubtitleText>
+                {plural(recentCount, {
+                  one: '# recent post',
+                  other: `${formatCount(i18n, recentCount)} recent posts`,
+                })}
+              </Layout.Header.SubtitleText>
+            ) : totalCount !== undefined ? (
+              <Layout.Header.SubtitleText>
+                {plural(totalCount, {
+                  one: '# post',
+                  other: `${formatCount(i18n, totalCount)} posts`,
+                })}
+              </Layout.Header.SubtitleText>
+            ) : null}
+          </Layout.Header.Content>
+          <Layout.Header.Slot>
+            <Button
+              label={l`Share topic`}
+              size="small"
+              variant="ghost"
+              color="secondary"
+              shape="round"
+              hitSlop={HITSLOP_10}
+              onPress={onShare}>
+              <ButtonIcon icon={ShareArrowIcon} size="md" />
+            </Button>
+          </Layout.Header.Slot>
+          <View style={a.z_50}>
+            <Menu.Root>
+              <Menu.Trigger label={sortButtonLabel}>
+                {({props, control}) => (
+                  <Button
+                    testID="topicSortButton"
+                    label={sortButtonLabel}
+                    size="small"
+                    variant="ghost"
+                    color="secondary"
+                    style={[a.px_sm, control.isOpen && t.atoms.bg_contrast_50]}
+                    {...props}>
+                    <ButtonText>{sortLabel}</ButtonText>
+                    <SortChevronIcon
+                      aria-hidden
+                      size="2xs"
+                      fill={t.atoms.text_contrast_high.color}
+                    />
+                  </Button>
+                )}
+              </Menu.Trigger>
+              <Menu.Outer>
+                <Menu.Group>
+                  <Menu.Item
+                    label={topLabel}
+                    accessibilityState={{selected: sort === 'top'}}
+                    onPress={() => setSort('top')}>
+                    <Menu.ItemText>{topLabel}</Menu.ItemText>
+                    <Menu.ItemRadio selected={sort === 'top'} />
+                  </Menu.Item>
+                  <Menu.Item
+                    label={latestLabel}
+                    accessibilityState={{selected: sort === 'latest'}}
+                    onPress={() => setSort('latest')}>
+                    <Menu.ItemText>{latestLabel}</Menu.ItemText>
+                    <Menu.ItemRadio selected={sort === 'latest'} />
+                  </Menu.Item>
+                </Menu.Group>
+              </Menu.Outer>
+            </Menu.Root>
+          </View>
+        </Layout.Header.Outer>
+        {currentAccount && (
+          <Pressable
+            testID="topicComposePrompt"
+            accessibilityRole="button"
+            accessibilityLabel={composeLabel}
+            accessibilityHint={undefined}
+            style={({pressed, hovered}) => [
+              a.flex_row,
+              a.align_center,
+              a.w_full,
+              a.pr_md,
+              a.py_sm,
+              a.border_b,
+              t.atoms.border_contrast_low,
+              pressed || hovered ? t.atoms.bg_contrast_50 : t.atoms.bg,
+              {columnGap: 10, paddingLeft: POST_AVATAR_INSET},
+            ]}
+            onPress={onCompose}>
+            <UserAvatar
+              size={42}
+              avatar={profile?.avatar}
+              type={profile?.associated?.labeler ? 'labeler' : 'user'}
+            />
+            <Text
+              numberOfLines={1}
+              style={[a.flex_shrink, a.text_md, t.atoms.text_contrast_low]}>
+              {l`Post to this topic`}
+            </Text>
+          </Pressable>
+        )}
+      </Layout.Center>
+      <View style={a.flex_1}>
+        <TopicPostList key={sort} results={results} />
+      </View>
+      {currentAccount && (
+        <FAB
+          testID="topicComposeFAB"
+          onPress={onCompose}
+          icon={<EditIcon size="lg" fill={t.palette.white} />}
+          accessibilityRole="button"
+          accessibilityLabel={composeLabel}
+          accessibilityHint=""
+        />
+      )}
+      <Dialog.Outer
+        control={aboutControl}
+        nativeOptions={{preventExpansion: true}}>
+        <Dialog.Handle />
+        <Dialog.ScrollableInner
+          label={l`About ${topic}`}
+          style={web({maxWidth: 400})}>
+          <View style={a.gap_xl}>
+            <H2
+              accessibilityRole="header"
+              style={[
+                a.text_2xl,
+                a.font_semi_bold,
+                a.leading_snug,
+                web(a.pr_4xl),
+              ]}>
+              {topic}
+            </H2>
+            <View style={[a.flex_row, a.gap_md]}>
+              <View
+                style={[
+                  a.align_center,
+                  a.justify_center,
+                  a.rounded_full,
+                  t.atoms.bg_contrast_50,
+                  {width: 36, height: 36},
+                ]}>
+                <ArrowCornerIcon
+                  aria-hidden
+                  width={18}
+                  fill={t.atoms.text.color}
+                />
+              </View>
+              <View style={[a.flex_1, a.gap_2xs]}>
+                <Text style={[a.text_md, a.font_semi_bold, a.leading_snug]}>
+                  {l`This is a topic feed`}
+                </Text>
+                <Text
+                  style={[
+                    a.text_sm,
+                    a.leading_snug,
+                    t.atoms.text_contrast_medium,
+                  ]}>
+                  {l`Topics bring together posts about the same subject, so you can follow a conversation without following everyone in it. When you post here, your post is added to this topic and shows its name.`}
+                </Text>
+              </View>
+            </View>
+            <Button
+              label={l`Got it`}
+              size="large"
+              color="primary"
+              onPress={() => aboutControl.close()}>
+              <ButtonText>{l`Got it`}</ButtonText>
+            </Button>
+          </View>
+          <Dialog.Close />
+        </Dialog.ScrollableInner>
+      </Dialog.Outer>
+    </Layout.Screen>
+  )
+}
