@@ -38,7 +38,7 @@ module.exports = function withAndroidEarlyReactHostStartPlugin(config) {
           'ReactHost is started early.',
       )
     }
-    if (contents.includes('reactHost.start()')) {
+    if (contents.includes(start)) {
       return config
     }
     const missingImports = imports.filter(i => !contents.includes(i))
