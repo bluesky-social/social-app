@@ -275,6 +275,7 @@ export function AppFeaturedCard({
                 profile={app.profile}
                 size="md"
                 color={subtleColor}
+                borderColor={base}
               />
             </View>
           </View>

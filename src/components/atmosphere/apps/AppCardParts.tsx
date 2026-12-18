@@ -59,11 +59,14 @@ export function AppFollowers({
   profile,
   size = 'md',
   color,
+  borderColor,
 }: {
   profile?: app.bsky.actor.defs.ProfileViewDetailed
   size?: 'sm' | 'md'
   /** The count's color, e.g. on a colored card. */
   color?: string
+  /** Rings each face, e.g. in a colored card's color. */
+  borderColor?: string
 }) {
   const t = useTheme()
   const followers = profile?.viewer?.knownFollowers?.followers ?? []
@@ -72,7 +75,11 @@ export function AppFollowers({
   return (
     <View style={[a.flex_row, a.align_center, a.gap_sm]}>
       {followers.length > 0 ? (
-        <AvatarStack profiles={followers.slice(0, 3)} size={18} />
+        <AvatarStack
+          profiles={followers.slice(0, 3)}
+          size={18}
+          backgroundColor={borderColor}
+        />
       ) : undefined}
       {profile?.followersCount != null ? (
         <Text

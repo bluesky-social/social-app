@@ -178,6 +178,7 @@ describe('AppFeaturedCard', () => {
           metric={metric}
           app={{
             ...app,
+            overlayColor: '#223344',
             profile: {
               ...app.profile!,
               followersCount,
@@ -190,6 +191,8 @@ describe('AppFeaturedCard', () => {
       expect(jest.mocked(AvatarStack).mock.lastCall?.[0]).toEqual({
         profiles: followers.slice(0, 3),
         size: 18,
+        // Ringed in the card's color.
+        backgroundColor: '#223344',
       })
       if (followersCount != null) {
         expect(screen.getByText('42 followers on Bluesky')).toBeTruthy()
