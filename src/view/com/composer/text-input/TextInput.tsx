@@ -39,6 +39,7 @@ interface Selection {
 
 export function TextInput({
   ref,
+  header,
   richtext,
   placeholder,
   hasRightPadding,
@@ -207,7 +208,10 @@ export function TextInput({
 
   return (
     <View style={[a.flex_1, a.pl_md, hasRightPadding && a.pr_4xl]}>
-      <TextInputWrapper onPaste={onPaste}>
+      {header}
+      <TextInputWrapper
+        onPaste={onPaste}
+        style={header ? a.flex_shrink : undefined}>
         <RNTextInput
           testID="composerTextInput"
           ref={textInput}
