@@ -79,6 +79,11 @@ describe('getSupportProvider', () => {
     ).toBe('INPRNT')
     expect(getSupportProvider('https://www.inprnt.com/browse/')).toBe(undefined)
     expect(getSupportProvider('https://throne.com/kat')?.name).toBe('Throne')
+    expect(getSupportProvider('https://fansend.co/kat')?.name).toBe('fansend')
+    expect(getSupportProvider('https://www.fansend.co/kat')?.name).toBe(
+      'fansend',
+    )
+    expect(getSupportProvider('https://www.fansend.co')).toBe(undefined)
   })
 
   it('recognizes Substack publications and profiles', () => {
