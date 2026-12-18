@@ -73,14 +73,16 @@ function useComposeTextStyle(styles: TextStyle[]): TextProps['style'] {
  */
 export function AlertOutlet() {
   const materialTheme = useMaterialTheme()
-  // Matches `Prompt`'s title, description and button text.
+  // Material 3's headlineSmall, bodyMedium and labelLarge, in our font.
   const titleStyle = useComposeTextStyle([
-    a.text_2xl,
-    a.font_semi_bold,
-    a.leading_snug,
+    {fontSize: 24, lineHeight: 32 / 24, fontWeight: '400'},
   ])
-  const messageStyle = useComposeTextStyle([a.text_md, a.leading_snug])
-  const buttonStyle = useComposeTextStyle([a.text_md, a.font_medium])
+  const messageStyle = useComposeTextStyle([
+    {fontSize: 14, lineHeight: 20 / 14, fontWeight: '400'},
+  ])
+  const buttonStyle = useComposeTextStyle([
+    {fontSize: 14, lineHeight: 20 / 14, fontWeight: '500'},
+  ])
   const current = useSyncExternalStore(subscribe, getCurrent)
 
   if (!current) return null
