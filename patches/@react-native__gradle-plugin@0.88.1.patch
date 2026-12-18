@@ -1,0 +1,24 @@
+diff --git a/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt b/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt
+index a4ff616157cbe7e7fee98894f28ca79ee17e2a2c..fb11a4f6b623601aaa030b5c1c7b1b1358bb7703 100644
+--- a/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt
++++ b/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt
+@@ -75,6 +75,7 @@ abstract class GenerateEntryPointTask : DefaultTask() {
+         import com.facebook.react.views.view.WindowUtilKt;
+         import com.facebook.react.soloader.OpenSourceMergedSoMapping;
+         import com.facebook.soloader.SoLoader;
++        import com.facebook.soloader.SystemLoadWrapperSoSource;
+ 
+         import java.io.IOException;
+ 
+@@ -89,6 +90,11 @@ abstract class GenerateEntryPointTask : DefaultTask() {
+           public static void loadReactNative(Context context) {
+             try {
+                SoLoader.init(context, OpenSourceMergedSoMapping.INSTANCE);
++               // Load libraries with one System.loadLibrary call each and let the dynamic linker resolve
++               // their dependencies, instead of SoLoader reading the ELF dependency lists in Java and
++               // loading every dependency through its own lookup. Libraries the class loader does not
++               // know fall through to SoLoader's own sources.
++               SoLoader.prependSoSource(new SystemLoadWrapperSoSource());
+             } catch (IOException error) {
+               throw new RuntimeException(error);
+             }
