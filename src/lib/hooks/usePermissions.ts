@@ -5,7 +5,18 @@ import {usePermissions as useMediaLibraryPermissions} from '#/lib/media/media-li
 import {Alert} from '#/view/com/util/Alert'
 import {IS_WEB} from '#/env'
 
+/*
+ * The composer requests photo and video access together, so without this a
+ * single denial would show the alert twice in a row.
+ */
+let isPermissionAlertOpen = false
+
 const openPermissionAlert = (perm: string) => {
+  if (isPermissionAlertOpen) return
+  isPermissionAlertOpen = true
+  const onClose = () => {
+    isPermissionAlertOpen = false
+  }
   Alert.alert(
     'Permission needed',
     `Bluesky does not have permission to access your ${perm}.`,
@@ -13,9 +24,17 @@ const openPermissionAlert = (perm: string) => {
       {
         text: 'Cancel',
         style: 'cancel',
+        onPress: onClose,
       },
-      {text: 'Open Settings', onPress: () => Linking.openSettings()},
+      {
+        text: 'Open Settings',
+        onPress: () => {
+          onClose()
+          void Linking.openSettings()
+        },
+      },
     ],
+    {onDismiss: onClose},
   )
 }
 

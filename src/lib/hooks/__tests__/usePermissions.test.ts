@@ -60,6 +60,13 @@ const cases = [
   },
 ]
 
+/** Presses Cancel on every alert shown, so the next test can show one. */
+function closeAlerts() {
+  for (const [, , buttons] of jest.mocked(Alert.alert).mock.calls) {
+    buttons?.find(button => button.style === 'cancel')?.onPress?.()
+  }
+}
+
 function mockPermission(
   mockHook: jest.Mock,
   current: Response | null,
@@ -73,6 +80,10 @@ function mockPermission(
 describe.each(cases)('$name permission', ({mockHook, request}) => {
   beforeEach(() => {
     jest.clearAllMocks()
+  })
+
+  afterEach(() => {
+    closeAlerts()
   })
 
   it.each([
@@ -117,5 +128,43 @@ describe.each(cases)('$name permission', ({mockHook, request}) => {
     await expect(request()).resolves.toBe(false)
     expect(requestPermission).not.toHaveBeenCalled()
     expect(Alert.alert).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('photo and video requested together', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+  })
+
+  afterEach(() => {
+    closeAlerts()
+  })
+
+  it('shows one alert when both are blocked', async () => {
+    mockPermission(
+      jest.mocked(useMediaLibraryPermissions),
+      undetermined,
+      blocked,
+    )
+    const photo = renderHook(() => usePhotoLibraryPermission()).result.current
+    const video = renderHook(() => useVideoLibraryPermission()).result.current
+
+    await expect(
+      Promise.all([
+        photo.requestPhotoAccessIfNeeded(),
+        video.requestVideoAccessIfNeeded(),
+      ]),
+    ).resolves.toEqual([false, false])
+    expect(Alert.alert).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the alert again once the first one is closed', async () => {
+    mockPermission(jest.mocked(useMediaLibraryPermissions), blocked, blocked)
+    const photo = renderHook(() => usePhotoLibraryPermission()).result.current
+
+    await photo.requestPhotoAccessIfNeeded()
+    closeAlerts()
+    await photo.requestPhotoAccessIfNeeded()
+    expect(Alert.alert).toHaveBeenCalledTimes(2)
   })
 })
