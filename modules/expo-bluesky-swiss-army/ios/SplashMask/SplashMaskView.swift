@@ -1,15 +1,21 @@
 import ExpoModulesCore
 import UIKit
 
-/// Draws the splash image with a butterfly-shaped hole in it, and on `playing`
-/// fades the hole in and zooms it until it uncovers the whole screen. Whatever
-/// is rendered underneath shows through the hole.
+/// Draws the splash image with a butterfly-shaped hole in it, over a solid
+/// fill. On `playing` it fades the hole in (showing the fill as a butterfly),
+/// holds, then zooms the hole until it uncovers the whole view while the fill
+/// fades out to reveal whatever is rendered underneath. Everything runs on one
+/// Core Animation timeline, so it keeps going while the JS and UI threads are
+/// busy mounting the app.
 ///
 /// The mask lives on a sublayer this view owns: React Native resets
 /// `layer.mask` on the view's own layer whenever it updates props.
 class SplashMaskView: ExpoView {
   private let onImageLoad = EventDispatcher()
+  private let onAnimationStart = EventDispatcher()
+  private let onAnimationEnd = EventDispatcher()
 
+  private let fillLayer = CALayer()
   private let imageLayer = CALayer()
   private let maskContainer = CALayer()
   private let holeLayer = CAShapeLayer()
@@ -24,18 +30,23 @@ class SplashMaskView: ExpoView {
       imageLayer.backgroundColor = backdropColor.cgColor
     }
   }
+  var fillColor: UIColor = .white {
+    didSet {
+      fillLayer.backgroundColor = fillColor.cgColor
+    }
+  }
   var logoOffsetY: Double = 0 {
     didSet {
       setNeedsLayout()
     }
   }
   var introDuration: Double = 200
+  var holdDuration: Double = 0
   var zoomDuration: Double = 300
-  var playing = false {
-    didSet {
-      playIfReady()
-    }
-  }
+  var zoomExponent: Double = 2
+  /// Read in `playIfReady`, which the module calls once all props of an update
+  /// are set, so the animation never starts with half-applied durations.
+  var playing = false
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -64,6 +75,8 @@ class SplashMaskView: ExpoView {
     maskContainer.transform = CATransform3DMakeScale(0.8, 0.8, 1)
 
     imageLayer.mask = maskContainer
+    fillLayer.backgroundColor = fillColor.cgColor
+    layer.addSublayer(fillLayer)
     layer.addSublayer(imageLayer)
   }
 
@@ -71,6 +84,7 @@ class SplashMaskView: ExpoView {
     super.layoutSubviews()
     CATransaction.begin()
     CATransaction.setDisableActions(true)
+    fillLayer.frame = bounds
     imageLayer.frame = bounds
     maskContainer.position = CGPoint(
       x: bounds.midX, y: bounds.midY + CGFloat(logoOffsetY))
@@ -113,7 +127,7 @@ class SplashMaskView: ExpoView {
     playIfReady()
   }
 
-  private func playIfReady() {
+  func playIfReady() {
     guard playing, !didPlay, isImageLoaded, bounds.width > 0 else {
       return
     }
@@ -121,30 +135,36 @@ class SplashMaskView: ExpoView {
 
     let cover = coverScale()
     let intro = introDuration / 1000
+    let hold = holdDuration / 1000
     let zoom = zoomDuration / 1000
-    let total = intro + zoom
+    let zoomStart = intro + hold
+    let total = zoomStart + zoom
 
-    var values: [CGFloat] = []
-    var keyTimes: [NSNumber] = []
+    var scales: [CGFloat] = []
+    var scaleTimes: [NSNumber] = []
     let introSteps = 12
     for i in 0...introSteps {
       let u = Double(i) / Double(introSteps)
       let eased = 1 - pow(1 - u, 3)
-      values.append(CGFloat(0.8 + 0.2 * eased))
-      keyTimes.append(NSNumber(value: u * intro / total))
+      scales.append(CGFloat(0.8 + 0.2 * eased))
+      scaleTimes.append(NSNumber(value: u * intro / total))
     }
-    // Log-space zoom under an ease-in, so it grows at an accelerating but
-    // even perceived rate rather than jumping to full size in a frame or two.
+    if hold > 0 {
+      scales.append(1)
+      scaleTimes.append(NSNumber(value: zoomStart / total))
+    }
+    // Log-space zoom under a power ease-in: the size grows exponentially and
+    // keeps accelerating, rather than jumping to full size in a frame or two.
     let zoomSteps = 40
     for i in 1...zoomSteps {
       let u = Double(i) / Double(zoomSteps)
-      values.append(CGFloat(pow(cover, u * u)))
-      keyTimes.append(NSNumber(value: (intro + u * zoom) / total))
+      scales.append(CGFloat(pow(cover, pow(u, zoomExponent))))
+      scaleTimes.append(NSNumber(value: (zoomStart + u * zoom) / total))
     }
 
     let scale = CAKeyframeAnimation(keyPath: "transform.scale")
-    scale.values = values
-    scale.keyTimes = keyTimes
+    scale.values = scales
+    scale.keyTimes = scaleTimes
     scale.duration = total
     scale.calculationMode = .linear
 
@@ -155,14 +175,34 @@ class SplashMaskView: ExpoView {
     plugFade.timingFunction = CAMediaTimingFunction(
       controlPoints: 0.33, 1, 0.68, 1)
 
+    // The hole is still small for the first half of the zoom.
+    let fillFade = CAKeyframeAnimation(keyPath: "opacity")
+    // Linear key times must run from exactly 0 to 1, or they're ignored.
+    fillFade.values = [1, 1, 0, 0]
+    fillFade.keyTimes = [
+      0,
+      NSNumber(value: (zoomStart + zoom * 0.5) / total),
+      NSNumber(value: (zoomStart + zoom * 0.95) / total),
+      1,
+    ]
+    fillFade.duration = total
+
     CATransaction.begin()
     CATransaction.setDisableActions(true)
+    // Also runs if the animations are removed early, e.g. on backgrounding.
+    CATransaction.setCompletionBlock { [weak self] in
+      self?.onAnimationEnd([:])
+    }
     maskContainer.transform = CATransform3DMakeScale(
       CGFloat(cover), CGFloat(cover), 1)
     plugLayer.opacity = 0
+    fillLayer.opacity = 0
     maskContainer.add(scale, forKey: "zoom")
     plugLayer.add(plugFade, forKey: "fade")
+    fillLayer.add(fillFade, forKey: "fade")
     CATransaction.commit()
+
+    onAnimationStart([:])
   }
 
   /// Smallest scale at which the butterfly covers the view. From the logo's

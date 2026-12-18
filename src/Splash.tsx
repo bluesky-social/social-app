@@ -31,8 +31,14 @@ const darkSplashImageUri = RNImage.resolveAssetSource(
 )!.uri
 
 const INTRO_MS = 200
-const ZOOM_MS = 350
+const HOLD_MS = 300
+const ZOOM_MS = 300
+const ZOOM_EXPONENT = 2.5
 const REDUCED_MOTION_FADE_MS = 300
+/**
+ * Unmounts the splash if the native animation never reports back.
+ */
+const FALLBACK_MS = 3000
 
 type Props = {
   isReady: boolean
@@ -40,19 +46,17 @@ type Props = {
 
 /**
  * The splash image sits on top of the app with a butterfly-shaped hole cut
- * out of it (see `SplashMaskView`). Under the hole is a plain fill, so the
- * butterfly first appears solid; as the hole grows to uncover the screen the
- * fill fades out to reveal the app inside the butterfly.
+ * out of it (see `SplashMaskView`). The hole first shows a plain fill, so the
+ * butterfly looks solid; as the hole grows to uncover the screen the fill
+ * fades out to reveal the app inside the butterfly.
  */
 export function Splash(props: React.PropsWithChildren<Props>) {
   'use no memo'
   const insets = useSafeAreaInsets()
   const {gtMobile} = useBreakpoints()
   const outroApp = useSharedValue(0)
-  const outroFill = useSharedValue(0)
   const outroLogotype = useSharedValue(0)
   const reducedMotionFade = useSharedValue(0)
-  const [isPlaying, setIsPlaying] = useState(false)
   const [isAnimationComplete, setIsAnimationComplete] = useState(false)
   const [isImageLoaded, setIsImageLoaded] = useState(false)
   const [isLayoutReady, setIsLayoutReady] = useState(false)
@@ -68,9 +72,6 @@ export function Splash(props: React.PropsWithChildren<Props>) {
   const colorScheme = useColorScheme()
   const isDarkMode = colorScheme === 'dark'
 
-  const fillAnimation = useAnimatedStyle(() => ({
-    opacity: 1 - outroFill.get(),
-  }))
   const logotypeAnimation = useAnimatedStyle(() => ({
     opacity: 1 - outroLogotype.get(),
   }))
@@ -86,7 +87,10 @@ export function Splash(props: React.PropsWithChildren<Props>) {
   const appAnimation = useAnimatedStyle(() => ({
     transform: [
       {
-        scale: gtMobile || reduceMotion ? 1 : 1.1 - 0.1 * outroApp.get(),
+        scale:
+          isAnimationComplete || gtMobile || reduceMotion
+            ? 1
+            : 1.1 - 0.1 * outroApp.get(),
       },
     ],
   }))
@@ -95,71 +99,54 @@ export function Splash(props: React.PropsWithChildren<Props>) {
   const onLayout = useCallback(() => setIsLayoutReady(true), [])
   const onImageLoad = useCallback(() => setIsImageLoaded(true), [])
 
+  /*
+   * The native view runs the timeline, and it starts in the same commit that
+   * mounts the app. Line up with it when it reports in rather than starting
+   * our own timers, which can be hundreds of ms early while JS is busy.
+   */
+  const onAnimationStart = () => {
+    const zoomStart = INTRO_MS + HOLD_MS
+    outroApp.set(
+      withDelay(
+        zoomStart,
+        withTiming(1, {duration: ZOOM_MS, easing: Easing.out(Easing.cubic)}),
+      ),
+    )
+    outroLogotype.set(
+      withDelay(zoomStart, withTiming(1, {duration: ZOOM_MS / 2})),
+    )
+  }
+
   useEffect(() => {
     if (!isReady) return
     SplashScreen.hideAsync()
       .then(() => {
-        if (reduceMotion) {
-          reducedMotionFade.set(
-            withTiming(
-              1,
-              {
-                duration: REDUCED_MOTION_FADE_MS,
-                // This branch only runs with Reduce Motion on, which would otherwise skip the fade.
-                reduceMotion: ReduceMotion.Never,
-              },
-              () => {
-                'worklet'
-                scheduleOnRN(onFinish)
-              },
-            ),
-          )
-          return
-        }
-
-        setIsPlaying(true)
-        outroApp.set(
-          withDelay(
-            INTRO_MS,
-            withTiming(1, {
-              duration: ZOOM_MS,
-              easing: Easing.out(Easing.cubic),
-            }),
-          ),
-        )
-        outroLogotype.set(
-          withDelay(INTRO_MS, withTiming(1, {duration: ZOOM_MS / 2})),
-        )
-        // The hole is still small for the first part of the ease-in zoom.
-        outroFill.set(
-          withDelay(
-            INTRO_MS + ZOOM_MS * 0.4,
-            withTiming(1, {duration: ZOOM_MS * 0.6}, () => {
+        if (!reduceMotion) return
+        reducedMotionFade.set(
+          withTiming(
+            1,
+            {
+              duration: REDUCED_MOTION_FADE_MS,
+              // This branch only runs with Reduce Motion on, which would otherwise skip the fade.
+              reduceMotion: ReduceMotion.Never,
+            },
+            () => {
               'worklet'
               scheduleOnRN(onFinish)
-            }),
+            },
           ),
         )
       })
       .catch(() => {})
-  }, [
-    isReady,
-    reduceMotion,
-    onFinish,
-    outroApp,
-    outroFill,
-    outroLogotype,
-    reducedMotionFade,
-  ])
+    const timeout = setTimeout(onFinish, FALLBACK_MS)
+    return () => clearTimeout(timeout)
+  }, [isReady, reduceMotion, onFinish, reducedMotionFade])
 
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled()
       .then(setReduceMotion)
       .catch(() => setReduceMotion(false))
   }, [])
-
-  // special off-spec color for dark mode
-  const fillColor = isDarkMode ? '#0F1824' : '#fff'
 
   return (
     <View style={{flex: 1}} onLayout={onLayout}>
@@ -171,24 +158,21 @@ export function Splash(props: React.PropsWithChildren<Props>) {
 
       {!isAnimationComplete && (
         <Animated.View style={[a.absolute, a.inset_0, splashAnimation]}>
-          <Animated.View
-            style={[
-              a.absolute,
-              a.inset_0,
-              {backgroundColor: fillColor},
-              fillAnimation,
-            ]}
-          />
-
           <SplashMaskView
             source={isDarkMode ? darkSplashImageUri : splashImageUri}
             // The splash PNGs contain partially transparent pixels.
             backdropColor={isDarkMode ? '#002861' : '#006AFF'}
+            // special off-spec color for dark mode
+            fillColor={isDarkMode ? '#0F1824' : '#fff'}
             logoOffsetY={-(insets.top / 2)}
             introDuration={INTRO_MS}
+            holdDuration={HOLD_MS}
             zoomDuration={ZOOM_MS}
-            playing={isPlaying}
+            zoomExponent={ZOOM_EXPONENT}
+            playing={isReady && reduceMotion === false}
             onImageLoad={onImageLoad}
+            onAnimationStart={onAnimationStart}
+            onAnimationEnd={onFinish}
             style={[a.absolute, a.inset_0]}
           />
 
