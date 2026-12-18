@@ -177,6 +177,8 @@ export function PollCard({
             size="tiny"
             variant="ghost"
             color="secondary"
+            // Cancels the label's padding, so it lines up with the card's edge
+            style={{marginHorizontal: -10}}
             onPress={() => closePromptControl.open()}>
             <ButtonText>
               <Trans>Close poll</Trans>

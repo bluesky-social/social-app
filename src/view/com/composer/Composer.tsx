@@ -149,9 +149,11 @@ import {PollButton} from '#/features/polls/PollButton'
 import {PollEditor} from '#/features/polls/PollEditor'
 import {
   hasPollContent,
+  hasPollEndPassed,
   hasVisibleText,
   isPollValid,
 } from '#/features/polls/state'
+import {useHasPollEndPassed} from '#/features/polls/useHasPollEndPassed'
 import {app, chat} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -1052,9 +1054,13 @@ export const ComposePost = ({
       !bsky.isType(chat.bsky.group.defs.joinLinkPreviewView, q.data.view),
   )
 
+  // Only a thread's first post can have a poll
+  const hasPollEnded = useHasPollEndPassed(thread.posts[0].poll?.end)
+
   const canPost =
     !missingAltError &&
     !hasUnavailableChatInvite &&
+    !hasPollEnded &&
     thread.posts.some(post => !isEmptyPost(post)) &&
     thread.posts.every(
       post =>
@@ -1106,8 +1112,16 @@ export const ComposePost = ({
     if (!canPost) {
       return
     }
-
     const {type: emptyType, filteredThread} = getFilteredThread()
+
+    // The poll's end time may have passed since the last render
+    if (
+      filteredThread.posts.some(
+        post => post.poll && hasPollEndPassed(post.poll.end),
+      )
+    ) {
+      return
+    }
 
     const pollMissingQuestion = filteredThread.posts.find(
       post => post.poll && !hasVisibleText(post.richtext.text),
@@ -1934,6 +1948,7 @@ let ComposerPost = memo(function ComposerPost({
           onReorderOptions={optionIds =>
             dispatchPost({type: 'poll_reorder_options', optionIds})
           }
+          onChangeEnd={end => dispatchPost({type: 'poll_set_end', end})}
           onRemove={() => dispatchPost({type: 'poll_remove'})}
           onFocus={() => dispatch({type: 'focus_post', postId: post.id})}
         />

@@ -13,3 +13,12 @@ export function toLocalMidnight(date: Date | string): Date {
   const [year, month, day] = toSimpleDateString(date).split('-').map(Number)
   return new Date(year, month - 1, day)
 }
+
+/**
+ * SwiftUI only accepts identifiers from `Locale.availableIdentifiers`, which
+ * use underscores (`pt_BR`) rather than BCP 47 hyphens (`pt-BR`). Unknown
+ * identifiers make the picker fall back to the system locale.
+ */
+export function toAppleLocale(locale: string): string {
+  return locale.replace(/-/g, '_')
+}
