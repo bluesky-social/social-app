@@ -28,6 +28,11 @@ if (values.report) {
   }
 }
 
+// Lets CI tell a finished run apart from a crash before the report was written
+if (process.env.GITHUB_OUTPUT) {
+  await fs.appendFile(process.env.GITHUB_OUTPUT, 'completed=true\n')
+}
+
 console.log(
   `\n${errors.length} errors, ${warnings.length} warnings that don’t break display` +
     ` (${ignored} missing or superfluous translations not shown, see \`pnpm intl:lint:full\`)`,

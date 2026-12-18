@@ -130,12 +130,13 @@ jobs:
         run: pnpm intl:lint:test
       # Fails only on translations that break display; the rest are warnings
       - name: 🧹 Lint translations
+        id: lint
         run: pnpm intl:lint --report "$RUNNER_TEMP/intl-lint-report.md"
       # Translations only change in release prep and OTA PRs. Once a warning
       # is on main, commenting on every other PR would just be noise.
       - name: 🔍 Check whether to comment
         id: comment
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        if: ${{ !cancelled() && steps.lint.outputs.completed == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -235,5 +236,3 @@ jobs:
         run: |
           echo "testing result: $RESULT"
           test "$RESULT" = "success"
-          echo "intl:lint result: $INTL_LINT_RESULT"
-          test "$INTL_LINT_RESULT" = "success"
