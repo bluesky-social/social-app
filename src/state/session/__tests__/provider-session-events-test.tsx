@@ -24,6 +24,7 @@ const mockPersisted: {session: Schema['session']; latest: Schema['session']} = {
  * exists to catch.
  */
 const mockPersistedListeners: ((value: Schema['session']) => void)[] = []
+const mockWrites: Schema['session'][] = []
 jest.mock('#/state/persisted', () => {
   const {
     defaults,
@@ -38,7 +39,23 @@ jest.mock('#/state/persisted', () => {
       key === 'session'
         ? mockPersisted.latest
         : defaults[key as keyof typeof defaults],
-    write: () => Promise.resolve(),
+    /* a write lands in storage and this tab's view at once, as on web */
+    write: (key: string, value: Schema['session']) => {
+      if (key === 'session') {
+        mockPersisted.session = value
+        mockPersisted.latest = value
+        mockWrites.push(value)
+      }
+      return Promise.resolve()
+    },
+    /* a differing `latest` stands in for another tab's unhandled write */
+    syncFromStorage: () => {
+      if (mockPersisted.latest === mockPersisted.session) return
+      mockPersisted.session = mockPersisted.latest
+      mockPersistedListeners[mockPersistedListeners.length - 1]?.(
+        mockPersisted.latest,
+      )
+    },
     onUpdate: (_key: string, cb: (value: Schema['session']) => void) => {
       mockPersistedListeners.push(cb)
       return () => {}
@@ -274,8 +291,9 @@ function makeDidDoc(pdsUrl: string): SessionData['didDoc'] {
 
 beforeEach(() => {
   mockPersisted.session = {accounts: [], currentAccount: undefined}
-  mockPersisted.latest = {accounts: [], currentAccount: undefined}
+  mockPersisted.latest = mockPersisted.session
   mockPersistedListeners.length = 0
+  mockWrites.length = 0
   mockRebuilds.length = 0
   mockLogin.mockReset()
   mockResume.mockReset()
@@ -555,5 +573,134 @@ describe('cross-tab sync', () => {
     /* the superseded resume disposed its bundle rather than signing back in */
     expect(mockDisposeBundle).toHaveBeenCalledWith(resumedBundle)
     expect(mockRebuilds.length).toBe(0)
+  })
+})
+
+/*
+ * Every persisting dispatch writes this tab's whole account list over storage.
+ * A frozen or busy tab that has not handled another tab's write yet must not
+ * overwrite it with stale tokens (APP-4365).
+ */
+describe('stale-tab persist guard', () => {
+  function wroteRefreshJwt(refreshJwt: string) {
+    return mockWrites.some(w =>
+      w.accounts.some(a => a.refreshJwt === refreshJwt),
+    )
+  }
+
+  it('drops a refresh that lands after an unhandled cross-tab logout', async () => {
+    const account = makeAccount()
+    const bundle = makeBundle(account)
+    const {onSessionChange, hasSession, currentAccount} = await renderLoggedIn(
+      account,
+      bundle,
+    )
+
+    /* another tab logged out; this tab has not handled the broadcast */
+    const loggedOut = makeAccount({accessJwt: undefined, refreshJwt: undefined})
+    mockPersisted.latest = {accounts: [loggedOut], currentAccount: undefined}
+
+    act(() => {
+      onSessionChange(
+        bundle as unknown as SessionBundle,
+        DID,
+        'update',
+        refreshedData('refresh-jwt-2'),
+      )
+    })
+
+    expect(wroteRefreshJwt('refresh-jwt-2')).toBe(false)
+    expect(hasSession()).toBe(false)
+    expect(currentAccount()).toBe(undefined)
+  })
+
+  it('drops a refresh rotated from a token another tab already replaced', async () => {
+    const account = makeAccount()
+    const bundle = makeBundle(account)
+    const {onSessionChange, currentAccount} = await renderLoggedIn(
+      account,
+      bundle,
+    )
+
+    /* another tab rotated twice while this one sat on its refresh response */
+    const gen3 = makeAccount({
+      accessJwt: 'access-jwt-3',
+      refreshJwt: 'refresh-jwt-3',
+    })
+    mockPersisted.latest = {accounts: [gen3], currentAccount: gen3}
+
+    act(() => {
+      onSessionChange(
+        bundle as unknown as SessionBundle,
+        DID,
+        'update',
+        refreshedData('refresh-jwt-2'),
+      )
+    })
+
+    expect(wroteRefreshJwt('refresh-jwt-2')).toBe(false)
+    /* the tab adopted the newer tokens instead */
+    expect(mockRebuilds.length).toBe(1)
+    expect(currentAccount()?.refreshJwt).toBe('refresh-jwt-3')
+  })
+
+  it('still persists a refresh when the unhandled write left its token alone', async () => {
+    const account = makeAccount({emailConfirmed: false})
+    const bundle = makeBundle(account)
+    const {onSessionChange, currentAccount} = await renderLoggedIn(
+      account,
+      bundle,
+    )
+
+    /* another tab only patched account metadata */
+    const patched = {...account, emailConfirmed: true}
+    mockPersisted.latest = {accounts: [patched], currentAccount: patched}
+
+    act(() => {
+      onSessionChange(
+        bundle as unknown as SessionBundle,
+        DID,
+        'update',
+        refreshedData('refresh-jwt-2'),
+      )
+    })
+
+    expect(wroteRefreshJwt('refresh-jwt-2')).toBe(true)
+    expect(currentAccount()?.refreshJwt).toBe('refresh-jwt-2')
+  })
+
+  it('disposes a resume when another tab rotated the account while it was in flight', async () => {
+    const account = makeAccount()
+    const bundle = makeBundle(account)
+    const {api, currentAccount} = await renderLoggedIn(account, bundle)
+
+    const resumedBundle = makeBundle(account)
+    let finishResume!: (value: unknown) => void
+    mockResume.mockReturnValueOnce(
+      new Promise(resolve => {
+        finishResume = resolve
+      }),
+    )
+    const pending = api.resumeSession(account)
+
+    /* another tab rotated; this tab has not handled the broadcast */
+    const rotated = makeAccount({
+      accessJwt: 'access-jwt-2',
+      refreshJwt: 'refresh-jwt-2',
+    })
+    mockPersisted.latest = {accounts: [rotated], currentAccount: rotated}
+
+    const resumedAccount = makeAccount({
+      accessJwt: 'access-jwt-1b',
+      refreshJwt: 'refresh-jwt-1b',
+    })
+    await act(async () => {
+      finishResume({bundle: resumedBundle, account: resumedAccount})
+      await pending
+    })
+
+    expect(mockDisposeBundle).toHaveBeenCalledWith(resumedBundle)
+    expect(wroteRefreshJwt('refresh-jwt-1b')).toBe(false)
+    expect(currentAccount()?.refreshJwt).toBe('refresh-jwt-2')
   })
 })

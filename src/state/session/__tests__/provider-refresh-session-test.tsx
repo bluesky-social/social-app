@@ -18,6 +18,7 @@ jest.mock('#/state/persisted', () => {
     get: (key: keyof typeof defaults) => defaults[key],
     write: () => Promise.resolve(),
     readLatest: (key: keyof typeof defaults) => defaults[key],
+    syncFromStorage: () => {},
     onUpdate: () => () => {},
   }
 })
