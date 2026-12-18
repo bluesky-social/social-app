@@ -24,8 +24,7 @@ export const enabled = createIsEnabledCheck(props => {
       '2026-12-17T00:00:00.000Z',
       props.currentProfile.createdAt,
     ) &&
-    getAccountEditEligibility(props.currentProfile.createdAt).eligible &&
-    props.features.enabled(props.features.PostEditingEnable)
+    getAccountEditEligibility(props.currentProfile.createdAt).eligible
   )
 })
 
