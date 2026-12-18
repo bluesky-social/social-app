@@ -74,6 +74,7 @@ export function PublicationIcon({
         },
       ]}>
       <Text
+        emoji
         style={[
           size < SMALL_SIZE ? a.text_xs : a.text_xl,
           a.font_bold,

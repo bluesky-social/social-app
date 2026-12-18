@@ -95,7 +95,9 @@ function AppDialogInner({
       <View style={[a.px_2xs, a.gap_lg]}>
         <AppIdentity app={app} size="lg" />
         {app.description ? (
-          <Text style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
+          <Text
+            emoji
+            style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
             {app.description}
           </Text>
         ) : undefined}

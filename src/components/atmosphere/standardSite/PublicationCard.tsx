@@ -261,6 +261,7 @@ function Card({
           <View style={[a.flex_1, a.gap_2xs]}>
             <Text
               testID="publicationTitle"
+              emoji
               numberOfLines={1}
               style={[
                 a.text_md,
@@ -334,6 +335,7 @@ function Card({
             <View style={[a.flex_1, a.gap_2xs]}>
               <Text
                 testID="publicationTitle"
+                emoji
                 numberOfLines={2}
                 style={[
                   a.text_xl,
@@ -353,6 +355,7 @@ function Card({
           </View>
           {!!view.description?.trim() && (
             <Text
+              emoji
               numberOfLines={3}
               style={[a.text_sm, a.leading_snug, {color: colors.text}]}>
               {view.description}

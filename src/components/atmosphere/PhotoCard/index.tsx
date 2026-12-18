@@ -145,6 +145,7 @@ export function PhotoCard({
               <Author profile={author} />
               {!!caption && (
                 <Text
+                  emoji
                   numberOfLines={2}
                   style={[a.text_sm, a.leading_snug, {color: t.palette.white}]}>
                   {caption}
@@ -295,9 +296,12 @@ function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
       />
       <Text
         testID="photoCardAuthor"
+        emoji
         numberOfLines={1}
         style={[a.flex_shrink, a.text_md, a.leading_snug, t.atoms.text]}>
-        <Text style={[a.text_md, a.font_bold]}>{name}</Text>
+        <Text emoji style={[a.text_md, a.font_bold]}>
+          {name}
+        </Text>
         {profile.displayName && (
           <Text style={[a.text_md, {color: t.palette.contrast_800}]}>
             {` ${handle}`}

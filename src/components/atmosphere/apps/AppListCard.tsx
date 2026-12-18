@@ -131,8 +131,11 @@ export function AppListCard({
                 ) : undefined}
               </View>
               <View style={[a.flex_1, a.gap_2xs]}>
-                <Text numberOfLines={1} style={[a.text_md, a.leading_snug]}>
-                  <Text style={[a.text_md, a.font_bold, t.atoms.text]}>
+                <Text
+                  emoji
+                  numberOfLines={1}
+                  style={[a.text_md, a.leading_snug]}>
+                  <Text emoji style={[a.text_md, a.font_bold, t.atoms.text]}>
                     {app.title}
                   </Text>
                   {category ? (
@@ -143,6 +146,7 @@ export function AppListCard({
                 </Text>
                 {app.description ? (
                   <Text
+                    emoji
                     numberOfLines={1}
                     style={[
                       a.text_sm,
