@@ -3,7 +3,7 @@ export function HoverTooltip({
   children,
 }: {
   label: string
-  color?: 'default' | 'primary'
+  color?: 'default' | 'subtle'
   children: React.ReactNode
 }) {
   return children
