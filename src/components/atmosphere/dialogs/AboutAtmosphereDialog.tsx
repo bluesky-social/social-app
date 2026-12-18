@@ -3,13 +3,16 @@ import {Trans, useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme, web} from '#/alf'
 import {AtmosphereGlowBackground} from '#/components/atmosphere/AtmosphereBackground'
-import {Button, ButtonText} from '#/components/Button'
+import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {Person_Stroke2_Corner0_Rounded as PersonIcon} from '#/components/icons/Person'
 import {Sparkle_Stroke2_Corner0_Rounded as SparkleIcon} from '#/components/icons/Sparkle'
+import {SquareArrowTopRight_Stroke2_Corner0_Rounded as ExternalLinkIcon} from '#/components/icons/Square'
+import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
+import {useAnalytics} from '#/analytics'
 import {IS_WEB} from '#/env'
 
 /*
@@ -19,6 +22,21 @@ import {IS_WEB} from '#/env'
 const PURPLE = '#7C5CFF'
 const GREEN = '#14B88A'
 
+/**
+ * The blog post from `atmosphere_screen:blog_post:config`, so the link can
+ * change without a release. Anything but an https URL hides it.
+ */
+function useBlogPostUrl() {
+  const ax = useAnalytics()
+  const {url} = ax.features.getValue<{url?: unknown}>(
+    ax.features.AtmosphereScreenBlogPostConfig,
+    {},
+  )
+  return typeof url === 'string' && /^https:\/\/\S+$/.test(url)
+    ? url
+    : undefined
+}
+
 export function AboutAtmosphereDialog({
   control,
 }: {
@@ -26,6 +44,7 @@ export function AboutAtmosphereDialog({
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
+  const blogPostUrl = useBlogPostUrl()
 
   return (
     <Dialog.Outer control={control} testID="aboutAtmosphereDialog">
@@ -76,16 +95,33 @@ export function AboutAtmosphereDialog({
             />
           </View>
           <View style={[a.gap_lg]}>
-            <Button
-              label={l`Got it`}
-              color="primary"
-              size="large"
-              testID="aboutAtmosphereDialogOkay"
-              onPress={() => control.close()}>
-              <ButtonText>
-                <Trans>Got it</Trans>
-              </ButtonText>
-            </Button>
+            <View style={[a.gap_sm]}>
+              <Button
+                label={l`Got it`}
+                color="primary"
+                size="large"
+                testID="aboutAtmosphereDialogOkay"
+                onPress={() => control.close()}>
+                <ButtonText>
+                  <Trans>Got it</Trans>
+                </ButtonText>
+              </Button>
+              {blogPostUrl && (
+                <Link
+                  to={blogPostUrl}
+                  label={l`Read the blog post`}
+                  color="secondary"
+                  size="large"
+                  // Links start-align their content; this one is a button.
+                  style={[a.justify_center]}
+                  testID="aboutAtmosphereDialogBlogPost">
+                  <ButtonText>
+                    <Trans>Read the blog post</Trans>
+                  </ButtonText>
+                  <ButtonIcon icon={ExternalLinkIcon} />
+                </Link>
+              )}
+            </View>
             <Text
               style={[
                 a.text_sm,
