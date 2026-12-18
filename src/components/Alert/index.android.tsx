@@ -50,26 +50,34 @@ export function AlertOutlet() {
     callback?.()
   }
 
+  /*
+   * @expo/ui's Text doesn't inherit the slot text styles that AlertDialog
+   * provides, so each slot sets its Material 3 typography role explicitly.
+   */
   return (
     <Host key={current.id} colorScheme={t.scheme} style={a.absolute}>
       <AlertDialog onDismissRequest={() => close(current.cancel?.onPress)}>
         <AlertDialog.Title>
-          <Text>{current.title}</Text>
+          <Text style={{typography: 'headlineSmall'}}>{current.title}</Text>
         </AlertDialog.Title>
         {current.message ? (
           <AlertDialog.Text>
-            <Text>{current.message}</Text>
+            <Text style={{typography: 'bodyMedium'}}>{current.message}</Text>
           </AlertDialog.Text>
         ) : null}
         <AlertDialog.ConfirmButton>
           <TextButton onClick={() => close(current.confirm.onPress)}>
-            <Text>{current.confirm.label}</Text>
+            <Text style={{typography: 'labelLarge'}}>
+              {current.confirm.label}
+            </Text>
           </TextButton>
         </AlertDialog.ConfirmButton>
         {current.cancel ? (
           <AlertDialog.DismissButton>
             <TextButton onClick={() => close(current.cancel?.onPress)}>
-              <Text>{current.cancel.label}</Text>
+              <Text style={{typography: 'labelLarge'}}>
+                {current.cancel.label}
+              </Text>
             </TextButton>
           </AlertDialog.DismissButton>
         ) : null}
