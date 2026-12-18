@@ -5,7 +5,7 @@ import {
   makeActivityListLink,
   MAX_ACTIVITY_LIST_URIS,
   parseActivityListUris,
-} from '#/screens/Atmosphere/activity/links'
+} from '#/screens/Atmosphere/ActivityTab/data/links'
 import {fetchActivityListPage} from '../useActivityListQuery'
 
 jest.mock('#/state/session', () => ({}))

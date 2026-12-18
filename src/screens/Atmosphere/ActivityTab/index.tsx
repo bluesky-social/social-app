@@ -9,13 +9,28 @@ import {truncateAndInvalidate} from '#/state/queries/util'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {List, type ListMethods} from '#/view/com/util/List'
 import {LoadLatestBtn} from '#/view/com/util/load-latest/LoadLatestBtn'
-import {getActivityImpressions} from '#/screens/Atmosphere/activity/cards'
-import {ActivityContentHider} from '#/screens/Atmosphere/activity/components/ActivityContentHider'
+import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider'
 import {
   ActivityContentCard,
   ActivityRow,
-} from '#/screens/Atmosphere/activity/components/ActivityRow'
-import {HEADER_GAP} from '#/screens/Atmosphere/activity/const'
+} from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
+import {FeaturedAppsInterstitial} from '#/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial'
+import {FeedHint} from '#/screens/Atmosphere/ActivityTab/components/FeedHint'
+import {LiveNowRow} from '#/screens/Atmosphere/ActivityTab/components/LiveNowRow'
+import {RecommendedEyebrow} from '#/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow'
+import {RecommendedPublicationsInterstitial} from '#/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial'
+import {SectionHeader} from '#/screens/Atmosphere/ActivityTab/components/SectionHeader'
+import {HEADER_GAP} from '#/screens/Atmosphere/ActivityTab/const'
+import {getActivityImpressions} from '#/screens/Atmosphere/ActivityTab/data/metrics'
+import {
+  type ActivityFeedRow,
+  type RecommendedItem,
+} from '#/screens/Atmosphere/ActivityTab/data/mix'
+import {
+  useActivityFeedQuery,
+  useActivityFeedQueryRoot,
+} from '#/screens/Atmosphere/ActivityTab/data/useActivityFeedQuery'
+import {useRecommendationFeedback} from '#/screens/Atmosphere/ActivityTab/data/useRecommendationFeedback'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {atoms as a, useTheme} from '#/alf'
 import {
@@ -32,18 +47,6 @@ import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
-import {FeedHint} from './FeedHint'
-import {FeaturedAppsInterstitial} from './interstitials/FeaturedAppsInterstitial'
-import {RecommendedPublicationsInterstitial} from './interstitials/RecommendedPublicationsInterstitial'
-import {LiveNowRow} from './LiveNowRow'
-import {type ActivityFeedRow, type RecommendedItem} from './mix'
-import {RecommendedEyebrow} from './RecommendedEyebrow'
-import {SectionHeader} from './SectionHeader'
-import {
-  useActivityFeedQuery,
-  useActivityFeedQueryRoot,
-} from './useActivityFeedQuery'
-import {useRecommendationFeedback} from './useRecommendationFeedback'
 
 /**
  * The viewer's activity in time order, with recommended activity mixed in and

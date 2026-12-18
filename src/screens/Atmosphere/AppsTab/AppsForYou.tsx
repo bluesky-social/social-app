@@ -4,7 +4,7 @@ import {useLingui} from '@lingui/react/macro'
 import {
   FeaturedApps,
   FeaturedAppsSkeleton,
-} from '#/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial'
+} from '#/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial'
 import {AppListHeader} from '#/screens/Atmosphere/AppsTab/AppListHeader'
 import {getFeaturedAppsHalf} from '#/screens/Atmosphere/AppsTab/featuredApps'
 import {

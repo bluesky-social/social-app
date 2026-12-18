@@ -11,12 +11,12 @@ import {cleanError} from '#/lib/strings/errors'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {List} from '#/view/com/util/List'
 import {NotFoundScreen} from '#/view/screens/NotFound'
-import {ActivityContentHider} from '#/screens/Atmosphere/activity/components/ActivityContentHider'
+import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider'
 import {
   ActivityContentCard,
   ActivityWarning,
-} from '#/screens/Atmosphere/activity/components/ActivityRow'
-import {parseActivityListUris} from '#/screens/Atmosphere/activity/links'
+} from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
+import {parseActivityListUris} from '#/screens/Atmosphere/ActivityTab/data/links'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {atoms as a} from '#/alf'
 import {getContentMetricContextProps} from '#/components/atmosphere/metrics/content'

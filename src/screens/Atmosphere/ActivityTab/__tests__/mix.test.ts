@@ -1,10 +1,10 @@
-import {type ActivityRow} from '#/screens/Atmosphere/activity/rows'
 import {
   type ActivityFeedRow,
   mixActivityFeed,
   type RecommendedItem,
   seededRandom,
-} from '../mix'
+} from '#/screens/Atmosphere/ActivityTab/data/mix'
+import {type ActivityRow} from '#/screens/Atmosphere/ActivityTab/data/rows'
 
 const activityBy = (actor: string, uri: string) =>
   ({

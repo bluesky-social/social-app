@@ -1,10 +1,10 @@
 import {act, renderHook} from '@testing-library/react-native'
 
-import {article} from '#/screens/Atmosphere/activity/__tests__/fixtures'
+import {article} from '#/screens/Atmosphere/ActivityTab/__tests__/fixtures'
+import {type RecommendedItem} from '#/screens/Atmosphere/ActivityTab/data/mix'
+import {useRecommendationFeedback} from '#/screens/Atmosphere/ActivityTab/data/useRecommendationFeedback'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {useFeedFeedbackCore} from '#/features/feedFeedback'
-import {type RecommendedItem} from '../mix'
-import {useRecommendationFeedback} from '../useRecommendationFeedback'
 
 const mockSendInteraction = jest.fn()
 jest.mock('#/features/feedFeedback', () => ({

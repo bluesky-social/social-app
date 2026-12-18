@@ -3,7 +3,7 @@ import {
   gallery,
   livestream,
   publication,
-} from '#/screens/Atmosphere/activity/__tests__/fixtures'
+} from '#/screens/Atmosphere/ActivityTab/__tests__/fixtures'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {getAtmosphereFeedbackUri} from '#/components/atmosphere/feedFeedback'
 
