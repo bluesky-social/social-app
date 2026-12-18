@@ -2,19 +2,19 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
-import {
-  APP_CARD_MIN_HEIGHT,
-  APP_CARD_WIDTH,
-  AppCard,
-} from '#/screens/Atmosphere/components/AppCard'
 import {getFeaturedAppsHalf} from '#/screens/Atmosphere/data/featuredApps'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
   useAtmosphereFeaturedAppsQuery,
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
-import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a} from '#/alf'
+import {
+  APP_FEATURED_CARD_MIN_HEIGHT,
+  APP_FEATURED_CARD_WIDTH,
+  AppFeaturedCard,
+} from '#/components/atmosphere/apps/AppFeaturedCard'
+import {getAppMetric} from '#/components/atmosphere/apps/utils'
 import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
 import {type AtmosphereInterstitial} from '#/components/atmosphere/metrics/types'
 import * as Gallery from '#/components/Gallery'
@@ -98,7 +98,7 @@ function AppCardSkeleton() {
       style={[
         a.flex_shrink_0,
         a.rounded_lg,
-        {width: APP_CARD_WIDTH, height: APP_CARD_MIN_HEIGHT},
+        {width: APP_FEATURED_CARD_WIDTH, height: APP_FEATURED_CARD_MIN_HEIGHT},
       ]}
     />
   )
@@ -141,8 +141,8 @@ export function FeaturedApps({
             <Gallery.Item key={app.id} label={app.title}>
               {focusProps => (
                 <View style={[a.flex_grow]}>
-                  <View style={[a.flex_grow, {width: APP_CARD_WIDTH}]}>
-                    <AppCard
+                  <View style={[a.flex_grow, {width: APP_FEATURED_CARD_WIDTH}]}>
+                    <AppFeaturedCard
                       app={app}
                       metric={metric}
                       focusProps={focusProps}

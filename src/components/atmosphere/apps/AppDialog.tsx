@@ -5,8 +5,8 @@ import {useNavigation} from '@react-navigation/native'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {makeProfileLink} from '#/lib/routes/links'
 import {type NavigationProp} from '#/lib/routes/types'
-import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, useTheme, web} from '#/alf'
+import {type AppMetric} from '#/components/atmosphere/apps/utils'
 import {
   AtmosphereMetricsRestore,
   useAtmosphereMetricContext,

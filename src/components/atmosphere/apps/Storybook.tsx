@@ -1,11 +1,14 @@
 import {useState} from 'react'
 import {ScrollView, View} from 'react-native'
 
-import {APP_CARD_WIDTH, AppCard} from '#/screens/Atmosphere/components/AppCard'
-import {AppDialog} from '#/screens/Atmosphere/components/AppCard/AppDialog'
-import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
-import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, useTheme} from '#/alf'
+import {AppDialog} from '#/components/atmosphere/apps/AppDialog'
+import {
+  APP_FEATURED_CARD_WIDTH,
+  AppFeaturedCard,
+} from '#/components/atmosphere/apps/AppFeaturedCard'
+import {AppListCard} from '#/components/atmosphere/apps/AppListCard'
+import {getAppMetric} from '#/components/atmosphere/apps/utils'
 import {
   asUri,
   kawaii,
@@ -214,7 +217,7 @@ export function AppListingStorybook() {
 }
 
 /** Featured app cards and list rows, plus the real detail dialog. */
-export function AppCardStorybook() {
+export function AppFeaturedCardStorybook() {
   const control = Dialog.useDialogControl()
   const [showImages, setShowImages] = useState(true)
   const apps = [leaflet, sill]
@@ -237,8 +240,8 @@ export function AppCardStorybook() {
         <H2>Default</H2>
         <CardBackdrop>
           {apps.map((app, index) => (
-            <View key={app.id} style={{width: APP_CARD_WIDTH}}>
-              <AppCard
+            <View key={app.id} style={{width: APP_FEATURED_CARD_WIDTH}}>
+              <AppFeaturedCard
                 app={{...app, banner: showImages ? app.banner : undefined}}
                 metric={getAppMetric({app, position: index})}
               />
@@ -275,8 +278,8 @@ export function AppCardStorybook() {
         <View key={title} style={a.gap_md}>
           <H2>{title}</H2>
           <CardBackdrop>
-            <View style={{width: APP_CARD_WIDTH}}>
-              <AppCard
+            <View style={{width: APP_FEATURED_CARD_WIDTH}}>
+              <AppFeaturedCard
                 app={app}
                 metric={getAppMetric({app, position: index})}
               />

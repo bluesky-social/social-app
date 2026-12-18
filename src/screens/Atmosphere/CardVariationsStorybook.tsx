@@ -20,15 +20,18 @@ import {
   type Livestream,
   useActivityFeedQuery,
 } from '#/screens/Atmosphere/ActivityTab/useActivityFeedQuery'
-import {APP_CARD_WIDTH, AppCard} from '#/screens/Atmosphere/components/AppCard'
-import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
   useAtmosphereFeaturedAppsQuery,
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
-import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, useTheme} from '#/alf'
+import {
+  APP_FEATURED_CARD_WIDTH,
+  AppFeaturedCard,
+} from '#/components/atmosphere/apps/AppFeaturedCard'
+import {AppListCard} from '#/components/atmosphere/apps/AppListCard'
+import {getAppMetric} from '#/components/atmosphere/apps/utils'
 import {
   type AtmosphereContent,
   getGalleryImages,
@@ -520,8 +523,8 @@ function useCandidates() {
       section: 'featuredApp',
       ...withTags(featuredAppTags(item)),
       render: () => (
-        <CarouselCard width={APP_CARD_WIDTH}>
-          <AppCard app={item} metric={metric} />
+        <CarouselCard width={APP_FEATURED_CARD_WIDTH}>
+          <AppFeaturedCard app={item} metric={metric} />
         </CarouselCard>
       ),
     })
@@ -545,8 +548,8 @@ function useCandidates() {
         ...withTags(featuredAppTags(item)),
         changed,
         render: () => (
-          <CarouselCard width={APP_CARD_WIDTH}>
-            <AppCard app={item} metric={metric} />
+          <CarouselCard width={APP_FEATURED_CARD_WIDTH}>
+            <AppFeaturedCard app={item} metric={metric} />
           </CarouselCard>
         ),
       })

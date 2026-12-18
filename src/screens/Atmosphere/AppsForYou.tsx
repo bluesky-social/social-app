@@ -5,7 +5,6 @@ import {
   FeaturedApps,
   FeaturedAppsSkeleton,
 } from '#/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial'
-import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {AppListHeader} from '#/screens/Atmosphere/components/AppListHeader'
 import {getFeaturedAppsHalf} from '#/screens/Atmosphere/data/featuredApps'
 import {
@@ -16,8 +15,9 @@ import {
   type AtmosphereApp,
   useAtmosphereFeaturedAppsQuery,
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
-import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a} from '#/alf'
+import {AppListCard} from '#/components/atmosphere/apps/AppListCard'
+import {getAppMetric} from '#/components/atmosphere/apps/utils'
 import * as Gallery from '#/components/Gallery'
 
 /** How many apps each list section shows. */

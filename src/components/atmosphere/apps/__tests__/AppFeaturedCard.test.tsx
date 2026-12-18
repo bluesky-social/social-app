@@ -6,8 +6,8 @@ import {
   screen,
 } from '@testing-library/react-native'
 
-import {AppCard} from '#/screens/Atmosphere/components/AppCard'
 import {ThemeProvider} from '#/alf'
+import {AppFeaturedCard} from '#/components/atmosphere/apps/AppFeaturedCard'
 import {AvatarStack} from '#/components/AvatarStack'
 import {type app as lexApp} from '#/lexicons'
 
@@ -126,13 +126,13 @@ beforeEach(() => {
   jest.clearAllMocks()
 })
 
-describe('AppCard', () => {
+describe('AppFeaturedCard', () => {
   it.each(['light', 'dark', 'dim'] as const)(
     'draws on the dark theme in the %s theme',
     theme => {
       render(
         <ThemeProvider theme={theme}>
-          <AppCard metric={metric} app={app} />
+          <AppFeaturedCard metric={metric} app={app} />
         </ThemeProvider>,
       )
 
@@ -148,7 +148,7 @@ describe('AppCard', () => {
     [42, '42 followers on Bluesky'],
   ])('shows the total follower count: %s', (followersCount, label) => {
     render(
-      <AppCard
+      <AppFeaturedCard
         metric={metric}
         app={{
           ...app,
@@ -174,7 +174,7 @@ describe('AppCard', () => {
         handle: `follower${index}.test` as const,
       }))
       render(
-        <AppCard
+        <AppFeaturedCard
           metric={metric}
           app={{
             ...app,
@@ -200,7 +200,7 @@ describe('AppCard', () => {
   )
 
   it('hides the follower count when it is unavailable', () => {
-    render(<AppCard metric={metric} app={app} />)
+    render(<AppFeaturedCard metric={metric} app={app} />)
 
     expect(screen.queryByText(/followers? on Bluesky/)).toBeNull()
   })
@@ -210,7 +210,7 @@ describe('AppCard', () => {
     ['red', '#eeeeee'],
     [undefined, '#eeeeee'],
   ])('colors the card with overlayColor %s', (overlayColor, color) => {
-    render(<AppCard metric={metric} app={{...app, overlayColor}} />)
+    render(<AppFeaturedCard metric={metric} app={{...app, overlayColor}} />)
 
     expect(screen.getByTestId('appCard')).toHaveStyle({backgroundColor: color})
   })
@@ -219,13 +219,13 @@ describe('AppCard', () => {
     ['a light', '#ffee88', '#111111'],
     ['a dark', '#223344', '#eeeeee'],
   ])('picks legible text on %s overlayColor', (_, overlayColor, color) => {
-    render(<AppCard metric={metric} app={{...app, overlayColor}} />)
+    render(<AppFeaturedCard metric={metric} app={{...app, overlayColor}} />)
 
     expect(screen.getByText(app.description!)).toHaveStyle({color})
   })
 
   it('opens the details dialog and logs it', () => {
-    render(<AppCard metric={metric} app={app} />)
+    render(<AppFeaturedCard metric={metric} app={app} />)
 
     fireEvent.press(
       screen.getByRole('button', {name: 'View details for Test app'}),

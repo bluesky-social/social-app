@@ -3,8 +3,8 @@ import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
 import {formatCount} from '#/view/com/util/numeric/format'
-import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, useTheme} from '#/alf'
+import {type AppMetric} from '#/components/atmosphere/apps/utils'
 import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
 import {AvatarStack} from '#/components/AvatarStack'
 import {Button} from '#/components/Button'
@@ -14,8 +14,8 @@ import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {type app} from '#/lexicons'
-import {useAtmosphereAppCategories} from './appCategories'
 import {AppDialog} from './AppDialog'
+import {useAtmosphereAppCategories} from './categories'
 
 const LOGO_SIZE = 52
 const AVATAR_SIZE = 24

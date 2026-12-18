@@ -10,17 +10,17 @@ import {useLingui} from '@lingui/react/macro'
 
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
 import {AppsForYou} from '#/screens/Atmosphere/AppsForYou'
-import {useAtmosphereAppCategories} from '#/screens/Atmosphere/components/AppCard/appCategories'
-import {AppListCard} from '#/screens/Atmosphere/components/AppCard/AppListCard'
 import {sortByKnownFollowers} from '#/screens/Atmosphere/data/sortApps'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
 } from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
-import {getAppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {TabPills} from '#/screens/Notifications/components/TabPills'
 import {atoms as a, useTheme} from '#/alf'
+import {AppListCard} from '#/components/atmosphere/apps/AppListCard'
+import {useAtmosphereAppCategories} from '#/components/atmosphere/apps/categories'
+import {getAppMetric} from '#/components/atmosphere/apps/utils'
 import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'

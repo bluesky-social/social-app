@@ -105,7 +105,7 @@ jest.mock('#/view/com/util/error/ErrorMessage', () => {
   }
 })
 
-jest.mock('#/screens/Atmosphere/components/AppCard/AppListCard', () => {
+jest.mock('#/components/atmosphere/apps/AppListCard', () => {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {

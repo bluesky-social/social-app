@@ -4,9 +4,9 @@ import {Image} from 'expo-image'
 import {LinearGradient} from 'expo-linear-gradient'
 import {useLingui} from '@lingui/react/macro'
 
-import {type AppMetric} from '#/screens/Atmosphere/metrics/apps'
 import {atoms as a, ThemeProvider, useTheme, utils, web} from '#/alf'
 import {contrastRatio} from '#/alf/util/colorGeneration'
+import {type AppMetric} from '#/components/atmosphere/apps/utils'
 import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
 import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
 import {Button} from '#/components/Button'
@@ -18,15 +18,15 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {type app} from '#/lexicons'
 import {AppFollowers} from './AppCardParts'
-import {useAtmosphereAppCategories} from './appCategories'
 import {AppDialog} from './AppDialog'
+import {useAtmosphereAppCategories} from './categories'
 
 const LOGO_SIZE = 60
 const LOGO_SHADOW = '0 2px 8px rgba(0, 0, 0, 0.3)'
 /** Also the featured apps skeleton's height. */
-export const APP_CARD_MIN_HEIGHT = 320
+export const APP_FEATURED_CARD_MIN_HEIGHT = 320
 /** The card's width in a carousel. */
-export const APP_CARD_WIDTH = 340
+export const APP_FEATURED_CARD_WIDTH = 340
 /**
  * Profile banners are 3:1. The box is a little deeper than that, trimming the
  * banner's sides slightly, so it reaches down behind the logo and name.
@@ -54,7 +54,7 @@ function getOverlayColor({
  * card's color, with the details over it. The entire card opens the app's
  * detail sheet.
  */
-export function AppCard({
+export function AppFeaturedCard({
   app,
   metric,
   focusProps,
@@ -142,7 +142,7 @@ export function AppCard({
             : hovered
               ? appTheme.atoms.border_contrast_medium
               : appTheme.atoms.border_contrast_low,
-          {minHeight: APP_CARD_MIN_HEIGHT, backgroundColor: base},
+          {minHeight: APP_FEATURED_CARD_MIN_HEIGHT, backgroundColor: base},
           cursorStyle,
         ]}>
         <View style={[a.flex_1, a.justify_end]}>

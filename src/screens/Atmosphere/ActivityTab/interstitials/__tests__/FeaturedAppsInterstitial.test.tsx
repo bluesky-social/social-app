@@ -31,14 +31,14 @@ jest.mock('#/screens/Atmosphere/data/useAtmosphereAppsQuery', () => ({
     isPending: false,
   }),
 }))
-jest.mock('#/screens/Atmosphere/metrics/apps', () => ({
+jest.mock('#/components/atmosphere/apps/utils', () => ({
   getAppMetric: ({position}: {position: number}) => ({
     position,
     hasSocialProof: false,
   }),
 }))
 jest.mock('expo-image', () => ({Image: () => null}))
-jest.mock('#/screens/Atmosphere/components/AppCard/AppBanner', () => ({
+jest.mock('#/components/atmosphere/apps/AppBanner', () => ({
   AppBanner: () => null,
 }))
 jest.mock('#/components/AvatarStack', () => ({
@@ -65,7 +65,7 @@ jest.mock('#/components/atmosphere/AppThemeProvider', () => ({
 jest.mock('#/components/Dialog', () => ({
   useDialogControl: () => ({open: mockOpenDialog}),
 }))
-jest.mock('#/screens/Atmosphere/components/AppCard/AppDialog', () => ({
+jest.mock('#/components/atmosphere/apps/AppDialog', () => ({
   AppDialog: () => null,
 }))
 jest.mock('#/components/Gallery', () => {
