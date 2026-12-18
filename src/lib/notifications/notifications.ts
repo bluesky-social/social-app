@@ -114,7 +114,7 @@ export function useRegisterPushToken() {
 }
 
 /**
- * Retreive the device's push notification token, if permissions are granted.
+ * Retrieve the device's push notification token, if permissions are granted.
  */
 async function getPushToken() {
   const granted = (await Notifications.getPermissionsAsync()).granted
@@ -138,7 +138,7 @@ async function getPushToken() {
  * `getPushToken()`. Therefore, as insurance, we also call
  * `registerPushToken` here.
  *
- * Because `registerPushToken` is debounced, even if the the listener _does_
+ * Because `registerPushToken` is debounced, even if the listener _does_
  * fire, it's OK to also call `registerPushToken` below since only a single
  * call will be made to the server (ideally). This does race the listener (if
  * it fires), so there's a possibility that multiple calls will be made, but
@@ -189,7 +189,7 @@ export function useGetAndRegisterPushToken() {
 
 /**
  * Hook to register the device's push notification token with the Bluesky
- * server, as well as listen for push token updates, should they occurr.
+ * server, as well as listen for push token updates, should they occur.
  *
  * Registered via the shell, which wraps the navigation stack, meaning if we
  * have a current account, this handling will be registered and ready to go.
