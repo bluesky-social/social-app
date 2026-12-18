@@ -31,8 +31,8 @@ const darkSplashImageUri = RNImage.resolveAssetSource(
   darkSplashImagePointer,
 )!.uri
 
-const INTRO_MS = 150
-const ZOOM_MS = 350
+const INTRO_MS = 100
+const ZOOM_MS = 300
 const FADE_MS = 200
 
 /**
@@ -163,8 +163,9 @@ export function Splash(props: React.PropsWithChildren<Props>) {
       SplashScreen.hideAsync()
         .then(() => {
           /*
-           * The logo fades in while it starts to grow, so the whole thing
-           * reads as one motion. The ease-in keeps it small while it fades.
+           * The logo fades in while it grows, in one continuous motion. A
+           * gentle ease-in still accelerates, but unlike a quad it is already
+           * visibly growing while the logo fades in.
            */
           intro.set(
             withTiming(1, {
@@ -173,24 +174,20 @@ export function Splash(props: React.PropsWithChildren<Props>) {
             }),
           )
           outroLogo.set(
-            withTiming(
-              1,
-              {duration: ZOOM_MS, easing: Easing.in(Easing.quad)},
-              () => {
-                'worklet'
-                // Chained so the fade can't start before the logo covers the
-                // screen and the splash is dropped.
-                outroFade.set(
-                  withTiming(
-                    1,
-                    {duration: FADE_MS, easing: Easing.out(Easing.quad)},
-                    () => {
-                      scheduleOnRN(onFinish)
-                    },
-                  ),
-                )
-              },
-            ),
+            withTiming(1, {duration: ZOOM_MS, easing: Easing.poly(1.5)}, () => {
+              'worklet'
+              // Chained so the fade can't start before the logo covers the
+              // screen and the splash is dropped.
+              outroFade.set(
+                withTiming(
+                  1,
+                  {duration: FADE_MS, easing: Easing.out(Easing.quad)},
+                  () => {
+                    scheduleOnRN(onFinish)
+                  },
+                ),
+              )
+            }),
           )
           outroApp.set(
             withTiming(1, {
