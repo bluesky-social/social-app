@@ -52,18 +52,22 @@ named imports, `var _y = require('y')` is still emitted as before.
 
 ### Semantics
 
-- Default imports: unchanged. Metro's `importAll` returns `exports` for
-  `__esModule` modules and `{...exports, default: exports}` otherwise, which has
-  the same `.default` as `_interopDefault`.
-- Namespace imports of ESM modules: unchanged.
-- Namespace imports of CJS modules: `importAll` snapshots the module's keys
-  once, where `_interopNamespace` defines live getters. This matches Metro's own
-  `importAll` and what the app ran with before Expo enabled live bindings.
+Paired with the `importAll` runtime change in `patches/@expo__cli@58.1.19.patch`
+(see its `.patch.md`), this matches today's helpers:
+
+- Default imports: `importAll` returns `exports` for `__esModule` modules and a
+  namespace whose `default` is `exports` otherwise, the same `.default` as
+  `_interopDefault`.
+- Namespace imports: ESM modules get `exports` itself. CJS modules get a
+  namespace that forwards to the exports with getters, like
+  `_interopNamespace`, so values stay live and CJS getters aren't invoked. The
+  one difference is that importers now share one namespace object per module.
 - Evaluation order: a module imported only for its default/namespace binding now
   runs on first use rather than at import time, like every other inlined
   `require`.
 
 ### When to drop
 
-When `@expo/metro-config` emits inlineable default/namespace imports itself. An
-upstream expo/expo PR is being prepared.
+When https://github.com/expo/expo/pull/55795 ships in an SDK 58 `@expo/metro-config`
+and `@expo/cli` release. Drop both patches together: this transform on its own
+would fall back to Metro's copying `importAll`, which invokes CJS getters.
