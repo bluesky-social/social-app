@@ -330,7 +330,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
             },
             isRoot && [a.pt_lg],
           ]}>
-          <View style={[a.flex_row, a.gap_md, a.pb_md]}>
+          <View style={[a.flex_row, a.gap_md, topic ? a.pb_sm : a.pb_md]}>
             <View collapsable={false}>
               <PreviewableUserAvatar
                 size={42}
@@ -341,33 +341,14 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 onBeforePress={onOpenAuthor}
               />
             </View>
-            {topic ? (
-              <View style={a.flex_1}>
-                <View style={[a.flex_row, a.align_center]}>
-                  <ProfileHoverCard did={post.author.did}>
-                    <Link {...authorLinkProps} style={a.flex_shrink}>
-                      {authorNameRow}
-                    </Link>
-                  </ProfileHoverCard>
-                  <PostTopic value={topic} large />
-                </View>
-                <Link
-                  {...authorLinkProps}
-                  label={authorHandle}
-                  style={a.self_start}>
+            <Link {...authorLinkProps} style={a.flex_1}>
+              <View style={[a.flex_1, a.align_start]}>
+                <ProfileHoverCard did={post.author.did} style={a.w_full}>
+                  {authorNameRow}
                   {authorHandleText}
-                </Link>
+                </ProfileHoverCard>
               </View>
-            ) : (
-              <Link {...authorLinkProps} style={a.flex_1}>
-                <View style={[a.flex_1, a.align_start]}>
-                  <ProfileHoverCard did={post.author.did} style={a.w_full}>
-                    {authorNameRow}
-                    {authorHandleText}
-                  </ProfileHoverCard>
-                </View>
-              </Link>
-            )}
+            </Link>
             <View collapsable={false} style={[a.self_center]}>
               <ThreadItemAnchorFollowButton
                 did={post.author.did}
@@ -375,6 +356,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
               />
             </View>
           </View>
+          {topic && <PostTopic value={topic} />}
           <View style={[a.pb_sm]}>
             <ContentHider
               modui={moderation.ui('contentView')}
