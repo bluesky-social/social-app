@@ -140,6 +140,15 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         ),
       },
       {
+        id: 'atmosphere-face-pile',
+        title: 'Face pile',
+        component: lazy(() =>
+          import('#/components/atmosphere/FacePile/Storybook').then(module => ({
+            default: module.FacePileStorybook,
+          })),
+        ),
+      },
+      {
         id: 'atmosphere-dialogs',
         title: 'Dialogs',
         component: lazy(() =>

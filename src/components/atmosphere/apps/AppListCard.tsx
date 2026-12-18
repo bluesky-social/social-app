@@ -2,11 +2,10 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
-import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
 import {type AppMetric} from '#/components/atmosphere/apps/utils'
+import {FacePile} from '#/components/atmosphere/FacePile'
 import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
-import {AvatarStack} from '#/components/AvatarStack'
 import {Button} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import {shouldShowKnownFollowers} from '#/components/KnownFollowers'
@@ -18,10 +17,6 @@ import {AppDialog} from './AppDialog'
 import {useAtmosphereAppCategories} from './categories'
 
 const LOGO_SIZE = 52
-const AVATAR_SIZE = 24
-/** `AvatarStack`'s default overlap. */
-const AVATAR_OVERLAP = AVATAR_SIZE / 3
-const MAX_FACES = 3
 const RANK_SIZE = 24
 /** How far the rank badge hangs off the logo's top-left corner. */
 const RANK_OFFSET = -6
@@ -159,10 +154,10 @@ export function AppListCard({
                 ) : undefined}
               </View>
               {knownFollowers && shouldShowKnownFollowers(knownFollowers) ? (
-                <KnownFollowersPile
-                  followers={knownFollowers.followers}
+                <FacePile
+                  profiles={knownFollowers.followers}
                   count={knownFollowers.count}
-                  backgroundColor={bg.backgroundColor}
+                  borderColor={bg.backgroundColor}
                 />
               ) : undefined}
             </View>
@@ -171,70 +166,5 @@ export function AppListCard({
       </Button>
       <AppDialog control={control} app={app} metric={metric} />
     </>
-  )
-}
-
-/**
- * Up to three faces of the viewer's follows who follow the app, each over the
- * one before. With more, two faces and a "+n" circle for the rest, on top.
- * Like `ActionButton.FacePile`, at this row's size.
- */
-function KnownFollowersPile({
-  followers,
-  count,
-  backgroundColor,
-}: {
-  followers: app.bsky.actor.defs.ProfileViewBasic[]
-  /** Every known follower, of which `followers` is a sample. */
-  count: number
-  /** Rings each face, so it matches the row's hover state. */
-  backgroundColor: string
-}) {
-  const t = useTheme()
-  const {i18n} = useLingui()
-  const total = Math.max(count, followers.length)
-  const overflow = total > MAX_FACES
-  const shown = followers.slice(0, overflow ? MAX_FACES - 1 : MAX_FACES)
-
-  return (
-    <View
-      style={[a.flex_row, a.align_center]}
-      accessible={false}
-      pointerEvents="none">
-      <AvatarStack
-        profiles={shown}
-        size={AVATAR_SIZE}
-        overlap={AVATAR_OVERLAP}
-        backgroundColor={backgroundColor}
-        lastOnTop
-      />
-      {overflow && (
-        <View
-          style={[
-            a.align_center,
-            a.justify_center,
-            a.rounded_full,
-            t.atoms.bg_contrast_300,
-            {
-              // Stretches into an oval for wider counts, e.g. "+55".
-              minWidth: AVATAR_SIZE,
-              height: AVATAR_SIZE,
-              paddingHorizontal: 3,
-              marginLeft: -AVATAR_OVERLAP,
-              borderWidth: 1,
-              borderColor: backgroundColor,
-              /*
-               * The stack's faces are z-indexed but it doesn't isolate them,
-               * so this needs to outrank them to sit on top.
-               */
-              zIndex: MAX_FACES,
-            },
-          ]}>
-          <Text style={[a.text_2xs, a.font_bold, t.atoms.text_contrast_high]}>
-            +{formatCount(i18n, total - shown.length)}
-          </Text>
-        </View>
-      )}
-    </View>
   )
 }
