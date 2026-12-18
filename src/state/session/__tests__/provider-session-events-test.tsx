@@ -188,6 +188,7 @@ type Harness = {
   /** The provider's own onSessionChange, as handed to a session factory. */
   onSessionChange: OnSessionChange
   currentAccount: () => SessionAccount | undefined
+  accounts: () => SessionAccount[]
   hasSession: () => boolean
 }
 
@@ -226,6 +227,7 @@ async function renderLoggedIn(
     api,
     onSessionChange: captured,
     currentAccount: () => session.currentAccount,
+    accounts: () => session.accounts,
     hasSession: () => session.hasSession,
   }
 }
@@ -555,5 +557,143 @@ describe('cross-tab sync', () => {
     /* the superseded resume disposed its bundle rather than signing back in */
     expect(mockDisposeBundle).toHaveBeenCalledWith(resumedBundle)
     expect(mockRebuilds.length).toBe(0)
+  })
+})
+
+/*
+ * A refresh that completes after its bundle stopped being current has already
+ * rotated the tokens on the server. Dropping it strands the account on a
+ * refresh token whose grace period runs out, so the rotation is stored - but
+ * only over an entry that still holds the token it rotated from.
+ */
+describe('rotations from bundles that are no longer current', () => {
+  const BOB_DID = 'did:plc:bob'
+
+  async function switchAwayFromAlice() {
+    const alice = makeAccount()
+    const aliceBundle = makeBundle(alice)
+    const harness = await renderLoggedIn(alice, aliceBundle)
+    const bob = makeAccount({
+      did: BOB_DID,
+      handle: 'bob.test',
+      refreshJwt: 'bob-refresh-jwt-1',
+      accessJwt: 'bob-access-jwt-1',
+    })
+    mockLogin.mockImplementationOnce(() =>
+      Promise.resolve({bundle: makeBundle(bob), account: bob}),
+    )
+    await act(async () => {
+      await harness.api.login({} as never, 'LoginForm')
+    })
+    expect(harness.currentAccount()?.did).toBe(BOB_DID)
+    const aliceEntry = () => harness.accounts().find(a => a.did === DID)
+    return {...harness, alice, aliceBundle, aliceEntry}
+  }
+
+  it("stores a stale bundle's rotation without switching back to it", async () => {
+    const {onSessionChange, aliceBundle, aliceEntry, currentAccount} =
+      await switchAwayFromAlice()
+
+    act(() => {
+      onSessionChange(
+        aliceBundle as unknown as SessionBundle,
+        DID,
+        'update',
+        refreshedData('refresh-jwt-2'),
+        'refresh-jwt-1',
+      )
+    })
+
+    expect(aliceEntry()?.refreshJwt).toBe('refresh-jwt-2')
+    expect(currentAccount()?.did).toBe(BOB_DID)
+  })
+
+  it('drops a stale rotation once the entry has moved on', async () => {
+    const {onSessionChange, aliceBundle, aliceEntry} =
+      await switchAwayFromAlice()
+
+    act(() => {
+      onSessionChange(
+        aliceBundle as unknown as SessionBundle,
+        DID,
+        'update',
+        refreshedData('refresh-jwt-2b'),
+        'refresh-jwt-0',
+      )
+    })
+
+    expect(aliceEntry()?.refreshJwt).toBe('refresh-jwt-1')
+  })
+
+  it('stores the rotation of an aborted resume', async () => {
+    const {api, alice, aliceEntry, currentAccount} = await switchAwayFromAlice()
+
+    const resumedBundle = makeBundle(alice)
+    let finishResume!: (value: unknown) => void
+    mockResume.mockReturnValueOnce(
+      new Promise(resolve => {
+        finishResume = resolve
+      }),
+    )
+    const superseded = api.resumeSession(alice)
+    mockResume.mockReturnValueOnce(new Promise(() => {}))
+    void api.resumeSession(alice)
+
+    const rotated = makeAccount({
+      accessJwt: 'access-jwt-2',
+      refreshJwt: 'refresh-jwt-2',
+    })
+    await act(async () => {
+      finishResume({bundle: resumedBundle, account: rotated})
+      await superseded
+    })
+
+    expect(mockDisposeBundle).toHaveBeenCalledWith(resumedBundle)
+    expect(aliceEntry()?.refreshJwt).toBe('refresh-jwt-2')
+    expect(currentAccount()?.did).toBe(BOB_DID)
+  })
+
+  it('resumes again when the entry moved on during a resume that did not rotate', async () => {
+    const {api, onSessionChange, alice, aliceBundle, currentAccount} =
+      await switchAwayFromAlice()
+
+    const fastPathBundle = makeBundle(alice)
+    let finishResume!: (value: unknown) => void
+    mockResume.mockReturnValueOnce(
+      new Promise(resolve => {
+        finishResume = resolve
+      }),
+    )
+    const rotated = makeAccount({
+      accessJwt: 'fresh-access-jwt',
+      refreshJwt: 'refresh-jwt-2',
+    })
+    const retriedBundle = makeBundle(rotated)
+    mockResume.mockResolvedValueOnce({bundle: retriedBundle, account: rotated})
+    const pending = api.resumeSession(alice)
+
+    /* the old bundle's in-flight refresh lands while the resume runs */
+    act(() => {
+      onSessionChange(
+        aliceBundle as unknown as SessionBundle,
+        DID,
+        'update',
+        refreshedData('refresh-jwt-2'),
+        'refresh-jwt-1',
+      )
+    })
+
+    await act(async () => {
+      finishResume({bundle: fastPathBundle, account: alice})
+      await pending
+    })
+
+    expect(mockDisposeBundle).toHaveBeenCalledWith(fastPathBundle)
+    expect(mockResume).toHaveBeenCalledTimes(2)
+    expect((mockResume.mock.calls[1][0] as SessionAccount).refreshJwt).toBe(
+      'refresh-jwt-2',
+    )
+    expect(currentAccount()?.did).toBe(DID)
+    expect(currentAccount()?.refreshJwt).toBe('refresh-jwt-2')
   })
 })
