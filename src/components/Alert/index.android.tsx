@@ -46,8 +46,10 @@ export function AlertOutlet() {
 
   if (!current) return null
 
+  // A second tap can land before React unmounts the dialog, so check it's still open.
   const close = (callback?: () => void) => {
-    setQueue(queue.filter(alert => alert.id !== current.id))
+    if (queue[0] !== current) return
+    setQueue(queue.slice(1))
     callback?.()
   }
 
