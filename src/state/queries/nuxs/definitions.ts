@@ -9,6 +9,7 @@ export enum Nux {
   ActivitySubscriptions = 'ActivitySubscriptions',
   AtmosphereNux = 'AtmosphereNux',
   AtmosphereFirstActionWelcomeDialog = 'AtmosphereFirstActionWelcomeDialog',
+  AtmosphereActivityFeedHint = 'AtmosphereActivityFeedHint',
   AgeAssuranceDismissibleNotice = 'AgeAssuranceDismissibleNotice',
   AgeAssuranceDismissibleFeedBanner = 'AgeAssuranceDismissibleFeedBanner',
   BookmarksAnnouncement = 'BookmarksAnnouncement',
@@ -53,6 +54,10 @@ export type AppNux = BaseNux<
     }
   | {
       id: Nux.AtmosphereFirstActionWelcomeDialog
+      data: undefined
+    }
+  | {
+      id: Nux.AtmosphereActivityFeedHint
       data: undefined
     }
   | {
@@ -116,6 +121,7 @@ export const NuxSchemas: Record<Nux, zod.ZodObject<any> | undefined> = {
   [Nux.ActivitySubscriptions]: undefined,
   [Nux.AtmosphereNux]: undefined,
   [Nux.AtmosphereFirstActionWelcomeDialog]: undefined,
+  [Nux.AtmosphereActivityFeedHint]: undefined,
   [Nux.AgeAssuranceDismissibleNotice]: undefined,
   [Nux.AgeAssuranceDismissibleFeedBanner]: undefined,
   [Nux.PolicyUpdate202508]: undefined,

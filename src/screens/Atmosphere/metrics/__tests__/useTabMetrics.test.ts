@@ -1,6 +1,6 @@
 import {act, renderHook} from '@testing-library/react-native'
 
-import {type AtmosphereTab} from '../types'
+import {type AtmosphereTab} from '#/components/atmosphere/metrics/types'
 import {useTabMetrics} from '../useTabMetrics'
 
 const mockMetric = jest.fn()

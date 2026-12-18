@@ -13,14 +13,14 @@ import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient, useSession} from '#/state/session'
-import {moderateActivity} from '#/screens/Atmosphere/activity/moderation'
-import {toViewContent} from '#/screens/Atmosphere/activity/rows'
 import {
   findProfiles,
   mapViewProfiles,
   type ProfileMapper,
-} from '#/screens/Atmosphere/data/mapProfiles'
-import {usePageCache} from '#/screens/Atmosphere/data/pageCache'
+} from '#/screens/Atmosphere/ActivityTab/data/mapProfiles'
+import {usePageCache} from '#/screens/Atmosphere/ActivityTab/data/pageCache'
+import {moderateActivity} from '#/screens/Atmosphere/ActivityTab/data/rows'
+import {toViewContent} from '#/screens/Atmosphere/ActivityTab/data/rows'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
 import {isModerationHidden} from '#/components/atmosphere/moderation'
 import {app} from '#/lexicons'

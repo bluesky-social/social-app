@@ -17,7 +17,7 @@ import {
   type AtmosphereMetricContext,
   type AtmosphereProfilePressSource,
   type AtmosphereTab,
-} from '#/screens/Atmosphere/metrics/types'
+} from '#/components/atmosphere/metrics/types'
 import {type SharePlatformId} from '#/components/ShareDialog/catalog'
 import {
   type OpenSharePlatformStep,

@@ -3,7 +3,7 @@ import {msg} from '@lingui/core/macro'
 import {I18nProvider} from '@lingui/react'
 import {act, render, screen} from '@testing-library/react-native'
 
-import {RecommendedEyebrow} from '#/screens/Atmosphere/ActivityTab/RecommendedEyebrow'
+import {RecommendedEyebrow} from '#/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow'
 
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
@@ -44,9 +44,10 @@ it.each([
   ['standard_site', 'Popular in the Atmosphere'],
   [
     'standard_site_topics:en:photography',
-    'Based on your interest in Photography',
+    'Based on your interest in photography',
   ],
-  ['standard_site_topics:fr:dev', 'Based on your interest in Software Dev'],
+  ['standard_site_topics:fr:dev', 'Based on your interest in software dev'],
+  ['standard_site_topics:en:tv', 'Based on your interest in TV'],
   ['standard_site_topics:en:unknown-topic', 'Based on your interests'],
   ['standard_site_topics:en:constructor', 'Based on your interests'],
   ['standard_site_topics:en:__proto__', 'Based on your interests'],
@@ -83,7 +84,7 @@ it.each([
 
 it('updates the translated topic with the viewer language, not the content language', () => {
   const i18n = setup('standard_site_topics:de:photography')
-  expect(screen.getByText('Based on your interest in Photography')).toBeTruthy()
+  expect(screen.getByText('Based on your interest in photography')).toBeTruthy()
 
   act(() => {
     i18n.loadAndActivate({

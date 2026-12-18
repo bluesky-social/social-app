@@ -55,7 +55,7 @@ jest.mock('#/components/moderation/ContentHider', () => {
       createElement(View, {...props, testID: 'contentHider'}),
   }
 })
-jest.mock('#/components/atmosphere/StandardSite/Document', () => {
+jest.mock('#/components/atmosphere/standardSite/Document', () => {
   const {View} =
     jest.requireActual<typeof import('react-native')>('react-native')
   const {createElement} = jest.requireActual<typeof import('react')>('react')
@@ -64,7 +64,7 @@ jest.mock('#/components/atmosphere/StandardSite/Document', () => {
       createElement(View, {...props, testID: 'document'}),
   }
 })
-jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => {
+jest.mock('#/components/atmosphere/standardSite/PublicationCard', () => {
   const {View} =
     jest.requireActual<typeof import('react-native')>('react-native')
   const {createElement} = jest.requireActual<typeof import('react')>('react')

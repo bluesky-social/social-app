@@ -2,12 +2,14 @@ import {type StyleProp, type ViewStyle} from 'react-native'
 import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {useSession} from '#/state/session'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {web} from '#/alf'
 import * as ActionButton from '#/components/atmosphere/ActionButton'
-import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
+import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog'
 import {useAtmosphereLike} from '#/components/atmosphere/LikeButton/useAtmosphereLike'
-import {useKnownLikers} from '#/components/atmosphere/LikeButton/useKnownLikers'
+import {isActorHidden} from '#/components/atmosphere/moderation'
 import {HoverTooltip} from '#/components/HoverTooltip'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {
@@ -211,4 +213,31 @@ export function LikeButton({
       </ActionButton.Root>
     </HoverTooltip>
   )
+}
+
+/**
+ * People the viewer follows who liked something, leaving out the viewer and
+ * moderated actors. `leadingProfiles` are already moderated and come first,
+ * e.g. related activity from the same stretch of timeline.
+ */
+function useKnownLikers(
+  view: {viewer?: {knownLikers?: Profile[]}},
+  leadingProfiles: Profile[] = [],
+) {
+  const moderationOpts = useModerationOpts()
+  const {currentAccount} = useSession()
+
+  const seen = new Set<string>()
+  return [
+    ...leadingProfiles,
+    ...(view.viewer?.knownLikers ?? []).filter(
+      profile => moderationOpts && !isActorHidden(profile, moderationOpts),
+    ),
+  ].filter(profile => {
+    if (profile.did === currentAccount?.did || seen.has(profile.did)) {
+      return false
+    }
+    seen.add(profile.did)
+    return true
+  })
 }

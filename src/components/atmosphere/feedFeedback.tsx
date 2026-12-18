@@ -1,0 +1,44 @@
+import {createContext, useContext} from 'react'
+import {type AtUriString, parseAtUriString} from '@atproto/syntax'
+
+import {
+  ATMOSPHERE_CONTENT_COLLECTIONS,
+  type AtmosphereContent,
+} from '#/components/atmosphere/content'
+import {type UnspeccedInteractionPayload} from '#/features/feedFeedback'
+import {type app} from '#/lexicons'
+
+export type AtmosphereFeedback = (
+  event: app.bsky.feed.defs.Interaction['event'],
+  payload?: UnspeccedInteractionPayload,
+) => void
+
+const Context = createContext<AtmosphereFeedback | undefined>(undefined)
+Context.displayName = 'AtmosphereFeedbackContext'
+
+export const AtmosphereFeedbackProvider = Context.Provider
+
+/** Undefined outside a recommended card, including ordinary post embeds. */
+export function useAtmosphereFeedback() {
+  return useContext(Context)
+}
+
+/** External URLs are presentation identities, not feedback record identities. */
+export function getAtmosphereFeedbackUri({type, view}: AtmosphereContent) {
+  const collection = ATMOSPHERE_CONTENT_COLLECTIONS[type]
+  const records = new Set<AtUriString>()
+  for (const {uri} of view.associatedRefs ?? []) {
+    const parsed = parseAtUriString(uri)
+    if (
+      parsed.success &&
+      parsed.value.collection === collection &&
+      parsed.value.rkey &&
+      !parsed.value.query &&
+      !parsed.value.hash
+    ) {
+      records.add(uri)
+    }
+  }
+  // Multiple source records can hydrate to the same URL; don't guess a target.
+  return records.size === 1 ? records.values().next().value : undefined
+}

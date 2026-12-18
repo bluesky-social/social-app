@@ -3,7 +3,7 @@ import {moderateProfile, type ModerationOpts} from '@bsky/sdk/moderation'
 
 import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
-import {app} from '#/lexicons'
+import {app, place, site, social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
 /** The view each card renders, already checked to be renderable. */
@@ -12,6 +12,14 @@ export type AtmosphereContent =
   | {type: 'publication'; view: app.bsky.embed.external.ViewArticlePublication}
   | {type: 'gallery'; view: app.bsky.embed.external.ViewGallery}
   | {type: 'livestream'; view: app.bsky.embed.external.ViewLivestream}
+
+/** The record collection each kind of content card is about. */
+export const ATMOSPHERE_CONTENT_COLLECTIONS = {
+  article: site.standard.document.$type,
+  publication: site.standard.publication.$type,
+  gallery: social.grain.gallery.$type,
+  livestream: place.stream.livestream.$type,
+} as const satisfies Record<AtmosphereContent['type'], string>
 
 export function getAssociatedProfile(
   profiles?: app.bsky.actor.defs.ProfileViewBasic[],

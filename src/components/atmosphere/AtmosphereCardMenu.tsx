@@ -7,17 +7,15 @@ import {useNavigation} from '@react-navigation/native'
 import {useOpenLink} from '#/lib/hooks/useOpenLink'
 import {type NavigationProp} from '#/lib/routes/types'
 import {useSession} from '#/state/session'
-import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
+import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
+import {useAtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
+import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
 import {
   useAtmosphereContentContext,
   useLogProfilePress,
-} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a} from '#/alf'
-import * as ActionButton from '#/components/atmosphere/ActionButton'
-import {AppThemeProvider} from '#/components/atmosphere/AppThemeProvider'
+} from '#/components/atmosphere/metrics/context'
 import {getAtmosphereProvider} from '#/components/atmosphere/providers'
-import {useAtmosphereShareMenu} from '#/components/atmosphere/useAtmosphereShareMenu'
-import {type ItemFocusProps} from '#/components/Gallery'
 import {Clipboard_Stroke2_Corner2_Rounded as ClipboardIcon} from '#/components/icons/Clipboard'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as EllipsisIcon} from '#/components/icons/DotGrid'
 import {
@@ -39,8 +37,6 @@ import {type Metrics} from '#/analytics/metrics'
 import {type app, site, social} from '#/lexicons'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 
-const BUTTON_VISUAL_ADJUSTMENT = 4
-
 /**
  * The records behind a card whose AT URIs dev mode can copy. An article's
  * view also lists its publication; a gallery's lists its photos, which we skip.
@@ -52,8 +48,9 @@ const DEV_RECORD_TYPES = {
 } as const
 
 /**
- * Top-right options menu for Atmosphere cards. Render it as a sibling
- * of the card's primary link, never inside it, so the two stay un-nested.
+ * Options menu for Atmosphere cards, laid out in the card's action row. Render
+ * it as a sibling of the card's primary link, never inside it, so the two stay
+ * un-nested.
  * Sharing actions always use the card's external URL (`item.uri`).
  * `children` are extra `Menu.Item`s shown before Report.
  */
@@ -62,12 +59,8 @@ export function AtmosphereCardMenu({
   item,
   reportableTypes,
   author,
-  focusProps,
-  inline = false,
   variant = 'filled',
   includeSharing = type === 'publication',
-  offsetY = 0,
-  offsetX = 0,
   children,
 }: (
   | {type: 'article'; item: app.bsky.embed.external.ViewArticle}
@@ -83,12 +76,6 @@ export function AtmosphereCardMenu({
    * then left out.
    */
   author?: app.bsky.actor.defs.ProfileViewBasic
-  focusProps?: ItemFocusProps
-  /**
-   * Renders in the parent's layout, e.g. a card's footer row, instead of
-   * pinned to the card's top-right corner. The offsets are then ignored.
-   */
-  inline?: boolean
   /** `ghost` shows only the dots at rest, with the pill on hover or press. */
   variant?: 'filled' | 'ghost'
   /**
@@ -96,14 +83,6 @@ export function AtmosphereCardMenu({
    * their own share button: publications.
    */
   includeSharing?: boolean
-  /**
-   * Distance from the card's top edge.
-   */
-  offsetY?: number
-  /**
-   * Distance from the card's right edge.
-   */
-  offsetX?: number
   /**
    * Extra `Menu.Item`s shown after the view/profile actions and before Report.
    * Pass `Menu.Item`s directly; native menu groups drop any other children.
@@ -215,19 +194,7 @@ export function AtmosphereCardMenu({
     : []
 
   return (
-    <View
-      style={
-        inline
-          ? undefined
-          : [
-              a.absolute,
-              a.z_10,
-              {
-                top: offsetY > 0 ? offsetY - BUTTON_VISUAL_ADJUSTMENT : 0,
-                right: offsetX > 0 ? offsetX - BUTTON_VISUAL_ADJUSTMENT : 0,
-              },
-            ]
-      }>
+    <View>
       <Menu.Root control={loggedMenuControl}>
         <Menu.Trigger label={labels.trigger}>
           {({props}) => (
@@ -235,12 +202,7 @@ export function AtmosphereCardMenu({
               {...props}
               testID="atmosphereCardMenuTrigger"
               label={labels.trigger}
-              variant={variant}
-              tabIndex={focusProps?.tabIndex}
-              onFocus={() => {
-                props.onFocus()
-                focusProps?.onFocus()
-              }}>
+              variant={variant}>
               <ActionButton.Icon icon={EllipsisIcon} />
             </ActionButton.Root>
           )}
