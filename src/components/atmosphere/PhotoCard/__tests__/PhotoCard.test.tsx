@@ -9,8 +9,13 @@ jest.mock('@lingui/react', () => ({
 jest.mock('#/alf', () => ({
   atoms: new Proxy({}, {get: () => ({})}),
   useTheme: () => ({
-    atoms: {bg: {backgroundColor: '#000000'}},
-    palette: {white: '#fff', contrast_100: '#222', contrast_900: '#eee'},
+    atoms: {},
+    palette: {
+      white: '#fff',
+      contrast_0: '#000000',
+      contrast_100: '#222',
+      contrast_900: '#eee',
+    },
   }),
   ThemeProvider: ({children}: {children: React.ReactNode}) => children,
   native: () => undefined,
