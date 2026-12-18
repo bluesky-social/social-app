@@ -10,11 +10,15 @@ import {atoms as a, native, useTheme, web} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
-import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
+import {ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon} from '#/components/icons/Arrow'
 import {Clock_Stroke2_Corner0_Rounded as ClockIcon} from '#/components/icons/Clock'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {MagnifyingGlass_Stroke2_Corner0_Rounded as SearchIcon} from '#/components/icons/MagnifyingGlass'
-import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
+import {
+  PlusLarge_Stroke2_Corner0_Rounded as PlusIcon,
+  PlusSmall_Stroke2_Corner0_Rounded as PlusSmallIcon,
+} from '#/components/icons/Plus'
+import {TimesLarge_Stroke2_Corner0_Rounded as CloseIcon} from '#/components/icons/TimesLarge'
 import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
 import {Pressable} from '#/components/Pressable'
 import {H2, Text} from '#/components/Typography'
@@ -24,13 +28,11 @@ import {getRecentTopics, topicKey, useRecentTopic} from './recentTopics'
 
 export function TopicButton({
   did,
-  handle,
   value,
   disabled,
   onSelect,
 }: {
   did: string
-  handle: string
   value?: string
   disabled: boolean
   onSelect: (value?: string) => void
@@ -42,17 +44,7 @@ export function TopicButton({
 
   return (
     <>
-      <View style={[a.flex_row, a.align_center, a.gap_2xs]}>
-        <Text
-          numberOfLines={1}
-          style={[a.text_sm, a.font_medium, a.flex_shrink]}>
-          {handle}
-        </Text>
-        <ChevronRightIcon
-          aria-hidden
-          size="xs"
-          style={t.atoms.text_contrast_medium}
-        />
+      <View style={a.flex_row}>
         <Button
           testID="composerTopicButton"
           label={value ? l`Change topic: ${value}` : l`Add topic`}
@@ -61,26 +53,54 @@ export function TopicButton({
           variant="ghost"
           color="secondary"
           size="tiny"
-          style={[a.flex_shrink_0, a.px_0, a.bg_transparent]}
+          style={[a.flex_shrink, a.px_0, a.bg_transparent]}
           hoverStyle={a.bg_transparent}
           onPress={() => {
             if (IS_NATIVE) Keyboard.dismiss()
             control.open()
           }}>
-          {({hovered, pressed}) => (
-            <ButtonText
-              emoji={!!value}
-              numberOfLines={1}
-              style={[
-                a.text_sm,
-                a.font_normal,
-                a.flex_shrink,
-                value ? t.atoms.text : t.atoms.text_contrast_medium,
-                (hovered || pressed) && !disabled && t.atoms.text_contrast_high,
-              ]}>
-              {value ?? l`Add topic`}
-            </ButtonText>
-          )}
+          {({hovered, pressed}) => {
+            const interacting = (hovered || pressed) && !disabled
+            const color = value
+              ? interacting
+                ? t.atoms.text_contrast_medium.color
+                : t.atoms.text_contrast_high.color
+              : interacting
+                ? t.atoms.text_contrast_high.color
+                : t.palette.contrast_500
+
+            return (
+              <View
+                style={[a.flex_row, a.align_center, a.gap_2xs, a.flex_shrink]}>
+                {value ? (
+                  <ArrowCornerIcon
+                    aria-hidden
+                    width={15}
+                    fill={t.atoms.text_contrast_medium.color}
+                    style={[a.flex_shrink_0, {transform: [{translateY: -2}]}]}
+                  />
+                ) : (
+                  <PlusSmallIcon
+                    aria-hidden
+                    size="sm"
+                    fill={color}
+                    style={[a.flex_shrink_0, {marginRight: -2}]}
+                  />
+                )}
+                <ButtonText
+                  numberOfLines={1}
+                  style={[
+                    a.flex_shrink,
+                    a.text_md,
+                    a.font_medium,
+                    a.leading_snug,
+                    {color},
+                  ]}>
+                  {value ?? l`Add topic`}
+                </ButtonText>
+              </View>
+            )
+          }}
         </Button>
       </View>
       <Dialog.Outer
@@ -181,6 +201,34 @@ function TopicPicker({
                 autoCorrect={false}
               />
             </TextField.Root>
+            {value && (
+              <Button
+                testID="removeComposerTopicButton"
+                label={l`Remove topic ${value}`}
+                color="secondary"
+                size="small"
+                style={[
+                  a.self_start,
+                  a.gap_sm,
+                  a.pl_md,
+                  a.pr_sm,
+                  a.py_xs,
+                  native(a.mt_lg),
+                  {minHeight: 36, maxWidth: '100%'},
+                ]}
+                onPress={() => onSelect()}>
+                <ButtonText
+                  numberOfLines={1}
+                  style={[a.flex_shrink, a.text_md, a.font_semi_bold]}>
+                  {value}
+                </ButtonText>
+                <CloseIcon
+                  aria-hidden
+                  width={14}
+                  style={[a.flex_shrink_0, t.atoms.text]}
+                />
+              </Button>
+            )}
           </View>
         }>
         {!q && hasRecentTopics && (
@@ -245,20 +293,6 @@ function TopicPicker({
             </Button>
           </View>
         ) : null}
-        {value && !q && (
-          <Button
-            testID="removeComposerTopicButton"
-            label={l`Remove topic`}
-            variant="ghost"
-            color="secondary"
-            size="small"
-            style={[a.align_start, a.mx_lg, a.mt_md]}
-            onPress={() => onSelect()}>
-            <ButtonText>
-              <Trans>Remove topic</Trans>
-            </ButtonText>
-          </Button>
-        )}
       </Dialog.ScrollableInner>
     </>
   )

@@ -1880,7 +1880,6 @@ let ComposerPost = memo(function ComposerPost({
             topicsEnabled && (
               <TopicButton
                 did={currentDid}
-                handle={currentAccount!.handle}
                 value={post.topic?.value}
                 disabled={topicDisabled}
                 onSelect={value => {
