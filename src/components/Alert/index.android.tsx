@@ -2,7 +2,8 @@ import {useSyncExternalStore} from 'react'
 import {AlertDialog, Host, Text, TextButton} from '@expo/ui/jetpack-compose'
 import {nanoid} from 'nanoid/non-secure'
 
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a} from '#/alf'
+import {useMaterialTheme} from '#/alf/material'
 import {type AlertOptions} from './types'
 
 export type {AlertButton, AlertOptions} from './types'
@@ -40,7 +41,7 @@ export function show(options: AlertOptions) {
  * Renders alerts queued by `show()`. Mount once at the app root.
  */
 export function AlertOutlet() {
-  const t = useTheme()
+  const materialTheme = useMaterialTheme()
   const current = useSyncExternalStore(subscribe, getCurrent)
 
   if (!current) return null
@@ -55,7 +56,7 @@ export function AlertOutlet() {
    * provides, so each slot sets its Material 3 typography role explicitly.
    */
   return (
-    <Host key={current.id} colorScheme={t.scheme} style={a.absolute}>
+    <Host key={current.id} {...materialTheme} style={a.absolute}>
       <AlertDialog onDismissRequest={() => close(current.cancel?.onPress)}>
         <AlertDialog.Title>
           <Text style={{typography: 'headlineSmall'}}>{current.title}</Text>
