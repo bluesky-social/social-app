@@ -11,7 +11,6 @@ import Animated, {
   interpolate,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
   withTiming,
 } from 'react-native-reanimated'
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
@@ -174,28 +173,30 @@ export function Splash(props: React.PropsWithChildren<Props>) {
             }),
           )
           outroLogo.set(
-            withTiming(1, {
-              duration: ZOOM_MS,
-              easing: Easing.in(Easing.quad),
-            }),
+            withTiming(
+              1,
+              {duration: ZOOM_MS, easing: Easing.in(Easing.quad)},
+              () => {
+                'worklet'
+                // Chained so the fade can't start before the logo covers the
+                // screen and the splash is dropped.
+                outroFade.set(
+                  withTiming(
+                    1,
+                    {duration: FADE_MS, easing: Easing.out(Easing.quad)},
+                    () => {
+                      scheduleOnRN(onFinish)
+                    },
+                  ),
+                )
+              },
+            ),
           )
           outroApp.set(
             withTiming(1, {
               duration: ZOOM_MS + FADE_MS,
               easing: Easing.out(Easing.cubic),
             }),
-          )
-          outroFade.set(
-            withDelay(
-              ZOOM_MS,
-              withTiming(
-                1,
-                {duration: FADE_MS, easing: Easing.out(Easing.quad)},
-                () => {
-                  scheduleOnRN(onFinish)
-                },
-              ),
-            ),
           )
         })
         .catch(() => {})
