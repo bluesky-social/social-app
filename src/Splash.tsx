@@ -31,7 +31,7 @@ const darkSplashImageUri = RNImage.resolveAssetSource(
 )!.uri
 
 const INTRO_MS = 200
-const CONTRACT_MS = 300
+const CONTRACT_MS = 450
 const CONTRACT_SCALE = 0.85
 const ZOOM_MS = 300
 const ZOOM_EXPONENT = 2.5
