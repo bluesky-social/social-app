@@ -87,3 +87,32 @@ minimumReleaseAgeExclude:
   - expo-widgets@58.0.27
   - expo@58.0.23
   - jest-expo@58.0.14
+  - '@oxlint-tsgolint/darwin-arm64@7.1.2000'
+  - '@oxlint-tsgolint/darwin-x64@7.1.2000'
+  - '@oxlint-tsgolint/linux-arm64@7.1.2000'
+  - '@oxlint-tsgolint/linux-x64@7.1.2000'
+  - '@oxlint-tsgolint/win32-arm64@7.1.2000'
+  - '@oxlint-tsgolint/win32-x64@7.1.2000'
+  - '@typescript/typescript-aix-ppc64@7.1.2'
+  - '@typescript/typescript-android-arm64@7.1.2'
+  - '@typescript/typescript-darwin-arm64@7.1.2'
+  - '@typescript/typescript-darwin-x64@7.1.2'
+  - '@typescript/typescript-freebsd-arm64@7.1.2'
+  - '@typescript/typescript-freebsd-x64@7.1.2'
+  - '@typescript/typescript-linux-arm64@7.1.2'
+  - '@typescript/typescript-linux-arm@7.1.2'
+  - '@typescript/typescript-linux-loong64@7.1.2'
+  - '@typescript/typescript-linux-mips64el@7.1.2'
+  - '@typescript/typescript-linux-ppc64@7.1.2'
+  - '@typescript/typescript-linux-riscv64@7.1.2'
+  - '@typescript/typescript-linux-s390x@7.1.2'
+  - '@typescript/typescript-linux-x64@7.1.2'
+  - '@typescript/typescript-netbsd-arm64@7.1.2'
+  - '@typescript/typescript-netbsd-x64@7.1.2'
+  - '@typescript/typescript-openbsd-arm64@7.1.2'
+  - '@typescript/typescript-openbsd-x64@7.1.2'
+  - '@typescript/typescript-sunos-x64@7.1.2'
+  - '@typescript/typescript-win32-arm64@7.1.2'
+  - '@typescript/typescript-win32-x64@7.1.2'
+  - oxlint-tsgolint@7.1.2000
+  - typescript@7.1.2
