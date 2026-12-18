@@ -39,19 +39,6 @@ jest.mock('#/alf', () => ({
   web: () => undefined,
   native: () => undefined,
 }))
-jest.mock('react-native-reanimated', () => {
-  const {View} =
-    jest.requireActual<typeof import('react-native')>('react-native')
-  const animation = {duration: () => animation, delay: () => animation}
-  return {
-    __esModule: true,
-    default: {View},
-    FadeIn: animation,
-    FadeOut: animation,
-    LayoutAnimationConfig: ({children}: {children: React.ReactNode}) =>
-      children,
-  }
-})
 jest.mock('@react-navigation/native', () => ({useNavigation: () => ({})}))
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => ({}),
