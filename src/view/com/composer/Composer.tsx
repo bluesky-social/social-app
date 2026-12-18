@@ -307,6 +307,11 @@ export const ComposePost = ({
   const [isPublishing, setIsPublishing] = useState(false)
   const [publishingStage, setPublishingStage] = useState('')
   const [error, setError] = useState('')
+  /**
+   * Counts attempts to post a poll without a question. Nonzero shows the
+   * error, and each attempt reveals it again.
+   */
+  const [pollQuestionErrorKey, setPollQuestionErrorKey] = useState(0)
 
   /**
    * Track when a draft was created so we can measure draft age in metrics.
@@ -1055,8 +1060,8 @@ export const ComposePost = ({
       post =>
         isEmptyPost(post) ||
         (post.shortenedGraphemeLength <= MAX_GRAPHEME_LENGTH &&
-          (!post.poll ||
-            (hasVisibleText(post.richtext.text) && isPollValid(post.poll))) &&
+          // A missing question is reported when the user tries to post
+          (!post.poll || isPollValid(post.poll)) &&
           !(
             post.embed.media?.type === 'video' &&
             post.embed.media.video.status === 'error'
@@ -1103,6 +1108,18 @@ export const ComposePost = ({
     }
 
     const {type: emptyType, filteredThread} = getFilteredThread()
+
+    const pollMissingQuestion = filteredThread.posts.find(
+      post => post.poll && !hasVisibleText(post.richtext.text),
+    )
+    if (pollMissingQuestion) {
+      // Make the poll's post active, so it isn't dimmed like other thread posts
+      composerDispatch({type: 'focus_post', postId: pollMissingQuestion.id})
+      // Out of the way, so the error it reveals can be seen
+      Keyboard.dismiss()
+      setPollQuestionErrorKey(key => key + 1)
+      return
+    }
 
     if (emptyType === 'non-trailing' && !skipEmptyConfirmedRef.current) {
       emptyPostsPromptControl.open()
@@ -1411,6 +1428,26 @@ export const ComposePost = ({
   }
 
   const scrollViewRef = useAnimatedRef<Animated.ScrollView>()
+
+  /** Scrolls a view in the composer to the middle of the screen. */
+  const scrollIntoView = (target: React.ComponentRef<typeof View>) => {
+    if (IS_WEB) {
+      const node = target as unknown as HTMLElement
+      node.scrollIntoView?.({behavior: 'smooth', block: 'center'})
+      return
+    }
+    const scrollView = scrollViewRef.current
+    const content = scrollView?.getInnerViewRef()
+    if (!scrollView || !content) return
+    target.measureLayout(content, (_x, y, _width, height) => {
+      scrollView.measure((_x2, _y2, _width2, viewportHeight) => {
+        scrollView.scrollTo({
+          y: Math.max(0, y + height / 2 - viewportHeight / 2),
+          animated: true,
+        })
+      })
+    })
+  }
   useEffect(() => {
     if (composerState.mutableNeedsFocusActive) {
       composerState.mutableNeedsFocusActive = false
@@ -1577,6 +1614,8 @@ export const ComposePost = ({
                   onClearVideo={clearVideo}
                   onPublish={onComposerPostPublish}
                   onError={setError}
+                  pollQuestionErrorKey={index === 0 ? pollQuestionErrorKey : 0}
+                  onPollErrorShown={scrollIntoView}
                 />
                 {IS_WEBFooterSticky && post.id === activePost.id && (
                   <View style={styles.stickyFooterWeb}>{footer}</View>
@@ -1679,6 +1718,8 @@ let ComposerPost = memo(function ComposerPost({
   onSelectVideo,
   onError,
   onPublish,
+  pollQuestionErrorKey = 0,
+  onPollErrorShown,
 }: {
   post: PostDraft
   dispatch: (action: ComposerAction) => void
@@ -1697,6 +1738,9 @@ let ComposerPost = memo(function ComposerPost({
   ) => void | Promise<void>
   onError: (error: string) => void
   onPublish: (richtext: RichText) => void
+  /** Counts attempts to post this post's poll without a question. */
+  pollQuestionErrorKey?: number
+  onPollErrorShown?: (errorView: React.ComponentRef<typeof View>) => void
 }) {
   const {currentAccount} = useSession()
   const currentDid = currentAccount!.did
@@ -1878,6 +1922,8 @@ let ComposerPost = memo(function ComposerPost({
         <PollEditor
           poll={post.poll}
           hasQuestion={hasVisibleText(richtext.text)}
+          questionErrorKey={pollQuestionErrorKey}
+          onErrorShown={onPollErrorShown}
           onAddOption={() => dispatchPost({type: 'poll_add_option'})}
           onRemoveOption={optionId =>
             dispatchPost({type: 'poll_remove_option', optionId})
@@ -1885,7 +1931,11 @@ let ComposerPost = memo(function ComposerPost({
           onChangeOption={(optionId, text) =>
             dispatchPost({type: 'poll_update_option', optionId, text})
           }
+          onReorderOptions={optionIds =>
+            dispatchPost({type: 'poll_reorder_options', optionIds})
+          }
           onRemove={() => dispatchPost({type: 'poll_remove'})}
+          onFocus={() => dispatch({type: 'focus_post', postId: post.id})}
         />
       )}
     </View>

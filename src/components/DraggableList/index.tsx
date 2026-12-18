@@ -75,7 +75,7 @@ export function SortableList<T>({
 }: SortableListProps<T>) {
   const t = useTheme()
   const state = useSharedValue<DragState>({
-    slots: Object.fromEntries(data.map((item, i) => [keyExtractor(item), i])),
+    slots: slotsFor(data, keyExtractor),
     activeKey: '',
     dragStartSlot: -1,
   })
@@ -98,23 +98,53 @@ export function SortableList<T>({
   // Sync slots when data changes externally (e.g. pin/unpin).
   // Skip after our own reorder — the worklet already set correct slots
   // on the UI thread, and a redundant JS-side set() would be wasteful.
-  const skipNextSync = useRef(false)
+  const skipSyncForKeys = useRef<string | null>(null)
   const currentKeys = data.map(item => keyExtractor(item)).join(',')
   useLayoutEffect(() => {
-    if (skipNextSync.current) {
-      skipNextSync.current = false
-      return
-    }
-    const nextSlots: Record<string, number> = {}
-    data.forEach((item, i) => {
-      nextSlots[keyExtractor(item)] = i
+    const skipFor = skipSyncForKeys.current
+    skipSyncForKeys.current = null
+    // Only when the data is exactly our reorder; a change that lands with it needs a sync
+    if (skipFor === currentKeys) return
+    state.set({
+      slots: slotsFor(data, keyExtractor),
+      activeKey: '',
+      dragStartSlot: -1,
     })
-    state.set({slots: nextSlots, activeKey: '', dragStartSlot: -1})
     dragY.set(0)
   }, [currentKeys, data, keyExtractor, state, dragY])
 
+  /*
+   * The drop's worklet holds the handleReorder from the render when the
+   * finger lifted, so read the data through a ref to see any change made
+   * while the drop animated.
+   */
+  const latestData = useRef(data)
+  useLayoutEffect(() => {
+    latestData.current = data
+  }, [data])
+
   const handleReorder = (sortedKeys: string[]) => {
-    skipNextSync.current = true
+    const data = latestData.current
+    const keys = data.map(item => keyExtractor(item))
+    if (
+      sortedKeys.length !== keys.length ||
+      keys.some(key => !sortedKeys.includes(key))
+    ) {
+      /*
+       * The data changed while the drop animated, so this order is stale.
+       * Drop it and resync, since the worklet may have set its slots after
+       * the data change already synced them.
+       */
+      state.set({
+        slots: slotsFor(data, keyExtractor),
+        activeKey: '',
+        dragStartSlot: -1,
+      })
+      dragY.set(0)
+      onDragEnd?.()
+      return
+    }
+    skipSyncForKeys.current = sortedKeys.join(',')
     const byKey = new Map(data.map(item => [keyExtractor(item), item]))
     onReorder(sortedKeys.map(key => byKey.get(key)!))
     onDragEnd?.()
@@ -548,4 +578,9 @@ function SortableItem<T>({
       {renderItem(item, dragHandle)}
     </Animated.View>
   )
+}
+
+/** Each item's slot, in data order. */
+function slotsFor<T>(data: T[], keyExtractor: (item: T) => string) {
+  return Object.fromEntries(data.map((item, i) => [keyExtractor(item), i]))
 }
