@@ -2,7 +2,7 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {type AtmosphereApp} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+import {type AtmosphereApp} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 import {AvatarStack} from '#/components/AvatarStack'
 import {FeaturedAppsInterstitial} from '../FeaturedAppsInterstitial'
 
@@ -18,7 +18,7 @@ jest.mock('#/analytics', () => ({
 jest.mock('#/components/atmosphere/metrics/context', () => ({
   useAtmosphereMetricContext: () => ({tab: 'combined', surface: 'tab'}),
 }))
-jest.mock('#/screens/Atmosphere/data/useAtmosphereAppsQuery', () => ({
+jest.mock('#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery', () => ({
   useAtmosphereFeaturedAppsQuery: () => ({
     data: mockIsPending ? undefined : mockApps,
     isPending: mockIsPending,

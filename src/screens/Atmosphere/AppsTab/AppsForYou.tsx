@@ -5,16 +5,16 @@ import {
   FeaturedApps,
   FeaturedAppsSkeleton,
 } from '#/screens/Atmosphere/ActivityTab/interstitials/FeaturedAppsInterstitial'
-import {AppListHeader} from '#/screens/Atmosphere/components/AppListHeader'
-import {getFeaturedAppsHalf} from '#/screens/Atmosphere/data/featuredApps'
+import {AppListHeader} from '#/screens/Atmosphere/AppsTab/AppListHeader'
+import {getFeaturedAppsHalf} from '#/screens/Atmosphere/AppsTab/featuredApps'
 import {
   getKnownFollowerCount,
   sortByKnownFollowers,
-} from '#/screens/Atmosphere/data/sortApps'
+} from '#/screens/Atmosphere/AppsTab/sortApps'
 import {
   type AtmosphereApp,
   useAtmosphereFeaturedAppsQuery,
-} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 import {atoms as a} from '#/alf'
 import {AppListCard} from '#/components/atmosphere/apps/AppListCard'
 import {getAppMetric} from '#/components/atmosphere/apps/utils'

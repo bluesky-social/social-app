@@ -6,7 +6,7 @@ import {useAppviewClient} from '#/state/session'
 import {
   useAtmosphereAppsQuery,
   useAtmosphereFeaturedAppsQuery,
-} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 import {app} from '#/lexicons'
 
 jest.mock('#/state/session', () => ({

@@ -2,12 +2,12 @@ import {View} from 'react-native'
 import {Image} from 'expo-image'
 import {useLingui} from '@lingui/react/macro'
 
-import {getFeaturedAppsHalf} from '#/screens/Atmosphere/data/featuredApps'
+import {getFeaturedAppsHalf} from '#/screens/Atmosphere/AppsTab/featuredApps'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
   useAtmosphereFeaturedAppsQuery,
-} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 import {atoms as a} from '#/alf'
 import {
   APP_FEATURED_CARD_MIN_HEIGHT,

@@ -1,4 +1,4 @@
-import {type AtmosphereApp} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+import {type AtmosphereApp} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 
 /** The fewest featured apps a carousel shows; fewer hides it. */
 const FEATURED_HALF_MIN = 3

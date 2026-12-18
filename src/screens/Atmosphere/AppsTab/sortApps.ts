@@ -1,4 +1,4 @@
-import {type AtmosphereApp} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+import {type AtmosphereApp} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 
 export function getKnownFollowerCount(app: AtmosphereApp) {
   return app.profile?.viewer?.knownFollowers?.count ?? 0

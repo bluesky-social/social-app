@@ -6,7 +6,7 @@ import {AtmosphereAppsTab} from '#/screens/Atmosphere/AppsTab'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
-} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 import {AtmosphereMetricsScope} from '#/components/atmosphere/metrics/context'
 
 const mockMetric = jest.fn()
@@ -46,7 +46,7 @@ jest.mock('#/components/KnownFollowers', () => ({
 }))
 
 // For you's sections pick from every app, so this lists what it receives.
-jest.mock('#/screens/Atmosphere/AppsForYou', () => {
+jest.mock('#/screens/Atmosphere/AppsTab/AppsForYou', () => {
   const {Text, View} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
@@ -60,7 +60,7 @@ jest.mock('#/screens/Atmosphere/AppsForYou', () => {
   }
 })
 
-jest.mock('#/screens/Atmosphere/data/useAtmosphereAppsQuery', () => ({
+jest.mock('#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery', () => ({
   useAtmosphereAppsQuery: jest.fn(),
 }))
 

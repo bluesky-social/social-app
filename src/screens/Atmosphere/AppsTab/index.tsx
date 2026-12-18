@@ -9,12 +9,12 @@ import {
 import {useLingui} from '@lingui/react/macro'
 
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
-import {AppsForYou} from '#/screens/Atmosphere/AppsForYou'
-import {sortByKnownFollowers} from '#/screens/Atmosphere/data/sortApps'
+import {AppsForYou} from '#/screens/Atmosphere/AppsTab/AppsForYou'
+import {sortByKnownFollowers} from '#/screens/Atmosphere/AppsTab/sortApps'
 import {
   type AtmosphereApp,
   useAtmosphereAppsQuery,
-} from '#/screens/Atmosphere/data/useAtmosphereAppsQuery'
+} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 import {useLoadMetrics} from '#/screens/Atmosphere/metrics/useLoadMetrics'
 import {TabPills} from '#/screens/Notifications/components/TabPills'
 import {atoms as a, useTheme} from '#/alf'
