@@ -32,6 +32,7 @@ import {
 } from '#/components/atmosphere/apps/AppFeaturedCard'
 import {AppListCard} from '#/components/atmosphere/apps/AppListCard'
 import {getAppMetric} from '#/components/atmosphere/apps/utils'
+import {getAtmospherePostEmbedContent} from '#/components/atmosphere/AtmospherePostEmbed'
 import {
   type AtmosphereContent,
   getGalleryImages,
@@ -41,7 +42,6 @@ import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationC
 import {getPublicationTheme} from '#/components/atmosphere/StandardSite/utils'
 import {Button, ButtonText} from '#/components/Button'
 import {shouldShowKnownFollowers} from '#/components/KnownFollowers'
-import {getAtmosphereEmbedContent} from '#/components/Post/Embed/AtmosphereEmbed'
 import {H2, Text} from '#/components/Typography'
 import {app, place, site, social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -230,7 +230,7 @@ function listedAppTags(item: AtmosphereApp): Tags {
 /** Content that renders inside a post, or undefined for any other post. */
 function getPostContent(post: PostView) {
   return bsky.isType(app.bsky.embed.external.view, post.embed)
-    ? getAtmosphereEmbedContent(post.embed)
+    ? getAtmospherePostEmbedContent(post.embed)
     : undefined
 }
 

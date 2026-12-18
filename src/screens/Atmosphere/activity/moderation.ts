@@ -7,8 +7,8 @@ import {
   type ModerationUI,
 } from '@bsky/sdk/moderation'
 
-import {moderateExternalView} from '#/lib/moderation/moderateExternalView'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
+import {moderateAtmosphereContent} from '#/components/atmosphere/moderation'
 import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 
@@ -24,10 +24,7 @@ export function moderateActivity(
   imagePost?: app.bsky.feed.defs.PostView,
 ): ModerationUI {
   const decision = ModerationDecision.merge(
-    moderateExternalView(content.view, opts),
-    content.type === 'article' && content.view.publisher
-      ? moderateExternalView(content.view.publisher, opts)
-      : undefined,
+    moderateAtmosphereContent(content, opts),
     actor ? moderateProfile(actor, opts) : undefined,
   )
   return mergeModUIResults(

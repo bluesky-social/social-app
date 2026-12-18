@@ -6,7 +6,6 @@ import {
   createBskyAppviewHeaders,
   createBskyTopicsHeader,
 } from '#/lib/api/feed/utils'
-import {moderateExternalView} from '#/lib/moderation/moderateExternalView'
 import {useApplyProfileShadow} from '#/state/cache/profile-shadow'
 import {useLanguagePrefs} from '#/state/preferences/languages'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
@@ -19,7 +18,10 @@ import {
   mapViewProfiles,
 } from '#/screens/Atmosphere/data/mapProfiles'
 import {type AtmosphereContent} from '#/components/atmosphere/content'
-import {isModerationHidden} from '#/components/atmosphere/moderation'
+import {
+  isModerationHidden,
+  moderateAtmosphereContent,
+} from '#/components/atmosphere/moderation'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {type RecommendedItem} from '../mix'
@@ -83,7 +85,7 @@ export function useRecommendedPublicationsQuery() {
             type: 'publication',
             view: mapViewProfiles(view, applyProfileShadow),
           }
-          const decision = moderateExternalView(content.view, moderationOpts)
+          const decision = moderateAtmosphereContent(content, moderationOpts)
           const moderation = mergeModUIResults(
             decision.ui('contentList'),
             decision.ui('contentView'),

@@ -4,7 +4,6 @@ import {
   ModerationDecision,
 } from '@bsky/sdk/moderation'
 
-import {moderateExternalView} from '#/lib/moderation/moderateExternalView'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {EventStopper} from '#/view/com/util/EventStopper'
 import {atoms as a, web} from '#/alf'
@@ -13,19 +12,20 @@ import {
   getAssociatedProfile,
   getGalleryImage,
 } from '#/components/atmosphere/content'
+import {moderateAtmosphereContent} from '#/components/atmosphere/moderation'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {Document} from '#/components/atmosphere/StandardSite/Document'
 import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
 import {withPostLinkThumb} from '#/components/atmosphere/StandardSite/utils'
 import {ContentHider} from '#/components/moderation/ContentHider'
+import {type CommonProps} from '#/components/Post/Embed/types'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
-import {type CommonProps} from './types'
 
 type Content = Exclude<AtmosphereContent, {type: 'livestream'}>
 
 /** Unsupported or unusable data leaves the existing external card in place. */
-export function getAtmosphereEmbedContent({
+export function getAtmospherePostEmbedContent({
   data,
   external: link,
 }: app.bsky.embed.external.View): Content | undefined {
@@ -57,7 +57,7 @@ export function getAtmosphereEmbedContent({
 }
 
 /** Hydrated cards share post moderation as well as their own and publisher's. */
-export function AtmosphereEmbed({
+export function AtmospherePostEmbed({
   content,
   external,
   moderation,
@@ -70,10 +70,7 @@ export function AtmosphereEmbed({
   const opts = useModerationOpts()
   const decision = opts
     ? ModerationDecision.merge(
-        moderateExternalView(content.view, opts),
-        content.type === 'article' && content.view.publisher
-          ? moderateExternalView(content.view.publisher, opts)
-          : undefined,
+        moderateAtmosphereContent(content, opts),
         external.labels?.length
           ? moderateViewExternal(external, opts)
           : undefined,
