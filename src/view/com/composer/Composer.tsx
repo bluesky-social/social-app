@@ -179,6 +179,7 @@ import {
   composerReducer,
   createComposerState,
   type EmbedDraft,
+  hasRecordEmbed,
   MAX_GALLERY_IMAGES,
   type PostAction,
   type PostDraft,
@@ -2466,7 +2467,7 @@ function ComposerFooter({
                       textInputRef.current?.focus()
                     }
                   }}
-                  disabled={hasPoll || !!post.embed.quote}
+                  disabled={hasPoll || hasRecordEmbed(post.embed)}
                 />
               )}
               {IS_WEB && gtPhone ? (
