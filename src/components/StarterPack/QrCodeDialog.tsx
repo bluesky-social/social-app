@@ -77,7 +77,7 @@ export function QrCodeDialog({
           // Asset.create supports the add-only permission on iOS (APP-2374).
           await Asset.create(`file://${uri}`)
         } catch (e: unknown) {
-          Toast.show(_(msg`An error occurred while saving the QR code!`), {
+          Toast.show(_(msg`An error occurred while saving the QR code.`), {
             type: 'error',
           })
           logger.error('Failed to save QR code', {error: e})

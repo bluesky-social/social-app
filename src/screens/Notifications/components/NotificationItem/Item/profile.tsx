@@ -215,7 +215,7 @@ function FollowButtonInner({
       }
     } catch (error) {
       if ((error as Error)?.name !== 'AbortError') {
-        Toast.show(l`An issue occurred, please try again.`, {type: 'error'})
+        Toast.show(l`An issue occurred. Please try again.`, {type: 'error'})
       }
     }
   }
