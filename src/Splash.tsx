@@ -31,7 +31,8 @@ const darkSplashImageUri = RNImage.resolveAssetSource(
 )!.uri
 
 const INTRO_MS = 200
-const HOLD_MS = 300
+const CONTRACT_MS = 300
+const CONTRACT_SCALE = 0.85
 const ZOOM_MS = 300
 const ZOOM_EXPONENT = 2.5
 const REDUCED_MOTION_FADE_MS = 300
@@ -105,7 +106,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
    * our own timers, which can be hundreds of ms early while JS is busy.
    */
   const onAnimationStart = () => {
-    const zoomStart = INTRO_MS + HOLD_MS
+    const zoomStart = INTRO_MS + CONTRACT_MS
     outroApp.set(
       withDelay(
         zoomStart,
@@ -166,7 +167,8 @@ export function Splash(props: React.PropsWithChildren<Props>) {
             fillColor={isDarkMode ? '#0F1824' : '#fff'}
             logoOffsetY={-(insets.top / 2)}
             introDuration={INTRO_MS}
-            holdDuration={HOLD_MS}
+            contractDuration={CONTRACT_MS}
+            contractScale={CONTRACT_SCALE}
             zoomDuration={ZOOM_MS}
             zoomExponent={ZOOM_EXPONENT}
             playing={isReady && reduceMotion === false}

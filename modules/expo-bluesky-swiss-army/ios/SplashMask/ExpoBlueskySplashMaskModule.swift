@@ -27,8 +27,13 @@ public class ExpoBlueskySplashMaskModule: Module {
         view.introDuration = duration
       }
 
-      Prop("holdDuration") { (view: SplashMaskView, duration: Double) in
-        view.holdDuration = duration
+      Prop("contractDuration") { (view: SplashMaskView, duration: Double) in
+        view.contractDuration = duration
+      }
+
+      Prop("contractScale") { (view: SplashMaskView, scale: Double) in
+        // The zoom divides by it.
+        view.contractScale = scale.isFinite && scale > 0 ? scale : 1
       }
 
       Prop("zoomDuration") { (view: SplashMaskView, duration: Double) in

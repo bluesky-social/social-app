@@ -2,9 +2,9 @@ import ExpoModulesCore
 import UIKit
 
 /// Draws the splash image with a butterfly-shaped hole in it, over a solid
-/// fill. On `playing` it fades the hole in (showing the fill as a butterfly),
-/// holds, then zooms the hole until it uncovers the whole view while the fill
-/// fades out to reveal whatever is rendered underneath. Everything runs on one
+/// fill. On `playing` it fades and grows the hole in (showing the fill as a
+/// butterfly), contracts it a little, then zooms it until it uncovers the whole
+/// view while the fill fades out to reveal whatever is rendered underneath. Everything runs on one
 /// Core Animation timeline, so it keeps going while the JS and UI threads are
 /// busy mounting the app.
 ///
@@ -41,7 +41,8 @@ class SplashMaskView: ExpoView {
     }
   }
   var introDuration: Double = 200
-  var holdDuration: Double = 0
+  var contractDuration: Double = 0
+  var contractScale: Double = 1
   var zoomDuration: Double = 300
   var zoomExponent: Double = 2
   /// Read in `playIfReady`, which the module calls once all props of an update
@@ -135,9 +136,9 @@ class SplashMaskView: ExpoView {
 
     let cover = coverScale()
     let intro = introDuration / 1000
-    let hold = holdDuration / 1000
+    let contract = contractDuration / 1000
     let zoom = zoomDuration / 1000
-    let zoomStart = intro + hold
+    let zoomStart = intro + contract
     let total = zoomStart + zoom
 
     var scales: [CGFloat] = []
@@ -149,16 +150,24 @@ class SplashMaskView: ExpoView {
       scales.append(CGFloat(0.8 + 0.2 * eased))
       scaleTimes.append(NSNumber(value: u * intro / total))
     }
-    if hold > 0 {
-      scales.append(1)
-      scaleTimes.append(NSNumber(value: zoomStart / total))
+    // Ease in-out, so it comes to rest before the zoom starts from rest.
+    let contractSteps = 12
+    if contract > 0 {
+      for i in 1...contractSteps {
+        let u = Double(i) / Double(contractSteps)
+        let eased = 0.5 - 0.5 * cos(Double.pi * u)
+        scales.append(CGFloat(1 + (contractScale - 1) * eased))
+        scaleTimes.append(NSNumber(value: (intro + u * contract) / total))
+      }
     }
+    let zoomFrom = contract > 0 ? contractScale : 1
     // Log-space zoom under a power ease-in: the size grows exponentially and
     // keeps accelerating, rather than jumping to full size in a frame or two.
     let zoomSteps = 40
     for i in 1...zoomSteps {
       let u = Double(i) / Double(zoomSteps)
-      scales.append(CGFloat(pow(cover, pow(u, zoomExponent))))
+      scales.append(
+        CGFloat(zoomFrom * pow(cover / zoomFrom, pow(u, zoomExponent))))
       scaleTimes.append(NSNumber(value: (zoomStart + u * zoom) / total))
     }
 

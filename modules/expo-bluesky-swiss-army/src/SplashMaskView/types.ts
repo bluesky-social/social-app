@@ -14,9 +14,11 @@ export type SplashMaskViewProps = {
   logoOffsetY: number
   introDuration: number
   /**
-   * Pause between the intro and the zoom.
+   * How long the butterfly takes to contract to `contractScale` between the
+   * intro and the zoom.
    */
-  holdDuration: number
+  contractDuration: number
+  contractScale: number
   zoomDuration: number
   /**
    * The zoom's progress is raised to this power before scaling in log space.
