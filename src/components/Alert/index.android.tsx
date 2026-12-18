@@ -1,9 +1,17 @@
 import {useSyncExternalStore} from 'react'
-import {AlertDialog, Host, Text, TextButton} from '@expo/ui/jetpack-compose'
+import {type TextStyle} from 'react-native'
+import {
+  AlertDialog,
+  Host,
+  Text,
+  TextButton,
+  type TextProps,
+} from '@expo/ui/jetpack-compose'
 import {nanoid} from 'nanoid/non-secure'
 
-import {atoms as a} from '#/alf'
+import {atoms as a, useAlf} from '#/alf'
 import {useMaterialTheme} from '#/alf/material'
+import {normalizeTextStyles} from '#/alf/typography'
 import {type AlertOptions} from './types'
 
 export type {AlertButton, AlertOptions} from './types'
@@ -38,10 +46,41 @@ export function show(options: AlertOptions) {
 }
 
 /**
+ * The font, size, weight and leading our `Text` would use for these styles,
+ * including the user's font family and scale settings, for a Compose `Text`.
+ * Compose's `Text` doesn't inherit the text styles `AlertDialog` gives its
+ * slots, so every slot needs one.
+ */
+function useComposeTextStyle(styles: TextStyle[]): TextProps['style'] {
+  const {fonts, flags} = useAlf()
+  const style = normalizeTextStyles(styles, {
+    fontScale: fonts.scaleMultiplier,
+    fontFamily: fonts.family,
+    flags,
+  })
+  return {
+    fontSize: style.fontSize,
+    fontFamily: style.fontFamily,
+    fontWeight: style.fontWeight as NonNullable<
+      TextProps['style']
+    >['fontWeight'],
+    lineHeight: style.lineHeight,
+  }
+}
+
+/**
  * Renders alerts queued by `show()`. Mount once at the app root.
  */
 export function AlertOutlet() {
   const materialTheme = useMaterialTheme()
+  // Matches `Prompt`'s title, description and button text.
+  const titleStyle = useComposeTextStyle([
+    a.text_2xl,
+    a.font_semi_bold,
+    a.leading_snug,
+  ])
+  const messageStyle = useComposeTextStyle([a.text_md, a.leading_snug])
+  const buttonStyle = useComposeTextStyle([a.text_md, a.font_medium])
   const current = useSyncExternalStore(subscribe, getCurrent)
 
   if (!current) return null
@@ -53,34 +92,26 @@ export function AlertOutlet() {
     callback?.()
   }
 
-  /*
-   * @expo/ui's Text doesn't inherit the slot text styles that AlertDialog
-   * provides, so each slot sets its Material 3 typography role explicitly.
-   */
   return (
     <Host key={current.id} {...materialTheme} style={a.absolute}>
       <AlertDialog onDismissRequest={() => close(current.cancel?.onPress)}>
         <AlertDialog.Title>
-          <Text style={{typography: 'headlineSmall'}}>{current.title}</Text>
+          <Text style={titleStyle}>{current.title}</Text>
         </AlertDialog.Title>
         {current.message ? (
           <AlertDialog.Text>
-            <Text style={{typography: 'bodyMedium'}}>{current.message}</Text>
+            <Text style={messageStyle}>{current.message}</Text>
           </AlertDialog.Text>
         ) : null}
         <AlertDialog.ConfirmButton>
           <TextButton onClick={() => close(current.confirm.onPress)}>
-            <Text style={{typography: 'labelLarge'}}>
-              {current.confirm.label}
-            </Text>
+            <Text style={buttonStyle}>{current.confirm.label}</Text>
           </TextButton>
         </AlertDialog.ConfirmButton>
         {current.cancel ? (
           <AlertDialog.DismissButton>
             <TextButton onClick={() => close(current.cancel?.onPress)}>
-              <Text style={{typography: 'labelLarge'}}>
-                {current.cancel.label}
-              </Text>
+              <Text style={buttonStyle}>{current.cancel.label}</Text>
             </TextButton>
           </AlertDialog.DismissButton>
         ) : null}
