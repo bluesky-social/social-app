@@ -68,6 +68,17 @@ describe('nextSeenAt', () => {
       ).toEqual(new Date(REQUESTED_AT))
     }
   })
+
+  it('goes just past the newest notification without a server seenAt, if the server clock is ahead', () => {
+    const newestAt = REQUESTED_AT + 1_000
+    expect(
+      nextSeenAt({
+        load: load({seenAt: undefined, newestAt}),
+        isRefresh: true,
+        snapshot: undefined,
+      }),
+    ).toEqual(new Date(newestAt + 1))
+  })
 })
 
 describe('getMarkReadAt', () => {
