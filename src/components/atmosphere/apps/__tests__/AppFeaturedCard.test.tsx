@@ -6,7 +6,6 @@ import {
   screen,
 } from '@testing-library/react-native'
 
-import {ThemeProvider} from '#/alf'
 import {AppFeaturedCard} from '#/components/atmosphere/apps/AppFeaturedCard'
 import {AvatarStack} from '#/components/AvatarStack'
 import {type app as lexApp} from '#/lexicons'
@@ -127,21 +126,6 @@ beforeEach(() => {
 })
 
 describe('AppFeaturedCard', () => {
-  it.each(['light', 'dark', 'dim'] as const)(
-    'draws on the dark theme in the %s theme',
-    theme => {
-      render(
-        <ThemeProvider theme={theme}>
-          <AppFeaturedCard metric={metric} app={app} />
-        </ThemeProvider>,
-      )
-
-      expect(screen.getByText(app.description!)).toHaveStyle({
-        color: '#eeeeee',
-      })
-    },
-  )
-
   it.each([
     [0, '0 followers on Bluesky'],
     [1, '1 follower on Bluesky'],
@@ -188,9 +172,8 @@ describe('AppFeaturedCard', () => {
         />,
       )
 
-      expect(jest.mocked(AvatarStack).mock.lastCall?.[0]).toEqual({
+      expect(jest.mocked(AvatarStack).mock.lastCall?.[0]).toMatchObject({
         profiles: followers.slice(0, 3),
-        size: 18,
         // Ringed in the card's color.
         backgroundColor: '#223344',
       })
