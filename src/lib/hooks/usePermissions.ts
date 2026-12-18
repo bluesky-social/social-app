@@ -33,9 +33,9 @@ export function usePhotoLibraryPermission() {
     if (res?.granted) {
       return true
     } else if (!res || res.status === 'undetermined' || res?.canAskAgain) {
-      const {canAskAgain, granted, status} = await requestPermission()
+      const {canAskAgain, granted} = await requestPermission()
 
-      if (!canAskAgain && status === 'undetermined') {
+      if (!granted && !canAskAgain) {
         openPermissionAlert('photo library')
       }
 
@@ -62,9 +62,9 @@ export function useVideoLibraryPermission() {
     if (res?.granted) {
       return true
     } else if (!res || res.status === 'undetermined' || res?.canAskAgain) {
-      const {canAskAgain, granted, status} = await requestPermission()
+      const {canAskAgain, granted} = await requestPermission()
 
-      if (!canAskAgain && status === 'undetermined') {
+      if (!granted && !canAskAgain) {
         openPermissionAlert('video library')
       }
 
@@ -84,8 +84,13 @@ export function useCameraPermission() {
     if (res?.granted) {
       return true
     } else if (!res || res?.status === 'undetermined' || res?.canAskAgain) {
-      const updatedRes = await requestPermission()
-      return updatedRes?.granted
+      const {canAskAgain, granted} = await requestPermission()
+
+      if (!granted && !canAskAgain) {
+        openPermissionAlert('camera')
+      }
+
+      return granted
     } else {
       openPermissionAlert('camera')
       return false
