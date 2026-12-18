@@ -2,7 +2,7 @@ import {View} from 'react-native'
 
 import {atoms as a, useTheme} from '#/alf'
 import {FacePile} from '#/components/atmosphere/FacePile'
-import {kawaii, welcome} from '#/components/atmosphere/PhotoCard/fixtures'
+import {kawaii, welcome} from '#/components/atmosphere/fixtures'
 import {H2, Text} from '#/components/Typography'
 import {type app} from '#/lexicons'
 

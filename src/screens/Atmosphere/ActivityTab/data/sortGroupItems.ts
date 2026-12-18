@@ -5,7 +5,7 @@ import {
   type AtmosphereContent,
   getProfileBanner,
 } from '#/components/atmosphere/content'
-import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
+import {getPublicationAuthor} from '#/components/atmosphere/standardSite/utils'
 
 type Ranked<T> = {
   item: T

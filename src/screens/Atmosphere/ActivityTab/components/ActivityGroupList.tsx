@@ -14,8 +14,8 @@ import {
   useLogContentPress,
 } from '#/components/atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {Document} from '#/components/atmosphere/StandardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
+import {Document} from '#/components/atmosphere/standardSite/Document'
+import {PublicationCard} from '#/components/atmosphere/standardSite/PublicationCard'
 
 /**
  * The rest of an actor group, below its lead card: compact cards, then a row

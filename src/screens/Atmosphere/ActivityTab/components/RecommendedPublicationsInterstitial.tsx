@@ -14,7 +14,7 @@ import {
   AtmosphereContentItem,
   useLogContentPress,
 } from '#/components/atmosphere/metrics/context'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
+import {PublicationCard} from '#/components/atmosphere/standardSite/PublicationCard'
 import * as Gallery from '#/components/Gallery'
 import {Newspaper_Stroke2_Corner2_Rounded as PublicationIcon} from '#/components/icons/Newspaper'
 import * as Skeleton from '#/components/Skeleton'

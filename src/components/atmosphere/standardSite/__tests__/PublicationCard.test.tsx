@@ -71,12 +71,12 @@ jest.mock('#/components/Button', () => ({
   ButtonText: () => null,
 }))
 jest.mock(
-  '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
+  '#/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog',
   () => ({
     AtmosphereFirstActionWelcomeDialog: () => null,
   }),
 )
-jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
+jest.mock('#/components/atmosphere/standardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
 }))
 jest.mock('expo-image', () => ({Image: () => null}))

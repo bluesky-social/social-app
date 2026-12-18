@@ -19,7 +19,7 @@ import {
   isModerationHidden,
   moderateAtmosphereContent,
 } from '#/components/atmosphere/moderation'
-import {withPostLinkThumb} from '#/components/atmosphere/StandardSite/utils'
+import {withPostLinkThumb} from '#/components/atmosphere/standardSite/utils'
 import {app, place, site, social} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 

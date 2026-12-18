@@ -21,9 +21,9 @@ import {
 } from '#/screens/Atmosphere/ActivityTab/data/rows'
 import {AtmosphereMetricsScope} from '#/components/atmosphere/metrics/context'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {Document} from '#/components/atmosphere/StandardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
-import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
+import {Document} from '#/components/atmosphere/standardSite/Document'
+import {PublicationCard} from '#/components/atmosphere/standardSite/PublicationCard'
+import {PublicationIcon} from '#/components/atmosphere/standardSite/PublicationIcon'
 
 const mockMetric = jest.fn()
 const mockTap = jest.fn()
@@ -84,10 +84,10 @@ jest.mock('#/components/Link', () => {
     ),
   }
 })
-jest.mock('#/components/atmosphere/StandardSite/Document', () => ({
+jest.mock('#/components/atmosphere/standardSite/Document', () => ({
   Document: jest.fn(() => null),
 }))
-jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => ({
+jest.mock('#/components/atmosphere/standardSite/PublicationCard', () => ({
   PublicationCard: jest.fn(() => null),
 }))
 jest.mock('expo-image', () => ({Image: jest.fn(() => null)}))
@@ -97,7 +97,7 @@ jest.mock('#/components/MediaInsetBorder', () => ({
 jest.mock('#/components/atmosphere/PhotoCard', () => ({
   PhotoCard: jest.fn(() => null),
 }))
-jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
+jest.mock('#/components/atmosphere/standardSite/PublicationIcon', () => ({
   PublicationIcon: jest.fn(() => null),
 }))
 jest.mock('#/components/atmosphere/CardBackgroundTint', () => ({

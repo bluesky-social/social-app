@@ -9,11 +9,7 @@ import {
 } from '#/components/atmosphere/apps/AppFeaturedCard'
 import {AppListCard} from '#/components/atmosphere/apps/AppListCard'
 import {getAppMetric} from '#/components/atmosphere/apps/utils'
-import {
-  asUri,
-  kawaii,
-  welcome,
-} from '#/components/atmosphere/PhotoCard/fixtures'
+import {asUri, kawaii, welcome} from '#/components/atmosphere/fixtures'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {H2, Text} from '#/components/Typography'

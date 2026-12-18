@@ -5,7 +5,7 @@ import {
   type ActivityGroupItem,
 } from '#/screens/Atmosphere/ActivityTab/data/rows'
 import {getGalleryImage} from '#/components/atmosphere/content'
-import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
+import {getPublicationAuthor} from '#/components/atmosphere/standardSite/utils'
 import {type app} from '#/lexicons'
 
 export type ActivityGroupLayout = {

@@ -26,8 +26,8 @@ import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {
   Document,
   type DocumentRecommenders,
-} from '#/components/atmosphere/StandardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
+} from '#/components/atmosphere/standardSite/Document'
+import {PublicationCard} from '#/components/atmosphere/standardSite/PublicationCard'
 import {site} from '#/lexicons'
 
 export function ActivityRow({

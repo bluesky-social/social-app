@@ -2,13 +2,13 @@ import {View} from 'react-native'
 import {type AtUriString} from '@atproto/syntax'
 
 import {atoms as a} from '#/alf'
-import {AboutAtmosphereDialog} from '#/components/atmosphere/Dialogs/AboutAtmosphereDialog'
-import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
-import {base as gallery} from '#/components/atmosphere/PhotoCard/fixtures'
+import {AboutAtmosphereDialog} from '#/components/atmosphere/dialogs/AboutAtmosphereDialog'
+import {type AtmosphereFirstActionSubject} from '#/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog'
+import {base as gallery} from '#/components/atmosphere/fixtures'
 import {
   document,
   publication,
-} from '#/components/atmosphere/StandardSite/Storybook'
+} from '#/components/atmosphere/standardSite/Storybook'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'

@@ -114,7 +114,7 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-document',
         title: 'Document',
         component: lazy(() =>
-          import('#/components/atmosphere/StandardSite/Storybook').then(
+          import('#/components/atmosphere/standardSite/Storybook').then(
             module => ({default: module.DocumentStorybook}),
           ),
         ),
@@ -123,7 +123,7 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-publication',
         title: 'Publication',
         component: lazy(() =>
-          import('#/components/atmosphere/StandardSite/Storybook').then(
+          import('#/components/atmosphere/standardSite/Storybook').then(
             module => ({default: module.PublicationStorybook}),
           ),
         ),
@@ -152,7 +152,7 @@ export const STORY_GROUPS: {title: string; stories: Story[]}[] = [
         id: 'atmosphere-dialogs',
         title: 'Dialogs',
         component: lazy(() =>
-          import('#/components/atmosphere/Dialogs/Storybook').then(module => ({
+          import('#/components/atmosphere/dialogs/Storybook').then(module => ({
             default: module.AtmosphereDialogsStorybook,
           })),
         ),

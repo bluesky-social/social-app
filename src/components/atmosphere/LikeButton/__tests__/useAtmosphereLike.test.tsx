@@ -28,7 +28,7 @@ jest.mock('#/components/atmosphere/metrics/context', () => ({
   useLogContentAction: () => mockLogAction,
 }))
 jest.mock(
-  '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
+  '#/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog',
   () => ({
     useAtmosphereFirstActionWelcome: () => ({onCreate: mockWelcome}),
   }),

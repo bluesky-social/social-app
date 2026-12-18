@@ -19,8 +19,8 @@ import {
   useCardBackgroundColor,
 } from '#/components/atmosphere/CardBackgroundTint'
 import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
-import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
-import {getPublicationAuthor} from '#/components/atmosphere/StandardSite/utils'
+import {PublicationIcon} from '#/components/atmosphere/standardSite/PublicationIcon'
+import {getPublicationAuthor} from '#/components/atmosphere/standardSite/utils'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
 import {Link} from '#/components/Link'

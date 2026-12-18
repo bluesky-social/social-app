@@ -27,13 +27,13 @@ import {
   useAtmosphereLikeCount,
 } from '#/components/atmosphere/LikeButton/useAtmosphereLike'
 import {isActorHidden} from '#/components/atmosphere/moderation'
-import {PublicationIcon} from '#/components/atmosphere/StandardSite/PublicationIcon'
-import type * as ssTypes from '#/components/atmosphere/StandardSite/types'
-import {usePublicationSubscribeMenuItem} from '#/components/atmosphere/StandardSite/usePublicationSubscribeMenuItem'
+import {PublicationIcon} from '#/components/atmosphere/standardSite/PublicationIcon'
+import type * as ssTypes from '#/components/atmosphere/standardSite/types'
+import {usePublicationSubscribeMenuItem} from '#/components/atmosphere/standardSite/usePublicationSubscribeMenuItem'
 import {
   getPublicationAuthor,
   getPublicationCardTheme,
-} from '#/components/atmosphere/StandardSite/utils'
+} from '#/components/atmosphere/standardSite/utils'
 import {useCardHover} from '#/components/atmosphere/useCardHover'
 import {AvatarStack} from '#/components/AvatarStack'
 import * as Gallery from '#/components/Gallery'

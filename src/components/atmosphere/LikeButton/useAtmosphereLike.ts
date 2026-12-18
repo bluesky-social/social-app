@@ -17,7 +17,7 @@ import {usePdsClient, useRequireAuth, useSession} from '#/state/session'
 import {
   type AtmosphereFirstActionSubject,
   useAtmosphereFirstActionWelcome,
-} from '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog'
+} from '#/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog'
 import {useAtmosphereFeedback} from '#/components/atmosphere/feedFeedback'
 import {useLogContentAction} from '#/components/atmosphere/metrics/context'
 import * as Toast from '#/components/Toast'
@@ -172,17 +172,6 @@ export function useAtmosphereLikeCount(
   kind: AtmosphereLikeKind,
 ) {
   return useLikeState(view, kind).likeCount
-}
-
-/**
- * Whether the viewer has liked a record, including an optimistic like. False
- * when the viewer state is unknown.
- */
-export function useAtmosphereLiked(
-  view: LikeableView,
-  kind: AtmosphereLikeKind,
-) {
-  return !!useLikeState(view, kind).likeUri
 }
 
 /**

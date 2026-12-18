@@ -2,8 +2,8 @@ import {View} from 'react-native'
 import {Asset} from 'expo-asset'
 
 import {atoms as a} from '#/alf'
-import {Document} from '#/components/atmosphere/StandardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
+import {Document} from '#/components/atmosphere/standardSite/Document'
+import {PublicationCard} from '#/components/atmosphere/standardSite/PublicationCard'
 import {H2} from '#/components/Typography'
 import {type app, site} from '#/lexicons'
 

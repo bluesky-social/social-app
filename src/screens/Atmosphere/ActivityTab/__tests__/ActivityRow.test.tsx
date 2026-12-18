@@ -156,7 +156,7 @@ jest.mock('#/components/icons/Arrow', () => ({
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => undefined,
 }))
-jest.mock('#/components/atmosphere/StandardSite/Document', () => {
+jest.mock('#/components/atmosphere/standardSite/Document', () => {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
@@ -178,7 +178,7 @@ jest.mock('#/components/atmosphere/StandardSite/Document', () => {
     },
   }
 })
-jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => ({
+jest.mock('#/components/atmosphere/standardSite/PublicationCard', () => ({
   PublicationCard: () => null,
 }))
 jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({

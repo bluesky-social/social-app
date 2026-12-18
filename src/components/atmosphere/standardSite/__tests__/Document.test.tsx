@@ -62,13 +62,13 @@ jest.mock('#/components/atmosphere/LikeButton/useAtmosphereLike', () => ({
   useAtmosphereLike: () => ({canLike: false}),
 }))
 jest.mock(
-  '#/components/atmosphere/Dialogs/AtmosphereFirstActionWelcomeDialog',
+  '#/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog',
   () => ({
     AtmosphereFirstActionWelcomeDialog: () => null,
   }),
 )
 jest.mock('#/components/Menu', () => ({}))
-jest.mock('#/components/atmosphere/StandardSite/PublicationIcon', () => ({
+jest.mock('#/components/atmosphere/standardSite/PublicationIcon', () => ({
   PublicationIcon: () => null,
 }))
 let mockModerationOpts: ModerationOpts | undefined

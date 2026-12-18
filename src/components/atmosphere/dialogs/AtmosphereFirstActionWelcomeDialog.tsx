@@ -11,8 +11,8 @@ import {
   getGalleryImages,
 } from '#/components/atmosphere/content'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
-import {Document} from '#/components/atmosphere/StandardSite/Document'
-import {PublicationCard} from '#/components/atmosphere/StandardSite/PublicationCard'
+import {Document} from '#/components/atmosphere/standardSite/Document'
+import {PublicationCard} from '#/components/atmosphere/standardSite/PublicationCard'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'

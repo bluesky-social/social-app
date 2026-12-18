@@ -44,7 +44,7 @@ jest.mock('#/components/Gallery', () => ({
     children({}),
   useItemCursorStyle: () => undefined,
 }))
-jest.mock('#/components/atmosphere/StandardSite/PublicationCard', () => {
+jest.mock('#/components/atmosphere/standardSite/PublicationCard', () => {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
   const {useAtmosphereFeedback} = jest.requireActual<
