@@ -1,0 +1,273 @@
+diff --git a/build/transform-plugins/helpers.js b/build/transform-plugins/helpers.js
+index dcdbc1886c8fee126ef309812fe36f650100eee3..48e520500158bdb95bf3e5a1924bcdbde22be6a6 100644
+--- a/build/transform-plugins/helpers.js
++++ b/build/transform-plugins/helpers.js
+@@ -6,6 +6,8 @@ Object.defineProperty(exports, "__esModule", {
+     assignExportHelper: null,
+     defaultWrapHelper: null,
+     esModuleExportTemplate: null,
++    lazyInteropExpression: null,
++    lazyInteropGetter: null,
+     liveExportAllHelper: null,
+     liveExportHelper: null,
+     namespaceWrapHelper: null,
+@@ -32,6 +34,12 @@ _export(exports, {
+     get esModuleExportTemplate () {
+         return esModuleExportTemplate;
+     },
++    get lazyInteropExpression () {
++        return lazyInteropExpression;
++    },
++    get lazyInteropGetter () {
++        return lazyInteropGetter;
++    },
+     get liveExportAllHelper () {
+         return liveExportAllHelper;
+     },
+@@ -88,6 +96,10 @@ const namespaceWrapHelper = ({ statement }, name)=>{
+         name
+     });
+ };
++const lazyInteropExpression = (t, local, init)=>t.logicalExpression('||', t.identifier(local), t.assignmentExpression('=', t.identifier(local), init));
++const lazyInteropGetter = (t, getter, cache)=>t.functionDeclaration(getter, [], t.blockStatement([
++        t.returnStatement(cache)
++    ]));
+ const liveExportAllHelper = ({ statement }, id)=>{
+     return statement(`
+     Object.keys(%%id%%).forEach(function (k) {
+diff --git a/build/transform-plugins/importExportLiveBindings.js b/build/transform-plugins/importExportLiveBindings.js
+index 721d55f09de6c387a139929053bca791b753524a..f846d895c2c13f15fd7a5ef5ca13e68d22a03341 100644
+--- a/build/transform-plugins/importExportLiveBindings.js
++++ b/build/transform-plugins/importExportLiveBindings.js
+@@ -9,7 +9,7 @@ Object.defineProperty(exports, "importExportLiveBindingsPlugin", {
+     }
+ });
+ const _helpers = require("./helpers");
+-function importExportLiveBindingsPlugin({ template, types: t }) {
++function importExportLiveBindingsPlugin({ template, types: t }, { inlineRequires }) {
+     const addModuleSpecifiers = (state, source)=>{
+         let moduleSpecifiers = state.importSpecifiers.get(source.value);
+         if (!moduleSpecifiers) {
+@@ -18,10 +18,11 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+         }
+         return moduleSpecifiers;
+     };
+-    const addImport = (path, state, source, sideEffect = false)=>{
++    const addImport = (path, state, source, explicitSideEffect = false)=>{
+         const moduleSpecifiers = addModuleSpecifiers(state, source);
+-        if (sideEffect || !state.opts.performConstantFolding) {
+-            moduleSpecifiers.sideEffect = true;
++        if (inlineRequires && explicitSideEffect) moduleSpecifiers.explicitSideEffect = true;
++        if (explicitSideEffect || !state.opts.performConstantFolding) {
++            moduleSpecifiers.sideEffectImport = true;
+         }
+         let id = moduleSpecifiers["REQUIRE"];
+         if (!id) {
+@@ -36,14 +37,25 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+         }
+         return id;
+     };
++    // Aliases share one wrapper. A parameter can shadow the first alias at a use of the
++    // second, so post needs a distinct binding to find all reads of the lazy cache.
++    const getWrapperId = (path, parentImportLocal, name)=>{
++        const base = name ?? parentImportLocal;
++        if (inlineRequires) {
++            // Babel strips trailing digits, making numbered imports compete for the same name.
++            return path.scope.generateUid(/\d$/.test(base) ? base + 'Cache' : base);
++        } else if (name && t.isValidIdentifier(name)) {
++            return name;
++        } else {
++            return path.scope.generateUid(base);
++        }
++    };
+     const addDefaultImport = (path, state, source, name)=>{
+         const moduleSpecifiers = addModuleSpecifiers(state, source);
+         let id = moduleSpecifiers["DEFAULT"];
+         if (!id) {
+-            // Use the given name, if possible, or generate one. If no initial name is given,
+-            // we'll create one based on the parent import
+             const parentImportLocal = addImport(path, state, source);
+-            id = !name || !t.isValidIdentifier(name) ? path.scope.generateUid(name ?? parentImportLocal) : name;
++            id = getWrapperId(path, parentImportLocal, name);
+             moduleSpecifiers["DEFAULT"] = id;
+             state.importDeclarations.push({
+                 kind: "DEFAULT",
+@@ -58,10 +70,8 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+         const moduleSpecifiers = addModuleSpecifiers(state, source);
+         let id = moduleSpecifiers["NAMESPACE"];
+         if (!id) {
+-            // Use the given name, if possible, or generate one. If no initial name is given,
+-            // we'll create one based on the parent import
+             const parentImportLocal = addImport(path, state, source);
+-            id = !name || !t.isValidIdentifier(name) ? path.scope.generateUid(name ?? parentImportLocal) : name;
++            id = getWrapperId(path, parentImportLocal, name);
+             moduleSpecifiers["NAMESPACE"] = id;
+             state.importDeclarations.push({
+                 kind: "NAMESPACE",
+@@ -72,7 +82,75 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+         }
+         return id;
+     };
++    let post;
++    if (inlineRequires) {
++        /**
++     * Replaces one read of an interop wrapper with the expression that loads it.
++     * For example, `item.default` becomes `itemGetter().default` so each read
++     * still sees the current export value.
++     */ const replaceRead = (ref, expression)=>{
++            // Traversal is over, so member reads can be updated without requeuing paths.
++            if (t.isMemberExpression(ref.parent) && ref.parent.object === ref.node) {
++                ref.parent.object = expression;
++            } else {
++                ref.replaceWith(expression);
++            }
++        };
++        /**
++     * Defers the require and interop call until the first read of a default or
++     * namespace import. Reuses the original variable to cache the wrapper.
++     *
++     * @returns The getter to emit beside the declaration, or `undefined` if the
++     * import stays eager or a direct re-export can use its existing getter.
++     */ const deferInterop = (declaration, scope, state)=>{
++            // Metro's Program.exit only moves eligible requires into the interop call.
++            const { id, init } = declaration;
++            if (!t.isIdentifier(id) || !t.isCallExpression(init)) return;
++            const source = init.arguments[0];
++            if (!t.isCallExpression(source) || !t.isIdentifier(source.callee, {
++                name: 'require'
++            })) {
++                return;
++            }
++            // Reuse Metro's bindings. JSX tag names cannot contain calls.
++            const refs = scope.getBinding(id.name)?.referencePaths;
++            if (!refs || refs.some((ref)=>ref.isJSXIdentifier())) return;
++            // Move the original initializer so Metro retains its import location.
++            const cache = (0, _helpers.lazyInteropExpression)(t, id.name, init);
++            // A cycle can populate the cache with partial exports during an eager require.
++            // An explicit initializer clears that value once the require has returned.
++            const request = source.arguments[0];
++            const specifiers = t.isStringLiteral(request) && state.importSpecifiers.get(request.value);
++            const eager = specifiers && (specifiers.explicitSideEffect || state.exportAll.has(specifiers.REQUIRE));
++            declaration.init = eager ? t.nullLiteral() : null;
++            // A direct re-export already has a getter. Never move require into user code.
++            const [first] = refs;
++            if (refs.length === 1 && first && state.interopNodes.has(first.node)) {
++                replaceRead(first, cache);
++                return;
++            }
++            const getter = scope.generateUidIdentifier(id.name + 'Getter');
++            for (const ref of refs){
++                replaceRead(ref, t.callExpression(t.identifier(getter.name), []));
++            }
++            return (0, _helpers.lazyInteropGetter)(t, getter, cache);
++        };
++        post = function(file) {
++            const { interopNodes } = this;
++            if (!interopNodes.size) return;
++            const { node, scope } = file.path;
++            const body = [];
++            for (const statement of node.body){
++                body.push(statement);
++                if (!interopNodes.has(statement) || !t.isVariableDeclaration(statement)) continue;
++                const getter = deferInterop(statement.declarations[0], scope, this);
++                if (getter) body.push(getter);
++            }
++            node.body = body;
++        };
++    }
+     return {
++        post,
+         visitor: {
+             // (1): Scan imports and prepare require calls
+             ImportDeclaration (path, state) {
+@@ -186,13 +264,11 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                 for (const specifier of path.node.specifiers){
+                     let importId;
+                     let specifierLocal;
+-                    let exportExpression;
+                     switch(specifier.type){
+                         case 'ExportNamespaceSpecifier':
+                             // The `namespaceWrapHelper` ensures a namespace object, but namespaces are accessed directly
+                             specifierLocal = undefined;
+                             importId = addNamespaceImport(path, state, source);
+-                            exportExpression = t.identifier(importId);
+                             break;
+                         case 'ExportSpecifier':
+                             if (specifier.exportKind && specifier.exportKind !== 'value') {
+@@ -201,16 +277,19 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                             specifierLocal = specifier.local.name;
+                             // An imported default specifier is the same as an ImportDefaultSpecifier
+                             importId = specifierLocal === 'default' ? addDefaultImport(path, state, source) : addImport(path, state, source);
+-                            exportExpression = t.memberExpression(t.identifier(importId), t.identifier(specifierLocal));
+                             break;
+                         case 'ExportDefaultSpecifier':
+                             // The `defaultWrapHelper` works by wrapping CommonJS modules in a fake module wrapper
+                             specifierLocal = 'default';
+                             importId = addDefaultImport(path, state, source);
+-                            exportExpression = t.memberExpression(t.identifier(importId), t.identifier(specifierLocal));
+                             break;
+                     }
+                     const exportName = t.isIdentifier(specifier.exported) ? specifier.exported.name : specifier.exported.value;
++                    const ref = t.identifier(importId);
++                    const exportExpression = specifierLocal === undefined ? ref : t.memberExpression(ref, t.identifier(specifierLocal));
++                    if (inlineRequires && (specifierLocal === 'default' || specifierLocal === undefined)) {
++                        state.interopNodes.add(ref);
++                    }
+                     state.referencedLocals.add(importId);
+                     state.exportDeclarations.push({
+                         statement: (0, _helpers.withLocation)((0, _helpers.liveExportHelper)(t, exportName, exportExpression), path.node.loc),
+@@ -229,6 +308,8 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                     state.exportDeclarations = [];
+                     state.exportAll = new Map();
+                     state.importDeclarations = [];
++                    // Only inlineRequires uses these nodes to defer interop in post.
++                    state.interopNodes = new Set();
+                     // Ensure the iife "globals" don't have conflicting variables in the module.
+                     [
+                         'global',
+@@ -324,10 +405,11 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                     });
+                     const preambleStatements = [];
+                     const esmStatements = [];
++                    // A cache for an import named interopDefault can itself be named _interopDefault.
+                     let _defaultWrapName;
+                     const wrapDefault = (localId, sourceId)=>{
+                         if (!_defaultWrapName) {
+-                            _defaultWrapName = '_interopDefault';
++                            _defaultWrapName = path.scope.generateUid('interopDefault');
+                             preambleStatements.push((0, _helpers.defaultWrapHelper)(template, _defaultWrapName));
+                         }
+                         return (0, _helpers.varDeclaratorCallHelper)(t, localId, _defaultWrapName, sourceId);
+@@ -335,7 +417,7 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                     let _namespaceWrapName;
+                     const wrapNamespace = (localId, sourceId)=>{
+                         if (!_namespaceWrapName) {
+-                            _namespaceWrapName = '_interopNamespace';
++                            _namespaceWrapName = path.scope.generateUid('interopNamespace');
+                             preambleStatements.push((0, _helpers.namespaceWrapHelper)(template, _namespaceWrapName));
+                         }
+                         return (0, _helpers.varDeclaratorCallHelper)(t, localId, _namespaceWrapName, sourceId);
+@@ -372,7 +454,7 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                         if (!local || !state.referencedLocals.has(local)) {
+                             // Don't add imports that aren't referenced, unless they're required for a side-effect
+                             // We check for REQUIRE, to make sure we only ever add a single side-effect require
+-                            if (importDeclaration.kind === "REQUIRE" && moduleSpecifiers.sideEffect) {
++                            if (importDeclaration.kind === "REQUIRE" && moduleSpecifiers.sideEffectImport) {
+                                 esmStatements.push((0, _helpers.withLocation)((0, _helpers.sideEffectRequireCall)(t, source), importDeclaration.loc));
+                             }
+                             continue;
+@@ -392,6 +474,14 @@ function importExportLiveBindingsPlugin({ template, types: t }) {
+                         importStatement = (0, _helpers.withLocation)(importStatement, importDeclaration.loc);
+                         esmStatements.push(importStatement);
+                         const exportAllStatement = state.exportAll.get(local);
++                        if (inlineRequires) {
++                            if (importDeclaration.kind !== "REQUIRE") {
++                                state.interopNodes.add(importStatement);
++                            } else if (moduleSpecifiers.explicitSideEffect && !exportAllStatement) {
++                                // Keep a top-level use for a bare import even when Metro inlines the binding.
++                                esmStatements.push(t.expressionStatement(t.identifier(local)));
++                            }
++                        }
+                         if (exportAllStatement != null) {
+                             esmStatements.push(exportAllStatement);
+                         }
