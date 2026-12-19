@@ -9,6 +9,7 @@ import {
   HorizontalDivider,
   Host,
   Icon,
+  Image,
   RNHostView,
   SelectableDropdownMenuItem,
   Spacer,
@@ -168,6 +169,7 @@ export function NativeSection({title, divider, children}: NativeSectionProps) {
 export function NativeItem({
   title,
   glyph,
+  image,
   selected,
   destructive,
   disabled,
@@ -198,7 +200,14 @@ export function NativeItem({
     onPress()
   }
   const text = <Text style={textStyle}>{title}</Text>
-  const itemIcon = icon && <Icon source={icon} size={ICON_SIZE} />
+  const itemIcon = image ? (
+    <Image
+      source={image.androidSource}
+      modifiers={[size(ICON_SIZE, ICON_SIZE)]}
+    />
+  ) : (
+    icon && <Icon source={icon} size={ICON_SIZE} />
+  )
 
   if (selected !== undefined) {
     return (
