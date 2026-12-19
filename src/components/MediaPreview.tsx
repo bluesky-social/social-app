@@ -3,11 +3,13 @@ import {type SharedRefType} from 'expo'
 import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
 
+import {useCopyImageToClipboard} from '#/lib/media/copy-image'
 import {shareImageModal} from '#/lib/media/manip'
 import {useSaveImageToMediaLibrary} from '#/lib/media/save-image'
 import {isGifEmbed} from '#/lib/strings/embed-player'
 import {atoms as a, tokens, useTheme} from '#/alf'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/ArrowShareRight'
+import {Clipboard_Stroke2_Corner2_Rounded as ClipboardIcon} from '#/components/icons/Clipboard'
 import {Download_Stroke2_Corner0_Rounded as DownloadIcon} from '#/components/icons/Download'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import * as PeekMenu from '#/components/PeekMenu'
@@ -212,6 +214,7 @@ export function VideoItem({
 function PeekableImageItem({image}: {image: app.bsky.embed.images.ViewImage}) {
   const {t: l} = useLingui()
   const saveImage = useSaveImageToMediaLibrary()
+  const copyImage = useCopyImageToClipboard()
 
   const aspect =
     image.aspectRatio && image.aspectRatio.height > 0
@@ -231,6 +234,12 @@ function PeekableImageItem({image}: {image: app.bsky.embed.images.ViewImage}) {
         <ImageItem thumbnail={image.thumb} alt={image.alt} />
       </PeekMenu.Trigger>
       <PeekMenu.Menu>
+        <PeekMenu.MenuItem
+          id="copy"
+          onSelect={() => void copyImage(image.fullsize)}>
+          <PeekMenu.MenuItemIcon icon={ClipboardIcon} />
+          <PeekMenu.MenuItemText>{l`Copy image`}</PeekMenu.MenuItemText>
+        </PeekMenu.MenuItem>
         <PeekMenu.MenuItem
           id="save"
           onSelect={() => void saveImage(image.fullsize)}>
