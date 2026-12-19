@@ -77,4 +77,22 @@ describe('withNanoGlyph', () => {
 
     reportFont(glyphMaps.brands.m.f, 'resolved')
   })
+
+  it("keeps the glyph with Sentry's component annotations", () => {
+    const annotations = {
+      'data-sentry-element': 'Icon',
+      'data-sentry-component': 'Screen',
+      'data-sentry-source-file': 'Screen.tsx',
+      dataSentryElement: 'Icon',
+    }
+    render(<Icon {...annotations} />)
+    expect(screen.getByText(`glyph:${glyph}`, hidden)).toBeTruthy()
+    expect(console.warn).not.toHaveBeenCalled()
+  })
+
+  it('falls back to the SVG icon for other unsupported props', () => {
+    render(<Icon {...{'data-other': 'x'}} testID="icon" />)
+    expect(screen.queryByText(`glyph:${glyph}`, hidden)).toBeNull()
+    expect(screen.getByTestId('icon', hidden)).toBeTruthy()
+  })
 })
