@@ -157,6 +157,10 @@ type Log =
       data: RedactedSessionSnapshot
     }
   | {
+      type: 'persisted:skip-stale'
+      data: RedactedSessionSnapshot
+    }
+  | {
       type: 'bundle:switch'
       prevBundleId: string
       nextBundleId: string

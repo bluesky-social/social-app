@@ -62,6 +62,26 @@ export function readLatest<K extends keyof Schema>(key: K): Schema[K] {
 }
 readLatest satisfies PersistedApi['readLatest']
 
+export function syncFromStorage(): void {
+  const next = readFromStorage()
+  if (!next || next === _state) {
+    return
+  }
+  const prev = _state
+  _state = next
+  /*
+   * Adopting `next` makes the queued broadcast for this write a no-op, so its
+   * listeners have to run here instead. Notify only the keys that changed, as
+   * the broadcast would have.
+   */
+  for (const key of Object.keys(next) as (keyof Schema)[]) {
+    if (JSON.stringify(prev[key]) !== JSON.stringify(next[key])) {
+      _emitter.emit('update:' + key)
+    }
+  }
+}
+syncFromStorage satisfies PersistedApi['syncFromStorage']
+
 // eslint-disable-next-line @typescript-eslint/require-await
 export async function write<K extends keyof Schema>(
   key: K,
