@@ -105,7 +105,7 @@ function MutedWordsInner() {
       logger.error(`Failed to save muted word`, {message: e.message})
       setError(e.message)
     }
-  }, [field, targets, addMutedWord, setField, durations, excludeFollowing])
+  }, [l, field, targets, addMutedWord, setField, durations, excludeFollowing])
 
   return (
     <Dialog.ScrollableInner label={l`Manage your muted words and tags`}>
