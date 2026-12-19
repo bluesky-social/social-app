@@ -1,4 +1,9 @@
-import {type $Typed, type Client, XrpcResponseError} from '@atproto/lex'
+import {
+  type $Typed,
+  type Client,
+  XrpcFetchError,
+  XrpcResponseError,
+} from '@atproto/lex'
 import {type DidString, toDatetimeString} from '@atproto/syntax'
 import {EventEmitter} from 'eventemitter3'
 import {nanoid} from 'nanoid/non-secure'
@@ -1337,11 +1342,10 @@ export class Convo {
   }
 
   /*
-   * The lex client throws `XrpcResponseError`, so the status/message branch
-   * narrows on that class. Only
-   * a genuine server response carries a status: transport and internal lex
-   * failures are `XrpcInternalError`s and fall through to the generic arm,
-   * where `isNetworkError` keeps them out of the logs.
+   * Only a genuine server response (`XrpcResponseError`) carries a status.
+   * Transport failures never reach the server, so the lex client throws them
+   * as `XrpcFetchError` with no status - those must stay recoverable so the
+   * user gets "Tap to retry" when they come back online.
    */
   private handleSendMessageFailure(e: Error | XrpcResponseError) {
     if (e instanceof XrpcResponseError) {
@@ -1379,10 +1383,12 @@ export class Convo {
             break
         }
       }
+    } else if (e instanceof XrpcFetchError || isNetworkError(e)) {
+      this.pendingMessageFailure = 'recoverable'
     } else {
       this.pendingMessageFailure = 'unrecoverable'
 
-      if (!isNetworkError(e) && !isErrorMaybeAppPasswordPermissions(e)) {
+      if (!isErrorMaybeAppPasswordPermissions(e)) {
         logger.error(`handleSendMessageFailure received unknown error`, {
           safeMessage: e.message,
         })
