@@ -1,4 +1,4 @@
-import {useCallback, useEffect} from 'react'
+import {useCallback, useEffect, useEffectEvent} from 'react'
 import {Platform} from 'react-native'
 import * as Notifications from 'expo-notifications'
 import {getBadgeCountAsync, setBadgeCountAsync} from 'expo-notifications'
@@ -199,13 +199,26 @@ export function useNotificationsRegistration() {
   const registerPushToken = useRegisterPushToken()
   const getAndRegisterPushToken = useGetAndRegisterPushToken()
   const aa = useAgeAssurance()
+  const did = currentAccount?.did
+  const isAgeRestricted = aa.state.access !== aa.Access.Full
+
+  /*
+   * `currentAccount` and `aa` are replaced whenever unrelated session or age
+   * assurance data loads (e.g. the email check patching the account), which
+   * would re-register on every cold start. Only the account and the
+   * age-restricted flag decide what we register.
+   */
+  const register = useEffectEvent((isAgeRestricted: boolean) => {
+    void getAndRegisterPushToken({isAgeRestricted})
+  })
+  const onTokenChange = useEffectEvent(
+    (token: Notifications.DevicePushToken, isAgeRestricted: boolean) => {
+      registerPushToken({token, isAgeRestricted})
+    },
+  )
 
   useEffect(() => {
-    /**
-     * We want this to init right away _after_ we have a logged in user, and
-     * _after_ we've loaded their age assurance state.
-     */
-    if (!currentAccount) return
+    if (!did) return
 
     notyLogger.debug(`useNotificationsRegistration`)
 
@@ -214,7 +227,7 @@ export function useNotificationsRegistration() {
      * they'll be requested by the `useRequestNotificationsPermission` hook
      * below.
      */
-    getAndRegisterPushToken()
+    register(isAgeRestricted)
 
     /**
      * Register the push token with the Bluesky server, whenever it changes.
@@ -229,18 +242,15 @@ export function useNotificationsRegistration() {
      *
      * @see https://docs.expo.dev/versions/latest/sdk/notifications/#addpushtokenlistenerlistener
      */
-    const subscription = Notifications.addPushTokenListener(async token => {
-      registerPushToken({
-        token,
-        isAgeRestricted: aa.state.access !== aa.Access.Full,
-      })
+    const subscription = Notifications.addPushTokenListener(token => {
+      onTokenChange(token, isAgeRestricted)
       notyLogger.debug(`addPushTokenListener callback`, {token})
     })
 
     return () => {
       subscription.remove()
     }
-  }, [currentAccount, getAndRegisterPushToken, registerPushToken, aa])
+  }, [did, isAgeRestricted])
 }
 
 /**
