@@ -27,7 +27,7 @@ import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {useDialogControl} from '#/components/Dialog'
 import {MessageProfileButton} from '#/components/dms/MessageProfileButton'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ArrowShareRight} from '#/components/icons/ArrowShareRight'
-import {PersonX_Stroke2_Corner0_Rounded as PersonXIcon} from '#/components/icons/Person'
+import {PeopleRemove2_Stroke2_Corner0_Rounded as UserMinusIcon} from '#/components/icons/PeopleRemove2'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 import * as InlineMenu from '#/components/InlineMenu'
 import {
@@ -437,7 +437,7 @@ export function HeaderStandardButtons({
                     <InlineMenu.ItemText>
                       {_(msg`Unfollow`)}
                     </InlineMenu.ItemText>
-                    <InlineMenu.ItemIcon icon={PersonXIcon} />
+                    <InlineMenu.ItemIcon icon={UserMinusIcon} />
                   </InlineMenu.Item>
                 </InlineMenu.Outer>
               </InlineMenu.Root>
