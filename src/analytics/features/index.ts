@@ -1,8 +1,9 @@
 import {MMKV} from 'react-native-mmkv'
-import {setPolyfills} from '@growthbook/growthbook'
+import {configureCache, setPolyfills} from '@growthbook/growthbook'
 import {type I18n} from '@lingui/core'
 import {msg} from '@lingui/core/macro'
 
+import {timeout} from '#/lib/async/timeout'
 import {Logger} from '#/logger'
 import {readFeatureBootstrap} from '#/analytics/features/bootstrap'
 import {createGrowthBook, refreshGrowthBook} from '#/analytics/features/client'
@@ -16,6 +17,14 @@ const logger = Logger.create(Logger.Context.Growthbook)
 const CACHE = new MMKV({id: 'bsky_features_cache'})
 
 const BETA_USER_ATTRIBUTE = 'isBetaUser'
+const FETCHED_AT_KEY = 'bsky_fetched_at'
+
+/**
+ * When the payload `init` loads from the cache was fetched. The SDK writes the
+ * cache after every successful fetch, but doesn't keep the time. Read once,
+ * because later fetches only reach the cache, not `features`.
+ */
+const cachedAt = CACHE.getNumber(FETCHED_AT_KEY) ?? 0
 
 setPolyfills({
   localStorage: {
@@ -24,9 +33,18 @@ setPolyfills({
     },
     setItem: (key, value) => {
       CACHE.set(key, value)
+      CACHE.set(FETCHED_AT_KEY, Date.now())
     },
   },
 })
+
+/*
+ * The SDK ignores a cached payload older than `maxAge` (default 4 h), so a
+ * launch the morning after waits on the network, and renders with every gate
+ * off if that's slow. An older payload is still right for nearly every gate,
+ * and `init` refetches it in the background for the next launch.
+ */
+configureCache({maxAge: 48 * 60 * 60 * 1000})
 
 /**
  * We vary the amount of time we wait for GrowthBook to fetch feature
@@ -37,6 +55,12 @@ export type FeatureFetchStrategy = 'prefer-low-latency' | 'prefer-fresh-gates'
 const TIMEOUT_INIT = 2000 // TODO should base on p99 or something
 const TIMEOUT_PREFER_LOW_LATENCY = 250
 const TIMEOUT_PREFER_FRESH_GATES = 1500
+
+/**
+ * A cached payload younger than this gates a session resume without waiting
+ * on the network.
+ */
+const FRESH_CACHE_MAX_AGE = 4 * 60 * 60 * 1000
 
 const sdkOptions = {
   apiHost: env.GROWTHBOOK_API_HOST,
@@ -72,12 +96,24 @@ export const init = bootstrap
  * Refresh feature gates from GrowthBook.
  */
 export async function refresh({strategy}: {strategy: FeatureFetchStrategy}) {
-  const options = {
-    timeout:
-      strategy === 'prefer-low-latency'
-        ? TIMEOUT_PREFER_LOW_LATENCY
-        : TIMEOUT_PREFER_FRESH_GATES,
+  if (strategy === 'prefer-low-latency') {
+    // The HTML bootstrap is as fresh as the page
+    if (bootstrap) return
+    /*
+     * Rules are evaluated on the device, so the payload is the same for every
+     * account. A recent one gates the first render as well as a fresh one, so
+     * use what `init` loaded from the cache, which refetches it in the
+     * background for the next launch. An older one is worth a short wait on
+     * that refetch, falling back to the cached payload if it's slow.
+     */
+    if (Date.now() - cachedAt < FRESH_CACHE_MAX_AGE) {
+      await Promise.race([init, timeout(TIMEOUT_PREFER_LOW_LATENCY)])
+    } else {
+      await features.refreshFeatures({timeout: TIMEOUT_PREFER_LOW_LATENCY})
+    }
+    return
   }
+  const options = {timeout: TIMEOUT_PREFER_FRESH_GATES}
   await (bootstrap
     ? refreshGrowthBook(features, options)
     : features.refreshFeatures(options))
