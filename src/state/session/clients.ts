@@ -1,5 +1,4 @@
 import {type Agent, type Client} from '@atproto/lex'
-import {type PasswordSession} from '@atproto/lex-password-session'
 
 import {
   BLUESKY_PROXY_HEADER,
@@ -101,41 +100,6 @@ export function buildFirstPartyProxyClient(agent: Agent): Client {
  */
 export function buildThirdPartyProxyClient(agent: Agent): Client {
   return createLexClient(agent, {appLabelers: null})
-}
-
-/**
- * Wrap a session so requests resolve against a known PDS while auth and refresh
- * stay with the session.
- *
- * This exists for the pre-didDoc window. `PasswordSession` resolves each request
- * against `extractPdsUrl(didDoc) ?? service`, so before a refresh has delivered
- * a didDoc it falls back to the login service - which for an entryway account
- * (`service: bsky.social`, PDS elsewhere) is the wrong host. The synchronous
- * resume fast path makes no network request at all, so that window covers every
- * request of a cold start until something triggers a refresh.
- *
- * Absolutizing here is enough because `PasswordSession.fetchHandler` builds its
- * URL with `new URL(path, base)`, which ignores the base for an already-absolute
- * input. So an absolute URL passes through untouched, and the session's own
- * didDoc routing still wins for any client built directly over it.
- *
- * The tradeoff is that this pins the STORED url for the bundle's lifetime, where
- * the session would prefer a didDoc endpoint that arrived later. That is
- * acceptable because the two only disagree if the account's PDS moved, and the
- * next cold start persists (and therefore pins) the new endpoint.
- */
-export function routeSessionToPds(
-  session: PasswordSession,
-  pdsUrl: string,
-): Agent {
-  return {
-    get did() {
-      return session.did
-    },
-    fetchHandler(path, init) {
-      return session.fetchHandler(new URL(path, pdsUrl).href, init)
-    },
-  }
 }
 
 /** Thrown when a write/auth-only client is used with no active session. */

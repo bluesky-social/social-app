@@ -29,9 +29,11 @@ import {
   buildThirdPartyProxyClient,
   getUnauthenticatedThrowingClient,
   NotAuthenticatedError,
-  routeSessionToPds,
 } from '../clients'
-import {sessionAccountToSessionData} from '../session-data'
+import {
+  routeSessionDataToPds,
+  sessionAccountToSessionData,
+} from '../session-data'
 import {
   asFetch,
   DID,
@@ -399,23 +401,38 @@ describe('buildThirdPartyProxyClient', () => {
   })
 })
 
-describe('routeSessionToPds', () => {
+describe('routeSessionDataToPds', () => {
   let fetchMock: MockFetch
 
   beforeEach(() => {
     fetchMock = makeProfileFetch()
   })
 
-  it('sends a request to the pinned host rather than the login service', async () => {
+  function makeRoutedSession(
+    pdsUrl: string | undefined,
+    didDocPdsUrl?: string,
+  ) {
+    return new PasswordSession(
+      routeSessionDataToPds(
+        {
+          ...sessionAccountToSessionData(makeAccount()),
+          ...(didDocPdsUrl ? {didDoc: makeDidDoc(didDocPdsUrl)} : {}),
+        },
+        pdsUrl,
+      ),
+      {fetch: asFetch(fetchMock)},
+    )
+  }
+
+  it('sends a request to the stored PDS rather than the login service', async () => {
     /*
-     * The entryway case, and the reason this shim exists: an account whose
-     * service is `bsky.social` but whose PDS is elsewhere, with no didDoc yet
-     * (the synchronous resume fast path, i.e. the common cold start). Without
-     * the shim the session would resolve against its service and every request
-     * of that cold start would go to the entryway.
+     * The entryway case: an account whose service is `bsky.social` but whose
+     * PDS is elsewhere, with no didDoc yet (the synchronous resume fast path,
+     * i.e. the common cold start). Without the seeded didDoc the session would
+     * resolve against its service and every request of that cold start would go
+     * to the entryway.
      */
-    const session = makeSession(fetchMock)
-    const client = buildPdsClient(routeSessionToPds(session, PDS_HOST))
+    const client = buildPdsClient(makeRoutedSession(PDS_HOST))
 
     await client.call(com.atproto.server.getSession, {})
 
@@ -424,9 +441,8 @@ describe('routeSessionToPds', () => {
     ])
   })
 
-  it('keeps the session auth lifecycle on the pinned host', async () => {
-    const session = makeSession(fetchMock)
-    const client = buildPdsClient(routeSessionToPds(session, PDS_HOST))
+  it('keeps the session credentials on requests to the stored PDS', async () => {
+    const client = buildPdsClient(makeRoutedSession(PDS_HOST))
 
     await client.call(com.atproto.server.getSession, {})
 
@@ -437,36 +453,27 @@ describe('routeSessionToPds', () => {
     ).toBe('Bearer access-jwt')
   })
 
-  it('passes through the session did', () => {
-    const session = makeSession(fetchMock)
-    expect(routeSessionToPds(session, PDS_HOST).did).toBe(DID)
+  it('keeps proxying appview and chat calls through the stored PDS', async () => {
+    const session = makeRoutedSession(PDS_HOST)
+
+    await buildAppviewClient(session).call(app.bsky.actor.getProfile, {
+      actor: HANDLE,
+    })
+    await buildChatClient(session)
+      .call(chat.bsky.convo.listConvos, {})
+      .catch(() => {})
+
+    expect(urlsOf(fetchMock).every(url => url.startsWith(PDS_HOST))).toBe(true)
+    expect(
+      headersFor(fetchMock, 'app.bsky.actor.getProfile').get('atproto-proxy'),
+    ).toBe(BLUESKY_PROXY_HEADER.get())
+    expect(
+      headersFor(fetchMock, 'chat.bsky.convo.listConvos').get('atproto-proxy'),
+    ).toBe(CHAT_PROXY_SERVICE)
   })
 
-  it('pins the stored host even when the session carries a different didDoc endpoint', async () => {
-    /*
-     * The narrowing this shim accepts versus the session manager it replaces:
-     * the manager preferred a didDoc endpoint once one arrived, whereas an
-     * absolute URL handed to `session.fetchHandler` survives `new URL(path,
-     * base)` untouched, so the stored host wins for the bundle's lifetime. That
-     * only matters if the account's PDS moved, and the next cold start pins the
-     * newly persisted endpoint.
-     */
-    const session = makeSession(fetchMock, DIDDOC_PDS_HOST)
-    const client = buildPdsClient(routeSessionToPds(session, PDS_HOST))
-
-    await client.call(com.atproto.server.getSession, {})
-
-    expect(urlsOf(fetchMock)).toEqual([
-      `${PDS_HOST}/xrpc/com.atproto.server.getSession`,
-    ])
-  })
-
-  it('lets the session route by didDoc when nothing is pinned', async () => {
-    /*
-     * The counterpart: a bundle built with no stored `pdsUrl` goes straight over
-     * the session, which resolves against its own didDoc endpoint.
-     */
-    const client = buildPdsClient(makeSession(fetchMock, DIDDOC_PDS_HOST))
+  it('defers to a didDoc the session already carries', async () => {
+    const client = buildPdsClient(makeRoutedSession(PDS_HOST, DIDDOC_PDS_HOST))
 
     await client.call(com.atproto.server.getSession, {})
 
@@ -474,6 +481,35 @@ describe('routeSessionToPds', () => {
       `${DIDDOC_PDS_HOST}/xrpc/com.atproto.server.getSession`,
     ])
   })
+
+  it('follows the didDoc a refresh delivers', async () => {
+    const session = makeRoutedSession(PDS_HOST)
+    await session.refresh()
+    fetchMock.mockClear()
+
+    await buildPdsClient(session).call(com.atproto.server.getSession, {})
+
+    expect(urlsOf(fetchMock)).toEqual([
+      `${DIDDOC_PDS_HOST}/xrpc/com.atproto.server.getSession`,
+    ])
+  })
+
+  it.each([undefined, 'not a url'])(
+    'leaves the session on its own service for a stored pdsUrl of %p',
+    async pdsUrl => {
+      const data = sessionAccountToSessionData(makeAccount())
+      expect(routeSessionDataToPds(data, pdsUrl)).toBe(data)
+
+      await buildPdsClient(makeRoutedSession(pdsUrl)).call(
+        com.atproto.server.getSession,
+        {},
+      )
+
+      expect(urlsOf(fetchMock)).toEqual([
+        `${SERVICE}/xrpc/com.atproto.server.getSession`,
+      ])
+    },
+  )
 })
 
 describe('getUnauthenticatedThrowingClient', () => {
