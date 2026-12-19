@@ -95,7 +95,11 @@ export async function shareImageModal({uri}: {uri: string}) {
 }
 
 export async function copyImageToClipboard({uri}: {uri: string}) {
-  const downloadedPath = await downloadImage(uri, String(uuid.v4()), 15e3)
+  const downloadedPath = await downloadImage(
+    convertCdnPreset(uri, 'download'),
+    String(uuid.v4()),
+    20e3,
+  )
   try {
     await setImageAsync(await new File(downloadedPath).base64())
   } finally {
