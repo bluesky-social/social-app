@@ -9,12 +9,9 @@ import {type Props, useCommonSVGProps} from '#/components/icons/common'
 import {type NanoGlyphName} from '#/components/icons/glyphMaps'
 import {withNanoGlyph} from '#/components/icons/nano'
 
-export type IconWithSvgMeta = ForwardRefExoticComponent<
+export type IconComponent = ForwardRefExoticComponent<
   Props & RefAttributes<Svg>
 > & {
-  svgPaths: string[]
-  svgViewBox: string
-  svgStrokeWidth: number
   /**
    * The icon's glyph, and native symbol, name. Native only, and only set on
    * icons that render as glyphs. See `withNanoGlyph`.
@@ -102,10 +99,7 @@ export function createSinglePathSVG({
         />
       </Svg>
     )
-  }) as IconWithSvgMeta
-  Icon.svgPaths = [path]
-  Icon.svgViewBox = viewBox || '0 0 24 24'
-  Icon.svgStrokeWidth = strokeWidth
+  }) as IconComponent
   return withNanoGlyph(Icon, {glyph, layered: false})
 }
 
@@ -151,10 +145,7 @@ export function createMultiPathSVG({
         ))}
       </Svg>
     )
-  }) as IconWithSvgMeta
-  Icon.svgPaths = paths
-  Icon.svgViewBox = viewBox || '0 0 24 24'
-  Icon.svgStrokeWidth = 0
+  }) as IconComponent
   return Icon
 }
 
@@ -262,11 +253,6 @@ export function createSVG({
         })}
       </Svg>
     )
-  }) as IconWithSvgMeta
-  Icon.svgPaths = elements.flatMap(element =>
-    element.type === 'path' ? [element.d] : [],
-  )
-  Icon.svgViewBox = viewBox
-  Icon.svgStrokeWidth = 0
+  }) as IconComponent
   return withNanoGlyph(Icon, {glyph, layered: true})
 }

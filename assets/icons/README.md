@@ -11,7 +11,7 @@ multi-path artwork in `custom/`. It does not cover:
 |---|---|---|
 | `flags/` | @catamphetamine, MIT licensed | [`flags/README.md`](./flags/README.md) |
 | `community/` | Third-party services | [`community/README.md`](./community/README.md) |
-| `brands/` | Bluesky Social PBC, Apple Inc., and Google LLC | [`ASSETS.md`](../../ASSETS.md#3-bluesky-trademarks-and-brand-assets) and [`ASSETS.md`](../../ASSETS.md#5-third-party-trademarks) |
+| `brands/` | Bluesky Social PBC, Apple Inc., Google LLC, and Snap Inc. | [`ASSETS.md`](../../ASSETS.md#3-bluesky-trademarks-and-brand-assets) and [`ASSETS.md`](../../ASSETS.md#5-third-party-trademarks) |
 | Non-Central artwork in `custom/` | Its respective rights holder | [`ASSETS.md`](../../ASSETS.md) |
 
 Adding an icon? Give the SVG its exact TypeScript export name, place it in the policy directory
