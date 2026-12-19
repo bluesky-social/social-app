@@ -47,6 +47,10 @@ import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import {CreateListFromStarterPackDialog} from '#/components/dialogs/lists/CreateListFromStarterPackDialog'
+import {
+  ArrowBoxLeft_Stroke2_Corner0_Rounded as ArrowBoxLeftIcon,
+  ArrowRotateCounterClockwise_Stroke2_Corner0_Rounded as ArrowRotateCounterClockwiseIcon,
+} from '#/components/icons/Arrow'
 import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ArrowOutOfBoxIcon} from '#/components/icons/ArrowOutOfBox'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
 import {CircleInfo_Stroke2_Corner0_Rounded as CircleInfo} from '#/components/icons/CircleInfo'
@@ -55,10 +59,10 @@ import {ListSparkle_Stroke2_Corner0_Rounded as ListSparkle} from '#/components/i
 import {Pencil_Stroke2_Corner0_Rounded as Pencil} from '#/components/icons/Pencil'
 import {Trash_Stroke2_Corner0_Rounded as Trash} from '#/components/icons/Trash'
 import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
+import * as InlineMenu from '#/components/InlineMenu'
 import * as Layout from '#/components/Layout'
 import {ListMaybePlaceholder} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
-import * as Menu from '#/components/Menu'
 import {
   ReportDialog,
   useReportDialogControl,
@@ -590,8 +594,8 @@ function OverflowMenu({
 
   return (
     <>
-      <Menu.Root>
-        <Menu.Trigger label={l`Repost or quote post`}>
+      <InlineMenu.Root>
+        <InlineMenu.Trigger label={l`Open Starter Pack menu`}>
           {({props}) => (
             <Button
               {...props}
@@ -605,11 +609,11 @@ function OverflowMenu({
               <ButtonIcon icon={Ellipsis} />
             </Button>
           )}
-        </Menu.Trigger>
-        <Menu.Outer style={{minWidth: 170}}>
+        </InlineMenu.Trigger>
+        <InlineMenu.Outer style={{minWidth: 170}}>
           {isOwn ? (
             <>
-              <Menu.Item
+              <InlineMenu.Item
                 label={l`Edit Starter Pack`}
                 testID="editStarterPackLinkBtn"
                 onPress={() => {
@@ -617,67 +621,54 @@ function OverflowMenu({
                     rkey: routeParams.rkey,
                   })
                 }}>
-                <Menu.ItemText>
-                  <Trans>Edit</Trans>
-                </Menu.ItemText>
-                <Menu.ItemIcon icon={Pencil} position="right" />
-              </Menu.Item>
-              <Menu.Item
+                <InlineMenu.ItemText>{l`Edit`}</InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={Pencil} />
+              </InlineMenu.Item>
+              <InlineMenu.Item
                 label={l`Delete Starter Pack`}
                 testID="deleteStarterPackBtn"
                 onPress={() => {
                   deleteDialogControl.open()
                 }}>
-                <Menu.ItemText>
-                  <Trans>Delete</Trans>
-                </Menu.ItemText>
-                <Menu.ItemIcon icon={Trash} position="right" />
-              </Menu.Item>
-              <Menu.Item
+                <InlineMenu.ItemText>{l`Delete`}</InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={Trash} />
+              </InlineMenu.Item>
+              <InlineMenu.Item
                 label={l`Create a list from this Starter Pack`}
                 testID="convertToListBtn"
                 onPress={() => {
                   convertToListDialogControl.open()
                 }}>
-                <Menu.ItemText>
-                  <Trans>Create list from members</Trans>
-                </Menu.ItemText>
-                <Menu.ItemIcon icon={ListSparkle} position="right" />
-              </Menu.Item>
+                <InlineMenu.ItemText>
+                  {l`Create list from members`}
+                </InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={ListSparkle} />
+              </InlineMenu.Item>
             </>
           ) : (
             <>
-              <Menu.Group>
-                <Menu.Item
-                  label={
-                    IS_WEB ? l`Copy link to Starter Pack` : l`Share via...`
-                  }
-                  testID="shareStarterPackLinkBtn"
-                  onPress={onOpenShareDialog}>
-                  <Menu.ItemText>
-                    {IS_WEB ? (
-                      <Trans>Copy link</Trans>
-                    ) : (
-                      <Trans>Share via...</Trans>
-                    )}
-                  </Menu.ItemText>
-                  <Menu.ItemIcon
-                    icon={IS_WEB ? ChainLinkIcon : ArrowOutOfBoxIcon}
-                    position="right"
-                  />
-                </Menu.Item>
-              </Menu.Group>
-
-              <Menu.Item
+              <InlineMenu.Item
+                label={IS_WEB ? l`Copy link to Starter Pack` : l`Share via...`}
+                testID="shareStarterPackLinkBtn"
+                onPress={onOpenShareDialog}>
+                <InlineMenu.ItemText>
+                  {IS_WEB ? l`Copy link` : l`Share via...`}
+                </InlineMenu.ItemText>
+                <InlineMenu.ItemIcon
+                  icon={IS_WEB ? ChainLinkIcon : ArrowOutOfBoxIcon}
+                />
+              </InlineMenu.Item>
+              <InlineMenu.Divider />
+              <InlineMenu.Item
                 label={l`Report Starter Pack`}
                 onPress={() => reportDialogControl.open()}>
-                <Menu.ItemText>
-                  <Trans>Report Starter Pack</Trans>
-                </Menu.ItemText>
-                <Menu.ItemIcon icon={CircleInfo} position="right" />
-              </Menu.Item>
+                <InlineMenu.ItemText>
+                  {l`Report Starter Pack`}
+                </InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={CircleInfo} />
+              </InlineMenu.Item>
               {starterPack.list ? (
-                <Menu.Item
+                <InlineMenu.Item
                   label={
                     referenceListOptOut
                       ? l`Undo opt-out from Starter Pack`
@@ -685,19 +676,24 @@ function OverflowMenu({
                   }
                   disabled={isOptOutPending}
                   onPress={() => optOutDialogControl.open()}>
-                  <Menu.ItemText>
-                    {referenceListOptOut ? (
-                      <Trans>Undo opt-out</Trans>
-                    ) : (
-                      <Trans>Opt out of Starter Pack</Trans>
-                    )}
-                  </Menu.ItemText>
-                </Menu.Item>
+                  <InlineMenu.ItemText>
+                    {referenceListOptOut
+                      ? l`Undo opt-out`
+                      : l`Opt out of Starter Pack`}
+                  </InlineMenu.ItemText>
+                  <InlineMenu.ItemIcon
+                    icon={
+                      referenceListOptOut
+                        ? ArrowRotateCounterClockwiseIcon
+                        : ArrowBoxLeftIcon
+                    }
+                  />
+                </InlineMenu.Item>
               ) : null}
             </>
           )}
-        </Menu.Outer>
-      </Menu.Root>
+        </InlineMenu.Outer>
+      </InlineMenu.Root>
       {starterPack.list && (
         <ReportDialog
           control={reportDialogControl}
