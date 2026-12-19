@@ -101,6 +101,15 @@ const useIsFontMissing = IS_INTERNAL
   ? useIsFontMissingInternal
   : useIsFontMissingProduction
 
+/**
+ * Sentry's babel plugin (`annotateReactComponents` in `metro.config.ts`) adds
+ * these to most JSX elements, icons included. Sentry reads them off the
+ * element's props, so the glyph can drop them rather than fall back to SVG.
+ */
+function isSentryAnnotation(prop: string) {
+  return prop.startsWith('data-sentry-') || prop.startsWith('dataSentry')
+}
+
 const reportedFallbacks = new Set<string>()
 
 /**
@@ -189,7 +198,9 @@ export function withNanoGlyph(
         : height !== undefined && Number(height) !== resolvedSize
           ? 'height'
           : Object.keys(rest).find(
-              key => rest[key as keyof typeof rest] !== undefined,
+              key =>
+                rest[key as keyof typeof rest] !== undefined &&
+                !isSentryAnnotation(key),
             )
     if (unsupported) {
       if (__DEV__) warnFallback(name, unsupported)
