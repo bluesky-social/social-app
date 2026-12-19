@@ -87,10 +87,12 @@ export const ExternalEmbedLink = ({
   uri,
   hasQuote,
   onRemove,
+  style,
 }: {
   uri: UriString
   hasQuote: boolean
   onRemove: () => void
+  style?: StyleProp<ViewStyle>
 }) => {
   const t = useTheme()
   const ax = useAnalytics()
@@ -195,7 +197,13 @@ export const ExternalEmbedLink = ({
   }
 
   return (
-    <View style={[a.mb_xl, a.overflow_hidden, t.atoms.border_contrast_medium]}>
+    <View
+      style={[
+        a.mb_xl,
+        a.overflow_hidden,
+        t.atoms.border_contrast_medium,
+        style,
+      ]}>
       {linkComponent ? (
         <View style={{pointerEvents: 'none'}}>{linkComponent}</View>
       ) : error ? (
