@@ -10,6 +10,7 @@ jest.mock('@lingui/react', () => ({
   useLingui: () => ({_: (value: {message: string}) => value.message}),
 }))
 jest.mock('#/state/dialogs', () => ({
+  useDialogStateContext: () => ({activeDialogs: {current: new Map()}}),
   useDialogStateControlContext: () => ({setDialogIsOpen: jest.fn()}),
 }))
 jest.mock('#/state/a11y', () => ({

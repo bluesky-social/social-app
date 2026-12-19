@@ -1,20 +1,34 @@
+import {useImperativeHandle} from 'react'
 import {type GestureResponderEvent} from 'react-native'
-import {renderHook} from '@testing-library/react-native'
+import {act, render, renderHook} from '@testing-library/react-native'
 
-import {useDialogControl} from '#/components/Dialog/context'
-import {type DialogControlRefProps} from '#/components/Dialog/types'
+import {
+  createDialogControl,
+  useDialogControl,
+  useQueuedOpen,
+} from '#/components/Dialog/context'
+import {
+  type DialogControlProps,
+  type DialogControlRefProps,
+} from '#/components/Dialog/types'
 
-const mockActiveDialogs = {
-  current: new Map<string, React.RefObject<DialogControlRefProps | null>>(),
-}
-
-jest.mock('#/state/dialogs', () => ({
-  useDialogStateContext: () => ({activeDialogs: mockActiveDialogs}),
-}))
 jest.mock('#/env', () => ({IS_DEV: true}))
 
+function FakeOuter({
+  control,
+  handle,
+}: {
+  control: DialogControlProps
+  handle: DialogControlRefProps
+}) {
+  useImperativeHandle(control.ref, () => handle)
+  useQueuedOpen(control)
+  return null
+}
+
 afterEach(() => {
-  mockActiveDialogs.current.clear()
+  jest.restoreAllMocks()
+  jest.useRealTimers()
 })
 
 describe('dialog control', () => {
@@ -63,15 +77,51 @@ describe('dialog control', () => {
     expect(onClosed).not.toHaveBeenCalled()
   })
 
-  it('registers the same control until it unmounts', () => {
-    const {result, rerender, unmount} = renderHook(useDialogControl)
+  it('returns the same control across renders', () => {
+    const {result, rerender} = renderHook(useDialogControl)
     const control = result.current
 
-    expect(mockActiveDialogs.current.get(control.id)).toBe(control.ref)
     rerender({})
-    expect(result.current).toBe(control)
 
-    unmount()
-    expect(mockActiveDialogs.current.has(control.id)).toBe(false)
+    expect(result.current).toBe(control)
+  })
+
+  it('presents an open made before its Outer attached once it attaches', () => {
+    const control = createDialogControl()
+    const handle = {open: jest.fn(), close: jest.fn()}
+
+    control.open({sourceViewTag: 42})
+    render(<FakeOuter control={control} handle={handle} />)
+
+    expect(handle.open).toHaveBeenCalledTimes(1)
+    expect(handle.open).toHaveBeenCalledWith({sourceViewTag: 42})
+  })
+
+  it('drops a queued open if no Outer attaches before the next task', () => {
+    jest.useFakeTimers()
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const control = createDialogControl()
+    const handle = {open: jest.fn(), close: jest.fn()}
+
+    control.open()
+    act(() => {
+      jest.runOnlyPendingTimers()
+    })
+    render(<FakeOuter control={control} handle={handle} />)
+
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(handle.open).not.toHaveBeenCalled()
+  })
+
+  it('cancels a queued open on close', () => {
+    const control = createDialogControl()
+    const handle = {open: jest.fn(), close: jest.fn()}
+
+    control.open()
+    control.close()
+    render(<FakeOuter control={control} handle={handle} />)
+
+    expect(handle.open).not.toHaveBeenCalled()
+    expect(handle.close).not.toHaveBeenCalled()
   })
 })

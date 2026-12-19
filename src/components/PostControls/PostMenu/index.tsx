@@ -1,4 +1,4 @@
-import {memo, useMemo, useState} from 'react'
+import {memo, useState} from 'react'
 import {type Insets} from 'react-native'
 import {type RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {useLingui} from '@lingui/react/macro'
@@ -45,20 +45,21 @@ let PostMenuButton = ({
 }): React.ReactNode => {
   const {t: l} = useLingui()
 
+  /*
+   * The items own the prompts and dialogs their actions open, which have to
+   * outlive the menu, so they can't live inside `Menu.Outer`. They mount on
+   * first open instead, and the control holds the open until their
+   * `Menu.Outer` attaches.
+   */
   const menuControl = useMenuControl()
   const [hasBeenOpen, setHasBeenOpen] = useState(false)
-  const lazyMenuControl = useMemo(
-    () => ({
-      ...menuControl,
-      open(options?: Parameters<typeof menuControl.open>[0]) {
-        setHasBeenOpen(true)
-        // HACK. We need the state update to be flushed by the time
-        // menuControl.open() fires but RN doesn't expose flushSync.
-        setTimeout(() => menuControl.open(options))
-      },
-    }),
-    [menuControl, setHasBeenOpen],
-  )
+  const lazyMenuControl: typeof menuControl = {
+    ...menuControl,
+    open(options) {
+      setHasBeenOpen(true)
+      menuControl.open(options)
+    },
+  }
   return (
     <EventStopper onKeyDown={false}>
       <Menu.Root control={lazyMenuControl}>
