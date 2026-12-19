@@ -1,5 +1,5 @@
 import {type NanoGlyphName} from '#/components/icons/glyphMaps'
-import {type IconWithSvgMeta} from '#/components/icons/TEMPLATE'
+import {type IconComponent} from '#/components/icons/TEMPLATE'
 
 /*
  * Web keeps the SVG icons. They paint with the first render from the JS
@@ -8,8 +8,8 @@ import {type IconWithSvgMeta} from '#/components/icons/TEMPLATE'
  * performance win is measured on native only.
  */
 export function withNanoGlyph(
-  SvgIcon: IconWithSvgMeta,
+  SvgIcon: IconComponent,
   _options: {glyph: NanoGlyphName | undefined; layered: boolean},
-): IconWithSvgMeta {
+): IconComponent {
   return SvgIcon
 }
