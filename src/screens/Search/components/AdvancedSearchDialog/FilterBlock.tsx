@@ -1,5 +1,5 @@
 import {View} from 'react-native'
-import {Trans, useLingui} from '@lingui/react/macro'
+import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, platform, useTheme} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
@@ -8,7 +8,7 @@ import {
   ChevronTopBottom_Stroke2_Corner0_Rounded as ChevronUpDownIcon,
 } from '#/components/icons/Chevron'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {AutocompleteInput} from './AutocompleteInput'
 import {ClearableInput} from './ClearableInput'
 import {useFilterFieldLabels} from './hooks'
@@ -28,6 +28,10 @@ export function FilterBlock({
   const t = useTheme()
   const {t: l} = useLingui()
   const labels = useFilterFieldLabels()
+  const modeLabels = {
+    include: l({message: 'Include', comment: 'Advanced search filter'}),
+    exclude: l({message: 'Exclude', comment: 'Advanced search filter'}),
+  }
 
   return (
     <View
@@ -39,27 +43,16 @@ export function FilterBlock({
         t.atoms.border_contrast_low,
       ]}>
       <View style={[a.flex_row, a.gap_sm, a.align_center]}>
-        <Menu.Root>
-          <Menu.Trigger
-            label={l`Include or exclude matching posts (currently: ${
-              filter.mode === 'exclude'
-                ? l({message: 'Exclude', comment: 'Advanced search filter'})
-                : l({message: 'Include', comment: 'Advanced search filter'})
-            })`}>
+        <InlineMenu.Root>
+          <InlineMenu.Trigger
+            label={l`Include or exclude matching posts (currently: ${modeLabels[filter.mode]})`}>
             {({props}) => (
               <Button
                 {...props}
                 label={props.accessibilityLabel}
                 size="small"
                 color="secondary">
-                <ButtonText>
-                  {filter.mode === 'exclude'
-                    ? l({message: 'Exclude', comment: 'Advanced search filter'})
-                    : l({
-                        message: 'Include',
-                        comment: 'Advanced search filter',
-                      })}
-                </ButtonText>
+                <ButtonText>{modeLabels[filter.mode]}</ButtonText>
                 <ButtonIcon
                   icon={platform({
                     native: ChevronUpDownIcon,
@@ -68,37 +61,22 @@ export function FilterBlock({
                 />
               </Button>
             )}
-          </Menu.Trigger>
-          <Menu.Outer>
-            <Menu.Group>
-              <Menu.Item
-                label={l({
-                  message: 'Include',
-                  comment: 'Advanced search filter',
-                })}
-                onPress={() => onChange({mode: 'include'})}>
-                <Menu.ItemText>
-                  <Trans>Include</Trans>
-                </Menu.ItemText>
-                <Menu.ItemRadio selected={filter.mode === 'include'} />
-              </Menu.Item>
-              <Menu.Item
-                label={l({
-                  message: 'Exclude',
-                  comment: 'Advanced search filter',
-                })}
-                onPress={() => onChange({mode: 'exclude'})}>
-                <Menu.ItemText>
-                  <Trans>Exclude</Trans>
-                </Menu.ItemText>
-                <Menu.ItemRadio selected={filter.mode === 'exclude'} />
-              </Menu.Item>
-            </Menu.Group>
-          </Menu.Outer>
-        </Menu.Root>
+          </InlineMenu.Trigger>
+          <InlineMenu.Outer>
+            {(['include', 'exclude'] as const).map(mode => (
+              <InlineMenu.Item
+                key={mode}
+                label={modeLabels[mode]}
+                onPress={() => onChange({mode})}>
+                <InlineMenu.ItemText>{modeLabels[mode]}</InlineMenu.ItemText>
+                <InlineMenu.ItemRadio selected={filter.mode === mode} />
+              </InlineMenu.Item>
+            ))}
+          </InlineMenu.Outer>
+        </InlineMenu.Root>
 
-        <Menu.Root>
-          <Menu.Trigger
+        <InlineMenu.Root>
+          <InlineMenu.Trigger
             label={l`Select filter type (currently: ${labels[filter.field].title})`}>
             {({props}) => (
               <Button
@@ -115,27 +93,25 @@ export function FilterBlock({
                 />
               </Button>
             )}
-          </Menu.Trigger>
-          <Menu.Outer>
-            <Menu.Group>
-              {FILTER_FIELDS.map(field => (
-                <Menu.Item
-                  key={field}
-                  label={labels[field].title}
-                  /*
-                   * Switching the field type clears any text entered for the
-                   * previous type, since values rarely carry over meaningfully
-                   * (e.g. a handle is not a domain). Changing include/exclude
-                   * mode leaves the text intact - it's the same field.
-                   */
-                  onPress={() => onChange({field, value: ''})}>
-                  <Menu.ItemText>{labels[field].title}</Menu.ItemText>
-                  <Menu.ItemRadio selected={filter.field === field} />
-                </Menu.Item>
-              ))}
-            </Menu.Group>
-          </Menu.Outer>
-        </Menu.Root>
+          </InlineMenu.Trigger>
+          <InlineMenu.Outer>
+            {FILTER_FIELDS.map(field => (
+              <InlineMenu.Item
+                key={field}
+                label={labels[field].title}
+                /*
+                 * Switching the field type clears any text entered for the
+                 * previous type, since values rarely carry over meaningfully
+                 * (e.g. a handle is not a domain). Changing include/exclude
+                 * mode leaves the text intact - it's the same field.
+                 */
+                onPress={() => onChange({field, value: ''})}>
+                <InlineMenu.ItemText>{labels[field].title}</InlineMenu.ItemText>
+                <InlineMenu.ItemRadio selected={filter.field === field} />
+              </InlineMenu.Item>
+            ))}
+          </InlineMenu.Outer>
+        </InlineMenu.Root>
 
         <View style={[a.flex_1]} />
 
