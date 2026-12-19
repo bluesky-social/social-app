@@ -18,7 +18,7 @@ import {
   type IconSet,
   type NanoGlyphName,
 } from '#/components/icons/glyphMaps'
-import {type IconWithSvgMeta} from '#/components/icons/TEMPLATE'
+import {type IconComponent} from '#/components/icons/TEMPLATE'
 import {IS_INTERNAL} from '#/env'
 /*
  * Each set is typed by its own glyph names, so widen the components to accept
@@ -135,12 +135,12 @@ function warnFallback(name: string, prop: string) {
  * The glyph covers the props icons are used with in practice. Anything it
  * cannot reproduce - a `gradient`, a `ref` (which must point at the `Svg`), a
  * `height` that differs from the width, or any other SVG prop - renders the
- * SVG icon instead, so the prop contract and the `svgPaths` metadata read by
- * `@bsky.app/peek-menu` stay exactly those of the SVG icon. In development
- * and TestFlight, so does every icon of a font that the binary lacks.
+ * SVG icon instead, so the prop contract stays exactly that of the SVG icon.
+ * In development and TestFlight, so does every icon of a font that the binary
+ * lacks.
  */
 export function withNanoGlyph(
-  SvgIcon: IconWithSvgMeta,
+  SvgIcon: IconComponent,
   {
     glyph: name,
     layered,
@@ -153,7 +153,7 @@ export function withNanoGlyph(
      */
     layered: boolean
   },
-): IconWithSvgMeta {
+): IconComponent {
   if (!name) return SvgIcon
 
   const iconSet = (Object.keys(glyphMaps) as IconSet[]).find(
@@ -252,14 +252,12 @@ export function withNanoGlyph(
         allowFontScaling={false}
       />
     )
-  }) as IconWithSvgMeta
+  }) as IconComponent
 
-  Icon.svgPaths = SvgIcon.svgPaths
-  Icon.svgViewBox = SvgIcon.svgViewBox
-  Icon.svgStrokeWidth = SvgIcon.svgStrokeWidth
   /*
    * The symbol sets in `app.config.js` are built from the same SVGs, so a
-   * glyph's name is also its native symbol's, e.g. for `InlineMenu`.
+   * glyph's name is also its native symbol's, e.g. for `InlineMenu` and
+   * `PeekMenu`.
    */
   Icon.glyph = name
   return Icon
