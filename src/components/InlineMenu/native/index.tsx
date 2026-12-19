@@ -96,6 +96,7 @@ export function NativeSection({title, children}: NativeSectionProps) {
 export function NativeItem({
   title,
   glyph,
+  image,
   selected,
   destructive,
   disabled,
@@ -104,13 +105,15 @@ export function NativeItem({
 }: NativeItemProps) {
   const symbol = glyph ? nativeNanoSymbol(glyph) : undefined
   /*
-   * `systemImage` only finds Apple's symbols. Nano's symbols are custom ones
-   * in the asset catalog, which need `Image(_:)`, so pass a custom label.
+   * `systemImage` only finds Apple's symbols. Nano's symbols and item images
+   * are in the asset catalog, which needs `Image(_:)`, so pass a custom label.
    */
-  const customLabel =
-    symbol?.type === 'sfSymbol' ? (
-      <Label title={title} icon={<Image assetName={symbol.name} />} />
-    ) : undefined
+  const assetName =
+    image?.iosAssetName ??
+    (symbol?.type === 'sfSymbol' ? symbol.name : undefined)
+  const customLabel = assetName ? (
+    <Label title={title} icon={<Image assetName={assetName} />} />
+  ) : undefined
   const modifiers = [
     ...(disabled ? [disabledModifier(true)] : []),
     ...(testID ? [accessibilityIdentifier(testID)] : []),

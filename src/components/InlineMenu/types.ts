@@ -6,8 +6,15 @@ import {
   type TriggerProps as MenuTriggerProps,
 } from '#/components/Menu/types'
 
+export type MenuAlign = 'start' | 'center'
+
 export type RootProps = React.PropsWithChildren<{
   control?: Dialog.DialogControlProps
+  /**
+   * Where an Android menu lines up with its trigger. iOS and web place their
+   * menus themselves.
+   */
+  align?: MenuAlign
 }>
 
 export type TriggerProps = MenuTriggerProps
@@ -43,6 +50,21 @@ export type ItemIconProps = {
   icon: React.ComponentType<SVGIconProps> & {glyph?: NanoGlyphName}
 }
 
+/**
+ * A full-colour image, for what a glyph can't show, like a colour swatch.
+ * Native menus can't render views, so they show a native copy of it instead:
+ * an image in the app's asset catalog on iOS, and a bundled image on Android.
+ * The sheet and web menus render `children`.
+ */
+export type ItemImageProps = {
+  iosAssetName: string
+  /** A `require`d image. */
+  androidSource: number
+  children: React.ReactNode
+}
+
+export type NativeItemImage = Omit<ItemImageProps, 'children'>
+
 export type ItemRadioProps = {
   selected: boolean
 }
@@ -55,6 +77,7 @@ export type NativeRootProps = React.PropsWithChildren<{
   control: Dialog.DialogControlProps
   /** The rendered `Trigger`, hosted as the menu's anchor. */
   trigger: React.ReactElement
+  align: MenuAlign
   /**
    * Called the first time the menu opens. Only iOS uses it: on Android, the
    * trigger's own `onPress` opens the menu.
@@ -84,6 +107,8 @@ export type ItemPosition = {
 export type NativeItemProps = {
   title: string
   glyph?: NanoGlyphName
+  /** Shown in place of the glyph. */
+  image?: NativeItemImage
   /** Set for radio items, i.e. those with an `ItemRadio`. */
   selected?: boolean
   destructive: boolean
