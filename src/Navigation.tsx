@@ -36,7 +36,11 @@ import {useWebScrollRestoration} from '#/lib/hooks/useWebScrollRestoration'
 import {moderationPushDestination} from '#/lib/notifications/moderation'
 import {useCallOnce} from '#/lib/once'
 import {getCurrentRoute, getTabState, TabState} from '#/lib/routes/helpers'
-import {getNavigationActionFromPath, LINKING} from '#/lib/routes/linking'
+import {
+  getInitialURLOnce,
+  getNavigationActionFromPath,
+  LINKING,
+} from '#/lib/routes/linking'
 import {
   getCommonNavigationAction,
   getMessagesNavigationAction,
@@ -1172,7 +1176,17 @@ function RoutesContainer({
   return (
     <NavigationContainer
       ref={navigationRef}
-      linking={restricted ? undefined : LINKING}
+      linking={
+        restricted
+          ? undefined
+          : IS_NATIVE
+            ? {
+                ...LINKING,
+                getInitialURL: () =>
+                  getInitialURLOnce({markHandled: !!currentAccount}),
+              }
+            : LINKING
+      }
       theme={theme}
       onStateChange={() => {
         const currentScreen = getCurrentRouteName()
