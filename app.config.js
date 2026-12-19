@@ -365,6 +365,24 @@ module.exports = function (_config) {
               outputDir: './assets/nano-icons/nanoicons',
               fontFamily: `icons-${lane}`,
             })),
+            /*
+             * The same SVGs as native symbols, for UI that can't render a
+             * React component, e.g. `InlineMenu`. Custom SF Symbols
+             * in the asset catalog on iOS, VectorDrawables on Android. Built
+             * at prebuild, so the output is not committed.
+             */
+            symbolSets: ['ui', 'brands', 'community'].map(lane => ({
+              inputDir: `./assets/icons/${lane}`,
+              outputDir: './assets/nano-icons/symbols',
+              name: `icons-${lane}`,
+              /*
+               * Size by the viewBox, padding included, like the font icons.
+               * Android menus expect Material's padded 24dp box, and
+               * `@expo/ui` ignores the translating `<group>` a content fit
+               * needs.
+               */
+              fit: 'viewBox',
+            })),
           },
         ],
         /*

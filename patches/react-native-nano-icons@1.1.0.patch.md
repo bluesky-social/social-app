@@ -1,4 +1,4 @@
-# react-native-nano-icons+1.0.1.patch
+# react-native-nano-icons+1.1.0.patch
 
 Turns off the library's inline baseline correction on iOS
 (`ios/NanoIconInlineBaseline.mm`).
