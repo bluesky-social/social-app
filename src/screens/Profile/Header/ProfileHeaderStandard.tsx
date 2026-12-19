@@ -283,7 +283,6 @@ export function HeaderStandardButtons({
   }
 
   const onPressUnfollow = () => {
-    haptics.confirm()
     const displayNameOrHandle = profile.displayName || profile.handle
     requireAuth(async () => {
       try {
