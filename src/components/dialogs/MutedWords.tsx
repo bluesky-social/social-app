@@ -29,8 +29,8 @@ import {Hashtag_Stroke2_Corner0_Rounded as Hashtag} from '#/components/icons/Has
 import {PageText_Stroke2_Corner0_Rounded as PageText} from '#/components/icons/PageText'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as X} from '#/components/icons/Times'
+import * as InlineMenu from '#/components/InlineMenu'
 import {Loader} from '#/components/Loader'
-import * as Menu from '#/components/Menu'
 import * as Prompt from '#/components/Prompt'
 import {Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
@@ -436,6 +436,12 @@ function MutedWordRow({
     removeMutedWord(word)
   }, [removeMutedWord, word, control])
 
+  const renewOptions = [
+    {label: l`24 hours`, days: 1},
+    {label: l`7 days`, days: 7},
+    {label: l`30 days`, days: 30},
+    {label: l`Forever`, days: undefined},
+  ]
   const renew = (days?: number) => {
     updateMutedWord({
       ...word,
@@ -525,8 +531,8 @@ function MutedWordRow({
                       ]}>
                       {' · '}
                     </Text>
-                    <Menu.Root>
-                      <Menu.Trigger label={l`Renew mute word`}>
+                    <InlineMenu.Root>
+                      <InlineMenu.Trigger label={l`Renew mute word`}>
                         {({props}) => (
                           <Text
                             {...props}
@@ -539,39 +545,21 @@ function MutedWordRow({
                             <Trans>Renew</Trans>
                           </Text>
                         )}
-                      </Menu.Trigger>
-                      <Menu.Outer>
-                        <Menu.LabelText>
-                          <Trans>Renew duration</Trans>
-                        </Menu.LabelText>
-                        <Menu.Group>
-                          <Menu.Item
-                            label={l`24 hours`}
-                            onPress={() => renew(1)}>
-                            <Menu.ItemText>
-                              <Trans>24 hours</Trans>
-                            </Menu.ItemText>
-                          </Menu.Item>
-                          <Menu.Item label={l`7 days`} onPress={() => renew(7)}>
-                            <Menu.ItemText>
-                              <Trans>7 days</Trans>
-                            </Menu.ItemText>
-                          </Menu.Item>
-                          <Menu.Item
-                            label={l`30 days`}
-                            onPress={() => renew(30)}>
-                            <Menu.ItemText>
-                              <Trans>30 days</Trans>
-                            </Menu.ItemText>
-                          </Menu.Item>
-                          <Menu.Item label={l`Forever`} onPress={() => renew()}>
-                            <Menu.ItemText>
-                              <Trans>Forever</Trans>
-                            </Menu.ItemText>
-                          </Menu.Item>
-                        </Menu.Group>
-                      </Menu.Outer>
-                    </Menu.Root>
+                      </InlineMenu.Trigger>
+                      <InlineMenu.Outer>
+                        <InlineMenu.LabelText>{l`Renew duration`}</InlineMenu.LabelText>
+                        {renewOptions.map(option => (
+                          <InlineMenu.Item
+                            key={option.label}
+                            label={option.label}
+                            onPress={() => renew(option.days)}>
+                            <InlineMenu.ItemText>
+                              {option.label}
+                            </InlineMenu.ItemText>
+                          </InlineMenu.Item>
+                        ))}
+                      </InlineMenu.Outer>
+                    </InlineMenu.Root>
                   </>
                 ) : (
                   <Text
