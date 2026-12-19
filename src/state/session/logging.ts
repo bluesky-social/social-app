@@ -120,6 +120,8 @@ function redactAction(action: Action): RedactedAction {
       return {type: action.type, accountDid: action.newAccount.did}
     case 'synced-accounts':
       return {type: action.type, accountDid: action.syncedCurrentDid}
+    case 'stored-detached-rotation':
+      return {type: action.type, accountDid: action.refreshedAccount.did}
     default:
       return {type: action.type}
   }

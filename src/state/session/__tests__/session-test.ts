@@ -1308,6 +1308,139 @@ describe('session', () => {
     expect(state.currentBundleState.did).toBe(undefined)
   })
 
+  describe('rotations from a stale bundle', () => {
+    function aliceThenBob() {
+      const aliceBundle = makeBundle('https://alice.com')
+      const bobBundle = makeBundle('https://bob.com')
+      const state = run(getInitialState([]), [
+        {
+          type: 'switched-to-account',
+          newBundle: aliceBundle,
+          newAccount: makeAccount('https://alice.com', {
+            active: true,
+            did: 'alice-did',
+            handle: 'alice.test',
+            accessJwt: 'alice-access-jwt-1',
+            refreshJwt: 'alice-refresh-jwt-1',
+          }),
+        },
+        {
+          type: 'switched-to-account',
+          newBundle: bobBundle,
+          newAccount: makeAccount('https://bob.com', {
+            active: true,
+            did: 'bob-did',
+            handle: 'bob.test',
+            accessJwt: 'bob-access-jwt-1',
+            refreshJwt: 'bob-refresh-jwt-1',
+          }),
+        },
+      ])
+      return {state, aliceBundle, bobBundle}
+    }
+
+    const aliceRotated = makeAccount('https://alice.com', {
+      active: true,
+      did: 'alice-did',
+      handle: 'alice.test',
+      accessJwt: 'alice-access-jwt-2',
+      refreshJwt: 'alice-refresh-jwt-2',
+    })
+
+    it('stores the rotation when the entry still holds the token it rotated from', () => {
+      const {state: before, aliceBundle, bobBundle} = aliceThenBob()
+      const state = run(before, [
+        {
+          type: 'received-session-event',
+          accountDid: 'alice-did',
+          bundle: aliceBundle,
+          refreshedAccount: aliceRotated,
+          sessionEvent: 'update',
+          rotatedFromRefreshJwt: 'alice-refresh-jwt-1',
+        },
+      ])
+      const alice = state.accounts.find(a => (a.did as string) === 'alice-did')
+      expect(alice?.refreshJwt).toBe('alice-refresh-jwt-2')
+      expect(alice?.accessJwt).toBe('alice-access-jwt-2')
+      // The current bundle is untouched.
+      expect(state.currentBundleState.did).toBe('bob-did')
+      expect(state.currentBundleState.bundle).toBe(bobBundle)
+      expect(state.accounts[0].did).toBe('bob-did')
+      expect(state.needsPersist).toBe(true)
+    })
+
+    it('drops the rotation when the entry has moved on', () => {
+      const {state: before, aliceBundle} = aliceThenBob()
+      const state = run(before, [
+        {
+          type: 'received-session-event',
+          accountDid: 'alice-did',
+          bundle: aliceBundle,
+          refreshedAccount: aliceRotated,
+          sessionEvent: 'update',
+          rotatedFromRefreshJwt: 'alice-refresh-jwt-0',
+        },
+      ])
+      expect(state).toBe(before)
+    })
+
+    it('drops the rotation after the account logged out', () => {
+      const aliceBundle = makeBundle('https://alice.com')
+      let state = run(getInitialState([]), [
+        {
+          type: 'switched-to-account',
+          newBundle: aliceBundle,
+          newAccount: makeAccount('https://alice.com', {
+            active: true,
+            did: 'alice-did',
+            handle: 'alice.test',
+            accessJwt: 'alice-access-jwt-1',
+            refreshJwt: 'alice-refresh-jwt-1',
+          }),
+        },
+        {type: 'logged-out-current-account'},
+      ])
+      const afterLogout = state
+      state = run(state, [
+        {
+          type: 'received-session-event',
+          accountDid: 'alice-did',
+          bundle: aliceBundle,
+          refreshedAccount: aliceRotated,
+          sessionEvent: 'update',
+          rotatedFromRefreshJwt: 'alice-refresh-jwt-1',
+        },
+      ])
+      expect(state).toBe(afterLogout)
+      expect(state.accounts[0].refreshJwt).toBe(undefined)
+    })
+
+    it('stores a detached rotation with the same compare-and-set', () => {
+      const {state: before} = aliceThenBob()
+      const stored = run(before, [
+        {
+          type: 'stored-detached-rotation',
+          refreshedAccount: aliceRotated,
+          rotatedFromRefreshJwt: 'alice-refresh-jwt-1',
+        },
+      ])
+      expect(
+        stored.accounts.find(a => (a.did as string) === 'alice-did')
+          ?.refreshJwt,
+      ).toBe('alice-refresh-jwt-2')
+      expect(stored.currentBundleState).toBe(before.currentBundleState)
+
+      const dropped = run(before, [
+        {
+          type: 'stored-detached-rotation',
+          refreshedAccount: aliceRotated,
+          rotatedFromRefreshJwt: 'alice-refresh-jwt-0',
+        },
+      ])
+      expect(dropped).toBe(before)
+    })
+  })
+
   it('applies an update from the current bundle', () => {
     let state = getInitialState([])
 
