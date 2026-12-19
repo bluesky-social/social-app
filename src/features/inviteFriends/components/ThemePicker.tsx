@@ -49,7 +49,7 @@ export function ThemePicker({
   }
 
   return (
-    <InlineMenu.Root>
+    <InlineMenu.Root align="center">
       <InlineMenu.Trigger
         label={l`Pick a color theme`}
         hint={l`Opens a list of color themes for the QR card`}>

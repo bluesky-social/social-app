@@ -18,6 +18,9 @@ import {
 } from '@expo/ui/jetpack-compose'
 import {
   defaultMinSize,
+  matchParentSize,
+  offset,
+  onSizeChanged,
   padding,
   size,
   testID as testIDModifier,
@@ -103,9 +106,24 @@ function useComposeTextStyle(styles: TextStyle[]) {
  * `control.open()` like it would open the bottom sheet. The menu is one group,
  * with its sections divided inside it.
  */
-export function NativeRoot({control, trigger, children}: NativeRootProps) {
+export function NativeRoot({
+  control,
+  trigger,
+  align,
+  children,
+}: NativeRootProps) {
   const materialTheme = useMaterialTheme()
   const [expanded, setExpanded] = useState(false)
+  const [triggerWidth, setTriggerWidth] = useState(0)
+  const [menuWidth, setMenuWidth] = useState(0)
+  const centered = align === 'center'
+  /*
+   * Compose only lines a menu up with the start of its anchor (or its end,
+   * when there's no room), so a centred menu moves its anchor instead. The
+   * menu's width is only known once it first opens, so that first open
+   * starts at the trigger's start and moves into place.
+   */
+  const anchorShift = centered && menuWidth ? (triggerWidth - menuWidth) / 2 : 0
 
   useImperativeHandle(
     control.ref,
@@ -125,13 +143,30 @@ export function NativeRoot({control, trigger, children}: NativeRootProps) {
     <Host matchContents {...materialTheme}>
       <Box>
         <RNHostView matchContents>{trigger}</RNHostView>
-        <DropdownMenuPopup
-          expanded={expanded}
-          onDismissRequest={() => setExpanded(false)}
-          properties={POPUP_PROPERTIES}
-          modifiers={[padding(0, ANCHOR_GAP, 0, ANCHOR_GAP)]}>
-          <DropdownMenuGroup>{children}</DropdownMenuGroup>
-        </DropdownMenuPopup>
+        {/* The menu's anchor, which is the box around it. */}
+        <Box
+          modifiers={[
+            matchParentSize(),
+            ...(centered
+              ? [
+                  onSizeChanged(({width}) => setTriggerWidth(width)),
+                  offset(anchorShift, 0),
+                ]
+              : []),
+          ]}>
+          <DropdownMenuPopup
+            expanded={expanded}
+            onDismissRequest={() => setExpanded(false)}
+            properties={POPUP_PROPERTIES}
+            modifiers={[
+              ...(centered
+                ? [onSizeChanged(({width}) => setMenuWidth(width))]
+                : []),
+              padding(0, ANCHOR_GAP, 0, ANCHOR_GAP),
+            ]}>
+            <DropdownMenuGroup>{children}</DropdownMenuGroup>
+          </DropdownMenuPopup>
+        </Box>
       </Box>
     </Host>
   )

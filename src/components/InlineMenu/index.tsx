@@ -52,7 +52,7 @@ export {type MenuControlProps, useMenuControl} from '#/components/Menu'
  * Falls back to a `Menu` bottom sheet while the `native_menus:enable` gate
  * is off.
  */
-export function Root({children, control}: RootProps) {
+export function Root({children, control, align = 'start'}: RootProps) {
   const ax = useAnalytics()
   const defaultControl = Dialog.useDialogControl()
   const triggerOnPress = useRef<() => void>(undefined)
@@ -81,6 +81,7 @@ export function Root({children, control}: RootProps) {
       <NativeRoot
         control={resolvedControl}
         trigger={parts.trigger}
+        align={align}
         onOpen={() => triggerOnPress.current?.()}>
         {parts.outer}
       </NativeRoot>
