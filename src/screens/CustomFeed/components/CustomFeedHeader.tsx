@@ -39,9 +39,9 @@ import {
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as XIcon} from '#/components/icons/Times'
 import {Trash_Stroke2_Corner0_Rounded as TrashIcon} from '#/components/icons/Trash'
+import * as InlineMenu from '#/components/InlineMenu'
 import * as Layout from '#/components/Layout'
 import {InlineLinkText} from '#/components/Link'
-import * as Menu from '#/components/Menu'
 import {
   ReportDialog,
   useReportDialogControl,
@@ -120,6 +120,7 @@ export function CustomFeedHeader({
   )
   const isSaved = Boolean(savedFeedConfig)
   const isPinned = Boolean(savedFeedConfig?.pinned)
+  const savedLabel = isSaved ? l`Remove from my feeds` : l`Save to my feeds`
 
   const onToggleSaved = async () => {
     try {
@@ -336,8 +337,8 @@ export function CustomFeedHeader({
           {!isTrending && hasSession ? (
             <Layout.Header.Slot>
               {isPinned ? (
-                <Menu.Root>
-                  <Menu.Trigger label={l`Open feed options menu`}>
+                <InlineMenu.Root>
+                  <InlineMenu.Trigger label={l`Open feed options menu`}>
                     {({props}) => {
                       return (
                         <Button
@@ -354,34 +355,27 @@ export function CustomFeedHeader({
                         </Button>
                       )
                     }}
-                  </Menu.Trigger>
+                  </InlineMenu.Trigger>
 
-                  <Menu.Outer>
-                    <Menu.Item
+                  <InlineMenu.Outer>
+                    <InlineMenu.Item
                       disabled={isFeedStateChangePending}
                       label={l`Unpin from home`}
                       onPress={() => void onTogglePinned()}>
-                      <Menu.ItemText>{l`Unpin from home`}</Menu.ItemText>
-                      <Menu.ItemIcon icon={XIcon} position="right" />
-                    </Menu.Item>
-                    <Menu.Item
+                      <InlineMenu.ItemText>{l`Unpin from home`}</InlineMenu.ItemText>
+                      <InlineMenu.ItemIcon icon={XIcon} />
+                    </InlineMenu.Item>
+                    <InlineMenu.Item
                       disabled={isFeedStateChangePending}
-                      label={
-                        isSaved ? l`Remove from my feeds` : l`Save to my feeds`
-                      }
+                      label={savedLabel}
                       onPress={() => void onToggleSaved()}>
-                      <Menu.ItemText>
-                        {isSaved
-                          ? l`Remove from my feeds`
-                          : l`Save to my feeds`}
-                      </Menu.ItemText>
-                      <Menu.ItemIcon
+                      <InlineMenu.ItemText>{savedLabel}</InlineMenu.ItemText>
+                      <InlineMenu.ItemIcon
                         icon={isSaved ? TrashIcon : PlusIcon}
-                        position="right"
                       />
-                    </Menu.Item>
-                  </Menu.Outer>
-                </Menu.Root>
+                    </InlineMenu.Item>
+                  </InlineMenu.Outer>
+                </InlineMenu.Root>
               ) : (
                 <Button
                   label={l`Pin to Home`}
