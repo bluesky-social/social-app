@@ -1,6 +1,7 @@
 import {useCallback} from 'react'
 import {useLingui} from '@lingui/react'
 
+import {cachedFormat} from '#/locale/cachedFormat'
 import {getQuotedRecord} from '#/features/postImage/useCanSharePostImage'
 import {type app} from '#/lexicons'
 
@@ -24,11 +25,13 @@ export function useFormatPostStatCount() {
 
   return useCallback(
     (postStatCount: number) => {
-      const isOver10k = postStatCount >= 10_000
-      return i18n.number(postStatCount, {
-        notation: 'compact',
-        maximumFractionDigits: isOver10k ? 0 : 1,
-        roundingMode: 'trunc',
+      return cachedFormat(i18n, `postStatCount:${postStatCount}`, () => {
+        const isOver10k = postStatCount >= 10_000
+        return i18n.number(postStatCount, {
+          notation: 'compact',
+          maximumFractionDigits: isOver10k ? 0 : 1,
+          roundingMode: 'trunc',
+        })
       })
     },
     [i18n],
