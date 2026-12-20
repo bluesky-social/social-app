@@ -25,7 +25,9 @@ export function useSetAppIconMutation() {
 
   return useMutation({
     mutationFn: (id: AppIconId) =>
-      DynamicAppIcon.setAppIcon(id === 'default_light' ? null : id),
+      id === 'default_light'
+        ? DynamicAppIcon.resetAppIcon()
+        : DynamicAppIcon.setAppIcon(id),
     onMutate: async id => {
       await queryClient.cancelQueries({queryKey})
       const previous = queryClient.getQueryData<AppIconId>(queryKey)
