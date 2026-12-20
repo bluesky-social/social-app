@@ -11,8 +11,8 @@ import {
 } from '#/screens/Settings/AppIconSettings/types'
 import {useAppIconSets} from '#/screens/Settings/AppIconSettings/useAppIconSets'
 import {
-  useCurrentAppIconQuery,
-  useSetAppIconMutation,
+  setAppIcon,
+  useCurrentAppIconId,
 } from '#/screens/Settings/AppIconSettings/useCurrentAppIcon'
 import {atoms as a, useTheme} from '#/alf'
 import * as Toggle from '#/components/forms/Toggle'
@@ -26,15 +26,12 @@ export function AppIconSettingsScreen({}: Props) {
   const t = useTheme()
   const {t: l} = useLingui()
   const sets = useAppIconSets()
-  const {data: currentAppIcon} = useCurrentAppIconQuery()
-  const {mutate: setAppIcon} = useSetAppIconMutation()
+  const currentAppIcon = useCurrentAppIconId()
 
   const onSetAppIcon = (icon: AppIconId) => {
-    setAppIcon(icon, {
-      onError: error => {
-        logger.error('Failed to set app icon', {safeMessage: error})
-        Toast.show(l`Couldn’t change the app icon`, {type: 'error'})
-      },
+    setAppIcon(icon).catch(error => {
+      logger.error('Failed to set app icon', {safeMessage: error})
+      Toast.show(l`Couldn’t change the app icon`, {type: 'error'})
     })
   }
 
