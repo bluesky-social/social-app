@@ -10,11 +10,15 @@ const currentAppIconQueryKeyRoot = 'current-app-icon'
 const createCurrentAppIconQueryKey = () =>
   createQueryKey(currentAppIconQueryKeyRoot, {})
 
+function getCurrentAppIcon(): AppIconId {
+  return DynamicAppIcon.getAppIcon() ?? 'default_light'
+}
+
 export function useCurrentAppIconQuery() {
   return useQuery({
     queryKey: createCurrentAppIconQueryKey(),
-    queryFn: async (): Promise<AppIconId> =>
-      (await DynamicAppIcon.getAppIcon()) ?? 'default_light',
+    queryFn: getCurrentAppIcon,
+    initialData: getCurrentAppIcon,
     staleTime: STALE.INFINITY,
   })
 }
@@ -26,8 +30,8 @@ export function useSetAppIconMutation() {
   return useMutation({
     mutationFn: (id: AppIconId) =>
       id === 'default_light'
-        ? DynamicAppIcon.resetAppIcon()
-        : DynamicAppIcon.setAppIcon(id),
+        ? DynamicAppIcon.resetAppIconAsync()
+        : DynamicAppIcon.setAppIconAsync(id),
     onMutate: async id => {
       await queryClient.cancelQueries({queryKey})
       const previous = queryClient.getQueryData<AppIconId>(queryKey)

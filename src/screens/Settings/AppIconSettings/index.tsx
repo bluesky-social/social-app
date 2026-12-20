@@ -26,7 +26,7 @@ export function AppIconSettingsScreen({}: Props) {
   const t = useTheme()
   const {t: l} = useLingui()
   const sets = useAppIconSets()
-  const {data: currentAppIcon = 'default_light'} = useCurrentAppIconQuery()
+  const {data: currentAppIcon} = useCurrentAppIconQuery()
   const {mutate: setAppIcon} = useSetAppIconMutation()
 
   const onSetAppIcon = (icon: AppIconId) => {
