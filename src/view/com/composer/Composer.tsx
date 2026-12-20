@@ -179,6 +179,7 @@ import {
   composerReducer,
   createComposerState,
   type EmbedDraft,
+  hasRecordEmbed,
   MAX_GALLERY_IMAGES,
   type PostAction,
   type PostDraft,
@@ -1802,7 +1803,6 @@ let ComposerPost = memo(function ComposerPost({
 
   const onPhotoPasted = useCallback(
     async (uri: string) => {
-      if (post.poll) return
       if (
         uri.startsWith('data:video/') ||
         (IS_WEB && uri.startsWith('data:image/gif'))
@@ -1825,7 +1825,7 @@ let ComposerPost = memo(function ComposerPost({
         onImageAdd([res])
       }
     },
-    [post.id, post.poll, onSelectVideo, onImageAdd, l],
+    [post.id, onSelectVideo, onImageAdd, l],
   )
 
   useHideKeyboardOnBackground()
@@ -1931,6 +1931,7 @@ let ComposerPost = memo(function ComposerPost({
         dispatch={dispatchPost}
         clearVideo={() => onClearVideo(post.id)}
         isActivePost={isActive}
+        hasPoll={!!post.poll}
       />
       {post.poll && (
         <PollEditor
@@ -2117,12 +2118,15 @@ function ComposerEmbeds({
   clearVideo,
   canRemoveQuote,
   isActivePost,
+  hasPoll = false,
 }: {
   embed: EmbedDraft
   dispatch: (action: PostAction) => void
   clearVideo: () => void
   canRemoveQuote: boolean
   isActivePost: boolean
+  /** The poll card below brings its own top margin. */
+  hasPoll?: boolean
 }) {
   const video = embed.media?.type === 'video' ? embed.media.video : null
   return (
@@ -2153,6 +2157,7 @@ function ComposerEmbeds({
             uri={embed.link.uri}
             hasQuote={!!embed.quote}
             onRemove={() => dispatch({type: 'embed_remove_link'})}
+            style={hasPoll && a.mb_0}
           />
         </View>
       )}
@@ -2359,7 +2364,7 @@ function ComposerFooter({
     isMediaSelectionDisabled = isMaxVideos
     selectedAssetsCount = 1
   } else {
-    isMediaSelectionDisabled = !!media || hasPoll
+    isMediaSelectionDisabled = !!media
   }
 
   const onImageAdd = useAddImagesWithCap(images.length, dispatch)
@@ -2448,14 +2453,11 @@ function ComposerFooter({
                 disabled={
                   media?.type === 'images' || media?.type === 'gallery'
                     ? isMaxImages
-                    : !!media || hasPoll
+                    : !!media
                 }
                 onAdd={onImageAdd}
               />
-              <SelectGifBtn
-                onSelectGif={onSelectGif}
-                disabled={!!media || hasPoll}
-              />
+              <SelectGifBtn onSelectGif={onSelectGif} disabled={!!media} />
               {isPollsEnabled && canAddPoll && (
                 <PollButton
                   onPress={() => {
@@ -2465,12 +2467,7 @@ function ComposerFooter({
                       textInputRef.current?.focus()
                     }
                   }}
-                  disabled={
-                    hasPoll ||
-                    !!media ||
-                    !!post.embed.quote ||
-                    !!post.embed.link
-                  }
+                  disabled={hasPoll || hasRecordEmbed(post.embed)}
                 />
               )}
               {IS_WEB && gtPhone ? (

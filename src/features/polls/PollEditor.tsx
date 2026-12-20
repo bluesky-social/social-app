@@ -67,8 +67,8 @@ export function PollEditor({
   /** Also focuses the first option on mount, since the question is done. */
   hasQuestion: boolean
   /**
-   * Counts attempts to post without a question. Nonzero shows the error, and
-   * each attempt reveals it again.
+   * Counts attempts to post without a question. Each attempt after this poll
+   * was added shows the error and reveals it again.
    */
   questionErrorKey?: number
   /** Called with the error once it renders, so it can be scrolled into view. */
@@ -203,11 +203,15 @@ export function PollEditor({
     )
   }
 
+  /** Attempts made before this poll was added don't count against it. */
+  const [mountErrorKey] = useState(questionErrorKey)
+  const hasQuestionError = questionErrorKey > mountErrorKey
+
   const error = (() => {
     if (hasEndPassed) {
       return l`This poll’s end time has passed. Choose a new one.`
     }
-    if (questionErrorKey > 0 && !hasQuestion) {
+    if (hasQuestionError && !hasQuestion) {
       return l`Add a question to your poll.`
     }
     if (!hasPollContent(poll)) return
@@ -228,8 +232,8 @@ export function PollEditor({
   })
   // Each attempt to post without a question reveals the error, even if it's showing
   useEffect(() => {
-    if (questionErrorKey > 0) revealError(l`Add a question to your poll.`)
-  }, [questionErrorKey, l])
+    if (hasQuestionError) revealError(l`Add a question to your poll.`)
+  }, [hasQuestionError, questionErrorKey, l])
 
   return (
     <View

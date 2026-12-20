@@ -70,7 +70,7 @@ describe('composerReducer', () => {
       })
     }
 
-    it('ignores embeds added while a poll is attached', () => {
+    it('adds a link card alongside a poll', () => {
       let state = updatePost(createState(), {type: 'poll_add'})
       state = updatePost(state, {
         type: 'embed_add_uri',
@@ -78,13 +78,62 @@ describe('composerReducer', () => {
       })
 
       expect(state.thread.posts[0].poll).toBeDefined()
-      expect(state.thread.posts[0].embed.link).toBeUndefined()
+      expect(state.thread.posts[0].embed.link?.uri).toBe('https://example.com')
     })
 
-    it('does not add a poll to a post with an embed', () => {
+    it('adds a poll to a post with a link card', () => {
       let state = updatePost(createState(), {
         type: 'embed_add_uri',
         uri: 'https://example.com',
+      })
+      state = updatePost(state, {type: 'poll_add'})
+
+      expect(state.thread.posts[0].poll).toBeDefined()
+      expect(state.thread.posts[0].embed.link).toBeDefined()
+    })
+
+    it('ignores a quote added while a poll is attached', () => {
+      let state = updatePost(createState(), {type: 'poll_add'})
+      state = updatePost(state, {
+        type: 'embed_add_uri',
+        uri: 'https://bsky.app/profile/bob.test/post/3kquote',
+      })
+
+      expect(state.thread.posts[0].poll).toBeDefined()
+      expect(state.thread.posts[0].embed.quote).toBeUndefined()
+    })
+
+    it.each([
+      'https://bsky.app/profile/bob.test/feed/hot',
+      'https://bsky.app/profile/bob.test/lists/3klist',
+      'https://bsky.app/starter-pack/bob.test/3kpack',
+      'https://bsky.app/start/bob.test/3kpack',
+      'https://go.bsky.app/AbCdEf',
+    ] as const)(
+      'ignores a record link added while a poll is attached: %s',
+      uri => {
+        let state = updatePost(createState(), {type: 'poll_add'})
+        state = updatePost(state, {type: 'embed_add_uri', uri})
+
+        expect(state.thread.posts[0].poll).toBeDefined()
+        expect(state.thread.posts[0].embed.link).toBeUndefined()
+      },
+    )
+
+    it('does not add a poll to a post with a feed card', () => {
+      let state = updatePost(createState(), {
+        type: 'embed_add_uri',
+        uri: 'https://bsky.app/profile/bob.test/feed/hot',
+      })
+      state = updatePost(state, {type: 'poll_add'})
+
+      expect(state.thread.posts[0].poll).toBeUndefined()
+    })
+
+    it('does not add a poll to a post with a quote', () => {
+      let state = updatePost(createState(), {
+        type: 'embed_add_uri',
+        uri: 'https://bsky.app/profile/bob.test/post/3kquote',
       })
       state = updatePost(state, {type: 'poll_add'})
 
