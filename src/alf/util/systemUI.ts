@@ -6,15 +6,10 @@ import {IS_ANDROID} from '#/env'
 
 export function setSystemUITheme(themeType: 'theme' | 'lightbox', t: Theme) {
   if (IS_ANDROID) {
-    try {
-      if (themeType === 'theme') {
-        SystemUI.setBackgroundColorAsync(t.atoms.bg.backgroundColor)
-      } else {
-        SystemUI.setBackgroundColorAsync('black')
-      }
-    } catch (error) {
-      // Can reject with 'The current activity is no longer available' - no big deal
+    const color = themeType === 'theme' ? t.atoms.bg.backgroundColor : 'black'
+    // Rejects with 'The current activity is no longer available' - no big deal
+    SystemUI.setBackgroundColorAsync(color).catch(error => {
       logger.debug('Could not set system UI theme', {safeMessage: error})
-    }
+    })
   }
 }
