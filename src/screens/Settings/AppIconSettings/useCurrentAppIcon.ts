@@ -1,27 +1,51 @@
-import {useCallback, useMemo, useState} from 'react'
 import * as DynamicAppIcon from '@bsky.app/expo-dynamic-app-icon'
-import {useFocusEffect} from '@react-navigation/native'
+import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 
+import {STALE} from '#/state/queries'
+import {createQueryKey} from '#/state/queries/util'
+import {type AppIconId} from '#/screens/Settings/AppIconSettings/types'
 import {useAppIconSets} from '#/screens/Settings/AppIconSettings/useAppIconSets'
+
+const currentAppIconQueryKeyRoot = 'current-app-icon'
+const createCurrentAppIconQueryKey = () =>
+  createQueryKey(currentAppIconQueryKeyRoot, {})
+
+export function useCurrentAppIconQuery() {
+  return useQuery({
+    queryKey: createCurrentAppIconQueryKey(),
+    queryFn: async (): Promise<AppIconId> =>
+      (await DynamicAppIcon.getAppIcon()) ?? 'default_light',
+    staleTime: STALE.INFINITY,
+  })
+}
+
+export function useSetAppIconMutation() {
+  const queryClient = useQueryClient()
+  const queryKey = createCurrentAppIconQueryKey()
+
+  return useMutation({
+    mutationFn: (id: AppIconId) =>
+      DynamicAppIcon.setAppIcon(id === 'default_light' ? null : id),
+    onMutate: async id => {
+      await queryClient.cancelQueries({queryKey})
+      const previous = queryClient.getQueryData<AppIconId>(queryKey)
+      queryClient.setQueryData<AppIconId>(queryKey, id)
+      return {previous}
+    },
+    onError: (_err, _id, context) => {
+      queryClient.setQueryData(queryKey, context?.previous)
+    },
+    onSettled: () => queryClient.invalidateQueries({queryKey}),
+  })
+}
 
 export function useCurrentAppIcon() {
   const appIconSets = useAppIconSets()
-  const [currentAppIcon, setCurrentAppIcon] = useState(() =>
-    DynamicAppIcon.getAppIcon(),
-  )
+  const {data: currentAppIcon} = useCurrentAppIconQuery()
 
-  // refresh current icon when screen is focused
-  useFocusEffect(
-    useCallback(() => {
-      setCurrentAppIcon(DynamicAppIcon.getAppIcon())
-    }, []),
+  return (
+    appIconSets.defaults.find(i => i.id === currentAppIcon) ??
+    appIconSets.core.find(i => i.id === currentAppIcon) ??
+    appIconSets.defaults[0]
   )
-
-  return useMemo(() => {
-    return (
-      appIconSets.defaults.find(i => i.id === currentAppIcon) ??
-      appIconSets.core.find(i => i.id === currentAppIcon) ??
-      appIconSets.defaults[0]
-    )
-  }, [appIconSets, currentAppIcon])
 }

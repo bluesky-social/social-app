@@ -28,7 +28,7 @@ export function useAppIconSets() {
         name: _(msg({context: 'Name of app icon variant', message: 'Dark'})),
         iosImage: () => {
           return require(
-            `../../../../assets/app-icons/ios_icon_legacy_dark.png`,
+            `../../../../assets/app-icons/ios_icon_legacy_dark.icon/Assets/ios_icon_legacy_dark.png`,
           )
         },
         androidImage: () => {
@@ -48,7 +48,7 @@ export function useAppIconSets() {
         name: _(msg({context: 'Name of app icon variant', message: 'Aurora'})),
         iosImage: () => {
           return require(
-            `../../../../assets/app-icons/ios_icon_core_aurora.png`,
+            `../../../../assets/app-icons/ios_icon_core_aurora.icon/Assets/ios_icon_core_aurora.png`,
           )
         },
         androidImage: () => {
@@ -61,7 +61,7 @@ export function useAppIconSets() {
       //   id: 'core_bonfire',
       //   name: _(msg({ context: 'Name of app icon variant', message: 'Bonfire' })),
       //   iosImage: () => {
-      //     return require(`../../../../assets/app-icons/ios_icon_core_bonfire.png`)
+      //     return require(`../../../../assets/app-icons/ios_icon_core_bonfire.icon/Assets/ios_icon_core_bonfire.png`)
       //   },
       //   androidImage: () => {
       //     return require(`../../../../assets/app-icons/android_icon_core_bonfire.png`)
@@ -72,7 +72,7 @@ export function useAppIconSets() {
         name: _(msg({context: 'Name of app icon variant', message: 'Sunrise'})),
         iosImage: () => {
           return require(
-            `../../../../assets/app-icons/ios_icon_core_sunrise.png`,
+            `../../../../assets/app-icons/ios_icon_core_sunrise.icon/Assets/ios_icon_core_sunrise.png`,
           )
         },
         androidImage: () => {
@@ -86,7 +86,7 @@ export function useAppIconSets() {
         name: _(msg({context: 'Name of app icon variant', message: 'Sunset'})),
         iosImage: () => {
           return require(
-            `../../../../assets/app-icons/ios_icon_core_sunset.png`,
+            `../../../../assets/app-icons/ios_icon_core_sunset.icon/Assets/ios_icon_core_sunset.png`,
           )
         },
         androidImage: () => {
@@ -102,7 +102,7 @@ export function useAppIconSets() {
         ),
         iosImage: () => {
           return require(
-            `../../../../assets/app-icons/ios_icon_core_midnight.png`,
+            `../../../../assets/app-icons/ios_icon_core_midnight.icon/Assets/ios_icon_core_midnight.png`,
           )
         },
         androidImage: () => {
@@ -118,7 +118,7 @@ export function useAppIconSets() {
         ),
         iosImage: () => {
           return require(
-            `../../../../assets/app-icons/ios_icon_core_flat_blue.png`,
+            `../../../../assets/app-icons/ios_icon_core_flat_blue.icon/Assets/ios_icon_core_flat_blue.png`,
           )
         },
         androidImage: () => {
@@ -134,7 +134,7 @@ export function useAppIconSets() {
         ),
         iosImage: () => {
           return require(
-            `../../../../assets/app-icons/ios_icon_core_flat_white.png`,
+            `../../../../assets/app-icons/ios_icon_core_flat_white.icon/Assets/ios_icon_core_flat_white.png`,
           )
         },
         androidImage: () => {
@@ -150,7 +150,7 @@ export function useAppIconSets() {
         ),
         iosImage: () => {
           return require(
-            `../../../../assets/app-icons/ios_icon_core_flat_black.png`,
+            `../../../../assets/app-icons/ios_icon_core_flat_black.icon/Assets/ios_icon_core_flat_black.png`,
           )
         },
         androidImage: () => {
@@ -169,7 +169,7 @@ export function useAppIconSets() {
         ),
         iosImage: () => {
           return require(
-            `../../../../assets/app-icons/ios_icon_core_classic.png`,
+            `../../../../assets/app-icons/ios_icon_core_classic.icon/Assets/ios_icon_core_classic.png`,
           )
         },
         androidImage: () => {
