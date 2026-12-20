@@ -1126,7 +1126,7 @@ msgstr ""
 
 #. Prefilled subject line when sharing a profile to email or Reddit
 #. placeholder {0}: profile.handle
-#: src/view/com/profile/ProfileMenu.tsx:614
+#: src/view/com/profile/ProfileMenu.tsx:581
 msgid "@{0} on Bluesky"
 msgstr "@{0} on Bluesky"
 
@@ -1922,8 +1922,8 @@ msgstr ""
 msgid "Add this feed to your feeds"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:388
-#: src/view/com/profile/ProfileMenu.tsx:391
+#: src/view/com/profile/ProfileMenu.tsx:374
+#: src/view/com/profile/ProfileMenu.tsx:376
 msgid "Add to lists"
 msgstr ""
 
@@ -1934,8 +1934,8 @@ msgid "Add to saved posts"
 msgstr ""
 
 #: src/components/dialogs/StarterPackDialog.tsx:178
-#: src/view/com/profile/ProfileMenu.tsx:379
-#: src/view/com/profile/ProfileMenu.tsx:382
+#: src/view/com/profile/ProfileMenu.tsx:365
+#: src/view/com/profile/ProfileMenu.tsx:368
 msgid "Add to Starter Packs"
 msgstr "Add to Starter Packs"
 
@@ -2989,8 +2989,8 @@ msgstr "Block {displayName}"
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:802
 #: src/screens/Messages/components/RequestButtons.tsx:154
 #: src/screens/Messages/components/RequestButtons.tsx:156
-#: src/view/com/profile/ProfileMenu.tsx:506
-#: src/view/com/profile/ProfileMenu.tsx:513
+#: src/view/com/profile/ProfileMenu.tsx:482
+#: src/view/com/profile/ProfileMenu.tsx:488
 msgid "Block account"
 msgstr ""
 
@@ -3662,8 +3662,8 @@ msgstr ""
 #: src/Navigation.tsx:605
 #: src/screens/Messages/ChatList.tsx:97
 #: src/screens/Messages/ChatList.tsx:101
-#: src/screens/Messages/ChatList.tsx:671
-#: src/screens/Messages/ChatList.tsx:681
+#: src/screens/Messages/ChatList.tsx:670
+#: src/screens/Messages/ChatList.tsx:679
 #: src/screens/Messages/Settings.tsx:53
 msgid "Chat settings"
 msgstr ""
@@ -4407,8 +4407,8 @@ msgstr ""
 msgid "Copy article AT URI"
 msgstr "Copy article AT URI"
 
-#: src/view/com/profile/ProfileMenu.tsx:556
-#: src/view/com/profile/ProfileMenu.tsx:559
+#: src/view/com/profile/ProfileMenu.tsx:528
+#: src/view/com/profile/ProfileMenu.tsx:530
 msgid "Copy at:// URI"
 msgstr ""
 
@@ -4423,8 +4423,8 @@ msgid "Copy code"
 msgstr ""
 
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:504
-#: src/view/com/profile/ProfileMenu.tsx:565
-#: src/view/com/profile/ProfileMenu.tsx:568
+#: src/view/com/profile/ProfileMenu.tsx:535
+#: src/view/com/profile/ProfileMenu.tsx:537
 msgid "Copy DID"
 msgstr ""
 
@@ -4465,8 +4465,8 @@ msgstr ""
 msgid "Copy link to post"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:313
-#: src/view/com/profile/ProfileMenu.tsx:326
+#: src/view/com/profile/ProfileMenu.tsx:312
+#: src/view/com/profile/ProfileMenu.tsx:324
 msgid "Copy link to profile"
 msgstr ""
 
@@ -5577,8 +5577,8 @@ msgstr "Edit link settings"
 msgid "Edit list details"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:402
-#: src/view/com/profile/ProfileMenu.tsx:416
+#: src/view/com/profile/ProfileMenu.tsx:386
+#: src/view/com/profile/ProfileMenu.tsx:400
 msgid "Edit live status"
 msgstr ""
 
@@ -6851,8 +6851,8 @@ msgstr ""
 msgid "Follow 7 accounts"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:356
-#: src/view/com/profile/ProfileMenu.tsx:367
+#: src/view/com/profile/ProfileMenu.tsx:346
+#: src/view/com/profile/ProfileMenu.tsx:354
 msgid "Follow account"
 msgstr ""
 
@@ -7318,8 +7318,8 @@ msgstr ""
 msgid "Go home"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:403
-#: src/view/com/profile/ProfileMenu.tsx:418
+#: src/view/com/profile/ProfileMenu.tsx:387
+#: src/view/com/profile/ProfileMenu.tsx:401
 msgid "Go live"
 msgstr ""
 
@@ -7330,8 +7330,8 @@ msgstr ""
 msgid "Go Live"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:400
-#: src/view/com/profile/ProfileMenu.tsx:414
+#: src/view/com/profile/ProfileMenu.tsx:384
+#: src/view/com/profile/ProfileMenu.tsx:398
 msgid "Go live (disabled)"
 msgstr ""
 
@@ -7687,8 +7687,8 @@ msgstr ""
 msgid "Hide reply for me"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:458
-#: src/view/com/profile/ProfileMenu.tsx:465
+#: src/view/com/profile/ProfileMenu.tsx:440
+#: src/view/com/profile/ProfileMenu.tsx:446
 msgid "Hide reposts in feeds"
 msgstr "Hide reposts in feeds"
 
@@ -8747,8 +8747,8 @@ msgstr ""
 msgid "Limited profile"
 msgstr "Limited profile"
 
-#: src/screens/PostThread/components/HeaderDropdown.tsx:49
-#: src/screens/PostThread/components/HeaderDropdown.tsx:54
+#: src/screens/PostThread/components/HeaderDropdown.tsx:43
+#: src/screens/PostThread/components/HeaderDropdown.tsx:44
 msgid "Linear"
 msgstr ""
 
@@ -9176,7 +9176,7 @@ msgstr "Mark all actions as read"
 msgid "Mark all as read"
 msgstr ""
 
-#: src/screens/Messages/ChatList.tsx:655
+#: src/screens/Messages/ChatList.tsx:656
 #: src/screens/Messages/ChatList.tsx:659
 #: src/view/shell/bottom-bar/BottomBar.tsx:469
 #: src/view/shell/bottom-bar/BottomBar.tsx:473
@@ -9187,8 +9187,8 @@ msgstr "Mark all chats as read"
 msgid "Mark all reports as read"
 msgstr "Mark all reports as read"
 
-#: src/screens/Messages/ChatList.tsx:663
-#: src/screens/Messages/ChatList.tsx:667
+#: src/screens/Messages/ChatList.tsx:662
+#: src/screens/Messages/ChatList.tsx:666
 #: src/view/shell/bottom-bar/BottomBar.tsx:477
 #: src/view/shell/bottom-bar/BottomBar.tsx:481
 msgid "Mark all requests as read"
@@ -9561,8 +9561,8 @@ msgstr "Mute {0}"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:783
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:789
-#: src/view/com/profile/ProfileMenu.tsx:482
-#: src/view/com/profile/ProfileMenu.tsx:489
+#: src/view/com/profile/ProfileMenu.tsx:462
+#: src/view/com/profile/ProfileMenu.tsx:468
 msgid "Mute account"
 msgstr ""
 
@@ -9687,6 +9687,11 @@ msgstr "My Starter Pack"
 #: src/screens/Profile/Header/EditProfileDialog.tsx:424
 msgid "Name"
 msgstr ""
+
+#. Name for a feature flag
+#: src/analytics/features/index.ts:187
+msgid "Native menus"
+msgstr "Native menus"
 
 #: src/lib/interests.ts:66
 msgid "Nature"
@@ -9898,8 +9903,8 @@ msgstr "New to Bluesky? <0>Sign up</0>"
 msgid "New user info dialog"
 msgstr ""
 
-#: src/screens/PostThread/components/HeaderDropdown.tsx:95
-#: src/screens/PostThread/components/HeaderDropdown.tsx:100
+#: src/screens/PostThread/components/HeaderDropdown.tsx:65
+#: src/screens/PostThread/components/HeaderDropdown.tsx:67
 #: src/screens/Settings/ThreadPreferences.tsx:73
 #: src/screens/Settings/ThreadPreferences.tsx:76
 msgid "Newest replies first"
@@ -10298,7 +10303,7 @@ msgstr ""
 msgid "Not ready to hit post? Keep your best ideas in Drafts until the timing is just right."
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:627
+#: src/view/com/profile/ProfileMenu.tsx:594
 msgid "Note about sharing"
 msgstr ""
 
@@ -10400,8 +10405,8 @@ msgstr ""
 msgid "Okay"
 msgstr ""
 
-#: src/screens/PostThread/components/HeaderDropdown.tsx:85
-#: src/screens/PostThread/components/HeaderDropdown.tsx:90
+#: src/screens/PostThread/components/HeaderDropdown.tsx:59
+#: src/screens/PostThread/components/HeaderDropdown.tsx:61
 #: src/screens/Settings/ThreadPreferences.tsx:65
 #: src/screens/Settings/ThreadPreferences.tsx:68
 msgid "Oldest replies first"
@@ -12469,8 +12474,8 @@ msgstr "Remove user from Starter Pack"
 
 #: src/components/verification/VerificationRemovePrompt.tsx:48
 #: src/components/verification/VerificationsDialog.tsx:251
-#: src/view/com/profile/ProfileMenu.tsx:429
-#: src/view/com/profile/ProfileMenu.tsx:432
+#: src/view/com/profile/ProfileMenu.tsx:411
+#: src/view/com/profile/ProfileMenu.tsx:414
 msgid "Remove verification"
 msgstr ""
 
@@ -12664,7 +12669,7 @@ msgstr ""
 msgid "Reply settings are chosen by the author of the thread"
 msgstr ""
 
-#: src/screens/PostThread/components/HeaderDropdown.tsx:71
+#: src/screens/PostThread/components/HeaderDropdown.tsx:51
 msgid "Reply sorting"
 msgstr ""
 
@@ -12697,13 +12702,13 @@ msgstr "Report {label}"
 
 #: src/features/profileLinks/components/ReportLinkDialog.tsx:95
 #: src/features/profileLinks/components/ReportLinkDialog.tsx:98
-#: src/view/com/profile/ProfileMenu.tsx:537
-#: src/view/com/profile/ProfileMenu.tsx:540
+#: src/view/com/profile/ProfileMenu.tsx:511
+#: src/view/com/profile/ProfileMenu.tsx:514
 msgid "Report a link"
 msgstr "Report a link"
 
-#: src/view/com/profile/ProfileMenu.tsx:527
-#: src/view/com/profile/ProfileMenu.tsx:530
+#: src/view/com/profile/ProfileMenu.tsx:501
+#: src/view/com/profile/ProfileMenu.tsx:504
 msgid "Report account"
 msgstr ""
 
@@ -13447,8 +13452,8 @@ msgstr ""
 msgid "Search my posts"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:337
-#: src/view/com/profile/ProfileMenu.tsx:340
+#: src/view/com/profile/ProfileMenu.tsx:332
+#: src/view/com/profile/ProfileMenu.tsx:334
 msgid "Search posts"
 msgstr ""
 
@@ -13964,7 +13969,7 @@ msgstr ""
 msgid "Share age range"
 msgstr "Share age range"
 
-#: src/view/com/profile/ProfileMenu.tsx:630
+#: src/view/com/profile/ProfileMenu.tsx:597
 msgid "Share anyway"
 msgstr ""
 
@@ -14073,8 +14078,8 @@ msgstr "Share to your Instagram Story"
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:201
 #: src/screens/StarterPack/StarterPackScreen.tsx:653
 #: src/screens/StarterPack/StarterPackScreen.tsx:661
-#: src/view/com/profile/ProfileMenu.tsx:313
-#: src/view/com/profile/ProfileMenu.tsx:328
+#: src/view/com/profile/ProfileMenu.tsx:312
+#: src/view/com/profile/ProfileMenu.tsx:324
 msgid "Share via..."
 msgstr ""
 
@@ -14226,7 +14231,7 @@ msgstr ""
 msgid "Show replies"
 msgstr ""
 
-#: src/screens/PostThread/components/HeaderDropdown.tsx:45
+#: src/screens/PostThread/components/HeaderDropdown.tsx:42
 msgid "Show replies as"
 msgstr ""
 
@@ -14240,8 +14245,8 @@ msgstr ""
 msgid "Show reposts"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:457
-#: src/view/com/profile/ProfileMenu.tsx:463
+#: src/view/com/profile/ProfileMenu.tsx:439
+#: src/view/com/profile/ProfileMenu.tsx:445
 msgid "Show reposts in feeds"
 msgstr "Show reposts in feeds"
 
@@ -14486,6 +14491,11 @@ msgstr "Some account features may be restricted. Strikes come off your record ov
 #: src/components/WhoCanReply.tsx:88
 msgid "Some can reply"
 msgstr "Some can reply"
+
+#. Description of a feature flag (Native menus)
+#: src/analytics/features/index.ts:193
+msgid "Some menus open as your phone’s own menus, right next to the button you tapped, instead of sliding up from the bottom of the screen."
+msgstr "Some menus open as your phone’s own menus, right next to the button you tapped, instead of sliding up from the bottom of the screen."
 
 #: src/screens/Moderation/index.tsx:517
 msgid "Some moderation services in your list are no longer available."
@@ -15987,11 +15997,11 @@ msgstr ""
 msgid "This post's author has disabled quote posts."
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:620
+#: src/view/com/profile/ProfileMenu.tsx:587
 msgid "This profile is only visible to logged-in users."
 msgstr "This profile is only visible to logged-in users."
 
-#: src/view/com/profile/ProfileMenu.tsx:628
+#: src/view/com/profile/ProfileMenu.tsx:595
 msgid "This profile is only visible to logged-in users. It won't be visible to people who aren't signed in."
 msgstr ""
 
@@ -16121,8 +16131,8 @@ msgstr "This will remove the poll from your post. Your post text won’t be affe
 msgid "This will remove your post from this quote post for all users, and replace it with a placeholder."
 msgstr ""
 
-#: src/screens/PostThread/components/HeaderDropdown.tsx:25
-#: src/screens/PostThread/components/HeaderDropdown.tsx:28
+#: src/screens/PostThread/components/HeaderDropdown.tsx:23
+#: src/screens/PostThread/components/HeaderDropdown.tsx:26
 msgid "Thread options"
 msgstr ""
 
@@ -16135,8 +16145,8 @@ msgstr ""
 msgid "Thread Preferences"
 msgstr ""
 
-#: src/screens/PostThread/components/HeaderDropdown.tsx:59
-#: src/screens/PostThread/components/HeaderDropdown.tsx:64
+#: src/screens/PostThread/components/HeaderDropdown.tsx:47
+#: src/screens/PostThread/components/HeaderDropdown.tsx:48
 msgid "Threaded"
 msgstr ""
 
@@ -16243,8 +16253,8 @@ msgstr ""
 msgid "Top"
 msgstr ""
 
-#: src/screens/PostThread/components/HeaderDropdown.tsx:75
-#: src/screens/PostThread/components/HeaderDropdown.tsx:80
+#: src/screens/PostThread/components/HeaderDropdown.tsx:53
+#: src/screens/PostThread/components/HeaderDropdown.tsx:55
 #: src/screens/Settings/ThreadPreferences.tsx:57
 #: src/screens/Settings/ThreadPreferences.tsx:60
 msgid "Top replies first"
@@ -16490,8 +16500,8 @@ msgstr "Unblock {displayName}"
 
 #: src/components/dms/ConvoMenu.tsx:284
 #: src/components/dms/ConvoMenu.tsx:288
-#: src/view/com/profile/ProfileMenu.tsx:505
-#: src/view/com/profile/ProfileMenu.tsx:511
+#: src/view/com/profile/ProfileMenu.tsx:481
+#: src/view/com/profile/ProfileMenu.tsx:487
 msgid "Unblock account"
 msgstr ""
 
@@ -16563,8 +16573,8 @@ msgstr ""
 msgid "Unfollow {0}"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:356
-#: src/view/com/profile/ProfileMenu.tsx:365
+#: src/view/com/profile/ProfileMenu.tsx:346
+#: src/view/com/profile/ProfileMenu.tsx:354
 msgid "Unfollow account"
 msgstr ""
 
@@ -16637,8 +16647,8 @@ msgstr "Unmute {0}"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:782
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:788
-#: src/view/com/profile/ProfileMenu.tsx:481
-#: src/view/com/profile/ProfileMenu.tsx:487
+#: src/view/com/profile/ProfileMenu.tsx:461
+#: src/view/com/profile/ProfileMenu.tsx:467
 msgid "Unmute account"
 msgstr ""
 
@@ -17036,8 +17046,8 @@ msgstr ""
 
 #: src/components/verification/VerificationCreatePrompt.tsx:85
 #: src/components/verification/VerificationCreatePrompt.tsx:87
-#: src/view/com/profile/ProfileMenu.tsx:439
-#: src/view/com/profile/ProfileMenu.tsx:442
+#: src/view/com/profile/ProfileMenu.tsx:421
+#: src/view/com/profile/ProfileMenu.tsx:424
 msgid "Verify account"
 msgstr ""
 
