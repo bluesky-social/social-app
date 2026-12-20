@@ -1,4 +1,3 @@
-import {type ActivityCardRow, type TimelineEntry, toActivityRows} from '../rows'
 import {
   actorGroup,
   article,
@@ -21,7 +20,13 @@ import {
   recordUri,
   related,
   subjectGroup,
-} from './fixtures'
+} from '#/screens/Atmosphere/ActivityTab/__tests__/fixtures'
+import {
+  type ActivityCardRow,
+  type TimelineEntry,
+  toActivityRows,
+} from '#/screens/Atmosphere/ActivityTab/data/rows'
+import {type app} from '#/lexicons'
 
 function rowsOf(...feed: TimelineEntry[]) {
   return toActivityRows(page(feed), 0, moderationOpts)
@@ -91,16 +96,51 @@ describe('toActivityRows', () => {
     expect(row).toMatchObject({
       collection: NSID.recommend,
       actor: eric,
+      actors: [eric],
       otherActorCount: 0,
       activityCount: 16,
       content: {type: 'article'},
     })
-    // View all lists the recommended articles, not the recommend records.
+    // The group lists the recommended articles, not the recommend records.
     expect(row.subjectUris).toHaveLength(16)
     expect(row.subjectUris?.[0]).toBe(recordUri(paul, NSID.document, '0'))
   })
 
-  it('maps a subject group to its newest actor and the other actor count', () => {
+  it('lists an actor group’s visible hydrated subjects', () => {
+    const hidden = article('hidden.pckt.blog', {labels: [label('!hide')]})
+    const row = cardOf(
+      actorGroup({
+        actor: eric,
+        collection: NSID.document,
+        view: hidden,
+        moreViews: [article('a.pckt.blog'), hidden, article('b.pckt.blog')],
+        count: 5,
+      }),
+    )
+    // The hidden newest subject doesn't hide the group; the next one leads.
+    expect(row.content.view.uri).toBe('https://a.pckt.blog/post')
+    expect(row.groupItems?.map(item => item.uri)).toEqual([
+      recordUri(eric, NSID.document, '1'),
+      recordUri(eric, NSID.document, '3'),
+    ])
+    expect(row.subjectUris).toHaveLength(5)
+
+    // With just one visible card, the group still lists it as the lead.
+    const single = cardOf(
+      actorGroup({
+        actor: eric,
+        collection: NSID.document,
+        view: article(),
+        moreViews: [hidden],
+        count: 2,
+      }),
+    )
+    expect(single.groupItems?.map(item => item.uri)).toEqual([
+      recordUri(eric, NSID.document, '0'),
+    ])
+  })
+
+  it('maps a subject group to its distinct actors, newest first', () => {
     const row = cardOf(
       subjectGroup({
         actors: [danielle, caelin, danielle, paul],
@@ -110,8 +150,33 @@ describe('toActivityRows', () => {
     )
     expect(row).toMatchObject({
       actor: danielle,
+      actors: [danielle, caelin, paul],
       otherActorCount: 2,
       activityCount: 1,
+    })
+  })
+
+  it('counts subject group actors the timeline returned no profile for', () => {
+    const actors = [danielle, caelin, paul, eric]
+    const [row] = toActivityRows(
+      page(
+        [
+          subjectGroup({
+            actors,
+            collection: NSID.recommend,
+            view: article('caelin.pckt.blog'),
+          }),
+        ],
+        // Like the appview, only the newest three actors' profiles.
+        actors.slice(0, 3),
+      ),
+      0,
+      moderationOpts,
+    )
+    expect(row).toMatchObject({
+      actor: danielle,
+      actors: [danielle, caelin, paul],
+      otherActorCount: 3,
     })
   })
 
@@ -246,8 +311,12 @@ describe('toActivityRows moderation', () => {
         moderationOpts,
       )
 
+    // Hidden actors are left out of the names but still counted.
     expect(groupOf([muted, caelin, paul])).toMatchObject([
-      {kind: 'card', actor: caelin, otherActorCount: 2},
+      {kind: 'card', actor: caelin, actors: [caelin, paul], otherActorCount: 2},
+    ])
+    expect(groupOf([caelin, muted])).toMatchObject([
+      {kind: 'card', actor: caelin, actors: [caelin], otherActorCount: 1},
     ])
     // With nobody visible to lead, the group is dropped.
     expect(groupOf([muted, {...paul, viewer: {muted: true}}])).toEqual([])
@@ -257,5 +326,114 @@ describe('toActivityRows moderation', () => {
     const view = article()
     view.publisher = {...view.publisher!, labels: [label('!hide')]}
     expect(rowsOf(documentBy(debbie, view))).toEqual([])
+  })
+})
+
+describe('toActivityRows post images', () => {
+  const DOCUMENT = recordUri(paul, NSID.document)
+  const THUMB = 'https://cdn.example.com/link-card.jpg'
+  const COVER = 'https://cdn.example.com/cover.jpg' as const
+
+  function linkPost({
+    refs = [DOCUMENT],
+    labels = [],
+    link = 'https://debbie.leaflet.pub/post/l-quote/1_0-1_20',
+    embed,
+  }: {
+    refs?: string[]
+    labels?: string[]
+    link?: string
+    embed?: app.bsky.feed.defs.PostView['embed']
+  } = {}): app.bsky.feed.defs.PostView {
+    const uri = recordUri(paul, 'app.bsky.feed.post')
+    return {
+      $type: 'app.bsky.feed.defs#postView',
+      uri,
+      cid: 'bafycid',
+      author: paul,
+      record: {},
+      indexedAt: '2026-11-11T12:00:00.000Z',
+      labels: labels.map(val => label(val, uri)),
+      embed: embed ?? {
+        $type: 'app.bsky.embed.external#view',
+        external: {
+          uri: link,
+          title: '',
+          description: '',
+          thumb: THUMB,
+          associatedRefs: refs.map(ref => ({uri: ref, cid: 'bafycid'})),
+        },
+      },
+    } as app.bsky.feed.defs.PostView
+  }
+
+  function cardWithPost(
+    post: app.bsky.feed.defs.PostView,
+    view = article(),
+    opts = moderationOpts,
+  ): ActivityCardRow {
+    const entry = item({actor: debbie, collection: NSID.document, view})
+    if (!('subject' in entry)) throw new Error('expected an activity item')
+    const [row] = toActivityRows(
+      page([{...entry, subject: {...entry.subject, bskyPostView: post}}]),
+      0,
+      opts,
+    )
+    if (row?.kind !== 'card') throw new Error('expected a card')
+    return row
+  }
+
+  it('uses the linked post card image for a quote link', () => {
+    const row = cardWithPost(linkPost(), article(undefined, {image: COVER}))
+    expect(row.content.view).toMatchObject({image: THUMB})
+  })
+
+  it.each([COVER, undefined])(
+    'keeps the article image (%s) and ignores the post moderation for other links',
+    image => {
+      const row = cardWithPost(
+        linkPost({
+          labels: ['graphic-media'],
+          link: 'https://debbie.leaflet.pub/post',
+        }),
+        article(undefined, {image}),
+      )
+      expect(row.content.view).toEqual(expect.objectContaining({image}))
+      expect(row.moderation.blur).toBe(false)
+    },
+  )
+
+  it.each([
+    [
+      'links another document',
+      linkPost({refs: [recordUri(paul, NSID.document, '2')]}),
+    ],
+    ['has no associated refs', linkPost({refs: []})],
+    [
+      'has no link card',
+      linkPost({
+        embed: {$type: 'app.bsky.embed.images#view', images: []},
+      }),
+    ],
+  ])('ignores a post that %s', (_, post) => {
+    expect(cardWithPost(post).content.view).not.toHaveProperty('image')
+  })
+
+  it('applies only the post media moderation to a borrowed image', () => {
+    const opts = {
+      ...moderationOpts,
+      prefs: {
+        ...moderationOpts.prefs,
+        adultContentEnabled: true,
+        labels: {'graphic-media': 'warn' as const},
+      },
+    }
+    const rowOf = (post: app.bsky.feed.defs.PostView) =>
+      cardWithPost(post, article(), opts)
+
+    expect(rowOf(linkPost({labels: ['graphic-media']})).moderation.blur).toBe(
+      true,
+    )
+    expect(rowOf(linkPost({labels: ['!warn']})).moderation.blur).toBe(false)
   })
 })

@@ -460,6 +460,12 @@ let PostFeed = ({
       !data?.pages[0] ||
       isFetching ||
       isRefreshing ||
+      /*
+       * An empty feed with a cursor is still being topped up by
+       * `useAutoPagination`. Refreshing it here would throw those pages away,
+       * and the empty result would trigger another check, looping forever.
+       */
+      (isEmpty && hasNextPage) ||
       // Anchored Following checks with useNewPostsCheck instead, below.
       isAnchored ||
       !onHasNew ||

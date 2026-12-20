@@ -7,6 +7,7 @@ import {Embed} from '#/components/embed'
 import {Link} from '#/components/link'
 import {VerificationCheck} from '#/components/verification-check'
 import {Like as LikeIcon} from '#/icons/Like'
+import {Pencil as PencilIcon} from '#/icons/Pencil'
 import {Reply as ReplyIcon} from '#/icons/Reply'
 import {Repost as RepostIcon} from '#/icons/Repost'
 import {Robot as RobotIcon} from '#/icons/Robot'
@@ -123,13 +124,24 @@ export function Post({post}: Props) {
                 </div>
               )}
             </div>
-            <Link href={href}>
-              <time
-                datetime={new Date(post.indexedAt).toISOString()}
-                className="text-[11px] min-[400px]:text-[15px] text-textNeutral hover:underline">
-                {niceDate(post.indexedAt)}
-              </time>
-            </Link>
+            <div className="flex items-center gap-1">
+              <Link href={href}>
+                <time
+                  datetime={new Date(post.indexedAt).toISOString()}
+                  className="text-[11px] min-[400px]:text-[15px] text-textNeutral hover:underline">
+                  {niceDate(post.indexedAt)}
+                </time>
+              </Link>
+              {post.editedAt && (
+                <Link
+                  href={`${href}/edit-history`}
+                  aria-label="Edited, view edit history"
+                  title="Edited"
+                  className="text-textNeutral hover:text-brand transition-colors shrink-0">
+                  <PencilIcon className="w-[11px] h-[11px] min-[400px]:w-[14px] min-[400px]:h-[14px]" />
+                </Link>
+              )}
+            </div>
           </div>
           <Link
             href={href}

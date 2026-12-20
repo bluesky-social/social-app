@@ -1,0 +1,309 @@
+import {useState} from 'react'
+import {type StyleProp, View, type ViewStyle} from 'react-native'
+import {useReducedMotion} from 'react-native-reanimated'
+import {Image} from 'expo-image'
+import {LinearGradient} from 'expo-linear-gradient'
+import {moderateProfile} from '@bsky/sdk/moderation'
+import {plural} from '@lingui/core/macro'
+import {useLingui} from '@lingui/react/macro'
+
+import {sanitizeHandle} from '#/lib/strings/handles'
+import {useModerationOpts} from '#/state/preferences/moderation-opts'
+import {UserAvatar} from '#/view/com/util/UserAvatar'
+import {atoms as a, native, ThemeProvider, useTheme, utils, web} from '#/alf'
+import * as ActionButton from '#/components/atmosphere/ActionButton'
+import {ActionRowAppName} from '#/components/atmosphere/AppName'
+import {AtmosphereCardMenu} from '#/components/atmosphere/AtmosphereCardMenu'
+import {AtmosphereShareMenu} from '#/components/atmosphere/AtmosphereShareMenu'
+import {
+  getAssociatedProfile,
+  getGalleryImages,
+  getProfileName,
+} from '#/components/atmosphere/content'
+import {LikeButton} from '#/components/atmosphere/LikeButton'
+import {PhotoCardBlur} from '#/components/atmosphere/PhotoCard/Blur'
+import {useCardHover} from '#/components/atmosphere/useCardHover'
+import {Link} from '#/components/Link'
+import {Text} from '#/components/Typography'
+import {type app, social} from '#/lexicons'
+
+/** A gallery cover with a static photo stack and readable, overlaid details. */
+export function PhotoCard({
+  view,
+  variant = 'default',
+  blur = true,
+  onPressCallback,
+  style,
+}: {
+  view: app.bsky.embed.external.ViewGallery
+  /** `compact` is the same card, cropped much shorter. */
+  variant?: 'default' | 'compact'
+  /** Set false to use the gradient-only fallback. Web only; native never blurs. */
+  blur?: boolean
+  /** Called when the gallery's primary link is pressed. */
+  onPressCallback?: () => void
+  style?: StyleProp<ViewStyle>
+}) {
+  const {t: l} = useLingui()
+  /*
+   * The details sit on the photo, so they always use the dark theme to stay
+   * legible. The card's frame follows the app theme like other cards.
+   */
+  const t = useTheme('dark')
+  const appTheme = useTheme()
+  const {hovered, hoverProps} = useCardHover()
+  const images = getGalleryImages(view)
+  const moderationOpts = useModerationOpts()
+  const author = getAssociatedProfile(view.associatedProfiles)
+  const caption = view.description.trim() || view.title
+  const photoCount = Math.max(images.length, view.photoCount ?? 0)
+  const photosLabel = l({
+    message: plural(photoCount, {one: '# photo', other: '# photos'}),
+    comment: 'Number of photos in a gallery, read out by screen readers.',
+  })
+
+  if (!images.length || !author) return null
+
+  const linkProps = {
+    to: view.uri,
+    preferNativeApp: true,
+    disableMismatchWarning: true,
+    accessibilityHint: '',
+    onPress: onPressCallback,
+  }
+  const galleryLabel = view.title
+    ? l({
+        message: `Open gallery: ${view.title}`,
+        comment:
+          'Accessibility label for a link to a photo gallery. {title} is its name, written by its author.',
+      })
+    : l`Open photo gallery`
+
+  return (
+    <ThemeProvider theme="dark">
+      <View
+        testID="photoCard"
+        {...hoverProps}
+        style={[
+          a.w_full,
+          a.overflow_hidden,
+          a.rounded_lg,
+          a.border,
+          appTheme.atoms.bg_contrast_25,
+          hovered
+            ? appTheme.atoms.border_contrast_medium
+            : appTheme.atoms.border_contrast_low,
+          variant === 'compact'
+            ? {aspectRatio: 12 / 5, minHeight: 200}
+            : {aspectRatio: 9 / 10, minHeight: 360},
+          style,
+        ]}>
+        <Link
+          {...linkProps}
+          testID="photoCardLink"
+          // The card is one link, so its label carries the author and caption too.
+          label={[
+            images[0].alt || galleryLabel,
+            photosLabel,
+            getProfileName(author, moderationOpts),
+            caption,
+          ]
+            .filter(Boolean)
+            .join(', ')}
+          style={[a.absolute, a.inset_0]}>
+          <View testID="photoCardCover" style={[a.absolute, a.inset_0]}>
+            <Image
+              source={{uri: images[0].thumbnail}}
+              contentFit="cover"
+              accessibilityIgnoresInvertColors
+              style={[a.absolute, a.inset_0]}
+            />
+            <PhotoStack images={images} photoCount={photoCount} />
+          </View>
+          <PhotoCardBlur uri={images[0].thumbnail} enabled={blur} />
+
+          <View style={[a.absolute, a.bottom_0, a.left_0, a.right_0]}>
+            <View
+              pointerEvents="none"
+              style={[a.absolute, a.inset_0, {top: -160}]}>
+              <LinearGradient
+                testID="photoCardGradient"
+                colors={[
+                  utils.alpha(t.palette.contrast_0, 0),
+                  utils.alpha(t.palette.contrast_0, 0.035),
+                  utils.alpha(t.palette.contrast_0, 0.15),
+                  utils.alpha(t.palette.contrast_0, 0.43),
+                  utils.alpha(t.palette.contrast_0, 0.7),
+                  utils.alpha(t.palette.contrast_0, 0.75),
+                  utils.alpha(t.palette.contrast_0, 0.8),
+                ]}
+                locations={[0, 0.15, 0.3, 0.5, 0.7, 0.85, 1]}
+                style={[a.absolute, a.inset_0]}
+              />
+            </View>
+            <View style={[a.gap_sm, a.p_lg]}>
+              <Author profile={author} />
+              {!!caption && (
+                <Text
+                  numberOfLines={2}
+                  style={[a.text_sm, a.leading_snug, {color: t.palette.white}]}>
+                  {caption}
+                </Text>
+              )}
+              <ActionButton.RowSpacer />
+            </View>
+          </View>
+        </Link>
+        <ActionButton.Row style={[a.px_lg, a.pb_lg]}>
+          <LikeButton view={view} kind="favorite" testID="photoCardFavorite" />
+          <AtmosphereShareMenu item={view} />
+          <View style={[a.ml_auto, a.flex_row, a.align_center, a.gap_sm]}>
+            <ActionRowAppName providerId={view.providerId} />
+            <AtmosphereCardMenu
+              variant="ghost"
+              type="photo"
+              item={view}
+              reportableTypes={[social.grain.gallery.$type]}
+              author={author}
+            />
+          </View>
+        </ActionButton.Row>
+      </View>
+    </ThemeProvider>
+  )
+}
+
+/** How much further each tile slides from its right neighbor when spread. */
+const STACK_SPREAD = 6
+/** Settles with a slight overshoot, so the fan feels like it has some give. */
+const STACK_EASING = 'cubic-bezier(0.34, 1.4, 0.64, 1)'
+
+/**
+ * Decorative previews of the next three photos and any remaining count. On web,
+ * hovering fans the tiles out from the right. Clicks pass through to the card's
+ * link around it.
+ */
+function PhotoStack({
+  images,
+  photoCount,
+}: {
+  images: ReturnType<typeof getGalleryImages>
+  photoCount: number
+}) {
+  const t = useTheme()
+  const reducedMotion = useReducedMotion()
+  const [spread, setSpread] = useState(false)
+  const previews = images.slice(1, 4)
+  const remaining = Math.max(0, photoCount - 1 - previews.length)
+  const tileCount = previews.length + (remaining > 0 ? 1 : 0)
+  if (!tileCount) return null
+
+  /*
+   * The rightmost tile stays anchored while the rest slide further left, and
+   * each tile turns a little from its own resting angle, more the further it
+   * is from the right. Both states use the same transform list so the browser
+   * can interpolate each function rather than a combined matrix.
+   */
+  const tileStyle = (index: number, rotate: number) => {
+    const fromRight = tileCount - 1 - index
+    return [
+      a.absolute,
+      a.overflow_hidden,
+      a.rounded_sm,
+      {
+        left: index * 14,
+        width: 32,
+        height: 32,
+        borderWidth: 2,
+        borderColor: t.palette.white,
+        transform: [
+          {translateX: spread ? -fromRight * STACK_SPREAD : 0},
+          {rotate: `${spread ? rotate + 3 - fromRight * 5 : rotate}deg`},
+        ],
+      },
+      !reducedMotion &&
+        web({
+          transitionProperty: 'transform',
+          transitionDuration: '300ms',
+          transitionTimingFunction: STACK_EASING,
+        }),
+    ]
+  }
+
+  return (
+    <View
+      testID="photoCardStack"
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      {...web({
+        onPointerEnter: () => setSpread(true),
+        onPointerLeave: () => setSpread(false),
+      })}
+      style={[
+        a.absolute,
+        {top: 16, right: 16, width: 32 + (tileCount - 1) * 14, height: 36},
+        native(a.pointer_events_none),
+      ]}>
+      {previews.map((image, index) => (
+        <View
+          key={`${index}:${image.thumbnail}`}
+          style={tileStyle(index, index * 6 - 10)}>
+          <Image
+            source={{uri: image.thumbnail}}
+            contentFit="cover"
+            accessibilityIgnoresInvertColors
+            style={[a.absolute, a.inset_0]}
+          />
+        </View>
+      ))}
+      {remaining > 0 && (
+        <View
+          testID="photoCardRemaining"
+          style={[
+            tileStyle(previews.length, 4),
+            a.align_center,
+            a.justify_center,
+            {backgroundColor: t.palette.contrast_100},
+          ]}>
+          <Text style={[a.text_sm, a.font_bold, {color: t.palette.white}]}>
+            +{remaining}
+          </Text>
+        </View>
+      )}
+    </View>
+  )
+}
+
+/** The author's avatar, display name and handle, linked to their profile. */
+function Author({profile}: {profile: app.bsky.actor.defs.ProfileViewBasic}) {
+  const t = useTheme()
+  const moderationOpts = useModerationOpts()
+  const moderation = moderationOpts
+    ? moderateProfile(profile, moderationOpts)
+    : undefined
+  const handle = sanitizeHandle(profile.handle, '@')
+  const name = getProfileName(profile, moderationOpts)
+
+  return (
+    <View style={[a.flex_row, a.align_center, a.gap_sm]}>
+      <UserAvatar
+        type="user"
+        size={24}
+        avatar={profile.avatar}
+        moderation={moderation?.ui('avatar')}
+      />
+      <Text
+        testID="photoCardAuthor"
+        numberOfLines={1}
+        style={[a.flex_shrink, a.text_md, a.leading_snug, t.atoms.text]}>
+        <Text style={[a.text_md, a.font_bold]}>{name}</Text>
+        {profile.displayName && (
+          <Text style={[a.text_md, {color: t.palette.contrast_800}]}>
+            {` ${handle}`}
+          </Text>
+        )}
+      </Text>
+    </View>
+  )
+}

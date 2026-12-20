@@ -11,7 +11,8 @@
           "category": {
             "type": "string",
             "maxLength": 100,
-            "description": "Only return apps with this category (exact match). Omit to return all apps."
+            "knownValues": ["featured"],
+            "description": "Use 'featured' to return up to 10 featured apps in curated order. Other values match the app card's category exactly. Omit to return all apps."
           }
         }
       },
@@ -65,21 +66,14 @@
           "format": "uri",
           "maxLength": 4096
         },
-        "appStoreUrl": {
-          "type": "string",
-          "format": "uri",
-          "maxLength": 4096,
-          "description": "Optional link to the app on the Apple App Store."
-        },
-        "googlePlayUrl": {
-          "type": "string",
-          "format": "uri",
-          "maxLength": 4096,
-          "description": "Optional link to the app on Google Play."
-        },
         "category": {
           "type": "string",
           "maxLength": 100
+        },
+        "overlayColor": {
+          "type": "string",
+          "maxLength": 4096,
+          "description": "Hex color (#rrggbb) to show behind the app's avatar."
         },
         "profile": {
           "type": "ref",

@@ -1,6 +1,6 @@
 import {act, renderHook} from '@testing-library/react-native'
 
-import {type AtmosphereTab} from '../types'
+import {type AtmosphereTab} from '#/components/atmosphere/metrics/types'
 import {useTabMetrics} from '../useTabMetrics'
 
 const mockMetric = jest.fn()
@@ -23,7 +23,7 @@ jest.mock('#/lib/appState', () => ({
   },
 }))
 
-const TABS: AtmosphereTab[] = ['discover', 'following', 'explore', 'apps']
+const TABS: AtmosphereTab[] = ['combined', 'apps']
 
 let blur: (() => void) | void
 function focus() {
@@ -49,67 +49,40 @@ describe('useTabMetrics', () => {
   it('logs the tab in view on each focus', () => {
     setup()
     expect(mockMetric).toHaveBeenCalledWith('atmosphere:tab:displayed', {
-      tab: 'discover',
-      reason: 'focus',
+      tab: 'combined',
     })
 
     jest.setSystemTime(1000)
     act(() => blur?.())
     expect(mockMetric).toHaveBeenLastCalledWith('atmosphere:tab:duration', {
-      tab: 'discover',
+      tab: 'combined',
       durationMs: 1000,
       endReason: 'blurred',
     })
 
     act(focus)
     expect(mockMetric).toHaveBeenLastCalledWith('atmosphere:tab:displayed', {
-      tab: 'discover',
-      reason: 'focus',
+      tab: 'combined',
     })
   })
 
-  it('tells taps, swipes, and "See more" apart, once the pager settles', () => {
+  it('logs each tab switch once the pager settles', () => {
     const result = setup()
     mockMetric.mockClear()
 
     jest.setSystemTime(500)
-    act(() => {
-      result.current.onTabPressed(1)
-      result.current.onPageSelected(1)
-    })
+    act(() => result.current.onPageSelected(1))
     expect(mockMetric.mock.calls).toEqual([
       [
         'atmosphere:tab:duration',
-        {tab: 'discover', durationMs: 500, endReason: 'switched'},
+        {tab: 'combined', durationMs: 500, endReason: 'switched'},
       ],
-      [
-        'atmosphere:tab:displayed',
-        {tab: 'following', previousTab: 'discover', reason: 'tap'},
-      ],
+      ['atmosphere:tab:displayed', {tab: 'apps', previousTab: 'combined'}],
     ])
-
-    act(() => result.current.onPageSelected(2))
-    expect(mockMetric).toHaveBeenLastCalledWith('atmosphere:tab:displayed', {
-      tab: 'explore',
-      previousTab: 'following',
-      reason: 'swipe',
-    })
-
-    // Web reports "See more" as a tab press, too
-    act(() => {
-      result.current.onSeeMoreApps(3)
-      result.current.onTabPressed(3)
-      result.current.onPageSelected(3)
-    })
-    expect(mockMetric).toHaveBeenLastCalledWith('atmosphere:tab:displayed', {
-      tab: 'apps',
-      previousTab: 'explore',
-      reason: 'seeMoreApps',
-    })
 
     // Reporting the same page again is not a switch
     mockMetric.mockClear()
-    act(() => result.current.onPageSelected(3))
+    act(() => result.current.onPageSelected(1))
     expect(mockMetric).not.toHaveBeenCalled()
   })
 
@@ -122,7 +95,7 @@ describe('useTabMetrics', () => {
     expect(mockMetric.mock.calls).toEqual([
       [
         'atmosphere:tab:duration',
-        {tab: 'discover', durationMs: 2000, endReason: 'backgrounded'},
+        {tab: 'combined', durationMs: 2000, endReason: 'backgrounded'},
       ],
     ])
 
@@ -133,7 +106,7 @@ describe('useTabMetrics', () => {
     expect(mockMetric.mock.calls.slice(1)).toEqual([
       [
         'atmosphere:tab:duration',
-        {tab: 'discover', durationMs: 300, endReason: 'blurred'},
+        {tab: 'combined', durationMs: 300, endReason: 'blurred'},
       ],
     ])
   })

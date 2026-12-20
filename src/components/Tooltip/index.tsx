@@ -75,6 +75,7 @@ type TooltipContextType = {
   position: 'top' | 'bottom'
   color: TooltipColor
   maxWidth: number
+  modal: boolean
   visible: boolean
   /** Whether the bubble is playing its exit animation before being removed. */
   closing: boolean
@@ -99,6 +100,7 @@ const TooltipContext = createContext<TooltipContextType>({
   position: 'bottom',
   color: 'default',
   maxWidth: BUBBLE_MAX_WIDTH,
+  modal: true,
   visible: false,
   closing: false,
   onClosed: () => {},
@@ -118,6 +120,7 @@ export function Outer({
   position = 'bottom',
   color = 'default',
   maxWidth = BUBBLE_MAX_WIDTH,
+  modal = true,
   visible: requestVisible,
   onVisibleChange,
 }: {
@@ -126,6 +129,8 @@ export function Outer({
   color?: TooltipColor
   /** Widest the bubble can grow before its text wraps. */
   maxWidth?: number
+  /** Whether VoiceOver navigation is restricted to the tooltip on iOS. */
+  modal?: boolean
   visible: boolean
   onVisibleChange: (visible: boolean) => void
 }) {
@@ -171,12 +176,22 @@ export function Outer({
       position,
       color,
       maxWidth,
+      modal,
       visible,
       closing,
       onClosed,
       onVisibleChange,
     }),
-    [position, color, maxWidth, visible, closing, onClosed, onVisibleChange],
+    [
+      position,
+      color,
+      maxWidth,
+      modal,
+      visible,
+      closing,
+      onClosed,
+      onVisibleChange,
+    ],
   )
   const targetCtx = useMemo(
     () => ({
@@ -257,6 +272,7 @@ export function Content({
     position,
     color,
     maxWidth,
+    modal,
     visible,
     closing,
     onClosed,
@@ -279,6 +295,7 @@ export function Content({
         position={position}
         color={color}
         maxWidth={maxWidth}
+        modal={modal}
         closing={closing}
         onClosed={onClosed}
         /*
@@ -299,6 +316,7 @@ function Bubble({
   position,
   color,
   maxWidth,
+  modal,
   closing,
   onClosed,
   requestClose,
@@ -309,6 +327,7 @@ function Bubble({
   position: TooltipContextType['position']
   color: TooltipColor
   maxWidth: number
+  modal: boolean
   closing: boolean
   onClosed: () => void
   requestClose: () => void
@@ -466,10 +485,11 @@ function Bubble({
       role="alert"
       accessibilityHint=""
       accessibilityLabel={label}
+      onAccessibilityEscape={requestCloseWrapped}
       // android
       importantForAccessibility={closing ? 'no-hide-descendants' : 'yes'}
       // ios
-      accessibilityViewIsModal={!closing}
+      accessibilityViewIsModal={modal && !closing}
       accessibilityElementsHidden={closing}
       style={[
         a.absolute,

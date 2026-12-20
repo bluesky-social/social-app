@@ -35,7 +35,11 @@ export type CommonNavigatorParams = {
   AtmosphereActivityList: {uris: string}
   Lists: undefined
   Moderation: undefined
-  ModerationInbox: {tab?: ModerationInboxTab}
+  ModerationInbox: {
+    tab?: ModerationInboxTab
+    /** Open the account status dialog once. */
+    status?: 'open'
+  }
   ModerationInboxSettings: undefined
   ModerationInboxReportDetails: {moderationService: string; id: string}
   ModerationInboxNoticeDetails: {moderationService: string; subject: string}
@@ -55,6 +59,19 @@ export type CommonNavigatorParams = {
   PostLikedBy: {name: string; rkey: string}
   PostRepostedBy: {name: string; rkey: string}
   PostQuotes: {name: string; rkey: string}
+  /**
+   * Native only. `story` ends in Instagram Stories; `image` shares or saves
+   * the picture itself.
+   */
+  PostImage: {
+    name: string
+    rkey: string
+    mode?: 'story' | 'image'
+    /** The post's place in its author's thread, drawn as "3/5". */
+    opThreadPostIndex?: number
+    opThreadPostCount?: number
+  }
+  PostEditHistory: {name: string; rkey: string}
   CustomFeed: {
     name: string
     rkey: string
@@ -62,7 +79,7 @@ export type CommonNavigatorParams = {
   }
   CustomFeedLikedBy: {name: string; rkey: string}
   ProfileLabelerLikedBy: {name: string}
-  Debug: undefined
+  Debug: {story?: string} | undefined
   DebugMod: undefined
   SharedPreferencesTester: undefined
   Log: undefined

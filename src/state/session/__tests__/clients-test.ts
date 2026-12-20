@@ -24,7 +24,9 @@ import {configureGlobalAppLabelers} from '../additional-moderation-authorities'
 import {
   buildAppviewClient,
   buildChatClient,
+  buildFirstPartyProxyClient,
   buildPdsClient,
+  buildThirdPartyProxyClient,
   getUnauthenticatedThrowingClient,
   NotAuthenticatedError,
   routeSessionToPds,
@@ -49,6 +51,14 @@ const PROFILE_BODY = {
   did: DID,
   handle: HANDLE,
 }
+
+/** A profile the appview accepted but whose bio is over the lexicon limit. */
+const INVALID_PROFILE_BODY = {
+  ...PROFILE_BODY,
+  description: 'a'.repeat(257),
+}
+
+const MOD_SERVICE = 'did:plc:mod#atproto_labeler'
 
 /** A mock fetch that answers `getProfile` and records every request. */
 function makeProfileFetch(): MockFetch {
@@ -114,6 +124,17 @@ describe('buildAppviewClient', () => {
     expect(
       headersFor(fetchMock, 'app.bsky.actor.getProfile').get('atproto-proxy'),
     ).toBe(BLUESKY_PROXY_HEADER.get())
+  })
+
+  it('accepts a response that fails schema validation', async () => {
+    const invalidFetch = makeMockFetch({
+      'app.bsky.actor.getProfile': () => json(INVALID_PROFILE_BODY),
+    })
+    const client = buildAppviewClient(makeSession(invalidFetch))
+
+    const body = await client.call(app.bsky.actor.getProfile, {actor: HANDLE})
+
+    expect(body.description).toBe(INVALID_PROFILE_BODY.description)
   })
 
   it('emits the device and session headers', async () => {
@@ -254,7 +275,6 @@ describe('buildChatClient', () => {
   })
 
   it('emits the chat proxy header exactly once, with the session token', async () => {
-    /* the stub body fails listConvos output validation; headers are recorded pre-parse */
     await buildChatClient(makeSession(fetchMock))
       .call(chat.bsky.convo.listConvos, {})
       .catch(() => {})
@@ -299,6 +319,83 @@ describe('buildChatClient', () => {
       .split(',')
       .filter(l => l.includes('did:plc:labeler'))
     expect(entries).toHaveLength(1)
+  })
+})
+
+describe('buildFirstPartyProxyClient', () => {
+  let fetchMock: MockFetch
+
+  beforeEach(() => {
+    fetchMock = makeProfileFetch()
+    configureGlobalAppLabelers([])
+  })
+
+  it('emits the per-call proxy header with the device and session headers', async () => {
+    await buildFirstPartyProxyClient(makeSession(fetchMock)).call(
+      app.bsky.actor.getProfile,
+      {actor: HANDLE},
+      {service: MOD_SERVICE},
+    )
+
+    const headers = headersFor(fetchMock, 'app.bsky.actor.getProfile')
+    expect(headers.get('atproto-proxy')).toBe(MOD_SERVICE)
+    expect(headers.get('authorization')).toBe('Bearer access-jwt')
+    expect(headers.get('x-atproto-device-id')).toBe('device-123')
+    expect(headers.get('x-atproto-session-id')).toBe('session-456')
+  })
+
+  it('rejects a response that fails schema validation', async () => {
+    const invalidFetch = makeMockFetch({
+      'app.bsky.actor.getProfile': () => json(INVALID_PROFILE_BODY),
+    })
+
+    await expect(
+      buildFirstPartyProxyClient(makeSession(invalidFetch)).call(
+        app.bsky.actor.getProfile,
+        {actor: HANDLE},
+        {service: MOD_SERVICE},
+      ),
+    ).rejects.toThrow()
+  })
+})
+
+describe('buildThirdPartyProxyClient', () => {
+  let fetchMock: MockFetch
+
+  beforeEach(() => {
+    fetchMock = makeProfileFetch()
+    configureGlobalAppLabelers([])
+  })
+
+  it('emits the per-call proxy header but no device, session or labeler headers', async () => {
+    configureGlobalAppLabelers(['did:plc:global-labeler'])
+
+    await buildThirdPartyProxyClient(makeSession(fetchMock)).call(
+      app.bsky.actor.getProfile,
+      {actor: HANDLE},
+      {service: MOD_SERVICE},
+    )
+
+    const headers = headersFor(fetchMock, 'app.bsky.actor.getProfile')
+    expect(headers.get('atproto-proxy')).toBe(MOD_SERVICE)
+    expect(headers.get('authorization')).toBe('Bearer access-jwt')
+    expect(headers.get('x-atproto-device-id')).toBeNull()
+    expect(headers.get('x-atproto-session-id')).toBeNull()
+    expect(headers.get('atproto-accept-labelers')).toBeNull()
+  })
+
+  it('rejects a response that fails schema validation', async () => {
+    const invalidFetch = makeMockFetch({
+      'app.bsky.actor.getProfile': () => json(INVALID_PROFILE_BODY),
+    })
+
+    await expect(
+      buildThirdPartyProxyClient(makeSession(invalidFetch)).call(
+        app.bsky.actor.getProfile,
+        {actor: HANDLE},
+        {service: MOD_SERVICE},
+      ),
+    ).rejects.toThrow()
   })
 })
 

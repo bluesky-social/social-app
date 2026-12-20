@@ -16,8 +16,8 @@ type MetricFn = <E extends keyof Metrics>(event: E, payload: Metrics[E]) => void
 // analytics as a label change.
 const COMPRESS_ENGINE =
   Platform.OS === 'web'
-    ? 'web:mediabunny@1.25.3'
-    : 'native:@bsky.app/video-compressor@0.3.2'
+    ? 'web:mediabunny@1.66.5'
+    : 'native:@bsky.app/video-compressor@0.3.3'
 
 type Phase = 'compress' | 'upload' | 'processing'
 

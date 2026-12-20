@@ -9,6 +9,10 @@ import {
 } from '#/state/queries/resolve-link'
 import {ExternalEmbedRemoveBtn} from '#/view/com/composer/ExternalEmbedRemoveBtn'
 import {atoms as a, useTheme} from '#/alf'
+import {
+  AtmospherePostEmbed,
+  getAtmospherePostEmbedContent,
+} from '#/components/atmosphere/AtmospherePostEmbed'
 import {Loader} from '#/components/Loader'
 import {AtCard} from '#/components/Post/Embed/AtCard'
 import {getAtCardProvider} from '#/components/Post/Embed/AtCard/providers'
@@ -20,6 +24,7 @@ import {StandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed'
 import {isStandardSiteEmbed} from '#/components/Post/Embed/StandardSiteEmbed/utils'
 import {Embed as StarterPackEmbed} from '#/components/StarterPack/StarterPackCard'
 import {Text} from '#/components/Typography'
+import {useAnalytics} from '#/analytics'
 import {type Gif} from '#/features/gifPicker/types'
 
 export const ExternalEmbedGif = ({
@@ -88,10 +93,36 @@ export const ExternalEmbedLink = ({
   onRemove: () => void
 }) => {
   const t = useTheme()
+  const ax = useAnalytics()
+  const atmosphereEnabled = ax.features.enabled(
+    ax.features.AtmosphereScreenEnable,
+  )
   const {data, error} = useResolveLinkQuery(uri)
   const linkComponent = useMemo(() => {
     if (data) {
       if (data.type === 'external') {
+        if (atmosphereEnabled) {
+          // Matches what the feed renders once the post is published.
+          const external = {
+            uri,
+            title: data.title || uri,
+            description: data.description,
+            thumb: data.thumb?.source.path as UriString | undefined,
+          }
+          const content = getAtmospherePostEmbedContent({
+            external,
+            data: data.data,
+          })
+          if (content) {
+            return (
+              <AtmospherePostEmbed
+                content={content}
+                external={external}
+                style={a.mt_0}
+              />
+            )
+          }
+        }
         const atProvider = getAtCardProvider(uri)
         if (
           (data.view && isStandardSiteEmbed(data.view.external)) ||
@@ -156,7 +187,7 @@ export const ExternalEmbedLink = ({
         return <StarterPackEmbed starterPack={data.view} />
       }
     }
-  }, [data, uri])
+  }, [data, uri, atmosphereEnabled])
 
   if (data?.type === 'record' && hasQuote) {
     // This is not currently supported by the data model so don't preview it.

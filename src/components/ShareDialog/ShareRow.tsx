@@ -1,5 +1,5 @@
-import {useEffect, useRef, useState} from 'react'
-import {ScrollView, View} from 'react-native'
+import {Fragment, useEffect, useRef, useState} from 'react'
+import {AppState, ScrollView, View} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, tokens, useTheme} from '#/alf'
@@ -9,10 +9,24 @@ import {type Props as SVGIconProps} from '#/components/icons/common'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {type ShareContent, type SharePlatformId} from './catalog'
+import {
+  SHARE_PLATFORMS,
+  type ShareContent,
+  type SharePlatformId,
+} from './catalog'
 import {SHEET_GUTTER} from './const'
-import {hasPasteFallback, needsPaste, openSharePlatform} from './share'
-import {SharePlatformIcon, useSharePlatformLabel} from './SharePlatformIcon'
+import {
+  hasPasteFallback,
+  needsPaste,
+  openSharePlatform,
+  OpenSharePlatformError,
+} from './share'
+import {
+  type BrandAppearance,
+  BrandIcon,
+  SharePlatformIcon,
+  useSharePlatformLabel,
+} from './SharePlatformIcon'
 import {type ShareSubject} from './types'
 
 /**
@@ -34,6 +48,16 @@ const COLUMNS = 4.5
  * background and a hint there can't be seen.
  */
 const PASTE_HINT_MS = 800
+
+/** A brand tile in the apps row. See `appTiles` on `ShareRow`. */
+export type ShareAppTile = Omit<ShareAction, 'icon' | 'active' | 'stayOpen'> & {
+  appearance: BrandAppearance
+  /**
+   * Shows the tile before this platform, or where it would be if it isn't
+   * installed. At the start of the row if unset.
+   */
+  before?: SharePlatformId
+}
 
 /**
  * A non-platform item in the row, e.g. "Copy link", drawn as a neutral tile.
@@ -62,12 +86,29 @@ function getItemWidth(rowWidth: number) {
 }
 
 /**
+ * Where an app tile goes among the platforms, as the index of the platform it
+ * comes before.
+ */
+function getAppTileIndex(
+  tile: ShareAppTile,
+  platformIds: readonly SharePlatformId[],
+) {
+  const {before} = tile
+  if (!before) return 0
+  const order = (id: SharePlatformId) =>
+    SHARE_PLATFORMS.findIndex(p => p.id === id)
+  const index = platformIds.findIndex(id => order(id) >= order(before))
+  return index === -1 ? platformIds.length : index
+}
+
+/**
  * Two rows: the apps to share to, then neutral actions like "Copy link".
  * Each scrolls edge to edge, so this sits directly in the sheet's padded
  * content.
  */
 export function ShareRow({
   platformIds,
+  appTiles = [],
   actions = [],
   subject,
   onShare,
@@ -75,6 +116,11 @@ export function ShareRow({
 }: {
   /** Which platforms to show, in order. Usually the installed ones. */
   platformIds: readonly SharePlatformId[]
+  /**
+   * Brand tiles in the apps row that open something of ours rather than a
+   * share link, like the Instagram story screen. Placed by their `before`.
+   */
+  appTiles?: ShareAppTile[]
   /** Actions shown in the second row, under the platforms. */
   actions?: ShareAction[]
   /** What's shared: filled in when an app opens, and logged. */
@@ -117,12 +163,15 @@ export function ShareRow({
       platform: id,
       position,
     })
-    const onOpenFailed = () => {
+    const onOpenFailed = (error: unknown) => {
       ax.metric('share:platform:openFailed', {
         uri: subject.uri,
         authorDid: subject.authorDid,
         subjectType: subject.type,
         platform: id,
+        step: error instanceof OpenSharePlatformError ? error.step : 'unknown',
+        error: error instanceof Error ? error.message : String(error),
+        appState: AppState.currentState ?? undefined,
       })
       Toast.show(l`Couldn’t open ${label}`, {type: 'error'})
     }
@@ -132,8 +181,8 @@ export function ShareRow({
       openSharePlatform(id, content, {paste: true}).catch(onOpenFailed)
     }
     const open = () => {
-      openSharePlatform(id, content).catch(() => {
-        if (!hasPasteFallback(id)) return onOpenFailed()
+      openSharePlatform(id, content).catch(error => {
+        if (!hasPasteFallback(id)) return onOpenFailed(error)
         // The sheet has closed, but the share link didn't open, so we're still here to see a toast
         Toast.show(pasteHint, {type: 'success'})
         setTimeout(openWithPaste, PASTE_HINT_MS)
@@ -151,7 +200,7 @@ export function ShareRow({
     onShare()
   }
 
-  const onPressAction = (action: ShareAction) => {
+  const onPressAction = (action: Pick<ShareAction, 'stayOpen' | 'onPress'>) => {
     if (action.stayOpen) {
       action.onPress()
     } else {
@@ -160,6 +209,18 @@ export function ShareRow({
       control.close(action.onPress)
     }
   }
+
+  const appTilesAt = (index: number) =>
+    appTiles
+      .filter(tile => getAppTileIndex(tile, platformIds) === index)
+      .map(tile => (
+        <ShareAppButton
+          key={tile.id}
+          tile={tile}
+          width={itemWidth}
+          onPress={() => onPressAction(tile)}
+        />
+      ))
 
   return (
     <View
@@ -170,16 +231,19 @@ export function ShareRow({
         {marginHorizontal: SHEET_GUTTER * -1},
       ]}
       onLayout={e => setItemWidth(getItemWidth(e.nativeEvent.layout.width))}>
-      {platformIds.length > 0 && (
+      {appTiles.length + platformIds.length > 0 && (
         <TileRow>
           {platformIds.map((id, index) => (
-            <SharePlatformButton
-              key={id}
-              id={id}
-              width={itemWidth}
-              onPress={label => onPressPlatform(id, label, index)}
-            />
+            <Fragment key={id}>
+              {appTilesAt(index)}
+              <SharePlatformButton
+                id={id}
+                width={itemWidth}
+                onPress={label => onPressPlatform(id, label, index)}
+              />
+            </Fragment>
           ))}
+          {appTilesAt(platformIds.length)}
         </TileRow>
       )}
       <TileRow>
@@ -281,6 +345,36 @@ function SharePlatformButton({
         <>
           <SharePlatformIcon id={id} size={ICON_SIZE} pressed={pressed} />
           <TileLabel>{label}</TileLabel>
+        </>
+      )}
+    </Button>
+  )
+}
+
+function ShareAppButton({
+  tile,
+  width,
+  onPress,
+}: {
+  tile: ShareAppTile
+  width: number
+  onPress: () => void
+}) {
+  return (
+    <Button
+      testID={`shareApp-${tile.id}`}
+      label={tile.accessibilityLabel ?? tile.label}
+      onPress={onPress}
+      style={[a.flex_col, a.gap_xs, a.justify_start, a.align_center, {width}]}>
+      {({pressed}) => (
+        <>
+          <BrandIcon
+            appearance={tile.appearance}
+            gradientId={`share-app-${tile.id}`}
+            size={ICON_SIZE}
+            pressed={pressed}
+          />
+          <TileLabel>{tile.label}</TileLabel>
         </>
       )}
     </Button>

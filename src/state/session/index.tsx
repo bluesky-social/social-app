@@ -12,6 +12,7 @@ import {
 import {type Client} from '@atproto/lex'
 import {type SessionData} from '@atproto/lex-password-session'
 
+import {isBlueskyModerationService} from '#/lib/constants'
 import * as persisted from '#/state/persisted'
 import {useCloseAllActiveElements} from '#/state/util'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
@@ -21,6 +22,7 @@ import {com} from '#/lexicons'
 import {emitSessionDropped} from '../events'
 import {getPublicAppviewClient} from './clients'
 import {createSessionBundleAndCreateAccount} from './create-account'
+import {reportSessionFailure} from './diagnostics'
 import {pickExpiryRescueCandidate} from './expiry-rescue'
 import {type Action, getInitialState, reducer, type State} from './reducer'
 import {
@@ -67,6 +69,14 @@ const BundleContext = createContext<SessionBundle | PublicSessionBundle | null>(
   null,
 )
 BundleContext.displayName = 'SessionBundleContext'
+
+/**
+ * Live check against the session store. See {@link useIsCurrentSessionClient}.
+ */
+const IsCurrentSessionClientContext = createContext<
+  (client: Client) => boolean
+>(() => false)
+IsCurrentSessionClientContext.displayName = 'IsCurrentSessionClientContext'
 
 const ApiContext = createContext<SessionApiContext>({
   createAccount: async () => {},
@@ -157,6 +167,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       sessionEvent: AtpSessionEvent,
       sessionData?: SessionData,
     ) => {
+      let matchesPersistedSnapshot: boolean | undefined
       /*
        * Only the live bundle may reset the expiry-rescue bookkeeping: a stale
        * bundle's late update would otherwise clear the failed-generation set
@@ -217,6 +228,8 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
           const persistedCandidate = persisted
             .readLatest('session')
             .accounts.find(a => a.did === accountDid)
+          matchesPersistedSnapshot =
+            persistedCandidate?.refreshJwt === dyingRefreshJwt
           const reducerCandidate = current.accounts.find(
             a => a.did === accountDid,
           )
@@ -248,6 +261,16 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         sessionEvent === 'expired' &&
         store.getState().currentBundleState.bundle === bundle
       ) {
+        reportSessionFailure(bundle, {
+          phase: 'active',
+          matchesCurrentSnapshot: sessionData?.refreshJwt
+            ? store
+                .getState()
+                .accounts.find(account => account.did === accountDid)
+                ?.refreshJwt === sessionData.refreshJwt
+            : undefined,
+          matchesPersistedSnapshot,
+        })
         emitSessionDropped()
       }
       // Bundle identity prevents stale sessions from changing the active account.
@@ -684,6 +707,26 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
   const bundle = state.currentBundleState.bundle as unknown as
     SessionBundle | PublicSessionBundle
 
+  /*
+   * Reads the store, not render state, because callers may be components
+   * being removed by the logout/account switch itself, whose captured values
+   * are stale. The store is updated synchronously on dispatch.
+   */
+  const isCurrentSessionClient = useCallback(
+    (client: Client) => {
+      const {currentBundleState} = store.getState()
+      const currentBundle = currentBundleState.bundle as unknown as
+        SessionBundle | PublicSessionBundle
+      return (
+        Boolean(currentBundleState.did) &&
+        (currentBundle.appviewClient === client ||
+          currentBundle.firstPartyProxyClient === client ||
+          currentBundle.thirdPartyProxyClient === client)
+      )
+    },
+    [store],
+  )
+
   useEffect(() => {
     if (!__DEV__ || !IS_WEB) return
     // @ts-expect-error window type is not declared, debug only
@@ -722,7 +765,10 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
                 stateContext.currentAccount,
               ),
             })}>
-            {children}
+            <IsCurrentSessionClientContext.Provider
+              value={isCurrentSessionClient}>
+              {children}
+            </IsCurrentSessionClientContext.Provider>
           </AnalyticsContext>
         </ApiContext.Provider>
       </StateContext.Provider>
@@ -781,6 +827,17 @@ export function useAppviewClient(): Client {
 }
 
 /**
+ * Returns a stable function that checks, at call time, whether `client` is one
+ * of the signed-in account's current appview or proxy clients. Use it to gate private data that
+ * may be sent late, e.g. from cleanup in a subtree that a logout or account
+ * switch is removing, before React has re-rendered with the new session.
+ * Always false when logged out.
+ */
+export function useIsCurrentSessionClient() {
+  return useContext(IsCurrentSessionClientContext)
+}
+
+/**
  * Client for account-host requests. It shares the active session's auth
  * lifecycle but sets no proxy or labeler headers, so calls target the PDS.
  * Logged out, calls throw `NotAuthenticatedError` before network I/O. Use
@@ -804,6 +861,44 @@ export function useChatClient(): Client {
     throw Error('useChatClient() must be below <SessionProvider>.')
   }
   return bundle.chatClient
+}
+
+/**
+ * Client for calls the PDS proxies to Bluesky services other than the appview
+ * and chat (moderation service, our feed generators). Pass `service` on every
+ * call. Logged out, calls throw `NotAuthenticatedError`.
+ */
+export function useFirstPartyProxyClient(): Client {
+  const bundle = useContext(BundleContext)
+  if (!bundle) {
+    throw Error('useFirstPartyProxyClient() must be below <SessionProvider>.')
+  }
+  return bundle.firstPartyProxyClient
+}
+
+/**
+ * Client for calls the PDS proxies to services anyone can run (labelers,
+ * third-party feed generators). Pass `service` on every call. Logged out,
+ * calls throw `NotAuthenticatedError`.
+ */
+export function useThirdPartyProxyClient(): Client {
+  const bundle = useContext(BundleContext)
+  if (!bundle) {
+    throw Error('useThirdPartyProxyClient() must be below <SessionProvider>.')
+  }
+  return bundle.thirdPartyProxyClient
+}
+
+/**
+ * The proxy client for calls to a labeler: first-party for Bluesky's
+ * moderation service, third-party for anyone else's.
+ */
+export function useLabelerProxyClient(labelerDid: string | undefined): Client {
+  const firstParty = useFirstPartyProxyClient()
+  const thirdParty = useThirdPartyProxyClient()
+  return labelerDid && isBlueskyModerationService(labelerDid)
+    ? firstParty
+    : thirdParty
 }
 
 /**

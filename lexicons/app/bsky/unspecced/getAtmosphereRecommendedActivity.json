@@ -4,7 +4,7 @@
   "defs": {
     "main": {
       "type": "query",
-      "description": "Get recommended Standard.site articles and Grain galleries for Atmosphere Activity in recommendation order. Authentication is optional. Unavailable items are omitted, so the response may contain fewer than the requested limit.",
+      "description": "Get mixed Atmosphere Activity recommendations in recommendation order. Authentication is optional. Unavailable items are omitted, so the response may contain fewer than the requested limit. Send feedback for the returned items to feedUri via feedDid.",
       "parameters": {
         "type": "params",
         "properties": {
@@ -16,8 +16,11 @@
           },
           "langs": {
             "type": "array",
-            "description": "Preferred languages for article recommendations. Overrides the Accept-Language header when nonempty.",
-            "items": {"type": "string", "format": "language"}
+            "description": "Preferred languages for recommendations. Overrides the Accept-Language header when nonempty.",
+            "items": {
+              "type": "string",
+              "format": "language"
+            }
           }
         }
       },
@@ -25,16 +28,29 @@
         "encoding": "application/json",
         "schema": {
           "type": "object",
-          "required": ["items", "recIdStr"],
+          "required": ["items", "recIdStr", "feedUri", "feedDid"],
           "properties": {
             "items": {
               "type": "array",
               "maxLength": 100,
-              "items": {"type": "ref", "ref": "#item"}
+              "items": {
+                "type": "ref",
+                "ref": "#item"
+              }
             },
             "recIdStr": {
               "type": "string",
               "description": "Snowflake for this recommendation, use when submitting recommendation events."
+            },
+            "feedUri": {
+              "type": "string",
+              "format": "at-uri",
+              "description": "Feed URI to send interaction feedback for this recommendation batch to."
+            },
+            "feedDid": {
+              "type": "string",
+              "format": "did",
+              "description": "Service DID of the feed generator that receives interaction feedback for this recommendation batch."
             }
           }
         }
@@ -50,6 +66,10 @@
             "app.bsky.embed.external#viewArticle",
             "app.bsky.embed.external#viewGallery"
           ]
+        },
+        "feedContext": {
+          "type": "string",
+          "maxLength": 2000
         }
       }
     }

@@ -1,6 +1,5 @@
 import {type I18n} from '@lingui/core'
 import {plural} from '@lingui/core/macro'
-import psl from 'psl'
 
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -64,11 +63,7 @@ const serviceUrlToNameMap: Record<string, string> = {
 
 export function getLiveServiceNames(domains: Set<string>) {
   const names = Array.from(
-    new Set(
-      Array.from(domains.values())
-        .map(d => sanitizeLiveNowHost(d))
-        .map(d => serviceUrlToNameMap[d] || d),
-    ),
+    new Set(Array.from(domains.values()).map(d => serviceUrlToNameMap[d] || d)),
   )
   return {
     names,
@@ -76,26 +71,25 @@ export function getLiveServiceNames(domains: Set<string>) {
   }
 }
 
-export function sanitizeLiveNowHost(hostname: string) {
-  // special case this one
-  if (hostname === 'nba.smart.link') {
-    return hostname
-  }
-  const parsed = psl.parse(hostname)
-  if (parsed.error || !parsed.listed || !parsed.domain) {
-    // fall back to dumb version
-    return hostname.replace(/^www\./, '')
-  }
-  return parsed.domain
+export function getLiveNowHost(url: string) {
+  return new URL(url).hostname.replace(/\.$/, '')
 }
 
 /**
- * Extracts the apex domain from a given URL, for use when matching allowed
- * Live Now hosts.
+ * Whether `host` is one of `allowedHosts` or a subdomain of one.
+ *
+ * Matching on label suffixes rather than the registrable domain keeps a Public
+ * Suffix List out of this render path, and lets the allowlist hold hosts below
+ * a registrable domain (e.g. `nba.smart.link`).
  */
-export function getLiveNowHost(url: string) {
-  const {hostname} = new URL(url)
-  return sanitizeLiveNowHost(hostname)
+export function isAllowedLiveNowHost(host: string, allowedHosts: Set<string>) {
+  let candidate = host
+  while (true) {
+    if (allowedHosts.has(candidate)) return true
+    const dot = candidate.indexOf('.')
+    if (dot === -1) return false
+    candidate = candidate.slice(dot + 1)
+  }
 }
 
 /**

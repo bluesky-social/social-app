@@ -19,11 +19,11 @@ overrides:
   '@expo/image-utils': '0.12.6'
   'expo-modules-core': '58.0.30'
   '@types/estree': '1.0.6'
-  'react-native-reanimated': '4.7.1'
-  'react-native-worklets': '0.13.0'
+  'react-native-reanimated': '4.8.1'
+  'react-native-worklets': '0.14.1'
   'psl': '1.9.0'
   '@types/psl': '1.1.1'
-  'react-native-screens': '4.30.1'
+  'react-native-screens': '4.31.0'
 allowBuilds:
   '@sentry/cli': true
   '@swc/core': false
@@ -38,28 +38,27 @@ patchedDependencies:
   '@expo/cli@58.1.19': patches/@expo__cli@58.1.19.patch
   '@expo/ui@58.0.27': patches/@expo__ui@58.0.27.patch
   '@formatjs/bigdecimal@0.2.5': patches/@formatjs__bigdecimal@0.2.5.patch
-  '@sentry/expo-upload-sourcemaps@8.26.0': patches/@sentry__expo-upload-sourcemaps@8.26.0.patch
+  '@react-native/normalize-colors@0.88.1': patches/@react-native__normalize-colors@0.88.1.patch
+  '@sentry/expo-upload-sourcemaps@8.39.0': patches/@sentry__expo-upload-sourcemaps@8.39.0.patch
   'expo-image@58.0.18': patches/expo-image@58.0.18.patch
   'expo-modules-core@58.0.30': patches/expo-modules-core@58.0.30.patch
-  expo-notifications@58.1.8: patches/expo-notifications@58.1.8.patch
+  expo-sharing@58.0.22: patches/expo-sharing@58.0.22.patch
   expo-updates@58.0.21: patches/expo-updates@58.0.21.patch
   expo-widgets@58.0.27: patches/expo-widgets@58.0.27.patch
   expo@58.0.23: patches/expo@58.0.23.patch
   'metro-runtime@0.87.1': patches/metro-runtime@0.87.1.patch
   'metro@0.87.1': patches/metro@0.87.1.patch
-  react-native-keyboard-controller@1.22.7: patches/react-native-keyboard-controller@1.22.7.patch
-  react-native-nano-icons@1.0.1: patches/react-native-nano-icons@1.0.1.patch
+  react-native-nano-icons@1.1.0: patches/react-native-nano-icons@1.1.0.patch
   react-native-pager-view@9.0.11: patches/react-native-pager-view@9.0.11.patch
-  react-native-reanimated@4.7.1: patches/react-native-reanimated@4.7.1.patch
-  react-native-screens@4.30.1: patches/react-native-screens@4.30.1.patch
-  'react-native-svg@15.16.0': patches/react-native-svg@15.16.0.patch
+  react-native-screens@4.31.0: patches/react-native-screens@4.31.0.patch
+  'react-native-svg@15.16.2': patches/react-native-svg@15.16.2.patch
   react-native@0.88.1: patches/react-native@0.88.1.patch
 minimumReleaseAgeExclude:
   - '@atproto/*'
   - '@atproto-labs/*'
   - '@bsky.app/*'
   - '@bsky/*'
-  - react-native-nano-icons@1.0.1
+  - react-native-nano-icons@1.1.0
   - '@expo/cli@58.1.19'
   - '@expo/config-plugins@58.0.12'
   - '@expo/config@58.0.11'

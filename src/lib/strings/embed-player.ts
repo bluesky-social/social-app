@@ -1,6 +1,6 @@
 import {Dimensions} from 'react-native'
 
-import {IS_WEB} from '#/env'
+import {IS_WEB, IS_WEB_SAFARI} from '#/env'
 
 const IFRAME_HOST = IS_WEB
   ? window.location.host === 'localhost:8100'
@@ -336,12 +336,22 @@ export function parseEmbedPlayerFromUrl(
   }
 
   if (urlp.hostname === 'vimeo.com' || urlp.hostname === 'www.vimeo.com') {
-    const [__, videoId] = urlp.pathname.split('/')
+    const [__, videoId, pathHash] = urlp.pathname.split('/')
     if (videoId) {
+      /*
+       * Unlisted videos only play in the embed player when it's given the
+       * privacy hash, which share links carry as `/<id>/<hash>`.
+       */
+      const hash = pathHash || urlp.searchParams.get('h')
+      const playerUrl = new URL(`https://player.vimeo.com/video/${videoId}`)
+      if (hash && /^[a-f0-9]+$/i.test(hash)) {
+        playerUrl.searchParams.set('h', hash)
+      }
+      playerUrl.searchParams.set('autoplay', '1')
       return {
         type: 'vimeo_video',
         source: 'vimeo',
-        playerUri: `https://player.vimeo.com/video/${videoId}?autoplay=1`,
+        playerUri: playerUrl.toString(),
       }
     }
   }
@@ -655,6 +665,27 @@ export function getGiphyMetaUri(url: URL) {
   }
 }
 
+/**
+ * `<source>` list for a GIF's video encodes. The browser picks the first one
+ * it can play, so WebM (much smaller) goes first, except on Safari: WebKit's
+ * WebM player stops a looping video at the second loop boundary
+ * (https://bugs.webkit.org/show_bug.cgi?id=326979, fixed in WebKit but not
+ * yet in a stable Safari release), so Safari gets the MP4.
+ */
+export function gifVideoSources({
+  webm,
+  mp4,
+}: {
+  webm?: string
+  mp4?: string
+}): {src: string; type: string}[] {
+  const sources: {src: string; type: string}[] = []
+  if (webm) sources.push({src: webm, type: 'video/webm'})
+  if (mp4) sources.push({src: mp4, type: 'video/mp4'})
+  if (IS_WEB_SAFARI) sources.reverse()
+  return sources
+}
+
 export function parseTenorGif(urlp: URL):
   | {success: false}
   | {
@@ -701,17 +732,12 @@ export function parseTenorGif(urlp: URL):
 
   if (IS_WEB) {
     // Tenor encodes the format in the ID prefix: AAAP3 = webm, AAAP1 = mp4.
-    // Provide both as <source> tags so the browser picks via canPlayType
-    // instead of relying on user-agent sniffing.
     const webmUrl = `https://t.gifs.bsky.app/${id.replace('AAAAC', 'AAAP3')}/${filename.replace('.gif', '.webm')}`
     const mp4Url = `https://t.gifs.bsky.app/${id.replace('AAAAC', 'AAAP1')}/${filename.replace('.gif', '.mp4')}`
     return {
       success: true,
       playerUri: mp4Url,
-      playerSources: [
-        {src: webmUrl, type: 'video/webm'},
-        {src: mp4Url, type: 'video/mp4'},
-      ],
+      playerSources: gifVideoSources({webm: webmUrl, mp4: mp4Url}),
       dimensions,
     }
   }
@@ -801,16 +827,10 @@ export function parseKlipyGif(urlp: URL):
       return u.href
     }
 
-    const sources: {src: string; type: string}[] = []
-    if (webmSlug) {
-      sources.push({
-        src: buildVideoUrl(webmSlug, 'webm'),
-        type: 'video/webm',
-      })
-    }
-    if (mp4Slug) {
-      sources.push({src: buildVideoUrl(mp4Slug, 'mp4'), type: 'video/mp4'})
-    }
+    const sources = gifVideoSources({
+      webm: webmSlug ? buildVideoUrl(webmSlug, 'webm') : undefined,
+      mp4: mp4Slug ? buildVideoUrl(mp4Slug, 'mp4') : undefined,
+    })
 
     // Prefer mp4 as the fallback `playerUri` for `<video src>` since it has
     // wider codec support across legacy browsers.

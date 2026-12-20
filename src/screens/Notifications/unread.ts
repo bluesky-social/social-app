@@ -145,10 +145,11 @@ function hasNewerThan(
 /**
  * Up to when a load showed everything, in ms since the epoch. The request
  * time covers everything the page could hold, unless the server's clock is
- * ahead of ours, in which case its newest notification does.
+ * ahead of ours, in which case just past its newest notification does, as
+ * only what's strictly older than `seenAt` counts as seen.
  */
 function getShownUpTo(load: FeedLoad) {
-  return Math.max(load.requestedAt, load.newestAt ?? -Infinity)
+  return Math.max(load.requestedAt, (load.newestAt ?? -Infinity) + 1)
 }
 
 function parseTime(datetime: string | undefined): number | undefined {

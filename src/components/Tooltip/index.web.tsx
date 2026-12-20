@@ -40,6 +40,7 @@ export function Outer({
   position = 'bottom',
   color = 'default',
   maxWidth = BUBBLE_MAX_WIDTH,
+  modal = false,
   visible,
   onVisibleChange,
 }: {
@@ -48,6 +49,8 @@ export function Outer({
   color?: TooltipColor
   /** Widest the bubble can grow before its text wraps. */
   maxWidth?: number
+  /** Whether focus and interaction are restricted to the tooltip on web. */
+  modal?: boolean
   visible: boolean
   onVisibleChange: (visible: boolean) => void
 }) {
@@ -56,7 +59,7 @@ export function Outer({
     [position, color, maxWidth],
   )
   return (
-    <Popover.Root open={visible} onOpenChange={onVisibleChange}>
+    <Popover.Root open={visible} onOpenChange={onVisibleChange} modal={modal}>
       <TooltipContext.Provider value={ctx}>{children}</TooltipContext.Provider>
     </Popover.Root>
   )

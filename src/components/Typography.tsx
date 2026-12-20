@@ -1,13 +1,7 @@
 import {UITextView} from '@bsky.app/react-native-uitextview'
 
-import {logger} from '#/logger'
 import {atoms as a, type TextStyleProp, useAlf, useTheme, web} from '#/alf'
-import {
-  childHasEmoji,
-  normalizeTextStyles,
-  renderChildrenWithEmoji,
-  type TextProps,
-} from '#/alf/typography'
+import {normalizeTextStyles, type TextProps} from '#/alf/typography'
 
 export type {TextProps}
 export {Text as Span} from 'react-native'
@@ -43,15 +37,6 @@ export function Text({
     },
   )
 
-  if (__DEV__) {
-    if (!emoji && childHasEmoji(children)) {
-      logger.warn(
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions, @typescript-eslint/no-base-to-string
-        `Text: emoji detected but emoji not enabled: "${children}"\n\nPlease add <Text emoji />'`,
-      )
-    }
-  }
-
   const shared = {
     uiTextView: true,
     selectable,
@@ -62,11 +47,7 @@ export function Text({
     ...rest,
   }
 
-  return (
-    <UITextView {...shared}>
-      {renderChildrenWithEmoji(children, shared, emoji ?? false)}
-    </UITextView>
-  )
+  return <UITextView {...shared}>{children}</UITextView>
 }
 
 function createHeadingElement({level}: {level: number}) {

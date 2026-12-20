@@ -5,7 +5,7 @@ import {
   makeActivityListLink,
   MAX_ACTIVITY_LIST_URIS,
   parseActivityListUris,
-} from '../links'
+} from '#/screens/Atmosphere/ActivityTab/data/links'
 import {fetchActivityListPage} from '../useActivityListQuery'
 
 jest.mock('#/state/session', () => ({}))
@@ -70,5 +70,6 @@ describe('activity list links', () => {
     expect(
       parseActivityListUris(encodeURIComponent(`${uris[0]},nope,`)),
     ).toEqual([uris[0]])
+    expect(parseActivityListUris('%E0%A4%A')).toEqual([])
   })
 })

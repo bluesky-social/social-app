@@ -1,48 +1,53 @@
 import {View} from 'react-native'
-import {Trans, useLingui} from '@lingui/react/macro'
+import {Trans} from '@lingui/react/macro'
 
-import {makeActivityListLink} from '#/screens/Atmosphere/ActivityList/links'
-import {useAtmosphereFeedback} from '#/screens/Atmosphere/feedback'
-import {getContentMetricContextProps} from '#/screens/Atmosphere/metrics/content'
+import {ActivityContentCard} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentCard'
+import {ActivityContentHider} from '#/screens/Atmosphere/ActivityTab/components/ActivityContentHider'
+import {ActivityGroupList} from '#/screens/Atmosphere/ActivityTab/components/ActivityGroupList'
+import {ActivityHeader} from '#/screens/Atmosphere/ActivityTab/components/ActivityHeader'
+import {HEADER_GAP} from '#/screens/Atmosphere/ActivityTab/const'
 import {
-  AtmosphereContentItem,
-  useAtmosphereMetricContext,
-  useLogContentPress,
-} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, useTheme} from '#/alf'
-import {Admonition} from '#/components/Admonition'
-import {DocumentCompactCard} from '#/components/atmosphere/SiteStandard/DocumentCompact'
-import {PublicationCard} from '#/components/atmosphere/SiteStandard/Publication'
-import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRightIcon} from '#/components/icons/Arrow'
-import {Link} from '#/components/Link'
-import {Text} from '#/components/Typography'
-import {useAnalytics} from '#/analytics'
+  type ActivityGroupLayout,
+  getActivityGroupLayout,
+} from '#/screens/Atmosphere/ActivityTab/data/groupLayout'
+import {getActivityCardMetric} from '#/screens/Atmosphere/ActivityTab/data/metrics'
 import {
   type ActivityCardRow,
-  type ActivityContent,
   type ActivityRow as ActivityRowModel,
-} from '../rows'
-import {ActivityContentHider} from './ActivityContentHider'
-import {ActivityHeader} from './ActivityHeader'
-import {GalleryCard} from './GalleryCard'
-import {LivestreamCard} from './LivestreamCard'
-import {RelatedActivityPill} from './RelatedActivityPill'
+} from '#/screens/Atmosphere/ActivityTab/data/rows'
+import {atoms as a, useTheme} from '#/alf'
+import {Admonition} from '#/components/Admonition'
+import {AtmosphereContentItem} from '#/components/atmosphere/metrics/context'
+import {site} from '#/lexicons'
 
 export function ActivityRow({
   row,
   position,
+  divider = true,
 }: {
   row: ActivityRowModel
-  /** 0-based, in the list. */
+  /** 0-based, in the list. The first row gets extra room above. */
   position: number
+  /** Whether to draw a border below the row. */
+  divider?: boolean
 }) {
   const t = useTheme()
+  const layout = row.kind === 'card' ? getActivityGroupLayout(row) : undefined
   return (
     <View
       testID={row.kind === 'card' ? 'activityRow' : 'activityWarningRow'}
-      style={[a.gap_md, a.p_lg, a.border_b, t.atoms.border_contrast_low]}>
+      style={[
+        a.px_lg,
+        // Rows' padding together makes the gap between them.
+        a.py_md,
+        {gap: HEADER_GAP},
+        position === 0 && a.pt_2xl,
+        // A little more room after a group's list.
+        layout && {paddingBottom: a.pb_md.paddingBottom + 8},
+        divider && [a.border_b, t.atoms.border_contrast_low],
+      ]}>
       {row.kind === 'card' ? (
-        <ActivityCard row={row} position={position} />
+        <ActivityCard row={row} layout={layout} position={position} />
       ) : (
         <ActivityWarning />
       )}
@@ -52,32 +57,37 @@ export function ActivityRow({
 
 function ActivityCard({
   row,
+  layout,
   position,
 }: {
   row: ActivityCardRow
+  /** What shows below the card, from `getActivityGroupLayout`. */
+  layout: ActivityGroupLayout | undefined
   position: number
 }) {
   return (
     <>
-      <ActivityHeader row={row} />
+      <ActivityHeader row={row} position={position} />
       <ActivityContentHider moderation={row.moderation}>
         <AtmosphereContentItem
-          item={getContentMetricContextProps(
-            row.content.type,
-            row.content.view,
-            {
-              position,
-              activityReferrerCollection: row.collection,
-              activityReferrerGrouping: row.grouping,
-            },
+          item={getActivityCardMetric(
+            row,
+            row.content,
+            position,
+            row.groupItems ? 0 : undefined,
           )}>
-          <ActivityContentCard content={row.content} />
+          <ActivityContentCard
+            content={row.content}
+            recommenders={row.related.find(
+              related =>
+                related.collection === site.standard.graph.recommend.$type,
+            )}
+          />
         </AtmosphereContentItem>
       </ActivityContentHider>
-      {row.related.map(related => (
-        <RelatedActivityPill key={related.collection} related={related} />
-      ))}
-      <ViewAllLink row={row} />
+      {layout && (
+        <ActivityGroupList row={row} layout={layout} position={position} />
+      )}
     </>
   )
 }
@@ -87,67 +97,5 @@ export function ActivityWarning() {
     <Admonition type="warning">
       <Trans>This activity can’t be shown right now.</Trans>
     </Admonition>
-  )
-}
-
-export function ActivityContentCard({content}: {content: ActivityContent}) {
-  const logPress = useLogContentPress()
-  const sendFeedback = useAtmosphereFeedback()
-  const onPress = () => {
-    logPress('external')
-    sendFeedback?.('app.bsky.feed.defs#clickthroughItem')
-  }
-  const onShare = () => sendFeedback?.('app.bsky.feed.defs#interactionShare')
-  switch (content.type) {
-    case 'article':
-      return (
-        <DocumentCompactCard
-          view={content.view}
-          onPressCallback={onPress}
-          onShareCallback={onShare}
-        />
-      )
-    case 'publication':
-      return (
-        <PublicationCard
-          view={content.view}
-          onPressCallback={onPress}
-          onShareCallback={onShare}
-        />
-      )
-    case 'gallery':
-      return <GalleryCard content={content} />
-    case 'livestream':
-      return <LivestreamCard content={content} />
-  }
-}
-
-/** Opens what every activity in an actor group targets as a list. */
-function ViewAllLink({row}: {row: ActivityCardRow}) {
-  const {t: l} = useLingui()
-  const t = useTheme()
-  const ax = useAnalytics()
-  const metricContext = useAtmosphereMetricContext()
-  const subjectUris = row.subjectUris
-  if (!subjectUris) return null
-  return (
-    <Link
-      testID="activityViewAll"
-      to={makeActivityListLink(subjectUris)}
-      label={l`View all activity`}
-      onPress={() => {
-        if (!metricContext) return
-        ax.metric('atmosphere:activity:viewAll', {
-          ...metricContext,
-          subjectCount: subjectUris.length,
-          collection: row.collection,
-        })
-      }}
-      style={[a.flex_row, a.align_center, a.gap_xs, a.self_start]}>
-      <Text style={[a.text_sm, a.font_medium, {color: t.palette.primary_500}]}>
-        <Trans>View all</Trans>
-      </Text>
-      <ArrowRightIcon size="sm" fill={t.palette.primary_500} />
-    </Link>
   )
 }

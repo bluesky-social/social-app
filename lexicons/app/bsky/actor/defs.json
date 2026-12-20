@@ -568,6 +568,10 @@
           "maxLength": 100,
           "description": "Storage for NUXs the user has encountered."
         },
+        "hidePostViewCounts": {
+          "type": "boolean",
+          "description": "Hide post view counts in the app. Defaults to false."
+        },
         "isBetaUser": {
           "type": "boolean",
           "description": "Indicates if the user is participating in the beta features program."

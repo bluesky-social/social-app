@@ -1,4 +1,4 @@
-import {PixelRatio, View} from 'react-native'
+import {View} from 'react-native'
 import {moderateProfile} from '@bsky/sdk/moderation'
 import {Trans} from '@lingui/react/macro'
 
@@ -9,71 +9,67 @@ import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
-import {useAtmosphereMetricContext} from '#/screens/Atmosphere/metrics/context'
-import {atoms as a, useAlf, useTheme} from '#/alf'
-import {useNativeFontScale} from '#/alf/util/dimensions'
+import {ActivitySentence} from '#/screens/Atmosphere/ActivityTab/components/ActivitySentence'
+import {HEADER_AVATAR_SIZE} from '#/screens/Atmosphere/ActivityTab/const'
+import {type ActivityCardRow} from '#/screens/Atmosphere/ActivityTab/data/rows'
+import {atoms as a, useTheme} from '#/alf'
+import {AppName} from '#/components/atmosphere/AppName'
+import {useLogProfilePress} from '#/components/atmosphere/metrics/context'
 import {
-  matchStandardSiteHostByPublication,
-  matchStandardSiteHostByUrl,
-  type StandardSiteHost,
-} from '#/components/atmosphere/SiteStandard/publishers'
-import {sizes} from '#/components/icons/common'
-import {GrainMark} from '#/components/icons/community/Grain'
-import {Streamplace} from '#/components/icons/community/Streamplace'
+  type AtmosphereProvider,
+  getAtmosphereProvider,
+} from '#/components/atmosphere/providers'
 import {InlineLinkText} from '#/components/Link'
+import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
-import {useAnalytics} from '#/analytics'
-import {place, site, social} from '#/lexicons'
-import {type ActivityCardRow} from '../rows'
-import {ActivitySentence} from './ActivitySentence'
+import {site, social} from '#/lexicons'
 
-export function ActivityHeader({row}: {row: ActivityCardRow}) {
+/** Matches `AvatarStack`'s default overlap and ring. */
+const STACK_OVERLAP = HEADER_AVATAR_SIZE / 3
+const STACK_RING = 1
+
+export function ActivityHeader({
+  row,
+  position,
+}: {
+  row: ActivityCardRow
+  /** The row's position in its list. */
+  position: number
+}) {
   const t = useTheme()
-  const ax = useAnalytics()
-  const metricContext = useAtmosphereMetricContext()
   const moderationOpts = useModerationOpts()
-  const {actor} = row
+  const logProfilePress = useLogProfilePress('activityHeader')
+  const {actor, actors} = row
+  const secondActor = actors[1]
   const app = getActivityApp(row)
   const appName = app?.name
-  const moderation = moderationOpts
-    ? moderateProfile(actor, moderationOpts)
-    : undefined
-  const name = sanitizeDisplayName(
-    actor.displayName || sanitizeHandle(actor.handle),
-    moderation?.ui('displayName'),
-  )
-  const logProfilePress = () => {
-    if (!metricContext) return
-    ax.metric('atmosphere:profile:press', {
-      ...metricContext,
-      profileDid: actor.did,
-      source: 'activityHeader',
-    })
-  }
 
   return (
-    <View style={[a.flex_row, a.align_center, a.gap_md]}>
-      <PreviewableUserAvatar
-        type="user"
-        size={42}
-        profile={actor}
-        moderation={moderation?.ui('avatar')}
-        onBeforePress={logProfilePress}
-      />
+    // Top-aligned, since names can wrap the sentence.
+    <View style={[a.flex_row, a.align_start, a.gap_sm]}>
+      {actors.length > 1 ? (
+        <ActorAvatarStack actors={actors} />
+      ) : (
+        <PreviewableUserAvatar
+          type="user"
+          size={HEADER_AVATAR_SIZE}
+          profile={actor}
+          moderation={
+            moderationOpts
+              ? moderateProfile(actor, moderationOpts).ui('avatar')
+              : undefined
+          }
+          onBeforePress={() => logProfilePress(actor.did)}
+        />
+      )}
       <View style={[a.flex_1]}>
-        <Text emoji style={[a.text_sm, a.leading_snug, t.atoms.text]}>
+        <Text style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
           <ActivitySentence
             row={row}
-            actor={
-              <InlineLinkText
-                to={makeProfileLink(actor)}
-                label={name}
-                onPress={logProfilePress}
-                emoji
-                disableUnderline
-                style={[a.text_sm, a.font_semi_bold, t.atoms.text]}>
-                {name}
-              </InlineLinkText>
+            position={position}
+            actor={<ActorName actor={actor} />}
+            secondActor={
+              secondActor ? <ActorName actor={secondActor} /> : undefined
             }
           />
         </Text>
@@ -95,69 +91,93 @@ export function ActivityHeader({row}: {row: ActivityCardRow}) {
   )
 }
 
-type ActivityApp = {name: string; Icon?: StandardSiteHost['Icon']}
+/**
+ * Overlapping avatars like `AvatarStack`, but each one links to its profile
+ * with a hover card.
+ */
+function ActorAvatarStack({actors}: {actors: ActivityCardRow['actors']}) {
+  const t = useTheme()
+  const moderationOpts = useModerationOpts()
+  const logProfilePress = useLogProfilePress('activityHeader')
+
+  return (
+    <View style={[a.flex_row, a.align_center]}>
+      {actors.map((actor, i) => (
+        <View
+          key={actor.did}
+          style={[
+            a.rounded_full,
+            t.atoms.bg_contrast_25,
+            {
+              marginLeft: i ? -STACK_OVERLAP : 0,
+              borderWidth: STACK_RING,
+              borderColor: t.atoms.bg.backgroundColor,
+              // Earlier avatars sit on top, as in `AvatarStack`.
+              zIndex: actors.length - i,
+            },
+          ]}>
+          <PreviewableUserAvatar
+            type="user"
+            size={HEADER_AVATAR_SIZE - STACK_RING * 2}
+            profile={actor}
+            moderation={
+              moderationOpts
+                ? moderateProfile(actor, moderationOpts).ui('avatar')
+                : undefined
+            }
+            onBeforePress={() => logProfilePress(actor.did)}
+          />
+        </View>
+      ))}
+    </View>
+  )
+}
+
+/** An actor's name in the header sentence, linked to their profile. */
+function ActorName({actor}: {actor: ActivityCardRow['actor']}) {
+  const t = useTheme()
+  const moderationOpts = useModerationOpts()
+  const logProfilePress = useLogProfilePress('activityHeader')
+  const name = sanitizeDisplayName(
+    actor.displayName || sanitizeHandle(actor.handle),
+    moderationOpts
+      ? moderateProfile(actor, moderationOpts).ui('displayName')
+      : undefined,
+  )
+
+  return (
+    <ProfileHoverCard did={actor.did} inline>
+      <InlineLinkText
+        to={makeProfileLink(actor)}
+        label={name}
+        onPress={() => logProfilePress(actor.did)}
+        style={[a.text_sm, a.font_medium, t.atoms.text]}>
+        {name}
+      </InlineLinkText>
+    </ProfileHoverCard>
+  )
+}
 
 /**
- * The app an activity happened on, inferred only from the activity's own
- * collection. Graph records (recommends, subscriptions) can be written from
- * any app, so they never name one, regardless of what they point at.
+ * The app an activity happened on, as attributed by the appview. Only records
+ * that are published on an app name one. Graph records (recommends,
+ * subscriptions) can be written from any app, so they never name one,
+ * regardless of what they point at.
  */
 function getActivityApp({
   collection,
   content,
-}: ActivityCardRow): ActivityApp | undefined {
+}: ActivityCardRow): AtmosphereProvider | undefined {
   switch (collection) {
     case site.standard.document.$type:
-      // Publishing happens on the article's publisher. For actor groups this
-      // is the newest article.
+      // For actor groups this is the newest article.
       if (content.type !== 'article') return undefined
-      return (
-        (content.view.publisher
-          ? matchStandardSiteHostByPublication(content.view.publisher)
-          : matchStandardSiteHostByUrl(content.view.uri)) ?? undefined
-      )
+      break
     case social.grain.gallery.$type:
-      return {name: 'Grain', Icon: GrainMark}
-    case place.stream.livestream.$type:
-      return {name: 'Streamplace', Icon: Streamplace}
+      if (content.type !== 'gallery') return undefined
+      break
     default:
       return undefined
   }
-}
-
-/** Centers the app marks on text_sm's cap height rather than its baseline. */
-const INLINE_ICON_OFFSET = 1.5
-
-function AppName({
-  app,
-  children,
-}: {
-  app: ActivityApp
-  children: React.ReactNode
-}) {
-  const t = useTheme()
-  const {fonts} = useAlf()
-  const nativeFontScale = useNativeFontScale()
-  const scaleMultiplier = fonts.scaleMultiplier * nativeFontScale
-  /** Inline views do not inherit the surrounding text's font scaling. */
-  const iconSize = PixelRatio.roundToNearestPixel(sizes.xs * scaleMultiplier)
-
-  return (
-    <Text style={[a.font_semi_bold, t.atoms.text_contrast_medium]}>
-      {app.Icon ? (
-        <>
-          <app.Icon
-            width={iconSize}
-            fill={t.atoms.text_contrast_medium.color}
-            style={{
-              transform: [{translateY: INLINE_ICON_OFFSET * scaleMultiplier}],
-            }}
-          />
-          {/* Keep the icon and name on the same line. */}
-          {'\u00a0'}
-        </>
-      ) : null}
-      {children}
-    </Text>
-  )
+  return getAtmosphereProvider(content.view.providerId)
 }

@@ -17,6 +17,7 @@ export function DraftsButton({
   isEditingDraft,
   isSaving,
   canSaveDraft,
+  hasPoll,
   textLength,
 }: {
   onSelectDraft: (draft: DraftSummary) => void
@@ -27,6 +28,8 @@ export function DraftsButton({
   isEditingDraft: boolean
   isSaving: boolean
   canSaveDraft: boolean
+  /** Drafts don't store polls, so saving one drops the poll. */
+  hasPoll: boolean
   textLength: number
 }) {
   const {t: l} = useLingui()
@@ -113,6 +116,12 @@ export function DraftsButton({
               You can only save drafts up to 1000 characters. Would you like to
               discard this post before viewing your drafts?
             </Trans>
+          )}
+          {canSaveDraft && hasPoll && (
+            <>
+              {' '}
+              <Trans>Polls aren’t saved in drafts.</Trans>
+            </>
           )}
         </Prompt.DescriptionText>
         <Prompt.Actions>

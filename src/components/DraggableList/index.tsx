@@ -75,7 +75,7 @@ export function SortableList<T>({
 }: SortableListProps<T>) {
   const t = useTheme()
   const state = useSharedValue<DragState>({
-    slots: Object.fromEntries(data.map((item, i) => [keyExtractor(item), i])),
+    slots: slotsFor(data, keyExtractor),
     activeKey: '',
     dragStartSlot: -1,
   })
@@ -98,23 +98,53 @@ export function SortableList<T>({
   // Sync slots when data changes externally (e.g. pin/unpin).
   // Skip after our own reorder — the worklet already set correct slots
   // on the UI thread, and a redundant JS-side set() would be wasteful.
-  const skipNextSync = useRef(false)
+  const skipSyncForKeys = useRef<string | null>(null)
   const currentKeys = data.map(item => keyExtractor(item)).join(',')
   useLayoutEffect(() => {
-    if (skipNextSync.current) {
-      skipNextSync.current = false
-      return
-    }
-    const nextSlots: Record<string, number> = {}
-    data.forEach((item, i) => {
-      nextSlots[keyExtractor(item)] = i
+    const skipFor = skipSyncForKeys.current
+    skipSyncForKeys.current = null
+    // Only when the data is exactly our reorder; a change that lands with it needs a sync
+    if (skipFor === currentKeys) return
+    state.set({
+      slots: slotsFor(data, keyExtractor),
+      activeKey: '',
+      dragStartSlot: -1,
     })
-    state.set({slots: nextSlots, activeKey: '', dragStartSlot: -1})
     dragY.set(0)
   }, [currentKeys, data, keyExtractor, state, dragY])
 
+  /*
+   * The drop's worklet holds the handleReorder from the render when the
+   * finger lifted, so read the data through a ref to see any change made
+   * while the drop animated.
+   */
+  const latestData = useRef(data)
+  useLayoutEffect(() => {
+    latestData.current = data
+  }, [data])
+
   const handleReorder = (sortedKeys: string[]) => {
-    skipNextSync.current = true
+    const data = latestData.current
+    const keys = data.map(item => keyExtractor(item))
+    if (
+      sortedKeys.length !== keys.length ||
+      keys.some(key => !sortedKeys.includes(key))
+    ) {
+      /*
+       * The data changed while the drop animated, so this order is stale.
+       * Drop it and resync, since the worklet may have set its slots after
+       * the data change already synced them.
+       */
+      state.set({
+        slots: slotsFor(data, keyExtractor),
+        activeKey: '',
+        dragStartSlot: -1,
+      })
+      dragY.set(0)
+      onDragEnd?.()
+      return
+    }
+    skipSyncForKeys.current = sortedKeys.join(',')
     const byKey = new Map(data.map(item => [keyExtractor(item), item]))
     onReorder(sortedKeys.map(key => byKey.get(key)!))
     onDragEnd?.()
@@ -182,19 +212,17 @@ export function SortableList<T>({
     scrollCompensation.set(scrollCompensation.get() + (newScrollY - scrollY))
   })
 
-  // Render in stable key order so React never reorders native views.
-  // On Android, native ViewGroup child reordering causes a visual flash.
-  const sortedData = [...data].sort((a, b) => {
-    const ka = keyExtractor(a)
-    const kb = keyExtractor(b)
-    return ka < kb ? -1 : ka > kb ? 1 : 0
-  })
-
+  /*
+   * Render in data order, so keyboard focus and assistive tech follow the
+   * on-screen order. Rows are positioned by translateY, which focus order
+   * ignores. This means React reorders native child views after a drop, which
+   * has caused a visual flash on Android in the past.
+   */
   return (
     <Animated.View
       ref={listRef}
       style={[{height: data.length * itemHeight}, t.atoms.bg_contrast_25]}>
-      {sortedData.map(item => {
+      {data.map(item => {
         const key = keyExtractor(item)
         return (
           <SortableItem
@@ -255,11 +283,70 @@ function SortableItem<T>({
   const lastHapticSlot = useSharedValue(-1)
 
   /**
+   * Ends the active drag with its item in newSlot, committing the new order
+   * if it moved.
+   */
+  const finishDrop = (startSlot: number, newSlot: number) => {
+    'worklet'
+    if (newSlot !== startSlot) {
+      // Compute new slots on the UI thread so animated styles
+      // reflect final positions before React re-renders.
+      const cur = state.get()
+      const sorted: string[] = new Array(itemCount)
+      for (const key in cur.slots) {
+        sorted[cur.slots[key]] = key
+      }
+      const movedKey = sorted[startSlot]
+      sorted.splice(startSlot, 1)
+      sorted.splice(newSlot, 0, movedKey)
+
+      const nextSlots: Record<string, number> = {}
+      for (let i = 0; i < sorted.length; i++) {
+        nextSlots[sorted[i]] = i
+      }
+
+      state.set({
+        slots: nextSlots,
+        activeKey: '',
+        dragStartSlot: -1,
+      })
+      dragY.set(0)
+      scheduleOnRN(onCommitReorder, sorted)
+    } else {
+      const s = state.get()
+      state.set({...s, activeKey: '', dragStartSlot: -1})
+      dragY.set(0)
+      if (onDragEnd) {
+        scheduleOnRN(onDragEnd)
+      }
+    }
+  }
+
+  /** The slot the active item would drop into at the current dragY. */
+  const getDropSlot = (startSlot: number) => {
+    'worklet'
+    const rawSlot = Math.round(
+      (startSlot * itemHeight + dragY.get()) / itemHeight,
+    )
+    return Math.max(0, Math.min(rawSlot, itemCount - 1))
+  }
+
+  /**
    * Makes this item the one being dragged. Returns false if the item has no
    * slot yet.
    */
   const startDrag = () => {
     'worklet'
+    const prev = state.get()
+    /*
+     * A drop still snapping into place commits when its animation finishes,
+     * but resetting dragY below cancels that animation. Commit it now, so a
+     * quick second drag doesn't undo the first. The snap only moves toward
+     * the target slot, so the current position still rounds to it.
+     */
+    if (prev.activeKey !== '' && !isGestureActive.get()) {
+      finishDrop(prev.dragStartSlot, getDropSlot(prev.dragStartSlot))
+    }
     const s = state.get()
     const mySlot = s.slots[itemKey]
     if (mySlot === undefined) {
@@ -328,48 +415,15 @@ function SortableItem<T>({
         return
       }
       const startSlot = state.get().dragStartSlot
-      const rawNewSlot = Math.round(
-        (startSlot * itemHeight + dragY.get()) / itemHeight,
-      )
-      const newSlot = Math.max(0, Math.min(rawNewSlot, itemCount - 1))
+      const newSlot = getDropSlot(startSlot)
       const snapOffset = (newSlot - startSlot) * itemHeight
 
       // Animate to the target slot, then commit.
       dragY.set(
         withTiming(snapOffset, {duration: 200}, finished => {
+          // When interrupted, e.g. by a new drag, the interrupter settles the drop
           if (finished) {
-            if (newSlot !== startSlot) {
-              // Compute new slots on the UI thread so animated styles
-              // reflect final positions before React re-renders.
-              const cur = state.get()
-              const sorted: string[] = new Array(itemCount)
-              for (const key in cur.slots) {
-                sorted[cur.slots[key]] = key
-              }
-              const movedKey = sorted[startSlot]
-              sorted.splice(startSlot, 1)
-              sorted.splice(newSlot, 0, movedKey)
-
-              const nextSlots: Record<string, number> = {}
-              for (let i = 0; i < sorted.length; i++) {
-                nextSlots[sorted[i]] = i
-              }
-
-              state.set({
-                slots: nextSlots,
-                activeKey: '',
-                dragStartSlot: -1,
-              })
-              dragY.set(0)
-              scheduleOnRN(onCommitReorder, sorted)
-            } else {
-              const s = state.get()
-              state.set({...s, activeKey: '', dragStartSlot: -1})
-              dragY.set(0)
-              if (onDragEnd) {
-                scheduleOnRN(onDragEnd)
-              }
-            }
+            finishDrop(startSlot, newSlot)
           }
         }),
       )
@@ -524,4 +578,9 @@ function SortableItem<T>({
       {renderItem(item, dragHandle)}
     </Animated.View>
   )
+}
+
+/** Each item's slot, in data order. */
+function slotsFor<T>(data: T[], keyExtractor: (item: T) => string) {
+  return Object.fromEntries(data.map((item, i) => [keyExtractor(item), i]))
 }

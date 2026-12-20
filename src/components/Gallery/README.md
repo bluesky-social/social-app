@@ -82,6 +82,13 @@ without including it in slide counting or height measurements. Use it for
 </Gallery.Root>
 ```
 
+Footer content can read `Gallery.useGalleryContext()`: `itemKeys`,
+`activeIndex` (the leading item, as the page dots show it), `endIndex` (the
+leading item once scrolled all the way, so `activeIndex < endIndex` means there
+is further to go), and `revealIndex(index)`, which scrolls that item to the
+front as far as the content allows, as user navigation. Lay it out absolutely
+to overlay the slides, e.g. for a counter or a "next" button.
+
 `snapToItems` opts into slide snapping on iOS and Android. Snap positions use
 measured item widths and the gap, so variable-width slides work too. Positions
 near the end are clamped to the scrollable range; the last slide can still be
@@ -194,6 +201,11 @@ On web, one item at a time is a tab stop, and the arrow keys move between items
 while focus is inside the gallery. The arrow keys are left alone when an input,
 text area, select, slider, or editable element has focus, and dragging doesn't
 start from those either. Buttons still click, and are still draggable.
+
+A draggable gallery shows a grab cursor, but pressables set their own pointer
+cursor. Add `useItemCursorStyle()` to a slide's main pressable so it shows the
+gallery's grab (and grabbing mid-drag) instead. Smaller controls inside a slide,
+like a like button, can keep the pointer.
 
 By default the item itself is the focus target. For a slide with a specific
 interactive element, pass a function as children and attach the props to it:

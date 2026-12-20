@@ -5,7 +5,7 @@ import {useMutation} from '@tanstack/react-query'
 
 import {MOD_PROXY_SERVICE} from '#/lib/constants'
 import {logger} from '#/logger'
-import {useAppviewClient, useSession} from '#/state/session'
+import {useFirstPartyProxyClient, useSession} from '#/state/session'
 import {atoms as a, useBreakpoints, useTheme} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
@@ -92,7 +92,7 @@ function DialogInner() {
   const control = Dialog.useDialogContext()
   const [details, setDetails] = useState('')
   const {gtMobile} = useBreakpoints()
-  const client = useAppviewClient()
+  const client = useFirstPartyProxyClient()
   const {currentAccount} = useSession()
 
   const {mutate, isPending} = useMutation({

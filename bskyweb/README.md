@@ -65,6 +65,34 @@ loaded, `/` returns a 500, so the pod doesn't become ready. Everything else
 (page templates, favicons, `robots.txt`, etc.) always comes from the binary.
 Debug mode ignores `BSKY_APP_VERSION`.
 
+## Server analytics
+
+Set `EVENTS_API_HOST=https://events.bsky.app` (or `--events-api-host`) to send
+server analytics to `/t` using the app event format, with `source: "app-server"`.
+An empty host disables delivery, including in local development by default.
+An invalid host logs a warning and disables analytics without preventing startup.
+This is separate from the Prometheus listener configured by
+`METRICS_HTTP_ADDRESS`.
+
+Events are batched every ten seconds or once at least 100 are queued. The queue
+holds at most 1,000 events, and sends have a five-second timeout. Full queues
+drop incoming events; failed batches are not retried. Graceful shutdown attempts
+a final flush within its deadline. `bskyweb_events_total` counts events by
+`result` (`sent`, `failed`, or `dropped`). A sent batch means the endpoint
+accepted it, not that downstream storage has completed.
+
+Both `source` and `metadata.base.deviceId` are the literal `app-server`.
+Middleman requires a nonempty device ID but not a session ID, which is omitted.
+No visitor IDs, request URLs, IPs, or user agents are sent. The fixed device ID
+also means these events share one Kafka partition in Middleman; it is not a
+visitor identity or a basis for unique-user counts.
+
+`appQrCard:storeRedirect` records a QR-tagged profile or post request redirected
+to an app store, with `context: "post" | "profile"` and
+`store: "appStore" | "playStore"`. It measures redirects, not installs or app
+opens, and can include bots or repeat requests. Desktop fallthroughs and requests
+without `ref=web_qr` do not emit it.
+
 ## Feature-gate fallback
 
 By default, `bskyweb` fetches the public GrowthBook configuration on startup and

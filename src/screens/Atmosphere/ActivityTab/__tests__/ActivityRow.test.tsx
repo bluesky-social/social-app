@@ -2,31 +2,16 @@ import {i18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {makeActivityListLink} from '#/screens/Atmosphere/ActivityList/links'
-import {
-  type AtmosphereFeedback,
-  AtmosphereFeedbackProvider,
-} from '#/screens/Atmosphere/feedback'
-import {AtmosphereMetricsScope} from '#/screens/Atmosphere/metrics/context'
-import {ActivityRow} from '../components/ActivityRow'
-import {getStreamDuration, isLive} from '../components/LivestreamCard'
-import {
-  type ActivityRow as ActivityRowModel,
-  type TimelineEntry,
-  toActivityRows,
-} from '../rows'
 import {
   actorGroup,
   article,
   caelin,
-  camp,
   danielle,
   debbie,
   eric,
   gallery,
   item,
   label,
-  livestream,
   manton,
   moderationOpts,
   NSID,
@@ -35,10 +20,24 @@ import {
   publication,
   related,
   subjectGroup,
-} from './fixtures'
+} from '#/screens/Atmosphere/ActivityTab/__tests__/fixtures'
+import {ActivityRow} from '#/screens/Atmosphere/ActivityTab/components/ActivityRow'
+import {makeActivityListLink} from '#/screens/Atmosphere/ActivityTab/data/links'
+import {
+  type ActivityRow as ActivityRowModel,
+  type TimelineEntry,
+  toActivityRows,
+} from '#/screens/Atmosphere/ActivityTab/data/rows'
+import {
+  type AtmosphereFeedback,
+  AtmosphereFeedbackProvider,
+} from '#/components/atmosphere/feedFeedback'
+import {AtmosphereMetricsScope} from '#/components/atmosphere/metrics/context'
+import {PhotoCard} from '#/components/atmosphere/PhotoCard'
+import {type app} from '#/lexicons'
 
-const mockLinkTo = jest.fn()
 const mockMetric = jest.fn()
+const mockDocumentCard = jest.fn()
 
 jest.mock('#/features/feedFeedback', () => ({useFeedFeedbackCore: jest.fn()}))
 jest.mock('#/state/session', () => ({
@@ -48,11 +47,17 @@ jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: mockMetric}),
 }))
 jest.mock('#/alf', () => ({
-  atoms: new Proxy({}, {get: () => ({})}),
+  atoms: new Proxy(
+    {font_semi_bold: {fontWeight: '600'}, text_sm: {fontSize: 14}},
+    {get: (target, key) => target[key as keyof typeof target] ?? {}},
+  ),
   useAlf: () => ({fonts: {scaleMultiplier: 1}}),
   useTheme: () => ({
-    atoms: new Proxy({}, {get: () => ({})}),
-    palette: new Proxy({}, {get: () => '#000'}),
+    atoms: new Proxy(
+      {text: {color: '#111'}, text_contrast_medium: {color: '#666'}},
+      {get: (target, key) => target[key as keyof typeof target] ?? {}},
+    ),
+    palette: {primary_500: '#0085ff'},
   }),
 }))
 jest.mock('#/components/Typography', () => {
@@ -63,29 +68,37 @@ jest.mock('#/components/Typography', () => {
 jest.mock('#/components/Link', () => {
   const {Text} =
     jest.requireActual<typeof import('react-native')>('react-native')
-  return {
-    InlineLinkText: ({children}: {children: React.ReactNode}) => (
-      <Text>{children}</Text>
-    ),
-    Link: ({
+  const MockLink = jest.fn(
+    ({
       children,
       to,
+      label,
       testID,
       onPress,
+      style,
     }: {
       children: React.ReactNode
       to: string
+      label: string
       testID?: string
       onPress?: () => void
+      style?: React.ComponentProps<typeof Text>['style']
     }) => {
-      mockLinkTo(to)
       return (
-        <Text testID={testID} onPress={onPress}>
+        <Text
+          testID={testID}
+          accessibilityRole="link"
+          accessibilityLabel={label}
+          accessibilityHint=""
+          accessibilityValue={{text: to}}
+          style={style}
+          onPress={onPress}>
           {children}
         </Text>
       )
     },
-  }
+  )
+  return {InlineLinkText: MockLink, Link: MockLink}
 })
 jest.mock('#/components/Admonition', () => {
   const {Text} =
@@ -137,41 +150,49 @@ jest.mock('#/lib/moderation/useModerationCauseDescription', () => ({
   useModerationCauseDescription: () => ({name: 'Content warning'}),
 }))
 jest.mock('#/components/icons/community/Grain', () => ({GrainMark: () => null}))
+jest.mock('#/components/icons/Arrow', () => ({
+  ArrowRight_Stroke2_Corner0_Rounded: jest.fn(() => null),
+}))
 jest.mock('#/state/preferences/moderation-opts', () => ({
   useModerationOpts: () => undefined,
 }))
-jest.mock('#/components/atmosphere/SiteStandard/DocumentCompact', () => {
+jest.mock('#/components/atmosphere/standardSite/Document', () => {
   const {Pressable} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
-    DocumentCompactCard: ({
-      onPressCallback,
-      onShareCallback,
-    }: {
+    Document: (props: {
       onPressCallback: () => void
       onShareCallback?: () => void
-    }) => (
-      <Pressable
-        testID="documentCard"
-        accessibilityLabel="Article"
-        accessibilityHint=""
-        onPress={onPressCallback}
-        onLongPress={onShareCallback}
-      />
-    ),
+    }) => {
+      mockDocumentCard(props)
+      const {onPressCallback, onShareCallback} = props
+      return (
+        <Pressable
+          testID="documentCard"
+          accessibilityLabel="Article"
+          accessibilityHint=""
+          onPress={onPressCallback}
+          onLongPress={onShareCallback}
+        />
+      )
+    },
   }
 })
-jest.mock('#/components/atmosphere/SiteStandard/Publication', () => ({
+jest.mock('#/components/atmosphere/standardSite/PublicationCard', () => ({
   PublicationCard: () => null,
 }))
-jest.mock('#/screens/Atmosphere/components/AtmosphereCardMenu', () => ({
+jest.mock('#/components/atmosphere/AtmosphereCardMenu', () => ({
   AtmosphereCardMenu: () => null,
 }))
-jest.mock('../components/GalleryCard', () => ({GalleryCard: () => null}))
-jest.mock('../components/LivestreamCard', () => ({
-  ...jest.requireActual('../components/LivestreamCard'),
-  LivestreamCard: () => null,
+jest.mock('#/components/atmosphere/PhotoCard', () => ({
+  PhotoCard: jest.fn(() => null),
 }))
+jest.mock(
+  '#/screens/Atmosphere/ActivityTab/components/ActivityGroupList',
+  () => ({
+    ActivityGroupList: () => null,
+  }),
+)
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
 
@@ -195,12 +216,17 @@ function renderEntry(entry: TimelineEntry) {
 
 function expectHeader(sentence: string, app?: string) {
   expect(screen.getByText(sentence)).toBeTruthy()
+  expect(screen.queryByText('View all')).toBeNull()
   if (app) {
     expect(screen.getByText(app, {exact: false})).toBeTruthy()
   } else {
     expect(screen.getByText('1h')).toBeTruthy()
   }
 }
+
+beforeEach(() => {
+  jest.clearAllMocks()
+})
 
 describe('ActivityRow', () => {
   it.each([true, false])(
@@ -248,24 +274,51 @@ describe('ActivityRow', () => {
       }),
     )
     expectHeader('Debbie Ridpath Ohi published an article', 'Leaflet')
-    expect(screen.getByText('Recommended by Danielle Yuhan +2')).toBeTruthy()
-    expect(screen.queryByTestId('activityViewAll')).toBeNull()
-  })
-
-  it('renders a subject group as "and N others"', () => {
-    renderEntry(
-      subjectGroup({
-        actors: [danielle, caelin, paul],
-        collection: NSID.recommend,
-        view: article('caelin.pckt.blog'),
+    // The card names them in its social proof.
+    expect(mockDocumentCard).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        recommenders: expect.objectContaining({
+          actors: [danielle, caelin, paul],
+          actorCount: 3,
+        }),
       }),
     )
-    // Recommends can come from any app, so none is named.
-    expectHeader('Danielle Yuhan and 2 others recommended an article')
   })
 
-  it('links View all on a recommend group to the recommended articles', () => {
-    const row = rowOf(
+  const mutedCaelin = {...caelin, viewer: {muted: true}}
+  describe.each([
+    [NSID.recommend, article('caelin.pckt.blog'), 'recommended an article'],
+    [NSID.subscription, publication(), 'subscribed to a publication'],
+  ])('a %s subject group', (collection, view, verb) => {
+    it.each([
+      [[danielle, caelin], 'Danielle Yuhan and caelin', 2],
+      [[danielle, caelin, paul], 'Danielle Yuhan, caelin, and 1 other', 2],
+      [
+        [danielle, caelin, paul, eric],
+        'Danielle Yuhan, caelin, and 2 others',
+        2,
+      ],
+      // With one nameable actor left, the rest are counted.
+      [[danielle, mutedCaelin, paul], 'Danielle Yuhan, Paul, and 1 other', 2],
+      [[danielle, mutedCaelin], 'Danielle Yuhan and 1 other', 1],
+    ])('names up to two actors: %#', (actors, names, linkCount) => {
+      renderRow(
+        toActivityRows(
+          // The group's own profiles, so a muted one replaces the plain one.
+          page([subjectGroup({actors, collection, view})], actors),
+          0,
+          moderationOpts,
+        )[0],
+      )
+      expectHeader(`${names} ${verb}`)
+      // Only the names are links.
+      expect(screen.getAllByRole('link')).toHaveLength(linkCount)
+      expect(screen.getByRole('link', {name: 'Danielle Yuhan'})).toBeTruthy()
+    })
+  })
+
+  it('counts the recommended articles, not recommends', () => {
+    renderEntry(
       actorGroup({
         actor: eric,
         collection: NSID.recommend,
@@ -273,12 +326,7 @@ describe('ActivityRow', () => {
         count: 16,
       }),
     )
-    renderRow(row)
     expectHeader('Eric recommended 16 articles')
-    expect(screen.getByTestId('activityViewAll')).toBeTruthy()
-    expect(mockLinkTo).toHaveBeenCalledWith(
-      makeActivityListLink(row.kind === 'card' ? (row.subjectUris ?? []) : []),
-    )
   })
 
   it('names the app of the newest article in a published group', () => {
@@ -293,72 +341,61 @@ describe('ActivityRow', () => {
     expectHeader('Eric published 3 articles', 'pckt')
   })
 
-  it('links View all to the group as an activity list', () => {
-    const row = rowOf(
-      actorGroup({
-        actor: eric,
-        collection: NSID.document,
-        view: article('paul.pckt.blog'),
-        count: 3,
-      }),
-    )
-    renderRow(row)
-    expect(screen.getByTestId('activityViewAll')).toBeTruthy()
-    expect(row.kind === 'card' && row.subjectUris).toHaveLength(3)
-    expect(mockLinkTo).toHaveBeenCalledWith(
-      makeActivityListLink(row.kind === 'card' ? (row.subjectUris ?? []) : []),
-    )
-  })
-
-  it('logs one View all event with the tab it was opened from', () => {
-    mockMetric.mockClear()
-    const row = rowOf(
-      actorGroup({
-        actor: eric,
-        collection: NSID.document,
-        view: article('paul.pckt.blog'),
-        count: 3,
-      }),
-    )
-    render(
-      <I18nProvider i18n={i18n}>
-        <AtmosphereMetricsScope tab="following" surface="tab" isActive>
-          <ActivityRow row={row} position={0} />
-        </AtmosphereMetricsScope>
-      </I18nProvider>,
-    )
-
-    fireEvent.press(screen.getByTestId('activityViewAll'))
-    expect(
-      mockMetric.mock.calls.filter(
-        ([name]) => name === 'atmosphere:activity:viewAll',
-      ),
-    ).toEqual([
-      [
-        'atmosphere:activity:viewAll',
+  describe.each([
+    [NSID.document, article(), 'published 3 articles'],
+    [NSID.recommend, article(), 'recommended 3 articles'],
+    [NSID.subscription, publication(), 'subscribed to 3 publications'],
+    [NSID.gallery, gallery(), 'posted 3 galleries'],
+  ])('a %s actor group', (collection, view, sentence) => {
+    it('links its count to every item in the group, and logs it', () => {
+      const row = rowOf(actorGroup({actor: eric, collection, view, count: 3}))
+      if (row.kind !== 'card') throw new Error('Expected a card')
+      render(
+        <I18nProvider i18n={i18n}>
+          <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
+            <ActivityRow row={row} position={0} />
+          </AtmosphereMetricsScope>
+        </I18nProvider>,
+      )
+      expect(screen.getByText(`Eric ${sentence}`)).toBeTruthy()
+      const link = screen.getByTestId('activityGroupLink')
+      expect(link).toHaveTextContent(sentence.split(' ').slice(-2).join(' '))
+      expect(row.subjectUris).toHaveLength(3)
+      expect(link.props.accessibilityValue).toEqual({
+        text: makeActivityListLink(row.subjectUris!),
+      })
+      fireEvent.press(link)
+      expect(mockMetric).toHaveBeenCalledWith(
+        'atmosphere:activity:group:viewAll',
         {
-          tab: 'following',
+          tab: 'combined',
           surface: 'tab',
           subjectCount: 3,
-          collection: NSID.document,
+          position: 0,
+          activityCollection: collection,
+          source: 'sentence',
         },
-      ],
-    ])
-  })
+      )
+    })
 
-  it.each([
-    [false, 'was live'],
-    [true, 'is live'],
-  ])('renders a livestream (live: %s)', (live, verb) => {
-    renderEntry(
-      item({
-        actor: camp,
-        collection: NSID.livestream,
-        view: livestream(live ? {active: true, endedAt: undefined} : {}),
-      }),
-    )
-    // No display name, so the handle stands in.
-    expectHeader(`pdx.atproto.camp ${verb}`, 'Streamplace')
+    it('doesn’t link the count of one item', () => {
+      const entry = actorGroup({
+        actor: eric,
+        collection,
+        view,
+        count: 2,
+      }) as app.bsky.unspecced.getAtmosphereTimelineV2.ActivityActorGroup
+      // Two activities on the same item, e.g. a recommend redone.
+      const subject = entry.activities[0].subject
+      renderEntry({
+        ...entry,
+        activities: entry.activities.map(a => ({...a, subject})),
+      } as TimelineEntry)
+      expect(
+        screen.getByText(`Eric ${sentence.replace('3', '2')}`),
+      ).toBeTruthy()
+      expect(screen.queryByTestId('activityGroupLink')).toBeNull()
+    })
   })
 
   it('shows only the time for an unrecognized publisher', () => {
@@ -379,11 +416,11 @@ describe('ActivityRow', () => {
     expectHeader('Eric subscribed to a publication')
   })
 
-  it('renders a posted gallery', () => {
-    renderEntry(
-      item({actor: manton, collection: NSID.gallery, view: gallery()}),
-    )
+  it('renders a posted gallery with PhotoCard', () => {
+    const view = gallery()
+    renderEntry(item({actor: manton, collection: NSID.gallery, view}))
     expectHeader('Manton Reece posted a gallery', 'Grain')
+    expect(jest.mocked(PhotoCard).mock.calls[0]?.[0].view).toBe(view)
   })
 
   it('renders a warning for unrenderable entries', () => {
@@ -391,28 +428,5 @@ describe('ActivityRow', () => {
     expect(
       screen.getByText('This activity can’t be shown right now.'),
     ).toBeTruthy()
-  })
-})
-
-describe('isLive', () => {
-  it('requires an active stream with no endedAt', () => {
-    expect(isLive(livestream({active: true, endedAt: undefined}))).toBe(true)
-    expect(isLive(livestream({active: true}))).toBe(false)
-    expect(isLive(livestream({active: false, endedAt: undefined}))).toBe(false)
-  })
-})
-
-describe('getStreamDuration', () => {
-  it('formats ended streams and skips live or invalid ones', () => {
-    expect(
-      getStreamDuration('2026-11-09T00:00:00Z', '2026-11-09T03:50:23Z'),
-    ).toBe('3:50:23')
-    expect(
-      getStreamDuration('2026-11-09T00:00:00Z', '2026-11-09T00:04:05Z'),
-    ).toBe('4:05')
-    expect(getStreamDuration('2026-11-09T00:00:00Z', undefined)).toBeUndefined()
-    expect(
-      getStreamDuration('2026-11-09T01:00:00Z', '2026-11-09T00:00:00Z'),
-    ).toBeUndefined()
   })
 })

@@ -13,3 +13,5 @@ allowBuilds:
 overrides:
   'body-parser@<1.20.9': '^1.20.9'
   'body-parser@>=2.0.0 <2.4.0': '^2.4.0'
+patchedDependencies:
+  satori@0.40.0: patches/satori@0.40.0.patch

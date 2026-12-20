@@ -73,8 +73,6 @@ on:
         required: true
       SENTRY_DSN:
         required: true
-      BITDRIFT_API_KEY:
-        required: true
       EXPO_PUBLIC_GCP_PROJECT_ID:
         required: true
       GOOGLE_SERVICES_TOKEN:
@@ -159,7 +157,6 @@ jobs:
         with:
           env-token: ${{ secrets.ENV_TOKEN }}
           sentry-dsn: ${{ secrets.SENTRY_DSN }}
-          bitdrift-api-key: ${{ secrets.BITDRIFT_API_KEY }}
           gcp-project-id: ${{ secrets.EXPO_PUBLIC_GCP_PROJECT_ID }}
           google-services-token: ${{ secrets.GOOGLE_SERVICES_TOKEN }}
 
@@ -316,7 +313,7 @@ jobs:
 
       - name: 🔔 Notify Slack of Production Build
         if: ${{ inputs.profile == 'production' }}
-        uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           webhook: ${{ secrets.SLACK_CLIENT_ALERT_WEBHOOK }}
           webhook-type: incoming-webhook

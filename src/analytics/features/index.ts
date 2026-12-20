@@ -89,6 +89,22 @@ export function getFeatures() {
 
 export function getFeatureDescription(feature: Features, i18n: I18n) {
   switch (feature) {
+    case Features.AtmosphereScreenEnable:
+      return {
+        key: feature,
+        name: i18n._(
+          msg({
+            message: 'Atmosphere Screen',
+            comment: 'Name for a feature flag',
+          }),
+        ),
+        description: i18n._(
+          msg({
+            message: 'Explore apps and activity from across the Atmosphere.',
+            comment: 'Description of a feature flag (Atmosphere Screen)',
+          }),
+        ),
+      }
     case Features.PostFeedKnownLikersEnable:
       return {
         key: feature,
@@ -136,7 +152,8 @@ export function getFeatureDescription(feature: Features, i18n: I18n) {
         ),
         description: i18n._(
           msg({
-            message: 'See how often your posts were seen.',
+            message:
+              'See how often your posts were seen. No one else can see this number and it can be disabled from your content and media settings.',
             comment: 'Description of a feature flag (Post view counts)',
           }),
         ),
@@ -158,6 +175,25 @@ export function getFeatureDescription(feature: Features, i18n: I18n) {
               'Feeds and lists keep only nearby posts in the page, so performance stays steady however far you scroll.',
             comment:
               'Description of a feature flag (Feed rendering improvements)',
+          }),
+        ),
+      }
+    case Features.NativeMenusEnable:
+      // Web always renders `InlineMenu` as a dropdown
+      if (env.IS_WEB) return null
+      return {
+        key: feature,
+        name: i18n._(
+          msg({
+            message: 'Native menus',
+            comment: 'Name for a feature flag',
+          }),
+        ),
+        description: i18n._(
+          msg({
+            message:
+              'Some menus open as your phone’s own menus, right next to the button you tapped, instead of sliding up from the bottom of the screen.',
+            comment: 'Description of a feature flag (Native menus)',
           }),
         ),
       }

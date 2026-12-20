@@ -67,9 +67,17 @@ class NotificationService: UNNotificationServiceExtension {
       mutateWithGroupSubtitle(bestAttempt, userInfo: request.content.userInfo)
       mutateWithBadge(bestAttempt)
       contentHandler(bestAttempt)
+    } else if reason == "moderation-inbox" {
+      contentHandler(bestAttempt)
     } else {
       mutateWithBadge(bestAttempt)
-      contentHandler(bestAttempt)
+      if let imageUrl = request.content.userInfo["imageUrl"] as? String {
+        attachImage(from: imageUrl, to: bestAttempt) {
+          contentHandler(bestAttempt)
+        }
+      } else {
+        contentHandler(bestAttempt)
+      }
     }
   }
 
@@ -192,6 +200,49 @@ class NotificationService: UNNotificationServiceExtension {
 
     guard let data = imageData else { return nil }
     return INImage(imageData: data)
+  }
+
+  // MARK: Post Image
+
+  // Well under the extension's ~30s budget, so a slow CDN still leaves the
+  // notification to go out without the image rather than hit
+  // `serviceExtensionTimeWillExpire`.
+  func attachImage(
+    from urlString: String,
+    to content: UNMutableNotificationContent,
+    completion: @escaping () -> Void
+  ) {
+    guard let url = URL(string: urlString) else {
+      completion()
+      return
+    }
+
+    var request = URLRequest(url: url)
+    request.timeoutInterval = 10
+
+    URLSession.shared.downloadTask(with: request) { location, response, _ in
+      defer { completion() }
+      guard let location,
+        let httpResponse = response as? HTTPURLResponse,
+        httpResponse.statusCode == 200
+      else {
+        return
+      }
+
+      // The attachment infers its type from the file extension (the server
+      // sends a JPEG thumbnail URL), and iOS moves the file into its own
+      // store, so each image needs a unique path.
+      let file = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString)
+        .appendingPathExtension("jpg")
+      do {
+        try FileManager.default.moveItem(at: location, to: file)
+        let attachment = try UNNotificationAttachment(identifier: "image", url: file)
+        content.attachments = [attachment]
+      } catch {
+        try? FileManager.default.removeItem(at: file)
+      }
+    }.resume()
   }
 
   // MARK: Mutations
