@@ -126,7 +126,7 @@
     "@bsky.app/expo-bluesky-gif-view": "link:./modules/expo-bluesky-gif-view",
     "@bsky.app/expo-bluesky-image-compressor": "link:./modules/expo-bluesky-image-compressor",
     "@bsky.app/expo-bluesky-swiss-army": "link:./modules/expo-bluesky-swiss-army",
-    "@bsky.app/expo-dynamic-app-icon": "^1.8.5",
+    "@bsky.app/expo-dynamic-app-icon": "^2.0.0",
     "@bsky.app/expo-emoji-picker": "link:./modules/expo-emoji-picker",
     "@bsky.app/expo-guess-language": "^0.2.8",
     "@bsky.app/expo-image-crop-tool": "^0.5.1",
