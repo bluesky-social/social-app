@@ -3,10 +3,8 @@ const pkg = require('./package.json')
 const {getNativeQueries} = require('./src/components/ShareDialog/catalog.ts')
 
 /**
- * Adaptive icon layers for an alternate app icon. The full-bleed
- * `android_icon_<name>.png` (used for the in-app preview) was split into these
- * layers, with the butterfly and its shadow in front so launchers can animate
- * it.
+ * Adaptive icon layers for an alternate app icon, with the butterfly and its
+ * shadow in front so launchers can animate it.
  *
  * @param {string} name
  * @param {{backgroundColor?: string, foreground?: string}} [options]

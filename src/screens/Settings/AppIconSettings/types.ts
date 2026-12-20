@@ -1,5 +1,3 @@
-import {type ImageSource} from 'expo-image'
-
 /**
  * Must match the keys of the `@bsky.app/expo-dynamic-app-icon` plugin config
  * in app.config.js.
@@ -30,6 +28,4 @@ export type AppIconId = 'default_light' | AlternateAppIcon
 export type AppIconSet = {
   id: AppIconId
   name: string
-  iosImage: () => ImageSource
-  androidImage: () => ImageSource
 }
