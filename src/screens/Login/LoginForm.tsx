@@ -391,6 +391,10 @@ export const LoginForm = ({
                   // inputs are rendered fixes the autofill. when a handle is
                   // prefilled we focus the password field directly so the
                   // user can go straight to typing it -sfn
+                  // the form also mustn't be mid-way through a fade-in when
+                  // this fires, or autofill skips the password field again,
+                  // so don't wrap the login screen in an entering opacity
+                  // animation
                   if (initialHandle) {
                     passwordRef.current?.focus()
                   } else {
