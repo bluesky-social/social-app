@@ -137,6 +137,23 @@ describe('usePlanRunner', () => {
     initialSession.store.destroy()
   })
 
+  test('changing the alt-text preflight marks the result stale', async () => {
+    const plan = jest.fn<typeof planThread>(() => Promise.resolve(failedResult))
+    const session = makeSession('session-1', 'hello world')
+    const {result, rerender} = renderHook(
+      ({requireAltText}: {requireAltText: boolean}) =>
+        usePlanRunner({session, dependencies, requireAltText, __plan: plan}),
+      {initialProps: {requireAltText: false}},
+    )
+    await act(async () => {
+      await result.current.runPlan()
+    })
+    expect(result.current.isStale).toBe(false)
+    rerender({requireAltText: true})
+    expect(result.current.isStale).toBe(true)
+    session.store.destroy()
+  })
+
   test('a session change clears the previous result', async () => {
     const {result, rerender, initialSession} = setup()
     await act(async () => {

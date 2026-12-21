@@ -85,7 +85,7 @@ redesigned layout or its status indicators.
 | Static error hints per code, including `text-too-long`               | `PlanSection.tsx`, `messages.ts`                    | `-plan-error`                                                                          | unit             |
 | Stale marking after edits; cleared on reset, session, account change | `usePlanRunner.ts`                                  | `-plan-stale`                                                                          | unit             |
 | Empty-post confirmation re-plan                                      | `PlanSection.tsx`, `usePlanRunner.ts`               | `-plan-confirm-skip`                                                                   | unit             |
-| Required-alt-text preflight toggle                                   | `DebugComposer.tsx`, `PlanSection.tsx`              | none                                                                                   | none             |
+| Required-alt-text toggle; a change marks the plan stale              | `DebugComposer.tsx`, `usePlanRunner.ts`             | none                                                                                   | unit             |
 | Publish checkbox, publish lock (rejections unlock), retained plan, planned URIs | `DebugComposer.tsx`, `PlanSection.tsx`, `writer.ts` | `-publish-controls`, `-publish-enable`, `-publish-gates`, `-publish`, `-publish-status`, `-publish-uris` | unit |
 
 ## Diagnostics

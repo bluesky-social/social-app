@@ -23,13 +23,16 @@ export type PlanRunnerResult = {
   /** Full planned writes for inspection in the tester, never logged. */
   writes: ThreadPlan['writes'] | undefined
   skipEmptyPostsConfirmed: boolean
+  /** The alt-text preflight the plan ran with; a different one is stale. */
+  requireAltText: boolean
 }
 
 /**
  * Runs the no-write planner against the current session and keeps its result
  * honest: a result is cleared when the session changes, an in-flight plan for
  * an older session is discarded instead of populating a newer one, and edits
- * after capture mark the shown result as stale by snapshot identity.
+ * after capture mark the shown result as stale by snapshot identity, as does
+ * changing the alt-text preflight it ran with.
  */
 export function usePlanRunner({
   session,
@@ -75,6 +78,7 @@ export function usePlanRunner({
     const token = ++requestRef.current
     const sessionKey = session.key
     const snapshot = session.store.getState()
+    const planRequireAltText = requireAltTextRef.current
     setIsPlanning(true)
     try {
       const planned = await __plan({
@@ -89,7 +93,7 @@ export function usePlanRunner({
           session.store.reportError(event, cause)
         },
         preflight: {
-          requireAltText: requireAltTextRef.current,
+          requireAltText: planRequireAltText,
           skipEmptyPostsConfirmed,
         },
       })
@@ -102,6 +106,7 @@ export function usePlanRunner({
         plan: planned.ok ? planned : undefined,
         writes: planned.ok ? planned.writes : undefined,
         skipEmptyPostsConfirmed,
+        requireAltText: planRequireAltText,
       })
     } finally {
       if (token === requestRef.current) setIsPlanning(false)
@@ -116,7 +121,9 @@ export function usePlanRunner({
 
   const visibleResult = result?.sessionKey === session.key ? result : undefined
   const isStale =
-    visibleResult !== undefined && visibleResult.snapshot !== currentState
+    visibleResult !== undefined &&
+    (visibleResult.snapshot !== currentState ||
+      visibleResult.requireAltText !== requireAltText)
 
   return {
     isPlanning,

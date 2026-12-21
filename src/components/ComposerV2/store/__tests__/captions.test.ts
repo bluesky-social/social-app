@@ -288,6 +288,41 @@ describe('caption failures', () => {
   })
 })
 
+describe('a caption worker that throws synchronously', () => {
+  test('fails only its caption, starts the rest, and rethrows', () => {
+    const onError = jest.fn<ComposerOnError>()
+    const {store, manual, video} = setup({captions: [], onError})
+    const cause = new Error('worker startup')
+    const start = manual.workers.startCaptionUpload!
+    manual.workers.startCaptionUpload = options => {
+      if (options.caption.lang === german.lang) throw cause
+      return start(options)
+    }
+
+    expect(() =>
+      store.actions.setVideoCaptions(video().postId, video().item.id, [
+        german,
+        english,
+      ]),
+    ).toThrow(cause)
+    expect(video().item.captionUploads).toEqual([
+      {
+        ...german,
+        state: 'failed',
+        code: 'caption-failed',
+        retryable: false,
+      },
+      {...english, state: 'uploading'},
+    ])
+    expect(manual.captionUploads.map(upload => upload.caption)).toEqual([
+      english,
+    ])
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(onError.mock.calls[0][0].code).toBe('upload-start-failed')
+    store.destroy()
+  })
+})
+
 describe('setVideoCaptions', () => {
   test('identical captions change nothing', () => {
     const {store, manual, video} = setup()

@@ -585,13 +585,20 @@ export function createThreadStore({
     }
   }
 
-  /** All media replacements recompute selection capacity together. */
+  /**
+   * All media replacements recompute selection capacity together. Emptying
+   * the media slot also clears the post's self-labels, as the existing
+   * composer does: they describe media (or a link card), so they must not
+   * outlive it onto a text-only post.
+   */
   function replacePostMedia(
     post: types.ThreadPost,
     media: types.MediaAttachment | undefined,
   ): types.ThreadPost {
+    const emptied = !media && !!post.attachments.media
     return {
       ...post,
+      ...(emptied && post.labels.length > 0 ? {labels: []} : {}),
       attachments: {...post.attachments, media},
       ...computePostMediaSelectionsRemaining({media}),
     }
@@ -725,17 +732,64 @@ export function createThreadStore({
     /*
      * Marking them notified subscribers, which may have removed the video or
      * edited its captions, so start only captions still live and uploading.
+     * A worker that throws synchronously leaves no task behind, so its caption
+     * fails instead of claiming work that doesn't exist; the rest still start,
+     * and the first throw is rethrown like any eager worker's.
      */
+    let thrown: {cause: unknown} | undefined
     for (const caption of starting) {
       const live = findUploadableItem({postId, mediaId})
-      if (live?.kind !== 'video') return
+      if (live?.kind !== 'video') break
       const upload = findCaptionUpload({item: live, caption})
       const isCurrent = live.captions.some(current =>
         isCaptionUploadFor({upload: current, caption}),
       )
       if (!isCurrent || upload?.state !== 'uploading') continue
-      uploads.startCaption({postId, mediaId, caption})
+      try {
+        uploads.startCaption({postId, mediaId, caption})
+      } catch (cause) {
+        failCaptionStart({postId, mediaId, caption})
+        thrown ??= {cause}
+      }
     }
+    if (thrown) throw thrown.cause
+  }
+
+  /**
+   * A caption whose worker threw before starting: marks it failed if it is
+   * still marked uploading. `start-failed` already reported the cause.
+   */
+  function failCaptionStart({
+    postId,
+    mediaId,
+    caption,
+  }: {
+    postId: string
+    mediaId: string
+    caption: types.VideoCaption
+  }) {
+    updateMediaItem({
+      postId,
+      mediaId,
+      update: current => {
+        if (current.kind !== 'video') return null
+        const upload = findCaptionUpload({item: current, caption})
+        if (upload?.state !== 'uploading') return null
+        return {
+          ...current,
+          captionUploads: current.captionUploads.map(entry =>
+            entry === upload
+              ? {
+                  ...caption,
+                  state: 'failed' as const,
+                  code: 'caption-failed' as const,
+                  retryable: false,
+                }
+              : entry,
+          ),
+        }
+      },
+    })
   }
 
   /** Starts a new item's eager uploads: its file and, for a video, captions. */

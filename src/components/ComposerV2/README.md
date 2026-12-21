@@ -243,6 +243,11 @@ internals. Read the section for the area you are touching.
   example, never after `embedding-disabled` or `quote-author-blocked`, for a
   slot in any other state, or after `destroy`). A late result from a superseded
   attempt is dropped.
+- Emptying a post's media slot clears its self-labels, as the existing
+  composer does: removing the last image, video, or GIF, or clearing the slot
+  with `removeMediaAttachment` (a card included). Removing one image of several
+  keeps them. Labels describe media, so they never carry over to a text-only
+  post.
 - User edits dirty the content; initialization, worker progress, URI completion,
   and retries do not.
 - `internalActions.applyUploadStatus` and `applyUploadFailure` are test seams

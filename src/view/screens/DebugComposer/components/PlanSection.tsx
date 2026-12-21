@@ -342,7 +342,7 @@ export function PlanSection({
         </Button>
         {publishLocked && (
           <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
-            Locked until you leave this screen. Reset doesn’t unlock.
+            Locked until Reset, a scenario switch, or an account switch.
           </Text>
         )}
       </View>

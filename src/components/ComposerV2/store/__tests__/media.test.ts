@@ -506,6 +506,69 @@ describe('removeMedia', () => {
   })
 })
 
+describe('self-labels follow the media slot', () => {
+  test.each([imageInput, videoInput, gifInput])(
+    'removing the last $kind clears the labels',
+    input => {
+      const store = makeStore()
+      const root = rootId(store)
+      const {
+        addedMediaIds: [mediaId],
+      } = store.actions.addMedia(root, [input])!
+      store.actions.setPostLabels(root, ['graphic-media'])
+
+      store.actions.removeMedia(root, mediaId)
+      expect(store.getState().posts[root].labels).toEqual([])
+      store.destroy()
+    },
+  )
+
+  test('removing one of several images keeps the labels', () => {
+    const store = makeStore()
+    const root = rootId(store)
+    const {
+      addedMediaIds: [a],
+    } = store.actions.addMedia(root, [imageInput, imageInput])!
+    store.actions.setPostLabels(root, ['graphic-media'])
+
+    store.actions.removeMedia(root, a)
+    expect(store.getState().posts[root].labels).toEqual(['graphic-media'])
+    store.destroy()
+  })
+
+  test.each([
+    [
+      'selected media',
+      (store: ReturnType<typeof makeStore>, root: string) =>
+        store.actions.addMedia(root, [imageInput, imageInput]),
+    ],
+    [
+      'a link card',
+      (store: ReturnType<typeof makeStore>, root: string) =>
+        store.actions.addUri(root, 'https://example.com'),
+    ],
+  ])('clearing %s clears the labels', (_name, attach) => {
+    const store = makeStore()
+    const root = rootId(store)
+    attach(store, root)
+    store.actions.setPostLabels(root, ['porn'])
+
+    store.actions.removeMediaAttachment(root)
+    expect(store.getState().posts[root].labels).toEqual([])
+    store.destroy()
+  })
+
+  test('labels on a post without media are left alone', () => {
+    const store = makeStore()
+    const root = rootId(store)
+    store.actions.setPostLabels(root, ['nudity'])
+
+    store.actions.removeMediaAttachment(root)
+    expect(store.getState().posts[root].labels).toEqual(['nudity'])
+    store.destroy()
+  })
+})
+
 describe('retryMediaUpload', () => {
   test.each([imageInput, videoInput])(
     'does not restart pending, uploading, or uploaded $kind work',
