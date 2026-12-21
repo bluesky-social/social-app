@@ -1,8 +1,9 @@
 import {describe, expect, jest, test} from '@jest/globals'
-import {fireEvent, render, screen} from '@testing-library/react-native'
+import {act, fireEvent, render, screen} from '@testing-library/react-native'
 
 jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
-jest.mock('#/state/queries/post', () => ({useGetPost: () => jest.fn()}))
+const mockGetPost = jest.fn<(args: {uri: string}) => Promise<unknown>>()
+jest.mock('#/state/queries/post', () => ({useGetPost: () => mockGetPost}))
 jest.mock('#/components/Toast', () => ({show: jest.fn()}))
 /* Ships untransformed ESM that jest's transformIgnorePatterns excludes. */
 jest.mock('@bsky.app/react-native-uitextview', () => {
@@ -136,5 +137,76 @@ describe('tester dialogs under native portalling', () => {
      */
     expect(addUri).toHaveBeenCalledTimes(1)
     expect(addUri).toHaveBeenCalledWith('post-1', 'https://example.com')
+  })
+})
+
+describe('fetch & attach record', () => {
+  const A = 'at://did:plc:a/app.bsky.feed.post/a'
+  const B = 'at://did:plc:b/app.bsky.feed.post/b'
+
+  function postView(uri: string) {
+    return {uri, cid: `cid-${uri}`, author: {did: 'did:plc:x', viewer: {}}}
+  }
+
+  function deferredPost() {
+    let resolve!: (value: unknown) => void
+    const promise = new Promise<unknown>(res => {
+      resolve = res
+    })
+    return {promise, resolve}
+  }
+
+  function fetchRecord(uri: string) {
+    fireEvent.changeText(
+      screen.getByTestId('debugComposer-attach-url-input'),
+      uri,
+    )
+    fireEvent.press(screen.getByTestId('debugComposer-attach-url-fetch-record'))
+  }
+
+  function recordUri(store: ReturnType<typeof makeStore>) {
+    const record = store.getState().posts['post-1'].attachments.record
+    return record?.state === 'resolved' ? record.record.uri : undefined
+  }
+
+  test('an older fetch that lands last does not replace a newer one', async () => {
+    const store = makeStore()
+    const a = deferredPost()
+    const b = deferredPost()
+    mockGetPost.mockReturnValueOnce(a.promise).mockReturnValueOnce(b.promise)
+    render(
+      <Harness store={store}>
+        <AttachUrlDialogButton postId="post-1" index={0} />
+      </Harness>,
+    )
+    fetchRecord(A)
+    fetchRecord(B)
+    b.resolve(postView(B))
+    await act(() => b.promise)
+    expect(recordUri(store)).toBe(B)
+    a.resolve(postView(A))
+    await act(() => a.promise)
+    expect(recordUri(store)).toBe(B)
+  })
+
+  test('a fetch does not undo a record change made while it loads', async () => {
+    const store = makeStore()
+    const a = deferredPost()
+    mockGetPost.mockReturnValueOnce(a.promise)
+    render(
+      <Harness store={store}>
+        <AttachUrlDialogButton postId="post-1" index={0} />
+      </Harness>,
+    )
+    fetchRecord(A)
+    store.actions.setRecordAttachment('post-1', {
+      kind: 'post',
+      record: {uri: B, cid: 'cid-b'},
+      view: postView(B) as never,
+    })
+    store.actions.removeRecordAttachment('post-1')
+    a.resolve(postView(A))
+    await act(() => a.promise)
+    expect(store.getState().posts['post-1'].attachments.record).toBeUndefined()
   })
 })

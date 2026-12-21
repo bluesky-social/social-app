@@ -35,13 +35,27 @@ export type LinkResolution =
       cause: unknown
     }
 
-export type LinkResolver = {
+/** One resolution request; its identity is what makes it current or stale. */
+export type LinkRequest = {
   /**
-   * Resolve `uri` for `key`, superseding any earlier request for that key.
-   * Resolves to undefined when superseded, cancelled, or destroyed first.
+   * Settles with the classified result, or undefined when the request was
+   * superseded, cancelled, or destroyed before the network call settled.
    * Never rejects: synchronous throws and rejections become failures.
    */
-  resolve(args: {key: string; uri: string}): Promise<LinkResolution | undefined>
+  result: Promise<LinkResolution | undefined>
+  /**
+   * Whether this is still the live request for its key. A request stays live
+   * after it settles, until a newer request or a cancel for the same key
+   * replaces it, so callers check this when they apply the result: anything
+   * that ran in between (another request for the same URI, say) makes it
+   * stale.
+   */
+  isCurrent(): boolean
+}
+
+export type LinkResolver = {
+  /** Resolve `uri` for `key`, superseding any earlier request for that key. */
+  resolve(args: {key: string; uri: string}): LinkRequest
   /** Drop the in-flight request for `key`, if any. */
   cancel(args: {key: string}): void
   /** Drop everything; later resolve calls resolve to undefined. Idempotent. */
@@ -96,33 +110,42 @@ export function createLinkResolver({
   /** Override the network call; useful for deterministic tests. */
   resolve?: typeof resolveLink
 }): LinkResolver {
-  /** The live request token per key; a settled request must still own it. */
+  /**
+   * The live request token per key. A token is kept after its request
+   * settles and only replaced by a newer request or removed by a cancel.
+   */
   const current = new Map<string, object>()
   let destroyed = false
 
   return {
     resolve({key, uri}) {
-      if (destroyed) return Promise.resolve(undefined)
       const token = {}
+      const isCurrent = () => current.get(key) === token
+      if (destroyed) return {result: Promise.resolve(undefined), isCurrent}
       current.set(key, token)
 
-      const settle = (result: LinkResolution) => {
-        if (current.get(key) !== token) return undefined
-        current.delete(key)
-        return result
-      }
+      const settle = (result: LinkResolution) =>
+        isCurrent() ? result : undefined
       try {
-        return resolve(resolvers, uri).then(
-          link => settle(classifyResolvedLink({link})),
-          cause => settle(classifyFailure({cause})),
-        )
+        return {
+          result: resolve(resolvers, uri).then(
+            link => settle(classifyResolvedLink({link})),
+            cause => settle(classifyFailure({cause})),
+          ),
+          isCurrent,
+        }
       } catch (cause) {
         /*
          * A synchronous throw is treated like a rejection. Settle on a later
          * turn so the caller can still cancel or supersede after resolve()
          * returns.
          */
-        return Promise.resolve().then(() => settle(classifyFailure({cause})))
+        return {
+          result: Promise.resolve().then(() =>
+            settle(classifyFailure({cause})),
+          ),
+          isCurrent,
+        }
       }
     },
     cancel({key}) {

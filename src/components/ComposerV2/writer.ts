@@ -61,7 +61,7 @@ export async function writeThreadPlan({
       )
     }
 
-    const did = pdsClient.assertDid
+    const did = pdsClient.did
     if (!did) {
       throw new WritePreconditionError(
         'An authenticated PDS account is required',

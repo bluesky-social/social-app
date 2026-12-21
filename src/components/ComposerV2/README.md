@@ -305,14 +305,17 @@ a post holding only a lane is empty.
 URI resolution runs through a store-independent resolver
 ([store/linkResolver.ts](store/linkResolver.ts)) keyed per post and destination
 (record slot, media slot, or link lane), so replacing or removing one cancels
-only its own work. A superseded or
-cancelled request resolves to nothing, so a stale result can neither overwrite
-current data nor resurrect a removed attachment. The resolver also classifies
-failures (permanent `embedding-disabled` and `quote-author-blocked` versus
-retryable `unknown`); a synchronous resolver throw is treated like a rejection.
-Because the store's own cancellations never surface, an `AbortError` that does
-(a transport timeout) is an ordinary retryable `unknown` failure; it is just not
-reported.
+only its own work. A superseded or cancelled request resolves to nothing, and
+the store applies a result only while its request is still the live one for
+its destination, checked inside the mutation. Request identity, not the URI,
+decides: a newer request for the same URI that starts after the old one
+settles but before it applies still wins. So a stale result can neither
+overwrite current data nor resurrect a removed attachment. The resolver also
+classifies failures (permanent `embedding-disabled` and `quote-author-blocked`
+versus retryable `unknown`); a synchronous resolver throw is treated like a
+rejection. Because the store's own cancellations never surface, an
+`AbortError` that does (a transport timeout) is an ordinary retryable `unknown`
+failure; it is just not reported.
 
 `quote-author-blocked` applies to quoted posts only: the viewer blocks the
 author, is blocked by them, or blocks them through a list. Feeds, lists, and
@@ -674,7 +677,10 @@ invalid, surface the operation's failure rather than silently changing content.
 - Embeds: images for 1-4, gallery for 5-10, video with caption blobs,
   external/GIF/chat-invite cards, records, or record-with-media. Custom GIF alt
   text is preserved. Card/GIF thumbnail uploads are allowed during planning;
-  post and gate writes are not.
+  post and gate writes are not. The GIF is resolved again on every plan, so
+  its fresh thumbnail belongs to that plan and is released through
+  `releaseGifThumbnail` once its upload settles, success or failure. Card
+  thumbnails belong to the store and are never released by the planner.
 - A threadgate is emitted for the first planned post when allow rules are
   defined, including `[]`, and not when everyone may reply. Replies never get
   one, since a threadgate only applies to a thread's root post. A postgate is
@@ -688,11 +694,12 @@ invalid, surface the operation's failure rather than silently changing content.
   ([`summarizeThreadPlan.ts`](../../view/screens/DebugComposer/summarizeThreadPlan.ts)),
   not part of the planner.
 - The writer requires a successful plan, a matching authenticated DID/repo, and
-  `validate: true`. It sends one unchanged request and returns ordered URIs. A
-  4xx refusal other than 408/499 throws `WriteRejectedError` (nothing
-  committed, safe to retry). Any other failure after dispatch, including a
-  transport abort or a 408/499 timeout, rethrows the SDK error exactly and
-  requires reconciliation; there is no automatic retry.
+  `validate: true`; a signed-out client fails as `WritePreconditionError`.
+  It sends one unchanged request and returns ordered URIs. A 4xx refusal
+  other than 408/499 throws `WriteRejectedError` (nothing committed, safe to
+  retry). Any other failure after dispatch, including a transport abort or a
+  408/499 timeout, rethrows the SDK error exactly and requires
+  reconciliation; there is no automatic retry.
 - Publishing is always an explicit caller operation, never a side effect of
   editing, planning, or saving a draft.
 - Planner no-write tests run at the real dependency boundary, not against a mock

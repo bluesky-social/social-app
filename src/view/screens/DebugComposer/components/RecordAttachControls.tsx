@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useRef, useState} from 'react'
 import {View} from 'react-native'
 
 import {useGetPost} from '#/state/queries/post'
@@ -20,6 +20,10 @@ import {Text} from '#/components/Typography'
  * packs, external cards, chat invites). "Fetch & attach record" reads a real
  * post from the AppView and inserts it directly through setRecordAttachment,
  * exercising the direct-record path with genuine refs.
+ *
+ * Only the newest fetch for a post may land, and only while that post's
+ * record slot is unchanged since the fetch began, so a slow fetch never
+ * overwrites a newer fetch, attachment, or removal.
  */
 export function AttachUrlDialogButton({
   postId,
@@ -37,6 +41,8 @@ export function AttachUrlDialogButton({
    * the same pattern).
    */
   const store = useThreadStore()
+  /* Outlives the dialog content, which unmounts when the dialog closes. */
+  const latestFetch = useRef<object | undefined>(undefined)
   return (
     <>
       <Button
@@ -51,14 +57,20 @@ export function AttachUrlDialogButton({
       <Dialog.Outer control={control}>
         <Dialog.Handle />
         <ThreadStoreProvider store={store}>
-          <AttachUrlDialogInner postId={postId} />
+          <AttachUrlDialogInner postId={postId} latestFetch={latestFetch} />
         </ThreadStoreProvider>
       </Dialog.Outer>
     </>
   )
 }
 
-function AttachUrlDialogInner({postId}: {postId: string}) {
+function AttachUrlDialogInner({
+  postId,
+  latestFetch,
+}: {
+  postId: string
+  latestFetch: React.RefObject<object | undefined>
+}) {
   const t = useTheme()
   const control = Dialog.useDialogContext()
   const store = useThreadStore()
@@ -76,16 +88,29 @@ function AttachUrlDialogInner({postId}: {postId: string}) {
   const onFetchRecord = () => {
     if (!postReference) return
     control.close(() => {
+      const fetchToken = {}
+      latestFetch.current = fetchToken
+      /* Watch rather than compare, so a change undone meanwhile still counts. */
+      const getRecord = () => store.getState().posts[postId]?.attachments.record
+      const recordAtStart = getRecord()
+      let recordChanged = false
+      const unsubscribe = store.subscribe(() => {
+        if (getRecord() !== recordAtStart) recordChanged = true
+      })
       void (async () => {
         try {
           const post = await getPost({uri: postReference})
+          if (latestFetch.current !== fetchToken || recordChanged) return
           store.actions.setRecordAttachment(postId, {
             kind: 'post',
             record: {uri: post.uri, cid: post.cid},
             view: post,
           })
         } catch {
+          if (latestFetch.current !== fetchToken) return
           toast.show('Could not fetch that post.', {type: 'error'})
+        } finally {
+          unsubscribe()
         }
       })()
     })

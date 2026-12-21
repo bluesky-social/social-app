@@ -8,7 +8,7 @@ jest.mock('#/lib/api/resolve', () => ({
 }))
 
 import {TID} from '@atproto/common-web'
-import {type Client, getMain, XrpcResponseError} from '@atproto/lex'
+import {Client, getMain, XrpcResponseError} from '@atproto/lex'
 
 import {type LinkResolvers} from '#/lib/api/resolve'
 import {type ComposerOnError} from '#/components/ComposerV2/errors'
@@ -93,7 +93,7 @@ function mockPdsClient(
     Promise.resolve({}),
 ) {
   const call = jest.fn(implementation)
-  const pdsClient = {assertDid: did, call} as unknown as Client
+  const pdsClient = {did, call} as unknown as Client
   return {pdsClient, call}
 }
 
@@ -200,6 +200,16 @@ describe('thin writer', () => {
     await expect(
       writeThreadPlan({plan, pdsClient: missingClient.pdsClient}),
     ).rejects.toBeInstanceOf(WritePreconditionError)
+  })
+
+  test('a real signed-out client fails as a precondition without a request', async () => {
+    const {plan} = await makeFixture()
+    const fetchHandler = jest.fn<(...args: unknown[]) => Promise<Response>>()
+    const pdsClient = new Client(fetchHandler)
+    await expect(writeThreadPlan({plan, pdsClient})).rejects.toBeInstanceOf(
+      WritePreconditionError,
+    )
+    expect(fetchHandler).not.toHaveBeenCalled()
   })
 
   test.each([
@@ -343,20 +353,14 @@ describe('thin writer', () => {
 
   test('precondition reporting does not imply a dispatched write or replace the rejection', async () => {
     const {plan} = await makeFixture()
-    const error = new Error('SDK assertDid failed')
-    const call = jest.fn()
-    const pdsClient = {
-      get assertDid() {
-        throw error
-      },
-      call,
-    } as unknown as Client
+    const {pdsClient, call} = mockPdsClient('did:plc:other-account')
     const onError = jest.fn<ComposerOnError>(() => {
       throw new Error('listener')
     })
-    await expect(writeThreadPlan({plan, pdsClient, onError})).rejects.toBe(
-      error,
+    const error = await writeThreadPlan({plan, pdsClient, onError}).catch(
+      (cause: unknown) => cause,
     )
+    expect(error).toBeInstanceOf(WritePreconditionError)
     expect(onError).toHaveBeenCalledTimes(1)
     expect(onError).toHaveBeenCalledWith(
       {

@@ -46,7 +46,7 @@ redesigned layout or its status indicators.
 | Add, remove, reorder posts                    | `PostCard.tsx`, `DebugComposer.tsx`                  | `-add-post`, `-post-{postId}-remove`, `-post-{postId}-move-up`, `-post-{postId}-move-down` | unit, manual iOS       |
 | URL attachments (typed facets, attach dialog) | `PostCard.tsx`, `RecordAttachControls.tsx`           | `-post-{postId}-attach-url`, `-attach-url-input`, `-attach-url-resolve`                    | unit, manual web       |
 | Short link resolving (internal link lane)     | `AttachmentControls.tsx`, `PostCard.tsx`             | `-post-{postId}-pending-link`                                                              | unit                   |
-| Record attachment from a fetched post         | `RecordAttachControls.tsx`, `AttachmentControls.tsx` | `-attach-url-fetch-record`, `-post-{postId}-record`, `-post-{postId}-record-retry`         | none                   |
+| Record attachment from a fetched post         | `RecordAttachControls.tsx`, `AttachmentControls.tsx` | `-attach-url-fetch-record`, `-post-{postId}-record`, `-post-{postId}-record-retry`         | unit                   |
 | Remove record / media attachment              | `AttachmentControls.tsx`                             | `-post-{postId}-remove-record`, `-post-{postId}-remove-media`                              | unit                   |
 | Reply target display                          | `DebugComposer.tsx`                                  | `-reply-target`                                                                            | manual web             |
 

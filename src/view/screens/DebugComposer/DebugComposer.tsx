@@ -34,6 +34,7 @@ import {
 import {type ThreadPlan} from '#/components/ComposerV2/planner'
 import {hasRetryableCaptionFailure} from '#/components/ComposerV2/store/utils/captionUploads'
 import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
+import {releaseGifThumbnail} from '#/components/ComposerV2/store/utils/mediaRelease'
 import {
   WritePreconditionError,
   WriteRejectedError,
@@ -112,6 +113,7 @@ function DebugComposerSession({account}: {account: SessionAccount}) {
       did: account.did,
       appviewClient,
       resolveGif,
+      releaseGifThumbnail,
       uploadBlob: async ({path, mime}) =>
         (await uploadBlob(pdsClient, path, mime)).blob,
     },

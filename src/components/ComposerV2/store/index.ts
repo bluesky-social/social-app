@@ -17,6 +17,7 @@ import {
 } from '#/components/ComposerV2/errors'
 import {
   createLinkResolver,
+  type LinkRequest,
   type LinkResolution,
   type LinkResolutionFailureCode,
 } from '#/components/ComposerV2/store/linkResolver'
@@ -1069,7 +1070,7 @@ export function createThreadStore({
     const current = post?.attachments[slot]
     if (!post || current?.state !== 'failed' || !current.retryable) return
     const {uri} = current
-    const resolution = linkResolver.resolve({key: linkKey(postId, slot), uri})
+    const request = linkResolver.resolve({key: linkKey(postId, slot), uri})
     mutateState(s => {
       const currentPost = s.posts[postId]
       if (!currentPost) return null
@@ -1079,7 +1080,7 @@ export function createThreadStore({
           : replacePostMedia(currentPost, {state: 'pending', uri})
       return s
     })
-    applyResolution({postId, target: slot, uri, resolution})
+    applyResolution({postId, target: slot, uri, request})
   }
 
   /**
@@ -1096,7 +1097,7 @@ export function createThreadStore({
     }
     const post = state.posts[postId]
     if (!post || post.attachments[target]?.state === 'resolved') return
-    const resolution = linkResolver.resolve({key: linkKey(postId, target), uri})
+    const request = linkResolver.resolve({key: linkKey(postId, target), uri})
     mutateState(s => {
       const currentPost = s.posts[postId]
       if (
@@ -1116,7 +1117,7 @@ export function createThreadStore({
       s.isDirty = true
       return s
     })
-    applyResolution({postId, target, uri, resolution})
+    applyResolution({postId, target, uri, request})
   }
 
   /**
@@ -1134,7 +1135,7 @@ export function createThreadStore({
     ) {
       return
     }
-    const resolution = linkResolver.resolve({key: linkKey(postId, 'link'), uri})
+    const request = linkResolver.resolve({key: linkKey(postId, 'link'), uri})
     mutateState(s => {
       const currentPost = s.posts[postId]
       if (!currentPost) return null
@@ -1142,7 +1143,7 @@ export function createThreadStore({
       s.isDirty = true
       return s
     })
-    applyPendingLinkResolution({postId, uri, resolution})
+    applyPendingLinkResolution({postId, uri, request})
   }
 
   /**
@@ -1155,28 +1156,30 @@ export function createThreadStore({
    * dropped, since the lane is internal and has nothing to show. The lane
    * clears either way.
    *
-   * Like slot resolutions, the store re-checks that the lane still holds this
-   * URI before applying the result.
+   * Like slot resolutions, the result applies only while its request is still
+   * the lane's live request and the lane still holds this URI.
    */
   function applyPendingLinkResolution({
     postId,
     uri,
-    resolution,
+    request,
   }: {
     postId: string
     uri: string
-    resolution: Promise<LinkResolution | undefined>
+    request: LinkRequest
   }) {
     /* No lookup is in flight for an empty or failed slot, so none to cancel. */
     const canLand = (attachment: {state: string} | undefined) =>
       !attachment || attachment.state === 'failed'
 
-    void resolution.then(result => {
+    void request.result.then(result => {
       if (!result || destroyed) return
       let reportedFailure: Extract<LinkResolution, {ok: false}> | undefined
       mutateState(s => {
         const post = s.posts[postId]
-        if (!post || post.pendingLinkUri !== uri) return null
+        if (!post || !request.isCurrent() || post.pendingLinkUri !== uri) {
+          return null
+        }
         const {pendingLinkUri: _uri, ...withoutLink} = post
         let next: types.ThreadPost = withoutLink
         if (result.ok) {
@@ -1220,26 +1223,29 @@ export function createThreadStore({
    * and URI are closed over so a result can never be redirected into the
    * other attachment slot; a result for the other slot fails permanently.
    *
-   * The store also re-checks that the live slot is still pending for this
-   * request's URI. The resolver's promise settles one microtask before
-   * the store applies it, so a synchronous action in between (a subscriber
-   * removing or replacing the attachment) can change the slot after the
-   * resolver already vouched for the result.
+   * The resolver's promise settles a microtask before the store applies it,
+   * so anything that runs in between (a subscriber removing, replacing, or
+   * re-requesting the attachment, even with the same URI) can make the result
+   * stale after the resolver vouched for it. The result therefore applies,
+   * inside the mutation, only while its request is still the slot's live
+   * request and the slot is still pending for this URI.
    */
   function applyResolution({
     postId,
     target,
     uri,
-    resolution,
+    request,
   }: {
     postId: string
     target: AttachmentSlot
     uri: string
-    resolution: Promise<LinkResolution | undefined>
+    request: LinkRequest
   }) {
     const isStillPending = (post: types.ThreadPost | undefined) => {
       const live = post?.attachments[target]
-      return live?.state === 'pending' && live.uri === uri
+      return (
+        request.isCurrent() && live?.state === 'pending' && live.uri === uri
+      )
     }
 
     const applyFailed = (
@@ -1309,7 +1315,7 @@ export function createThreadStore({
       })
     }
 
-    void resolution.then(result => {
+    void request.result.then(result => {
       if (!result) return
       if (result.ok) applyResolved(result.link)
       else applyFailed(result)
@@ -1438,7 +1444,7 @@ export function createThreadStore({
             postId,
             target: slot,
             uri: attachment.uri,
-            resolution: linkResolver.resolve({
+            request: linkResolver.resolve({
               key: linkKey(postId, slot),
               uri: attachment.uri,
             }),
@@ -1449,7 +1455,7 @@ export function createThreadStore({
         applyPendingLinkResolution({
           postId,
           uri: post.pendingLinkUri,
-          resolution: linkResolver.resolve({
+          request: linkResolver.resolve({
             key: linkKey(postId, 'link'),
             uri: post.pendingLinkUri,
           }),

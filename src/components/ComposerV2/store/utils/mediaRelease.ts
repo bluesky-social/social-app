@@ -17,6 +17,14 @@ export function releaseCompressedVideo({uri}: {uri: string}) {
 }
 
 /**
+ * Native: the shared `resolveGif` writes a fresh thumbnail into the composer
+ * cache on every call, so the planner that requested it may delete it.
+ */
+export function releaseGifThumbnail({path}: {path: string}) {
+  safeDelete(path)
+}
+
+/**
  * Native: the metadata helper returns the source URI it was given, which the
  * caller owns, so there is nothing to release.
  */

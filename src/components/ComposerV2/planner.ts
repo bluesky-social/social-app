@@ -115,6 +115,14 @@ export type PlannerDependencies = {
   uploadBlob?: (input: {path: string; mime: string}) => Promise<BlobRef>
   /** Injectable GIF resolver keeps planner tests off the network. */
   resolveGif?: (gif: Gif) => Promise<Extract<ResolvedLink, {type: 'external'}>>
+  /**
+   * Frees the thumbnail `resolveGif` created. The planner resolves the GIF on
+   * every plan, so each thumbnail belongs to one planning call; it is released
+   * once its upload settles, success or failure. Pair it only with a resolver
+   * whose thumbnails are fresh per call (like the shared `resolveGif`), never
+   * one that returns caller-owned or cached files. Failures are ignored.
+   */
+  releaseGifThumbnail?: (thumb: {path: string}) => void
 }
 
 export type PlannedPost = {
@@ -884,7 +892,15 @@ async function buildMediaEmbed({
         cause,
       })
     }
-    const external = await externalRecord({link: resolved, ...context})
+    let external: $Typed<app.bsky.embed.external.Main>
+    try {
+      external = await externalRecord({link: resolved, ...context})
+    } finally {
+      releaseGifThumbnailQuietly({
+        resolved,
+        dependencies: context.dependencies,
+      })
+    }
     return {
       ...external,
       external: {
@@ -896,6 +912,23 @@ async function buildMediaEmbed({
     }
   }
   return externalRecord({link: media, ...context})
+}
+
+/** The thumbnail's only reader, its upload, has settled by the time this runs. */
+function releaseGifThumbnailQuietly({
+  resolved,
+  dependencies,
+}: {
+  resolved: Extract<ResolvedLink, {type: 'external'}>
+  dependencies: PlannerDependencies
+}) {
+  const path = resolved.thumb?.source.path
+  if (!path) return
+  try {
+    dependencies.releaseGifThumbnail?.({path})
+  } catch {
+    /* A leftover cache file is harmless; it must not fail the plan. */
+  }
 }
 
 type ImageData = {

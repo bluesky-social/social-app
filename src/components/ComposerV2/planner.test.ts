@@ -756,6 +756,76 @@ describe('no-write planner', () => {
     }
   })
 
+  test.each([
+    ['succeeds', true],
+    ['fails', false],
+  ])(
+    'releases only the GIF thumbnail it resolved once its upload %s',
+    async (_label, uploadSucceeds) => {
+      const events: string[] = []
+      const uploadBlob = jest.fn(({path}: {path: string; mime: string}) => {
+        events.push(`upload ${path}`)
+        return !uploadSucceeds && path === 'file:///gif-thumb.jpg'
+          ? Promise.reject(new Error('upload failed'))
+          : Promise.resolve(blob('image/jpeg'))
+      })
+      const releaseGifThumbnail = jest.fn(({path}: {path: string}) => {
+        events.push(`release ${path}`)
+      })
+      const resolveGif = () =>
+        Promise.resolve({
+          type: 'external' as const,
+          uri: 'https://example.com/gif',
+          title: 'GIF',
+          description: 'ALT: GIF',
+          thumb: {
+            alt: '',
+            source: {
+              id: 'thumb',
+              path: 'file:///gif-thumb.jpg',
+              width: 100,
+              height: 100,
+              mime: 'image/jpeg',
+            },
+          },
+        })
+      const state = snapshot({
+        posts: [
+          {
+            /* A card's thumbnail belongs to the store, not this plan. */
+            attachments: {
+              media: {
+                kind: 'external',
+                uri: 'https://example.com',
+                title: '',
+                description: '',
+                thumb: {
+                  source: {path: 'file:///card-thumb.jpg', mime: 'image/jpeg'},
+                } as never,
+              },
+            },
+          },
+          {
+            attachments: {
+              media: {kind: 'gif', item: {gif: {} as never, altText: 'wave'}},
+            },
+          },
+        ],
+      })
+      const result = await plan(state, {
+        uploadBlob,
+        resolveGif,
+        releaseGifThumbnail,
+      })
+      expect(result.ok).toBe(uploadSucceeds)
+      expect(events).toEqual([
+        'upload file:///card-thumb.jpg',
+        'upload file:///gif-thumb.jpg',
+        'release file:///gif-thumb.jpg',
+      ])
+    },
+  )
+
   test('rejects an entirely empty composition', async () => {
     const empty = await plan(snapshot({}))
     expect(empty).toEqual({

@@ -447,6 +447,38 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
     }
   })
 
+  test('a same-URI request made after the old one settles wins', async () => {
+    const first = deferred()
+    const second = deferred()
+    mockResolveLink
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+    const store = makeStore()
+    const root = rootId(store)
+    store.actions.addUri(root, uri)
+    /*
+     * Registered after the resolver's own handler, so this runs after the
+     * old request settles but before the store applies its result.
+     */
+    const reAdd = () => {
+      removeSlot(store, root, slot)
+      store.actions.addUri(root, uri)
+    }
+    void first.promise.then(reAdd, reAdd)
+    first.reject(new Error('old failure'))
+    await flushLinks()
+    expect(store.getState().posts[root].attachments[slot]).toEqual({
+      state: 'pending',
+      uri,
+    })
+    second.resolve(link)
+    await flushLinks()
+    expect(store.getState().posts[root].attachments[slot]).toMatchObject({
+      state: 'resolved',
+      kind: slot === 'record' ? link.kind : link.type,
+    })
+  })
+
   test('retryAttachment ignores a slot superseded by a newer candidate', async () => {
     mockResolveLink
       .mockRejectedValueOnce(new Error('network down'))
@@ -921,6 +953,31 @@ describe('short links', () => {
     await pending.promise
     await flushLinks()
     expect(store.getState()).toBe(before)
+  })
+
+  test('a same-URI short link added after the old one settles wins', async () => {
+    const first = deferred()
+    const second = deferred()
+    mockResolveLink
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+    const store = makeStore()
+    const root = rootId(store)
+    store.actions.addUri(root, SHORT_URL)
+    /* Runs between the old request settling and the store applying it. */
+    const reAdd = () => store.actions.addUri(root, SHORT_URL)
+    void first.promise.then(reAdd, reAdd)
+    first.reject(new Error('old failure'))
+    await flushLinks()
+    expect(store.getState().posts[root].pendingLinkUri).toBe(SHORT_URL)
+    second.resolve(feedLink)
+    await flushLinks()
+    const post = store.getState().posts[root]
+    expect(post.pendingLinkUri).toBeUndefined()
+    expect(post.attachments.record).toMatchObject({
+      state: 'resolved',
+      kind: 'feed',
+    })
   })
 
   test('resolves an initial pending link at construction', async () => {
