@@ -290,7 +290,7 @@ function TopicFeed({topic}: {topic: string}) {
                     a.leading_snug,
                     t.atoms.text_contrast_medium,
                   ]}>
-                  {l`Topics bring together posts about the same subject, so you can follow a conversation without following everyone in it. When you post here, your post is added to this topic and shows its name.`}
+                  {l`Topics bring together posts about the same subject, so you can follow a conversation without following everyone in it. When you post here, your post is added to this topic.`}
                 </Text>
               </View>
             </View>
