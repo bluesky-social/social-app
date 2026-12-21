@@ -332,15 +332,6 @@ async function buildPostRecords({
         postId,
       })
     }
-    /* An ambiguous link may still land in either slot. */
-    if (post.pendingLinkUri) {
-      throw failure({
-        code: 'attachment-not-ready',
-        message: 'A link is still resolving',
-        postIndex,
-        postId,
-      })
-    }
     const embed = await buildEmbed({
       media: post.attachments.media,
       record: post.attachments.record,
@@ -578,16 +569,16 @@ function preflightEntries({
 }
 
 /**
- * A post is empty when it has no trimmed text, no attachments (including a
- * link still resolving in the link lane), and no explicit tags: a post
- * carrying only tags has content and must not be silently discarded.
+ * A post is empty when it has no trimmed text, no attachments, and no explicit
+ * tags: a post carrying only tags has content and must not be silently
+ * discarded. The internal link lane is not content: planning ignores it, so a
+ * link still resolving is simply not attached.
  */
 function isEmptyThreadPost({post}: {post: ThreadPost}): boolean {
   return (
     post.text.trim().length === 0 &&
     !post.attachments.media &&
     !post.attachments.record &&
-    !post.pendingLinkUri &&
     post.tags.length === 0
   )
 }

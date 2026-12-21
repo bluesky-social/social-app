@@ -1092,18 +1092,17 @@ export function createThreadStore({
   }
 
   /**
-   * Land a link lane result as if its expanded URL had been added when the
-   * result arrived: a record goes to the record slot and a card to the media
-   * slot, unless that slot already holds a resolved attachment, in which case
-   * the result is dropped. A pending or failed candidate there is superseded
-   * and its lookup cancelled. Record-only failures (quoting disabled, blocked
-   * author) land in the record slot the same way; any other failure is
+   * Land a link lane result where its type belongs: a record goes to the
+   * record slot and a card to the media slot, but only if that slot is empty
+   * or failed. The lane yields to any candidate already there, pending or
+   * resolved, so an explicit or earlier attachment always wins and nothing
+   * is cancelled. Record-only failures (quoting disabled, blocked author)
+   * land in the record slot under the same rule; any other failure is
    * dropped, since the lane is internal and has nothing to show. The lane
    * clears either way.
    *
    * Like slot resolutions, the store re-checks that the lane still holds this
-   * URI, and cancels a superseded lookup before notifying subscribers, so a
-   * subscriber's new candidate is never cancelled by this landing.
+   * URI before applying the result.
    */
   function applyPendingLinkResolution({
     postId,
@@ -1114,9 +1113,12 @@ export function createThreadStore({
     uri: string
     resolution: Promise<LinkResolution | undefined>
   }) {
+    /* No lookup is in flight for an empty or failed slot, so none to cancel. */
+    const canLand = (attachment: {state: string} | undefined) =>
+      !attachment || attachment.state === 'failed'
+
     void resolution.then(result => {
       if (!result || destroyed) return
-      if (!result.ok && isComposerCancellation({cause: result.cause})) return
       let reportedFailure: Extract<LinkResolution, {ok: false}> | undefined
       mutateState(s => {
         const post = s.posts[postId]
@@ -1125,8 +1127,7 @@ export function createThreadStore({
         let next: types.ThreadPost = withoutLink
         if (result.ok) {
           const landed = resolvedLinkToAttachment({link: result.link})
-          if (post.attachments[landed.slot]?.state !== 'resolved') {
-            linkResolver.cancel({key: linkKey(postId, landed.slot)})
+          if (canLand(post.attachments[landed.slot])) {
             next =
               landed.slot === 'record'
                 ? replaceRecordAttachment(next, landed.attachment)
@@ -1134,9 +1135,8 @@ export function createThreadStore({
           }
         } else if (
           result.code !== 'unknown' &&
-          post.attachments.record?.state !== 'resolved'
+          canLand(post.attachments.record)
         ) {
-          linkResolver.cancel({key: linkKey(postId, 'record')})
           next = replaceRecordAttachment(next, {
             state: 'failed',
             uri,
@@ -1193,8 +1193,12 @@ export function createThreadStore({
       unexpected = false,
     ) => {
       if (destroyed) return
+      /*
+       * The resolver settles our own cancellations as undefined, so an
+       * AbortError here came from the transport (a timeout) and is an
+       * ordinary retryable failure. reportError keeps it quiet.
+       */
       const {code, retryable, cause} = failure
-      if (isComposerCancellation({cause})) return
       const failed = {
         state: 'failed' as const,
         uri,

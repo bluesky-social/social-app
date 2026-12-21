@@ -289,8 +289,9 @@ export type ThreadPost = {
   attachments: PostAttachments
   /**
    * Internal link lane: an ambiguous URL (a short link) still resolving. It
-   * reserves neither attachment slot; its result lands in whichever slot it
-   * belongs to, and the lane clears either way. Not a user-facing attachment.
+   * reserves neither attachment slot; its result lands in the slot it belongs
+   * to only if that slot is empty or failed, and the lane clears either way.
+   * Not a user-facing attachment, and ignored when planning.
    */
   pendingLinkUri?: string
   /** Derived from the media slot; record attachments never consume capacity. */

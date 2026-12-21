@@ -707,7 +707,7 @@ describe('short links', () => {
     expect(post.attachments.media).toBe(media)
   })
 
-  test('a card supersedes a pending media candidate, whose late result is dropped', async () => {
+  test('a card yields to a pending media candidate, which still lands', async () => {
     const pendingCard = deferred()
     mockResolveLink.mockImplementation((_resolvers, url) =>
       url === SHORT_URL ? Promise.resolve(externalLink) : pendingCard.promise,
@@ -717,15 +717,17 @@ describe('short links', () => {
     store.actions.addUri(root, INVITE_URL)
     store.actions.addUri(root, SHORT_URL)
     await flushLinks()
-    expect(store.getState().posts[root].attachments.media).toMatchObject({
-      state: 'resolved',
-      kind: 'external',
-    })
-    const before = store.getState()
+    let post = store.getState().posts[root]
+    expect(post.pendingLinkUri).toBeUndefined()
+    expect(post.attachments.media).toEqual({state: 'pending', uri: INVITE_URL})
     pendingCard.resolve(chatInviteLink)
     await pendingCard.promise
     await flushLinks()
-    expect(store.getState()).toBe(before)
+    post = store.getState().posts[root]
+    expect(post.attachments.media).toMatchObject({
+      state: 'resolved',
+      kind: 'chat-invite',
+    })
   })
 
   test('a record lands in an empty record slot', async () => {
@@ -747,7 +749,7 @@ describe('short links', () => {
     expect(post.imageSelectionsRemaining).toBe(10)
   })
 
-  test('a record supersedes a pending record candidate, whose late result is dropped', async () => {
+  test('a record yields to a pending record candidate, which still lands', async () => {
     const pendingPost = deferred()
     mockResolveLink.mockImplementation((_resolvers, url) =>
       url === SHORT_URL ? Promise.resolve(feedLink) : pendingPost.promise,
@@ -757,15 +759,35 @@ describe('short links', () => {
     store.actions.addUri(root, POST_URL)
     store.actions.addUri(root, SHORT_URL)
     await flushLinks()
-    expect(store.getState().posts[root].attachments).toMatchObject({
-      record: {state: 'resolved', kind: 'feed'},
-      media: undefined,
-    })
-    const before = store.getState()
+    let post = store.getState().posts[root]
+    expect(post.pendingLinkUri).toBeUndefined()
+    expect(post.attachments.record).toEqual({state: 'pending', uri: POST_URL})
     pendingPost.resolve(postLink)
     await pendingPost.promise
     await flushLinks()
-    expect(store.getState()).toBe(before)
+    post = store.getState().posts[root]
+    expect(post.attachments.record).toMatchObject({
+      state: 'resolved',
+      kind: 'post',
+    })
+  })
+
+  test('a record-only failure yields to a pending record candidate', async () => {
+    mockResolveLink.mockImplementation((_resolvers, url) =>
+      url === SHORT_URL
+        ? Promise.reject(new EmbeddingDisabledError())
+        : new Promise<ResolvedLink>(() => {}),
+    )
+    const onError = jest.fn()
+    const store = makeStore({onError})
+    const root = rootId(store)
+    store.actions.addUri(root, POST_URL)
+    store.actions.addUri(root, SHORT_URL)
+    await flushLinks()
+    const post = store.getState().posts[root]
+    expect(post.pendingLinkUri).toBeUndefined()
+    expect(post.attachments.record).toEqual({state: 'pending', uri: POST_URL})
+    expect(onError).not.toHaveBeenCalled()
   })
 
   test('a record supersedes a failed record candidate', async () => {
@@ -849,6 +871,17 @@ describe('short links', () => {
     expect(post.pendingLinkUri).toBeUndefined()
     expect(post.attachments).toEqual({record: undefined, media: undefined})
     expect(onError).not.toHaveBeenCalled()
+  })
+
+  test('a transport abort clears the lane like any unknown failure', async () => {
+    addShortLink({
+      result: Object.assign(new Error('timed out'), {name: 'AbortError'}),
+    })
+    const store = makeStore()
+    const root = rootId(store)
+    store.actions.addUri(root, SHORT_URL)
+    await flushLinks()
+    expect(store.getState().posts[root].pendingLinkUri).toBeUndefined()
   })
 
   test('a newer short link supersedes the lane', async () => {
@@ -936,6 +969,31 @@ describe('short links', () => {
       kind: 'post',
     })
   })
+})
+
+describe('transport aborts', () => {
+  test.each(['record', 'media'] as const)(
+    'fail the %s slot as retryable instead of leaving it pending',
+    async slot => {
+      mockResolveLink.mockRejectedValue(
+        Object.assign(new Error('timed out'), {name: 'AbortError'}),
+      )
+      const onError = jest.fn<ComposerOnError>()
+      const store = makeStore({onError})
+      const root = rootId(store)
+      const uri = slot === 'record' ? POST_URL : EXTERNAL_URL
+      store.actions.addUri(root, uri)
+      await flushLinks()
+      expect(store.getState().posts[root].attachments[slot]).toEqual({
+        state: 'failed',
+        uri,
+        code: 'unknown',
+        retryable: true,
+      })
+      /* Reporting stays quiet for AbortError. */
+      expect(onError).not.toHaveBeenCalled()
+    },
+  )
 })
 
 describe('direct record insertion', () => {

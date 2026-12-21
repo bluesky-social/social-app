@@ -278,12 +278,12 @@ An ambiguous URL, today a short link (`go.bsky.app`, including the outbound
 `redirect?u=` wrapper), can expand to either a record or a link card, so it
 reserves neither slot. It waits in the post's internal link lane
 (`pendingLinkUri`, at most one per post) while it resolves, and media can be
-added meanwhile. When the result arrives it lands as if its expanded URL had
-been added then:
+added meanwhile. The lane only fills gaps; it never displaces anything:
 
-- A record goes to the record slot, a card to the media slot, unless that slot
-  already holds a resolved attachment, in which case the result is dropped. A
-  pending or failed candidate there is superseded and its lookup cancelled.
+- A record goes to the record slot, a card to the media slot, but only if that
+  slot is empty or failed. A pending or resolved candidate there wins and the
+  result is dropped, so an explicit quote, a `quoteUri`, or a draft record URL
+  always beats a short link in the text. Nothing is cancelled.
 - A record-only failure (`embedding-disabled` or `quote-author-blocked`) lands
   in the record slot as a failed record under the same rule and is reported
   with `slot: 'record'`. Any other failure is dropped silently; the lane is not
@@ -293,9 +293,9 @@ been added then:
 A newer ambiguous URL supersedes the lane, and one added while both slots hold
 resolved attachments is ignored. Setting, adding, or removing attachments does
 not touch the lane, since its result may still land in the other slot. Removing
-the post or destroying the store cancels it. The planner refuses a post whose
-lane is still resolving with `attachment-not-ready`, and such a post is not
-empty.
+the post or destroying the store cancels it. The planner ignores the lane: a
+link still resolving is simply not attached, so it never blocks publishing, and
+a post holding only a lane is empty.
 
 URI resolution runs through a store-independent resolver
 ([store/linkResolver.ts](store/linkResolver.ts)) keyed per post and destination
@@ -305,6 +305,9 @@ cancelled request resolves to nothing, so a stale result can neither overwrite
 current data nor resurrect a removed attachment. The resolver also classifies
 failures (permanent `embedding-disabled` and `quote-author-blocked` versus
 retryable `unknown`); a synchronous resolver throw is treated like a rejection.
+Because the store's own cancellations never surface, an `AbortError` that does
+(a transport timeout) is an ordinary retryable `unknown` failure; it is just not
+reported.
 
 `quote-author-blocked` applies to quoted posts only: the viewer blocks the
 author, is blocked by them, or blocks them through a list. Feeds, lists, and
@@ -591,14 +594,15 @@ captions with a blank language or a repeated language (first wins) are dropped.
   rejected. A quote can coexist with images, video, or an external card.
 - A short link that wins the card suggestion goes to the link lane instead of
   the media slot. With explicit media, the first short link still goes to the
-  lane, since it can land as a record.
+  lane, since it can land as a record. With both slots already filled there is
+  no lane, since nothing could land.
 - Quote precedence is `quote` (a resolved view), then `quoteUri` (an
   AT-URI, converted to its bsky.app URL like the existing composer does,
   because the link resolver only reads app URLs; the store resolves it as an
   unresolved `{kind: 'uri'}` record), then a post URL detected in the text.
-  A `quoteUri` that can't be converted is dropped. A quote that cannot be
-  resolved stays in the record slot as an error card; it is not dropped with a
-  toast like the legacy composer did.
+  A `quoteUri` that isn't a post AT-URI with a record key is dropped. A quote
+  that cannot be resolved stays in the record slot as an error card; it is not
+  dropped with a toast like the legacy composer did.
 - Rejects an `editPost` intent with `unsupported-edit`, so an edit never
   silently becomes a new post. Editing lives in `src/features/editPost`, and
   the shell routes edit intents to its `EditPostComposer`.
@@ -628,7 +632,8 @@ captions with a blank language or a repeated language (first wins) are dropped.
   alt text, without turning arbitrary `.gif` URLs into provider GIFs. Other
   external URLs become record/media candidates by recognized URL kind, and a
   short link goes to the link lane. A short link can sit beside images or
-  video, but still conflicts with another card URL or a GIF.
+  video, but still conflicts with another card URL or a GIF. With both slots
+  already filled the short link is dropped, since nothing could land.
 - Classifies strong refs by AT-URI collection (post/feed/list/starter pack);
   known refs are not fetched again.
 - Throws `ComposerAdapterError` for missing loaded media, overflow, conflicting

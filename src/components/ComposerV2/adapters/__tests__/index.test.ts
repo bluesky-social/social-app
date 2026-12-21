@@ -59,7 +59,17 @@ function imageRef(path: string, alt = '') {
 
 afterEach(() => {
   jest.clearAllMocks()
+  /* clearAllMocks keeps implementations; don't leak a resolver into later tests. */
+  jest.mocked(resolveLink).mockReset()
 })
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>(res => {
+    resolve = res
+  })
+  return {promise, resolve}
+}
 
 describe('initialization reporting', () => {
   test('adapter validation remains a typed rejection even if the callback throws', async () => {
@@ -263,6 +273,19 @@ describe('composerOptsToInitialState', () => {
       uri: 'https://example.com',
     })
     expect(firstCardWins.posts?.[0].pendingLinkUri).toBeUndefined()
+
+    /* With both slots filled nothing could land, so there is no lane. */
+    const bothFilled = await composerOptsToInitialState({
+      composerOpts: {
+        text: `x ${shortUrl}`,
+        quote: {
+          ...postRef,
+          author: profile,
+        } as unknown as app.bsky.feed.defs.PostView,
+        imageUris: [{uri: 'file:///image.jpg', width: 1, height: 1}],
+      },
+    })
+    expect(bothFilled.posts?.[0].pendingLinkUri).toBeUndefined()
   })
 
   test('rejects conflicting and oversized explicit media', async () => {
@@ -340,6 +363,60 @@ describe('composerOptsToInitialState', () => {
       kind: 'uri',
       uri: 'https://bsky.app/profile/alice.test/post/detected',
     })
+
+    /* Only a post AT-URI with a record key converts. */
+    for (const malformed of [
+      'at://did:plc:example',
+      'at://did:plc:example/app.bsky.feed.post',
+      'at://did:plc:example/app.bsky.graph.list/123',
+    ]) {
+      const dropped = await composerOptsToInitialState({
+        composerOpts: {quoteUri: malformed},
+      })
+      expect(dropped.posts?.[0].attachments?.record).toBeUndefined()
+    }
+  })
+
+  test('a quoteUri wins over a short link in the text that resolves to a record first', async () => {
+    const shortUrl = 'https://go.bsky.app/abc123'
+    const quote = deferred<ResolvedLink>()
+    jest.mocked(resolveLink).mockImplementation((_resolvers, uri) =>
+      uri === shortUrl
+        ? Promise.resolve({
+            type: 'record',
+            kind: 'starter-pack',
+            record: {uri: 'at://did:plc:sp/app.bsky.graph.starterpack/1'},
+          } as unknown as ResolvedLink)
+        : quote.promise,
+    )
+    const store = createThreadStore({
+      defaultLanguages: [],
+      ...testUploadRuntime,
+      initialState: await composerOptsToInitialState({
+        composerOpts: {quoteUri: postRef.uri, text: `look ${shortUrl}`},
+      }),
+      resolvers: {} as never,
+      __createId: () => 'post-id',
+    })
+    await flush()
+    expect(store.getState().posts['post-id'].pendingLinkUri).toBeUndefined()
+    expect(store.getState().posts['post-id'].attachments.record).toMatchObject({
+      state: 'pending',
+    })
+
+    quote.resolve({
+      type: 'record',
+      kind: 'post',
+      record: postRef,
+      view: {...postRef, author: profile} as app.bsky.feed.defs.PostView,
+    } as ResolvedLink)
+    await flush()
+    expect(store.getState().posts['post-id'].attachments.record).toMatchObject({
+      state: 'resolved',
+      kind: 'post',
+      record: postRef,
+    })
+    store.destroy()
   })
 
   test('a quoteUri resolves through the link resolver into the quote slot', async () => {
@@ -822,6 +899,72 @@ describe('draftToInitialState', () => {
         loadedMedia: new Map(),
       }),
     ).rejects.toMatchObject({code: 'conflicting-attachments'})
+
+    /* With both slots filled nothing could land, so there is no lane. */
+    const bothFilled = await draftToInitialState({
+      draftId: 'draft-both-filled',
+      draft: {
+        posts: [
+          draftPost({
+            embedImages: [imageRef('image-1')],
+            embedRecords: [
+              {record: postRef as unknown as com.atproto.repo.strongRef.Main},
+            ],
+            embedExternals: [{uri: shortUrl}],
+          }),
+        ],
+      },
+      loadedMedia: new Map([['image-1', 'file:///image-1.jpg']]),
+    })
+    expect(bothFilled.posts?.[0].pendingLinkUri).toBeUndefined()
+  })
+
+  test('a draft record URL wins over a short link that resolves to a record first', async () => {
+    const shortUrl = 'https://go.bsky.app/abc123'
+    const feedUrl = 'https://bsky.app/profile/alice.test/feed/custom'
+    const feed = deferred<ResolvedLink>()
+    jest.mocked(resolveLink).mockImplementation((_resolvers, uri) =>
+      uri === shortUrl
+        ? Promise.resolve({
+            type: 'record',
+            kind: 'starter-pack',
+            record: {uri: 'at://did:plc:sp/app.bsky.graph.starterpack/1'},
+          } as unknown as ResolvedLink)
+        : feed.promise,
+    )
+    const store = createThreadStore({
+      defaultLanguages: [],
+      ...testUploadRuntime,
+      initialState: await draftToInitialState({
+        draftId: 'draft-record-and-short-link',
+        draft: {
+          posts: [
+            draftPost({embedExternals: [{uri: feedUrl}, {uri: shortUrl}]}),
+          ],
+        },
+        loadedMedia: new Map(),
+      }),
+      resolvers: {} as never,
+      __createId: () => 'post-id',
+    })
+    await flush()
+    expect(store.getState().posts['post-id'].pendingLinkUri).toBeUndefined()
+    expect(store.getState().posts['post-id'].attachments.record).toEqual({
+      state: 'pending',
+      uri: feedUrl,
+    })
+
+    feed.resolve({
+      type: 'record',
+      kind: 'feed',
+      record: {uri: 'at://did:plc:alice/app.bsky.feed.generator/custom'},
+    } as unknown as ResolvedLink)
+    await flush()
+    expect(store.getState().posts['post-id'].attachments.record).toMatchObject({
+      state: 'resolved',
+      kind: 'feed',
+    })
+    store.destroy()
   })
 
   test('surfaces missing media and unsupported content', async () => {

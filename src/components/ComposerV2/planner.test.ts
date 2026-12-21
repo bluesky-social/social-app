@@ -880,18 +880,19 @@ describe('no-write planner', () => {
     })
   })
 
-  test('a link still resolving in the link lane blocks the post it belongs to', async () => {
+  test('ignores the link lane: a link still resolving is not attached', async () => {
     const state = snapshot({
-      posts: [{text: 'first'}, {pendingLinkUri: 'https://go.bsky.app/abc123'}],
+      posts: [
+        {text: 'first', pendingLinkUri: 'https://go.bsky.app/abc123'},
+        {pendingLinkUri: 'https://go.bsky.app/def456'},
+      ],
     })
-    expect(await plan(state)).toEqual({
-      ok: false,
-      error: expect.objectContaining({
-        code: 'attachment-not-ready',
-        postIndex: 1,
-        postId: Object.keys(state.posts)[1],
-      }),
-    })
+    const result = await plan(state)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    /* A lane-only post has no content, so it is a trailing empty post. */
+    expect(result.posts.map(post => post.record.text)).toEqual(['first'])
+    expect(result.posts[0].record.embed).toBeUndefined()
   })
 
   test('refuses a blocked quote, which builds as a failed record slot', async () => {

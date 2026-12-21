@@ -2,7 +2,11 @@ import {AtUri} from '@atproto/syntax'
 import {RichText} from '@bsky/sdk/richtext'
 
 import {insertMentionAt} from '#/lib/strings/mention-manip'
-import {postUriToRelativePath, toBskyAppUrl} from '#/lib/strings/url-helpers'
+import {
+  parsePostAtUri,
+  postUriToRelativePath,
+  toBskyAppUrl,
+} from '#/lib/strings/url-helpers'
 import {type ComposerOpts} from '#/state/shell/composer'
 import {suggestLinkCardUri} from '#/view/com/composer/text-input/text-input-util'
 import {
@@ -186,13 +190,16 @@ function normalizeComposerOpts({
   /*
    * A short link waits in the link lane. With explicit media it can still
    * land as a record; a card result is then dropped, like any card that
-   * arrives after media.
+   * arrives after media. With both slots already filled nothing could land.
    */
-  const pendingLinkUri = explicitMedia
-    ? detected.linkUri
-    : cardIsAmbiguous
-      ? cardUri
-      : undefined
+  const pendingLinkUri =
+    record && media
+      ? undefined
+      : explicitMedia
+        ? detected.linkUri
+        : cardIsAmbiguous
+          ? cardUri
+          : undefined
 
   return {
     replyTo: opts.replyTo ? toReplyTarget({replyTo: opts.replyTo}) : undefined,
@@ -214,15 +221,16 @@ function normalizeComposerOpts({
 
 /**
  * An intent's `quoteUri` is an AT-URI, but the link resolver only understands
- * bsky.app URLs, so convert it the way the existing composer does. A URI that
- * can't be converted drops the quote.
+ * bsky.app URLs, so convert it the way the existing composer does. Anything
+ * other than a post AT-URI with a record key drops the quote.
  */
 function quoteUriToRecordInput({
   quoteUri,
 }: {
   quoteUri: string | undefined
 }): RecordAttachmentInput | undefined {
-  const path = quoteUri ? postUriToRelativePath(quoteUri) : undefined
+  const postUri = parsePostAtUri(quoteUri)
+  const path = postUri ? postUriToRelativePath(postUri) : undefined
   return path ? {kind: 'uri', uri: toBskyAppUrl(path)} : undefined
 }
 
@@ -424,7 +432,9 @@ function draftPostToInitialState({
     langs: [...langs],
     labels: draftLabels({post}),
     attachments: {record: normalizedRecord, media},
-    pendingLinkUri: externalLinkInputs[0]?.uri,
+    /* With both slots already filled nothing could land. */
+    pendingLinkUri:
+      normalizedRecord && media ? undefined : externalLinkInputs[0]?.uri,
   }
 }
 
