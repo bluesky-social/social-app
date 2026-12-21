@@ -3,6 +3,24 @@ const pkg = require('./package.json')
 const {getNativeQueries} = require('./src/components/ShareDialog/catalog.ts')
 
 /**
+ * Adaptive icon layers for an alternate app icon, with the butterfly and its
+ * shadow in front so launchers can animate it.
+ *
+ * @param {string} name
+ * @param {{backgroundColor?: string, foreground?: string}} [options]
+ */
+function androidAppIcon(name, {backgroundColor, foreground} = {}) {
+  const dir = './assets/app-icons'
+  return {
+    foregroundImage: `${dir}/android_icon_${foreground ?? `${name}_foreground`}.png`,
+    ...(backgroundColor
+      ? {backgroundColor}
+      : {backgroundImage: `${dir}/android_icon_${name}_background.png`}),
+    monochromeImage: `${dir}/android_icon_butterfly_white.png`,
+  }
+}
+
+/**
  * @param {import('@expo/config-types').ExpoConfig} _config
  * @returns {{ expo: import('@expo/config-types').ExpoConfig }}
  */
@@ -524,66 +542,66 @@ module.exports = function (_config) {
           '@bsky.app/expo-dynamic-app-icon',
           {
             /**
-             * Default set
+             * Default set. The light icon is the primary icon, so it isn't
+             * listed here.
              */
-            default_light: {
-              ios: './assets/app-icons/ios_icon_legacy_light.png',
-              android: './assets/app-icons/android_icon_legacy_light.png',
-              prerendered: true,
-            },
             default_dark: {
-              ios: './assets/app-icons/ios_icon_legacy_dark.png',
-              android: './assets/app-icons/android_icon_legacy_dark.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_legacy_dark.icon',
+              android: androidAppIcon('legacy_dark'),
             },
 
             /**
              * Bluesky+ core set
              */
             core_aurora: {
-              ios: './assets/app-icons/ios_icon_core_aurora.png',
-              android: './assets/app-icons/android_icon_core_aurora.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_core_aurora.icon',
+              android: androidAppIcon('core_aurora'),
             },
             core_bonfire: {
-              ios: './assets/app-icons/ios_icon_core_bonfire.png',
-              android: './assets/app-icons/android_icon_core_bonfire.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_core_bonfire.icon',
+              android: androidAppIcon('core_bonfire'),
             },
             core_sunrise: {
-              ios: './assets/app-icons/ios_icon_core_sunrise.png',
-              android: './assets/app-icons/android_icon_core_sunrise.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_core_sunrise.icon',
+              android: androidAppIcon('core_sunrise'),
             },
             core_sunset: {
-              ios: './assets/app-icons/ios_icon_core_sunset.png',
-              android: './assets/app-icons/android_icon_core_sunset.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_core_sunset.icon',
+              android: androidAppIcon('core_sunset'),
             },
             core_midnight: {
-              ios: './assets/app-icons/ios_icon_core_midnight.png',
-              android: './assets/app-icons/android_icon_core_midnight.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_core_midnight.icon',
+              android: androidAppIcon('core_midnight'),
             },
             core_flat_blue: {
-              ios: './assets/app-icons/ios_icon_core_flat_blue.png',
-              android: './assets/app-icons/android_icon_core_flat_blue.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_core_flat_blue.icon',
+              android: androidAppIcon('core_flat_blue', {
+                backgroundColor: '#1185FE',
+                foreground: 'butterfly_white',
+              }),
             },
             core_flat_white: {
-              ios: './assets/app-icons/ios_icon_core_flat_white.png',
-              android: './assets/app-icons/android_icon_core_flat_white.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_core_flat_white.icon',
+              android: androidAppIcon('core_flat_white', {
+                backgroundColor: '#FFFFFF',
+              }),
             },
             core_flat_black: {
-              ios: './assets/app-icons/ios_icon_core_flat_black.png',
-              android: './assets/app-icons/android_icon_core_flat_black.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_core_flat_black.icon',
+              android: androidAppIcon('core_flat_black', {
+                backgroundColor: '#000000',
+                foreground: 'butterfly_white',
+              }),
             },
             core_classic: {
-              ios: './assets/app-icons/ios_icon_core_classic.png',
-              android: './assets/app-icons/android_icon_core_classic.png',
-              prerendered: true,
+              ios: './assets/app-icons/ios_icon_core_classic.icon',
+              // No butterfly, so nothing in front and no themed icon.
+              android: {
+                foregroundImage:
+                  './assets/app-icons/android_icon_transparent.png',
+                backgroundImage:
+                  './assets/app-icons/android_icon_core_classic_background.png',
+              },
             },
           },
         ],

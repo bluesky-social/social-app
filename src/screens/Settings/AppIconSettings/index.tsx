@@ -1,59 +1,38 @@
-import {useState} from 'react'
-import {Alert, View} from 'react-native'
-import * as DynamicAppIcon from '@bsky.app/expo-dynamic-app-icon'
-import {msg} from '@lingui/core/macro'
-import {useLingui} from '@lingui/react'
-import {Trans} from '@lingui/react/macro'
+import {View} from 'react-native'
+import {Trans, useLingui} from '@lingui/react/macro'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
-import {PressableScale} from '#/lib/custom-animations/PressableScale'
 import {type CommonNavigatorParams} from '#/lib/routes/types'
+import {logger} from '#/logger'
 import {AppIconImage} from '#/screens/Settings/AppIconSettings/AppIconImage'
-import {type AppIconSet} from '#/screens/Settings/AppIconSettings/types'
+import {
+  type AppIconId,
+  type AppIconSet,
+} from '#/screens/Settings/AppIconSettings/types'
 import {useAppIconSets} from '#/screens/Settings/AppIconSettings/useAppIconSets'
+import {
+  setAppIcon,
+  useCurrentAppIconId,
+} from '#/screens/Settings/AppIconSettings/useCurrentAppIcon'
 import {atoms as a, useTheme} from '#/alf'
 import * as Toggle from '#/components/forms/Toggle'
 import * as Layout from '#/components/Layout'
+import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
-import {IS_ANDROID, IS_INTERNAL} from '#/env'
+import {IS_INTERNAL} from '#/env'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'AppIconSettings'>
 export function AppIconSettingsScreen({}: Props) {
   const t = useTheme()
-  const {_} = useLingui()
+  const {t: l} = useLingui()
   const sets = useAppIconSets()
-  const [currentAppIcon, setCurrentAppIcon] = useState(() =>
-    getAppIconName(DynamicAppIcon.getAppIcon()),
-  )
+  const currentAppIcon = useCurrentAppIconId()
 
-  const onSetAppIcon = (icon: DynamicAppIcon.IconName) => {
-    if (IS_ANDROID) {
-      const next =
-        sets.defaults.find(i => i.id === icon) ??
-        sets.core.find(i => i.id === icon)
-      Alert.alert(
-        next
-          ? _(msg`Change app icon to "${next.name}"`)
-          : _(msg`Change app icon`),
-        // unfortunately necessary -sfn
-        _(msg`The app will be restarted`),
-        [
-          {
-            text: _(msg`Cancel`),
-            style: 'cancel',
-          },
-          {
-            text: _(msg`OK`),
-            onPress: () => {
-              setCurrentAppIcon(setAppIcon(icon))
-            },
-            style: 'default',
-          },
-        ],
-      )
-    } else {
-      setCurrentAppIcon(setAppIcon(icon))
-    }
+  const onSetAppIcon = (icon: AppIconId) => {
+    setAppIcon(icon).catch(error => {
+      logger.error('Failed to set app icon', {safeMessage: error})
+      Toast.show(l`Couldn’t change the app icon`, {type: 'error'})
+    })
   }
 
   return (
@@ -70,7 +49,7 @@ export function AppIconSettingsScreen({}: Props) {
 
       <Layout.Content contentContainerStyle={[a.p_lg]}>
         <Group
-          label={_(msg`Default icons`)}
+          label={l`Default icons`}
           value={currentAppIcon}
           onChange={onSetAppIcon}>
           {sets.defaults.map((icon, i) => (
@@ -78,7 +57,7 @@ export function AppIconSettingsScreen({}: Props) {
               key={icon.id}
               icon={icon}
               isEnd={i === sets.defaults.length - 1}>
-              <AppIcon icon={icon} key={icon.id} size={40} />
+              <AppIconImage icon={icon} size={40} />
               <RowText>{icon.name}</RowText>
             </Row>
           ))}
@@ -97,7 +76,7 @@ export function AppIconSettingsScreen({}: Props) {
               <Trans>Bluesky+</Trans>
             </Text>
             <Group
-              label={_(msg`Bluesky+ icons`)}
+              label={l`Bluesky+ icons`}
               value={currentAppIcon}
               onChange={onSetAppIcon}>
               {sets.core.map((icon, i) => (
@@ -105,7 +84,7 @@ export function AppIconSettingsScreen({}: Props) {
                   key={icon.id}
                   icon={icon}
                   isEnd={i === sets.core.length - 1}>
-                  <AppIcon icon={icon} key={icon.id} size={40} />
+                  <AppIconImage icon={icon} size={40} />
                   <RowText>{icon.name}</RowText>
                 </Row>
               ))}
@@ -117,22 +96,6 @@ export function AppIconSettingsScreen({}: Props) {
   )
 }
 
-function setAppIcon(icon: DynamicAppIcon.IconName) {
-  if (icon === 'default_light') {
-    return getAppIconName(DynamicAppIcon.setAppIcon(null))
-  } else {
-    return getAppIconName(DynamicAppIcon.setAppIcon(icon))
-  }
-}
-
-function getAppIconName(icon: string | false): DynamicAppIcon.IconName {
-  if (!icon || icon === 'DEFAULT') {
-    return 'default_light'
-  } else {
-    return icon
-  }
-}
-
 function Group({
   children,
   label,
@@ -141,8 +104,8 @@ function Group({
 }: {
   children: React.ReactNode
   label: string
-  value: DynamicAppIcon.IconName
-  onChange: (value: DynamicAppIcon.IconName) => void
+  value: AppIconId
+  onChange: (value: AppIconId) => void
 }) {
   return (
     <Toggle.Group
@@ -151,7 +114,7 @@ function Group({
       values={[value]}
       maxSelections={1}
       onChange={vals => {
-        if (vals[0]) onChange(vals[0])
+        if (vals[0]) onChange(vals[0] as AppIconId)
       }}>
       <View style={[a.flex_1, a.rounded_md, a.overflow_hidden]}>
         {children}
@@ -170,10 +133,10 @@ function Row({
   isEnd: boolean
 }) {
   const t = useTheme()
-  const {_} = useLingui()
+  const {t: l} = useLingui()
 
   return (
-    <Toggle.Item label={_(msg`Set app icon to ${icon.name}`)} name={icon.id}>
+    <Toggle.Item label={l`Set app icon to ${icon.name}`} name={icon.id}>
       {({hovered, pressed}) => (
         <View
           style={[
@@ -204,44 +167,8 @@ function RowText({children}: {children: React.ReactNode}) {
         a.font_semi_bold,
         a.flex_1,
         t.atoms.text_contrast_medium,
-      ]}
-      emoji>
+      ]}>
       {children}
     </Text>
-  )
-}
-
-function AppIcon({icon, size = 50}: {icon: AppIconSet; size: number}) {
-  const {_} = useLingui()
-  return (
-    <PressableScale
-      accessibilityLabel={icon.name}
-      accessibilityHint={_(msg`Changes app icon`)}
-      targetScale={0.95}
-      onPress={() => {
-        if (IS_ANDROID) {
-          Alert.alert(
-            _(msg`Change app icon to "${icon.name}"`),
-            _(msg`The app will be restarted`),
-            [
-              {
-                text: _(msg`Cancel`),
-                style: 'cancel',
-              },
-              {
-                text: _(msg`OK`),
-                onPress: () => {
-                  DynamicAppIcon.setAppIcon(icon.id)
-                },
-                style: 'default',
-              },
-            ],
-          )
-        } else {
-          DynamicAppIcon.setAppIcon(icon.id)
-        }
-      }}>
-      <AppIconImage icon={icon} size={size} />
-    </PressableScale>
   )
 }
