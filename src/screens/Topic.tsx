@@ -26,7 +26,7 @@ export default function TopicScreen({
     return enforceLen(decodeURIComponent(topic), 24, true, 'middle')
   }, [topic])
 
-  const onShareKeywordSearch = useCallback(() => {
+  const onShare = useCallback(() => {
     const url = new URL('https://bsky.app')
     url.pathname = `/topic/${topic}`
     void shareUrl(url.toString())
@@ -81,7 +81,7 @@ export default function TopicScreen({
                   variant="ghost"
                   color="primary"
                   shape="round"
-                  onPress={onShareKeywordSearch}
+                  onPress={onShare}
                   hitSlop={HITSLOP_10}
                   style={[{right: -3}]}>
                   <ButtonIcon icon={ShareIcon} size="md" />
