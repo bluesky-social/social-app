@@ -189,7 +189,7 @@ it('shows suggestions in a scrollable gallery on desktop', () => {
 
   const [gallery] = findByRoleDescription('carousel')
   expect(gallery).toHaveProp('aria-label', 'Suggested for you')
-  // Six profiles plus the "See more" card, instead of the old three-card grid.
+  // Six profiles plus the "See more" card.
   const slides = findByRoleDescription('slide')
   expect(slides).toHaveLength(7)
   expect(slides[0]).toHaveProp('aria-label', 'user0.test')
