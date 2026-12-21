@@ -1,16 +1,3 @@
-diff --git a/build/src/prebuild/setupSwiftPM.js b/build/src/prebuild/setupSwiftPM.js
-index 5f771f6952d327b6afa7012b0960d26919547cc0..aae5b76ae64bc689d383b71344d7ce1dccd7c727 100644
---- a/build/src/prebuild/setupSwiftPM.js
-+++ b/build/src/prebuild/setupSwiftPM.js
-@@ -172,6 +172,8 @@ async function setupSwiftPMAsync(projectRoot, { install }) {
-             'add',
-             '--deintegrate'
-         ],
-+        '--product-name',
-+        _configplugins().IOSConfig.XcodeUtils.getProjectName(projectRoot),
-         '--yes',
-         '--config-command',
-         AUTOLINKING_CONFIG_COMMAND
 diff --git a/build/src/start/server/serverLogLikeMetro.js b/build/src/start/server/serverLogLikeMetro.js
 index f02ca7cbe25690b521f27a3c8fa3371e14165b73..f88994b3fb3be731db01d5bad699012cf477b03f 100644
 --- a/build/src/start/server/serverLogLikeMetro.js
