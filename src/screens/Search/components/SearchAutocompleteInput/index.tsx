@@ -1,14 +1,13 @@
 import {useRef, useState} from 'react'
 import {type TextInput, View} from 'react-native'
 import {useSift} from '@bsky.app/sift'
+import {useNavigation} from '@react-navigation/native'
 
 import {mergeRefs} from '#/lib/merge-refs'
+import {type NavigationProp} from '#/lib/routes/types'
 import {atoms as a} from '#/alf'
-import {
-  Autocomplete,
-  type AutocompleteItem,
-  useAutocomplete,
-} from '#/components/Autocomplete'
+import {Autocomplete, type AutocompleteItem} from '#/components/Autocomplete'
+import {useSearchAutocomplete} from '#/components/Autocomplete/useTopicAutocomplete'
 import {SearchInput} from '#/components/forms/SearchInput'
 import {type SearchAutocompleteInputProps} from './shared'
 
@@ -29,6 +28,7 @@ export function SearchAutocompleteInput({
   ref,
   ...rest
 }: SearchAutocompleteInputProps) {
+  const navigation = useNavigation<NavigationProp>()
   const [focused, setFocused] = useState(false)
   /*
    * Sift dismisses on Escape without blurring the input, so `focused` stays
@@ -46,14 +46,8 @@ export function SearchAutocompleteInput({
 
   const active = focused && !dismissed
 
-  const {items} = useAutocomplete({
-    type: 'profile',
-    // The dropdown only shows while active, so don't fetch otherwise. This
-    // avoids a typeahead request on mount when arriving with text already
-    // present (e.g. /search?q=foo).
-    query: active ? value : '',
-    showSearchFallback: true,
-  })
+  // Avoid fetching on mount when arriving with text already present.
+  const items = useSearchAutocomplete(active && !fixedParams ? value : '')
 
   const showDropdown =
     active && !fixedParams && value.length > 0 && items.length > 0
@@ -64,6 +58,8 @@ export function SearchAutocompleteInput({
       onSelectProfile?.(item.profile, position)
     } else if (item.type === 'search') {
       onSelectSearch?.(item.value)
+    } else if (item.type === 'topic') {
+      navigation.navigate('TopicFeed', {value: item.value})
     }
     inputRef.current?.blur()
   }

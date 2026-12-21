@@ -35,8 +35,9 @@ import {
 } from '#/components/icons/Arrow'
 import {EditBig_Stroke2_Corner2_Rounded as EditIcon} from '#/components/icons/EditBig'
 import {TinyChevronBottom_Stroke2_Corner0_Rounded as SortChevronIcon} from '#/components/icons/TinyChevronBottom'
+import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
+import * as InlineMenu from '#/components/InlineMenu'
 import * as Layout from '#/components/Layout'
-import * as Menu from '#/components/Menu'
 import {TopicPostList} from '#/components/Post/TopicPostList'
 import {Pressable} from '#/components/Pressable'
 import {H2, Text} from '#/components/Typography'
@@ -48,7 +49,7 @@ export default function TopicFeedScreen({
 }: NativeStackScreenProps<CommonNavigatorParams, 'TopicFeed'>) {
   const {t: l} = useLingui()
   const ax = useAnalytics()
-  const topic = route.params?.topic
+  const topic = route.params?.value
 
   if (!ax.features.enabled(Features.TopicsEnable)) {
     return <NotFoundScreen />
@@ -73,7 +74,13 @@ export default function TopicFeedScreen({
   )
 }
 
-function TopicFeed({topic}: {topic: string}) {
+function TopicFeed({
+  topic,
+  trending = false,
+}: {
+  topic: string
+  trending?: boolean
+}) {
   const {t: l, i18n} = useLingui()
   const t = useTheme()
   const {currentAccount} = useSession()
@@ -117,11 +124,29 @@ function TopicFeed({topic}: {topic: string}) {
             <Pressable
               testID="topicAboutButton"
               accessibilityRole="button"
-              accessibilityLabel={l`About ${topic}`}
+              accessibilityLabel={
+                trending ? l`About trending topic ${topic}` : l`About ${topic}`
+              }
               accessibilityHint={l`Explains what topic feeds are`}
-              style={[a.self_start, a.max_w_full]}
+              style={[
+                a.self_start,
+                a.max_w_full,
+                a.flex_row,
+                a.align_center,
+                a.gap_2xs,
+              ]}
               onPress={() => aboutControl.open()}>
-              <Layout.Header.TitleText>{topic}</Layout.Header.TitleText>
+              {trending && (
+                <TrendingIcon
+                  aria-hidden
+                  size="sm"
+                  fill={t.palette.primary_500}
+                  style={a.flex_shrink_0}
+                />
+              )}
+              <Layout.Header.TitleText style={a.flex_shrink}>
+                {topic}
+              </Layout.Header.TitleText>
             </Pressable>
             {recentCount !== undefined && recentCount > 0 ? (
               <Layout.Header.SubtitleText>
@@ -152,8 +177,8 @@ function TopicFeed({topic}: {topic: string}) {
             </Button>
           </Layout.Header.Slot>
           <View style={a.z_50}>
-            <Menu.Root>
-              <Menu.Trigger label={sortButtonLabel}>
+            <InlineMenu.Root>
+              <InlineMenu.Trigger label={sortButtonLabel}>
                 {({props, control}) => (
                   <Button
                     testID="topicSortButton"
@@ -171,26 +196,24 @@ function TopicFeed({topic}: {topic: string}) {
                     />
                   </Button>
                 )}
-              </Menu.Trigger>
-              <Menu.Outer>
-                <Menu.Group>
-                  <Menu.Item
-                    label={topLabel}
-                    accessibilityState={{selected: sort === 'top'}}
-                    onPress={() => setSort('top')}>
-                    <Menu.ItemText>{topLabel}</Menu.ItemText>
-                    <Menu.ItemRadio selected={sort === 'top'} />
-                  </Menu.Item>
-                  <Menu.Item
-                    label={latestLabel}
-                    accessibilityState={{selected: sort === 'latest'}}
-                    onPress={() => setSort('latest')}>
-                    <Menu.ItemText>{latestLabel}</Menu.ItemText>
-                    <Menu.ItemRadio selected={sort === 'latest'} />
-                  </Menu.Item>
-                </Menu.Group>
-              </Menu.Outer>
-            </Menu.Root>
+              </InlineMenu.Trigger>
+              <InlineMenu.Outer>
+                <InlineMenu.Item
+                  label={topLabel}
+                  accessibilityState={{selected: sort === 'top'}}
+                  onPress={() => setSort('top')}>
+                  <InlineMenu.ItemText>{topLabel}</InlineMenu.ItemText>
+                  <InlineMenu.ItemRadio selected={sort === 'top'} />
+                </InlineMenu.Item>
+                <InlineMenu.Item
+                  label={latestLabel}
+                  accessibilityState={{selected: sort === 'latest'}}
+                  onPress={() => setSort('latest')}>
+                  <InlineMenu.ItemText>{latestLabel}</InlineMenu.ItemText>
+                  <InlineMenu.ItemRadio selected={sort === 'latest'} />
+                </InlineMenu.Item>
+              </InlineMenu.Outer>
+            </InlineMenu.Root>
           </View>
         </Layout.Header.Outer>
         {currentAccount && (
@@ -265,35 +288,32 @@ function TopicFeed({topic}: {topic: string}) {
               ]}>
               {topic}
             </H2>
-            <View style={[a.flex_row, a.gap_md]}>
-              <View
-                style={[
-                  a.align_center,
-                  a.justify_center,
-                  a.rounded_full,
-                  t.atoms.bg_contrast_50,
-                  {width: 36, height: 36},
-                ]}>
+            <AboutTopicRow
+              icon={
                 <ArrowCornerIcon
                   aria-hidden
                   width={18}
                   fill={t.atoms.text.color}
                 />
-              </View>
-              <View style={[a.flex_1, a.gap_2xs]}>
-                <Text style={[a.text_md, a.font_semi_bold, a.leading_snug]}>
-                  {l`This is a topic feed`}
-                </Text>
-                <Text
-                  style={[
-                    a.text_sm,
-                    a.leading_snug,
-                    t.atoms.text_contrast_medium,
-                  ]}>
-                  {l`Topics bring together posts about the same subject, so you can follow a conversation without following everyone in it. When you post here, your post is added to this topic.`}
-                </Text>
-              </View>
-            </View>
+              }
+              iconBackground={t.atoms.bg_contrast_50.backgroundColor}
+              title={l`This is a topic feed`}
+              description={l`Topics bring together posts about the same subject, so you can follow a conversation without following everyone in it. When you post here, your post is added to this topic.`}
+            />
+            {trending && (
+              <AboutTopicRow
+                icon={
+                  <TrendingIcon
+                    aria-hidden
+                    width={18}
+                    fill={t.palette.primary_500}
+                  />
+                }
+                iconBackground={t.palette.primary_50}
+                title={l`It’s trending`}
+                description={l`Lots of people are posting about this topic right now. Trending topics change throughout the day as conversations pick up and slow down.`}
+              />
+            )}
             <Button
               label={l`Got it`}
               size="large"
@@ -306,5 +326,40 @@ function TopicFeed({topic}: {topic: string}) {
         </Dialog.ScrollableInner>
       </Dialog.Outer>
     </Layout.Screen>
+  )
+}
+
+function AboutTopicRow({
+  icon,
+  iconBackground,
+  title,
+  description,
+}: {
+  icon: React.ReactNode
+  iconBackground: string
+  title: string
+  description: string
+}) {
+  const t = useTheme()
+  return (
+    <View style={[a.flex_row, a.gap_md]}>
+      <View
+        style={[
+          a.align_center,
+          a.justify_center,
+          a.rounded_full,
+          {width: 36, height: 36, backgroundColor: iconBackground},
+        ]}>
+        {icon}
+      </View>
+      <View style={[a.flex_1, a.gap_2xs]}>
+        <Text style={[a.text_md, a.font_semi_bold, a.leading_snug]}>
+          {title}
+        </Text>
+        <Text style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
+          {description}
+        </Text>
+      </View>
+    </View>
   )
 }

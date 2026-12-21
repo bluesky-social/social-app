@@ -30,10 +30,24 @@ export type AutocompleteSearch = {
   value: string
 }
 
-export type AutocompleteItem =
-  AutocompleteProfile | AutocompleteTag | AutocompleteEmoji | AutocompleteSearch
+export type AutocompleteTopic = {
+  key: string
+  type: 'topic'
+  value: string
+  postCount: number
+  trending: boolean
+  startsSection: boolean
+  endsSection: boolean
+}
 
-export type AutocompleteItemType = AutocompleteItem['type']
+export type AutocompleteItem =
+  | AutocompleteProfile
+  | AutocompleteTag
+  | AutocompleteEmoji
+  | AutocompleteSearch
+  | AutocompleteTopic
+
+export type AutocompleteItemType = Exclude<AutocompleteItem['type'], 'topic'>
 
 export type AutocompleteItemProps = Parameters<
   Parameters<typeof Sift<AutocompleteItem>>[0]['render']

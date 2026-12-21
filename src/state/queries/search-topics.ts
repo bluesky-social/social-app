@@ -11,7 +11,8 @@ export function useSearchTopicsQuery(
   {
     limit,
     staleTime = STALE.MINUTES.ONE,
-  }: {limit?: number; staleTime?: number} = {},
+    keepPreviousResults = false,
+  }: {limit?: number; staleTime?: number; keepPreviousResults?: boolean} = {},
 ) {
   const client = useAppviewClient()
   return useQuery({
@@ -26,5 +27,11 @@ export function useSearchTopicsQuery(
       )
       return data.topics
     },
+    placeholderData: keepPreviousResults
+      ? (previousData, previousQuery) =>
+          previousQuery?.queryKey[1].did === client.did
+            ? previousData
+            : undefined
+      : undefined,
   })
 }

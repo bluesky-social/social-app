@@ -7,10 +7,17 @@ import {useRecentTopic} from '#/view/com/composer/topics/recentTopics'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
 import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRightIcon} from '#/components/icons/Chevron'
+import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 
-export function PostTopicCard({topic}: {topic: string}) {
+export function PostTopicCard({
+  topic,
+  trending = false,
+}: {
+  topic: string
+  trending?: boolean
+}) {
   const t = useTheme()
   const {t: l, i18n} = useLingui()
   const count = useRecentTopic(topic)?.postCount
@@ -45,9 +52,22 @@ export function PostTopicCard({topic}: {topic: string}) {
           {l`More in this topic`}
         </Text>
         <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+          {trending && (
+            <TrendingIcon
+              aria-hidden
+              width={15}
+              fill={t.palette.primary_500}
+              style={a.flex_shrink_0}
+            />
+          )}
           <Text
             numberOfLines={1}
-            style={[a.flex_shrink, a.text_md, a.font_semi_bold]}>
+            style={[
+              a.flex_shrink,
+              a.text_md,
+              a.font_semi_bold,
+              trending && {color: t.palette.primary_500},
+            ]}>
             {topic}
           </Text>
           {countLabel && (

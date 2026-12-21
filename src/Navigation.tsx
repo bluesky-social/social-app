@@ -153,7 +153,6 @@ import {
   StarterPackScreenShort,
 } from '#/screens/StarterPack/StarterPackScreen'
 import {Wizard} from '#/screens/StarterPack/Wizard'
-import TopicScreen from '#/screens/Topic'
 import TopicFeedScreen from '#/screens/TopicFeed'
 import {VideoFeed} from '#/screens/VideoFeed'
 import {type Theme, useBreakpoints, useTheme} from '#/alf'
@@ -578,11 +577,6 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         name="Hashtag"
         getComponent={() => HashtagScreen}
         options={{title: title(msg`Hashtag`)}}
-      />
-      <Stack.Screen
-        name="Topic"
-        getComponent={() => TopicScreen}
-        options={{title: title(msg`Topic`)}}
       />
       <Stack.Screen
         name="TopicFeed"

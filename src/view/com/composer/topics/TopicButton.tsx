@@ -20,7 +20,6 @@ import {
   PlusSmall_Stroke2_Corner0_Rounded as PlusSmallIcon,
 } from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as CloseIcon} from '#/components/icons/TimesLarge'
-import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
 import {Pressable} from '#/components/Pressable'
 import {H2, Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
@@ -251,8 +250,8 @@ function TopicPicker({
         )}
         {!q && visibleTopics.length > 0 && (
           <TopicSectionHeading
-            icon={TrendingIcon}
-            label={l`Trending topics`}
+            icon={ArrowCornerIcon}
+            label={l`Suggested topics`}
             separated={hasRecentTopics}
           />
         )}
