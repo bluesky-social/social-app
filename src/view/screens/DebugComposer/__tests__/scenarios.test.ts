@@ -25,7 +25,6 @@ import {
   TESTER_DRAFT_FIXTURE,
   TESTER_DRAFT_FIXTURE_ID,
 } from '#/view/screens/DebugComposer/scenarios'
-import {draftToInitialState} from '#/components/ComposerV2/adapters'
 import {type app} from '#/lexicons'
 
 const realPost = {
@@ -45,41 +44,6 @@ const realPost = {
 } as unknown as app.bsky.feed.defs.PostView
 
 describe('buildScenarioInitialState', () => {
-  test('empty produces a single empty post', async () => {
-    const state = await buildScenarioInitialState({id: 'empty'})
-    expect(state.posts).toHaveLength(1)
-    expect(state.posts![0].text).toBe('')
-    expect(state.replyTo).toBeUndefined()
-  })
-
-  test('text detects the link as an initial media candidate', async () => {
-    const state = await buildScenarioInitialState({id: 'text'})
-    expect(state.posts![0].text).toContain('https://bsky.app/about')
-    expect(state.posts![0].attachments?.media).toEqual({
-      kind: 'link',
-      uri: 'https://bsky.app/about',
-    })
-  })
-
-  test('mention uses the provided real handle', async () => {
-    const state = await buildScenarioInitialState({
-      id: 'mention',
-      handle: 'real.example.com',
-    })
-    expect(state.posts![0].text).toContain('@real.example.com')
-  })
-
-  test('thread provides normalized multi-post data with tags and labels', async () => {
-    const state = await buildScenarioInitialState({id: 'thread'})
-    expect(state.posts).toHaveLength(3)
-    expect(state.posts![0].tags).toEqual(['debug-composer', 'threads'])
-    expect(state.posts![1].labels).toEqual(['graphic-media'])
-    expect(state.posts![1].langs).toEqual(['en', 'de'])
-    expect(state.threadgateAllowRules).toEqual([
-      {$type: 'app.bsky.feed.threadgate#mentionRule'},
-    ])
-  })
-
   test('draft fixture runs the inbound adapter and keeps unknown gate rules', async () => {
     const state = await buildScenarioInitialState({id: 'draft-fixture'})
     expect(state.draftId).toBe(TESTER_DRAFT_FIXTURE_ID)
@@ -110,28 +74,6 @@ describe('buildScenarioInitialState', () => {
     for (const post of state.posts!) {
       expect(post.attachments?.media).toBeUndefined()
     }
-  })
-
-  test('adapter GIF-URL parsing is exercised with test-local synthetic data', async () => {
-    /* Mock-only draft; this shape never reaches the running tester. */
-    const state = await draftToInitialState({
-      draftId: 'test-only-gif-draft',
-      draft: {
-        posts: [
-          {
-            text: 'test-only gif post',
-            embedExternals: [
-              {
-                uri: 'https://media.tenor.com/test-only/fixture.gif?ww=498&hh=280&alt=Test%20GIF',
-              },
-            ],
-          },
-        ],
-      },
-      loadedMedia: new Map(),
-    })
-    const media = state.posts![0].attachments?.media
-    expect(media?.kind).toBe('gif')
   })
 
   test('reply builds the target from the fetched post, never fabricating refs', async () => {

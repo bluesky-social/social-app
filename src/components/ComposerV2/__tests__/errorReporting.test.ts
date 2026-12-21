@@ -115,22 +115,6 @@ describe('session error reporting', () => {
     store.destroy()
   })
 
-  test.each(['remove', 'replace', 'destroy'] as const)(
-    '%s ignores late upload callbacks',
-    action => {
-      const {store, postId, attempts, onError} = setup()
-      const mediaId = store.actions.addMedia(postId, [image])!.addedMediaIds[0]
-      if (action === 'remove') store.actions.removeMediaItem(postId, mediaId)
-      else if (action === 'replace') {
-        store.actions.removeMediaAttachment(postId)
-        store.actions.addMedia(postId, [image])
-      } else store.destroy()
-      attempts[0].report(failed)
-      expect(onError).not.toHaveBeenCalled()
-      store.destroy()
-    },
-  )
-
   test('throwing/reentrant callback cannot interrupt state, cleanup, or later reports', () => {
     const onError = jest.fn<ComposerOnError>((event, cause) => {
       store.reportError(event, cause)

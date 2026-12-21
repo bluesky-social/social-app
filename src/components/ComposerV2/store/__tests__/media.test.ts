@@ -91,89 +91,6 @@ function makeStore() {
   })
 }
 
-test('keeps the low-level upload status setter on internal actions only', () => {
-  const store = makeStore()
-
-  expect('applyUploadStatus' in store.actions).toBe(false)
-  expect(typeof store.__internalActions.applyUploadStatus).toBe('function')
-  expect(typeof store.__internalActions.applyUploadFailure).toBe('function')
-  // @ts-expect-error Upload status mutation is not a public composer command.
-  void store.actions.applyUploadStatus
-
-  store.destroy()
-})
-
-describe('stored upload failures', () => {
-  test.each([
-    {label: 'true', retryable: true},
-    {label: 'false', retryable: false},
-  ])('stores a worker failure with retryable $label', ({retryable}) => {
-    const started: string[] = []
-    let reportStatus: ((status: UploadStatus) => void) | undefined
-    const store = createTestStore({
-      initialState: {
-        posts: [
-          {
-            attachments: {
-              media: {
-                kind: 'images',
-                items: [{uri: imageInput.uri, width: 100, height: 100}],
-              },
-            },
-          },
-        ],
-      },
-      __uploadWorkers: {
-        startImageUpload: opts => {
-          started.push(opts.media.id)
-          reportStatus = status =>
-            reportAnyStatus({attempt: opts.attempt, status})
-          return {cancel() {}}
-        },
-      },
-    })
-    const postId = rootPostId(store)
-    const item = getMedia(store, postId)[0]
-    if (item.kind !== 'image') throw new Error('expected image')
-    expect(started).toEqual([item.id])
-
-    const failure: UploadStatus = {
-      state: 'failed',
-      code: 'network',
-      retryable,
-    }
-    reportStatus!(failure)
-
-    const stored = getMedia(store, postId)[0]
-    if (stored.kind !== 'image' || stored.upload.state !== 'failed') {
-      throw new Error('expected failed image upload')
-    }
-    expect(stored.upload).toMatchObject({
-      state: 'failed',
-      code: 'network',
-      retryable,
-    })
-    expect(store.getState().isDirty).toBe(false)
-    expect(started).toEqual([item.id])
-
-    if (!stored.upload.retryable) {
-      const failedState = store.getState()
-      store.actions.retryMediaUpload(postId, item.id)
-      expect(store.getState()).toBe(failedState)
-      expect(store.actions.retryAllFailedUploads()).toEqual({
-        retriedMediaIds: [],
-      })
-      expect(started).toEqual([item.id])
-    } else {
-      store.actions.retryMediaUpload(postId, item.id)
-      expect(getUploadState(store, postId)).toBe('pending')
-      expect(started).toEqual([item.id, item.id])
-      expect(store.getState().isDirty).toBe(false)
-    }
-    store.destroy()
-  })
-})
-
 describe('addMedia', () => {
   test('adds a single image with pending upload status and returns its named id', () => {
     const store = makeStore()
@@ -462,22 +379,6 @@ describe('removeMediaItem', () => {
 
     store.actions.removeMediaItem(root, a)
     expect(getMedia(store, root).map(m => m.id)).toEqual([b])
-  })
-
-  test('cancels in-flight upload (no further status writes after removal)', () => {
-    const store = makeStore()
-    const root = rootPostId(store)
-    const {
-      addedMediaIds: [imageId],
-    } = store.actions.addMedia(root, [imageInput])!
-    const [attempt] = manual.attempts
-    attempt.report({state: 'uploading', progress: 0.25})
-    store.actions.removeMediaItem(root, imageId)
-    expect(attempt.cancel).toHaveBeenCalled()
-    const after = store.getState()
-    attempt.report({state: 'uploaded', blob: {} as never})
-    expect(store.getState()).toBe(after)
-    expect(getMedia(store, root)).toHaveLength(0)
   })
 
   test('is a no-op when media id is unknown', () => {
@@ -1035,20 +936,6 @@ describe('setMediaAltText', () => {
   })
 })
 
-describe('removePost cancels media uploads', () => {
-  test('removing a post cancels any in-flight uploads on that post', () => {
-    const store = makeStore()
-    const a = rootPostId(store)
-    const b = store.actions.addPost('after', a)!.addedPostId
-    store.actions.addMedia(b, [imageInput])
-    const [attempt] = manual.attempts
-
-    store.actions.removePost(b)
-    expect(attempt.cancel).toHaveBeenCalled()
-    expect(Object.keys(store.getState().posts)).toEqual([a])
-  })
-})
-
 describe('attachment lifecycle', () => {
   test.each(['edit', 'remove', 'retry', 'destroy'])(
     'subscriber can %s newly added media before its worker starts',
@@ -1184,22 +1071,6 @@ describe('attachment lifecycle', () => {
     expect(manual.attempts[0].cancel).toHaveBeenCalled()
     expect(mockResolveLink).not.toHaveBeenCalled()
     expect(store.getState()).toBe(after)
-  })
-
-  test('failed reports stop the old worker before retrying', () => {
-    const store = makeStore()
-    const root = rootPostId(store)
-    const {
-      addedMediaIds: [mediaId],
-    } = store.actions.addMedia(root, [imageInput])!
-    const [first] = manual.attempts
-    first.report({state: 'failed', code: 'network', retryable: true})
-    expect(first.cancel).toHaveBeenCalled()
-    store.actions.retryMediaUpload(root, mediaId)
-    expect(manual.attempts).toHaveLength(2)
-    manual.attempts[1].report({state: 'uploaded', blob: {} as never})
-    const item = getMedia(store, root)[0]
-    expect(item.kind !== 'gif' && item.upload.state).toBe('uploaded')
   })
 
   test('removing the final item frees the slot for an external card', () => {

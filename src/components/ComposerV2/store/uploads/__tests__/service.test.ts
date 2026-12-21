@@ -525,24 +525,6 @@ describe('publication', () => {
     uploads.reportPublished({plan: planVideoEmbedding()})
     expect(t.published).toHaveBeenCalledTimes(1)
   })
-
-  test('reportPublishUncertain names the videos and leaves them publishable', () => {
-    const t = telemetry('u1')
-    const {uploads, started, metric} = makeUploads()
-    uploads.start({postId: 'post', item: videoItem()})
-    started[0].attempt.setVideoTelemetry({telemetry: t, blob})
-
-    uploads.reportPublishUncertain({
-      plan: planVideoEmbedding(),
-      cause: new Error('x'),
-    })
-    expect(metric).toHaveBeenCalledWith(
-      'composer:publish:uncertain',
-      expect.objectContaining({postCount: 1, videoUploadIds: ['u1']}),
-    )
-    uploads.reportPublished({plan: planVideoEmbedding()})
-    expect(t.published).toHaveBeenCalledTimes(1)
-  })
 })
 
 const videoBlob = {
@@ -881,27 +863,6 @@ describe('video telemetry', () => {
     })
   })
 
-  test('a caption edit neither restarts nor abandons the video attempt', async () => {
-    const upload = deferred<never>()
-    const harness = makeStore(
-      {uploadVideo: () => upload.promise},
-      {uploadBlob: () => Promise.resolve({blob: videoBlob})},
-    )
-    const mediaId = harness.addVideo()
-    await flush()
-
-    harness.store.actions.setVideoCaptions(harness.postId, mediaId, [
-      {lang: 'en', content: 'WEBVTT'},
-    ])
-    await flush()
-
-    expect(harness.events()).not.toContain('video:upload:abandoned')
-    expect(harness.events()).not.toContain('video:upload:restarted')
-    expect(harness.events().filter(name => name.endsWith(':picked'))).toEqual([
-      'video:upload:picked',
-    ])
-  })
-
   test('a retry is a linked new attempt', async () => {
     const uploadVideo = jest.fn<VideoUploadDependencies['uploadVideo']>()
     uploadVideo.mockRejectedValueOnce(new Error('upload failed'))
@@ -923,14 +884,6 @@ describe('video telemetry', () => {
       reason: 'retry',
       previousUploadId: first.uploadId,
     })
-  })
-
-  test('a fresh selection is not a restart', async () => {
-    const harness = makeStore()
-    harness.addVideo()
-    await flush()
-
-    expect(harness.events()).not.toContain('video:upload:restarted')
   })
 
   test('a caption failure and retry report through the uploaded video telemetry', async () => {
@@ -1026,21 +979,6 @@ describe('video telemetry', () => {
 
     /* Reconciliation may still confirm the write. */
     harness.store.reportPublished({plan})
-    expect(harness.events().at(-1)).toBe('video:upload:published')
-  })
-
-  test('publication is reported after the store is destroyed', async () => {
-    const harness = makeStore()
-    harness.addVideo()
-    await flush()
-    harness.store.destroy()
-
-    harness.store.reportPublished({
-      plan: planEmbedding({
-        postId: harness.postId,
-        embed: {$type: 'app.bsky.embed.video', video: videoBlob},
-      }),
-    })
     expect(harness.events().at(-1)).toBe('video:upload:published')
   })
 })

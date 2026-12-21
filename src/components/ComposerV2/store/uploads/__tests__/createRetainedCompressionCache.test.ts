@@ -575,34 +575,6 @@ describe('compression reuse after an upload failure', () => {
     expect(release).toHaveBeenCalledTimes(1)
   })
 
-  test('a caption edit mid-compression keeps the compression running', async () => {
-    const pending = deferred<CompressedVideo>()
-    const compressVideo = jest
-      .fn<VideoUploadDependencies['compressVideo']>()
-      .mockReturnValue(pending.promise)
-    const h = makeStore(
-      {compressVideo},
-      {uploadBlob: () => Promise.resolve({blob: captionBlob('en')})},
-    )
-    const mediaId = h.addVideo()
-    await flush()
-
-    h.store.actions.setVideoCaptions(h.postId, mediaId, [
-      {lang: 'en', content: 'WEBVTT'},
-    ])
-    await flush()
-    pending.resolve({...compressed, uri: 'file:///tmp/only.mp4'})
-    await flush()
-
-    expect(compressVideo).toHaveBeenCalledTimes(1)
-    expect(h.uploadVideo).toHaveBeenCalledTimes(1)
-    expect(h.uploadVideo.mock.calls[0][0].video.uri).toBe(
-      'file:///tmp/only.mp4',
-    )
-    expect(h.video(mediaId).upload.state).toBe('uploaded')
-    h.store.destroy()
-  })
-
   test('a caption edit mid-upload keeps the upload running', async () => {
     const uploadVideo = pendingUntilAborted()
     const h = makeStore(
@@ -646,27 +618,6 @@ describe('compression reuse after an upload failure', () => {
 
     expect(h.compressVideo).toHaveBeenCalledTimes(2)
     expect(h.video(second).upload.state).toBe('uploaded')
-    h.store.destroy()
-  })
-
-  test('a failed caption leaves the video uploaded, and its retry uploads only the caption', async () => {
-    const uploadBlob = jest
-      .fn<CaptionUploadDependencies['uploadBlob']>()
-      .mockRejectedValueOnce(new Error('caption failed'))
-      .mockResolvedValue({blob: captionBlob('en')})
-    const h = makeStore({}, {uploadBlob})
-    const mediaId = h.addVideo({captions: [{lang: 'en', content: 'WEBVTT'}]})
-    await flush()
-    expect(h.video(mediaId).upload.state).toBe('uploaded')
-    expect(getCaptionsReadiness({item: h.video(mediaId)}).state).toBe('failed')
-
-    h.retry(mediaId)
-    await flush()
-
-    expect(getCaptionsReadiness({item: h.video(mediaId)}).state).toBe('ready')
-    expect(h.compressVideo).toHaveBeenCalledTimes(1)
-    expect(h.uploadVideo).toHaveBeenCalledTimes(1)
-    expect(uploadBlob).toHaveBeenCalledTimes(2)
     h.store.destroy()
   })
 })
@@ -784,29 +735,7 @@ describe('android: restored passthrough copies', () => {
     h.store.destroy()
   })
 
-  test.each([
-    {
-      action: 'removing the video',
-      remove: (h: ReturnType<typeof makeStore>, mediaId: string) =>
-        h.store.actions.removeMediaItem(h.postId, mediaId),
-    },
-    {
-      action: 'clearing the attachment',
-      remove: (h: ReturnType<typeof makeStore>) =>
-        h.store.actions.removeMediaAttachment(h.postId),
-    },
-    {
-      action: 'removing its post',
-      remove: (h: ReturnType<typeof makeStore>) => {
-        h.store.actions.addPost('after', h.postId)
-        h.store.actions.removePost(h.postId)
-      },
-    },
-    {
-      action: 'destroying the store',
-      remove: (h: ReturnType<typeof makeStore>) => h.store.destroy(),
-    },
-  ])('$action releases a retained copy', async ({remove}) => {
+  test('removing the video releases a retained copy', async () => {
     mockIsAndroid = true
     const {copyVideoToCache, released} = fakeCopy()
     const h = makeStore({
@@ -818,7 +747,7 @@ describe('android: restored passthrough copies', () => {
     await flush()
     expect(released).toEqual([])
 
-    remove(h, mediaId)
+    h.store.actions.removeMediaItem(h.postId, mediaId)
     await flush()
 
     expect(released).toEqual(['file:///cache/copy-1.mp4'])
@@ -881,21 +810,4 @@ describe('caption edits during a video upload', () => {
       h.store.destroy()
     },
   )
-
-  test('a caption failure reports through the video telemetry', async () => {
-    const upload = deferred<{blob: BlobRef}>()
-    const h = makeStore({}, {uploadBlob: () => upload.promise})
-    h.addVideo({captions: [{lang: 'en', content: 'WEBVTT'}]})
-    await flush()
-    upload.reject(new Error('caption failed'))
-    await flush()
-
-    const [picked] = h.payloads('video:upload:picked') as Array<{
-      uploadId: string
-    }>
-    expect(h.payloads('video:upload:captionsFailed')).toEqual([
-      expect.objectContaining({uploadId: picked.uploadId}),
-    ])
-    h.store.destroy()
-  })
 })

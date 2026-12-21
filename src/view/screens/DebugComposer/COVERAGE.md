@@ -30,13 +30,13 @@ redesigned layout or its status indicators.
 
 ## Sessions and scenarios
 
-| Control / feature                                                       | File                                         | Test IDs                                                                                                | Coverage                     |
-| ----------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| Session creation, reset, account change, unmount, stale scenario builds | `useTesterSession.ts`                        | `-reset`                                                                                                | unit, manual iOS, manual web |
-| Scenarios: empty, text + link, multi-post, mention, draft fixture       | `scenarios.ts`, `SessionControls.tsx`        | `-scenario-empty`, `-scenario-text`, `-scenario-thread`, `-scenario-mention`, `-scenario-draft-fixture` | unit, manual iOS, manual web |
-| Scenario: reply / quote from a real fetched post                        | `SessionControls.tsx`, `scenarios.ts`        | `-scenario-reply-quote`, `-post-url-input`, `-post-url-reply`, `-post-url-quote`                        | unit, manual web             |
-| Scenario: initial media from the picker                                 | `SessionControls.tsx`, `scenarios.ts`        | `-scenario-media-picker`                                                                                | unit                         |
-| Scenario build failure message (typed, static)                          | `useTesterSession.ts`, `SessionControls.tsx` | `-scenario-error`                                                                                       | unit                         |
+| Control / feature                                                       | File                                         | Test IDs                                                                                                | Coverage                                     |
+| ----------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Session creation, reset, account change, unmount, stale scenario builds | `useTesterSession.ts`                        | `-reset`                                                                                                | unit, manual iOS, manual web                 |
+| Scenarios: empty, text + link, multi-post, mention, draft fixture       | `scenarios.ts`, `SessionControls.tsx`        | `-scenario-empty`, `-scenario-text`, `-scenario-thread`, `-scenario-mention`, `-scenario-draft-fixture` | unit (draft fixture), manual iOS, manual web |
+| Scenario: reply / quote from a real fetched post                        | `SessionControls.tsx`, `scenarios.ts`        | `-scenario-reply-quote`, `-post-url-input`, `-post-url-reply`, `-post-url-quote`                        | unit, manual web                             |
+| Scenario: initial media from the picker                                 | `SessionControls.tsx`, `scenarios.ts`        | `-scenario-media-picker`                                                                                | unit                                         |
+| Scenario build failure message (typed, static)                          | `useTesterSession.ts`, `SessionControls.tsx` | `-scenario-error`                                                                                       | unit                                         |
 
 ## Editing
 
@@ -45,7 +45,7 @@ redesigned layout or its status indicators.
 | Text with grapheme/limit feedback             | `PostCard.tsx`                                       | `-post-{postId}-text`                                                                      | manual iOS, manual web |
 | Languages (up to 3), self labels              | `PostCard.tsx`                                       | `-post-{postId}-langs`, `-post-{postId}-labels`                                            | manual iOS             |
 | Default language on new posts                 | `useTesterSession.ts`                                | none                                                                                       | unit, manual web       |
-| Explicit tags (comma-separated input)         | `PostCard.tsx`, `parseTagsInput.ts`                  | `-post-{postId}-tags`                                                                      | unit, manual iOS       |
+| Explicit tags (comma-separated input)         | `PostCard.tsx`, `parseTagsInput.ts`                  | `-post-{postId}-tags`                                                                      | manual iOS             |
 | Add, remove, reorder posts                    | `PostCard.tsx`, `DebugComposer.tsx`                  | `-add-post`, `-post-{postId}-remove`, `-post-{postId}-move-up`, `-post-{postId}-move-down` | unit, manual iOS       |
 | URL attachments (typed facets, attach dialog) | `PostCard.tsx`, `RecordAttachControls.tsx`           | `-post-{postId}-attach-url`, `-attach-url-input`, `-attach-url-resolve`                    | unit, manual web       |
 | Short link resolving (pending link)           | `AttachmentControls.tsx`, `PostCard.tsx`             | `-post-{postId}-pending-link`                                                              | unit                   |

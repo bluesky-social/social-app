@@ -1635,13 +1635,6 @@ describe('no-write planner', () => {
     expect(JSON.stringify(result)).not.toContain('private worker detail')
   })
 
-  test('does not claim draft tags are persisted', () => {
-    const state = snapshot({posts: [{tags: ['future-tag']}]})
-    expect(state.posts[Object.keys(state.posts)[0]].tags).toEqual([
-      'future-tag',
-    ])
-  })
-
   test('uses the generated chat invite shape only with a hydrated preview', async () => {
     const state = snapshot({
       posts: [

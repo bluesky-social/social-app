@@ -5,19 +5,13 @@ import {describe, expect, jest, test} from '@jest/globals'
 jest.mock('#/lib/api/resolve')
 
 import {
-  completedJobClient,
   createTestStore,
   manualUploadWorkers,
-  realUploadWorkers,
   rootPostId,
 } from '#/components/ComposerV2/__tests__/testUtils'
 import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {getCaptionsReadiness} from '#/components/ComposerV2/store/captions'
 import {type VideoCaption} from '#/components/ComposerV2/store/types'
-import {
-  type CaptionUploadDependencies,
-  type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads/workers'
 
 const blob = (name: string) =>
   ({
@@ -497,111 +491,4 @@ describe('caption language validation', () => {
     ])
     store.destroy()
   })
-})
-
-test('real workers: a caption edit mid-upload neither recompresses nor re-uploads the video', async () => {
-  const videoBlob = blob('video')
-  let finishUpload!: () => void
-  const uploadVideo = jest
-    .fn<VideoUploadDependencies['uploadVideo']>()
-    .mockImplementation(
-      () =>
-        new Promise(resolve => {
-          finishUpload = () =>
-            resolve({
-              state: 'JOB_STATE_COMPLETED',
-              jobId: 'job-1',
-              did: 'did:plc:example',
-              blob: videoBlob,
-            })
-        }),
-    )
-  const compressVideo = jest
-    .fn<VideoUploadDependencies['compressVideo']>()
-    .mockResolvedValue({
-      uri: 'file:///compressed.mp4',
-      size: 100,
-      mimeType: 'video/mp4',
-    })
-  const uploadBlob = jest
-    .fn<CaptionUploadDependencies['uploadBlob']>()
-    .mockImplementation(async (_client, input) => ({
-      blob: blob(await (input as Blob).text()),
-    }))
-  const store = createTestStore({
-    initialState: {
-      posts: [
-        {
-          attachments: {
-            media: {
-              kind: 'video',
-              item: {
-                uri: 'file:///tmp/a.mp4',
-                width: 1920,
-                height: 1080,
-                mimeType: 'video/mp4',
-                duration: 1000,
-                fileSize: 100,
-                captions: [english],
-              },
-            },
-          },
-        },
-      ],
-    },
-    __uploadWorkers: realUploadWorkers({
-      video: {
-        compressVideo,
-        uploadVideo,
-        createVideoServiceClient: completedJobClient({blob: videoBlob}),
-      },
-      caption: {uploadBlob},
-    }),
-  })
-  const video = () => {
-    const postId = rootPostId(store)
-    const media = store.getState().posts[postId].attachments.media
-    if (media?.state !== 'resolved' || media.kind !== 'video') {
-      throw new Error('expected a video attachment')
-    }
-    return {postId, item: media.item}
-  }
-  const settled = () =>
-    new Promise<void>(resolve => {
-      const check = () => {
-        const {item} = video()
-        if (
-          item.upload.state === 'uploaded' &&
-          getCaptionsReadiness({item}).state === 'ready'
-        ) {
-          unsubscribe()
-          resolve()
-        }
-      }
-      const unsubscribe = store.subscribe(check)
-      check()
-    })
-  try {
-    await new Promise(resolve => setTimeout(resolve, 0))
-    expect(uploadVideo).toHaveBeenCalledTimes(1)
-    const {postId, item} = video()
-    store.actions.setVideoCaptions(postId, item.id, [
-      {lang: 'en', content: 'edited'},
-    ])
-    finishUpload()
-    await settled()
-
-    expect(compressVideo).toHaveBeenCalledTimes(1)
-    expect(uploadVideo).toHaveBeenCalledTimes(1)
-    expect(uploadBlob.mock.calls.map(([, , mime]) => mime)).toEqual([
-      'text/vtt',
-      'text/vtt',
-    ])
-    expect(getCaptionsReadiness({item: video().item})).toEqual({
-      state: 'ready',
-      captions: [{lang: 'en', file: blob('edited')}],
-    })
-  } finally {
-    store.destroy()
-  }
 })

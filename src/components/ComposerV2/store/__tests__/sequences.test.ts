@@ -9,6 +9,7 @@ import {
   deferred,
   manualUploadWorkers,
 } from '#/components/ComposerV2/__tests__/testUtils'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {
   type AddMediaInput,
   type MediaAttachment,
@@ -66,8 +67,10 @@ function makeStore(initialState: ThreadStoreInitialState) {
   const requests: Array<
     ReturnType<typeof deferred<ResolvedLink>> & {uri: string; settled: boolean}
   > = []
+  const onError = jest.fn<ComposerOnError>()
   const store = createTestStore({
     initialState,
+    onError,
     __uploadWorkers: workers,
     __resolveLink: (_resolvers, uri) => {
       const request = {...deferred<ResolvedLink>(), uri, settled: false}
@@ -75,7 +78,7 @@ function makeStore(initialState: ThreadStoreInitialState) {
       return request.promise
     },
   })
-  return {store, attempts, requests}
+  return {store, attempts, requests, onError}
 }
 
 /** Inspect the raw attachment, without sharing the production filtering helper. */
@@ -182,7 +185,7 @@ describe.each([image, video])('stale $kind worker ownership', input => {
     'complete',
     'destroy',
   ])('ignores all callbacks after %s', transition => {
-    const {store, attempts} = makeStore({
+    const {store, attempts, onError} = makeStore({
       posts: [
         {},
         {
@@ -218,6 +221,7 @@ describe.each([image, video])('stale $kind worker ownership', input => {
     if (transition !== 'complete') expect(old.cancel).toHaveBeenCalledTimes(1)
     const before = store.getState()
     const starts = attempts.length
+    const reports = onError.mock.calls.length
     const notify = jest.fn()
     store.subscribe(notify)
     for (const callback of lateCallbacks(old)) {
@@ -226,6 +230,7 @@ describe.each([image, video])('stale $kind worker ownership', input => {
       expect(notify).not.toHaveBeenCalled()
       expect(attempts).toHaveLength(starts)
     }
+    expect(onError).toHaveBeenCalledTimes(reports)
     assertInvariants(before)
     store.destroy()
   })
