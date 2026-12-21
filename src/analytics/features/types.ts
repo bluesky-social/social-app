@@ -28,6 +28,7 @@ export enum Features {
   WebAppQrCardEnable = 'web_app_qr_card:enable',
   PollsEnable = 'polls:enable',
   NativeMenusEnable = 'native_menus:enable',
+  ShowLessReasonsEnable = 'show_less_reasons:enable',
 
   // values
   AtmosphereScreenBlogPostConfig = 'atmosphere_screen:blog_post:config',

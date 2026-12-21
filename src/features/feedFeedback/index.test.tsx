@@ -11,6 +11,7 @@ import {type FeedSourceFeedInfo} from '#/state/queries/feed'
 import {type FeedPostSliceItem} from '#/state/queries/post-feed'
 import {getItemsForFeedback} from '#/view/com/posts/PostFeed'
 import {
+  canAskShowLessReason,
   FeedFeedbackProvider,
   type FeedFeedbackViewContext,
   type FeedItem,
@@ -397,6 +398,39 @@ describe('useFeedItemFeedback', () => {
     ])
   })
 
+  it('sends a show less reason with the same attribution as requestLess', () => {
+    const result = renderItem(item)
+    act(() => {
+      result.current.send('app.bsky.feed.defs#requestLess')
+    })
+    /*
+     * The reason dialog is mounted outside of the feed, so it holds on to the
+     * menu's `sendUnspecced` and calls it later.
+     */
+    const {sendUnspecced} = result.current
+    act(() => {
+      sendUnspecced({type: 'showLess', reason: 'topic'})
+    })
+
+    expect(flush()).toEqual([
+      {
+        item: POST_URI,
+        event: 'app.bsky.feed.defs#requestLess',
+        feedContext: 'context',
+        reqId: 'req',
+        viewContext: 'feed',
+      },
+      {
+        item: POST_URI,
+        event: 'app.bsky.feed.defs#interactionUnspecced',
+        feedContext: 'context',
+        reqId: 'req',
+        payload: {type: 'showLess', reason: 'topic'},
+        viewContext: 'feed',
+      },
+    ])
+  })
+
   it('sends nothing outside a feed item', () => {
     const result = renderItem(undefined)
     act(() => {
@@ -406,5 +440,24 @@ describe('useFeedItemFeedback', () => {
 
     expect(result.current.item).toBeUndefined()
     expect(flush()).toEqual([])
+  })
+})
+
+describe('canAskShowLessReason', () => {
+  it.each([
+    `feedgen|${PROD_DEFAULT_FEED('whats-hot')}`,
+    `feedgen|${STAGING_DEFAULT_FEED('whats-hot')}`,
+  ] as const)('asks on Discover: %s', feed => {
+    expect(canAskShowLessReason(feed)).toBe(true)
+  })
+
+  it.each([
+    `feedgen|${PROD_DEFAULT_FEED('thevids')}`,
+    `feedgen|${PROD_DEFAULT_FEED('atmosphere-activity')}`,
+    `feedgen|${THIRD_PARTY_FEED_URI}`,
+    'following',
+    undefined,
+  ] as const)('does not ask elsewhere: %s', feed => {
+    expect(canAskShowLessReason(feed)).toBe(false)
   })
 })
