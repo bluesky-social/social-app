@@ -76,6 +76,11 @@
           "description": "The primary post content. It has a higher limit than post contents to allow storing a larger text that can later be refined into smaller posts.",
           "maxGraphemes": 1000
         },
+        "topic": {
+          "ref": "app.bsky.feed.post#topic",
+          "type": "ref",
+          "description": "The author-selected topic of the post."
+        },
         "labels": {
           "refs": [
             "com.atproto.label.defs#selfLabels"

@@ -52,6 +52,7 @@ import {TagDecorator} from './web/TagDecorator'
 
 export function TextInput({
   ref,
+  header,
   richtext,
   placeholder,
   webForceMinHeight,
@@ -337,7 +338,7 @@ export function TextInput({
 
   useImperativeHandle(ref, () => ({
     focus: () => {
-      editor?.chain().focus()
+      editor?.commands.focus()
     },
     blur: () => {
       editor?.chain().blur()
@@ -374,6 +375,7 @@ export function TextInput({
   return (
     <>
       <View style={[styles.container, hasRightPadding && styles.rightPadding]}>
+        {header}
         {/* @ts-expect-error inputStyle is fine */}
         <EditorContent editor={editor} style={inputStyle} />
       </View>

@@ -92,6 +92,7 @@ export type EmbedDraft = {
 export type PostDraft = {
   id: string
   richtext: RichText
+  topic?: app.bsky.feed.post.Main['topic']
   labels: SelfLabel[]
   embed: EmbedDraft
   /**
@@ -105,6 +106,7 @@ export type PostDraft = {
 
 export type PostAction =
   | {type: 'update_richtext'; richtext: RichText}
+  | {type: 'update_topic'; topic: PostDraft['topic']}
   | {type: 'update_labels'; labels: SelfLabel[]}
   | {type: 'embed_add_images'; images: ComposerImage[]}
   | {type: 'embed_update_image'; image: ComposerImage}
@@ -396,6 +398,9 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
         richtext: action.richtext,
         shortenedGraphemeLength: getShortenedLength(action.richtext),
       }
+    }
+    case 'update_topic': {
+      return {...state, topic: action.topic}
     }
     case 'update_labels': {
       return {

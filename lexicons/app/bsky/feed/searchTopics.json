@@ -1,0 +1,73 @@
+{
+  "id": "app.bsky.feed.searchTopics",
+  "defs": {
+    "main": {
+      "type": "query",
+      "output": {
+        "schema": {
+          "type": "object",
+          "required": [
+            "topics"
+          ],
+          "properties": {
+            "topics": {
+              "type": "array",
+              "items": {
+                "ref": "#topicView",
+                "type": "ref"
+              }
+            }
+          }
+        },
+        "encoding": "application/json"
+      },
+      "parameters": {
+        "type": "params",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Search query prefix. If omitted, returns active topics.",
+            "maxGraphemes": 100
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 100,
+            "minimum": 1
+          }
+        }
+      },
+      "description": "Find topic suggestions for a prefix search term. Expected use is for auto-completion during topic selection."
+    },
+    "topicView": {
+      "type": "object",
+      "required": [
+        "value",
+        "postCount",
+        "postCountWindow"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "maxLength": 1000,
+          "minLength": 1,
+          "description": "The display value of the topic.",
+          "maxGraphemes": 100
+        },
+        "postCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The total number of indexed posts that declared this topic."
+        },
+        "postCountWindow": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of posts that declared this topic within the recent count window."
+        }
+      }
+    }
+  },
+  "$type": "com.atproto.lexicon.schema",
+  "lexicon": 1
+}

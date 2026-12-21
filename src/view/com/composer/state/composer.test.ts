@@ -26,6 +26,29 @@ function createState() {
 }
 
 describe('composerReducer', () => {
+  it('keeps a topic on the post it was selected for and lets it be cleared', () => {
+    let state = composerReducer(createState(), {type: 'add_post'})
+    const first = state.thread.posts[0]
+    const topic = {value: 'Config2026'}
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId: first.id,
+      postAction: {type: 'update_topic', topic},
+    })
+
+    expect(state.thread.posts[0].topic).toEqual(topic)
+    expect(state.thread.posts[0].richtext).toBe(first.richtext)
+    expect(state.thread.posts[1].topic).toBeUndefined()
+
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId: first.id,
+      postAction: {type: 'update_topic', topic: undefined},
+    })
+
+    expect(state.thread.posts[0].topic).toBeUndefined()
+  })
+
   describe('add_post', () => {
     it('selects the appended post and requests focus', () => {
       const state = createState()
