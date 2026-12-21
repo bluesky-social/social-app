@@ -6,6 +6,7 @@ import {type Client} from '@atproto/lex'
 import BackgroundNotificationHandler from '@bsky.app/expo-background-notification-handler'
 import debounce from 'lodash.debounce'
 
+import {networkRetry} from '#/lib/async/retry'
 import {
   NOTIF_SERVICE,
   PUBLIC_APPVIEW_DID,
@@ -31,6 +32,10 @@ export type TemporaryPushClient = {
   service: string
   handle: string
 }
+
+const REGISTER_RETRY_DELAY_MS = 5e3
+
+let latestRegistration = 0
 
 /**
  * @private
@@ -62,9 +67,18 @@ async function _registerPushToken({
 
     notyLogger.debug(`registerPushToken: registering`, {...payload})
 
-    await client.call(app.bsky.notification.registerPush, payload, {
-      service: NOTIF_SERVICE,
-    })
+    const registration = ++latestRegistration
+    await networkRetry(
+      2,
+      async () => {
+        // A newer registration (e.g. an age-restriction flip) wins over a retry
+        if (registration !== latestRegistration) return
+        await client.call(app.bsky.notification.registerPush, payload, {
+          service: NOTIF_SERVICE,
+        })
+      },
+      REGISTER_RETRY_DELAY_MS,
+    )
 
     notyLogger.debug(`registerPushToken: success`)
   } catch (error) {
@@ -196,8 +210,8 @@ export function useGetAndRegisterPushToken() {
  */
 export function useNotificationsRegistration() {
   const {currentAccount} = useSession()
+  const client = usePdsClient()
   const registerPushToken = useRegisterPushToken()
-  const getAndRegisterPushToken = useGetAndRegisterPushToken()
   const aa = useAgeAssurance()
   const did = currentAccount?.did
   const isAgeRestricted = aa.state.access !== aa.Access.Full
@@ -205,13 +219,10 @@ export function useNotificationsRegistration() {
   /*
    * `currentAccount` and `aa` are replaced whenever unrelated session or age
    * assurance data loads (e.g. the email check patching the account), which
-   * would re-register on every cold start. Only the account and the
+   * would re-register on every cold start. Only the account, its client and the
    * age-restricted flag decide what we register.
    */
-  const register = useEffectEvent((isAgeRestricted: boolean) => {
-    void getAndRegisterPushToken({isAgeRestricted})
-  })
-  const onTokenChange = useEffectEvent(
+  const onToken = useEffectEvent(
     (token: Notifications.DevicePushToken, isAgeRestricted: boolean) => {
       registerPushToken({token, isAgeRestricted})
     },
@@ -222,19 +233,37 @@ export function useNotificationsRegistration() {
 
     notyLogger.debug(`useNotificationsRegistration`)
 
+    /*
+     * Session recovery can replace the client without changing the DID, which
+     * can abort a request already sent through the old one, so `client` is a
+     * dependency. The new run registers, so a lookup that outlives this run is
+     * dropped rather than registering twice.
+     */
+    let stale = false
+
     /**
      * Init push token, if permissions are granted already. If they weren't,
      * they'll be requested by the `useRequestNotificationsPermission` hook
      * below.
+     *
+     * This also fires the listener below, which registers too. Registration is
+     * debounced, so that's usually a single request. See
+     * `useGetAndRegisterPushToken` for why we don't rely on the listener alone.
      */
-    register(isAgeRestricted)
+    if (IS_NATIVE && !IS_DEV) {
+      void getPushToken().then(token => {
+        notyLogger.debug(`useNotificationsRegistration: token`, {
+          token: token ?? 'undefined',
+        })
+        if (token && !stale) {
+          onToken(token, isAgeRestricted)
+        }
+      })
+    }
 
     /**
      * Register the push token with the Bluesky server, whenever it changes.
      * This is also fired any time `getDevicePushTokenAsync` is called.
-     *
-     * Since this is registered immediately after `getAndRegisterPushToken`, it
-     * should also detect that getter and be fired almost immediately after this.
      *
      * According to the Expo docs, there is a chance that the token will change
      * while the app is open in some rare cases. This will fire
@@ -243,14 +272,15 @@ export function useNotificationsRegistration() {
      * @see https://docs.expo.dev/versions/latest/sdk/notifications/#addpushtokenlistenerlistener
      */
     const subscription = Notifications.addPushTokenListener(token => {
-      onTokenChange(token, isAgeRestricted)
+      onToken(token, isAgeRestricted)
       notyLogger.debug(`addPushTokenListener callback`, {token})
     })
 
     return () => {
+      stale = true
       subscription.remove()
     }
-  }, [did, isAgeRestricted])
+  }, [did, client, isAgeRestricted])
 }
 
 /**
