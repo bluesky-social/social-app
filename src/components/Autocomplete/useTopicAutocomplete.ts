@@ -1,6 +1,9 @@
 import {useDebouncedValue} from '#/lib/hooks/useDebouncedValue'
 import {topicKey} from '#/lib/strings/topics'
-import {useSearchTopicsQuery} from '#/state/queries/search-topics'
+import {
+  useSearchTopicsQuery,
+  useTrendingTopicKeys,
+} from '#/state/queries/search-topics'
 import {Features, useAnalytics} from '#/analytics'
 import {app} from '#/lexicons'
 import {type AutocompleteItem, type AutocompleteTopic} from './types'
@@ -23,12 +26,7 @@ export function useTopicAutocomplete(query: string): AutocompleteTopic[] {
     },
   )
   const topics = showTopics && !results.isError ? (results.data ?? []) : []
-  const {data: activeTopics} = useSearchTopicsQuery('', topics.length > 0)
-  const trendingKeys = new Set(
-    activeTopics
-      ?.filter(topic => topic.postCountWindow > 0)
-      .map(({value}) => topicKey(value)),
-  )
+  const trendingKeys = useTrendingTopicKeys(topics.length > 0)
 
   return topics.map(({value, postCount}, index) => {
     const key = topicKey(value)

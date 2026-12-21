@@ -1,5 +1,6 @@
 import {useQuery} from '@tanstack/react-query'
 
+import {topicKey} from '#/lib/strings/topics'
 import {STALE} from '#/state/queries'
 import {createQueryKey} from '#/state/queries/util'
 import {useAppviewClient} from '#/state/session'
@@ -34,4 +35,13 @@ export function useSearchTopicsQuery(
             : undefined
       : undefined,
   })
+}
+
+export function useTrendingTopicKeys(enabled = true) {
+  const {data} = useSearchTopicsQuery('', enabled)
+  return new Set(
+    data
+      ?.filter(topic => topic.postCountWindow > 0)
+      .map(({value}) => topicKey(value)),
+  )
 }
