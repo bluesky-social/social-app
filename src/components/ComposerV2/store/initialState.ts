@@ -18,7 +18,8 @@ import {
 /**
  * Build the store-owned snapshot before any upload or link resolution starts.
  * Adapters may share source gate values; editable gate data is copied here so
- * later caller mutations cannot affect live state.
+ * later caller mutations cannot affect live state. An empty image list creates
+ * no attachment, and more than ten initial images throw rather than truncate.
  */
 export function buildThreadState({
   input,

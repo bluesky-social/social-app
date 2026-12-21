@@ -1,3 +1,22 @@
+/*
+ * Upload workers: prepare, compress, and upload one image, video, or caption
+ * with the app's existing media code. The upload service starts and guards
+ * them; a worker never chooses its own dependencies.
+ *
+ * Resource ownership: each resource has one owner and a last reader, and
+ * cleanup errors never change an upload's outcome.
+ * - Sources, `original`, `supersededUri`, and draft files belong to the
+ *   caller or draft storage and are never released here.
+ * - A web metadata probe URL is released by the production metadata adapter
+ *   once its scalars are read (see `createScalarVideoMetadata`).
+ * - The selected image compression output is released by the image worker
+ *   once its upload, or a cancelled or failed attempt, settles.
+ * - A native encoded video output and an Android readable copy belong to the
+ *   attempt until the retained compression entry takes them over, which
+ *   releases them after its last reader.
+ * - Pass-through, GIF, and web video output alias the source, the readable
+ *   copy, or memory, and are never deleted.
+ */
 import {type ImagePickerAsset} from 'expo-image-picker'
 import {type BlobRef} from '@atproto/lex'
 
@@ -163,6 +182,7 @@ export type ImageUploadDependencies = {
    * queued when its signal aborts never runs; a running one keeps its slot
    * until it settles, since neither step can be aborted. Upload runs outside
    * it. Production shares one instance across stores; see `dependencies.ts`.
+   * Tests inject their own limiter, never that shared one.
    */
   limitImageCompression: ReturnType<typeof createConcurrencyLimit>
 }
@@ -256,14 +276,33 @@ type CaptionOptions = UploadRuntime &
     caption: VideoCaption
   }
 
-/** Start the image compression and PDS upload pipeline. */
+/**
+ * Start the image compression and PDS upload pipeline. Images are always
+ * re-encoded with the shared `compressImage` and `IMAGE_SIZE_CONFIG_POSTS`,
+ * imported from `#/lib/media/image/compress` rather than `#/state/gallery` so
+ * tests need no UI or native modules. An attempt queued behind the
+ * compression limit already reports `compressing`.
+ */
 export function startImageUpload(opts: ImageOptions): UploadTask {
   const controller = new AbortController()
   void runImageUpload({...opts, signal: controller.signal})
   return {cancel: () => controller.abort()}
 }
 
-/** Start compression, multipart upload, and processing polling. */
+/**
+ * Start compression, multipart upload, and processing polling. A retry
+ * uploads again rather than resuming the job, reusing a retained compression
+ * while its output is still readable.
+ *
+ * Telemetry reuses `createVideoTelemetry` and the existing composer's
+ * `video:upload:*` funnel so both stay comparable. Each attempt that
+ * compresses gets its own telemetry and `uploadId`, created after source
+ * preparation; a retry that reuses a retained result is a new attempt
+ * (`picked`, `restarted`) with no compression events. Cancelled work records
+ * no failure. Events this composer adds: `prepareFailed` (error class only,
+ * since messages can carry local paths), `validationFailed`, `restarted`,
+ * `captionsFailed`, and `abandoned` (see `UploadTask.cancel`).
+ */
 export function startVideoUpload(opts: VideoOptions): UploadTask {
   const controller = new AbortController()
   const abandonment = new AbortController()

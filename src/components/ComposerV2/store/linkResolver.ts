@@ -4,6 +4,11 @@
  * This module is deliberately independent of the composer store: it knows
  * nothing about posts, slots, or store state, only keyed requests. That keeps
  * it movable to `#/lib` if another surface needs the same behavior.
+ *
+ * Failures are classified once: `embedding-disabled` and
+ * `quote-author-blocked` are permanent, and anything else is a retryable
+ * `unknown`. That includes an `AbortError` from a transport timeout, since
+ * the resolver's own cancellations never surface as results.
  */
 import {
   EmbeddingDisabledError,

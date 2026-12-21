@@ -1,10 +1,13 @@
 # Debug composer - capability coverage
 
 Developer tester at Settings > Developer options > Debug Composer
-(`/sys/debug-composer`). It drives the real store, adapters, workers, and
-planner. Publishing is a separate opt-in action that locks after any attempt
-except a rejected one, until Reset, a scenario switch, or an account change.
-Nothing is saved as a draft.
+(`/sys/debug-composer`, or `bluesky://sys/debug-composer` on native). It needs
+developer mode (or a dev build) and a signed-in account. It drives the real
+store, adapters, workers, and planner, so it is not a sandbox: media uploads
+are real, and **Plan records** builds and validates records without writing
+them. Publishing is a separate opt-in action that writes to your account and
+locks after any attempt except a rejected one, until Reset, a scenario switch,
+or an account change. Nothing is saved as a draft.
 
 Test IDs share the prefix `debugComposer`, omitted below. `{postId}`,
 `{mediaId}`, `{index}`, and `{i}` are runtime values. Files are in this
@@ -45,7 +48,7 @@ redesigned layout or its status indicators.
 | Explicit tags (comma-separated input)         | `PostCard.tsx`, `parseTagsInput.ts`                  | `-post-{postId}-tags`                                                                      | unit, manual iOS       |
 | Add, remove, reorder posts                    | `PostCard.tsx`, `DebugComposer.tsx`                  | `-add-post`, `-post-{postId}-remove`, `-post-{postId}-move-up`, `-post-{postId}-move-down` | unit, manual iOS       |
 | URL attachments (typed facets, attach dialog) | `PostCard.tsx`, `RecordAttachControls.tsx`           | `-post-{postId}-attach-url`, `-attach-url-input`, `-attach-url-resolve`                    | unit, manual web       |
-| Short link resolving (pending link)            | `AttachmentControls.tsx`, `PostCard.tsx`             | `-post-{postId}-pending-link`                                                              | unit                   |
+| Short link resolving (pending link)           | `AttachmentControls.tsx`, `PostCard.tsx`             | `-post-{postId}-pending-link`                                                              | unit                   |
 | Record attachment from a fetched post         | `RecordAttachControls.tsx`, `AttachmentControls.tsx` | `-attach-url-fetch-record`, `-post-{postId}-record`, `-post-{postId}-record-retry`         | unit                   |
 | Remove record / media attachment              | `AttachmentControls.tsx`                             | `-post-{postId}-remove-record`, `-post-{postId}-remove-media`                              | unit                   |
 | Reply target display                          | `DebugComposer.tsx`                                  | `-reply-target`                                                                            | manual web             |
@@ -76,24 +79,43 @@ redesigned layout or its status indicators.
 
 ## Planning and publishing
 
-| Control / feature                                                    | File                                                | Test IDs                                                                               | Coverage         |
-| -------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------- |
-| No-write plan with busy/success/failure states                       | `PlanSection.tsx`, `usePlanRunner.ts`               | `-plan`, `-plan-result`, `-plan-error`, `-plan-clear`                                  | unit, manual iOS |
-| Redacted structural summary and expandable structure view            | `PlanSection.tsx`, `summarizeThreadPlan.ts`     | `-plan-structure-toggle`, `-plan-structure`, `-plan-post-{index}-structure`            | unit, manual iOS |
-| Plan summary line with singular/plural counts                        | `PlanSection.tsx`                                   | `-plan-result`                                                                         | manual web       |
-| Full planned records as expandable, selectable JSON                  | `PlanSection.tsx`                                   | `-plan-records-toggle`, `-plan-records`                                                | unit             |
-| Static error hints per code, including `text-too-long`               | `PlanSection.tsx`, `copy.ts`                    | `-plan-error`                                                                          | unit             |
-| Stale marking after edits; cleared on reset, session, account change | `usePlanRunner.ts`                                  | `-plan-stale`                                                                          | unit             |
-| Empty-post confirmation re-plan                                      | `PlanSection.tsx`, `usePlanRunner.ts`               | `-plan-confirm-skip`                                                                   | unit             |
-| Required-alt-text toggle; a change marks the plan stale              | `DebugComposer.tsx`, `usePlanRunner.ts`             | none                                                                                   | unit             |
-| Publish checkbox, publish lock (rejections unlock), retained plan, planned URIs | `DebugComposer.tsx`, `PlanSection.tsx`, `writer.ts` | `-publish-controls`, `-publish-enable`, `-publish-gates`, `-publish`, `-publish-status`, `-publish-uris` | unit |
+| Control / feature                                                               | File                                                | Test IDs                                                                                                 | Coverage         |
+| ------------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------- |
+| No-write plan with busy/success/failure states                                  | `PlanSection.tsx`, `usePlanRunner.ts`               | `-plan`, `-plan-result`, `-plan-error`, `-plan-clear`                                                    | unit, manual iOS |
+| Redacted structural summary and expandable structure view                       | `PlanSection.tsx`, `summarizeThreadPlan.ts`         | `-plan-structure-toggle`, `-plan-structure`, `-plan-post-{index}-structure`                              | unit, manual iOS |
+| Plan summary line with singular/plural counts                                   | `PlanSection.tsx`                                   | `-plan-result`                                                                                           | manual web       |
+| Full planned records as expandable, selectable JSON                             | `PlanSection.tsx`                                   | `-plan-records-toggle`, `-plan-records`                                                                  | unit             |
+| Static error hints per code, including `text-too-long`                          | `PlanSection.tsx`, `copy.ts`                        | `-plan-error`                                                                                            | unit             |
+| Stale marking after edits; cleared on reset, session, account change            | `usePlanRunner.ts`                                  | `-plan-stale`                                                                                            | unit             |
+| Empty-post confirmation re-plan                                                 | `PlanSection.tsx`, `usePlanRunner.ts`               | `-plan-confirm-skip`                                                                                     | unit             |
+| Required-alt-text toggle; a change marks the plan stale                         | `DebugComposer.tsx`, `usePlanRunner.ts`             | none                                                                                                     | unit             |
+| Publish checkbox, publish lock (rejections unlock), retained plan, planned URIs | `DebugComposer.tsx`, `PlanSection.tsx`, `writer.ts` | `-publish-controls`, `-publish-enable`, `-publish-gates`, `-publish`, `-publish-status`, `-publish-uris` | unit             |
 
 ## Diagnostics
 
-| Control / feature                                        | File               | Test IDs                           | Coverage |
-| -------------------------------------------------------- | ------------------ | ---------------------------------- | -------- |
-| Redacted state summary                                   | `StateSummary.tsx` | `-summary-toggle`, `-summary-dump` | none     |
-| Gate summary and plan error hint copy                    | `copy.ts`      | none                               | none     |
+| Control / feature                     | File               | Test IDs                           | Coverage |
+| ------------------------------------- | ------------------ | ---------------------------------- | -------- |
+| Redacted state summary                | `StateSummary.tsx` | `-summary-toggle`, `-summary-dump` | none     |
+| Gate summary and plan error hint copy | `copy.ts`          | none                               | none     |
+
+## Tester notes
+
+- Text inputs are mostly uncontrolled (`defaultValue`) and mirror changes into
+  the store; replacing the session remounts them by key. The caption content
+  input is controlled on purpose (see its comment in `AttachmentControls.tsx`).
+- Native dialogs can portal outside the screen's `ThreadStoreProvider`, so
+  store-reading dialog content re-provides its store inside `Dialog.Outer`
+  (`__tests__/dialogPortalContext.test.tsx`). The gate dialog stays mounted so
+  its control is attached before the first open.
+- A shown plan is stale once the store publishes a new snapshot (any edit,
+  including upload progress) or the alt-text preflight changes. Reset, a
+  session switch, or an account change clears it, and an in-flight plan for an
+  older session is discarded (`usePlanRunner.ts`).
+- Reset, account changes, and unmount destroy the old store. A scenario build
+  that finishes after a newer request or unmount is dropped before it creates
+  a store, so no store is left without an owner (`useTesterSession.ts`).
+- Synthetic draft fixtures must not contain network-bearing GIF or card URLs,
+  since real workers would fetch them (`scenarios.ts`).
 
 ## Not covered
 

@@ -11,6 +11,9 @@ import {type UploadErrorCode} from '#/components/ComposerV2/store/types'
  * `msg` descriptors because Lingui's `t` macro is only compiled where the
  * `useLingui()` binding is lexically in scope. Passing the alias into another
  * function leaves the tagged templates uncompiled and they render empty.
+ *
+ * Planner error codes have no copy here; each surface owns that (the
+ * tester's is `planErrorHint` in `DebugComposer/copy.ts`).
  */
 
 /** User-facing copy for a failed upload; `detail` is the server's own text, if any. */

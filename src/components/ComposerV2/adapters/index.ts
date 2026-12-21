@@ -1,3 +1,13 @@
+/*
+ * Source adapters: turn a composer intent or a loaded draft into
+ * `ThreadStoreInitialState`. Neither constructs a store, dispatches edits,
+ * loads/saves/deletes draft files, resolves remote views, reads media, or
+ * starts uploads; the upload workers prepare every source. Runtime IDs, task
+ * state, moderation objects, and shell callbacks never enter the output.
+ *
+ * Supplied resolved views are trusted for the session: only missing data is
+ * resolved later, and nothing is force-refreshed before publishing.
+ */
 import {AtUri} from '@atproto/syntax'
 import {RichText} from '@bsky/sdk/richtext'
 
@@ -89,8 +99,22 @@ export type DraftToInitialStateInput = AdapterOptions & {
  * metadata, so the source is not probed twice. It still returns a promise, and
  * rejects rather than throws, so callers can treat both adapters alike.
  *
- * The quote comes from `quote` (an already-resolved view), then `quoteUri`
- * (resolved by the store), then a post URL detected in the text.
+ * Nonempty explicit text wins over mention-generated text, and is kept
+ * exactly. Explicit images plus a video are rejected. At most one record URL
+ * and one card URL are detected from the text, and explicit quote or media
+ * wins over a detected candidate. A short link that would be the card becomes
+ * the pending link instead; see `detectInitialLinks`.
+ *
+ * The quote comes from `quote` (an already-resolved view, never refetched),
+ * then `quoteUri` (resolved by the store), then a post URL detected in the
+ * text. A quote that cannot be resolved stays in the record slot as a failed
+ * attachment; it is not dropped with a toast as in the legacy composer, and a
+ * quote of a blocked author fails as `quote-author-blocked`.
+ *
+ * The reply parent becomes a moderation-free preview; no thread root is
+ * fabricated and no reply is inferred from a quote. Gate defaults come from
+ * `postInteractionSettings`. Callbacks such as `onPost`, logging context,
+ * and auth checks stay with the shell caller.
  *
  * An `editPost` intent is rejected with `unsupported-edit`, so an edit never
  * silently becomes a new post. Editing lives in `#/features/editPost`; the
@@ -246,8 +270,17 @@ function quoteUriToRecordInput({
  * content) reject here. Media metadata is not read: restored images and videos
  * pass through with their durable local ref, and the upload workers prepare
  * them, so a metadata failure surfaces as that item's upload failure rather
- * than blocking the whole draft. It returns a promise, and rejects rather than
- * throws, so callers can treat both adapters alike.
+ * than blocking the whole draft, keeping its local ref. It returns a promise,
+ * and rejects rather than throws, so callers can treat both adapters alike.
+ *
+ * Post order, text, and self-labels are kept; the draft's top-level `langs`
+ * apply to every post, and `isDirty` starts false. Saved gate fields are used
+ * instead of account defaults, unknown typed rules included. Legacy
+ * `embedImages` are read before `embedGallery` items under the shared
+ * ten-image limit. Tenor and Klipy URLs become GIFs; other URLs become record
+ * or card candidates by kind, and a short link becomes the pending link
+ * unless both slots are already filled. Known strong refs are classified by
+ * collection and not fetched again.
  */
 export function draftToInitialState({
   onError,

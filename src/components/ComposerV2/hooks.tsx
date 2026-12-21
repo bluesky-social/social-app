@@ -12,6 +12,14 @@ export type ThreadStore = ReturnType<typeof createThreadStore>
 
 const ThreadStoreContext = createContext<ThreadStore | null>(null)
 
+/**
+ * Provides a session's store to React. It does not own the store: the session
+ * owner creates it once and destroys it on replacement or unmount.
+ *
+ * Native dialogs can portal into a separate root outside this provider, so
+ * dialog content that reads the store must re-provide it inside
+ * `Dialog.Outer`.
+ */
 export function ThreadStoreProvider({
   store,
   children,

@@ -138,6 +138,11 @@ export type PlannedPost = {
 export type PlannedWrite =
   com.atproto.repo.applyWrites.$InputBody['writes'][number]
 
+/**
+ * A successful plan: the exact applyWrites input plus each post's record key,
+ * URI, CID, and full record. It carries post contents, so nothing logs it by
+ * default; the tester's `summarizeThreadPlan` is a redacted summary.
+ */
 export type ThreadPlan = {
   ok: true
   input: com.atproto.repo.applyWrites.$InputBody
@@ -160,6 +165,8 @@ class PlannerFailure extends Error {
 
 /**
  * Construct a complete, locally validated applyWrites input without writing it.
+ * No post or gate record is written, but card and GIF thumbnails are uploaded
+ * as blobs. Plan again after any edit; `writeThreadPlan` sends the result.
  *
  * Snapshot policy: callers pass one published store snapshot. Published
  * snapshots are immutable - the store replaces changed branches instead of
@@ -178,6 +185,10 @@ class PlannerFailure extends Error {
  * has no trimmed text, no attachments, and no explicit tags - a tags-only
  * post has content and is never silently discarded. Required alt text is a
  * caller preference passed through `preflight`, not a lexicon constraint.
+ *
+ * Text goes through the shared `resolveRichText` (authoritative mention
+ * facets, link shortening). A post over `MAX_GRAPHEME_LENGTH` graphemes after
+ * shortening fails with `text-too-long` before any embed work.
  */
 export async function planThread({
   snapshot,
@@ -436,6 +447,13 @@ async function assignThreadRefs({
  * every record and the final applyWrites input. `postIndex` is the post's
  * position in the snapshot, which differs from its write order once empty
  * posts are skipped.
+ *
+ * Gate placement: a threadgate is written for the first planned post when
+ * allow rules are defined (including `[]`, nobody may reply), never when
+ * everybody may reply, and never for a reply, since a threadgate only applies
+ * to a thread's root post. A postgate is written for every planned post,
+ * replies included, when the shared embedding rules are nonempty. Gates reuse
+ * their post's record key in their own collection, and its URI and time.
  */
 function buildWrites({
   posts,
@@ -831,6 +849,12 @@ function requireResolvedRecord({
   return {...attachment.record}
 }
 
+/**
+ * One to four images become `embed.images` and five to ten `embed.gallery`.
+ * A GIF is resolved again on every plan, so its fresh thumbnail belongs to
+ * this plan and is released once its upload settles; custom alt text is kept.
+ * Card thumbnails belong to the store and are never released here.
+ */
 async function buildMediaEmbed({
   media,
   ...context

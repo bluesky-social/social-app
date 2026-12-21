@@ -355,7 +355,14 @@ export type PostMediaGifInput = {
   altText?: string
 }
 
-/** The store generates item IDs and postIds; callers provide only sources. */
+/**
+ * The store generates item IDs and postIds; callers provide only sources.
+ * Pass the metadata a source already has (map every useful picker field,
+ * including `fileSize`), but never probe first or invent a MIME type or
+ * dimensions. The store never creates or revokes object URLs: the caller that
+ * made one owns it and must keep it readable for the store's lifetime,
+ * because a retry reads the source again.
+ */
 export type AddMediaInput =
   | ({kind: 'image'} & PostMediaImageInput)
   | ({kind: 'video'} & PostMediaVideoInput)

@@ -42,13 +42,22 @@ export type ComposerErrorEvent = {
 )
 
 /**
- * Optional synchronous session policy. The separate, untrusted cause is for
- * deliberate caller handling only: do not display, serialize, or log it by
- * default. Results and source-local failure state remain authoritative.
- * Register with createThreadStore, then pass store.reportError to operation
- * callers. It is inert after destruction; supersedable callers must also
- * guard their own attempt token. Report at one boundary, not again on catch.
- * Ordinary planner preflight/record validation stays in the returned result.
+ * Optional synchronous session policy, not a global toast or event bus.
+ * Register it with createThreadStore (adapters take it before a store exists),
+ * then pass store.reportError to operation callers. It is inert after
+ * destruction; supersedable callers must also guard their own attempt token.
+ *
+ * Each accepted failure is reported once per attempt at one owning boundary:
+ * not again when catching its rejection, and not on renders, progress, or
+ * reads of an already failed snapshot. A retry that fails again is a new
+ * report. Cancelled, stale, and destroyed work is not reported, except a
+ * dispatched write whose outcome is uncertain. Ordinary planner
+ * preflight/record validation stays in the returned result.
+ *
+ * The separate, untrusted cause is for deliberate caller handling only: do
+ * not display, serialize, or log it by default. Results and source-local
+ * failure state remain authoritative; a throwing callback never replaces an
+ * outcome or interrupts cleanup.
  */
 export type ComposerOnError = (
   event: ComposerErrorEvent,

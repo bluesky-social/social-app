@@ -64,7 +64,44 @@ function isRetryableFailedUpload({item}: {item: types.PostMediaItem}): boolean {
   )
 }
 
-/** One isolated thread composition session, independent of React. */
+/**
+ * One isolated thread composition session, independent of React. Create one
+ * per open composition (not per render) and call `destroy` when the session
+ * ends; `ThreadStoreProvider` does not own it. A store needs an account:
+ * `pdsClient`, `pdsUrl`, and `analytics` are required, and there is no
+ * simulated-upload fallback.
+ *
+ * State and snapshots:
+ * - Edit only through `actions`. `getState` returns plain data (no
+ *   functions) that callers must treat as immutable, like the views and
+ *   media metadata they pass in; nothing freezes them at runtime.
+ * - Editable arrays and nested rules/reply data are copied at the boundary.
+ *   Actions replace only the branches they touch, and recognized no-ops
+ *   publish nothing, though not every setter checks semantic equality.
+ * - User edits set `isDirty`; initialization, worker progress, link
+ *   resolution, and retries do not.
+ * - State holds failure codes, never copy, so the store and workers take no
+ *   `i18n`. A failed upload or link carries `retryable`. Retry actions do
+ *   nothing unless the target is currently a retryable failure, and nothing
+ *   retries automatically.
+ * - Empty or overlength text and pending or failed attachments are valid
+ *   editing states; the planner checks readiness.
+ *
+ * Background work:
+ * - Media uploads start as soon as media is added. Upload attempts are keyed
+ *   by media ID, and link requests by post and destination (a slot or the
+ *   pending link), so reordering never cancels or reassigns work and
+ *   removing or replacing one thing cancels only its own work.
+ * - `destroy` cancels uploads, invalidates link resolution, clears
+ *   subscribers, and makes reporting inert. It does not abort the caller's
+ *   own planning or other promises; guard those with session tokens.
+ *
+ * Naming: public `set*`, `add*`, `move*`, `remove*`, `replace*`, and `retry*`
+ * actions take positional arguments. Private helpers take one object argument
+ * (type guards excepted): `apply*` writes a background result (an upload
+ * update or a link resolution) into state, `start*` starts background work,
+ * and `with*` returns an updated post copy without touching the store.
+ */
 export function createThreadStore({
   resolvers,
   pdsClient,
@@ -96,7 +133,8 @@ export function createThreadStore({
   __resolveLink?: typeof resolveLink
   /**
    * Test-only worker seam; never selected implicitly in production. Wrap the
-   * real worker to run it with fake dependencies.
+   * real worker (`realUploadWorkers` in the store tests) to run it with fake
+   * dependencies.
    */
   __uploadWorkers?: UploadWorkerOverrides
 }) {
@@ -105,7 +143,9 @@ export function createThreadStore({
   let destroyed = false
   /**
    * A report raised while `onError` is running is dropped, so a policy
-   * callback that calls back into the store cannot recurse.
+   * callback that calls back into the store cannot recurse. Cancellations
+   * (`AbortError` causes) are not reported either, except from the writer,
+   * where an aborted dispatch may still have committed.
    */
   let reporting = false
   const reportError: ComposerOnError = (event, cause) => {
@@ -243,7 +283,10 @@ export function createThreadStore({
     })
   }
 
-  /** Adds a post and returns its ID only when the insertion succeeds. */
+  /**
+   * Adds a post and returns `{addedPostId}` only when the insertion succeeds;
+   * a missing target or a destroyed store returns undefined.
+   */
   function addPost(
     position: 'before' | 'after',
     postId: string,
@@ -331,8 +374,10 @@ export function createThreadStore({
 
   /**
    * Adds compatible items to the media slot and starts uploads eagerly.
-   * Existing record attachments never block media. Returns accepted IDs in
-   * `{addedMediaIds}` when the target post exists.
+   * Existing record attachments never block media. Selection filters enforce
+   * compatibility and capacity, so `{addedMediaIds}` lists only accepted
+   * items (`[]` for a valid no-op). A missing post or a destroyed store
+   * returns undefined.
    */
   function addMedia(
     postId: string,
@@ -362,7 +407,10 @@ export function createThreadStore({
     return {addedMediaIds: items.map(item => item.id)}
   }
 
-  /** Removes one selected item; use removeMediaAttachment to clear the slot. */
+  /**
+   * Removes one selected item; use removeMediaAttachment to clear the slot.
+   * Self-labels stay while other media remains (see `withMedia`).
+   */
   function removeMediaItem(postId: string, mediaId: string) {
     mutateState(s => {
       const post = s.posts[postId]
@@ -420,7 +468,9 @@ export function createThreadStore({
    * for the caller to clean up; the store never deletes or revokes it, nor the
    * original. Returns `undefined` when the item is not a live image. Replacing
    * with the current URI, or resetting an unedited item, changes nothing.
-   * Passing the original's own URI is a reset.
+   * Passing the original's own URI is a reset. A change dirties the
+   * composition. Drafts do not store `original`, so editing a restored image
+   * crops the already-edited file.
    */
   function replaceImageSource(
     postId: string,
@@ -645,7 +695,8 @@ export function createThreadStore({
 
   /**
    * Retries each currently eligible failed image/video upload once in thread
-   * order. Candidates are snapshotted before the first retry, then checked
+   * order, including retryable caption failures, and returns the retried
+   * IDs. Candidates are snapshotted before the first retry, then checked
    * against live state so reentrant subscribers cannot restart changed work.
    */
   function retryAllFailedUploads(): {retriedMediaIds: string[]} {
@@ -1175,6 +1226,10 @@ export function createThreadStore({
    * reserves neither slot, so media can still be added while it resolves. A
    * newer ambiguous URL supersedes the pending link. When both slots
    * already hold settled attachments nothing could land, so it is ignored.
+   *
+   * Setting, adding, or removing attachments leaves the pending link alone,
+   * since its result may still land in the other slot. Removing the post or
+   * destroying the store cancels it.
    */
   function addPendingLink({postId, uri}: {postId: string; uri: string}) {
     const post = state.posts[postId]
@@ -1573,8 +1628,10 @@ export function createThreadStore({
       removeRecordAttachment,
     },
     /**
-     * Internal/test seam for exercising upload state transitions. UI callers
-     * must use the upload workers rather than mutating status directly.
+     * Test seam for upload state transitions. These call the private writes
+     * directly, skipping the upload service's attempt and compression
+     * bookkeeping, so they only write state and report errors. Workers report
+     * through an `UploadAttempt` instead (see `store/uploads/workers.ts`).
      */
     __internalActions: {
       applyUploadStatus,

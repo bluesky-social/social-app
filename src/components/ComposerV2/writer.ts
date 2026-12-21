@@ -37,13 +37,20 @@ export class WriteRejectedError extends Error {
 
 /**
  * Publish one successful thread plan through its authenticated PDS client.
- * Planning remains no-write; call this only from an explicit publish action.
- * Callers must serialize or disable duplicate submissions. A 4xx refusal
+ * Planning remains no-write; call this only from an explicit publish action,
+ * never as a side effect of editing, planning, or saving a draft. Callers
+ * must serialize or disable duplicate submissions.
+ *
+ * The plan must be successful, use `validate: true`, and match the signed-in
+ * DID; otherwise this throws WritePreconditionError and sends nothing. It
+ * sends the plan unchanged as one applyWrites and resolves with the post URIs
+ * in thread order; report those with `store.reportPublished`. A 4xx refusal
  * throws WriteRejectedError and committed nothing. Any other failure
  * (transport, abort, 5xx, or a 408/499 timeout that may have come after the
  * PDS received the request) leaves the outcome ambiguous: retain this exact
  * plan for reconciliation and do not blindly retry or create a new plan with
- * different record keys. This function never retries writes.
+ * different record keys, and report it with `store.reportPublishUncertain`.
+ * This function never retries writes.
  */
 export async function writeThreadPlan({
   plan,
