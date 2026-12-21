@@ -472,7 +472,7 @@ export const LoginForm = ({
             </Admonition.Row>
           </Admonition.Outer>
         ) : (
-          error && (
+          !!error && (
             <Admonition.Admonition type="error">{error}</Admonition.Admonition>
           )
         ))}
