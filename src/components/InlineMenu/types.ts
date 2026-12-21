@@ -2,6 +2,7 @@ import type * as Dialog from '#/components/Dialog'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {type NanoGlyphName} from '#/components/icons/glyphMaps'
 import {
+  type ItemProps as MenuItemProps,
   type OuterProps as MenuOuterProps,
   type TriggerProps as MenuTriggerProps,
 } from '#/components/Menu/types'
@@ -24,6 +25,8 @@ export type ItemProps = {
   onPress: () => void
   destructive?: boolean
   disabled?: boolean
+  /** Applies on web and in the bottom sheet fallback. */
+  accessibilityState?: MenuItemProps['accessibilityState']
   /**
    * Set on the native row, for E2E tests. iOS may not pass it on to the
    * system menu.

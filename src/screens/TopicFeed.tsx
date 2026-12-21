@@ -35,8 +35,8 @@ import {
 } from '#/components/icons/Arrow'
 import {EditBig_Stroke2_Corner2_Rounded as EditIcon} from '#/components/icons/EditBig'
 import {TinyChevronBottom_Stroke2_Corner0_Rounded as SortChevronIcon} from '#/components/icons/TinyChevronBottom'
+import * as InlineMenu from '#/components/InlineMenu'
 import * as Layout from '#/components/Layout'
-import * as Menu from '#/components/Menu'
 import {TopicPostList} from '#/components/Post/TopicPostList'
 import {Pressable} from '#/components/Pressable'
 import {H2, Text} from '#/components/Typography'
@@ -152,8 +152,8 @@ function TopicFeed({topic}: {topic: string}) {
             </Button>
           </Layout.Header.Slot>
           <View style={a.z_50}>
-            <Menu.Root>
-              <Menu.Trigger label={sortButtonLabel}>
+            <InlineMenu.Root>
+              <InlineMenu.Trigger label={sortButtonLabel}>
                 {({props, control}) => (
                   <Button
                     testID="topicSortButton"
@@ -171,26 +171,24 @@ function TopicFeed({topic}: {topic: string}) {
                     />
                   </Button>
                 )}
-              </Menu.Trigger>
-              <Menu.Outer>
-                <Menu.Group>
-                  <Menu.Item
-                    label={topLabel}
-                    accessibilityState={{selected: sort === 'top'}}
-                    onPress={() => setSort('top')}>
-                    <Menu.ItemText>{topLabel}</Menu.ItemText>
-                    <Menu.ItemRadio selected={sort === 'top'} />
-                  </Menu.Item>
-                  <Menu.Item
-                    label={latestLabel}
-                    accessibilityState={{selected: sort === 'latest'}}
-                    onPress={() => setSort('latest')}>
-                    <Menu.ItemText>{latestLabel}</Menu.ItemText>
-                    <Menu.ItemRadio selected={sort === 'latest'} />
-                  </Menu.Item>
-                </Menu.Group>
-              </Menu.Outer>
-            </Menu.Root>
+              </InlineMenu.Trigger>
+              <InlineMenu.Outer>
+                <InlineMenu.Item
+                  label={topLabel}
+                  accessibilityState={{selected: sort === 'top'}}
+                  onPress={() => setSort('top')}>
+                  <InlineMenu.ItemText>{topLabel}</InlineMenu.ItemText>
+                  <InlineMenu.ItemRadio selected={sort === 'top'} />
+                </InlineMenu.Item>
+                <InlineMenu.Item
+                  label={latestLabel}
+                  accessibilityState={{selected: sort === 'latest'}}
+                  onPress={() => setSort('latest')}>
+                  <InlineMenu.ItemText>{latestLabel}</InlineMenu.ItemText>
+                  <InlineMenu.ItemRadio selected={sort === 'latest'} />
+                </InlineMenu.Item>
+              </InlineMenu.Outer>
+            </InlineMenu.Root>
           </View>
         </Layout.Header.Outer>
         {currentAccount && (
