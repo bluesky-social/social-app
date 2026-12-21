@@ -2,6 +2,7 @@ import {AtUri} from '@atproto/syntax'
 import {RichText} from '@bsky/sdk/richtext'
 
 import {insertMentionAt} from '#/lib/strings/mention-manip'
+import {postUriToRelativePath, toBskyAppUrl} from '#/lib/strings/url-helpers'
 import {type ComposerOpts} from '#/state/shell/composer'
 import {suggestLinkCardUri} from '#/view/com/composer/text-input/text-input-util'
 import {
@@ -166,9 +167,7 @@ function normalizeComposerOpts({
         record: {uri: opts.quote.uri, cid: opts.quote.cid},
         view: opts.quote,
       } satisfies RecordAttachmentInput)
-    : opts.quoteUri
-      ? ({kind: 'uri', uri: opts.quoteUri} satisfies RecordAttachmentInput)
-      : undefined
+    : quoteUriToRecordInput({quoteUri: opts.quoteUri})
 
   const detected = detectInitialLinks({text})
   const record =
@@ -197,6 +196,20 @@ function normalizeComposerOpts({
       },
     ],
   }
+}
+
+/**
+ * An intent's `quoteUri` is an AT-URI, but the link resolver only understands
+ * bsky.app URLs, so convert it the way the existing composer does. A URI that
+ * can't be converted drops the quote.
+ */
+function quoteUriToRecordInput({
+  quoteUri,
+}: {
+  quoteUri: string | undefined
+}): RecordAttachmentInput | undefined {
+  const path = quoteUri ? postUriToRelativePath(quoteUri) : undefined
+  return path ? {kind: 'uri', uri: toBskyAppUrl(path)} : undefined
 }
 
 /**

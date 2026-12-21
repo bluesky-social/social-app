@@ -32,6 +32,7 @@ import {
   useThreadStore,
 } from '#/components/ComposerV2/hooks'
 import {type ThreadPlan} from '#/components/ComposerV2/planner'
+import {hasRetryableCaptionFailure} from '#/components/ComposerV2/store/utils/captionUploads'
 import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
 import {
   WritePreconditionError,
@@ -312,13 +313,12 @@ function ThreadSection({
   let retryableFailureCount = 0
   for (const post of Object.values(state.posts)) {
     for (const item of getMediaItems({media: post.attachments.media})) {
-      if (
-        item.kind !== 'gif' &&
-        item.upload.state === 'failed' &&
-        item.upload.retryable
-      ) {
-        retryableFailureCount += 1
-      }
+      if (item.kind === 'gif') continue
+      /* Same rule as retryAllFailedUploads: the file or any caption. */
+      const fileFailed = item.upload.state === 'failed' && item.upload.retryable
+      const captionFailed =
+        item.kind === 'video' && hasRetryableCaptionFailure({item})
+      if (fileFailed || captionFailed) retryableFailureCount += 1
     }
   }
 

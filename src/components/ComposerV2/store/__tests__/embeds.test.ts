@@ -878,6 +878,51 @@ describe('direct record insertion', () => {
     })
   })
 
+  describe('quotes with quoting disabled', () => {
+    const {type: _type, ...postValue} = postLink
+    const disabledValue = {
+      ...postValue,
+      view: {
+        ...postLink.view,
+        viewer: {embeddingDisabled: true},
+      } as unknown as app.bsky.feed.defs.PostView,
+    }
+    const failed = {
+      state: 'failed',
+      uri: postLink.record.uri,
+      code: 'embedding-disabled',
+      retryable: false,
+    } as const
+    const event = {
+      source: 'uri-resolution',
+      code: 'embedding-disabled',
+      slot: 'record',
+      kind: 'validation',
+      recovery: 'edit',
+    } as const
+
+    test('an explicit initial view fails at initialization', () => {
+      const onError = jest.fn<ComposerOnError>()
+      const store = makeStore({
+        initialState: {posts: [{attachments: {record: disabledValue}}]},
+        onError,
+      })
+      const root = rootId(store)
+      expect(store.getState().posts[root].attachments.record).toEqual(failed)
+      expect(onError).toHaveBeenCalledWith({...event, postId: root}, undefined)
+      expect(mockResolveLink).not.toHaveBeenCalled()
+    })
+
+    test('a directly attached view fails', () => {
+      const onError = jest.fn<ComposerOnError>()
+      const store = makeStore({onError})
+      const root = rootId(store)
+      store.actions.setRecordAttachment(root, disabledValue)
+      expect(store.getState().posts[root].attachments.record).toEqual(failed)
+      expect(onError).toHaveBeenCalledWith({...event, postId: root}, undefined)
+    })
+  })
+
   test('retryAttachment does nothing after destroy', async () => {
     mockResolveLink.mockRejectedValue(new Error('network down'))
     const store = makeStore()

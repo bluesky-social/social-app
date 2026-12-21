@@ -1,6 +1,8 @@
 import {afterEach, describe, expect, jest, test} from '@jest/globals'
 
+import {type ResolvedLink, resolveLink} from '#/lib/api/resolve'
 import {getImageDim} from '#/lib/media/manip'
+import {isBskyPostUrl} from '#/lib/strings/url-helpers'
 import {type ComposerOpts} from '#/state/shell/composer'
 import {getVideoMetadata} from '#/view/com/composer/videos/metadata'
 import {
@@ -12,6 +14,7 @@ import {type ComposerOnError} from '#/components/ComposerV2/errors'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {type app, type com} from '#/lexicons'
 import {
+  flush,
   manualUploadWorkers,
   testUploadRuntime,
 } from '../../store/__tests__/uploadTestUtils'
@@ -258,10 +261,11 @@ describe('composerOptsToInitialState', () => {
 
   test('quoteUri becomes an unresolved quote, below quote and above a detected post', async () => {
     const quoteUri = 'at://did:plc:example/app.bsky.feed.post/intent'
+    const quoteUrl = 'https://bsky.app/profile/did:plc:example/post/intent'
     const alone = await composerOptsToInitialState({composerOpts: {quoteUri}})
     expect(alone.posts?.[0].attachments?.record).toEqual({
       kind: 'uri',
-      uri: quoteUri,
+      uri: quoteUrl,
     })
 
     const withQuote = await composerOptsToInitialState({
@@ -286,12 +290,55 @@ describe('composerOptsToInitialState', () => {
       },
     })
     expect(withDetected.posts?.[0].attachments).toMatchObject({
-      record: {kind: 'uri', uri: quoteUri},
+      record: {kind: 'uri', uri: quoteUrl},
       media: {kind: 'images'},
     })
     expect(withDetected.posts?.[0].text).toBe(
       'look https://bsky.app/profile/alice.test/post/detected',
     )
+
+    /* Like the existing composer, an unconvertible URI drops the quote. */
+    const invalid = await composerOptsToInitialState({
+      composerOpts: {
+        quoteUri: 'not an at-uri',
+        text: 'look https://bsky.app/profile/alice.test/post/detected',
+      },
+    })
+    expect(invalid.posts?.[0].attachments?.record).toEqual({
+      kind: 'uri',
+      uri: 'https://bsky.app/profile/alice.test/post/detected',
+    })
+  })
+
+  test('a quoteUri resolves through the link resolver into the quote slot', async () => {
+    /* The real resolver understands bsky.app post URLs, never AT-URIs. */
+    jest.mocked(resolveLink).mockImplementationOnce((_resolvers, uri) =>
+      isBskyPostUrl(uri)
+        ? Promise.resolve({
+            type: 'record',
+            kind: 'post',
+            record: postRef,
+            view: {...postRef, author: profile} as app.bsky.feed.defs.PostView,
+          } as ResolvedLink)
+        : Promise.reject(new Error(`unsupported URI: ${uri}`)),
+    )
+    const store = createThreadStore({
+      defaultLanguages: [],
+      ...testUploadRuntime,
+      initialState: await composerOptsToInitialState({
+        composerOpts: {quoteUri: postRef.uri},
+      }),
+      resolvers: {} as never,
+      __createId: () => 'post-id',
+    })
+    await flush()
+
+    expect(store.getState().posts['post-id'].attachments.record).toMatchObject({
+      state: 'resolved',
+      kind: 'post',
+      record: postRef,
+    })
+    store.destroy()
   })
 
   test('rejects an edit intent so it never becomes a new post', async () => {

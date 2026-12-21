@@ -292,7 +292,9 @@ author, is blocked by them, or blocks them through a list. Feeds, lists, and
 starter packs by a blocked creator still attach. Every path into the record
 slot gets the same check. The resolver refuses a resolved post, and an
 already-resolved post view (an initial `quote` or `setRecordAttachment`)
-becomes the same failed slot without a fetch. Each failure is reported as a
+becomes the same failed slot without a fetch. Such a view whose author has
+disabled quoting (`viewer.embeddingDisabled`) likewise fails as
+`embedding-disabled`, matching the resolver. Each failure is reported as a
 `uri-resolution` event, and the planner refuses the failed slot like any other.
 
 Upload tasks are keyed by stable media ID, and the registered task object's
@@ -569,10 +571,12 @@ captions with a blank language or a repeated language (first wins) are dropped.
   quote/local media wins over detected candidates; explicit image plus video is
   rejected. A quote can coexist with images, video, or an external card.
 - Quote precedence is `quote` (a resolved view), then `quoteUri` (an
-  unresolved `{kind: 'uri'}` record the store resolves), then a post URL
-  detected in the text. A quote that cannot be resolved stays in the record
-  slot as an error card; it is not dropped with a toast like the legacy
-  composer did.
+  AT-URI, converted to its bsky.app URL like the existing composer does,
+  because the link resolver only reads app URLs; the store resolves it as an
+  unresolved `{kind: 'uri'}` record), then a post URL detected in the text.
+  A `quoteUri` that can't be converted is dropped. A quote that cannot be
+  resolved stays in the record slot as an error card; it is not dropped with a
+  toast like the legacy composer did.
 - Rejects an `editPost` intent with `unsupported-edit`, so an edit never
   silently becomes a new post. Editing lives in `src/features/editPost`, and
   the shell routes edit intents to its `EditPostComposer`.
