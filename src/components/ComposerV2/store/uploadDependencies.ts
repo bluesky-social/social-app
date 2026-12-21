@@ -22,6 +22,7 @@ import {
   releaseVideoProbeUri,
 } from '#/components/ComposerV2/store/utils/mediaRelease'
 import {
+  type CaptionUploadDependencies,
   type ImageUploadDependencies,
   type VideoUploadDependencies,
 } from './uploads'
@@ -64,9 +65,12 @@ export const videoUploadDependencies: VideoUploadDependencies = {
   compressVideo,
   uploadVideo: args => uploadVideoShared({...args, i18n}),
   releaseCompressedVideo,
-  uploadBlob,
   createVideoServiceClient: createTokenlessVideoServiceClient,
   sleep: abortableSleep,
+}
+
+export const captionUploadDependencies: CaptionUploadDependencies = {
+  uploadBlob,
 }
 
 /**

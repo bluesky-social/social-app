@@ -33,6 +33,7 @@ import {
   type ThreadState,
 } from '#/components/ComposerV2/store/types'
 import {cloneSerializable} from '#/components/ComposerV2/store/utils/buildThreadState'
+import {getCaptionsReadiness} from '#/components/ComposerV2/store/utils/captionUploads'
 import {validDimensions} from '#/components/ComposerV2/store/utils/validDimensions'
 import {resolveRichText} from '#/components/ComposerV2/utils/resolveRichText'
 import {type Gif} from '#/features/gifPicker/types'
@@ -939,13 +940,30 @@ function videoRecord({
   postIndex: number
   postId: string
 }): $Typed<app.bsky.embed.video.Main> {
-  if (item.upload.state !== 'uploaded') {
+  /*
+   * The file and each caption upload separately. Any failure wins over work
+   * still in progress, so the caller learns what needs a retry first.
+   */
+  const captionsReadiness = getCaptionsReadiness({item})
+  if (item.upload.state === 'failed' || captionsReadiness.state === 'failed') {
     throw failure({
-      code:
+      code: 'media-failed',
+      message:
         item.upload.state === 'failed'
-          ? 'media-failed'
-          : 'attachment-not-ready',
-      message: 'Video upload is not ready',
+          ? 'Video upload failed'
+          : 'A video caption upload failed',
+      postIndex: context.postIndex,
+      postId: context.postId,
+      mediaId: item.id,
+    })
+  }
+  if (item.upload.state !== 'uploaded' || captionsReadiness.state !== 'ready') {
+    throw failure({
+      code: 'attachment-not-ready',
+      message:
+        item.upload.state !== 'uploaded'
+          ? 'Video upload is not ready'
+          : 'Video caption upload is not ready',
       postIndex: context.postIndex,
       postId: context.postId,
       mediaId: item.id,
@@ -959,21 +977,7 @@ function videoRecord({
   const width = Math.round(source.width ?? NaN)
   const height = Math.round(source.height ?? NaN)
   const aspectRatio = width > 0 && height > 0 ? {width, height} : undefined
-  const captions = item.captions.map(caption => {
-    const uploaded = item.captionBlobs.find(
-      value => value.lang === caption.lang,
-    )
-    if (!uploaded) {
-      throw failure({
-        code: 'attachment-not-ready',
-        message: 'Video caption upload is not ready',
-        postIndex: context.postIndex,
-        postId: context.postId,
-        mediaId: item.id,
-      })
-    }
-    return {lang: caption.lang, file: uploaded.blob}
-  })
+  const {captions} = captionsReadiness
   return {
     $type: 'app.bsky.embed.video',
     video: item.upload.blob,

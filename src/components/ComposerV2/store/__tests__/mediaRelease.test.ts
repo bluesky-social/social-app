@@ -733,10 +733,12 @@ describe('native encoded video outputs', () => {
             embed: {
               $type: 'app.bsky.embed.video',
               video: (
-                getMediaItems({
-                  media: store.getState().posts[postId].attachments.media,
-                })[0] as PostMediaVideo
-              ).videoBlob,
+                (
+                  getMediaItems({
+                    media: store.getState().posts[postId].attachments.media,
+                  })[0] as PostMediaVideo
+                ).upload as {blob: BlobRef}
+              ).blob,
             },
           },
         },

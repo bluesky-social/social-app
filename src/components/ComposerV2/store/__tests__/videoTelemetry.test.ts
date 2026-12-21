@@ -29,7 +29,10 @@ import {
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {type PostMediaVideo} from '#/components/ComposerV2/store/types'
-import {type VideoUploadDependencies} from '#/components/ComposerV2/store/uploads'
+import {
+  type CaptionUploadDependencies,
+  type VideoUploadDependencies,
+} from '#/components/ComposerV2/store/uploads'
 import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
 
 const resolvers = {} as LinkResolvers
@@ -77,7 +80,10 @@ function deferred<T>() {
  * complete in one step: no compression probe, and an upload that returns an
  * already finished job.
  */
-function makeStore(video: Partial<VideoUploadDependencies> = {}) {
+function makeStore(
+  video: Partial<VideoUploadDependencies> = {},
+  caption: Partial<CaptionUploadDependencies> = {},
+) {
   const {metric, analytics} = fakeAnalytics()
   const store = createThreadStore({
     defaultLanguages: [],
@@ -99,6 +105,7 @@ function makeStore(video: Partial<VideoUploadDependencies> = {}) {
         createVideoServiceClient: completedJobClient({blob: videoBlob}),
         ...video,
       },
+      caption,
     }),
   })
   const postId = Object.keys(store.getState().posts)[0]
@@ -389,12 +396,14 @@ describe('video telemetry', () => {
     })
   })
 
-  test('a caption restart is a linked new attempt, not abandonment', async () => {
+  test('a caption edit neither restarts nor abandons the video attempt', async () => {
     const upload = deferred<never>()
-    const harness = makeStore({uploadVideo: () => upload.promise})
+    const harness = makeStore(
+      {uploadVideo: () => upload.promise},
+      {uploadBlob: () => Promise.resolve({blob: videoBlob})},
+    )
     const mediaId = harness.addVideo()
     await flush()
-    const first = harness.payload('video:upload:picked') as {uploadId: string}
 
     harness.store.actions.setVideoCaptions(harness.postId, mediaId, [
       {lang: 'en', content: 'WEBVTT'},
@@ -402,16 +411,10 @@ describe('video telemetry', () => {
     await flush()
 
     expect(harness.events()).not.toContain('video:upload:abandoned')
-    const picks = harness.events().filter(name => name.endsWith(':picked'))
-    expect(picks).toHaveLength(2)
-    const restarted = harness.payload('video:upload:restarted') as {
-      uploadId: string
-    }
-    expect(restarted).toMatchObject({
-      reason: 'captions',
-      previousUploadId: first.uploadId,
-    })
-    expect(restarted.uploadId).not.toBe(first.uploadId)
+    expect(harness.events()).not.toContain('video:upload:restarted')
+    expect(harness.events().filter(name => name.endsWith(':picked'))).toEqual([
+      'video:upload:picked',
+    ])
   })
 
   test('a retry is a linked new attempt', async () => {
@@ -445,14 +448,21 @@ describe('video telemetry', () => {
     expect(harness.events()).not.toContain('video:upload:restarted')
   })
 
-  test('a caption-only retry reuses the uploaded video and its telemetry', async () => {
-    const uploadBlob = jest.fn<VideoUploadDependencies['uploadBlob']>()
-    uploadBlob.mockRejectedValueOnce(new Error('caption failed'))
+  test('a caption failure and retry report through the uploaded video telemetry', async () => {
+    let failCaption!: (error: unknown) => void
+    const uploadBlob = jest.fn<CaptionUploadDependencies['uploadBlob']>()
+    uploadBlob.mockReturnValueOnce(
+      new Promise((_resolve, reject) => {
+        failCaption = reject
+      }),
+    )
     uploadBlob.mockResolvedValue({blob: videoBlob})
-    const harness = makeStore({uploadBlob})
+    const harness = makeStore({}, {uploadBlob})
     const mediaId = harness.addVideo([{lang: 'en', content: 'WEBVTT'}])
     await flush()
-    expect(harness.video(mediaId).upload.state).toBe('failed')
+    failCaption(new Error('caption failed'))
+    await flush()
+    expect(harness.video(mediaId).upload.state).toBe('uploaded')
     expect(harness.events()).toEqual([
       ...fullFunnel,
       'video:upload:captionsFailed',
@@ -466,8 +476,8 @@ describe('video telemetry', () => {
 
     harness.store.actions.retryMediaUpload(harness.postId, mediaId)
     await flush()
-    expect(harness.video(mediaId).upload.state).toBe('uploaded')
-    /* No new funnel: the retry only uploaded the captions. */
+    expect(uploadBlob).toHaveBeenCalledTimes(2)
+    /* No new funnel: the retry only uploaded the caption. */
     expect(harness.events()).toEqual([
       ...fullFunnel,
       'video:upload:captionsFailed',

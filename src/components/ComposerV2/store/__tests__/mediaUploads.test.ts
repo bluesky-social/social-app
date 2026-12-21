@@ -13,6 +13,7 @@ import {
   type PostMediaVideo,
 } from '#/components/ComposerV2/store/types'
 import {
+  type CaptionUploadAttempt,
   type ImageUploadAttempt,
   type UploadTask,
   type VideoUploadAttempt,
@@ -27,7 +28,12 @@ type Started = {
   media: PostMediaImage | PostMediaVideo
   attempt: ImageUploadAttempt & VideoUploadAttempt
   restart?: {reason: string; previousUploadId?: string}
-  uploadedVideoTelemetry?: VideoTelemetry
+  cancel: jest.Mock<UploadTask['cancel']>
+}
+
+type StartedCaption = {
+  caption: {lang: string; content: string}
+  attempt: CaptionUploadAttempt
   cancel: jest.Mock<UploadTask['cancel']>
 }
 
@@ -49,10 +55,7 @@ function image({id = 'img'}: {id?: string} = {}) {
   } as unknown as PostMediaImage
 }
 
-function videoItem({
-  id = 'vid',
-  videoBlob,
-}: {id?: string; videoBlob?: BlobRef} = {}) {
+function videoItem({id = 'vid'}: {id?: string} = {}) {
   return {
     kind: 'video',
     id,
@@ -60,8 +63,7 @@ function videoItem({
     uri: 'file:///a.mp4',
     altText: '',
     captions: [],
-    captionBlobs: [],
-    videoBlob,
+    captionUploads: [],
     upload: {state: 'pending'},
   } as unknown as PostMediaVideo
 }
@@ -94,6 +96,7 @@ function makeUploads({
   onUpdate?: (update: MediaUploadUpdate) => void
 } = {}) {
   const started: Started[] = []
+  const captions: StartedCaption[] = []
   const updates: MediaUploadUpdate[] = []
   const {metric} = fakeAnalytics()
   const start = (options: Omit<Started, 'cancel'>) => {
@@ -112,9 +115,14 @@ function makeUploads({
     __uploadWorkers: {
       startImageUpload: start as never,
       startVideoUpload: start,
+      startCaptionUpload: options => {
+        const entry = {...options, cancel: jest.fn<UploadTask['cancel']>()}
+        captions.push(entry)
+        return {cancel: entry.cancel}
+      },
     },
   })
-  return {uploads, started, updates, metric}
+  return {uploads, started, captions, updates, metric}
 }
 
 const uploading = {state: 'uploading', progress: 0.5} as const
@@ -202,7 +210,6 @@ describe('dropped updates', () => {
       'compression result',
       a => a.setCompressionResult({prepared: {} as never}),
     ],
-    ['caption blobs', a => a.setCaptionBlobs({captions: []})],
     [
       'video telemetry',
       a => a.setVideoTelemetry({telemetry: telemetry('t'), blob}),
@@ -312,10 +319,10 @@ describe('retained compression', () => {
     expect(release).toHaveBeenCalledTimes(1)
   })
 
-  test('a processed blob retires it, and cleanup waits for the last lease', () => {
+  test('an uploaded video retires it, and cleanup waits for the last lease', () => {
     const release = jest.fn()
     const {started, lease} = retain({release})
-    started[0].attempt.setVideoTelemetry({telemetry: telemetry('u1'), blob})
+    started[0].attempt.reportStatus({status: {state: 'uploaded', blob}})
     expect(started[0].attempt.acquireCompressedVideo()).toBeUndefined()
     expect(release).not.toHaveBeenCalled()
     lease.release()
@@ -363,20 +370,6 @@ describe('retained compression', () => {
 })
 
 describe('video telemetry identity', () => {
-  test('registers the blob telemetry before emitting video-blob', () => {
-    const t = telemetry('u1')
-    const {uploads, started} = makeUploads({
-      onUpdate: update => {
-        if (update.type !== 'video-blob') return
-        uploads.cancel({mediaId: 'vid'})
-        uploads.start({postId: 'post', item: videoItem({videoBlob: blob})})
-      },
-    })
-    uploads.start({postId: 'post', item: videoItem()})
-    started[0].attempt.setVideoTelemetry({telemetry: t, blob})
-    expect(started[1].uploadedVideoTelemetry).toBe(t)
-  })
-
   test('links a restart to the previous attempt until forgotten', () => {
     const {uploads, started} = makeUploads()
     uploads.start({postId: 'post', item: videoItem()})
@@ -393,6 +386,84 @@ describe('video telemetry identity', () => {
     expect(started[2].restart).toEqual({
       reason: 'retry',
       previousUploadId: undefined,
+    })
+  })
+})
+
+describe('caption uploads', () => {
+  const en = {lang: 'en', content: 'hello'}
+  const uploaded = {blob}
+
+  test('runs one upload per exact contents, independent of the video', () => {
+    const {uploads, started, captions} = makeUploads()
+    uploads.start({postId: 'post', item: videoItem()})
+    uploads.startCaption({postId: 'post', mediaId: 'vid', caption: en})
+    uploads.startCaption({postId: 'post', mediaId: 'vid', caption: en})
+    uploads.startCaption({
+      postId: 'post',
+      mediaId: 'vid',
+      caption: {lang: 'en', content: 'other'},
+    })
+    expect(captions.map(c => c.caption.content)).toEqual(['hello', 'other'])
+    expect(started[0].cancel).not.toHaveBeenCalled()
+  })
+
+  test('cancelCaptions stops only contents not kept, and drops their results', () => {
+    const {uploads, captions, updates} = makeUploads()
+    uploads.startCaption({postId: 'post', mediaId: 'vid', caption: en})
+    const other = {lang: 'de', content: 'hallo'}
+    uploads.startCaption({postId: 'post', mediaId: 'vid', caption: other})
+
+    uploads.cancelCaptions({mediaId: 'vid', keep: [en]})
+    expect(captions[0].cancel).not.toHaveBeenCalled()
+    expect(captions[1].cancel).toHaveBeenCalled()
+
+    captions[1].attempt.reportUploaded(uploaded)
+    captions[0].attempt.reportUploaded(uploaded)
+    expect(updates).toEqual([
+      {
+        type: 'caption-upload',
+        postId: 'post',
+        mediaId: 'vid',
+        upload: {...en, state: 'uploaded', blob},
+      },
+    ])
+  })
+
+  test.each([
+    [
+      'forget',
+      (u: ReturnType<typeof makeUploads>['uploads']) =>
+        u.forget({mediaId: 'vid'}),
+    ],
+    ['destroy', (u: ReturnType<typeof makeUploads>['uploads']) => u.destroy()],
+  ])('%s cancels captions and drops their results', (_name, retire) => {
+    const {uploads, captions, updates} = makeUploads()
+    uploads.startCaption({postId: 'post', mediaId: 'vid', caption: en})
+    retire(uploads)
+    captions[0].attempt.reportUploaded(uploaded)
+    expect(captions[0].cancel).toHaveBeenCalled()
+    expect(updates).toEqual([])
+  })
+
+  test('a failure reports through the video telemetry', () => {
+    const t = {...telemetry('u1'), captionsFailed: jest.fn()}
+    const {uploads, started, captions, updates} = makeUploads()
+    uploads.start({postId: 'post', item: videoItem()})
+    started[0].attempt.setVideoTelemetry({telemetry: t})
+    uploads.startCaption({postId: 'post', mediaId: 'vid', caption: en})
+    const cause = new Error('x')
+    captions[0].attempt.reportFailure({
+      status: {code: 'caption-failed', retryable: true},
+      diagnostic: {kind: 'unexpected', cause},
+    })
+    expect(t.captionsFailed).toHaveBeenCalledWith(cause)
+    expect(updates.at(-1)).toEqual({
+      type: 'caption-upload',
+      postId: 'post',
+      mediaId: 'vid',
+      upload: {...en, state: 'failed', code: 'caption-failed', retryable: true},
+      diagnostic: {kind: 'unexpected', cause},
     })
   })
 })

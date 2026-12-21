@@ -9,8 +9,10 @@ import {
   type UploadStatus,
 } from '#/components/ComposerV2/store/types'
 import {
+  type CaptionUploadDependencies,
   type ImageUploadAttempt,
   type ImageUploadDependencies,
+  startCaptionUpload,
   startImageUpload,
   startVideoUpload,
   type UploadAttempt,
@@ -76,7 +78,6 @@ export function fakeUploadAttempt(
     reportFailure: jest.fn(),
     setSourceMetadata: jest.fn(),
     setCompressionResult: jest.fn(),
-    setCaptionBlobs: jest.fn(),
     acquireCompressedVideo: jest.fn(() => undefined),
     retainCompressedVideo: jest.fn(() => undefined),
     setVideoTelemetry: jest.fn(),
@@ -141,14 +142,51 @@ export function manualUploadWorkers() {
     attempts.push(entry as (typeof attempts)[number])
     return {cancel: entry.cancel}
   }
+  const captions = manualCaptionUploads()
   const workers: UploadWorkerOverrides = {
     startImageUpload: start,
     startVideoUpload: start,
+    startCaptionUpload: captions.start,
   }
   /** Attempts the store has not cancelled. */
   const uncancelled = () =>
     attempts.filter(attempt => attempt.cancel.mock.calls.length === 0)
-  return {attempts, workers, uncancelled}
+  return {attempts, workers, uncancelled, captionUploads: captions.uploads}
+}
+
+/**
+ * Caption uploads a test settles by hand. Callbacks stay callable after
+ * cancellation to exercise store-side ownership.
+ */
+export function manualCaptionUploads() {
+  type Options = Parameters<
+    NonNullable<UploadWorkerOverrides['startCaptionUpload']>
+  >[0]
+  const uploads: Array<
+    Options & {
+      cancel: jest.Mock
+      succeed: (blob: BlobRef) => void
+      fail: (args?: {retryable?: boolean; cause?: unknown}) => void
+    }
+  > = []
+  const start = (options: Options) => {
+    const entry = {
+      ...options,
+      cancel: jest.fn(),
+      succeed: (blob: BlobRef) => options.attempt.reportUploaded({blob}),
+      fail: ({
+        retryable = true,
+        cause,
+      }: {retryable?: boolean; cause?: unknown} = {}) =>
+        options.attempt.reportFailure({
+          status: {code: 'caption-failed', retryable},
+          diagnostic: {kind: 'unexpected', cause},
+        }),
+    }
+    uploads.push(entry)
+    return {cancel: entry.cancel}
+  }
+  return {uploads, start}
 }
 
 /** A dependency the test does not expect the worker to reach. */
@@ -219,7 +257,6 @@ export function fakeVideoDependencies(
     uploadVideo: unexpected('uploadVideo'),
     releaseCompressedVideo:
       jest.fn<VideoUploadDependencies['releaseCompressedVideo']>(),
-    uploadBlob: unexpected('uploadBlob'),
     createVideoServiceClient: unexpected('createVideoServiceClient'),
     sleep: unexpected('sleep'),
     ...overrides,
@@ -233,15 +270,23 @@ export function fakeVideoDependencies(
 export function realUploadWorkers({
   image,
   video,
+  caption,
 }: {
   image?: Partial<ImageUploadDependencies>
   video?: Partial<VideoUploadDependencies>
+  caption?: Partial<CaptionUploadDependencies>
 }): UploadWorkerOverrides {
   return {
     startImageUpload: opts =>
       startImageUpload({...opts, ...fakeImageDependencies(image)}),
     startVideoUpload: opts =>
       startVideoUpload({...opts, ...fakeVideoDependencies(video)}),
+    startCaptionUpload: opts =>
+      startCaptionUpload({
+        ...opts,
+        uploadBlob: unexpected('uploadBlob'),
+        ...caption,
+      }),
   }
 }
 

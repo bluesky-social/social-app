@@ -67,7 +67,6 @@ function setup({
         compressVideo:
           compressVideo as VideoUploadDependencies['compressVideo'],
         uploadVideo: uploadVideo as VideoUploadDependencies['uploadVideo'],
-        uploadBlob: uploadBlob as VideoUploadDependencies['uploadBlob'],
         getFileSize: () => Promise.resolve(1000),
       },
     }),

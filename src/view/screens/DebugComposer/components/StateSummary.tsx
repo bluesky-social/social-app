@@ -5,6 +5,7 @@ import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import {useThreadState} from '#/components/ComposerV2/hooks'
 import {type ThreadState} from '#/components/ComposerV2/store/types'
+import {findCaptionUpload} from '#/components/ComposerV2/store/utils/captionUploads'
 import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
 import {Text} from '#/components/Typography'
 
@@ -94,8 +95,10 @@ export function summarizeThreadState({state}: {state: ThreadState}) {
         hasAltText: item.altText.length > 0,
         ...(item.kind === 'video'
           ? {
-              captionCount: item.captions.length,
-              uploadedCaptionCount: item.captionBlobs.length,
+              captions: item.captions.map(caption => ({
+                lang: caption.lang,
+                upload: findCaptionUpload({item, caption})?.state ?? 'pending',
+              })),
             }
           : {}),
         ...(item.kind !== 'gif'

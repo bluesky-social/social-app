@@ -8,7 +8,7 @@ import {type app, type com} from '#/lexicons'
 
 /** A real media worker phase. Compression has no percentage on native images. */
 export type UploadPhase =
-  'validating' | 'compressing' | 'uploading' | 'processing' | 'captions'
+  'validating' | 'compressing' | 'uploading' | 'processing'
 
 /**
  * Why an upload failed. State holds only this stable code; the UI turns it
@@ -27,6 +27,7 @@ export type UploadFailureCode =
   | 'network'
   | 'image-failed'
   | 'video-failed'
+  | 'caption-failed'
 
 /** Upload progress and outcome of one media item; plain data. */
 export type UploadStatus =
@@ -36,22 +37,29 @@ export type UploadStatus =
       phase?: UploadPhase
       progress?: number
     }
-  | {
-      state: 'uploaded'
-      blob: BlobRef
-      captionBlobs?: UploadedCaption[]
-    }
+  | {state: 'uploaded'; blob: BlobRef}
   | {
       state: 'failed'
       code: UploadFailureCode
       retryable: boolean
       /** Server-supplied text for the code, when it has any. */
       detail?: string
-      blob?: BlobRef
-      captionBlobs?: UploadedCaption[]
     }
 
-export type UploadedCaption = {lang: string; blob: BlobRef}
+/** One video caption's editable contents. */
+export type VideoCaption = {lang: string; content: string}
+
+/**
+ * The upload of one caption's exact `lang` and `content`. A caption is ready
+ * only when an uploaded entry matches both, so an edited caption can never
+ * publish the blob of its old text and a late result for old text is ignored.
+ */
+export type CaptionUpload = VideoCaption &
+  (
+    | {state: 'uploading'}
+    | {state: 'uploaded'; blob: BlobRef}
+    | {state: 'failed'; code: UploadFailureCode; retryable: boolean}
+  )
 
 /**
  * Planning metadata for an image upload, from the compressor's output. The
@@ -161,17 +169,21 @@ export type PostMediaVideo = {
   localRefPath?: string
   /** Web picker input retained for metadata/compression; never serialized to drafts. */
   file?: Blob
-  captions: Array<{lang: string; content: string}>
-  /** Uploaded caption refs are kept separate from editable caption contents. */
-  captionBlobs: UploadedCaption[]
+  captions: VideoCaption[]
+  /**
+   * Caption uploads, kept apart from the editable contents and keyed by them.
+   * They run independently of the video's own `upload`, so editing a caption
+   * never restarts video work. Entries for contents no longer in `captions`
+   * are dropped.
+   */
+  captionUploads: CaptionUpload[]
   /**
    * Planning metadata for the upload, kept apart from the source fields above.
    * Its dimensions are the source's, not the compressed output's. Not what a
    * retry reuses; see `PreparedVideo`.
    */
   prepared?: PreparedVideo
-  /** A completed video is retained when a later caption upload fails. */
-  videoBlob?: BlobRef
+  /** The video file's own upload; captions are tracked in `captionUploads`. */
   upload: UploadStatus
 }
 
@@ -312,7 +324,7 @@ export type PostMediaVideoInput = {
   duration?: number
   /** Source byte size, when known. */
   fileSize?: number
-  captions?: ReadonlyArray<{lang: string; content: string}>
+  captions?: ReadonlyArray<VideoCaption>
 }
 
 export type PostMediaGifInput = {

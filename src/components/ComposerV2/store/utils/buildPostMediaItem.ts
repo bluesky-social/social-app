@@ -66,7 +66,7 @@ export function buildPostMediaItem({
       localRefPath: input.localRefPath,
       file: input.file,
       captions: normalizeCaptions({captions: input.captions}),
-      captionBlobs: [],
+      captionUploads: [],
       upload: {state: 'pending'},
     }
   }

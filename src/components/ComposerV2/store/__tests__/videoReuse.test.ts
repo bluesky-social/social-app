@@ -38,10 +38,12 @@ import {
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {type PostMediaVideo} from '#/components/ComposerV2/store/types'
 import {
+  type CaptionUploadDependencies,
   startVideoUpload,
   type VideoUploadAttempt,
   type VideoUploadDependencies,
 } from '#/components/ComposerV2/store/uploads'
+import {getCaptionsReadiness} from '#/components/ComposerV2/store/utils/captionUploads'
 import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
 
 /*
@@ -132,7 +134,10 @@ function presentFile(size = compressed.size) {
   )
 }
 
-function makeStore(video: Partial<VideoUploadDependencies> = {}) {
+function makeStore(
+  video: Partial<VideoUploadDependencies> = {},
+  caption: Partial<CaptionUploadDependencies> = {},
+) {
   const {metric, analytics} = fakeAnalytics()
   const getVideoMetadata = jest.fn<VideoUploadDependencies['getVideoMetadata']>(
     () => Promise.resolve(source),
@@ -162,6 +167,7 @@ function makeStore(video: Partial<VideoUploadDependencies> = {}) {
         compressVideo,
         uploadVideo,
       },
+      caption,
     }),
   })
   const postId = Object.keys(store.getState().posts)[0]
@@ -441,7 +447,7 @@ describe('compression reuse after an upload failure', () => {
         uri: source.uri,
         altText: '',
         captions: [],
-        captionBlobs: [],
+        captionUploads: [],
         upload: {state: 'pending'},
       },
       attempt: fakeUploadAttempt({
@@ -465,13 +471,15 @@ describe('compression reuse after an upload failure', () => {
     expect(release).toHaveBeenCalledTimes(1)
   })
 
-  test('a caption edit mid-compression discards the late result and compresses again', async () => {
-    const late = deferred<CompressedVideo>()
+  test('a caption edit mid-compression keeps the compression running', async () => {
+    const pending = deferred<CompressedVideo>()
     const compressVideo = jest
       .fn<VideoUploadDependencies['compressVideo']>()
-      .mockReturnValueOnce(late.promise)
-      .mockResolvedValue({...compressed, uri: 'file:///tmp/second.mp4'})
-    const h = makeStore({compressVideo})
+      .mockReturnValue(pending.promise)
+    const h = makeStore(
+      {compressVideo},
+      {uploadBlob: () => Promise.resolve({blob: captionBlob('en')})},
+    )
     const mediaId = h.addVideo()
     await flush()
 
@@ -479,20 +487,24 @@ describe('compression reuse after an upload failure', () => {
       {lang: 'en', content: 'WEBVTT'},
     ])
     await flush()
-    late.resolve({...compressed, uri: 'file:///tmp/late.mp4'})
+    pending.resolve({...compressed, uri: 'file:///tmp/only.mp4'})
     await flush()
 
-    expect(compressVideo).toHaveBeenCalledTimes(2)
+    expect(compressVideo).toHaveBeenCalledTimes(1)
     expect(h.uploadVideo).toHaveBeenCalledTimes(1)
     expect(h.uploadVideo.mock.calls[0][0].video.uri).toBe(
-      'file:///tmp/second.mp4',
+      'file:///tmp/only.mp4',
     )
+    expect(h.video(mediaId).upload.state).toBe('uploaded')
     h.store.destroy()
   })
 
-  test('a caption edit mid-upload reuses the completed compression', async () => {
+  test('a caption edit mid-upload keeps the upload running', async () => {
     const uploadVideo = pendingUntilAborted()
-    const h = makeStore({uploadVideo})
+    const h = makeStore(
+      {uploadVideo},
+      {uploadBlob: () => Promise.resolve({blob: captionBlob('en')})},
+    )
     const mediaId = h.addVideo()
     await flush()
 
@@ -502,13 +514,8 @@ describe('compression reuse after an upload failure', () => {
     await flush()
 
     expect(h.compressVideo).toHaveBeenCalledTimes(1)
-    expect(uploadVideo).toHaveBeenCalledTimes(2)
-    expect(uploadVideo.mock.calls[1][0].video).toBe(
-      uploadVideo.mock.calls[0][0].video,
-    )
-    expect(h.events().filter(name => name.endsWith('compressStarted'))).toEqual(
-      ['video:upload:compressStarted'],
-    )
+    expect(uploadVideo).toHaveBeenCalledTimes(1)
+    expect(uploadVideo.mock.calls[0][0].signal.aborted).toBe(false)
     h.store.destroy()
   })
 
@@ -538,22 +545,24 @@ describe('compression reuse after an upload failure', () => {
     h.store.destroy()
   })
 
-  test('a completed video blob is reused ahead of any compression', async () => {
+  test('a failed caption leaves the video uploaded, and its retry uploads only the caption', async () => {
     const uploadBlob = jest
-      .fn<VideoUploadDependencies['uploadBlob']>()
+      .fn<CaptionUploadDependencies['uploadBlob']>()
       .mockRejectedValueOnce(new Error('caption failed'))
       .mockResolvedValue({blob: captionBlob('en')})
-    const h = makeStore({uploadBlob})
+    const h = makeStore({}, {uploadBlob})
     const mediaId = h.addVideo({captions: [{lang: 'en', content: 'WEBVTT'}]})
     await flush()
-    expect(h.video(mediaId).upload.state).toBe('failed')
+    expect(h.video(mediaId).upload.state).toBe('uploaded')
+    expect(getCaptionsReadiness({item: h.video(mediaId)}).state).toBe('failed')
 
     h.retry(mediaId)
     await flush()
 
-    expect(h.video(mediaId).upload.state).toBe('uploaded')
+    expect(getCaptionsReadiness({item: h.video(mediaId)}).state).toBe('ready')
     expect(h.compressVideo).toHaveBeenCalledTimes(1)
     expect(h.uploadVideo).toHaveBeenCalledTimes(1)
+    expect(uploadBlob).toHaveBeenCalledTimes(2)
     h.store.destroy()
   })
 })
@@ -713,7 +722,7 @@ describe('android: restored passthrough copies', () => {
   })
 })
 
-describe('captions after the video is processed', () => {
+describe('caption edits during a video upload', () => {
   /* Fresh mocks per test, so call counts do not leak between cases. */
   const polled = () => ({
     uploadVideo: jest.fn<VideoUploadDependencies['uploadVideo']>(() =>
@@ -723,37 +732,25 @@ describe('captions after the video is processed', () => {
     sleep: () => Promise.resolve(),
   })
 
-  const handoffs = [
+  test.each([
     {handoff: 'an immediately completed job', video: () => ({})},
     {handoff: 'a polled job', video: polled},
-  ]
-
-  test.each(handoffs)(
-    'editing captions during a pending caption upload reuses the video ($handoff)',
+  ])(
+    'keep the one video upload and its telemetry ($handoff)',
     async ({video}) => {
       const first = deferred<{blob: BlobRef}>()
       const uploadBlob = jest
-        .fn<VideoUploadDependencies['uploadBlob']>()
+        .fn<CaptionUploadDependencies['uploadBlob']>()
         .mockReturnValueOnce(first.promise)
         .mockResolvedValue({blob: captionBlob('edited')})
-      const h = makeStore({...video(), uploadBlob})
+      const h = makeStore(video(), {uploadBlob})
       const mediaId = h.addVideo({captions: [{lang: 'en', content: 'old'}]})
-      await flush()
-      expect(uploadBlob).toHaveBeenCalledTimes(1)
-      expect(h.video(mediaId).videoBlob).toBe(videoBlob)
-      expect(h.video(mediaId).upload).toMatchObject({
-        state: 'uploading',
-        phase: 'captions',
-      })
-
       h.store.actions.setVideoCaptions(h.postId, mediaId, [
         {lang: 'en', content: 'new'},
       ])
       await flush()
-      expect(h.video(mediaId).upload.state).toBe('uploaded')
-      const edited = h.video(mediaId).captionBlobs
 
-      /* The old caption request finishes late and must not replace the edit. */
+      /* The old caption request finishes late and must not be used. */
       first.resolve({blob: captionBlob('stale')})
       await flush()
 
@@ -761,16 +758,15 @@ describe('captions after the video is processed', () => {
       expect(h.uploadVideo).toHaveBeenCalledTimes(1)
       expect(uploadBlob).toHaveBeenCalledTimes(2)
       const item = h.video(mediaId)
-      expect(item.captionBlobs).toBe(edited)
-      expect(item.captionBlobs).toEqual([
-        {lang: 'en', blob: captionBlob('edited')},
-      ])
-      expect(item.upload).toMatchObject({state: 'uploaded', blob: videoBlob})
-      expect(item.captions).toEqual([{lang: 'en', content: 'new'}])
+      expect(item.upload).toEqual({state: 'uploaded', blob: videoBlob})
+      expect(getCaptionsReadiness({item})).toEqual({
+        state: 'ready',
+        captions: [{lang: 'en', file: captionBlob('edited')}],
+      })
 
-      /* One video funnel; the caption restart reuses its telemetry. */
+      /* One video funnel, published under the attempt that uploaded it. */
       expect(h.payloads('video:upload:picked')).toHaveLength(1)
-      expect(h.payloads('video:upload:uploadStarted')).toHaveLength(1)
+      expect(h.payloads('video:upload:restarted')).toHaveLength(0)
       const [picked] = h.payloads('video:upload:picked') as Array<{
         uploadId: string
       }>
@@ -782,66 +778,20 @@ describe('captions after the video is processed', () => {
     },
   )
 
-  test.each(handoffs)(
-    'a subscriber that restarts the item as the blob is adopted starts no stale caption work ($handoff)',
-    async ({video}) => {
-      const uploadBlob = jest
-        .fn<VideoUploadDependencies['uploadBlob']>()
-        .mockResolvedValue({blob: captionBlob('edited')})
-      const h = makeStore({...video(), uploadBlob})
-      let edited = false
-      h.store.subscribe(() => {
-        const item = getMediaItems({
-          media: h.store.getState().posts[h.postId].attachments.media,
-        })[0] as PostMediaVideo | undefined
-        if (edited || !item?.videoBlob) return
-        edited = true
-        h.store.actions.setVideoCaptions(h.postId, item.id, [
-          {lang: 'en', content: 'new'},
-        ])
-      })
-      const mediaId = h.addVideo({captions: [{lang: 'en', content: 'old'}]})
-      await flush()
-
-      expect(edited).toBe(true)
-      expect(h.compressVideo).toHaveBeenCalledTimes(1)
-      expect(h.uploadVideo).toHaveBeenCalledTimes(1)
-      /* Only the restarted attempt uploads captions, and only the edited one. */
-      expect(uploadBlob).toHaveBeenCalledTimes(1)
-      expect(await (uploadBlob.mock.calls[0][1] as Blob).text()).toBe('new')
-      expect(h.video(mediaId).upload).toMatchObject({
-        state: 'uploaded',
-        blob: videoBlob,
-      })
-      h.store.destroy()
-    },
-  )
-
-  test('a subscriber that removes the item as the blob is adopted stops the worker', async () => {
-    const {copyVideoToCache, released} = fakeCopy()
-    mockIsAndroid = true
-    const uploadBlob = jest.fn<VideoUploadDependencies['uploadBlob']>()
-    const h = makeStore({
-      copyVideoToCache,
-      uploadBlob,
-      compressVideo: asset =>
-        Promise.resolve({uri: asset.uri, size: 1024, mimeType: 'video/mp4'}),
-    })
-    let removed = false
-    h.store.subscribe(() => {
-      const item = getMediaItems({
-        media: h.store.getState().posts[h.postId].attachments.media,
-      })[0] as PostMediaVideo | undefined
-      if (removed || !item?.videoBlob) return
-      removed = true
-      h.store.actions.removeMedia(h.postId, item.id)
-    })
-    h.addVideo({captions: [{lang: 'en', content: 'old'}], restored: true})
+  test('a caption failure reports through the video telemetry', async () => {
+    const upload = deferred<{blob: BlobRef}>()
+    const h = makeStore({}, {uploadBlob: () => upload.promise})
+    h.addVideo({captions: [{lang: 'en', content: 'WEBVTT'}]})
+    await flush()
+    upload.reject(new Error('caption failed'))
     await flush()
 
-    expect(removed).toBe(true)
-    expect(uploadBlob).not.toHaveBeenCalled()
-    expect(released).toEqual(['file:///cache/copy-1.mp4'])
+    const [picked] = h.payloads('video:upload:picked') as Array<{
+      uploadId: string
+    }>
+    expect(h.payloads('video:upload:captionsFailed')).toEqual([
+      expect.objectContaining({uploadId: picked.uploadId}),
+    ])
     h.store.destroy()
   })
 })

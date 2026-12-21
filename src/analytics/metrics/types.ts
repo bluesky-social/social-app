@@ -2321,8 +2321,8 @@ export type Events = {
     errorClass: string
     elapsedMs: number
   }
-  // The video is uploaded, but uploading its captions failed. A caption-only
-  // retry reuses this uploadId.
+  // A caption upload failed. Captions upload separately from the video, so a
+  // caption retry reuses this uploadId.
   'video:upload:captionsFailed': {
     uploadId: string
     engine: string

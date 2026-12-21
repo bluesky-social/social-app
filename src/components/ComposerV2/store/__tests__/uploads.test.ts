@@ -25,7 +25,9 @@ import {
   type UploadStatus,
 } from '#/components/ComposerV2/store/types'
 import {
+  type CaptionUploadDependencies,
   type ImageUploadDependencies,
+  startCaptionUpload,
   startImageUpload,
   startVideoUpload,
   type VideoUploadAttempt,
@@ -68,7 +70,7 @@ function video(overrides: Partial<PostMediaVideo> = {}): PostMediaVideo {
     altText: 'video alt',
     localRefPath: 'video:one',
     captions: [{lang: 'en', content: 'WEBVTT\n'}],
-    captionBlobs: [],
+    captionUploads: [],
     upload: {state: 'pending'},
     ...overrides,
   }
@@ -1091,11 +1093,8 @@ describe('real media workers', () => {
     })
   })
 
-  test('handles an immediately completed video and uploads captions separately', async () => {
+  test('handles an immediately completed video, leaving captions to their own uploads', async () => {
     const statuses: UploadStatus[] = []
-    const captionUpload = jest.fn<VideoUploadDependencies['uploadBlob']>(() =>
-      Promise.resolve({blob: blob('caption')}),
-    )
     const uploadVideo = jest.fn(
       (_args: Parameters<VideoUploadDependencies['uploadVideo']>[0]) =>
         Promise.resolve({
@@ -1123,7 +1122,6 @@ describe('real media workers', () => {
             mimeType: 'video/mp4',
           }),
         uploadVideo: uploadVideo as never,
-        uploadBlob: captionUpload,
         createVideoServiceClient: completedJobClient({blob: blob('video')}),
       }),
       attempt: recordingAttempt({statuses}),
@@ -1137,16 +1135,7 @@ describe('real media workers', () => {
         dispatchUrl: 'https://pds.example',
       }),
     )
-    expect(captionUpload).toHaveBeenCalledWith(
-      pdsClient,
-      expect.any(Blob),
-      'text/vtt',
-    )
-    expect(statuses.at(-1)).toEqual({
-      state: 'uploaded',
-      blob: blob('video'),
-      captionBlobs: [{lang: 'en', blob: blob('caption')}],
-    })
+    expect(statuses.at(-1)).toEqual({state: 'uploaded', blob: blob('video')})
   })
 
   test('takes the blob of an immediately completed upload from the job poll, never the raw response', async () => {
@@ -1195,11 +1184,8 @@ describe('real media workers', () => {
     expect(last?.state === 'uploaded' && last.blob).toBe(polledBlob)
   })
 
-  test('polls unfinished video jobs and preserves a completed blob when captions fail', async () => {
+  test('polls an unfinished video job until it completes', async () => {
     const statuses: UploadStatus[] = []
-    const uploadBlob = jest.fn(() =>
-      Promise.reject(new Error('caption upload failed')),
-    )
     const createVideoServiceClient = jest.fn(() => ({
       call: jest.fn(() =>
         Promise.resolve({
@@ -1234,7 +1220,6 @@ describe('real media workers', () => {
             state: 'JOB_STATE_ENCODING',
             jobId: 'job-1',
           })) as never,
-        uploadBlob,
         createVideoServiceClient: createVideoServiceClient as never,
         sleep: () => Promise.resolve(),
       }),
@@ -1243,10 +1228,63 @@ describe('real media workers', () => {
     await flush()
 
     expect(createVideoServiceClient).toHaveBeenCalled()
-    expect(statuses.at(-1)).toMatchObject({
-      state: 'failed',
-      blob: blob('video'),
-      retryable: true,
+    expect(statuses.at(-1)).toEqual({state: 'uploaded', blob: blob('video')})
+  })
+})
+
+describe('startCaptionUpload', () => {
+  function run({
+    uploadBlob,
+  }: {
+    uploadBlob: CaptionUploadDependencies['uploadBlob']
+  }) {
+    const attempt = {reportUploaded: jest.fn(), reportFailure: jest.fn()}
+    const task = startCaptionUpload({
+      ...runtime,
+      uploadBlob,
+      caption: {lang: 'en', content: 'WEBVTT\n'},
+      attempt,
     })
+    return {attempt, task}
+  }
+
+  test('uploads the caption text as a VTT file to the account PDS', async () => {
+    const uploadBlob = jest.fn<CaptionUploadDependencies['uploadBlob']>(() =>
+      Promise.resolve({blob: blob('caption')}),
+    )
+    const {attempt} = run({uploadBlob})
+    await flush()
+
+    expect(uploadBlob).toHaveBeenCalledWith(
+      runtime.pdsClient,
+      expect.any(Blob),
+      'text/vtt',
+    )
+    const file = uploadBlob.mock.calls[0][1] as Blob
+    expect(file.type).toBe('text/vtt')
+    expect(await file.text()).toBe('WEBVTT\n')
+    expect(attempt.reportUploaded).toHaveBeenCalledWith({blob: blob('caption')})
+  })
+
+  test('classifies a failure as caption-specific and retryable', async () => {
+    const cause = new Error('boom')
+    const {attempt} = run({uploadBlob: () => Promise.reject(cause)})
+    await flush()
+
+    expect(attempt.reportFailure).toHaveBeenCalledWith({
+      status: {code: 'caption-failed', retryable: true},
+      diagnostic: {kind: 'unexpected', cause},
+    })
+  })
+
+  test('reports nothing once cancelled', async () => {
+    const {attempt, task} = run({
+      uploadBlob: () => Promise.resolve({blob: blob('caption')}),
+    })
+    task.cancel()
+    await flush()
+
+    expect(attempt.reportUploaded).not.toHaveBeenCalled()
+    expect(attempt.reportFailure).not.toHaveBeenCalled()
   })
 })

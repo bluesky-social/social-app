@@ -1,4 +1,3 @@
-import {type BlobRef} from '@atproto/lex'
 import deepEqual from 'fast-deep-equal'
 import {nanoid} from 'nanoid/non-secure'
 
@@ -39,6 +38,11 @@ import {
   captionLanguageError,
 } from '#/components/ComposerV2/store/utils/captionLanguageError'
 import {
+  findCaptionUpload,
+  hasRetryableCaptionFailure,
+  isCaptionUploadFor,
+} from '#/components/ComposerV2/store/utils/captionUploads'
+import {
   type AttachmentSlot,
   classifyUriTarget,
 } from '#/components/ComposerV2/store/utils/classifyUriTarget'
@@ -48,9 +52,18 @@ import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
 import {validDimensions} from '#/components/ComposerV2/store/utils/validDimensions'
 import {type AnalyticsContextType} from '#/analytics'
 
-function isRetryableFailedUpload({item}: {item: types.PostMediaItem}): boolean {
+/** Whether the item's own upload is a failure `retryMediaUpload` restarts. */
+function isRetryableFailedFile({item}: {item: types.PostMediaItem}): boolean {
   if (item.kind !== 'image' && item.kind !== 'video') return false
   return item.upload.state === 'failed' && item.upload.retryable
+}
+
+/** Whether `retryMediaUpload` has anything to restart: the file or a caption. */
+function isRetryableFailedUpload({item}: {item: types.PostMediaItem}): boolean {
+  return (
+    isRetryableFailedFile({item}) ||
+    (item.kind === 'video' && hasRetryableCaptionFailure({item}))
+  )
 }
 
 /** One isolated thread composition session, independent of React. */
@@ -337,7 +350,7 @@ export function createThreadStore({
       s.isDirty = true
       return s
     })
-    for (const item of items) startMediaUpload(postId, item.id)
+    for (const item of items) startItemUploads(postId, item.id)
     return {addedMediaIds: items.map(item => item.id)}
   }
 
@@ -454,12 +467,11 @@ export function createThreadStore({
 
   /**
    * Replace the editable caption contents of one video, keeping caption
-   * state in the store rather than duplicating it in React. Uploaded
-   * caption blobs are kept only for captions whose language and content are
-   * unchanged, so a stale blob can never be attached to edited caption text.
-   * When the upload already ran (or is running), the task is cancelled and
-   * restarted so the eager worker covers the new captions; a completed video
-   * blob is reused by the caption-only retry path inside the worker.
+   * state in the store rather than duplicating it in React. Uploads of
+   * contents that are kept stay as they are, including failures; dropped
+   * contents lose their upload, and new contents start uploading. The
+   * video's own upload is never touched. Call with committed edits, not on
+   * every keystroke: each new content is uploaded.
    *
    * Languages are trimmed. A blank or duplicate language changes nothing and
    * returns `{ok: false, code}`; every other outcome, including a no-op,
@@ -468,7 +480,7 @@ export function createThreadStore({
   function setVideoCaptions(
     postId: string,
     mediaId: string,
-    captions: ReadonlyArray<{lang: string; content: string}>,
+    captions: ReadonlyArray<types.VideoCaption>,
   ): {ok: true} | {ok: false; code: CaptionLanguageError} {
     if (destroyed) return {ok: true}
     const post = state.posts[postId]
@@ -485,24 +497,17 @@ export function createThreadStore({
     if (code) return {ok: false, code}
     if (deepEqual(item.captions, nextCaptions)) return {ok: true}
 
-    const keptBlobs = item.captionBlobs.filter(blob => {
-      const previous = item.captions.find(caption => caption.lang === blob.lang)
-      if (!previous) return false
-      return nextCaptions.some(
-        next => next.lang === blob.lang && next.content === previous.content,
-      )
+    const captionUploads = item.captionUploads.filter(upload =>
+      nextCaptions.some(caption => isCaptionUploadFor({upload, caption})),
+    )
+    updateMediaItem({
+      postId,
+      mediaId,
+      dirty: true,
+      update: () => ({...item, captions: nextCaptions, captionUploads}),
     })
-    const shouldRestart =
-      item.upload.state === 'uploading' || item.upload.state === 'uploaded'
-    if (shouldRestart) uploads.cancel({mediaId})
-    const next: types.PostMediaVideo = {
-      ...item,
-      captions: nextCaptions,
-      captionBlobs: keptBlobs,
-      upload: shouldRestart ? {state: 'pending'} : item.upload,
-    }
-    updateMediaItem({postId, mediaId, dirty: true, update: () => next})
-    if (shouldRestart) startMediaUpload(postId, mediaId, 'captions')
+    uploads.cancelCaptions({mediaId, keep: nextCaptions})
+    startCaptionUploads({postId, mediaId})
     return {ok: true}
   }
 
@@ -580,7 +585,11 @@ export function createThreadStore({
     }
   }
 
-  /** Retries only currently retryable failures, never active or completed work. */
+  /**
+   * Retries only currently retryable failures, never active or completed
+   * work. A video's file and its captions retry independently: a failed
+   * caption never re-uploads an uploaded video, and the other way around.
+   */
   function retryMediaUpload(postId: string, mediaId: string) {
     if (destroyed) return
     const post = state.posts[postId]
@@ -589,10 +598,21 @@ export function createThreadStore({
     const item = items.find(m => m.id === mediaId)
     if (!item || !isRetryableFailedUpload({item})) return
 
-    uploads.cancel({mediaId})
-    const pending = {...item, upload: {state: 'pending' as const}}
-    updateMediaItem({postId, mediaId, update: () => pending})
-    startMediaUpload(postId, mediaId, 'retry')
+    if (isRetryableFailedFile({item})) {
+      uploads.cancel({mediaId})
+      updateMediaItem({
+        postId,
+        mediaId,
+        update: current =>
+          current.kind === 'gif'
+            ? null
+            : {...current, upload: {state: 'pending'}},
+      })
+      startMediaUpload(postId, mediaId, 'retry')
+    }
+    if (item.kind === 'video') {
+      startCaptionUploads({postId, mediaId, retryFailed: true})
+    }
   }
 
   /**
@@ -644,6 +664,63 @@ export function createThreadStore({
     uploads.start({postId, item, restartReason})
   }
 
+  /**
+   * Starts an upload for each of a video's current captions that has none.
+   * With `retryFailed`, a retryable failed caption starts again too. Reads
+   * live state, so it is safe after a subscriber changed the item.
+   */
+  function startCaptionUploads({
+    postId,
+    mediaId,
+    retryFailed = false,
+  }: {
+    postId: string
+    mediaId: string
+    retryFailed?: boolean
+  }) {
+    const item = findUploadableItem({postId, mediaId})
+    if (item?.kind !== 'video') return
+    const starting = item.captions.filter(caption => {
+      const upload = findCaptionUpload({item, caption})
+      return (
+        !upload ||
+        (retryFailed && upload.state === 'failed' && upload.retryable)
+      )
+    })
+    if (starting.length === 0) return
+    updateMediaItem({
+      postId,
+      mediaId,
+      update: current =>
+        current.kind === 'video'
+          ? {
+              ...current,
+              captionUploads: [
+                ...current.captionUploads.filter(
+                  upload =>
+                    !starting.some(caption =>
+                      isCaptionUploadFor({upload, caption}),
+                    ),
+                ),
+                ...starting.map(caption => ({
+                  ...caption,
+                  state: 'uploading' as const,
+                })),
+              ],
+            }
+          : null,
+    })
+    for (const caption of starting) {
+      uploads.startCaption({postId, mediaId, caption})
+    }
+  }
+
+  /** Starts a new item's eager uploads: its file and, for a video, captions. */
+  function startItemUploads(postId: string, mediaId: string) {
+    startMediaUpload(postId, mediaId)
+    startCaptionUploads({postId, mediaId})
+  }
+
   /** Routes what a current upload attempt reports into state and error policy. */
   function applyMediaUploadUpdate(update: MediaUploadUpdate) {
     const {postId, mediaId} = update
@@ -668,11 +745,13 @@ export function createThreadStore({
       case 'video-compression-result':
         applyVideoCompressionResult(postId, mediaId, update.prepared)
         break
-      case 'caption-blobs':
-        applyCaptionBlobs(postId, mediaId, update.captions)
-        break
-      case 'video-blob':
-        applyVideoBlob(postId, mediaId, update.blob)
+      case 'caption-upload':
+        applyCaptionUpload({
+          postId,
+          mediaId,
+          upload: update.upload,
+          diagnostic: update.diagnostic,
+        })
         break
       case 'start-failed':
         reportError(
@@ -765,34 +844,8 @@ export function createThreadStore({
       mediaId,
       update: current => {
         if (current.kind === 'gif') return null
-        if (current.kind === 'image') return {...current, upload: status}
-        return {
-          ...current,
-          videoBlob:
-            status.state === 'uploaded' || status.state === 'failed'
-              ? (status.blob ?? current.videoBlob)
-              : current.videoBlob,
-          captionBlobs:
-            status.state === 'uploaded' || status.state === 'failed'
-              ? (status.captionBlobs ?? current.captionBlobs)
-              : current.captionBlobs,
-          upload: status,
-        }
+        return {...current, upload: status}
       },
-    })
-  }
-
-  /**
-   * Keep a processed video blob on the item while its captions upload, so a
-   * caption edit then restarts from it. The upload stays in progress: only the
-   * worker reports completion, after captions.
-   */
-  function applyVideoBlob(postId: string, mediaId: string, blob: BlobRef) {
-    updateMediaItem({
-      postId,
-      mediaId,
-      update: current =>
-        current.kind === 'video' ? {...current, videoBlob: blob} : null,
     })
   }
 
@@ -873,19 +926,58 @@ export function createThreadStore({
     })
   }
 
-  function applyCaptionBlobs(
-    postId: string,
-    mediaId: string,
-    captions: types.UploadedCaption[],
-  ) {
-    updateMediaItem({
+  /**
+   * Record a settled caption upload. It applies only while the video still
+   * has a caption with exactly the uploaded contents, so a result for edited
+   * or removed text is dropped. Reports a new failure once, like media
+   * failures. Background work does not dirty the draft.
+   */
+  function applyCaptionUpload({
+    postId,
+    mediaId,
+    upload,
+    diagnostic,
+  }: {
+    postId: string
+    mediaId: string
+    upload: Exclude<types.CaptionUpload, {state: 'uploading'}>
+    diagnostic?: types.UploadDiagnostic
+  }) {
+    let previous: types.CaptionUpload | undefined
+    const accepted = updateMediaItem({
       postId,
       mediaId,
-      update: current =>
-        current.kind === 'video'
-          ? {...current, captionBlobs: captions.map(caption => ({...caption}))}
-          : null,
+      update: current => {
+        if (current.kind !== 'video') return null
+        const isCurrent = current.captions.some(caption =>
+          isCaptionUploadFor({upload, caption}),
+        )
+        if (!isCurrent) return null
+        previous = findCaptionUpload({item: current, caption: upload})
+        return {
+          ...current,
+          captionUploads: [
+            ...current.captionUploads.filter(
+              entry => !isCaptionUploadFor({upload: entry, caption: upload}),
+            ),
+            upload,
+          ],
+        }
+      },
     })
+    if (accepted && upload.state === 'failed' && previous?.state !== 'failed') {
+      reportError(
+        {
+          source: 'upload',
+          code: upload.code,
+          postId,
+          mediaId,
+          kind: diagnostic?.kind ?? 'unexpected',
+          recovery: upload.retryable ? 'retry' : 'edit',
+        },
+        diagnostic?.cause,
+      )
+    }
   }
 
   /**
@@ -1162,7 +1254,7 @@ export function createThreadStore({
   try {
     for (const [postId, post] of Object.entries(state.posts)) {
       for (const item of getMediaItems({media: post.attachments.media})) {
-        startMediaUpload(postId, item.id)
+        startItemUploads(postId, item.id)
       }
       for (const slot of ['record', 'media'] as const) {
         const attachment = post.attachments[slot]

@@ -7,27 +7,31 @@ import {
 } from '#/lib/media/video/types'
 import {type ThreadPlan} from '#/components/ComposerV2/planner'
 import {
+  type CaptionUpload,
   type PostMediaImage,
   type PostMediaVideo,
   type PreparedImage,
   type PreparedVideo,
   type ResolvedSourceMetadata,
   type UploadDiagnostic,
-  type UploadedCaption,
   type UploadRuntime,
   type UploadStatus,
+  type VideoCaption,
 } from '#/components/ComposerV2/store/types'
 import {
+  captionUploadDependencies,
   imageUploadDependencies,
   videoUploadDependencies,
 } from '#/components/ComposerV2/store/uploadDependencies'
 import {
+  startCaptionUpload,
   startImageUpload,
   startVideoUpload,
   type UploadAttempt,
   type UploadTask,
   type UploadWorkerOverrides,
 } from '#/components/ComposerV2/store/uploads'
+import {isCaptionUploadFor} from '#/components/ComposerV2/store/utils/captionUploads'
 import {createRetainedCompressionCache} from '#/components/ComposerV2/store/utils/createRetainedCompressionCache'
 import {type AnalyticsContextType} from '#/analytics'
 import {app} from '#/lexicons'
@@ -71,12 +75,14 @@ export type MediaUploadUpdate =
       prepared: PreparedVideo
     }
   | {
-      type: 'caption-blobs'
+      /** A caption upload settled; `upload` carries the contents it was for. */
+      type: 'caption-upload'
       postId: string
       mediaId: string
-      captions: UploadedCaption[]
+      upload: Exclude<CaptionUpload, {state: 'uploading'}>
+      /** Present for a failure, like `failure` updates. */
+      diagnostic?: UploadDiagnostic
     }
-  | {type: 'video-blob'; postId: string; mediaId: string; blob: BlobRef}
   /** A worker threw while starting. The service rethrows after emitting. */
   | {type: 'start-failed'; postId: string; mediaId: string; cause: unknown}
 
@@ -101,8 +107,26 @@ export type MediaUploads = {
   /** Stops the running attempt. Retained compression stays for a retry. */
   cancel(args: {mediaId: string; abandoned?: VideoAbandonReason}): void
   /**
-   * The item left the composition: cancels it and drops everything kept for
-   * it. Captured plans can still report publication.
+   * Uploads one caption's exact contents. Does nothing while an upload of the
+   * same video, language, and content is running, or after `destroy`.
+   * Independent of the video's own attempt.
+   */
+  startCaption(args: {
+    postId: string
+    mediaId: string
+    caption: VideoCaption
+  }): void
+  /**
+   * Stops this video's caption uploads whose contents are not in `keep`. Only
+   * saves work: a late result for edited contents could never be used anyway.
+   */
+  cancelCaptions(args: {
+    mediaId: string
+    keep: ReadonlyArray<VideoCaption>
+  }): void
+  /**
+   * The item left the composition: cancels it and its captions and drops
+   * everything kept for it. Captured plans can still report publication.
    */
   forget(args: {mediaId: string; abandoned?: VideoAbandonReason}): void
   /**
@@ -170,10 +194,16 @@ export function createMediaUploads({
   const publishableVideos = new WeakMap<BlobRef, VideoTelemetry>()
   const compression = createRetainedCompressionCache()
   /**
-   * The latest attempt's uploadId per video, linking restarts to it. Kept
-   * across retries and caption restarts; cleared on forget and destroy.
+   * The latest attempt's telemetry per video. Restarts link to its uploadId
+   * and caption failures report through it. Kept across retries; cleared on
+   * forget and destroy.
    */
-  const videoUploadIds = new Map<string, string>()
+  const videoTelemetries = new Map<string, VideoTelemetry>()
+  /** Running caption uploads, keyed by video and exact contents. */
+  const captionTasks = new Map<
+    string,
+    {mediaId: string; caption: VideoCaption; task: UploadTask}
+  >()
 
   function cancel({
     mediaId,
@@ -268,10 +298,8 @@ export function createMediaUploads({
               metric,
               restart: restartReason && {
                 reason: restartReason,
-                previousUploadId: videoUploadIds.get(mediaId),
+                previousUploadId: videoTelemetries.get(mediaId)?.uploadId,
               },
-              uploadedVideoTelemetry:
-                item.videoBlob && publishableVideos.get(item.videoBlob),
               attempt: {
                 ...attempt,
                 setCompressionResult: ({prepared}) => {
@@ -284,11 +312,6 @@ export function createMediaUploads({
                     })
                   }
                 },
-                setCaptionBlobs: ({captions}) => {
-                  if (isCurrent()) {
-                    onUpdate({type: 'caption-blobs', postId, mediaId, captions})
-                  }
-                },
                 acquireCompressedVideo: () => {
                   if (!isCurrent()) return undefined
                   return compression.lease({mediaId})
@@ -299,16 +322,8 @@ export function createMediaUploads({
                 },
                 setVideoTelemetry: ({telemetry, blob}) => {
                   if (!isCurrent()) return
-                  videoUploadIds.set(mediaId, telemetry.uploadId)
-                  if (!blob) return
-                  /*
-                   * Register the telemetry before notifying the owner: a
-                   * subscriber may restart this item, and the restart looks
-                   * it up by blob.
-                   */
-                  publishableVideos.set(blob, telemetry)
-                  compression.retire({mediaId})
-                  onUpdate({type: 'video-blob', postId, mediaId, blob})
+                  videoTelemetries.set(mediaId, telemetry)
+                  if (blob) publishableVideos.set(blob, telemetry)
                 },
               },
             })
@@ -330,6 +345,95 @@ export function createMediaUploads({
     }
   }
 
+  function startCaption({
+    postId,
+    mediaId,
+    caption,
+  }: {
+    postId: string
+    mediaId: string
+    caption: VideoCaption
+  }) {
+    const key = JSON.stringify([mediaId, caption.lang, caption.content])
+    if (destroyed || captionTasks.has(key)) return
+
+    /* Registered before the worker runs, like `start`, for the same reasons. */
+    let started: UploadTask | undefined
+    let cancelled = false
+    const registered = {
+      mediaId,
+      caption: {...caption},
+      task: {
+        cancel() {
+          cancelled = true
+          started?.cancel()
+        },
+      },
+    }
+    captionTasks.set(key, registered)
+    const isCurrent = () => !destroyed && captionTasks.get(key) === registered
+    try {
+      started = (__uploadWorkers?.startCaptionUpload ?? startCaptionUpload)({
+        pdsClient,
+        pdsUrl,
+        ...captionUploadDependencies,
+        caption: registered.caption,
+        attempt: {
+          reportUploaded: ({blob}) => {
+            if (!isCurrent()) return
+            captionTasks.delete(key)
+            onUpdate({
+              type: 'caption-upload',
+              postId,
+              mediaId,
+              upload: {...registered.caption, state: 'uploaded', blob},
+            })
+          },
+          reportFailure: ({status, diagnostic}) => {
+            if (!isCurrent()) return
+            captionTasks.delete(key)
+            videoTelemetries.get(mediaId)?.captionsFailed(diagnostic.cause)
+            onUpdate({
+              type: 'caption-upload',
+              postId,
+              mediaId,
+              upload: {...registered.caption, state: 'failed', ...status},
+              diagnostic,
+            })
+          },
+        },
+      })
+      if (cancelled) started.cancel()
+    } catch (cause) {
+      if (isCurrent()) {
+        captionTasks.delete(key)
+        onUpdate({type: 'start-failed', postId, mediaId, cause})
+      }
+      throw cause
+    }
+  }
+
+  function cancelCaptions({
+    mediaId,
+    keep,
+  }: {
+    mediaId: string
+    keep: ReadonlyArray<VideoCaption>
+  }) {
+    for (const [key, entry] of captionTasks) {
+      if (entry.mediaId !== mediaId) continue
+      if (
+        keep.some(caption =>
+          isCaptionUploadFor({upload: entry.caption, caption}),
+        )
+      ) {
+        continue
+      }
+      captionTasks.delete(key)
+      entry.task.cancel()
+    }
+  }
+
   function forget({
     mediaId,
     abandoned,
@@ -338,8 +442,9 @@ export function createMediaUploads({
     abandoned?: VideoAbandonReason
   }) {
     cancel({mediaId, abandoned})
+    cancelCaptions({mediaId, keep: []})
     compression.retire({mediaId})
-    videoUploadIds.delete(mediaId)
+    videoTelemetries.delete(mediaId)
   }
 
   function reportPublished({plan}: {plan: ThreadPlan}) {
@@ -378,13 +483,18 @@ export function createMediaUploads({
     const running = [...tasks.values()]
     tasks.clear()
     for (const task of running) task.cancel({abandoned})
+    const captions = [...captionTasks.values()]
+    captionTasks.clear()
+    for (const entry of captions) entry.task.cancel()
     compression.clear()
-    videoUploadIds.clear()
+    videoTelemetries.clear()
   }
 
   return {
     start,
     cancel,
+    startCaption,
+    cancelCaptions,
     forget,
     reportPublished,
     reportPublishUncertain,

@@ -21,9 +21,11 @@ import {
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {
+  type CaptionUpload,
   type MediaAttachmentInput,
   type ThreadState,
   type ThreadStoreInitialState,
+  type UploadStatus,
 } from '#/components/ComposerV2/store/types'
 import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads'
 import {buildThreadState} from '#/components/ComposerV2/store/utils/buildThreadState'
@@ -1152,11 +1154,17 @@ describe('no-write planner', () => {
       height: 1080,
       aspectRatio: {width: 1920, height: 1080},
     }
-    media.item.captionBlobs = [{lang: 'en', blob: blob('text/vtt')}]
+    const captionBlob = blob('text/vtt')
+    media.item.captionUploads = [
+      {lang: 'en', content: 'WEBVTT', state: 'uploaded', blob: captionBlob},
+    ]
     const result = await plan(state)
     expect(result.ok).toBe(true)
     if (!result.ok) return
     const record = result.posts[0].record
+    expect(record.embed).toMatchObject({
+      captions: [{lang: 'en', file: captionBlob}],
+    })
     expect(record.tags).toEqual(['explicit-tag'])
     expect(
       record.facets?.some(facet =>
@@ -1166,6 +1174,99 @@ describe('no-write planner', () => {
       ),
     ).toBe(true)
     expect(record.embed?.$type).toBe('app.bsky.embed.video')
+  })
+
+  describe('video caption readiness', () => {
+    /** An uploaded video with one `en` caption and the given caption uploads. */
+    async function planCaptioned({
+      upload = {state: 'uploaded', blob: blob('video/mp4')},
+      captionUploads,
+    }: {
+      upload?: UploadStatus
+      captionUploads: CaptionUpload[]
+    }) {
+      const state = snapshot({
+        posts: [
+          {
+            attachments: {
+              media: {
+                kind: 'video',
+                item: {
+                  uri: 'file:///video.mp4',
+                  width: 1920,
+                  height: 1080,
+                  mimeType: 'video/mp4',
+                  captions: [{lang: 'en', content: 'current'}],
+                },
+              },
+            },
+          },
+        ],
+      })
+      const media = state.posts[Object.keys(state.posts)[0]].attachments.media!
+      if (media.state !== 'resolved' || media.kind !== 'video') {
+        throw new Error('expected a resolved video')
+      }
+      media.item.upload = upload
+      media.item.captionUploads = captionUploads
+      return plan(state)
+    }
+
+    test('refuses a caption whose only blob is for other text', async () => {
+      const result = await planCaptioned({
+        captionUploads: [
+          {lang: 'en', content: 'old', state: 'uploaded', blob: blob('vtt')},
+        ],
+      })
+      expect(result).toMatchObject({
+        ok: false,
+        error: {code: 'attachment-not-ready'},
+      })
+    })
+
+    test('refuses a caption that is still uploading', async () => {
+      const result = await planCaptioned({
+        captionUploads: [{lang: 'en', content: 'current', state: 'uploading'}],
+      })
+      expect(result).toMatchObject({
+        ok: false,
+        error: {code: 'attachment-not-ready'},
+      })
+    })
+
+    test('reports a failed caption as media-failed, even while the video uploads', async () => {
+      const result = await planCaptioned({
+        upload: {state: 'uploading', phase: 'uploading'},
+        captionUploads: [
+          {
+            lang: 'en',
+            content: 'current',
+            state: 'failed',
+            code: 'caption-failed',
+            retryable: true,
+          },
+        ],
+      })
+      expect(result).toMatchObject({ok: false, error: {code: 'media-failed'}})
+    })
+
+    test('refuses a video still uploading even when its captions are ready', async () => {
+      const result = await planCaptioned({
+        upload: {state: 'uploading', phase: 'processing'},
+        captionUploads: [
+          {
+            lang: 'en',
+            content: 'current',
+            state: 'uploaded',
+            blob: blob('vtt'),
+          },
+        ],
+      })
+      expect(result).toMatchObject({
+        ok: false,
+        error: {code: 'attachment-not-ready'},
+      })
+    })
   })
 
   describe('video aspect ratio', () => {

@@ -151,13 +151,16 @@ function assertInvariants(state: ThreadState) {
         expect(typeof item.upload.retryable).toBe('boolean')
       }
       if (item.kind === 'video') {
-        expect(
-          new Set(item.captionBlobs.map(caption => caption.lang)).size,
-        ).toBe(item.captionBlobs.length)
-        for (const caption of item.captionBlobs) {
-          expect(item.captions.some(input => input.lang === caption.lang)).toBe(
-            true,
-          )
+        /* Every caption upload is for exactly one current caption. */
+        expect(item.captionUploads).toHaveLength(item.captions.length)
+        for (const upload of item.captionUploads) {
+          expect(
+            item.captions.filter(
+              caption =>
+                caption.lang === upload.lang &&
+                caption.content === upload.content,
+            ),
+          ).toHaveLength(1)
         }
       }
     }
@@ -180,11 +183,6 @@ function lateCallbacks(attempt: Attempt) {
           aspectRatio: {width: 1, height: 1},
         },
       }),
-    () =>
-      'setCaptionBlobs' in attempt.attempt &&
-      attempt.attempt.setCaptionBlobs({
-        captions: [{lang: 'en', blob: blob('late-caption')}],
-      }),
   ]
 }
 
@@ -198,7 +196,6 @@ describe.each([image, video])('stale $kind worker ownership', input => {
     'remove-post',
     'complete',
     'destroy',
-    ...(input.kind === 'video' ? ['edit-captions'] : []),
   ])('ignores all callbacks after %s', transition => {
     const {store, attempts} = makeStore({
       posts: [
@@ -223,11 +220,8 @@ describe.each([image, video])('stale $kind worker ownership', input => {
       else store.actions.retryAllFailedUploads()
       expect(attempts).toHaveLength(2)
       expect(store.getState().isDirty).toBe(false)
-    } else if (transition === 'edit-captions')
-      store.actions.setVideoCaptions(postId, mediaId, [
-        {lang: 'en', content: 'edited'},
-      ])
-    else if (transition === 'remove') store.actions.removeMedia(postId, mediaId)
+    } else if (transition === 'remove')
+      store.actions.removeMedia(postId, mediaId)
     else if (transition === 'remove-post') store.actions.removePost(postId)
     else if (transition === 'destroy') store.destroy()
     else if (transition === 'complete')
@@ -438,19 +432,12 @@ test.each([7, 42, 2025, 0xc0ffee])(
             } else if (operation === 'alt' && item)
               store.actions.updateMediaAltText(postId, item.id, `alt-${index}`)
             else if (operation === 'captions' && item?.kind === 'video') {
-              // Real workers report their initial phase synchronously.
-              if (item.upload.state === 'pending') {
-                attempts
-                  .filter(a => a.mediaId === item.id)
-                  .at(-1)!
-                  .report({
-                    state: 'uploading',
-                    phase: 'validating',
-                  })
-              }
+              const starts = attempts.length
               store.actions.setVideoCaptions(postId, item.id, [
                 {lang: 'en', content: `caption-${index}`},
               ])
+              /* Captions never restart the video's own upload. */
+              expect(attempts).toHaveLength(starts)
             } else if (operation === 'uri') {
               const uri = `${choose(2) ? recordUri : mediaUri}?step=${index}`
               trace.push(uri)
@@ -504,13 +491,6 @@ test.each([7, 42, 2025, 0xc0ffee])(
                 attempt.report({
                   state: 'uploaded',
                   blob: blob(`attempt-${attempts.indexOf(attempt)}`),
-                  captionBlobs:
-                    attempt.media.kind === 'video'
-                      ? attempt.media.captions.map(caption => ({
-                          lang: caption.lang,
-                          blob: blob(caption.content),
-                        }))
-                      : undefined,
                 })
               if (!active) expect(store.getState()).toBe(before)
               expect(store.getState().isDirty).toBe(before.isDirty)

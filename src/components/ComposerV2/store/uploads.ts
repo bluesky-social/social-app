@@ -37,10 +37,10 @@ import {
   type PreparedVideo,
   type ResolvedSourceMetadata,
   type UploadDiagnostic,
-  type UploadedCaption,
   type UploadFailureCode,
   type UploadRuntime,
   type UploadStatus,
+  type VideoCaption,
 } from './types'
 import {type createConcurrencyLimit} from './utils/createConcurrencyLimit'
 import {validDimensions} from './utils/validDimensions'
@@ -51,8 +51,8 @@ export type UploadTask = {
   /**
    * `abandoned` marks a user giving up on the media, which video telemetry
    * reports: `'removed'` for removing it or its post, `'closed'` for closing
-   * the composer. Other cancellations, such as a caption restart or retry,
-   * are silent.
+   * the composer. Other cancellations, such as a retry or teardown, are
+   * silent.
    */
   cancel(options?: {abandoned?: VideoAbandonReason}): void
 }
@@ -61,6 +61,7 @@ export type UploadTask = {
 export type UploadWorkerOverrides = {
   startImageUpload?: (opts: ImageOptions) => UploadTask
   startVideoUpload?: (opts: VideoOptions) => UploadTask
+  startCaptionUpload?: (opts: CaptionOptions) => UploadTask
 }
 
 /**
@@ -99,8 +100,6 @@ export type VideoUploadAttempt = UploadAttempt & {
    * (see `PreparedVideo`).
    */
   setCompressionResult(args: {prepared: PreparedVideo}): void
-  /** Records the caption blobs uploaded so far. */
-  setCaptionBlobs(args: {captions: UploadedCaption[]}): void
   /**
    * Leases the compression result an earlier attempt retained, if any. The
    * attempt must release the lease.
@@ -119,11 +118,22 @@ export type VideoUploadAttempt = UploadAttempt & {
   }): CompressedVideoLease | undefined
   /**
    * Called when the attempt creates its telemetry, and again with the blob
-   * once the video is processed. The store links restarts and reports
-   * publication through the same instance, and adopts the blob onto the
-   * item so a caption restart reuses the processed video.
+   * once the video is processed. The store links restarts, caption failures,
+   * and publication to the latest instance.
    */
   setVideoTelemetry(args: {telemetry: VideoTelemetry; blob?: BlobRef}): void
+}
+
+/**
+ * One upload of one caption's exact contents. The store binds and guards
+ * these; calls from a stale attempt are ignored.
+ */
+export type CaptionUploadAttempt = {
+  reportUploaded(args: {blob: BlobRef}): void
+  reportFailure(args: {
+    status: {code: UploadFailureCode; retryable: boolean}
+    diagnostic: UploadDiagnostic
+  }): void
 }
 
 /*
@@ -157,7 +167,7 @@ export type ImageUploadDependencies = {
   limitImageCompression: ReturnType<typeof createConcurrencyLimit>
 }
 
-/** Implementations the video worker calls, including caption blob uploads. */
+/** Implementations the video worker calls. */
 export type VideoUploadDependencies = {
   /**
    * Called only for non-GIF sources still missing metadata. Returns scalars
@@ -192,11 +202,15 @@ export type VideoUploadDependencies = {
    * the source, a readable copy, or a pass-through alias. Failures are ignored.
    */
   releaseCompressedVideo: (args: {uri: string}) => void | Promise<void>
-  /** Caption blobs go to the account PDS. */
-  uploadBlob: UploadBlob
   createVideoServiceClient: (typeof import('#/lib/media/video/util'))['createTokenlessVideoServiceClient']
   /** Waits between processing polls; rejects with AbortError on cancellation. */
   sleep: (args: {ms: number; signal: AbortSignal}) => Promise<void>
+}
+
+/** Implementations the caption worker calls. */
+export type CaptionUploadDependencies = {
+  /** Caption files go to the account PDS. */
+  uploadBlob: UploadBlob
 }
 
 /**
@@ -228,11 +242,11 @@ type VideoOptions = UploadRuntime &
     metric: AnalyticsContextType['metric']
     /** Set when this attempt replaces an earlier one for the same video. */
     restart?: {reason: VideoRestartReason; previousUploadId?: string}
-    /**
-     * The telemetry of the attempt that uploaded `media.videoBlob`, so a
-     * caption-only retry reports caption failures against that upload.
-     */
-    uploadedVideoTelemetry?: VideoTelemetry
+  }
+type CaptionOptions = UploadRuntime &
+  CaptionUploadDependencies & {
+    attempt: CaptionUploadAttempt
+    caption: VideoCaption
   }
 
 /** Start the image compression and PDS upload pipeline. */
@@ -242,7 +256,7 @@ export function startImageUpload(opts: ImageOptions): UploadTask {
   return {cancel: () => controller.abort()}
 }
 
-/** Start compression, multipart upload, processing polling, and caption uploads. */
+/** Start compression, multipart upload, and processing polling. */
 export function startVideoUpload(opts: VideoOptions): UploadTask {
   const controller = new AbortController()
   const abandonment = new AbortController()
@@ -257,6 +271,44 @@ export function startVideoUpload(opts: VideoOptions): UploadTask {
       if (abandoned) abandonment.abort(abandoned)
       controller.abort()
     },
+  }
+}
+
+/**
+ * Upload one caption file. It is independent of its video's upload, so the
+ * store can start, replace, or retry captions without touching video work.
+ */
+export function startCaptionUpload(opts: CaptionOptions): UploadTask {
+  const controller = new AbortController()
+  void runCaptionUpload({...opts, signal: controller.signal})
+  return {cancel: () => controller.abort()}
+}
+
+async function runCaptionUpload({
+  attempt,
+  caption,
+  pdsClient,
+  uploadBlob,
+  signal,
+}: CaptionOptions & {signal: AbortSignal}) {
+  try {
+    const {blob} = await uploadBlob(
+      pdsClient,
+      new Blob([caption.content], {type: 'text/vtt'}),
+      'text/vtt',
+    )
+    if (signal.aborted) return
+    attempt.reportUploaded({blob})
+  } catch (error) {
+    if (signal.aborted) return
+    const {code, retryable, kind} = classifyUploadError({
+      error,
+      mediaKind: 'caption',
+    })
+    attempt.reportFailure({
+      status: {code, retryable},
+      diagnostic: {kind, cause: error},
+    })
   }
 }
 
@@ -345,12 +397,11 @@ async function runImageUpload({
 
 /** What the failure handler needs to know about an attempt in flight. */
 type VideoFailureContext = {
-  /** Which phase an error belongs to; undefined once processing finished. */
+  /** Which phase an error belongs to. */
   stage?: VideoStage
   /**
    * Starts once the source is prepared, since the instance reads source
-   * metadata only when it is created. A caption-only retry starts with the
-   * telemetry of the upload it follows. Failures before it exists report
+   * metadata only when it is created. Failures before it exists report
    * `prepareFailed` directly.
    */
   telemetry?: VideoTelemetry
@@ -394,84 +445,42 @@ async function runVideoUpload({
   abandonmentSignal,
   ...opts
 }: VideoOptions & {signal: AbortSignal; abandonmentSignal: AbortSignal}) {
-  const {attempt, media, pdsClient, pdsUrl, uploadBlob, metric} = opts
-  let videoBlob: BlobRef | undefined = media.videoBlob
-  let captionBlobs = [...media.captionBlobs]
-  /* A caption-only retry reuses the uploaded video and its telemetry. */
-  const failure: VideoFailureContext = {
-    telemetry: videoBlob ? opts.uploadedVideoTelemetry : undefined,
-  }
+  const {attempt, media, pdsClient, pdsUrl, metric} = opts
+  const failure: VideoFailureContext = {}
   let obtained: Awaited<ReturnType<typeof obtainCompressedVideo>> | undefined
   try {
-    /* A caption-only retry can safely reuse the completed video result. */
-    if (!videoBlob) {
-      obtained = await obtainCompressedVideo({
-        attempt,
-        media,
-        metric,
-        restart: opts.restart,
-        getVideoMetadata: opts.getVideoMetadata,
-        getImageDimensions: opts.getImageDimensions,
-        getFileSize: opts.getFileSize,
-        copyVideoToCache: opts.copyVideoToCache,
-        createVideoTelemetry: opts.createVideoTelemetry,
-        compressVideo: opts.compressVideo,
-        releaseCompressedVideo: opts.releaseCompressedVideo,
-        signal,
-        abandonmentSignal,
-        failure,
-      })
-      videoBlob = await uploadAndProcessVideo({
-        video: obtained.video,
-        telemetry: obtained.telemetry,
-        attempt,
-        signal,
-        failure,
-        pdsClient,
-        pdsUrl,
-        uploadVideo: opts.uploadVideo,
-        createVideoServiceClient: opts.createVideoServiceClient,
-        sleep: opts.sleep,
-      })
-      /*
-       * The store adopts the blob here, before captions begin, so a caption
-       * edit during their upload restarts from this video instead of
-       * compressing and uploading it again. Its subscribers run
-       * synchronously and may restart or remove the item, retiring this
-       * attempt, which must then start no more work. Nothing reads the
-       * compressed output past this point.
-       */
-      attempt.setVideoTelemetry({
-        telemetry: obtained.telemetry,
-        blob: videoBlob,
-      })
-      obtained.release()
-      throwIfAborted({signal})
-    }
-
-    attempt.reportStatus({
-      status: {
-        state: 'uploading',
-        phase: 'captions',
-        progress: captionBlobs.length === media.captions.length ? 1 : undefined,
-      },
-    })
-    failure.stage = 'captions'
-    captionBlobs = await uploadCaptions({
-      captions: media.captions,
-      uploaded: captionBlobs,
-      pdsClient,
-      uploadBlob,
+    obtained = await obtainCompressedVideo({
+      attempt,
+      media,
+      metric,
+      restart: opts.restart,
+      getVideoMetadata: opts.getVideoMetadata,
+      getImageDimensions: opts.getImageDimensions,
+      getFileSize: opts.getFileSize,
+      copyVideoToCache: opts.copyVideoToCache,
+      createVideoTelemetry: opts.createVideoTelemetry,
+      compressVideo: opts.compressVideo,
+      releaseCompressedVideo: opts.releaseCompressedVideo,
       signal,
-      onUploaded: captions => {
-        captionBlobs = captions
-        attempt.setCaptionBlobs({captions})
-      },
+      abandonmentSignal,
+      failure,
     })
+    const blob = await uploadAndProcessVideo({
+      video: obtained.video,
+      telemetry: obtained.telemetry,
+      attempt,
+      signal,
+      failure,
+      pdsClient,
+      pdsUrl,
+      uploadVideo: opts.uploadVideo,
+      createVideoServiceClient: opts.createVideoServiceClient,
+      sleep: opts.sleep,
+    })
+    /* Register the blob's telemetry before the item can be published. */
+    attempt.setVideoTelemetry({telemetry: obtained.telemetry, blob})
     throwIfAborted({signal})
-    attempt.reportStatus({
-      status: {state: 'uploaded', blob: videoBlob, captionBlobs},
-    })
+    attempt.reportStatus({status: {state: 'uploaded', blob}})
   } catch (error) {
     if (signal.aborted) return
     reportVideoFailure({
@@ -481,12 +490,7 @@ async function runVideoUpload({
       media,
       metric,
     })
-    const report = failureReport({error, mediaKind: 'video'})
-    if (videoBlob) {
-      report.status.blob = videoBlob
-      report.status.captionBlobs = captionBlobs
-    }
-    attempt.reportFailure(report)
+    attempt.reportFailure(failureReport({error, mediaKind: 'video'}))
   } finally {
     /*
      * Runs once the attempt settles, including after cancellation, so the
@@ -830,42 +834,6 @@ async function uploadAndProcessVideo({
 }
 
 /**
- * Uploads caption files, skipping languages already in `uploaded`. Reports
- * the full list through `onUploaded` after each upload so a failure keeps the
- * blobs uploaded so far.
- */
-async function uploadCaptions({
-  captions,
-  uploaded,
-  pdsClient,
-  uploadBlob,
-  signal,
-  onUploaded,
-}: Pick<VideoOptions, 'pdsClient'> &
-  Pick<VideoUploadDependencies, 'uploadBlob'> & {
-    captions: PostMediaVideo['captions']
-    uploaded: UploadedCaption[]
-    signal: AbortSignal
-    onUploaded: (captions: UploadedCaption[]) => void
-  }): Promise<UploadedCaption[]> {
-  let result = uploaded
-  for (const caption of captions) {
-    if (!caption.lang || result.some(item => item.lang === caption.lang)) {
-      continue
-    }
-    throwIfAborted({signal})
-    const {blob} = await uploadBlob(
-      pdsClient,
-      new Blob([caption.content], {type: 'text/vtt'}),
-      'text/vtt',
-    )
-    result = [...result, {lang: caption.lang, blob}]
-    onUploaded(result)
-  }
-  return result
-}
-
-/**
  * Runs a cleanup dependency without letting it throw or reject into the
  * operation whose outcome it must not change.
  */
@@ -961,13 +929,7 @@ function needsReadableCopy({media}: {media: PostMediaVideo}) {
 
 /** Where a video attempt was when it failed, for its telemetry event. */
 type VideoStage =
-  | 'copy'
-  | 'metadata'
-  | 'validate'
-  | 'compress'
-  | 'upload'
-  | 'processing'
-  | 'captions'
+  'copy' | 'metadata' | 'validate' | 'compress' | 'upload' | 'processing'
 
 /** Report a failed attempt to the telemetry event for the stage it failed in. */
 function reportVideoFailure({
@@ -1004,8 +966,6 @@ function reportVideoFailure({
       return telemetry?.uploadFailed(error)
     case 'processing':
       return telemetry?.processingFailed(error)
-    case 'captions':
-      return telemetry?.captionsFailed(error)
   }
 }
 
@@ -1125,7 +1085,7 @@ export function classifyUploadError({
   mediaKind,
 }: {
   error: unknown
-  mediaKind: 'image' | 'video'
+  mediaKind: 'image' | 'video' | 'caption'
 }): UploadFailureClassification {
   if (error instanceof ValidationError) {
     return {code: error.code, retryable: false, kind: 'validation'}
@@ -1156,6 +1116,9 @@ export function classifyUploadError({
   }
   if (mediaKind === 'image') {
     return {code: 'image-failed', retryable: true, kind: 'unexpected'}
+  }
+  if (mediaKind === 'caption') {
+    return {code: 'caption-failed', retryable: true, kind: 'unexpected'}
   }
   if (error instanceof VideoJobError) {
     return {

@@ -54,6 +54,8 @@ export function getUploadFailureMessage({
       )
     case 'image-failed':
       return i18n._(msg`The image could not be processed or uploaded.`)
+    case 'caption-failed':
+      return i18n._(msg`A video caption could not be uploaded.`)
     default:
       return failure.code satisfies never
   }

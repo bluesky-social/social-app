@@ -18,6 +18,7 @@ import {
   getUploadFailureMessage,
 } from '#/components/ComposerV2/messages'
 import {
+  type CaptionUpload,
   type PostMediaGif,
   type PostMediaImage,
   type PostMediaItem,
@@ -25,6 +26,7 @@ import {
   type UploadStatus,
 } from '#/components/ComposerV2/store/types'
 import {captionLanguageError} from '#/components/ComposerV2/store/utils/captionLanguageError'
+import {findCaptionUpload} from '#/components/ComposerV2/store/utils/captionUploads'
 import * as Dialog from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
 import {Loader} from '#/components/Loader'
@@ -320,8 +322,6 @@ function VideoItemRow({
         {item.altText ? 'Alt text added' : 'No alt text'}
         {' · '}
         Captions: {item.captions.length}
-        {' · '}
-        Uploaded captions: {item.captionBlobs.length}
       </Text>
       <FailureRow
         error={
@@ -333,6 +333,28 @@ function VideoItemRow({
         onRetry={() => store.actions.retryMediaUpload(postId, item.id)}
         testID={`debugComposer-media-${item.id}-retry`}
       />
+      {item.captions.map((caption, i) => {
+        const upload = findCaptionUpload({item, caption})
+        return (
+          <View key={caption.lang} style={[a.gap_2xs]}>
+            <CaptionStatusLine
+              lang={caption.lang}
+              upload={upload}
+              testID={`debugComposer-media-${item.id}-caption-${i}-status`}
+            />
+            <FailureRow
+              error={
+                upload?.state === 'failed'
+                  ? getUploadFailureMessage({failure: upload, i18n})
+                  : undefined
+              }
+              retryable={upload?.state === 'failed' && upload.retryable}
+              onRetry={() => store.actions.retryMediaUpload(postId, item.id)}
+              testID={`debugComposer-media-${item.id}-caption-${i}-retry`}
+            />
+          </View>
+        )
+      })}
       <View style={[a.flex_row, a.flex_wrap, a.gap_xs]}>
         <AltTextDialogButton postId={postId} item={item} />
         <CaptionsDialogButton postId={postId} item={item} />
@@ -436,6 +458,40 @@ function UploadStatusLine({upload}: {upload: UploadStatus}) {
             : upload.state === 'uploaded'
               ? 'positive'
               : upload.state === 'uploading'
+                ? 'progress'
+                : 'neutral'
+        }>
+        {label}
+      </StatusBadgeText>
+    </View>
+  )
+}
+
+/** One caption's upload of its current contents, matched by language and text. */
+function CaptionStatusLine({
+  lang,
+  upload,
+  testID,
+}: {
+  lang: string
+  upload: CaptionUpload | undefined
+  testID: string
+}) {
+  const state = upload?.state ?? 'pending'
+  const label =
+    upload?.state === 'failed'
+      ? `caption ${lang} · failed · ${upload.code} · ${upload.retryable ? 'retryable' : 'permanent'}`
+      : `caption ${lang} · ${state}`
+  return (
+    <View style={[a.flex_row, a.align_center, a.gap_xs]} testID={testID}>
+      {(state === 'pending' || state === 'uploading') && <Loader size="xs" />}
+      <StatusBadgeText
+        tone={
+          state === 'failed'
+            ? 'negative'
+            : state === 'uploaded'
+              ? 'positive'
+              : state === 'uploading'
                 ? 'progress'
                 : 'neutral'
         }>
@@ -613,8 +669,8 @@ function CaptionsDialogInner({
       <View style={[a.gap_md]}>
         <Text style={[a.text_lg, a.font_bold]}>Captions</Text>
         <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
-          Changing captions restarts the caption upload. A completed video
-          upload is reused.
+          Each caption uploads on its own. Changing captions never touches the
+          video upload.
         </Text>
         {captions.map((caption, index) => (
           <View key={caption.key} style={[a.gap_xs]}>

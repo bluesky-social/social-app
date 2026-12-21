@@ -229,9 +229,10 @@ internals. Read the section for the area you are touching.
   cases return `undefined`. Only the posts map order changes; post objects and
   their async ownership stay intact.
 - `retryAllFailedUploads()` returns `{retriedMediaIds}`. It captures eligible
-  image/video failures in thread order and rechecks live eligibility before
-  retrying. Neither individual nor bulk retry restarts pending, active,
-  completed, terminal, removed, or destroyed work.
+  image/video failures, including retryable caption failures, in thread order
+  and rechecks live eligibility before retrying. Neither individual nor bulk
+  retry restarts pending, active, completed, terminal, removed, or destroyed
+  work.
 - `retryAttachment(postId, slot)` takes `'record'` or `'media'`. It re-resolves
   the slot's same URI only while that slot is a live, retryable failure (for
   example, never after `embedding-disabled` or `quote-author-blocked`, for a
@@ -245,10 +246,12 @@ internals. Read the section for the area you are touching.
   instead receive one required `UploadAttempt` (see `uploads.ts`), already bound
   to its item by the upload service (`store/mediaUploads.ts`). Its callbacks
   (`reportStatus`, `reportFailure`, `setSourceMetadata`, `setCompressionResult`,
-  `setCaptionBlobs`, `setVideoTelemetry`, and the compression cache pair) pass a
-  single current-attempt guard there. The service's bookkeeping runs first, and
-  what survives reaches the store as a `MediaUploadUpdate`, which
-  `applyMediaUploadUpdate` routes to the private `apply*` writes.
+  `setVideoTelemetry`, and the compression cache pair) pass a single
+  current-attempt guard there. Caption uploads get their own smaller attempt
+  (`reportUploaded`, `reportFailure`), guarded the same way. The service's
+  bookkeeping runs first, and what survives reaches the store as a
+  `MediaUploadUpdate`, which `applyMediaUploadUpdate` routes to the private
+  `apply*` writes.
   `getState`, `subscribe`, `destroy`, `reportError`, `reportPublished`, and
   `reportPublishUncertain` are lifecycle/read/reporting methods, not UI mutation
   shortcuts.
@@ -345,17 +348,26 @@ Tests inject their own limiter, never the singleton.
 **Video:** validate metadata, duration, dimensions, MIME, and account limits;
 reuse the production compressor and `uploadVideo()` (a wrapper around
 `uploadVideoMultipart()`), not the legacy component reducer. Worker phases are
-`validating`, `compressing`, `uploading`, `processing`, and `captions`, as
-applicable; they are not all top-level upload states.
+`validating`, `compressing`, `uploading`, and `processing`, as applicable; they
+are not all top-level upload states. The video attempt produces only the video
+blob.
 
-Editable captions are `{lang, content}`; uploaded caption blobs are separate. A
-completed video survives a later caption-upload failure. `setVideoCaptions`
-keeps blobs only for unchanged language/content, restarts running or completed
-work when necessary, and lets the worker reuse the video and unchanged
-captions. The store adopts the processed video blob onto the item before
-captions begin, without marking the upload complete, so editing captions
-mid-upload restarts from that blob. `setVideoCaptions` trims languages and
-rejects a blank or duplicate one with `{ok: false, code}`, changing nothing.
+**Captions** upload separately from the video, so editing them never cancels or
+restarts compression, upload, or processing. Editable captions are
+`{lang, content}`. Each committed caption uploads as soon as it is set, as a
+`text/vtt` blob, and its `captionUploads` entry records the exact `lang` and
+`content` it was uploaded from. `setVideoCaptions` keeps entries whose contents
+still match, cancels uploads for contents that are gone, and starts the rest.
+A result that no longer matches a current caption is ignored, so cancelling a
+superseded upload is only an optimization. Readiness is derived, never stored:
+`getCaptionsReadiness` (`store/utils/captionUploads.ts`) is ready only when
+every current caption has a matching uploaded entry. The planner refuses a video
+unless its own upload and every caption are ready (`attachment-not-ready`), or
+with `media-failed` if either failed. A caption failure (`caption-failed`, or
+`network`) belongs to that caption alone: `retryMediaUpload` retries failed
+captions without touching an uploaded video, and removing a failed caption
+leaves the others ready. `setVideoCaptions` trims languages and rejects a blank
+or duplicate one with `{ok: false, code}`, changing nothing.
 
 `prepared` is display and planning metadata, not what a retry reuses. It carries
 no multipart controllers, web buffers, or output URI. For a video, `size` and
@@ -374,10 +386,9 @@ work records no failure. Events the store adds:
 - `prepareFailed`: copying a restored Android video or reading source metadata
   failed. Carries the error class only, since messages can carry local paths.
 - `validationFailed`: the source was rejected after `picked`.
-- `restarted`: a retry or caption restart began a new attempt, with
-  `previousUploadId`.
-- `captionsFailed`: the video uploaded but a caption did not. A caption-only
-  retry reuses the uploaded video's telemetry.
+- `restarted`: a retry began a new attempt, with `previousUploadId`.
+- `captionsFailed`: a caption upload failed. It reports through the video's
+  latest telemetry, if any, and a caption retry starts no new video funnel.
 - `abandoned` carries `reason`: `'removed'` when the user removes the video, its
   attachment, or its post, `'closed'` from `destroy()`.
 - `published` comes from `store.reportPublished({plan})`, which passes through
@@ -443,8 +454,8 @@ keeps its original URI and local ref, so draft data never points at the copy.
 Prepared values reach the store through `attempt.setSourceMetadata` before source
 validation. The store only fills fields the item did not know, publishes nothing
 when nothing is new, and does not dirty the composition. Items never change
-source except through `replaceImageSource`, so retries, caption restarts, and
-reorders reuse the metadata.
+source except through `replaceImageSource`, so retries and reorders reuse the
+metadata.
 
 #### Replacing an image source
 
