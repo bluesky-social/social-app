@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react'
+import {useEffect, useMemo, useState, useSyncExternalStore} from 'react'
 import {type AtUriString} from '@atproto/lex'
 import {type QueryClient} from '@tanstack/react-query'
 import {EventEmitter} from 'eventemitter3'
@@ -77,22 +77,7 @@ export function listenProfileShadowUpdate(
 export function useProfileShadow<
   TProfileView extends bsky.profile.AnyProfileView,
 >(profile: TProfileView): Shadow<TProfileView> {
-  const [shadow, setShadow] = useState(() => shadows.get(profile))
-  const [prevPost, setPrevPost] = useState(profile)
-  if (profile !== prevPost) {
-    setPrevPost(profile)
-    setShadow(shadows.get(profile))
-  }
-
-  useEffect(() => {
-    function onUpdate() {
-      setShadow(shadows.get(profile))
-    }
-    emitter.addListener(profile.did, onUpdate)
-    return () => {
-      emitter.removeListener(profile.did, onUpdate)
-    }
-  }, [profile])
+  const shadow = useShadowOf(profile)
 
   return useMemo(() => {
     if (shadow) {
@@ -110,26 +95,7 @@ export function useProfileShadow<
 export function useMaybeProfileShadow<
   TProfileView extends bsky.profile.AnyProfileView,
 >(profile?: TProfileView): Shadow<TProfileView> | undefined {
-  const [shadow, setShadow] = useState(() =>
-    profile ? shadows.get(profile) : undefined,
-  )
-  const [prevPost, setPrevPost] = useState(profile)
-  if (profile !== prevPost) {
-    setPrevPost(profile)
-    setShadow(profile ? shadows.get(profile) : undefined)
-  }
-
-  useEffect(() => {
-    if (!profile) return
-    function onUpdate() {
-      if (!profile) return
-      setShadow(shadows.get(profile))
-    }
-    emitter.addListener(profile.did, onUpdate)
-    return () => {
-      emitter.removeListener(profile.did, onUpdate)
-    }
-  }, [profile])
+  const shadow = useShadowOf(profile)
 
   return useMemo(() => {
     if (!profile) return undefined
@@ -142,26 +108,39 @@ export function useMaybeProfileShadow<
 }
 
 /**
+ * useSyncExternalStore re-reads after subscribing, so a write that lands
+ * before the subscription (e.g. while hidden under `<Activity>`) isn't lost.
+ */
+function useShadowOf(profile: bsky.profile.AnyProfileView | undefined) {
+  const did = profile?.did
+  return useSyncExternalStore(
+    onChange => {
+      if (!did) return () => {}
+      emitter.addListener(did, onChange)
+      return () => {
+        emitter.removeListener(did, onChange)
+      }
+    },
+    () => (profile ? shadows.get(profile) : undefined),
+  )
+}
+
+/**
+ * Replaced on every shadow update, so `useApplyProfileShadow` callers see a
+ * new function identity.
+ */
+let currentApplyProfileShadow = applyProfileShadow
+
+/**
  * For derived data outside components, like a query's `select`: returns a
  * function that applies each profile's shadow. The function's identity changes
  * on every shadow update, so a `select` that closes over it re-runs.
  */
 export function useApplyProfileShadow() {
-  const [apply, setApply] = useState(() => applyProfileShadow)
-  useEffect(
-    () =>
-      listenProfileShadowUpdate(() => {
-        setApply(
-          () =>
-            <TProfileView extends bsky.profile.AnyProfileView>(
-              profile: TProfileView,
-            ) =>
-              applyProfileShadow(profile),
-        )
-      }),
-    [],
+  return useSyncExternalStore(
+    onChange => listenProfileShadowUpdate(onChange),
+    () => currentApplyProfileShadow,
   )
-  return apply
 }
 
 function applyProfileShadow<TProfileView extends bsky.profile.AnyProfileView>(
@@ -255,6 +234,9 @@ export function updateProfileShadow(
   for (let profile of cachedProfiles) {
     shadows.set(profile, {...shadows.get(profile), ...value})
   }
+  currentApplyProfileShadow = <T extends bsky.profile.AnyProfileView>(
+    profile: T,
+  ) => applyProfileShadow(profile)
   batchedUpdates(() => {
     emitter.emit(did, value)
     emitter.emit('shadow-update', {
