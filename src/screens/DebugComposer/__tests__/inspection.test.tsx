@@ -87,9 +87,9 @@ describe('tester record inspection', () => {
       const planned = await call.value
       expect(planned.ok).toBe(true)
       if (!planned.ok) throw new Error('Expected a successful plan')
-      expect(output.props.children).toEqual([
+      expect(output.props.children).toEqual(
         JSON.stringify(planned.writes, null, 2),
-      ])
+      )
       expect(planned.writes.map(write => write.collection)).toEqual([
         'app.bsky.feed.post',
         'app.bsky.feed.threadgate',
@@ -272,7 +272,7 @@ describe('tester record inspection', () => {
       const output = screen.getByTestId(
         'debugComposer-post-post-1-external-fields',
       )
-      expect(output.props.children).toEqual([JSON.stringify(media, null, 2)])
+      expect(output.props.children).toEqual(JSON.stringify(media, null, 2))
       expect(output.props.numberOfLines).toBeUndefined()
       expect(output.props.selectable).toBe(true)
       expect(screen.getByLabelText('External embed thumbnail')).toBeTruthy()
