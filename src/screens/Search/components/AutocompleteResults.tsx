@@ -71,15 +71,6 @@ let AutocompleteResults = ({
                 a.border_b,
                 t.atoms.border_contrast_low,
               ]}>
-              <Text
-                accessibilityRole="header"
-                style={[
-                  a.text_sm,
-                  a.font_semi_bold,
-                  t.atoms.text_contrast_medium,
-                ]}>
-                {l`Topics`}
-              </Text>
               <View style={[a.flex_row, a.flex_wrap, a.gap_sm]}>
                 {topics.map(topic => (
                   <TopicSuggestion key={topic.key} topic={topic}>

@@ -16,7 +16,6 @@ export function AutocompleteItemTopic({
   props,
 }: AutocompleteItemProps) {
   const t = useTheme()
-  const {t: l} = useLingui()
   if (item.type !== 'topic') return null
 
   return (
@@ -26,18 +25,6 @@ export function AutocompleteItemTopic({
         item.endsSection && a.border_b,
         {borderColor: t.palette.contrast_50},
       ]}>
-      {item.startsSection && (
-        <Text
-          style={[
-            a.px_md,
-            a.pt_sm,
-            a.text_sm,
-            a.font_semi_bold,
-            t.atoms.text_contrast_medium,
-          ]}>
-          {l`Topics`}
-        </Text>
-      )}
       <TopicSuggestion topic={item}>
         {(label, content) => (
           <SiftItem
