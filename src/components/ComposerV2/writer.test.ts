@@ -282,22 +282,26 @@ describe('thin writer', () => {
     },
   )
 
-  test('a 5xx server response stays uncertain and rethrows the raw error', async () => {
-    const {plan} = await makeFixture()
-    const error = xrpcResponseError(500)
-    const {pdsClient} = mockPdsClient(DID, () => Promise.reject(error))
-    const onError = jest.fn<ComposerOnError>()
+  /* A proxy timeout can arrive after the PDS received the write. */
+  test.each([500, 408, 499])(
+    'a %s response stays uncertain and rethrows the raw error',
+    async status => {
+      const {plan} = await makeFixture()
+      const error = xrpcResponseError(status)
+      const {pdsClient} = mockPdsClient(DID, () => Promise.reject(error))
+      const onError = jest.fn<ComposerOnError>()
 
-    await expect(writeThreadPlan({plan, pdsClient, onError})).rejects.toBe(
-      error,
-    )
+      await expect(writeThreadPlan({plan, pdsClient, onError})).rejects.toBe(
+        error,
+      )
 
-    expect(onError).toHaveBeenCalledTimes(1)
-    expect(onError.mock.calls[0][0]).toMatchObject({
-      code: 'apply-writes-failed',
-      recovery: 'reconcile',
-    })
-  })
+      expect(onError).toHaveBeenCalledTimes(1)
+      expect(onError.mock.calls[0][0]).toMatchObject({
+        code: 'apply-writes-failed',
+        recovery: 'reconcile',
+      })
+    },
+  )
 
   test.each([false, true])(
     'transport abort still needs reconciliation unless the session was retired (%s)',

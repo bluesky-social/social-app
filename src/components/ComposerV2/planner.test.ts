@@ -948,6 +948,27 @@ describe('no-write planner', () => {
       error: expect.objectContaining({code: 'missing-alt-text'}),
     })
 
+    /* A failed image reports the failure, not the alt-text preference. */
+    const failedImage = snapshot({
+      posts: [
+        {attachments: {media: {kind: 'images', items: [{uri: 'a.jpg'}]}}},
+      ],
+    })
+    const failedPostId = Object.keys(failedImage.posts)[0]
+    const failedMedia = failedImage.posts[failedPostId].attachments.media!
+    if (failedMedia.state === 'resolved' && failedMedia.kind === 'images') {
+      failedMedia.items[0].upload = {
+        state: 'failed',
+        code: 'unreadable-media',
+        retryable: false,
+      }
+    }
+    const failedResult = await plan(failedImage, {}, {requireAltText: true})
+    expect(failedResult).toEqual({
+      ok: false,
+      error: expect.objectContaining({code: 'media-failed'}),
+    })
+
     const withAlt = snapshot({posts: [{attachments: {media: imageInputs(1)}}]})
     readyImages(withAlt)
     const withAltResult = await plan(withAlt, {}, {requireAltText: true})
@@ -1115,6 +1136,43 @@ describe('no-write planner', () => {
     const imageResult = await plan(invalidImage)
     expect(imageResult.ok).toBe(false)
     if (!imageResult.ok) expect(imageResult.error.code).toBe('invalid-record')
+  })
+
+  test('rounds fractional image dimensions to lexicon integers', async () => {
+    const state = snapshot({posts: [{attachments: {media: imageInputs(1)}}]})
+    const postId = readyImages(state)
+    const media = state.posts[postId].attachments.media!
+    if (media.state === 'resolved' && media.kind === 'images') {
+      media.items[0].prepared!.width = 1079.6
+      media.items[0].prepared!.height = 1919.4
+    }
+    const result = await plan(state)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    const embed = result.posts[0].record.embed as app.bsky.embed.images.Main
+    expect(embed.images[0].aspectRatio).toEqual({width: 1080, height: 1919})
+  })
+
+  test('reports the snapshot post index after skipping an empty post', async () => {
+    const state = snapshot({
+      posts: [
+        {text: 'first'},
+        {text: ''},
+        {
+          text: 'too many tags',
+          tags: Array.from({length: 9}, (_, i) => `t${i}`),
+        },
+      ],
+    })
+    const result = await plan(state, {}, {skipEmptyPostsConfirmed: true})
+    expect(result).toEqual({
+      ok: false,
+      error: expect.objectContaining({
+        code: 'invalid-record',
+        postIndex: 2,
+        postId: Object.keys(state.posts)[2],
+      }),
+    })
   })
 
   test('plans video captions and preserves explicit tags separately from facets', async () => {
@@ -1353,6 +1411,30 @@ describe('no-write planner', () => {
     expect(postgates.map(write => write.rkey)).toEqual(
       result.posts.map(post => post.rkey),
     )
+  })
+
+  test('never writes a threadgate on a reply, but still gates each post', async () => {
+    const state = snapshot({
+      replyTo: {...replyTarget},
+      threadgateAllowRules: [],
+      postgateEmbeddingRules: [{$type: 'app.bsky.feed.postgate#disableRule'}],
+      posts: [{text: 'reply'}, {text: 'follow-up'}],
+    })
+    const result = await plan(state, {
+      resolveReply: () => Promise.resolve(externalReply),
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    const collections = result.writes.map(
+      write => (write as {collection: string}).collection,
+    )
+    expect(collections).not.toContain('app.bsky.feed.threadgate')
+    expect(collections).toEqual([
+      'app.bsky.feed.post',
+      'app.bsky.feed.postgate',
+      'app.bsky.feed.post',
+      'app.bsky.feed.postgate',
+    ])
   })
 
   test('reads only through allowed boundaries and never mutates a repository', async () => {

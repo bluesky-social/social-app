@@ -205,8 +205,12 @@ export async function planThread({
       externalReply,
     })
     const {input, writes} = buildWrites({
-      posts: plannedPosts,
+      posts: plannedPosts.map((post, order) => ({
+        post,
+        postIndex: records[order].postIndex,
+      })),
       did: dependencies.did,
+      isReply: !!replyTo,
       threadgateAllowRules,
       postgateEmbeddingRules,
     })
@@ -419,16 +423,20 @@ async function assignThreadRefs({
 
 /**
  * Build the post, threadgate and postgate creates in write order, validating
- * every record and the final applyWrites input.
+ * every record and the final applyWrites input. `postIndex` is the post's
+ * position in the snapshot, which differs from its write order once empty
+ * posts are skipped.
  */
 function buildWrites({
   posts,
   did,
+  isReply,
   threadgateAllowRules,
   postgateEmbeddingRules,
 }: {
-  posts: PlannedPost[]
+  posts: Array<{post: PlannedPost; postIndex: number}>
   did: string
+  isReply: boolean
   threadgateAllowRules: ThreadState['threadgateAllowRules']
   postgateEmbeddingRules: ThreadState['postgateEmbeddingRules']
 }): {
@@ -436,7 +444,7 @@ function buildWrites({
   writes: PlannedWrite[]
 } {
   const writes: PlannedWrite[] = []
-  for (const [postIndex, planned] of posts.entries()) {
+  for (const [order, {post: planned, postIndex}] of posts.entries()) {
     addValidatedWrite({
       writes,
       write: {
@@ -449,9 +457,13 @@ function buildWrites({
       postId: planned.postId,
     })
 
-    /* Gate records intentionally reuse their post's record key in another
-     * collection; only post keys must be unique among themselves. */
-    if (postIndex === 0 && threadgateAllowRules !== undefined) {
+    /*
+     * Gate records intentionally reuse their post's record key in another
+     * collection; only post keys must be unique among themselves. A
+     * threadgate only applies to a thread's root post, so a reply never
+     * gets one; postgates cover their own post, so every post gets one.
+     */
+    if (order === 0 && !isReply && threadgateAllowRules !== undefined) {
       const value: app.bsky.feed.threadgate.Main = {
         $type: 'app.bsky.feed.threadgate',
         post: planned.uri as AtUriString,
@@ -571,8 +583,8 @@ function isEmptyThreadPost({post}: {post: ThreadPost}): boolean {
 }
 
 /**
- * Preference-dependent alt-text preflight: images and GIFs always need alt
- * text, and videos need it unless their upload already failed (the failure
+ * Preference-dependent alt-text preflight: GIFs always need alt text, and
+ * images and videos need it unless their upload already failed (the failure
  * error takes precedence).
  */
 function requireAltText({
@@ -584,7 +596,9 @@ function requireAltText({
     const media = post.attachments.media
     if (!media || media.state !== 'resolved') continue
     if (media.kind === 'images') {
-      const missing = media.items.find(item => !item.altText)
+      const missing = media.items.find(
+        item => item.upload.state !== 'failed' && !item.altText,
+      )
       if (missing) {
         throw failure({
           code: 'missing-alt-text',
@@ -912,9 +926,11 @@ function imageRecord({
   postId: string
 }): ImageData {
   const blob = uploadedBlob({item, ...context})
-  const dimensions = item.prepared ?? {
-    width: item.width,
-    height: item.height,
+  const source = item.prepared ?? item
+  /* Lexicon aspect ratios are integers, the same as for video. */
+  const dimensions = {
+    width: Math.round(source.width ?? NaN),
+    height: Math.round(source.height ?? NaN),
   }
   if (!validDimensions(dimensions)) {
     throw failure({

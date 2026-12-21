@@ -16,8 +16,9 @@
   saving. Today the only UI is the developer tester (**Settings > Developer
   options > Debug Composer**).
 - **The one rule to remember:** a failed write may still have committed,
-  unless it was refused before sending or with a 4xx. Keep the exact plan and
-  reconcile; never blindly retry with new record keys.
+  unless it was refused before sending or with a 4xx other than a 408/499
+  timeout. Keep the exact plan and reconcile; never blindly retry with new
+  record keys.
 
 ## Architecture
 
@@ -122,12 +123,12 @@ immutable snapshot, does not wait for pending uploads, and writes no records
 `writeThreadPlan({plan, pdsClient, onError})` checks the plan's repo against the
 signed-in account and sends it unchanged as one `applyWrites`:
 
-| Outcome                               | Meaning                    | Caller does                                              |
-| ------------------------------------- | -------------------------- | -------------------------------------------------------- |
-| Resolves with URIs                    | Published                  | `store.reportPublished({plan})`                          |
-| `WritePreconditionError`              | Nothing was sent           | Fix the plan or session                                  |
-| `WriteRejectedError` (4xx)            | Nothing was committed      | May retry the same plan                                  |
-| Anything else (transport, abort, 5xx) | May or may not have posted | Keep the exact plan, reconcile, `reportPublishUncertain` |
+| Outcome                                         | Meaning                    | Caller does                                              |
+| ----------------------------------------------- | -------------------------- | -------------------------------------------------------- |
+| Resolves with URIs                              | Published                  | `store.reportPublished({plan})`                          |
+| `WritePreconditionError`                        | Nothing was sent           | Fix the plan or session                                  |
+| `WriteRejectedError` (4xx except 408/499)       | Nothing was committed      | May retry the same plan                                  |
+| Anything else (transport, abort, 5xx, 408, 499) | May or may not have posted | Keep the exact plan, reconcile, `reportPublishUncertain` |
 
 ## Try it
 
@@ -192,7 +193,9 @@ internals. Read the section for the area you are touching.
 
 - The writer requires `validate: true` and never rebuilds the composition or
   retries. A 4xx throws `WriteRejectedError` (with `status` and the original
-  `cause`) and reports `apply-writes-rejected` / `retry`.
+  `cause`) and reports `apply-writes-rejected` / `retry`. The exceptions are
+  408 and 499: a proxy can return those timeouts after forwarding the request,
+  so they count as possibly committed.
 - Any other failure after dispatch rethrows the raw SDK error and reports
   `apply-writes-failed` / `reconcile`. Retain the exact plan and reconcile its
   URIs; do not replan with new keys or retry automatically.
@@ -633,8 +636,10 @@ invalid, surface the operation's failure rather than silently changing content.
   text is preserved. Card/GIF thumbnail uploads are allowed during planning;
   post and gate writes are not.
 - A threadgate is emitted for the first planned post when allow rules are
-  defined, including `[]`, and not when everyone may reply. A postgate is emitted
-  for every planned post when shared embedding rules are nonempty. Gates reuse
+  defined, including `[]`, and not when everyone may reply. Replies never get
+  one, since a threadgate only applies to a thread's root post. A postgate is
+  emitted for every planned post, replies included, when shared embedding rules
+  are nonempty. Gates reuse
   their post's rkey in a different collection and its final URI and time.
 - Each generated record and the whole `applyWrites` input are validated. The
   plan returns full planned records and refs, and nothing automatically logs
@@ -644,10 +649,10 @@ invalid, surface the operation's failure rather than silently changing content.
   not part of the planner.
 - The writer requires a successful plan, a matching authenticated DID/repo, and
   `validate: true`. It sends one unchanged request and returns ordered URIs. A
-  4xx refusal throws `WriteRejectedError` (nothing committed, safe to
-  retry). Any other failure after dispatch, including a transport abort,
-  rethrows the SDK error exactly and requires reconciliation; there is no
-  automatic retry.
+  4xx refusal other than 408/499 throws `WriteRejectedError` (nothing
+  committed, safe to retry). Any other failure after dispatch, including a
+  transport abort or a 408/499 timeout, rethrows the SDK error exactly and
+  requires reconciliation; there is no automatic retry.
 - Publishing is always an explicit caller operation, never a side effect of
   editing, planning, or saving a draft.
 - Planner no-write tests run at the real dependency boundary, not against a mock
