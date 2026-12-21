@@ -1,3 +1,5 @@
+import {useState} from 'react'
+
 import {useDebouncedValue} from '#/lib/hooks/useDebouncedValue'
 import {topicKey} from '#/lib/strings/topics'
 import {useSearchTopicsQuery} from '#/state/queries/search-topics'
@@ -10,19 +12,28 @@ export function useTopicAutocomplete(query: string): AutocompleteTopic[] {
   const ax = useAnalytics()
   const q = query.trim()
   const debounced = useDebouncedValue(q, 250)
+  const [keepPreviousResults, setKeepPreviousResults] = useState(false)
   const showTopics =
     ax.features.enabled(Features.TopicsEnable) &&
     !!q &&
     app.bsky.feed.post.topic.matches({value: q})
-  const results = useSearchTopicsQuery(
-    debounced,
-    showTopics && q === debounced,
-    {
-      limit: 6,
-      keepPreviousResults: true,
-    },
-  )
-  const topics = showTopics && !results.isError ? (results.data ?? []) : []
+  const queryReady = showTopics && q === debounced
+  const results = useSearchTopicsQuery(debounced, queryReady, {
+    limit: 6,
+    keepPreviousResults,
+  })
+
+  // Clearing the input ends retention until the next search has its own data.
+  if (!q && keepPreviousResults) {
+    setKeepPreviousResults(false)
+  } else if (queryReady && results.isSuccess && !keepPreviousResults) {
+    setKeepPreviousResults(true)
+  }
+
+  const topics =
+    showTopics && (queryReady || keepPreviousResults) && !results.isError
+      ? (results.data ?? [])
+      : []
 
   return topics.map(({value, postCount}, index) => ({
     key: `topic-${topicKey(value)}`,
