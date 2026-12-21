@@ -24,6 +24,17 @@ export class MediaValidationError extends Error {
   }
 }
 
+/**
+ * A remote media source answered with a transient HTTP error (408, 429, or
+ * 5xx). Retrying may succeed, so it is a network failure, not a bug.
+ */
+export class RemoteSourceUnavailableError extends Error {
+  constructor(public status: number) {
+    super(`Remote media source is unavailable (HTTP ${status})`)
+    this.name = 'RemoteSourceUnavailableError'
+  }
+}
+
 /** The video service reported a failed or unusable job. */
 export class VideoJobError extends Error {
   constructor(
@@ -58,6 +69,9 @@ export function classifyUploadError({
 }): UploadFailureClassification {
   if (error instanceof MediaValidationError) {
     return {code: error.code, retryable: false, kind: 'validation'}
+  }
+  if (error instanceof RemoteSourceUnavailableError) {
+    return {code: 'network', retryable: true, kind: 'operational'}
   }
   if (error instanceof VideoTooLargeError) {
     return {code: 'video-too-large', retryable: false, kind: 'validation'}

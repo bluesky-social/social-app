@@ -941,32 +941,38 @@ describe('real media workers', () => {
       }
     })
 
-    test('web: a non-OK remote response fails retryably instead of compressing the error page', async () => {
-      mockIsWeb = true
-      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
-        ok: false,
-        status: 404,
-        blob: () => Promise.resolve(new Blob(['<html>'], {type: 'text/html'})),
-      } as Response)
-      try {
-        const {statuses, compressVideo} = await runVideo({
-          media: {
-            uri: 'https://example.com/video',
-            mimeType: undefined,
-            duration: 1000,
-          },
-        })
+    test.each([
+      [404, 'unreadable-media', false],
+      [410, 'unreadable-media', false],
+      [408, 'network', true],
+      [429, 'network', true],
+      [503, 'network', true],
+    ] as const)(
+      'web: a remote HTTP %i fails as %s (retryable: %s) instead of compressing the error page',
+      async (status, code, retryable) => {
+        mockIsWeb = true
+        const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+          ok: false,
+          status,
+          blob: () =>
+            Promise.resolve(new Blob(['<html>'], {type: 'text/html'})),
+        } as Response)
+        try {
+          const {statuses, compressVideo} = await runVideo({
+            media: {
+              uri: 'https://example.com/video',
+              mimeType: undefined,
+              duration: 1000,
+            },
+          })
 
-        expect(compressVideo).not.toHaveBeenCalled()
-        expect(statuses.at(-1)).toEqual({
-          state: 'failed',
-          code: 'video-failed',
-          retryable: true,
-        })
-      } finally {
-        fetchSpy.mockRestore()
-      }
-    })
+          expect(compressVideo).not.toHaveBeenCalled()
+          expect(statuses.at(-1)).toEqual({state: 'failed', code, retryable})
+        } finally {
+          fetchSpy.mockRestore()
+        }
+      },
+    )
 
     test('web: a complete URI-only source is neither fetched nor probed', async () => {
       mockIsWeb = true

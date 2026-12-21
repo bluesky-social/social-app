@@ -9,7 +9,10 @@ import {
   type PostMediaVideo,
   type ResolvedSourceMetadata,
 } from '#/features/composer/store/types'
-import {MediaValidationError} from '#/features/composer/store/uploads/errors'
+import {
+  MediaValidationError,
+  RemoteSourceUnavailableError,
+} from '#/features/composer/store/uploads/errors'
 
 /*
  * Media source preparation for the upload workers. Known item metadata is used
@@ -177,16 +180,20 @@ export async function prepareVideoSource({
  * A `blob:` or `data:` URI is local to this page, so a failed read means the
  * link is dead (a revoked object URL throws a TypeError that would classify as
  * a retryable network error). Remote URIs can fail transiently, so they keep
- * the raw error, and a non-OK response is a retryable failure rather than an
- * error page read as the video.
+ * the raw transport error. A non-OK response is never read as the video: a
+ * transient status (408, 429, 5xx) is a retryable network failure, and any
+ * other status means the source is gone.
  */
 async function fetchSourceBlob({uri}: {uri: string}): Promise<Blob> {
   const isLocal = uri.startsWith('blob:') || uri.startsWith('data:')
   try {
     const response = await fetch(uri)
     if (!response.ok) {
-      if (isLocal) throw new MediaValidationError('unreadable-media')
-      throw new Error(`Video source request failed (HTTP ${response.status})`)
+      const {status} = response
+      if (!isLocal && (status === 408 || status === 429 || status >= 500)) {
+        throw new RemoteSourceUnavailableError(status)
+      }
+      throw new MediaValidationError('unreadable-media')
     }
     return await response.blob()
   } catch (error) {

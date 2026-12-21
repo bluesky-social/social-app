@@ -5,6 +5,7 @@ import {UploadLimitError, VideoTooLargeError} from '#/lib/media/video/errors'
 import {
   classifyUploadError,
   MediaValidationError,
+  RemoteSourceUnavailableError,
   type UploadFailureClassification,
   VideoJobError,
 } from '#/features/composer/store/uploads/errors'
@@ -56,6 +57,11 @@ describe('classifyUploadError', () => {
       'video too long',
       {error: new MediaValidationError('video-too-long'), mediaKind: 'video'},
       {code: 'video-too-long', ...validation},
+    ],
+    [
+      'an unavailable remote source',
+      {error: new RemoteSourceUnavailableError(503), mediaKind: 'video'},
+      {code: 'network', retryable: true, kind: 'operational'},
     ],
     [
       'video too large',
