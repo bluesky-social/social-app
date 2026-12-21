@@ -1,26 +1,20 @@
 import {memo} from 'react'
 import {TouchableOpacity, View, type ViewStyle} from 'react-native'
-import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
-import {useDebouncedValue} from '#/lib/hooks/useDebouncedValue'
 import {makeTopicLink} from '#/lib/routes/links'
-import {topicKey} from '#/lib/strings/topics'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
-import {useSearchTopicsQuery} from '#/state/queries/search-topics'
-import {formatCount} from '#/view/com/util/numeric/format'
 import {SearchProfileCard} from '#/screens/Search/components/SearchProfileCard'
 import {atoms as a, native, useTheme} from '#/alf'
 import {type AutocompleteItem} from '#/components/Autocomplete'
-import {ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon} from '#/components/icons/Arrow'
-import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
+import {TopicSuggestion} from '#/components/Autocomplete/AutocompleteItemTopic'
+import {useTopicAutocomplete} from '#/components/Autocomplete/useTopicAutocomplete'
 import * as Layout from '#/components/Layout'
 import {Link} from '#/components/Link'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
-import {Features, useAnalytics} from '#/analytics'
+import {useAnalytics} from '#/analytics'
 import {IS_NATIVE} from '#/env'
-import {app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 
 let AutocompleteResults = ({
@@ -39,27 +33,10 @@ let AutocompleteResults = ({
   onProfileClick: (profile: bsky.profile.AnyProfileView) => void
 }): React.ReactNode => {
   const ax = useAnalytics()
-  const {t: l, i18n} = useLingui()
+  const {t: l} = useLingui()
   const t = useTheme()
   const moderationOpts = useModerationOpts()
-  const q = searchText.trim()
-  const debounced = useDebouncedValue(q, 250)
-  const searchTopicsEnabled =
-    ax.features.enabled(Features.TopicsEnable) &&
-    !!q &&
-    q === debounced &&
-    app.bsky.feed.post.topic.matches({value: q})
-  const topicResults = useSearchTopicsQuery(debounced, searchTopicsEnabled, {
-    limit: 6,
-  })
-  const topics =
-    searchTopicsEnabled && !topicResults.isError
-      ? (topicResults.data ?? [])
-      : []
-  const {data: activeTopics} = useSearchTopicsQuery('', topics.length > 0)
-  const activeTopicKeys = new Set(
-    activeTopics?.map(({value}) => topicKey(value)),
-  )
+  const topics = useTopicAutocomplete(searchText)
   const profilesLoading = (isFetching && !items.length) || !moderationOpts
 
   return (
@@ -104,62 +81,29 @@ let AutocompleteResults = ({
                 {l`Topics`}
               </Text>
               <View style={[a.flex_row, a.flex_wrap, a.gap_sm]}>
-                {topics.map(({value, postCount}) => {
-                  const key = topicKey(value)
-                  const trending = activeTopicKeys.has(key)
-                  const Icon = trending ? TrendingIcon : ArrowCornerIcon
-                  const color = trending
-                    ? t.palette.primary_500
-                    : t.atoms.text_contrast_high.color
-                  const count = formatCount(i18n, postCount)
-                  const countLabel = plural(postCount, {
-                    one: '# post',
-                    other: `${count} posts`,
-                  })
-
-                  return (
-                    <Link
-                      key={key}
-                      to={makeTopicLink(value)}
-                      label={
-                        trending
-                          ? l`View trending topic ${value}, ${countLabel}`
-                          : l`View topic ${value}, ${countLabel}`
-                      }
-                      onPress={onResultPress}
-                      style={[
-                        a.max_w_full,
-                        a.gap_xs,
-                        a.px_md,
-                        a.py_sm,
-                        a.rounded_full,
-                        a.border,
-                        t.atoms.border_contrast_low,
-                        t.atoms.bg_contrast_25,
-                      ]}
-                      hoverStyle={t.atoms.bg_contrast_50}>
-                      <Icon
-                        aria-hidden
-                        width={14}
-                        fill={color}
-                        style={a.flex_shrink_0}
-                      />
-                      <Text
-                        numberOfLines={1}
+                {topics.map(topic => (
+                  <TopicSuggestion key={topic.key} topic={topic}>
+                    {(label, content) => (
+                      <Link
+                        to={makeTopicLink(topic.value)}
+                        label={label}
+                        onPress={onResultPress}
                         style={[
-                          a.flex_shrink,
-                          a.text_sm,
-                          a.font_medium,
-                          {color},
-                        ]}>
-                        {value}
-                      </Text>
-                      <Text style={[a.text_xs, t.atoms.text_contrast_medium]}>
-                        {count}
-                      </Text>
-                    </Link>
-                  )
-                })}
+                          a.max_w_full,
+                          a.gap_xs,
+                          a.px_md,
+                          a.py_sm,
+                          a.rounded_full,
+                          a.border,
+                          t.atoms.border_contrast_low,
+                          t.atoms.bg_contrast_25,
+                        ]}
+                        hoverStyle={t.atoms.bg_contrast_50}>
+                        {content}
+                      </Link>
+                    )}
+                  </TopicSuggestion>
+                ))}
               </View>
             </View>
           )}
