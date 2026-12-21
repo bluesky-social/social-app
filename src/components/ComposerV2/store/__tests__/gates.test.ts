@@ -1,33 +1,16 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
-jest.mock('#/lib/api/resolve', () => ({
-  resolveLink: jest.fn(),
-}))
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers, type ResolvedLink} from '#/lib/api/resolve'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {type ResolvedLink} from '#/lib/api/resolve'
+import {
+  createTestStore,
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {
   type PostgateEmbeddingRule,
   type ThreadgateAllowRule,
 } from '#/components/ComposerV2/store/types'
-
-const resolvers = {} as LinkResolvers
-
-function makeStore(initialState = {}) {
-  let id = 0
-  return createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
-    initialState,
-    __createId: () => `id-${++id}`,
-  })
-}
-
-function rootId(store: ReturnType<typeof makeStore>) {
-  return Object.keys(store.getState().posts)[0]
-}
 
 const mentionRule = {
   $type: 'app.bsky.feed.threadgate#mentionRule',
@@ -68,7 +51,7 @@ function opaqueRule(value: unknown) {
 
 describe('threadgate and postgate state', () => {
   test('defaults to allow-all replies and allow-all quoting without background work', () => {
-    const store = makeStore()
+    const store = createTestStore()
 
     expect(store.getState()).toMatchObject({
       threadgateAllowRules: undefined,
@@ -79,8 +62,10 @@ describe('threadgate and postgate state', () => {
   })
 
   test('preserves undefined everybody versus an explicit empty nobody setting', () => {
-    const everybody = makeStore({threadgateAllowRules: undefined})
-    const nobody = makeStore({threadgateAllowRules: []})
+    const everybody = createTestStore({
+      initialState: {threadgateAllowRules: undefined},
+    })
+    const nobody = createTestStore({initialState: {threadgateAllowRules: []}})
 
     expect(everybody.getState().threadgateAllowRules).toBeUndefined()
     expect(nobody.getState().threadgateAllowRules).toEqual([])
@@ -89,7 +74,9 @@ describe('threadgate and postgate state', () => {
   })
 
   test('treats switching between undefined and empty allow rules as a change', () => {
-    const store = makeStore({threadgateAllowRules: undefined})
+    const store = createTestStore({
+      initialState: {threadgateAllowRules: undefined},
+    })
     const notify = jest.fn()
     store.subscribe(notify)
 
@@ -122,9 +109,11 @@ describe('threadgate and postgate state', () => {
       disableRule,
       unknownPostgateRule(),
     ] as unknown as PostgateEmbeddingRule[]
-    const store = makeStore({
-      threadgateAllowRules,
-      postgateEmbeddingRules,
+    const store = createTestStore({
+      initialState: {
+        threadgateAllowRules,
+        postgateEmbeddingRules,
+      },
     })
 
     expect(store.getState().threadgateAllowRules).toEqual(threadgateAllowRules)
@@ -155,8 +144,8 @@ describe('threadgate and postgate state', () => {
   })
 
   test('gate edits are dirty, isolated, structurally shared, and no-op when values repeat', () => {
-    const store = makeStore()
-    const root = rootId(store)
+    const store = createTestStore()
+    const root = rootPostId(store)
     const other = store.actions.addPost('after', root)!.addedPostId
     const before = store.getState()
     const notify = jest.fn()
@@ -218,11 +207,13 @@ describe('threadgate and postgate state', () => {
 
   test('gates survive ordinary post and media edits and are guarded after destroy', () => {
     jest.useFakeTimers()
-    const store = makeStore({
-      threadgateAllowRules: [mentionRule],
-      postgateEmbeddingRules: [disableRule],
+    const store = createTestStore({
+      initialState: {
+        threadgateAllowRules: [mentionRule],
+        postgateEmbeddingRules: [disableRule],
+      },
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     const before = store.getState()
     store.actions.setPostText(root, 'text')
     const second = store.actions.addPost('after', root)!.addedPostId
@@ -262,10 +253,7 @@ describe('threadgate and postgate state', () => {
     const linkPromise = new Promise<void>(resolve => {
       resolveLink = resolve
     })
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       initialState: {
         threadgateAllowRules: [],
         postgateEmbeddingRules: [disableRule],

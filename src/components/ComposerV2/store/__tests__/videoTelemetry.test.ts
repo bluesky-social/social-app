@@ -11,31 +11,26 @@ jest.mock('#/env', () =>
   ),
 )
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {type CompressedVideo} from '#/lib/media/video/types'
-import {type ThreadPlan} from '#/components/ComposerV2/planner'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   completedJobClient,
+  createTestStore,
+  deferred,
   fakeAnalytics,
   flush,
   realUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {type ThreadPlan} from '#/components/ComposerV2/planner'
 import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {type PostMediaVideo} from '#/components/ComposerV2/store/types'
 import {
   type CaptionUploadDependencies,
   type VideoUploadDependencies,
 } from '#/components/ComposerV2/store/uploads/workers'
-
-const resolvers = {} as LinkResolvers
 
 const videoBlob = {
   $type: 'blob',
@@ -59,22 +54,7 @@ const compressed: CompressedVideo = {
   mimeType: 'video/mp4',
 }
 
-function makeIdGenerator() {
-  let i = 0
-  return () => `id-${++i}`
-}
-
 /** A promise a test settles, for holding a worker at one phase. */
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
-}
-
 /**
  * A store running the real video worker and real telemetry. Defaults
  * complete in one step: no compression probe, and an upload that returns an
@@ -85,12 +65,8 @@ function makeStore(
   caption: Partial<CaptionUploadDependencies> = {},
 ) {
   const {metric, analytics} = fakeAnalytics()
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
+  const store = createTestStore({
     analytics,
-    resolvers,
-    __createId: makeIdGenerator(),
     __uploadWorkers: realUploadWorkers({
       video: {
         createVideoTelemetry,
@@ -108,7 +84,7 @@ function makeStore(
       caption,
     }),
   })
-  const postId = Object.keys(store.getState().posts)[0]
+  const postId = rootPostId(store)
   return {
     store,
     postId,

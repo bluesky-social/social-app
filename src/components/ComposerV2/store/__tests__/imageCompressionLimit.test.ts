@@ -1,18 +1,17 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
+jest.mock('#/lib/api/resolve')
 
 import {type BlobRef} from '@atproto/lex'
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {type PickerImage} from '#/lib/media/picker.shared'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  createTestStore,
+  deferred,
   flush,
   realUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {
   type PostMediaImage,
@@ -20,18 +19,6 @@ import {
 } from '#/components/ComposerV2/store/types'
 import {createConcurrencyLimit} from '#/components/ComposerV2/store/uploads/createConcurrencyLimit'
 import {type ImageUploadDependencies} from '#/components/ComposerV2/store/uploads/workers'
-
-const resolvers = {} as LinkResolvers
-
-function deferred<T = void>() {
-  let resolve!: (value: T) => void
-  let reject!: (cause: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
-}
 
 const blob = (name: string) => ({$type: 'blob', name}) as unknown as BlobRef
 
@@ -111,13 +98,8 @@ function makeStore({
   limit: ReturnType<typeof createConcurrencyLimit>
   initialState?: ThreadStoreInitialState
 }) {
-  let i = 0
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
+  const store = createTestStore({
     initialState,
-    __createId: () => `id-${++i}`,
     __uploadWorkers: realUploadWorkers({
       image: {...fakes.dependencies, limitImageCompression: limit},
     }),

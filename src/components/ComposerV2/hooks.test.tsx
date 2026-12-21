@@ -2,32 +2,26 @@ import {describe, expect, jest, test} from '@jest/globals'
 import {act, renderHook} from '@testing-library/react-native'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
+import {
+  createTestStore,
+  manualUploadWorkers,
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {
   ThreadStoreProvider,
   useThreadPostRichText,
 } from '#/components/ComposerV2/hooks'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {
-  manualUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
-
-const resolvers = {} as LinkResolvers
 
 describe('useThreadPostRichText', () => {
   test('rerenders for text changes only, not alt text or upload progress', () => {
     const {attempts, workers} = manualUploadWorkers()
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       initialState: {posts: [{text: 'hello'}]},
       __uploadWorkers: workers,
     })
-    const postId = Object.keys(store.getState().posts)[0]
+    const postId = rootPostId(store)
     const {
       addedMediaIds: [mediaId],
     } = store.actions.addMedia(postId, [

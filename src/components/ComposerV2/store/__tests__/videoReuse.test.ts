@@ -15,27 +15,25 @@ jest.mock('#/env', () =>
   ),
 )
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {AbortError} from '#/lib/async/cancelable'
 import {UploadLimitError, VideoTooLargeError} from '#/lib/media/video/errors'
 import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {type CompressedVideo} from '#/lib/media/video/types'
-import {type ThreadPlan} from '#/components/ComposerV2/planner'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   completedJobClient,
+  createTestStore,
+  deferred,
   fakeAnalytics,
   fakeUploadAttempt,
   fakeVideoDependencies,
   flush,
   realUploadWorkers,
+  rootPostId,
   testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {type ThreadPlan} from '#/components/ComposerV2/planner'
 import {getCaptionsReadiness} from '#/components/ComposerV2/store/captions'
 import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {type PostMediaVideo} from '#/components/ComposerV2/store/types'
@@ -51,8 +49,6 @@ import {
  * captions upload. The real video worker and telemetry run with fake platform
  * dependencies; nothing reaches the network.
  */
-
-const resolvers = {} as LinkResolvers
 
 const videoBlob = {
   $type: 'blob',
@@ -89,21 +85,6 @@ const completedJob = {
   jobId: 'job-1',
   blob: videoBlob,
 } as never
-
-function makeIdGenerator() {
-  let i = 0
-  return () => `id-${++i}`
-}
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
-}
 
 /** Rejects with AbortError when the attempt is cancelled, like the real one. */
 function pendingUntilAborted() {
@@ -151,12 +132,8 @@ function makeStore(
     jest.fn<VideoUploadDependencies['uploadVideo']>(() =>
       Promise.resolve(completedJob),
     )) as jest.MockedFunction<VideoUploadDependencies['uploadVideo']>
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
+  const store = createTestStore({
     analytics,
-    resolvers,
-    __createId: makeIdGenerator(),
     __uploadWorkers: realUploadWorkers({
       video: {
         createVideoTelemetry,
@@ -170,7 +147,7 @@ function makeStore(
       caption,
     }),
   })
-  const postId = Object.keys(store.getState().posts)[0]
+  const postId = rootPostId(store)
   return {
     store,
     postId,

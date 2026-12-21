@@ -1,21 +1,19 @@
 import {beforeEach, describe, expect, jest, test} from '@jest/globals'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers, type resolveLink} from '#/lib/api/resolve'
+import {type resolveLink} from '#/lib/api/resolve'
 import {type PickerImage} from '#/lib/media/picker.shared'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  createTestStore,
   flush,
   manualUploadWorkers,
   realUploadWorkers,
   reportAnyStatus,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {type createThreadStore} from '#/components/ComposerV2/store'
 import {
   type AddMediaInput,
   type PostMediaItem,
@@ -26,17 +24,6 @@ import {
   type UploadWorkerOverrides,
 } from '#/components/ComposerV2/store/uploads/workers'
 import {type Gif} from '#/features/gifPicker/types'
-
-function makeIdGenerator() {
-  let i = 0
-  return () => `id-${++i}`
-}
-
-const resolvers = {} as LinkResolvers
-
-function rootId(store: ReturnType<typeof createThreadStore>) {
-  return Object.keys(store.getState().posts)[0]
-}
 
 function getMedia(
   store: ReturnType<typeof createThreadStore>,
@@ -93,11 +80,7 @@ beforeEach(() => {
 })
 
 function makeStore() {
-  return createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
-    __createId: makeIdGenerator(),
+  return createTestStore({
     __resolveLink: mockResolveLink,
     __uploadWorkers: manual.workers,
   })
@@ -122,11 +105,7 @@ describe('stored upload failures', () => {
   ])('stores a worker failure with retryable $label', ({retryable}) => {
     const started: string[] = []
     let reportStatus: ((status: UploadStatus) => void) | undefined
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
+    const store = createTestStore({
       initialState: {
         posts: [
           {
@@ -148,7 +127,7 @@ describe('stored upload failures', () => {
         },
       },
     })
-    const postId = rootId(store)
+    const postId = rootPostId(store)
     const item = getMedia(store, postId)[0]
     if (item.kind !== 'image') throw new Error('expected image')
     expect(started).toEqual([item.id])
@@ -193,7 +172,7 @@ describe('stored upload failures', () => {
 describe('addMedia', () => {
   test('adds a single image with pending upload status and returns its named id', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const ids = store.actions.addMedia(root, [imageInput])
     expect(ids).toEqual({addedMediaIds: ['id-2']})
 
@@ -208,7 +187,7 @@ describe('addMedia', () => {
 
   test('preserves input order in returned ids and on the post', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const ids = store.actions.addMedia(root, [
       imageInput,
       imageInput,
@@ -221,7 +200,7 @@ describe('addMedia', () => {
   test('marks state dirty', () => {
     const store = makeStore()
     expect(store.getState().isDirty).toBe(false)
-    store.actions.addMedia(rootId(store), [imageInput])
+    store.actions.addMedia(rootPostId(store), [imageInput])
     expect(store.getState().isDirty).toBe(true)
   })
 
@@ -238,7 +217,7 @@ describe('addMedia', () => {
     const before = store.getState()
     const notify = jest.fn()
     store.subscribe(notify)
-    const result = store.actions.addMedia(rootId(store), [])
+    const result = store.actions.addMedia(rootPostId(store), [])
     expect(result).toEqual({addedMediaIds: []})
     expect(store.getState()).toBe(before)
     expect(store.getState().isDirty).toBe(false)
@@ -248,7 +227,7 @@ describe('addMedia', () => {
 
   test('does not start an upload task for a gif', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [gifInput])
     expect(manual.attempts).toHaveLength(0)
     const media = getMedia(store, root)
@@ -261,7 +240,7 @@ describe('addMedia', () => {
 describe('addMedia input validation (first item dictates kind, cap by count)', () => {
   test('image-first: filters out non-images and caps at 10', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const ids = store.actions.addMedia(root, [
       imageInput,
       videoInput,
@@ -277,7 +256,7 @@ describe('addMedia input validation (first item dictates kind, cap by count)', (
 
   test.each([4, 5, 10])('accepts %i images in order', count => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const inputs = Array.from({length: count}, (_, i) => ({
       ...imageInput,
       uri: `file:///image-${i}.jpg`,
@@ -295,7 +274,7 @@ describe('addMedia input validation (first item dictates kind, cap by count)', (
 
   test('video-first: filters out non-videos and caps at 1', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const ids = store.actions.addMedia(root, [
       videoInput,
       imageInput,
@@ -307,7 +286,7 @@ describe('addMedia input validation (first item dictates kind, cap by count)', (
 
   test('gif-first: filters out non-gifs and caps at 1', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const ids = store.actions.addMedia(root, [gifInput, gifInput, imageInput])
     expect(ids?.addedMediaIds).toHaveLength(1)
     expect(getMedia(store, root)[0].kind).toBe('gif')
@@ -317,7 +296,7 @@ describe('addMedia input validation (first item dictates kind, cap by count)', (
 describe('addMedia respects existing media on the post', () => {
   test('appends images up to a total of 10 when the post already has images', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(
       root,
       Array.from({length: 8}, () => imageInput),
@@ -333,7 +312,7 @@ describe('addMedia respects existing media on the post', () => {
 
   test('drops non-image inputs when the post already has images', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [imageInput])
     const ids = store.actions.addMedia(root, [videoInput, gifInput])
     expect(ids).toEqual({addedMediaIds: []})
@@ -342,7 +321,7 @@ describe('addMedia respects existing media on the post', () => {
 
   test('is a no-op when the post already has 10 images', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(
       root,
       Array.from({length: 10}, () => imageInput),
@@ -355,7 +334,7 @@ describe('addMedia respects existing media on the post', () => {
 
   test('is a no-op when the post already has a video', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [videoInput])
     const before = store.getState()
     const ids = store.actions.addMedia(root, [imageInput, gifInput])
@@ -365,7 +344,7 @@ describe('addMedia respects existing media on the post', () => {
 
   test('is a no-op when the post already has a gif', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [gifInput])
     const before = store.getState()
     const ids = store.actions.addMedia(root, [imageInput, videoInput])
@@ -375,7 +354,7 @@ describe('addMedia respects existing media on the post', () => {
 
   test('is a no-op when the post has an external link card', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, 'https://example.com')
     const before = store.getState()
     const ids = store.actions.addMedia(root, [imageInput])
@@ -387,7 +366,7 @@ describe('addMedia respects existing media on the post', () => {
 describe('selectionsRemaining flags on the post', () => {
   test('empty post starts with 10 / 1 / 1', () => {
     const store = makeStore()
-    const post = store.getState().posts[rootId(store)]
+    const post = store.getState().posts[rootPostId(store)]
     expect(post.imageSelectionsRemaining).toBe(10)
     expect(post.videoSelectionsRemaining).toBe(1)
     expect(post.gifSelectionsRemaining).toBe(1)
@@ -395,7 +374,7 @@ describe('selectionsRemaining flags on the post', () => {
 
   test('decrements as images are added', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [imageInput, imageInput])
     let post = store.getState().posts[root]
     expect(post.imageSelectionsRemaining).toBe(8)
@@ -414,7 +393,7 @@ describe('selectionsRemaining flags on the post', () => {
 
   test('a video locks all three counters to 0', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [videoInput])
     const post = store.getState().posts[root]
     expect(post.imageSelectionsRemaining).toBe(0)
@@ -424,7 +403,7 @@ describe('selectionsRemaining flags on the post', () => {
 
   test('a gif locks all three counters to 0', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [gifInput])
     const post = store.getState().posts[root]
     expect(post.imageSelectionsRemaining).toBe(0)
@@ -434,7 +413,7 @@ describe('selectionsRemaining flags on the post', () => {
 
   test('removing media restores capacity', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [imgId],
     } = store.actions.addMedia(root, [imageInput])!
@@ -448,7 +427,7 @@ describe('selectionsRemaining flags on the post', () => {
 
   test('an external link card locks all three counters to 0', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, 'https://example.com')
     const post = store.getState().posts[root]
     expect(post.imageSelectionsRemaining).toBe(0)
@@ -458,7 +437,7 @@ describe('selectionsRemaining flags on the post', () => {
 
   test('removing the external link card restores capacity', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, 'https://example.com')
     store.actions.removeMediaAttachment(root)
     const post = store.getState().posts[root]
@@ -471,7 +450,7 @@ describe('selectionsRemaining flags on the post', () => {
 describe('removeMediaItem', () => {
   test('removes the matching media and leaves others intact', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [a, b],
     } = store.actions.addMedia(root, [imageInput, imageInput])!
@@ -482,7 +461,7 @@ describe('removeMediaItem', () => {
 
   test('cancels in-flight upload (no further status writes after removal)', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [imageId],
     } = store.actions.addMedia(root, [imageInput])!
@@ -498,7 +477,7 @@ describe('removeMediaItem', () => {
 
   test('is a no-op when media id is unknown', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [imageInput])
     const before = store.getState()
     store.actions.removeMediaItem(root, 'does-not-exist')
@@ -511,7 +490,7 @@ describe('self-labels follow the media slot', () => {
     'removing the last $kind clears the labels',
     input => {
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       const {
         addedMediaIds: [mediaId],
       } = store.actions.addMedia(root, [input])!
@@ -525,7 +504,7 @@ describe('self-labels follow the media slot', () => {
 
   test('removing one of several images keeps the labels', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [a],
     } = store.actions.addMedia(root, [imageInput, imageInput])!
@@ -549,7 +528,7 @@ describe('self-labels follow the media slot', () => {
     ],
   ])('clearing %s clears the labels', (_name, attach) => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     attach(store, root)
     store.actions.setPostLabels(root, ['porn'])
 
@@ -560,7 +539,7 @@ describe('self-labels follow the media slot', () => {
 
   test('labels on a post without media are left alone', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.setPostLabels(root, ['nudity'])
 
     store.actions.removeMediaAttachment(root)
@@ -579,14 +558,10 @@ describe('retryMediaUpload', () => {
         {state: 'uploaded', blob: {} as never},
       ] satisfies UploadStatus[]) {
         const {attempts, workers} = manualUploadWorkers()
-        const store = createThreadStore({
-          defaultLanguages: [],
-          ...testUploadRuntime,
-          resolvers,
-          __createId: makeIdGenerator(),
+        const store = createTestStore({
           __uploadWorkers: workers,
         })
-        const postId = rootId(store)
+        const postId = rootPostId(store)
         const {
           addedMediaIds: [mediaId],
         } = store.actions.addMedia(postId, [input])!
@@ -609,14 +584,10 @@ describe('retryMediaUpload', () => {
     'retryMediaUpload only restarts a current retryable $kind failure',
     input => {
       const {attempts, workers} = manualUploadWorkers()
-      const store = createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers,
-        __createId: makeIdGenerator(),
+      const store = createTestStore({
         __uploadWorkers: workers,
       })
-      const postId = rootId(store)
+      const postId = rootPostId(store)
       const {
         addedMediaIds: [mediaId],
       } = store.actions.addMedia(postId, [input])!
@@ -656,7 +627,7 @@ describe('retryMediaUpload', () => {
 
   test('resets a failed image upload back to pending and walks it to uploaded', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [imageId],
     } = store.actions.addMedia(root, [imageInput])!
@@ -687,7 +658,7 @@ describe('retryMediaUpload', () => {
 
   test('is a no-op for a gif media id', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [gifId],
     } = store.actions.addMedia(root, [gifInput])!
@@ -698,7 +669,7 @@ describe('retryMediaUpload', () => {
 
   test('is a no-op when post or media id is unknown', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [imageInput])
     const before = store.getState()
     store.actions.retryMediaUpload(root, 'does-not-exist')
@@ -711,7 +682,7 @@ describe('retryMediaUpload', () => {
 describe('retryAllFailedUploads', () => {
   test('retries eligible failures across posts in stable order', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const second = store.actions.addPost('after', root)!.addedPostId
     const {
       addedMediaIds: [imageId],
@@ -753,7 +724,7 @@ describe('retryAllFailedUploads', () => {
 
   test('skips terminal, active, successful, GIF, card, and unresolved items', async () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const second = store.actions.addPost('after', root)!.addedPostId
     const third = store.actions.addPost('after', second)!.addedPostId
     const successfulPost = store.actions.addPost('after', third)!.addedPostId
@@ -834,7 +805,7 @@ describe('retryAllFailedUploads', () => {
 
   test('does not restart work on a repeated call', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [mediaId],
     } = store.actions.addMedia(root, [imageInput])!
@@ -861,7 +832,7 @@ describe('retryAllFailedUploads', () => {
   test('does not retry a candidate changed by a synchronous subscriber', () => {
     for (const change of ['active', 'remove', 'supersede'] as const) {
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       const second = store.actions.addPost('after', root)!.addedPostId
       const {
         addedMediaIds: [firstId],
@@ -932,7 +903,7 @@ describe('retryAllFailedUploads', () => {
 
   test('stops without more work when a subscriber destroys the store', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const second = store.actions.addPost('after', root)!.addedPostId
     const {
       addedMediaIds: [firstId],
@@ -987,14 +958,10 @@ describe('retryAllFailedUploads', () => {
         return {cancel() {}}
       },
     }
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
+    const store = createTestStore({
       __uploadWorkers: workers,
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [mediaId],
     } = store.actions.addMedia(root, [imageInput])!
@@ -1030,7 +997,7 @@ describe('retryAllFailedUploads', () => {
 describe('setMediaAltText', () => {
   test('updates only the matching media (image)', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [a, b],
     } = store.actions.addMedia(root, [imageInput, imageInput])!
@@ -1043,7 +1010,7 @@ describe('setMediaAltText', () => {
 
   test('works on a gif as well', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [gifId],
     } = store.actions.addMedia(root, [gifInput])!
@@ -1053,7 +1020,7 @@ describe('setMediaAltText', () => {
 
   test('is a no-op when alt text is unchanged', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [imageId],
     } = store.actions.addMedia(root, [imageInput])!
@@ -1066,7 +1033,7 @@ describe('setMediaAltText', () => {
 describe('removePost cancels media uploads', () => {
   test('removing a post cancels any in-flight uploads on that post', () => {
     const store = makeStore()
-    const a = rootId(store)
+    const a = rootPostId(store)
     const b = store.actions.addPost('after', a)!.addedPostId
     store.actions.addMedia(b, [imageInput])
     const [attempt] = manual.attempts
@@ -1082,7 +1049,7 @@ describe('attachment lifecycle', () => {
     'subscriber can %s newly added media before its worker starts',
     action => {
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       let handled = false
       store.subscribe(() => {
         if (handled) return
@@ -1114,11 +1081,7 @@ describe('attachment lifecycle', () => {
     action => {
       const cancel = jest.fn()
       let report: ((status: UploadStatus) => void) | undefined
-      const store = createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers,
-        __createId: makeIdGenerator(),
+      const store = createTestStore({
         __resolveLink: mockResolveLink,
         __uploadWorkers: {
           startImageUpload: ({attempt}) => {
@@ -1129,7 +1092,7 @@ describe('attachment lifecycle', () => {
           },
         },
       })
-      const root = rootId(store)
+      const root = rootPostId(store)
       store.subscribe(() => {
         if (getUploadState(store, root) !== 'uploading') return
         if (action === 'remove') store.actions.removeMediaAttachment(root)
@@ -1155,15 +1118,11 @@ describe('attachment lifecycle', () => {
         }),
     )
     const uploadBlob = jest.fn<ImageUploadDependencies['uploadBlob']>()
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
+    const store = createTestStore({
       __resolveLink: mockResolveLink,
       __uploadWorkers: realUploadWorkers({image: {compressImage, uploadBlob}}),
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.subscribe(() => {
       if (getUploadState(store, root) === 'uploading')
         store.actions.removeMediaAttachment(root)
@@ -1191,7 +1150,7 @@ describe('attachment lifecycle', () => {
 
   test('removing the media attachment cancels all uploads and restores capacity', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [imageInput, imageInput])
     store.actions.removeMediaAttachment(root)
     const after = store.getState()
@@ -1207,7 +1166,7 @@ describe('attachment lifecycle', () => {
 
   test('destroy cancels tasks and prevents later actions from starting work', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [mediaId],
     } = store.actions.addMedia(root, [imageInput])!
@@ -1224,7 +1183,7 @@ describe('attachment lifecycle', () => {
 
   test('failed reports stop the old worker before retrying', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [mediaId],
     } = store.actions.addMedia(root, [imageInput])!
@@ -1240,7 +1199,7 @@ describe('attachment lifecycle', () => {
 
   test('removing the final item frees the slot for an external card', () => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {
       addedMediaIds: [mediaId],
     } = store.actions.addMedia(root, [videoInput])!

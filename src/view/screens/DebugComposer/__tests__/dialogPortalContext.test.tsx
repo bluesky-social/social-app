@@ -1,7 +1,7 @@
 import {describe, expect, jest, test} from '@jest/globals'
 import {act, fireEvent, render, screen} from '@testing-library/react-native'
 
-jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
+jest.mock('#/lib/api/resolve')
 const mockGetPost = jest.fn<(args: {uri: string}) => Promise<unknown>>()
 jest.mock('#/state/queries/post', () => ({useGetPost: () => mockGetPost}))
 jest.mock('#/components/Toast', () => ({show: jest.fn()}))
@@ -45,14 +45,12 @@ jest.mock('#/components/Dialog', () => {
   }
 })
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {AttachUrlDialogButton} from '#/view/screens/DebugComposer/components/RecordAttachControls'
+import {createTestStore} from '#/components/ComposerV2/__tests__/testUtils'
 import {
   ThreadStoreProvider,
   useThreadStore,
 } from '#/components/ComposerV2/hooks'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import * as Dialog from '#/components/Dialog'
 
 const portal = (Dialog as unknown as {__portal: PortalGroup}).__portal
@@ -64,10 +62,7 @@ type PortalGroup = {
 }
 
 function makeStore() {
-  return createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers: {} as LinkResolvers,
+  return createTestStore({
     __createId: () => 'post-1',
     initialState: {posts: [{text: ''}]},
   })

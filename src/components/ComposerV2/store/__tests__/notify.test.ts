@@ -1,34 +1,17 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({
-  resolveLink: jest.fn(),
-}))
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
-
-function makeIdGenerator() {
-  let i = 0
-  return () => `id-${++i}`
-}
-
-const resolvers = {} as LinkResolvers
-
-function rootId(store: ReturnType<typeof createThreadStore>) {
-  return Object.keys(store.getState().posts)[0]
-}
+import {
+  createTestStore,
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
 
 describe('subscribe / getState', () => {
   test('listener fires on a real change and getState returns a new reference', () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
-    })
-    const root = rootId(store)
+    const store = createTestStore()
+    const root = rootPostId(store)
     const before = store.getState()
     const fn = jest.fn()
     const unsubscribe = store.subscribe(fn)
@@ -45,12 +28,7 @@ describe('subscribe / getState', () => {
   })
 
   test('listener does not fire on a no-op and state ref is preserved', () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
-    })
+    const store = createTestStore()
     const before = store.getState()
     const fn = jest.fn()
     store.subscribe(fn)
@@ -62,13 +40,8 @@ describe('subscribe / getState', () => {
   })
 
   test('unsubscribed listeners stop receiving notifications', () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
-    })
-    const root = rootId(store)
+    const store = createTestStore()
+    const root = rootPostId(store)
     const fn = jest.fn()
     const unsubscribe = store.subscribe(fn)
 
@@ -80,13 +53,8 @@ describe('subscribe / getState', () => {
   })
 
   test('attachment mutations preserve old snapshots and unrelated post references', () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
-    })
-    const root = rootId(store)
+    const store = createTestStore()
+    const root = rootPostId(store)
     const other = store.actions.addPost('after', root)!.addedPostId
     const before = store.getState()
     const {
@@ -110,13 +78,8 @@ describe('subscribe / getState', () => {
   })
 
   test('language and label setters copy caller arrays and preserve old snapshots', () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
-    })
-    const root = rootId(store)
+    const store = createTestStore()
+    const root = rootPostId(store)
     const before = store.getState()
     const languages = ['en']
     const labels = ['sexual']
@@ -135,14 +98,10 @@ describe('subscribe / getState', () => {
   })
 
   test('setPostLanguages equal value does not notify or dirty the store', () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
+    const store = createTestStore({
       initialState: {posts: [{langs: ['en'], labels: ['sexual']}]},
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     const before = store.getState()
     const notify = jest.fn()
     store.subscribe(notify)
@@ -156,14 +115,10 @@ describe('subscribe / getState', () => {
   })
 
   test('setPostLabels equal value does not notify or dirty the store', () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
+    const store = createTestStore({
       initialState: {posts: [{langs: ['en'], labels: ['sexual']}]},
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     const before = store.getState()
     const notify = jest.fn()
     store.subscribe(notify)
@@ -177,12 +132,8 @@ describe('subscribe / getState', () => {
   })
 
   test('empty slot removals preserve the snapshot', () => {
-    const store = createThreadStore({
-      ...testUploadRuntime,
-      resolvers,
-      defaultLanguages: [],
-    })
-    const root = rootId(store)
+    const store = createTestStore()
+    const root = rootPostId(store)
     const before = store.getState()
     store.actions.removeRecordAttachment(root)
     store.actions.removeMediaAttachment(root)
@@ -191,13 +142,8 @@ describe('subscribe / getState', () => {
   })
 
   test('destroy clears subscribers and stops further notifications', () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
-      __createId: makeIdGenerator(),
-    })
-    const root = rootId(store)
+    const store = createTestStore()
+    const root = rootPostId(store)
     const fn = jest.fn()
     store.subscribe(fn)
 

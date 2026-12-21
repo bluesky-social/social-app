@@ -1,23 +1,19 @@
 import {beforeEach, describe, expect, jest, test} from '@jest/globals'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
 import {
   EmbeddingDisabledError,
-  type LinkResolvers,
   type ResolvedLink,
   type resolveLink,
 } from '#/lib/api/resolve'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  createTestStore,
+  deferred,
   flush,
   manualUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {
   type MediaCardValue,
   type PostMediaImageInput,
@@ -97,14 +93,9 @@ beforeEach(() => {
 })
 
 function makeStore(initialState?: ThreadStoreInitialState) {
-  let id = 0
-  return createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
+  return createTestStore({
     initialState,
-    resolvers: {} as LinkResolvers,
     __resolveLink: mockResolveLink,
-    __createId: () => `id-${++id}`,
     __uploadWorkers: manual.workers,
   })
 }
@@ -113,16 +104,6 @@ function root(store: ReturnType<typeof makeStore>) {
   const state = store.getState()
   const id = Object.keys(state.posts)[0]
   return {id, post: state.posts[id]}
-}
-
-function deferred() {
-  let resolve!: (value: ResolvedLink) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<ResolvedLink>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
 }
 
 describe('normalized initial state', () => {
@@ -474,8 +455,8 @@ describe('initial media and eager uploads', () => {
 
 describe('initial link resolution', () => {
   test('publishes both reserved slots before resolving them without dirtying state', async () => {
-    const pendingRecord = deferred()
-    const pendingMedia = deferred()
+    const pendingRecord = deferred<ResolvedLink>()
+    const pendingMedia = deferred<ResolvedLink>()
     mockResolveLink
       .mockReturnValueOnce(pendingRecord.promise)
       .mockReturnValueOnce(pendingMedia.promise)
@@ -594,7 +575,7 @@ describe('initial link resolution', () => {
   })
 
   test('an initial link can be superseded without its old result winning', async () => {
-    const first = deferred()
+    const first = deferred<ResolvedLink>()
     mockResolveLink
       .mockReturnValueOnce(first.promise)
       .mockResolvedValueOnce(externalLink)
@@ -616,7 +597,7 @@ describe('initial link resolution', () => {
   test.each(['remove', 'destroy'])(
     '%s invalidates initial work',
     async action => {
-      const first = deferred()
+      const first = deferred<ResolvedLink>()
       mockResolveLink.mockReturnValue(first.promise)
       const store = makeStore({
         posts: [{attachments: {record: {kind: 'link', uri: POST_URL}}}],

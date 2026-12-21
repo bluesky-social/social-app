@@ -6,17 +6,17 @@ import {isBskyPostUrl} from '#/lib/strings/url-helpers'
 import {type ComposerOpts} from '#/state/shell/composer'
 import {getVideoMetadata} from '#/view/com/composer/videos/metadata'
 import {
+  createTestStore,
+  deferred,
+  flush,
+  manualUploadWorkers,
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {
   ComposerAdapterError,
   composerOptsToInitialState,
   draftToInitialState,
 } from '#/components/ComposerV2/adapters'
 import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {
-  flush,
-  manualUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {type app, type com} from '#/lexicons'
 
 jest.mock('#/lib/media/manip', () => ({
@@ -25,9 +25,7 @@ jest.mock('#/lib/media/manip', () => ({
 jest.mock('#/view/com/composer/videos/metadata', () => ({
   getVideoMetadata: jest.fn(),
 }))
-jest.mock('#/lib/api/resolve', () => ({
-  resolveLink: jest.fn(),
-}))
+jest.mock('#/lib/api/resolve')
 
 const postRef = {
   uri: 'at://did:plc:example/app.bsky.feed.post/abc',
@@ -62,14 +60,6 @@ afterEach(() => {
   /* clearAllMocks keeps implementations; don't leak a resolver into later tests. */
   jest.mocked(resolveLink).mockReset()
 })
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>(res => {
-    resolve = res
-  })
-  return {promise, resolve}
-}
 
 describe('initialization reporting', () => {
   test('adapter validation remains a typed rejection even if the callback throws', async () => {
@@ -389,13 +379,10 @@ describe('composerOptsToInitialState', () => {
           } as unknown as ResolvedLink)
         : quote.promise,
     )
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
+    const store = createTestStore({
       initialState: await composerOptsToInitialState({
         composerOpts: {quoteUri: postRef.uri, text: `look ${shortUrl}`},
       }),
-      resolvers: {} as never,
       __createId: () => 'post-id',
     })
     await flush()
@@ -431,13 +418,10 @@ describe('composerOptsToInitialState', () => {
           } as ResolvedLink)
         : Promise.reject(new Error(`unsupported URI: ${uri}`)),
     )
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
+    const store = createTestStore({
       initialState: await composerOptsToInitialState({
         composerOpts: {quoteUri: postRef.uri},
       }),
-      resolvers: {} as never,
       __createId: () => 'post-id',
     })
     await flush()
@@ -526,11 +510,8 @@ describe('composerOptsToInitialState', () => {
     expect(initial.threadgateAllowRules).toBe(settings.threadgateAllowRules)
     expect(initial.postgateEmbeddingRules).toBe(settings.postgateEmbeddingRules)
 
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
+    const store = createTestStore({
       initialState: initial,
-      resolvers: {} as never,
       __createId: () => 'post-id',
     })
     expect(store.getState().threadgateAllowRules).not.toBe(
@@ -602,11 +583,8 @@ describe('draftToInitialState', () => {
     expect(initial.postgateEmbeddingRules).toBe(draft.postgateEmbeddingRules)
     expect(initial.posts).toHaveLength(2)
 
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
+    const store = createTestStore({
       initialState: initial,
-      resolvers: {} as never,
       __createId: () => 'draft-post-id',
     })
     draft.threadgateAllow!.push({
@@ -932,9 +910,7 @@ describe('draftToInitialState', () => {
           } as unknown as ResolvedLink)
         : feed.promise,
     )
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
+    const store = createTestStore({
       initialState: await draftToInitialState({
         draftId: 'draft-record-and-short-link',
         draft: {
@@ -944,7 +920,6 @@ describe('draftToInitialState', () => {
         },
         loadedMedia: new Map(),
       }),
-      resolvers: {} as never,
       __createId: () => 'post-id',
     })
     await flush()
@@ -1033,11 +1008,8 @@ describe('draftToInitialState', () => {
         imageUris: [{uri: 'file:///image.jpg', width: 1, height: 1}],
       },
     })
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
+    const store = createTestStore({
       initialState: initial,
-      resolvers: {} as never,
       __createId: (() => {
         let id = 0
         return () => `id-${++id}`
@@ -1060,11 +1032,8 @@ describe('draftToInitialState', () => {
       draft: {posts: [draftPost({text: 'draft text'})]},
       loadedMedia: new Map(),
     })
-    const draftStore = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
+    const draftStore = createTestStore({
       initialState: draftInitial,
-      resolvers: {} as never,
       __createId: () => 'draft-post-id',
     })
     expect(Object.values(draftStore.getState().posts)[0].text).toBe(

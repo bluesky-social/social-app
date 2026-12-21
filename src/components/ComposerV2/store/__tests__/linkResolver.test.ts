@@ -1,9 +1,6 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
 import {
   EmbeddingDisabledError,
@@ -11,6 +8,7 @@ import {
   type ResolvedLink,
   type resolveLink,
 } from '#/lib/api/resolve'
+import {deferred} from '#/components/ComposerV2/__tests__/testUtils'
 import {createLinkResolver} from '#/components/ComposerV2/store/linkResolver'
 
 const resolvers = {} as LinkResolvers
@@ -37,16 +35,6 @@ function recordLink({
     record: {uri: `at://did:plc:owner/${kind}/1`, cid: 'cid'},
     view: kind === 'post' ? {author: owner} : {creator: owner},
   } as unknown as ResolvedLink
-}
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  let reject!: (cause: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
 }
 
 function setup() {

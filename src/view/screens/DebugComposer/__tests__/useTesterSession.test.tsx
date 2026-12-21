@@ -2,10 +2,7 @@ import {describe, expect, jest, test} from '@jest/globals'
 import {act, renderHook} from '@testing-library/react-native'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
 /* The real module pulls in analytics, which the logger mock below breaks. */
 jest.mock('#/state/preferences/languages', () => ({
@@ -22,10 +19,13 @@ jest.mock('#/logger', () => ({
 
 import {type LinkResolvers} from '#/lib/api/resolve'
 import {useTesterSession} from '#/view/screens/DebugComposer/useTesterSession'
+import {
+  rootPostId,
+  testUploadRuntime,
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {composerOptsToInitialState} from '#/components/ComposerV2/adapters'
 import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 
 /** Wrap the real constructor so destruction is observable per store. */
 function makeCreateStoreSpy() {
@@ -125,7 +125,7 @@ describe('useTesterSession', () => {
     })
     const editedStore = result.current.session.store
     act(() => {
-      const postId = Object.keys(editedStore.getState().posts)[0]
+      const postId = rootPostId(editedStore)
       editedStore.actions.setPostText(postId, 'edited beyond recognition')
     })
     const keyBeforeReset = result.current.session.key

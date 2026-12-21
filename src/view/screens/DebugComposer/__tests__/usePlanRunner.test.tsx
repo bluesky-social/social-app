@@ -2,14 +2,11 @@ import {describe, expect, jest, test} from '@jest/globals'
 import {act, renderHook} from '@testing-library/react-native'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {usePlanRunner} from '#/view/screens/DebugComposer/usePlanRunner'
 import {type TesterSession} from '#/view/screens/DebugComposer/useTesterSession'
+import {createTestStore} from '#/components/ComposerV2/__tests__/testUtils'
 import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {
   type PlannerDependencies,
@@ -17,10 +14,7 @@ import {
   type ThreadPlan,
   type ThreadPlanResult,
 } from '#/components/ComposerV2/planner'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 
-const resolvers = {} as LinkResolvers
 const dependencies: PlannerDependencies = {did: 'did:plc:tester'}
 
 function makeSession(
@@ -31,10 +25,7 @@ function makeSession(
   return {
     key,
     scenarioId: 'empty',
-    store: createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    store: createTestStore({
       onError,
       initialState: {posts: [{text}]},
     }),

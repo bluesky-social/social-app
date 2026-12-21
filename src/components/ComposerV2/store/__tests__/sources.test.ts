@@ -9,16 +9,18 @@ jest.mock('#/env', () =>
   }),
 )
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
-import {pastedMediaToInput} from '#/components/ComposerV2/adapters/pastedMedia'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  createTestStore,
+  deferred,
   flush,
   realUploadWorkers,
+  rootPostId,
   testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {pastedMediaToInput} from '#/components/ComposerV2/adapters/pastedMedia'
+import {type createThreadStore} from '#/components/ComposerV2/store'
 import {
   type AddMediaInput,
   type PostMediaItem,
@@ -29,14 +31,6 @@ import {
   type VideoUploadDependencies,
 } from '#/components/ComposerV2/store/uploads/workers'
 
-const resolvers = {} as LinkResolvers
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>(r => (resolve = r))
-  return {promise, resolve}
-}
-
 function makeStore({
   image,
   video,
@@ -46,19 +40,10 @@ function makeStore({
   video?: Partial<VideoUploadDependencies>
   initialState?: ThreadStoreInitialState
 }) {
-  let i = 0
-  return createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
+  return createTestStore({
     initialState,
-    __createId: () => `id-${++i}`,
     __uploadWorkers: realUploadWorkers({image, video}),
   })
-}
-
-function rootId(store: ReturnType<typeof createThreadStore>) {
-  return Object.keys(store.getState().posts)[0]
 }
 
 function getMedia(
@@ -116,7 +101,7 @@ describe('resolved source metadata ownership', () => {
     const store = makeStore({
       video: {getVideoMetadata, compressVideo, uploadVideo},
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [videoInput])
     await flush()
 
@@ -160,7 +145,7 @@ describe('resolved source metadata ownership', () => {
     })
     await flush()
 
-    expect(getMedia(store, rootId(store))[0]).toMatchObject({
+    expect(getMedia(store, rootPostId(store))[0]).toMatchObject({
       mimeType: 'video/mp4',
       duration: 2000,
     })
@@ -174,7 +159,7 @@ describe('resolved source metadata ownership', () => {
     const store = makeStore({
       video: {getVideoMetadata: () => probe.promise, compressVideo},
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {addedMediaIds} = store.actions.addMedia(root, [videoInput])!
     store.actions.removeMediaItem(root, addedMediaIds[0])
     const after = store.getState()
@@ -195,7 +180,7 @@ describe('resolved source metadata ownership', () => {
       () => new Promise(() => {}),
     )
     const store = makeStore({video: {getVideoMetadata, compressVideo}})
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [videoInput])
     store.actions.removeMediaAttachment(root)
     store.actions.addMedia(root, [{...videoInput, uri: 'file:///b.mp4'}])
@@ -229,7 +214,7 @@ describe('pasted and dropped sources through the store', () => {
         uploadBlob: () => new Promise(() => {}),
       },
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     const pasted = Array.from(
       {length: 12},
       (_, i) => `data:image/png;base64,${i}`,
@@ -262,7 +247,7 @@ describe('pasted and dropped sources through the store', () => {
     const store = makeStore({
       image: {getImageDimensions, compressImage, uploadBlob},
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     const input = pastedMediaToInput({source: 'file:///tmp/pasted.webp'})!
     store.actions.addMedia(root, [input])
     await flush()

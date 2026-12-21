@@ -1,19 +1,18 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
+jest.mock('#/lib/api/resolve')
 
 import {type BlobRef} from '@atproto/lex'
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {type PickerImage} from '#/lib/media/picker.shared'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  createTestStore,
   flush,
   manualUploadWorkers,
   realUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {
   type PostMediaImage,
   type PostMediaImageInput,
@@ -23,8 +22,6 @@ import {
   type ImageUploadDependencies,
   type UploadWorkerOverrides,
 } from '#/components/ComposerV2/store/uploads/workers'
-
-const resolvers = {} as LinkResolvers
 
 const blob = (name: string) => ({$type: 'blob', name}) as unknown as BlobRef
 
@@ -42,25 +39,16 @@ function makeStore(
   workers: UploadWorkerOverrides,
   initialState?: ThreadStoreInitialState,
 ) {
-  let i = 0
-  return createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
+  return createTestStore({
     initialState,
-    __createId: () => `id-${++i}`,
     __uploadWorkers: workers,
   })
 }
 
 type Store = ReturnType<typeof makeStore>
 
-function rootId(store: Store) {
-  return Object.keys(store.getState().posts)[0]
-}
-
 function images(store: Store): PostMediaImage[] {
-  const media = store.getState().posts[rootId(store)].attachments.media
+  const media = store.getState().posts[rootPostId(store)].attachments.media
   if (media?.state !== 'resolved' || media.kind !== 'images') return []
   return media.items
 }
@@ -68,7 +56,7 @@ function images(store: Store): PostMediaImage[] {
 /** Adds `count` images; the first is `original`, the rest get other URIs. */
 function addImages(store: Store, count = 1) {
   return store.actions.addMedia(
-    rootId(store),
+    rootPostId(store),
     Array.from({length: count}, (_, n) => ({
       kind: 'image' as const,
       ...original,
@@ -90,7 +78,7 @@ describe('replaceImageSource', () => {
   test('the first replace keeps the previous source as original and overwrites every current-source field', () => {
     const {attempts, workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [first, second, third] = addImages(store, 3)
     store.actions.setMediaAltText(root, second, 'a second look')
 
@@ -129,7 +117,11 @@ describe('replaceImageSource', () => {
     })
     expect(store.getState().isDirty).toBe(false)
 
-    store.actions.replaceImageSource(rootId(store), images(store)[0].id, crop)
+    store.actions.replaceImageSource(
+      rootPostId(store),
+      images(store)[0].id,
+      crop,
+    )
 
     expect(store.getState().isDirty).toBe(true)
     store.destroy()
@@ -138,7 +130,7 @@ describe('replaceImageSource', () => {
   test('a repeated replace keeps the first original and returns the superseded edit', () => {
     const {workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
 
     store.actions.replaceImageSource(root, id, crop)
@@ -156,7 +148,7 @@ describe('replaceImageSource', () => {
   test('reset restores the original, drops it, and returns the discarded edit', () => {
     const {attempts, workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     store.actions.replaceImageSource(root, id, crop)
 
@@ -178,7 +170,7 @@ describe('replaceImageSource', () => {
   test('handing back the original URI is a reset, so the original is never offered for cleanup', () => {
     const {workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     store.actions.replaceImageSource(root, id, crop)
 
@@ -195,7 +187,7 @@ describe('replaceImageSource', () => {
   test('replacing with the current URI and resetting an unedited item change nothing', () => {
     const {attempts, workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     const before = store.getState()
 
@@ -216,7 +208,7 @@ describe('replaceImageSource', () => {
   test('editing during compression cancels the old attempt and drops its late results', () => {
     const {attempts, workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     const [old] = attempts
     old.report({state: 'uploading', phase: 'compressing'})
@@ -251,7 +243,7 @@ describe('replaceImageSource', () => {
   test('editing after upload drops the prepared output and uploaded blob', () => {
     const {attempts, workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     attempts[0].attempt.setCompressionResult({
       prepared: compressionOutput(400, 300),
@@ -271,7 +263,7 @@ describe('replaceImageSource', () => {
   test('editing after a failure restarts and leaves a retry of the old failure inert', () => {
     const {attempts, workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     attempts[0].report({state: 'failed', code: 'network', retryable: true})
     const failed = images(store)[0].upload
@@ -291,7 +283,7 @@ describe('replaceImageSource', () => {
   test('alt text survives an edit, and alt edits after it are kept', () => {
     const {workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     store.actions.setMediaAltText(root, id, 'before')
 
@@ -314,7 +306,7 @@ describe('replaceImageSource', () => {
       posts: [{attachments: {media: {kind: 'images', items: [restored]}}}],
     })
 
-    const root = rootId(store)
+    const root = rootPostId(store)
     const id = images(store)[0].id
 
     store.actions.replaceImageSource(root, id, crop)
@@ -334,7 +326,7 @@ describe('replaceImageSource', () => {
   test('is undefined for a missing, removed, or non-image item and after destroy', () => {
     const {attempts, workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id, removed] = addImages(store, 2)
     store.actions.removeMediaItem(root, removed)
 
@@ -366,7 +358,7 @@ describe('replaceImageSource', () => {
   test('removing or destroying after an edit cancels the new attempt and drops its late results', () => {
     const {attempts, workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     store.actions.replaceImageSource(root, id, crop)
     const edited = attempts[1]
@@ -415,7 +407,7 @@ describe('replaceImageSource with the real image worker', () => {
 
   test('compresses and uploads the replaced source, not the original', async () => {
     const {store, compressImage, uploadBlob} = realWorkerStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     store.actions.replaceImageSource(root, id, crop)
     await flush()
@@ -440,7 +432,7 @@ describe('replaceImageSource with the real image worker', () => {
 
   test('probes a replaced source with unknown dimensions without touching the original', async () => {
     const {store, getImageDimensions, compressImage} = realWorkerStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const [id] = addImages(store)
     await flush()
     expect(getImageDimensions).not.toHaveBeenCalled()
@@ -468,7 +460,7 @@ describe('source metadata', () => {
   test('valid worker metadata fills a known-but-invalid size', () => {
     const {attempts, workers} = manualUploadWorkers()
     const store = makeStore(workers)
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [
       {kind: 'image', uri: original.uri, width: -1, height: 300},
     ])

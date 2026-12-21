@@ -15,28 +15,26 @@ jest.mock('#/env', () =>
   ),
 )
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {AbortError} from '#/lib/async/cancelable'
 import {VIDEO_MAX_SIZE} from '#/lib/constants'
 import {type PickerImage} from '#/lib/media/picker.shared'
 import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {type CompressedVideo} from '#/lib/media/video/types'
-import {type ThreadPlan} from '#/components/ComposerV2/planner'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   completedJobClient,
+  createTestStore,
+  deferred,
   fakeAnalytics,
   fakeImageDependencies,
   fakeUploadAttempt,
   flush,
   realUploadWorkers,
+  rootPostId,
   testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {type ThreadPlan} from '#/components/ComposerV2/planner'
 import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {
   type PostMediaImage,
@@ -54,8 +52,6 @@ import {
  * every release is recorded through the injected release dependencies.
  */
 
-const resolvers = {} as LinkResolvers
-
 const blob = (name: string) =>
   ({
     $type: 'blob',
@@ -63,21 +59,6 @@ const blob = (name: string) =>
     mimeType: 'video/mp4',
     size: 1,
   }) as unknown as BlobRef
-
-function deferred<T = void>() {
-  let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
-}
-
-function makeIdGenerator() {
-  let i = 0
-  return () => `id-${++i}`
-}
 
 afterEach(() => {
   mockIsWeb = false
@@ -252,11 +233,7 @@ describe('image outputs', () => {
         source: string
         gate: ReturnType<typeof deferred<PickerImage>>
       }> = []
-      const store = createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers,
-        __createId: makeIdGenerator(),
+      const store = createTestStore({
         __uploadWorkers: realUploadWorkers({
           image: {
             getImageDimensions: () => Promise.resolve({width: 10, height: 10}),
@@ -272,7 +249,7 @@ describe('image outputs', () => {
           },
         }),
       })
-      const postId = Object.keys(store.getState().posts)[0]
+      const postId = rootPostId(store)
       const [mediaId] = store.actions.addMedia(postId, [
         {kind: 'image', uri: 'file:///source.jpg', width: 200, height: 100},
       ])!.addedMediaIds
@@ -401,12 +378,8 @@ describe('native encoded video outputs', () => {
     const createTelemetry = jest.fn<
       VideoUploadDependencies['createVideoTelemetry']
     >(args => createVideoTelemetry(args))
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
+    const store = createTestStore({
       analytics,
-      resolvers,
-      __createId: makeIdGenerator(),
       __uploadWorkers: realUploadWorkers({
         video: {
           createVideoTelemetry: createTelemetry,
@@ -426,7 +399,7 @@ describe('native encoded video outputs', () => {
         },
       }),
     })
-    const postId = Object.keys(store.getState().posts)[0]
+    const postId = rootPostId(store)
     return {
       store,
       postId,
@@ -711,12 +684,8 @@ describe('native encoded video outputs', () => {
 
   test('publication is still reported after the video is removed', async () => {
     const {metric, analytics} = fakeAnalytics()
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
+    const store = createTestStore({
       analytics,
-      resolvers,
-      __createId: makeIdGenerator(),
       __uploadWorkers: realUploadWorkers({
         video: {
           createVideoTelemetry,
@@ -728,7 +697,7 @@ describe('native encoded video outputs', () => {
         },
       }),
     })
-    const postId = Object.keys(store.getState().posts)[0]
+    const postId = rootPostId(store)
     const [mediaId] = store.actions.addMedia(postId, [
       {kind: 'video', uri: source.uri},
     ])!.addedMediaIds

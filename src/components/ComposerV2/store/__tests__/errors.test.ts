@@ -1,24 +1,18 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
+import {EmbeddingDisabledError, type ResolvedLink} from '#/lib/api/resolve'
 import {
-  EmbeddingDisabledError,
-  type LinkResolvers,
-  type ResolvedLink,
-} from '#/lib/api/resolve'
-import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {
+  createTestStore,
+  deferred,
   flush,
   manualUploadWorkers,
   realUploadWorkers,
   reportAnyStatus,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {type ThreadStoreInitialState} from '#/components/ComposerV2/store/types'
 import {
@@ -37,8 +31,6 @@ const failed = {
   code: 'network' as const,
   retryable: true,
 }
-const resolvers = {} as LinkResolvers
-
 /** Reports a terminal failure before returning, as an eager worker may. */
 const syncFailingImageWorker: UploadWorkerOverrides = {
   startImageUpload: ({attempt}) => {
@@ -55,16 +47,6 @@ const syncFailingImageWorker: UploadWorkerOverrides = {
 }
 const recordUri = 'https://bsky.app/profile/example.test/post/abc'
 
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  let reject!: (cause: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
-}
-
 /** Published state must be plain data, so no function may appear anywhere. */
 function expectNoFunctions(value: unknown, path = 'state') {
   if (typeof value === 'function') throw new Error(`function at ${path}`)
@@ -77,16 +59,11 @@ function expectNoFunctions(value: unknown, path = 'state') {
 
 function setup(onError = jest.fn<ComposerOnError>()) {
   const {attempts, workers} = manualUploadWorkers()
-  let id = 0
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
+  const store = createTestStore({
     onError,
-    __createId: () => `id-${++id}`,
     __uploadWorkers: workers,
   })
-  const postId = Object.keys(store.getState().posts)[0]
+  const postId = rootPostId(store)
   const items = () =>
     getMediaItems({media: store.getState().posts[postId].attachments.media})
   return {store, postId, items, attempts, onError}
@@ -186,10 +163,7 @@ describe('session error reporting', () => {
     const onError = jest.fn<ComposerOnError>(() => {
       throw new Error('listener')
     })
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       onError,
       initialState: {
         posts: [{attachments: {media: {kind: 'images', items: [image]}}}],
@@ -218,10 +192,7 @@ describe('session error reporting', () => {
       throw new Error('listener')
     })
     expect(() =>
-      createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers,
+      createTestStore({
         onError,
         __createId: () => {
           throw cause
@@ -248,10 +219,7 @@ describe('session error reporting', () => {
     })
     let starts = 0
     expect(() =>
-      createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers,
+      createTestStore({
         onError,
         initialState: {
           posts: [
@@ -275,10 +243,7 @@ describe('session error reporting', () => {
     const cause = new Error('worker threw after reporting')
     const onError = jest.fn<ComposerOnError>()
     expect(() =>
-      createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers,
+      createTestStore({
         onError,
         initialState: {
           posts: [{attachments: {media: {kind: 'images', items: [image]}}}],
@@ -298,10 +263,7 @@ describe('session error reporting', () => {
   test('eager link initialization reports synchronous resolver failures like rejections', async () => {
     const cause = new Error('private resolver startup')
     const onError = jest.fn<ComposerOnError>()
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       onError,
       initialState: {
         posts: [{attachments: {record: {kind: 'link', uri: recordUri}}}],
@@ -335,16 +297,13 @@ describe('session error reporting', () => {
       })
       const onError = jest.fn<ComposerOnError>()
       const uploadBlob = jest.fn<ImageUploadDependencies['uploadBlob']>()
-      const store = createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers,
+      const store = createTestStore({
         onError,
         __uploadWorkers: realUploadWorkers({
           image: {compressImage: () => Promise.reject(cause), uploadBlob},
         }),
       })
-      store.actions.addMedia(Object.keys(store.getState().posts)[0], [image])
+      store.actions.addMedia(rootPostId(store), [image])
       await flush()
       expect(uploadBlob).not.toHaveBeenCalled()
       expect(onError).toHaveBeenCalledTimes(cancelled ? 0 : 1)
@@ -361,10 +320,7 @@ describe('session error reporting', () => {
     const onError = jest.fn<ComposerOnError>(() => {
       throw new Error('listener')
     })
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       onError,
       __resolveLink: () => {
         const attempt = deferred<ResolvedLink>()
@@ -372,7 +328,7 @@ describe('session error reporting', () => {
         return attempt.promise
       },
     })
-    const postId = Object.keys(store.getState().posts)[0]
+    const postId = rootPostId(store)
     store.actions.addLink(postId, recordUri)
     store.actions.addLink(postId, 'https://example.com')
     const cause = new Error('private resolver diagnostic')
@@ -417,14 +373,11 @@ describe('session error reporting', () => {
     async action => {
       const attempt = deferred<ResolvedLink>()
       const onError = jest.fn<ComposerOnError>()
-      const store = createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers,
+      const store = createTestStore({
         onError,
         __resolveLink: () => attempt.promise,
       })
-      const postId = Object.keys(store.getState().posts)[0]
+      const postId = rootPostId(store)
       store.actions.addLink(postId, recordUri)
       if (action === 'replace')
         store.actions.setRecordAttachment(postId, {
@@ -451,10 +404,7 @@ describe('session error reporting', () => {
     const initialState: ThreadStoreInitialState = {
       posts: [{attachments: {media: {kind: 'images', items: [image]}}}],
     }
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       initialState,
       __uploadWorkers: syncFailingImageWorker,
     })

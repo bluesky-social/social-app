@@ -3,9 +3,7 @@ import {describe, expect, jest, test} from '@jest/globals'
 jest.unmock('multiformats/cid')
 jest.unmock('multiformats/hashes/hasher')
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({
-  resolveLink: jest.fn(),
-}))
+jest.mock('#/lib/api/resolve')
 
 import {TID} from '@atproto/common-web'
 import {type Client} from '@atproto/lex'

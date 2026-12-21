@@ -9,6 +9,9 @@ jest.mock('#/env', () =>
   }),
 )
 
+/* Avoid loading the UI module chain through the real link resolver. */
+jest.mock('#/lib/api/resolve')
+
 import {AbortError} from '#/lib/async/cancelable'
 import {VIDEO_MAX_SIZE} from '#/lib/constants'
 import {VideoTooLargeError} from '#/lib/media/video/errors'
@@ -20,7 +23,7 @@ import {
   fakeVideoDependencies,
   flush,
   noopVideoTelemetry,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {
   type PostMediaImage,
   type PostMediaVideo,

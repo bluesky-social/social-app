@@ -8,10 +8,7 @@ import {
 } from '@jest/globals'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
 import {
   EmbeddingDisabledError,
@@ -19,12 +16,14 @@ import {
   type ResolvedLink,
   type resolveLink,
 } from '#/lib/api/resolve'
-import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  createTestStore,
+  deferred,
   manualUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
+import {type createThreadStore} from '#/components/ComposerV2/store'
 import {classifyLinkTarget} from '#/components/ComposerV2/store/classifyLinkTarget'
 import {
   type AddMediaInput,
@@ -140,22 +139,14 @@ function makeStore({
   initialState?: ThreadStoreInitialState
   onError?: ComposerOnError
 } = {}) {
-  let i = 0
-  return createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
+  return createTestStore({
     initialState,
     onError,
     resolvers,
-    __createId: () => `id-${++i}`,
     __resolveLink: mockResolveLink,
     /* Uploads never progress, so a full flush only settles link work. */
     __uploadWorkers: manualUploadWorkers().workers,
   })
-}
-
-function rootId(store: ReturnType<typeof createThreadStore>) {
-  return Object.keys(store.getState().posts)[0]
 }
 
 /**
@@ -164,16 +155,6 @@ function rootId(store: ReturnType<typeof createThreadStore>) {
  */
 function flushLinks() {
   return jest.advanceTimersByTimeAsync(0)
-}
-
-function deferred() {
-  let resolve!: (value: ResolvedLink) => void
-  let reject!: (err: unknown) => void
-  const promise = new Promise<ResolvedLink>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
 }
 
 function removeSlot(
@@ -200,10 +181,10 @@ describe('record and media routing', () => {
   test.each(records)(
     '$link.kind reserves and resolves the record slot',
     async ({uri, link}) => {
-      const d = deferred()
+      const d = deferred<ResolvedLink>()
       mockResolveLink.mockReturnValue(d.promise)
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       store.actions.addLink(root, uri)
       expect(mockResolveLink).toHaveBeenCalledWith(resolvers, uri)
       expect(store.getState().posts[root].attachments).toEqual({
@@ -237,7 +218,7 @@ describe('record and media routing', () => {
     async ({uri, link}) => {
       mockResolveLink.mockResolvedValue(link)
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       store.actions.addLink(root, uri)
       expect(store.getState().posts[root].attachments.media).toEqual({
         state: 'pending',
@@ -256,13 +237,13 @@ describe('record and media routing', () => {
   )
 
   test('resolves concurrent record and media candidates independently', async () => {
-    const recordPending = deferred()
-    const mediaPending = deferred()
+    const recordPending = deferred<ResolvedLink>()
+    const mediaPending = deferred<ResolvedLink>()
     mockResolveLink
       .mockReturnValueOnce(recordPending.promise)
       .mockReturnValueOnce(mediaPending.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
 
     store.actions.addLink(root, POST_URL)
     store.actions.addLink(root, EXTERNAL_URL)
@@ -299,7 +280,7 @@ describe.each(records)('$link.kind coexists with media', ({uri, link}) => {
     for (const recordFirst of [false, true]) {
       mockResolveLink.mockResolvedValue(link)
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       if (recordFirst) {
         store.actions.addLink(root, uri)
         await flushLinks()
@@ -329,7 +310,7 @@ describe.each(records)('$link.kind coexists with media', ({uri, link}) => {
         Promise.resolve(url === uri ? link : card.link),
       )
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       const uris = recordFirst ? [uri, card.uri] : [card.uri, uri]
       for (const url of uris) {
         store.actions.addLink(root, url)
@@ -350,7 +331,7 @@ describe('slot collisions', () => {
     async ({uri, link}) => {
       mockResolveLink.mockResolvedValue(link)
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       store.actions.addLink(root, uri)
       await flushLinks()
       const before = store.getState()
@@ -366,7 +347,7 @@ describe('slot collisions', () => {
     async ({uri, link}) => {
       mockResolveLink.mockResolvedValue(link)
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       store.actions.addLink(root, uri)
       await flushLinks()
       const before = store.getState()
@@ -382,7 +363,7 @@ describe('slot collisions', () => {
 
   test.each(uploads)('$kind excludes both external card kinds', input => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [input])
     const before = store.getState()
     for (const card of cards) store.actions.addLink(root, card.uri)
@@ -397,7 +378,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       .mockRejectedValueOnce(new Error('network down'))
       .mockResolvedValueOnce(link)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, uri)
     await flushLinks()
     const failed = store.getState().posts[root].attachments[slot]
@@ -427,13 +408,13 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
 
   test('new pending candidates supersede old successes and failures', async () => {
     for (const oldFails of [false, true]) {
-      const first = deferred()
-      const second = deferred()
+      const first = deferred<ResolvedLink>()
+      const second = deferred<ResolvedLink>()
       mockResolveLink
         .mockReturnValueOnce(first.promise)
         .mockReturnValueOnce(second.promise)
       const store = makeStore()
-      const root = rootId(store)
+      const root = rootPostId(store)
       store.actions.addLink(root, uri)
       store.actions.addLink(root, `${uri}?new`)
       second.resolve(link)
@@ -449,13 +430,13 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
   })
 
   test('a same-URI request made after the old one settles wins', async () => {
-    const first = deferred()
-    const second = deferred()
+    const first = deferred<ResolvedLink>()
+    const second = deferred<ResolvedLink>()
     mockResolveLink
       .mockReturnValueOnce(first.promise)
       .mockReturnValueOnce(second.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, uri)
     /*
      * Registered after the resolver's own handler, so this runs after the
@@ -485,7 +466,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       .mockRejectedValueOnce(new Error('network down'))
       .mockResolvedValueOnce(link)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, uri)
     await flushLinks()
 
@@ -501,14 +482,14 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
   })
 
   test('a late result from a retried attempt cannot replace a newer candidate', async () => {
-    const retried = deferred()
-    const newer = deferred()
+    const retried = deferred<ResolvedLink>()
+    const newer = deferred<ResolvedLink>()
     mockResolveLink
       .mockRejectedValueOnce(new Error('network down'))
       .mockReturnValueOnce(retried.promise)
       .mockReturnValueOnce(newer.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, uri)
     await flushLinks()
     store.actions.retryAttachment(root, slot)
@@ -523,10 +504,10 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
   })
 
   test('retryAttachment does nothing unless the slot is failed', async () => {
-    const d = deferred()
+    const d = deferred<ResolvedLink>()
     mockResolveLink.mockReturnValue(d.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.retryAttachment(root, slot)
     store.actions.addLink(root, uri)
     store.actions.retryAttachment(root, slot)
@@ -541,10 +522,10 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
   })
 
   test('removal prevents a stale response from reviving the attachment', async () => {
-    const d = deferred()
+    const d = deferred<ResolvedLink>()
     mockResolveLink.mockReturnValue(d.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, uri)
     removeSlot(store, root, slot)
     const before = store.getState()
@@ -561,7 +542,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
    * applies the result.
    */
   async function settleThenRunBeforeApply(
-    first: ReturnType<typeof deferred>,
+    first: ReturnType<typeof deferred<ResolvedLink>>,
     action: () => void,
   ) {
     first.resolve(link)
@@ -570,10 +551,10 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
   }
 
   test('a removal between resolver settle and store apply is not undone', async () => {
-    const first = deferred()
+    const first = deferred<ResolvedLink>()
     mockResolveLink.mockReturnValue(first.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, uri)
     await settleThenRunBeforeApply(first, () => removeSlot(store, root, slot))
     expect(store.getState().posts[root].attachments[slot]).toBeUndefined()
@@ -582,13 +563,13 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
   test('a replacement between resolver settle and store apply is not overwritten', async () => {
     const otherUri = slot === 'record' ? FEED_URL : INVITE_URL
     const otherLink = slot === 'record' ? feedLink : chatInviteLink
-    const first = deferred()
-    const second = deferred()
+    const first = deferred<ResolvedLink>()
+    const second = deferred<ResolvedLink>()
     mockResolveLink
       .mockReturnValueOnce(first.promise)
       .mockReturnValueOnce(second.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, uri)
     await settleThenRunBeforeApply(first, () =>
       store.actions.addLink(root, otherUri),
@@ -610,7 +591,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       Promise.resolve(url === POST_URL ? postLink : externalLink),
     )
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, POST_URL)
     store.actions.addLink(root, EXTERNAL_URL)
     removeSlot(store, root, slot === 'record' ? 'media' : 'record')
@@ -623,7 +604,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
   test('retryAttachment cannot restore a removed attachment', async () => {
     mockResolveLink.mockRejectedValue(new Error('network down'))
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, uri)
     await flushLinks()
     removeSlot(store, root, slot)
@@ -638,7 +619,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       slot === 'record' ? externalLink : feedLink,
     )
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     if (slot === 'record') store.actions.addMedia(root, [uploads[0]])
     else attachPostRecord(store, root)
     const other = slot === 'record' ? 'media' : 'record'
@@ -654,10 +635,13 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
 
   test('post removal and destroy discard pending responses', async () => {
     for (const destroy of [false, true]) {
-      const d = deferred()
+      const d = deferred<ResolvedLink>()
       mockResolveLink.mockReturnValue(d.promise)
       const store = makeStore()
-      const postId = store.actions.addPost('after', rootId(store))!.addedPostId
+      const postId = store.actions.addPost(
+        'after',
+        rootPostId(store),
+      )!.addedPostId
       store.actions.addLink(postId, uri)
       if (destroy) store.destroy()
       else store.actions.removePost(postId)
@@ -685,7 +669,7 @@ describe('short links', () => {
   test('waits as the pending link without reserving either slot', async () => {
     addShortLink({result: externalLink})
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, SHORT_URL)
     expect(classifyLinkTarget({uri: SHORT_URL})).toBe('pending-link')
     let post = store.getState().posts[root]
@@ -704,7 +688,7 @@ describe('short links', () => {
   test('a record lands in the record slot while media is attached', async () => {
     addShortLink({result: starterPackLink})
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [uploads[0]])
     store.actions.addLink(root, SHORT_URL)
     await flushLinks()
@@ -723,10 +707,10 @@ describe('short links', () => {
   })
 
   test('a card is dropped when media was attached while it resolved', async () => {
-    const pending = deferred()
+    const pending = deferred<ResolvedLink>()
     mockResolveLink.mockReturnValue(pending.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, SHORT_URL)
     expect(
       store.actions.addMedia(root, [uploads[0]])?.addedMediaIds,
@@ -741,12 +725,12 @@ describe('short links', () => {
   })
 
   test('a card yields to a pending media candidate, which still lands', async () => {
-    const pendingCard = deferred()
+    const pendingCard = deferred<ResolvedLink>()
     mockResolveLink.mockImplementation((_resolvers, url) =>
       url === SHORT_URL ? Promise.resolve(externalLink) : pendingCard.promise,
     )
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, INVITE_URL)
     store.actions.addLink(root, SHORT_URL)
     await flushLinks()
@@ -766,7 +750,7 @@ describe('short links', () => {
   test('a record lands in an empty record slot', async () => {
     addShortLink({result: starterPackLink})
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     const post = store.getState().posts[root]
@@ -783,12 +767,12 @@ describe('short links', () => {
   })
 
   test('a record yields to a pending record candidate, which still lands', async () => {
-    const pendingPost = deferred()
+    const pendingPost = deferred<ResolvedLink>()
     mockResolveLink.mockImplementation((_resolvers, url) =>
       url === SHORT_URL ? Promise.resolve(feedLink) : pendingPost.promise,
     )
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, POST_URL)
     store.actions.addLink(root, SHORT_URL)
     await flushLinks()
@@ -813,7 +797,7 @@ describe('short links', () => {
     )
     const onError = jest.fn()
     const store = makeStore({onError})
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, POST_URL)
     store.actions.addLink(root, SHORT_URL)
     await flushLinks()
@@ -830,7 +814,7 @@ describe('short links', () => {
         : Promise.reject(new Error('network down')),
     )
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, POST_URL)
     await flushLinks()
     expect(store.getState().posts[root].attachments.record?.state).toBe(
@@ -847,7 +831,7 @@ describe('short links', () => {
   test('a record is dropped when the record slot is already resolved', async () => {
     addShortLink({result: starterPackLink})
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     attachPostRecord(store, root)
     const record = store.getState().posts[root].attachments.record
     store.actions.addLink(root, SHORT_URL)
@@ -861,7 +845,7 @@ describe('short links', () => {
   test('is ignored when both slots are already resolved', () => {
     addShortLink({result: externalLink})
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     attachPostRecord(store, root)
     store.actions.addMedia(root, [uploads[0]])
     const before = store.getState()
@@ -874,7 +858,7 @@ describe('short links', () => {
     addShortLink({result: new EmbeddingDisabledError()})
     const onError = jest.fn<ComposerOnError>()
     const store = makeStore({onError})
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [uploads[0]])
     store.actions.addLink(root, SHORT_URL)
     await flushLinks()
@@ -897,7 +881,7 @@ describe('short links', () => {
     addShortLink({result: new Error('network down')})
     const onError = jest.fn<ComposerOnError>()
     const store = makeStore({onError})
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     const post = store.getState().posts[root]
@@ -911,7 +895,7 @@ describe('short links', () => {
       result: Object.assign(new Error('timed out'), {name: 'AbortError'}),
     })
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     expect(store.getState().posts[root].pendingLinkUri).toBeUndefined()
@@ -919,12 +903,12 @@ describe('short links', () => {
 
   test('a newer short link supersedes the pending link', async () => {
     const OTHER_SHORT_URL = 'https://go.bsky.app/def456'
-    const first = deferred()
+    const first = deferred<ResolvedLink>()
     mockResolveLink.mockImplementation((_resolvers, url) =>
       url === SHORT_URL ? first.promise : Promise.resolve(feedLink),
     )
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, SHORT_URL)
     store.actions.addLink(root, OTHER_SHORT_URL)
     expect(store.getState().posts[root].pendingLinkUri).toBe(OTHER_SHORT_URL)
@@ -940,10 +924,10 @@ describe('short links', () => {
   })
 
   test('post removal and destroy discard the result', async () => {
-    const pending = deferred()
+    const pending = deferred<ResolvedLink>()
     mockResolveLink.mockReturnValue(pending.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const second = store.actions.addPost('after', root)!.addedPostId
     store.actions.addLink(root, SHORT_URL)
     store.actions.addLink(second, SHORT_URL)
@@ -957,13 +941,13 @@ describe('short links', () => {
   })
 
   test('a same-URI short link added after the old one settles wins', async () => {
-    const first = deferred()
-    const second = deferred()
+    const first = deferred<ResolvedLink>()
+    const second = deferred<ResolvedLink>()
     mockResolveLink
       .mockReturnValueOnce(first.promise)
       .mockReturnValueOnce(second.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, SHORT_URL)
     /* Runs between the old request settling and the store applying it. */
     const reAdd = () => store.actions.addLink(root, SHORT_URL)
@@ -986,7 +970,7 @@ describe('short links', () => {
     const store = makeStore({
       initialState: {posts: [{text: SHORT_URL, pendingLinkUri: SHORT_URL}]},
     })
-    const root = rootId(store)
+    const root = rootPostId(store)
     expect(store.getState().posts[root].pendingLinkUri).toBe(SHORT_URL)
     await flushLinks()
     const post = store.getState().posts[root]
@@ -998,12 +982,12 @@ describe('short links', () => {
   })
 
   test('a subscriber reacting to the landing keeps its own new candidate', async () => {
-    const pendingPost = deferred()
+    const pendingPost = deferred<ResolvedLink>()
     mockResolveLink.mockImplementation((_resolvers, url) =>
       url === SHORT_URL ? Promise.resolve(feedLink) : pendingPost.promise,
     )
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, SHORT_URL)
     let reacted = false
     store.subscribe(() => {
@@ -1038,7 +1022,7 @@ describe('transport aborts', () => {
       )
       const onError = jest.fn<ComposerOnError>()
       const store = makeStore({onError})
-      const root = rootId(store)
+      const root = rootPostId(store)
       const uri = slot === 'record' ? POST_URL : EXTERNAL_URL
       store.actions.addLink(root, uri)
       await flushLinks()
@@ -1056,10 +1040,10 @@ describe('transport aborts', () => {
 
 describe('direct record insertion', () => {
   test('replaces a pending record without disturbing media', async () => {
-    const d = deferred()
+    const d = deferred<ResolvedLink>()
     mockResolveLink.mockReturnValue(d.promise)
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addMedia(root, [uploads[0]])
     const media = store.getState().posts[root].attachments.media
     store.actions.addLink(root, FEED_URL)
@@ -1079,7 +1063,7 @@ describe('direct record insertion', () => {
 
   test.each(records)('supports hydrated $link.kind and removal', ({link}) => {
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     const {type: _type, ...value} = link
     store.actions.setRecordAttachment(root, value)
     expect(store.getState().posts[root].attachments.record).toEqual({
@@ -1093,7 +1077,7 @@ describe('direct record insertion', () => {
   test('embedding-disabled is a non-retryable record failure', async () => {
     mockResolveLink.mockRejectedValue(new EmbeddingDisabledError())
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, POST_URL)
     await flushLinks()
     const failed = store.getState().posts[root].attachments.record
@@ -1133,7 +1117,7 @@ describe('direct record insertion', () => {
       mockResolveLink.mockResolvedValue(blockedPost)
       const onError = jest.fn<ComposerOnError>()
       const store = makeStore({onError})
-      const root = rootId(store)
+      const root = rootPostId(store)
       store.actions.addLink(root, POST_URL)
       await flushLinks()
       expect(store.getState().posts[root].attachments.record).toEqual({
@@ -1155,7 +1139,7 @@ describe('direct record insertion', () => {
         initialState: {posts: [{attachments: {record: blockedValue}}]},
         onError,
       })
-      const root = rootId(store)
+      const root = rootPostId(store)
       expect(store.getState().posts[root].attachments.record).toEqual(failed)
       expect(onError).toHaveBeenCalledWith({...event, postId: root}, undefined)
       expect(mockResolveLink).not.toHaveBeenCalled()
@@ -1164,7 +1148,7 @@ describe('direct record insertion', () => {
     test('a directly attached view fails', () => {
       const onError = jest.fn<ComposerOnError>()
       const store = makeStore({onError})
-      const root = rootId(store)
+      const root = rootPostId(store)
       store.actions.setRecordAttachment(root, blockedValue)
       expect(store.getState().posts[root].attachments.record).toEqual(failed)
       expect(onError).toHaveBeenCalledWith({...event, postId: root}, undefined)
@@ -1200,7 +1184,7 @@ describe('direct record insertion', () => {
         initialState: {posts: [{attachments: {record: disabledValue}}]},
         onError,
       })
-      const root = rootId(store)
+      const root = rootPostId(store)
       expect(store.getState().posts[root].attachments.record).toEqual(failed)
       expect(onError).toHaveBeenCalledWith({...event, postId: root}, undefined)
       expect(mockResolveLink).not.toHaveBeenCalled()
@@ -1209,7 +1193,7 @@ describe('direct record insertion', () => {
     test('a directly attached view fails', () => {
       const onError = jest.fn<ComposerOnError>()
       const store = makeStore({onError})
-      const root = rootId(store)
+      const root = rootPostId(store)
       store.actions.setRecordAttachment(root, disabledValue)
       expect(store.getState().posts[root].attachments.record).toEqual(failed)
       expect(onError).toHaveBeenCalledWith({...event, postId: root}, undefined)
@@ -1219,7 +1203,7 @@ describe('direct record insertion', () => {
   test('retryAttachment does nothing after destroy', async () => {
     mockResolveLink.mockRejectedValue(new Error('network down'))
     const store = makeStore()
-    const root = rootId(store)
+    const root = rootPostId(store)
     store.actions.addLink(root, POST_URL)
     await flushLinks()
     store.destroy()

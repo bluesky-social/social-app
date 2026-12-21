@@ -1,24 +1,16 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({
-  resolveLink: jest.fn(),
-}))
+jest.mock('#/lib/api/resolve')
 
-import {
-  type LinkResolvers,
-  type ResolvedLink,
-  type resolveLink,
-} from '#/lib/api/resolve'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {type ResolvedLink, type resolveLink} from '#/lib/api/resolve'
+import {createTestStore} from '#/components/ComposerV2/__tests__/testUtils'
 import {
   type ThreadStoreInitialState,
   type UploadStatus,
 } from '#/components/ComposerV2/store/types'
 import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads/workers'
 
-const resolvers = {} as LinkResolvers
 const postUri = 'https://bsky.app/profile/example.com/post/abc'
 const recordLink = {
   type: 'record',
@@ -30,20 +22,11 @@ const recordLink = {
   view: undefined,
 } as unknown as ResolvedLink
 
-function makeIdGenerator() {
-  let i = 0
-  return () => `id-${++i}`
-}
-
 function makeStore(initialState?: ThreadStoreInitialState) {
-  return createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
+  return createTestStore({
     initialState: initialState ?? {
       posts: [{}, {}, {}],
     },
-    __createId: makeIdGenerator(),
   })
 }
 
@@ -148,10 +131,7 @@ describe('movePost async ownership', () => {
       return {cancel}
     })
 
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       initialState: {
         posts: [
           {
@@ -170,7 +150,6 @@ describe('movePost async ownership', () => {
           {text: 'third post'},
         ],
       },
-      __createId: makeIdGenerator(),
       __resolveLink: mockResolveLink,
       __uploadWorkers: {startImageUpload},
     })

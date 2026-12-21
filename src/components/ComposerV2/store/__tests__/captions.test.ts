@@ -2,28 +2,22 @@ import {type BlobRef} from '@atproto/lex'
 import {describe, expect, jest, test} from '@jest/globals'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
-import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   completedJobClient,
+  createTestStore,
   manualUploadWorkers,
   realUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {getCaptionsReadiness} from '#/components/ComposerV2/store/captions'
 import {type VideoCaption} from '#/components/ComposerV2/store/types'
 import {
   type CaptionUploadDependencies,
   type VideoUploadDependencies,
 } from '#/components/ComposerV2/store/uploads/workers'
-
-const resolvers = {} as LinkResolvers
 
 const blob = (name: string) =>
   ({
@@ -41,13 +35,8 @@ function setup({
   onError = jest.fn<ComposerOnError>(),
 }: {captions?: VideoCaption[]; onError?: ComposerOnError} = {}) {
   const manual = manualUploadWorkers()
-  let id = 0
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
+  const store = createTestStore({
     onError,
-    __createId: () => `id-${++id}`,
     __uploadWorkers: manual.workers,
     initialState: {
       posts: [
@@ -69,7 +58,7 @@ function setup({
     },
   })
   const video = () => {
-    const postId = Object.keys(store.getState().posts)[0]
+    const postId = rootPostId(store)
     const media = store.getState().posts[postId].attachments.media
     if (media?.state !== 'resolved' || media.kind !== 'video') {
       throw new Error('expected a video attachment')
@@ -539,12 +528,7 @@ test('real workers: a caption edit mid-upload neither recompresses nor re-upload
     .mockImplementation(async (_client, input) => ({
       blob: blob(await (input as Blob).text()),
     }))
-  let id = 0
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
-    __createId: () => `id-${++id}`,
+  const store = createTestStore({
     initialState: {
       posts: [
         {
@@ -575,7 +559,7 @@ test('real workers: a caption edit mid-upload neither recompresses nor re-upload
     }),
   })
   const video = () => {
-    const postId = Object.keys(store.getState().posts)[0]
+    const postId = rootPostId(store)
     const media = store.getState().posts[postId].attachments.media
     if (media?.state !== 'resolved' || media.kind !== 'video') {
       throw new Error('expected a video attachment')

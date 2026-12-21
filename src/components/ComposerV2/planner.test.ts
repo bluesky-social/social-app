@@ -3,23 +3,23 @@ import {describe, expect, jest, test} from '@jest/globals'
 jest.unmock('multiformats/cid')
 jest.unmock('multiformats/hashes/hasher')
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({
-  resolveLink: jest.fn(),
-}))
+jest.mock('#/lib/api/resolve')
 
 import {TID} from '@atproto/common-web'
 import {type BlobRef, type Client} from '@atproto/lex'
 import {type AtUriString, isValidTid} from '@atproto/syntax'
 import {CID} from 'multiformats/cid'
 
+import {
+  createTestStore,
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {
   type PlannerDependencies,
   type PlannerPreflight,
   planThread,
 } from '#/components/ComposerV2/planner'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {buildThreadState} from '#/components/ComposerV2/store/initialState'
 import {
   type CaptionUpload,
@@ -1689,10 +1689,7 @@ describe('no-write planner', () => {
   describe('published store snapshots', () => {
     function makeStore(initial?: ThreadStoreInitialState) {
       let i = 0
-      return createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers: {} as never,
+      return createTestStore({
         initialState: initial,
         __createId: () => `store-post-${++i}`,
         __uploadWorkers: {
@@ -1703,9 +1700,7 @@ describe('no-write planner', () => {
     }
 
     test('the planned record carries the defaulted languages', async () => {
-      const store = createThreadStore({
-        ...testUploadRuntime,
-        resolvers: {} as never,
+      const store = createTestStore({
         defaultLanguages: ['en', 'de'],
         initialState: {posts: [{text: 'defaulted'}]},
       })
@@ -1805,10 +1800,7 @@ describe('no-write planner', () => {
         Parameters<NonNullable<UploadWorkerOverrides['startImageUpload']>>[0]
       > = []
       let i = 0
-      const store = createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers: {} as never,
+      const store = createTestStore({
         __createId: () => `store-post-${++i}`,
         __uploadWorkers: {
           startImageUpload: opts => {
@@ -1817,7 +1809,7 @@ describe('no-write planner', () => {
           },
         },
       })
-      const postId = Object.keys(store.getState().posts)[0]
+      const postId = rootPostId(store)
       store.actions.addMedia(postId, [
         {kind: 'image', uri: 'file:///full.jpg', width: 100, height: 80},
       ])

@@ -3,18 +3,14 @@ import {describe, expect, jest, test} from '@jest/globals'
 jest.unmock('multiformats/cid')
 jest.unmock('multiformats/hashes/hasher')
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({
-  resolveLink: jest.fn(),
-}))
+jest.mock('#/lib/api/resolve')
 
 import {TID} from '@atproto/common-web'
 import {Client, getMain, XrpcResponseError} from '@atproto/lex'
 
-import {type LinkResolvers} from '#/lib/api/resolve'
+import {createTestStore} from '#/components/ComposerV2/__tests__/testUtils'
 import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {planThread, type ThreadPlan} from '#/components/ComposerV2/planner'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {buildThreadState} from '#/components/ComposerV2/store/initialState'
 import {
   WritePreconditionError,
@@ -330,10 +326,7 @@ describe('thin writer', () => {
           }),
       )
       const onError = jest.fn<ComposerOnError>()
-      const store = createThreadStore({
-        defaultLanguages: [],
-        ...testUploadRuntime,
-        resolvers: {} as LinkResolvers,
+      const store = createTestStore({
         onError,
       })
       const result = writeThreadPlan({

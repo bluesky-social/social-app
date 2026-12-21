@@ -1,18 +1,11 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
-import {AbortError} from '#/lib/async/cancelable'
-import {flush} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
-import {createConcurrencyLimit} from '#/components/ComposerV2/store/uploads/createConcurrencyLimit'
+/* Avoid loading the UI module chain through the real link resolver. */
+jest.mock('#/lib/api/resolve')
 
-function deferred<T = void>() {
-  let resolve!: (value: T) => void
-  let reject!: (cause: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
-}
+import {AbortError} from '#/lib/async/cancelable'
+import {deferred, flush} from '#/components/ComposerV2/__tests__/testUtils'
+import {createConcurrencyLimit} from '#/components/ComposerV2/store/uploads/createConcurrencyLimit'
 
 /** A task the test settles by hand, recording when it starts. */
 function manualTask(name: string, started: string[]) {

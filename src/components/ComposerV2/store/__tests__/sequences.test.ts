@@ -1,17 +1,14 @@
 import {type BlobRef} from '@atproto/lex'
 import {describe, expect, jest, test} from '@jest/globals'
 
-jest.mock('#/lib/api/resolve', () => {
-  class EmbeddingDisabledError extends Error {}
-  return {resolveLink: jest.fn(), EmbeddingDisabledError}
-})
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers, type ResolvedLink} from '#/lib/api/resolve'
-import {createThreadStore} from '#/components/ComposerV2/store'
+import {type ResolvedLink} from '#/lib/api/resolve'
 import {
+  createTestStore,
+  deferred,
   manualUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {
   type AddMediaInput,
   type MediaAttachment,
@@ -64,28 +61,13 @@ const blob = (name: string) =>
 
 type Attempt = ReturnType<typeof manualUploadWorkers>['attempts'][number]
 
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  let reject!: (error: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
-    resolve = res
-    reject = rej
-  })
-  return {promise, resolve, reject}
-}
-
 function makeStore(initialState: ThreadStoreInitialState) {
-  let id = 0
   const {attempts, workers} = manualUploadWorkers()
   const requests: Array<
     ReturnType<typeof deferred<ResolvedLink>> & {uri: string; settled: boolean}
   > = []
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers: {} as LinkResolvers,
+  const store = createTestStore({
     initialState,
-    __createId: () => `id-${++id}`,
     __uploadWorkers: workers,
     __resolveLink: (_resolvers, uri) => {
       const request = {...deferred<ResolvedLink>(), uri, settled: false}

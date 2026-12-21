@@ -1,14 +1,17 @@
 import {type BlobRef} from '@atproto/lex'
 import {describe, expect, jest, test} from '@jest/globals'
 
+/* Avoid loading the UI module chain through the real link resolver. */
+jest.mock('#/lib/api/resolve')
+
 import {type VideoTelemetry} from '#/lib/media/video/telemetry'
 import {type CompressedVideo} from '#/lib/media/video/types'
-import {type ThreadPlan} from '#/components/ComposerV2/planner'
 import {
   fakeAnalytics,
   noopVideoTelemetry,
   testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {type ThreadPlan} from '#/components/ComposerV2/planner'
 import {
   type PostMediaImage,
   type PostMediaVideo,

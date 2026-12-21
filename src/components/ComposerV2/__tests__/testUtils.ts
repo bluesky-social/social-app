@@ -1,8 +1,10 @@
 import {type BlobRef, type Client} from '@atproto/lex'
 import {jest} from '@jest/globals'
 
+import {type LinkResolvers} from '#/lib/api/resolve'
 import {AbortError} from '#/lib/async/cancelable'
 import {type VideoTelemetry} from '#/lib/media/video/telemetry'
+import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   type UploadDiagnostic,
   type UploadRuntime,
@@ -39,6 +41,40 @@ export const testUploadRuntime: UploadRuntime & {
   pdsClient: {} as Client,
   pdsUrl: 'https://pds.example.test',
   analytics: fakeAnalytics().analytics,
+}
+
+/**
+ * A store with test defaults: no default languages, `testUploadRuntime`, no
+ * link resolvers, and sequential ids (`id-1`, `id-2`, ...). Any option passed
+ * replaces its default.
+ */
+export function createTestStore(
+  options: Partial<Parameters<typeof createThreadStore>[0]> = {},
+) {
+  let id = 0
+  return createThreadStore({
+    defaultLanguages: [],
+    ...testUploadRuntime,
+    resolvers: {} as LinkResolvers,
+    __createId: () => `id-${++id}`,
+    ...options,
+  })
+}
+
+/** The id of the first post in the thread. */
+export function rootPostId(store: ReturnType<typeof createThreadStore>) {
+  return Object.keys(store.getState().posts)[0]
+}
+
+/** A promise with its settle functions, for controlling async ordering. */
+export function deferred<T = void>() {
+  let resolve!: (value: T) => void
+  let reject!: (cause: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return {promise, resolve, reject}
 }
 
 /** Telemetry that records nothing, for worker tests that do not assert it. */

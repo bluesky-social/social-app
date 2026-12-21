@@ -15,18 +15,18 @@ jest.mock('#/env', () =>
   ),
 )
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {AbortError} from '#/lib/async/cancelable'
-import {draftToInitialState} from '#/components/ComposerV2/adapters'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   completedJobClient,
+  createTestStore,
+  deferred,
   flush,
   realUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
+import {draftToInitialState} from '#/components/ComposerV2/adapters'
+import {type createThreadStore} from '#/components/ComposerV2/store'
 import {
   type ImageUploadDependencies,
   type VideoUploadDependencies,
@@ -39,8 +39,6 @@ import {type app} from '#/lexicons'
  * enforces the real helper's argument shape for the current platform.
  */
 
-const resolvers = {} as LinkResolvers
-
 const blob = (name: string) =>
   ({
     $type: 'blob',
@@ -48,12 +46,6 @@ const blob = (name: string) =>
     mimeType: 'video/mp4',
     size: 1,
   }) as unknown as BlobRef
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>(r => (resolve = r))
-  return {promise, resolve}
-}
 
 /** Mirrors the platform split in `view/com/composer/videos/metadata`. */
 function strictVideoMetadata(result: Partial<ImagePickerAsset> = {}) {
@@ -152,13 +144,8 @@ async function restore({
     draft,
     loadedMedia,
   })
-  let id = 0
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
+  const store = createTestStore({
     initialState,
-    __createId: () => `id-${++id}`,
     __uploadWorkers: realUploadWorkers({image, video}),
   })
   return store

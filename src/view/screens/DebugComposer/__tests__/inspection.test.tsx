@@ -6,10 +6,7 @@ import {act, fireEvent, render, screen} from '@testing-library/react-native'
 
 jest.unmock('multiformats/cid')
 jest.unmock('multiformats/hashes/hasher')
-jest.mock('#/lib/api/resolve', () => ({
-  resolveLink: jest.fn(),
-  EmbeddingDisabledError: class extends Error {},
-}))
+jest.mock('#/lib/api/resolve')
 jest.mock('#/components/Toast', () => ({show: jest.fn()}))
 jest.mock('#/lib/haptics', () => ({useHaptics: () => ({toggle: jest.fn()})}))
 /* Neither inspection view opens a dialog; avoid loading the native sheet. */
@@ -24,18 +21,18 @@ jest.mock('@bsky.app/react-native-uitextview', () => {
   return {UITextView: Text}
 })
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {MediaAttachmentView} from '#/view/screens/DebugComposer/components/AttachmentControls'
 import {PlanSection} from '#/view/screens/DebugComposer/components/PlanSection'
 import {usePlanRunner} from '#/view/screens/DebugComposer/usePlanRunner'
+import {
+  createTestStore,
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {ThreadStoreProvider} from '#/components/ComposerV2/hooks'
 import {planThread} from '#/components/ComposerV2/planner'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {type MediaAttachment} from '#/components/ComposerV2/store/types'
 
 const i18n = setupI18n({locale: 'en', messages: {en: {}}})
-const resolvers = {} as LinkResolvers
 const appviewCall = jest.fn(() => {
   throw new Error('Unexpected network call')
 })
@@ -43,10 +40,7 @@ const appviewClient = {call: appviewCall} as unknown as Client
 
 describe('tester record inspection', () => {
   test('shows every generated write, including post contents and gate records', async () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       initialState: {
         posts: [{text: 'Full record contents', tags: ['tester']}],
         threadgateAllowRules: [],
@@ -111,10 +105,7 @@ describe('tester record inspection', () => {
       const publishButton = screen.getByTestId('debugComposer-publish')
       expect(publishButton).toBeEnabled()
       act(() => {
-        store.actions.setPostText(
-          Object.keys(store.getState().posts)[0],
-          'Changed after planning',
-        )
+        store.actions.setPostText(rootPostId(store), 'Changed after planning')
       })
       expect(screen.getByTestId('debugComposer-plan-stale')).toBeTruthy()
       expect(screen.getByTestId('debugComposer-publish')).toBeDisabled()
@@ -153,10 +144,7 @@ describe('tester record inspection', () => {
   })
 
   test('only offers empty-post confirmation for the unchanged snapshot', async () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       initialState: {posts: [{text: 'first'}, {text: ''}, {text: 'third'}]},
     })
     const planner = jest.fn<typeof planThread>(planThread)
@@ -207,10 +195,7 @@ describe('tester record inspection', () => {
   test('URI failure UI uses localized guidance, not raw diagnostics', async () => {
     const cause = new Error('private resolver path and content')
     const onError = jest.fn()
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       onError,
       __createId: () => 'post-1',
       __resolveLink: () => Promise.reject(cause),
@@ -272,10 +257,7 @@ describe('tester record inspection', () => {
         },
       },
     }
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       __createId: () => 'post-1',
       initialState: {posts: [{attachments: {media}}]},
     })

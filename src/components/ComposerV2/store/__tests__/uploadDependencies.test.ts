@@ -2,22 +2,19 @@ import {afterEach, describe, expect, jest, test} from '@jest/globals'
 import {i18n} from '@lingui/core'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({
-  resolveLink: jest.fn(),
-}))
+jest.mock('#/lib/api/resolve')
 
 jest.mock('#/lib/media/video/upload', () => ({
   uploadVideo: jest.fn(),
 }))
 
-import {type LinkResolvers} from '#/lib/api/resolve'
 import {AbortError} from '#/lib/async/cancelable'
 import {uploadVideo} from '#/lib/media/video/upload'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  createTestStore,
   fakeAnalytics,
   testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {type ThreadStoreInitialState} from '#/components/ComposerV2/store/types'
 import {abortableSleep} from '#/components/ComposerV2/store/uploads/dependencies'
 import {
@@ -25,8 +22,6 @@ import {
   type UploadWorkerOverrides,
   type VideoUploadDependencies,
 } from '#/components/ComposerV2/store/uploads/workers'
-
-const resolvers = {} as LinkResolvers
 
 const initialState: ThreadStoreInitialState = {
   posts: [
@@ -72,11 +67,8 @@ function captureWorkerOptions({
       return {cancel() {}}
     },
   }
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
+  const store = createTestStore({
     analytics,
-    resolvers,
     initialState,
     __uploadWorkers: workers,
   })

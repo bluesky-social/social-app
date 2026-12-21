@@ -1,15 +1,14 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
 /* Avoid loading the UI module chain through the real link resolver. */
-jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
-import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  createTestStore,
   flush,
   realUploadWorkers,
-  testUploadRuntime,
-} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+  rootPostId,
+} from '#/components/ComposerV2/__tests__/testUtils'
 import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {
   type ImageUploadDependencies,
@@ -20,8 +19,6 @@ import {
  * A source whose dimension read rejects can never upload, so it fails as
  * non-retryable `unreadable-media`. Compression failures stay retryable.
  */
-
-const resolvers = {} as LinkResolvers
 
 /** The web image loader rejects with a DOM `Event`, never an `Error`. */
 const rejections: [string, () => unknown][] = [
@@ -56,10 +53,7 @@ function setup({
   const compressVideo = jest.fn()
   const uploadBlob = jest.fn()
   const uploadVideo = jest.fn()
-  const store = createThreadStore({
-    defaultLanguages: [],
-    ...testUploadRuntime,
-    resolvers,
+  const store = createTestStore({
     __uploadWorkers: realUploadWorkers({
       image: {
         getImageDimensions,
@@ -75,7 +69,7 @@ function setup({
       },
     }),
   })
-  const postId = Object.keys(store.getState().posts)[0]
+  const postId = rootPostId(store)
   const upload = () => {
     const [item] = getMediaItems({
       media: store.getState().posts[postId].attachments.media,

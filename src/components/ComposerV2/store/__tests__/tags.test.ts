@@ -1,19 +1,12 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
-jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
+jest.mock('#/lib/api/resolve')
 
-import {type LinkResolvers} from '#/lib/api/resolve'
-import {createThreadStore} from '#/components/ComposerV2/store'
-import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
-
-const resolvers = {} as LinkResolvers
+import {createTestStore} from '#/components/ComposerV2/__tests__/testUtils'
 
 describe('explicit post tags', () => {
   test('copies edits, marks dirty, and preserves no-op identity', () => {
-    const store = createThreadStore({
-      defaultLanguages: [],
-      ...testUploadRuntime,
-      resolvers,
+    const store = createTestStore({
       __createId: () => 'post-1',
       initialState: {posts: [{tags: ['one']}]},
     })
