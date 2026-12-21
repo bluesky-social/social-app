@@ -319,6 +319,100 @@ describe('setVideoCaptions', () => {
   })
 })
 
+describe('subscribers calling back into the store', () => {
+  /**
+   * Every caption state marks as uploading has a live (uncancelled) upload,
+   * and every live upload is for a current caption of a live video.
+   */
+  function expectUploadsMatchState({
+    manual,
+    item,
+  }: {
+    manual: ReturnType<typeof setup>['manual']
+    item: ReturnType<ReturnType<typeof setup>['video']>['item']
+  }) {
+    const live = manual.captionUploads.filter(
+      upload => upload.cancel.mock.calls.length === 0,
+    )
+    const uploading = item.captionUploads.filter(
+      upload => upload.state === 'uploading',
+    )
+    expect(live.map(upload => upload.caption)).toEqual(
+      expect.arrayContaining(
+        uploading.map(({lang, content}) => ({lang, content})),
+      ),
+    )
+    for (const upload of live) {
+      expect(item.captions).toContainEqual(upload.caption)
+    }
+  }
+
+  test('newer captions set during a caption edit keep their uploads', () => {
+    const {store, manual, video} = setup()
+    const {postId, item} = video()
+    let armed = true
+    store.subscribe(() => {
+      if (!armed) return
+      armed = false
+      store.actions.setVideoCaptions(postId, item.id, [german])
+    })
+
+    store.actions.setVideoCaptions(postId, item.id, [
+      {lang: 'en', content: 'edited'},
+    ])
+
+    const after = video().item
+    expect(after.captions).toEqual([german])
+    expect(after.captionUploads).toEqual([{...german, state: 'uploading'}])
+    expectUploadsMatchState({manual, item: after})
+    store.destroy()
+  })
+
+  test('no upload starts for a video removed while captions are marked', () => {
+    const {store, manual, video} = setup()
+    const {postId, item} = video()
+    store.subscribe(() => {
+      const live = store.getState().posts[postId]?.attachments.media
+      if (live?.state !== 'resolved' || live.kind !== 'video') return
+      if (live.item.captionUploads.some(upload => upload.lang === 'de')) {
+        store.actions.removeMedia(postId, item.id)
+      }
+    })
+
+    store.actions.setVideoCaptions(postId, item.id, [english, german])
+
+    expect(store.getState().posts[postId].attachments.media).toBeUndefined()
+    expect(
+      manual.captionUploads.filter(upload => upload.caption.lang === 'de'),
+    ).toEqual([])
+    store.destroy()
+  })
+
+  test('no upload starts for a caption superseded while it was marked', () => {
+    const {store, manual, video} = setup()
+    const {postId, item} = video()
+    const edited = {lang: 'de', content: 'edited'}
+    store.subscribe(() => {
+      const current = video().item
+      if (current.captionUploads.some(upload => upload.content === 'german')) {
+        store.actions.setVideoCaptions(postId, item.id, [english, edited])
+      }
+    })
+
+    store.actions.setVideoCaptions(postId, item.id, [english, german])
+
+    const after = video().item
+    expect(after.captions).toEqual([english, edited])
+    expect(
+      manual.captionUploads.filter(
+        upload => upload.caption.content === 'german',
+      ),
+    ).toEqual([])
+    expectUploadsMatchState({manual, item: after})
+    store.destroy()
+  })
+})
+
 describe('caption language validation', () => {
   test('rejects blank and duplicate languages without changing anything', () => {
     const {store, manual, video} = setup()

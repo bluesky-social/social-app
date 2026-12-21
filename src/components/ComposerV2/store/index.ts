@@ -504,13 +504,17 @@ export function createThreadStore({
     const captionUploads = item.captionUploads.filter(upload =>
       nextCaptions.some(caption => isCaptionUploadFor({upload, caption})),
     )
+    /*
+     * Cancel before publishing: a subscriber may set newer captions and start
+     * their uploads, which a later cancel against these captions would kill.
+     */
+    uploads.cancelCaptions({mediaId, keep: nextCaptions})
     updateMediaItem({
       postId,
       mediaId,
       dirty: true,
       update: () => ({...item, captions: nextCaptions, captionUploads}),
     })
-    uploads.cancelCaptions({mediaId, keep: nextCaptions})
     startCaptionUploads({postId, mediaId})
     return {ok: true}
   }
@@ -714,7 +718,18 @@ export function createThreadStore({
             }
           : null,
     })
+    /*
+     * Marking them notified subscribers, which may have removed the video or
+     * edited its captions, so start only captions still live and uploading.
+     */
     for (const caption of starting) {
+      const live = findUploadableItem({postId, mediaId})
+      if (live?.kind !== 'video') return
+      const upload = findCaptionUpload({item: live, caption})
+      const isCurrent = live.captions.some(current =>
+        isCaptionUploadFor({upload: current, caption}),
+      )
+      if (!isCurrent || upload?.state !== 'uploading') continue
       uploads.startCaption({postId, mediaId, caption})
     }
   }
