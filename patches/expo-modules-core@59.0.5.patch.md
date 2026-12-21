@@ -17,7 +17,10 @@ enumeration also decompressed them; skipping it then only moved that cost to
 the JS thread's first text measurement.
 
 In SDK 59 the file moved from `ios/Utilities/` to
-`ios/ExpoModulesCore/Utilities/ConstantsProvider.swift`; its content is unchanged.
+`ios/ExpoModulesCore/Utilities/ConstantsProvider.swift`. 59.0.5 added
+`constant(forKey:)` (https://github.com/expo/expo/pull/55708), so expo-insights,
+expo-observe and expo-task-manager no longer build the list, but `constants()`
+still does, and expo-constants calls it.
 
 SDK 59 ships prebuilt iOS XCFrameworks in `prebuilds/`, but they are only used
 with `EXPO_USE_PRECOMPILED_MODULES=1` / `ios.usePrecompiledModules`, which we
