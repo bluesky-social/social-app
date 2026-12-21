@@ -59,7 +59,7 @@ export function SearchAutocompleteInput({
     } else if (item.type === 'search') {
       onSelectSearch?.(item.value)
     } else if (item.type === 'topic') {
-      navigation.navigate('TopicFeed', {topic: item.value})
+      navigation.navigate('TopicFeed', {value: item.value})
     }
     inputRef.current?.blur()
   }

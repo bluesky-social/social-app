@@ -319,6 +319,7 @@ func serve(cctx *cli.Context) error {
 
 	// generic routes
 	e.GET("/hashtag/:tag", server.WebGeneric)
+	e.GET("/topic", server.WebGeneric)
 	e.GET("/topic/:topic", server.WebGeneric)
 	e.GET("/topics", server.WebGeneric)
 	e.GET("/search", server.WebGenericNoindex)

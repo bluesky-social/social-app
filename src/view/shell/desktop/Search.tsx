@@ -61,7 +61,7 @@ export function DesktopSearch() {
     } else if (item.type === 'search') {
       navigation.navigate('Search', {q: item.value})
     } else if (item.type === 'topic') {
-      navigation.navigate('TopicFeed', {topic: item.value})
+      navigation.navigate('TopicFeed', {value: item.value})
     }
   }
 

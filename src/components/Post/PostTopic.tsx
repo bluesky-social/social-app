@@ -14,8 +14,8 @@ export function PostTopic({value}: {value: string}) {
   const {t: l} = useLingui()
   const route = useRoute()
   const currentTopic =
-    route.name === 'TopicFeed' && route.params && 'topic' in route.params
-      ? route.params.topic
+    route.name === 'TopicFeed' && route.params && 'value' in route.params
+      ? route.params.value
       : undefined
   const isCurrentTopic =
     typeof currentTopic === 'string' &&

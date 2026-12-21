@@ -48,7 +48,7 @@ export default function TopicFeedScreen({
 }: NativeStackScreenProps<CommonNavigatorParams, 'TopicFeed'>) {
   const {t: l} = useLingui()
   const ax = useAnalytics()
-  const topic = route.params?.topic
+  const topic = route.params?.value
 
   if (!ax.features.enabled(Features.TopicsEnable)) {
     return <NotFoundScreen />
