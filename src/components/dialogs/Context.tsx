@@ -6,6 +6,7 @@ import * as Dialog from '#/components/Dialog'
 import {type Screen} from '#/components/dialogs/EmailDialog/types'
 import {type ReportSubject} from '#/components/moderation/ReportDialog'
 import {type ReportDialogProps} from '#/components/moderation/ReportDialog/types'
+import {type ShowLessReasonDialogState} from '#/features/feedFeedback/ShowLessReasonDialog'
 
 type Control = Dialog.DialogControlProps
 
@@ -32,6 +33,7 @@ type ControlsContext = {
     onAfterSubmit?: ReportDialogProps['onAfterSubmit']
   }>
   atmosphereFirstActionWelcomeDialogControl: StatefulControl<AtmosphereFirstActionSubject>
+  showLessReasonDialogControl: StatefulControl<ShowLessReasonDialogState>
 }
 
 const ControlsContext = createContext<ControlsContext | null>(null)
@@ -65,6 +67,8 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
   }>()
   const atmosphereFirstActionWelcomeDialogControl =
     useStatefulDialogControl<AtmosphereFirstActionSubject>()
+  const showLessReasonDialogControl =
+    useStatefulDialogControl<ShowLessReasonDialogState>()
 
   const ctx = useMemo<ControlsContext>(
     () => ({
@@ -76,6 +80,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       ageAssuranceRedirectDialogControl,
       reportDialogControl,
       atmosphereFirstActionWelcomeDialogControl,
+      showLessReasonDialogControl,
     }),
     [
       mutedWordsDialogControl,
@@ -86,6 +91,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       ageAssuranceRedirectDialogControl,
       reportDialogControl,
       atmosphereFirstActionWelcomeDialogControl,
+      showLessReasonDialogControl,
     ],
   )
 

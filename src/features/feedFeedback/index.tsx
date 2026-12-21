@@ -12,7 +12,9 @@ import throttle from 'lodash.throttle'
 
 import {
   BSKY_FEEDGEN_DIDS,
+  PROD_DEFAULT_FEED,
   PROD_FEEDS,
+  STAGING_DEFAULT_FEED,
   STAGING_FEEDS,
   TRENDING_DID,
 } from '#/lib/constants'
@@ -76,8 +78,30 @@ export type UnspeccedInteractionPayload =
   | {type: 'unmuteAuthor'}
   /** `reason` is the report option the user picked. */
   | {type: 'report'; reason?: string}
+  /**
+   * Why the user asked to see less like this post. Sent after, and in addition
+   * to, `requestLess`. Discover only; see `canAskShowLessReason`.
+   */
+  | {type: 'showLess'; reason: ShowLessReason}
   /** A segment of video watch time; see `src/lib/media/video/feedFeedback.md`. */
   | VideoWatchPayload
+
+/**
+ * The reasons a user can give for "Show less like this". These values are part
+ * of the contract with Discover, which ignores values it doesn't know, so add
+ * new ones there first.
+ */
+export type ShowLessReason =
+  /** Not interested in this account. */
+  | 'author'
+  /** Not interested in this topic. */
+  | 'topic'
+  /** Seen this too often. */
+  | 'repetitive'
+  /** Wrong language. */
+  | 'language'
+  /** Low quality or spam. */
+  | 'lowQuality'
 
 /**
  * An `interactionUnspecced` event about `item`, the post the action was taken
@@ -462,6 +486,17 @@ export function useVideoWatchBinding(): VideoWatchBinding {
 // -prf
 export function isDiscoverFeed(feed?: FeedDescriptor) {
   return !!feed && FEEDBACK_FEEDS.includes(feed)
+}
+
+/**
+ * Whether to ask why after "Show less like this". Only Discover understands
+ * the `showLess` payload, so this is narrower than `isDiscoverFeed`.
+ */
+export function canAskShowLessReason(feed?: FeedDescriptor) {
+  return (
+    feed === `feedgen|${PROD_DEFAULT_FEED('whats-hot')}` ||
+    feed === `feedgen|${STAGING_DEFAULT_FEED('whats-hot')}`
+  )
 }
 
 export function isTrendingFeed(feed?: FeedDescriptor) {

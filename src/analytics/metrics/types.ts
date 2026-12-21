@@ -435,6 +435,12 @@ export type Events = {
     feedDescriptor?: string
     position?: number
   }
+  'post:showLessReason': {
+    uri: string
+    authorDid: string
+    reason: string
+    feedDescriptor?: string
+  }
   'feed:clickthrough': {
     feed: string
     count: number

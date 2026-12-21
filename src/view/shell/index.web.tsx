@@ -35,6 +35,7 @@ import {DataUnavailableScreen} from '#/ageAssurance/components/DataUnavailableSc
 import {NoAccessScreen} from '#/ageAssurance/components/NoAccessScreen'
 import {RedirectOverlay} from '#/ageAssurance/components/RedirectOverlay'
 import {PassiveAnalytics} from '#/analytics/PassiveAnalytics'
+import {GlobalShowLessReasonDialog} from '#/features/feedFeedback/ShowLessReasonDialog'
 import {FlatNavigator, RoutesContainer} from '#/Navigation'
 import {Composer} from './Composer'
 import {DrawerContent} from './Drawer'
@@ -75,6 +76,7 @@ function ShellInner() {
       <NuxDialogs />
       <GlobalReportDialog />
       <GlobalAtmosphereFirstActionWelcomeDialog />
+      <GlobalShowLessReasonDialog />
 
       {welcomeModalControl.isOpen && (
         <WelcomeModal control={welcomeModalControl} />

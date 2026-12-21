@@ -99,9 +99,11 @@ import {
 } from '#/features/editPost/EditPostMenuItem'
 import {useEditPostState} from '#/features/editPost/useEditPostState'
 import {
+  canAskShowLessReason,
   useFeedFeedbackContext,
   useFeedItemFeedback,
 } from '#/features/feedFeedback'
+import {useShowLessReasonDialogControl} from '#/features/feedFeedback/ShowLessReasonDialog'
 import {type app} from '#/lexicons'
 import {PostMenuControlItems} from './PostMenuControlItems'
 
@@ -154,6 +156,7 @@ let PostMenuItems = ({
   const {mutedWordsDialogControl} = useGlobalDialogsControlContext()
   const blockPromptControl = useDialogControl()
   const reportDialogControl = useReportDialogControl()
+  const showLessReasonDialogControl = useShowLessReasonDialogControl()
   const deletePromptControl = useDialogControl()
   const hidePromptControl = useDialogControl()
   const postInteractionSettingsDialogControl = useDialogControl()
@@ -330,7 +333,22 @@ let PostMenuItems = ({
         item: postUri,
         feedContext: feedItem.item?.feedContext,
       })
-    } else {
+    }
+    /*
+     * The reason is optional and sent as its own interaction, so `requestLess`
+     * above is already queued whether or not the user picks one.
+     */
+    if (
+      ax.features.enabled(ax.features.ShowLessReasonsEnable) &&
+      canAskShowLessReason(feedFeedback.feedDescriptor)
+    ) {
+      showLessReasonDialogControl.open({
+        sendUnspecced: feedItem.sendUnspecced,
+        uri: postUri,
+        authorDid: postAuthor.did,
+        feedDescriptor: feedFeedback.feedDescriptor,
+      })
+    } else if (!onShowLess) {
       Toast.show(
         l({message: 'Feedback sent to feed operator', context: 'toast'}),
       )
