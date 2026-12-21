@@ -24,14 +24,29 @@ import {
   deferred,
   flush,
   realUploadWorkers,
+  rootPostId,
+  testUploadRuntime,
 } from '#/components/ComposerV2/__tests__/testUtils'
 import {draftToInitialState} from '#/components/ComposerV2/adapters'
+import {pastedMediaToInput} from '#/components/ComposerV2/adapters/pastedMedia'
 import {type createThreadStore} from '#/components/ComposerV2/store'
+import {getMediaItems} from '#/components/ComposerV2/store/media'
+import {
+  type AddMediaInput,
+  type PostMediaItem,
+  type ThreadStoreInitialState,
+} from '#/components/ComposerV2/store/types'
 import {
   type ImageUploadDependencies,
   type VideoUploadDependencies,
 } from '#/components/ComposerV2/store/uploads/workers'
 import {type app} from '#/lexicons'
+
+afterEach(() => {
+  mockIsWeb = false
+  mockIsAndroid = false
+  jest.restoreAllMocks()
+})
 
 /*
  * Restored draft media from the inbound adapter through the store into the real
@@ -172,12 +187,6 @@ function restoredImage(store: ReturnType<typeof createThreadStore>) {
   }
   return media.items[0]
 }
-
-afterEach(() => {
-  mockIsWeb = false
-  mockIsAndroid = false
-  jest.restoreAllMocks()
-})
 
 describe('web: restored object URLs', () => {
   test('a video is fetched once into a File for the probe and compressor, keeping draft data', async () => {
@@ -505,6 +514,368 @@ describe('ios: restored draft media', () => {
       upload: {state: 'failed', code: 'unreadable-media', retryable: false},
     })
     expect(store.getState().isDirty).toBe(false)
+    store.destroy()
+  })
+})
+
+function makeStore({
+  image,
+  video,
+  initialState,
+}: {
+  image?: Partial<ImageUploadDependencies>
+  video?: Partial<VideoUploadDependencies>
+  initialState?: ThreadStoreInitialState
+}) {
+  return createTestStore({
+    initialState,
+    __uploadWorkers: realUploadWorkers({image, video}),
+  })
+}
+
+function getMedia(
+  store: ReturnType<typeof createThreadStore>,
+  postId: string,
+): PostMediaItem[] {
+  const media = store.getState().posts[postId].attachments.media
+  if (media?.state !== 'resolved') return []
+  if (media.kind === 'images') return media.items
+  if (media.kind === 'video' || media.kind === 'gif') return [media.item]
+  return []
+}
+
+function probed(overrides: Partial<ImagePickerAsset> = {}): ImagePickerAsset {
+  return {
+    uri: 'file:///a.mp4',
+    mimeType: 'video/mp4',
+    width: 1920,
+    height: 1080,
+    duration: 2000,
+    fileSize: 50_000_000,
+    ...overrides,
+  }
+}
+
+const compressed = {
+  path: 'file:///compressed.jpg',
+  width: 10,
+  height: 10,
+  mime: 'image/jpeg',
+  size: 1,
+}
+
+const videoInput: AddMediaInput = {
+  kind: 'video',
+  uri: 'file:///a.mp4',
+  width: 1920,
+  height: 1080,
+  mimeType: 'video/mp4',
+}
+
+describe('resolved source metadata ownership', () => {
+  test('a retry of the same item reuses metadata instead of probing again', async () => {
+    const getVideoMetadata = jest.fn(() => Promise.resolve(probed()))
+    const compressVideo = jest
+      .fn<VideoUploadDependencies['compressVideo']>()
+      .mockRejectedValueOnce(new Error('compression failed'))
+      .mockResolvedValue({uri: 'file:///c.mp4', size: 1, mimeType: 'video/mp4'})
+    const uploadVideo = jest.fn(() => new Promise<never>(() => {}))
+    const store = makeStore({
+      video: {getVideoMetadata, compressVideo, uploadVideo},
+    })
+    const root = rootPostId(store)
+    store.actions.addMedia(root, [videoInput])
+    await flush()
+
+    const [failed] = getMedia(store, root)
+    expect(failed).toMatchObject({
+      duration: 2000,
+      fileSize: 50_000_000,
+      upload: {state: 'failed', retryable: true},
+    })
+    store.actions.retryMediaUpload(root, failed.id)
+    await flush()
+
+    expect(getVideoMetadata).toHaveBeenCalledTimes(1)
+    expect(compressVideo).toHaveBeenCalledTimes(2)
+    expect(compressVideo.mock.calls[1][0]).toMatchObject({
+      duration: 2000,
+      fileSize: 50_000_000,
+    })
+    store.destroy()
+  })
+
+  test('initial media preparation does not dirty a restored composition', async () => {
+    const store = makeStore({
+      video: {
+        getVideoMetadata: () => Promise.resolve(probed()),
+        compressVideo: () => new Promise(() => {}),
+      },
+      initialState: {
+        isDirty: false,
+        posts: [
+          {
+            attachments: {
+              media: {
+                kind: 'video',
+                item: {uri: 'file:///a.mp4', width: 1920, height: 1080},
+              },
+            },
+          },
+        ],
+      },
+    })
+    await flush()
+
+    expect(getMedia(store, rootPostId(store))[0]).toMatchObject({
+      mimeType: 'video/mp4',
+      duration: 2000,
+    })
+    expect(store.getState().isDirty).toBe(false)
+    store.destroy()
+  })
+
+  test('a probe that settles after removal changes nothing and never compresses', async () => {
+    const probe = deferred<ImagePickerAsset>()
+    const compressVideo = jest.fn<VideoUploadDependencies['compressVideo']>()
+    const store = makeStore({
+      video: {getVideoMetadata: () => probe.promise, compressVideo},
+    })
+    const root = rootPostId(store)
+    const {addedMediaIds} = store.actions.addMedia(root, [videoInput])!
+    store.actions.removeMediaItem(root, addedMediaIds[0])
+    const after = store.getState()
+
+    probe.resolve(probed())
+    await flush()
+
+    expect(store.getState()).toBe(after)
+    expect(compressVideo).not.toHaveBeenCalled()
+    store.destroy()
+  })
+
+  test('a replaced source keeps its own metadata when the old probe settles late', async () => {
+    const probes = [deferred<ImagePickerAsset>(), deferred<ImagePickerAsset>()]
+    let call = 0
+    const getVideoMetadata = jest.fn(() => probes[call++].promise)
+    const compressVideo = jest.fn<VideoUploadDependencies['compressVideo']>(
+      () => new Promise(() => {}),
+    )
+    const store = makeStore({video: {getVideoMetadata, compressVideo}})
+    const root = rootPostId(store)
+    store.actions.addMedia(root, [videoInput])
+    store.actions.removeMediaAttachment(root)
+    store.actions.addMedia(root, [{...videoInput, uri: 'file:///b.mp4'}])
+
+    probes[1].resolve(probed({uri: 'file:///b.mp4', duration: 222}))
+    await flush()
+    probes[0].resolve(probed({duration: 111}))
+    await flush()
+
+    const [item] = getMedia(store, root)
+    expect(item).toMatchObject({uri: 'file:///b.mp4', duration: 222})
+    expect(compressVideo).toHaveBeenCalledTimes(1)
+    expect(compressVideo.mock.calls[0][0]).toMatchObject({
+      uri: 'file:///b.mp4',
+    })
+    store.destroy()
+  })
+})
+
+describe('pasted and dropped sources through the store', () => {
+  test('web: pasted data URIs keep their type and the image selection limit applies', async () => {
+    mockIsWeb = true
+    const getImageDimensions = jest.fn(() =>
+      Promise.resolve({width: 50, height: 40}),
+    )
+    const compressImage = jest.fn(() => Promise.resolve(compressed))
+    const store = makeStore({
+      image: {
+        getImageDimensions,
+        compressImage,
+        uploadBlob: () => new Promise(() => {}),
+      },
+    })
+    const root = rootPostId(store)
+    const pasted = Array.from(
+      {length: 12},
+      (_, i) => `data:image/png;base64,${i}`,
+    )
+    const inputs = pasted.flatMap(source => {
+      const input = pastedMediaToInput({source})
+      return input ? [input] : []
+    })
+    const {addedMediaIds} = store.actions.addMedia(root, inputs)!
+    await flush()
+
+    expect(addedMediaIds).toHaveLength(10)
+    const items = getMedia(store, root)
+    expect(items.map(item => item.kind === 'image' && item.mimeType)).toEqual(
+      Array(10).fill('image/png'),
+    )
+    expect(getImageDimensions).toHaveBeenCalledTimes(10)
+    expect(compressImage).toHaveBeenCalledTimes(10)
+    store.destroy()
+  })
+
+  test('native: a pasted file URI is prepared as an image without a MIME guess', async () => {
+    const getImageDimensions = jest.fn(() =>
+      Promise.resolve({width: 50, height: 40}),
+    )
+    const compressImage = jest.fn(() => Promise.resolve(compressed))
+    const uploadBlob = jest.fn<ImageUploadDependencies['uploadBlob']>(
+      () => new Promise<never>(() => {}),
+    )
+    const store = makeStore({
+      image: {getImageDimensions, compressImage, uploadBlob},
+    })
+    const root = rootPostId(store)
+    const input = pastedMediaToInput({source: 'file:///tmp/pasted.webp'})!
+    store.actions.addMedia(root, [input])
+    await flush()
+
+    expect(getMedia(store, root)[0]).toMatchObject({
+      uri: 'file:///tmp/pasted.webp',
+      width: 50,
+      height: 40,
+      mimeType: undefined,
+    })
+    expect(uploadBlob).toHaveBeenCalledWith(
+      testUploadRuntime.pdsClient,
+      'file:///compressed.jpg',
+      'image/jpeg',
+    )
+    store.destroy()
+  })
+})
+
+/*
+ * A source whose dimension read rejects can never upload, so it fails as
+ * non-retryable `unreadable-media`. Compression failures stay retryable.
+ */
+
+/** The web image loader rejects with a DOM `Event`, never an `Error`. */
+const rejections: [string, () => unknown][] = [
+  ['a non-Error value', () => ({type: 'error'})],
+  ['an Error', () => new Error('Failed to load image')],
+]
+
+/** Media with no known dimensions, so the worker has to read them. */
+const sources = [
+  {
+    name: 'image',
+    media: {kind: 'image', uri: 'file:///broken.jpg', mimeType: 'image/jpeg'},
+  },
+  {
+    name: 'GIF',
+    media: {kind: 'video', uri: 'file:///broken.gif', mimeType: 'image/gif'},
+  },
+] as const
+
+function setup({
+  getImageDimensions,
+  compressImageError,
+}: {
+  getImageDimensions: ImageUploadDependencies['getImageDimensions']
+  compressImageError?: Error
+}) {
+  const compressImage = jest.fn<ImageUploadDependencies['compressImage']>(() =>
+    compressImageError
+      ? Promise.reject(compressImageError)
+      : new Promise(() => {}),
+  )
+  const compressVideo = jest.fn()
+  const uploadBlob = jest.fn()
+  const uploadVideo = jest.fn()
+  const store = createTestStore({
+    __uploadWorkers: realUploadWorkers({
+      image: {
+        getImageDimensions,
+        compressImage,
+        uploadBlob: uploadBlob as ImageUploadDependencies['uploadBlob'],
+      },
+      video: {
+        getImageDimensions,
+        compressVideo:
+          compressVideo as VideoUploadDependencies['compressVideo'],
+        uploadVideo: uploadVideo as VideoUploadDependencies['uploadVideo'],
+        getFileSize: () => Promise.resolve(1000),
+      },
+    }),
+  })
+  const postId = rootPostId(store)
+  const upload = () => {
+    const [item] = getMediaItems({
+      media: store.getState().posts[postId].attachments.media,
+    })
+    if (!item || item.kind === 'gif') throw new Error('expected an upload')
+    return item.upload
+  }
+  return {
+    store,
+    postId,
+    upload,
+    compressImage,
+    compressVideo,
+    uploadBlob,
+    uploadVideo,
+  }
+}
+
+describe('unreadable media', () => {
+  describe.each(sources)('$name', ({media}) => {
+    test.each(rejections)(
+      'a dimension read rejecting with %s is a permanent failure',
+      async (_case, rejection) => {
+        const {
+          store,
+          postId,
+          upload,
+          compressImage,
+          compressVideo,
+          uploadBlob,
+          uploadVideo,
+        } = setup({
+          getImageDimensions: jest
+            .fn<ImageUploadDependencies['getImageDimensions']>()
+            .mockRejectedValue(rejection()),
+        })
+        store.actions.addMedia(postId, [media])
+        await flush()
+
+        expect(upload()).toEqual({
+          state: 'failed',
+          code: 'unreadable-media',
+          retryable: false,
+        })
+        for (const fake of [
+          compressImage,
+          compressVideo,
+          uploadBlob,
+          uploadVideo,
+        ]) {
+          expect(fake).not.toHaveBeenCalled()
+        }
+        expect(store.actions.retryAllFailedUploads()).toEqual({
+          retriedMediaIds: [],
+        })
+        store.destroy()
+      },
+    )
+  })
+
+  test('a compression failure stays retryable', async () => {
+    const {store, postId, upload} = setup({
+      getImageDimensions: () => Promise.resolve({width: 10, height: 10}),
+      compressImageError: new Error('out of memory'),
+    })
+    const {addedMediaIds} = store.actions.addMedia(postId, [sources[0].media])!
+    await flush()
+
+    expect(upload()).toMatchObject({state: 'failed', retryable: true})
+    expect(store.actions.retryAllFailedUploads()).toEqual({
+      retriedMediaIds: addedMediaIds,
+    })
     store.destroy()
   })
 })
