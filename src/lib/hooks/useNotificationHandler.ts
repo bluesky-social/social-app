@@ -1,7 +1,6 @@
 import {useEffect} from 'react'
 import * as Notifications from 'expo-notifications'
 import {AtUri} from '@atproto/syntax'
-import {useLingui} from '@lingui/react/macro'
 import {
   CommonActions,
   type NavigationState,
@@ -174,114 +173,6 @@ export function useNotificationsHandler() {
   const {currentConvoId} = useCurrentConvoId()
   const {setShowLoggedOut} = useLoggedOutViewControls()
   const closeAllActiveElements = useCloseAllActiveElements()
-  const {t: l} = useLingui()
-
-  // On Android, we cannot control which sound is used for a notification on Android
-  // 28 or higher. Instead, we have to configure a notification channel ahead of time
-  // which has the sounds we want in the configuration for that channel. These two
-  // channels allow for the mute/unmute functionality we want for the background
-  // handler.
-  useEffect(() => {
-    if (!IS_ANDROID) return
-    // assign both chat notifications to a group
-    // NOTE: I don't think that it will retroactively move them into the group
-    // if the channels already exist. no big deal imo -sfn
-    const CHAT_GROUP = 'chat'
-    void Notifications.setNotificationChannelGroupAsync(CHAT_GROUP, {
-      name: l`Chat`,
-      description: l`You can choose whether chat notifications have sound in the chat settings within the app`,
-    })
-    void Notifications.setNotificationChannelAsync('chat-messages', {
-      name: l`Chat messages - sound`,
-      groupId: CHAT_GROUP,
-      importance: Notifications.AndroidImportance.MAX,
-      sound: 'dm.mp3',
-      showBadge: true,
-      vibrationPattern: [250],
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
-    })
-    void Notifications.setNotificationChannelAsync('chat-messages-muted', {
-      name: l`Chat messages - silent`,
-      groupId: CHAT_GROUP,
-      importance: Notifications.AndroidImportance.MAX,
-      sound: null,
-      showBadge: true,
-      vibrationPattern: [250],
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
-    })
-
-    void Notifications.setNotificationChannelAsync(
-      'like' satisfies NotificationReason,
-      {
-        name: l`Likes`,
-        importance: Notifications.AndroidImportance.HIGH,
-      },
-    )
-    void Notifications.setNotificationChannelAsync(
-      'repost' satisfies NotificationReason,
-      {
-        name: l`Reposts`,
-        importance: Notifications.AndroidImportance.HIGH,
-      },
-    )
-    void Notifications.setNotificationChannelAsync(
-      'reply' satisfies NotificationReason,
-      {
-        name: l`Replies`,
-        importance: Notifications.AndroidImportance.HIGH,
-      },
-    )
-    void Notifications.setNotificationChannelAsync(
-      'mention' satisfies NotificationReason,
-      {
-        name: l`Mentions`,
-        importance: Notifications.AndroidImportance.HIGH,
-      },
-    )
-    void Notifications.setNotificationChannelAsync(
-      'quote' satisfies NotificationReason,
-      {
-        name: l`Quotes`,
-        importance: Notifications.AndroidImportance.HIGH,
-      },
-    )
-    void Notifications.setNotificationChannelAsync(
-      'follow' satisfies NotificationReason,
-      {
-        name: l`New followers`,
-        importance: Notifications.AndroidImportance.HIGH,
-      },
-    )
-    void Notifications.setNotificationChannelAsync(
-      'like-via-repost' satisfies NotificationReason,
-      {
-        name: l`Likes of your reposts`,
-        importance: Notifications.AndroidImportance.HIGH,
-      },
-    )
-    void Notifications.setNotificationChannelAsync(
-      'repost-via-repost' satisfies NotificationReason,
-      {
-        name: l`Reposts of your reposts`,
-        importance: Notifications.AndroidImportance.HIGH,
-      },
-    )
-    void Notifications.setNotificationChannelAsync(
-      'subscribed-post' satisfies NotificationReason,
-      {
-        name: l`Activity from others`,
-        importance: Notifications.AndroidImportance.HIGH,
-      },
-    )
-    void Notifications.setNotificationChannelAsync(
-      'moderation-inbox' satisfies NotificationReason,
-      {
-        name: l`Moderation updates`,
-        importance: Notifications.AndroidImportance.HIGH,
-        showBadge: false,
-      },
-    )
-  }, [l])
 
   useEffect(() => {
     const handleNotification = (payload?: NotificationPayload) => {
@@ -399,7 +290,9 @@ export function useNotificationsHandler() {
           } satisfies Notifications.NotificationBehavior)
         }
 
-        logger.debug('useNotificationsHandler: incoming', {e, payload})
+        logger.debug('useNotificationsHandler: incoming', {
+          reason: payload.reason,
+        })
 
         if (
           isChatNotificationPayload(payload) &&
@@ -415,7 +308,13 @@ export function useNotificationsHandler() {
           return Promise.resolve({
             shouldShowList: shouldAlert,
             shouldShowBanner: shouldAlert,
-            shouldPlaySound: false,
+            /*
+             * On Android, the chat channel's settings decide the sound. If
+             * this is false, expo silences the notification, which also stops
+             * Android showing it as a banner. But if nothing is shown, expo
+             * plays a sound by itself, so only allow it when alerting.
+             */
+            shouldPlaySound: IS_ANDROID && shouldAlert,
             shouldSetBadge: false,
           } satisfies Notifications.NotificationBehavior)
         }

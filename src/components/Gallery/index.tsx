@@ -57,6 +57,19 @@ export type ItemFocusProps = {
   onFocus: () => void
 }
 
+/**
+ * Web only: a style for a pressable slide, so it shows the gallery's grab
+ * cursor (grabbing mid-drag) instead of a pointer, since dragging anywhere
+ * scrolls the gallery. Undefined outside a gallery, or in one with a single
+ * slide, which doesn't drag.
+ */
+export function useItemCursorStyle() {
+  const context = useContext(GalleryContext)
+  return context && context.itemKeys.length > 1
+    ? web({cursor: 'inherit'})
+    : undefined
+}
+
 const ItemContext = createContext<{
   itemKey: string
   index: number

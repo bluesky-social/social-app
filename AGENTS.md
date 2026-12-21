@@ -297,9 +297,8 @@ needs to read the text.
 ### Typography
 
 `import {Text, H1, H2, P} from '#/components/Typography'`. The `Text` default style
-is `[a.text_sm, a.leading_snug, t.atoms.text]`. Pass the `emoji` prop to any `Text`
-that may contain emoji - user-generated text (display names etc.) almost always
-does, so only omit it for static, emoji-free strings: `<Text emoji>Hello!</Text>`.
+is `[a.text_sm, a.leading_snug, t.atoms.text]`. The `emoji` prop is a deprecated
+no-op; don't add it to new code.
 
 ### Haptics
 
@@ -593,6 +592,32 @@ combined patch. See `patches/react-native/README.md`.
 6. **Types**: Define explicit types for props, use `NativeStackScreenProps` for screens
 
 7. **Testing**: Components should have `testID` props for E2E testing
+
+## Pull Requests
+
+Start the body of every PR you open with the robot checklist from
+`.github/pull_request_template.md`. `gh pr create --body` skips the template,
+so copy it in yourself. Only check the boxes that are true.
+
+If the change is visible, add before and after screenshots or a video for each
+platform it affects. Lay them out as an HTML table of `<img>` tags, not Markdown
+images, so you can set the size. Make phone screenshots 200 to 300px wide.
+Desktop screenshots can be wider.
+
+```html
+<table>
+  <tr><th>Before</th><th>After</th></tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/..." width="250" alt="Before" /></td>
+    <td><img src="https://github.com/user-attachments/assets/..." width="250" alt="After" /></td>
+  </tr>
+</table>
+```
+
+`gh pr create` and `gh pr edit` upload files with `--attach ./file.png`. They
+only rewrite Markdown references (`![alt](./file.png)`) to the uploaded URL, not
+`<img src>`. So attach with Markdown references first, read the URLs back with
+`gh pr view --json body`, then swap them into the table with `gh pr edit`.
 
 ## Key Files Reference
 

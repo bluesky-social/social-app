@@ -24,26 +24,30 @@ import {
 } from './util'
 
 const searchPostsQueryKeyRoot = 'search-posts'
-const searchPostsV2QueryKey = ({
+export const searchPostsV2QueryKey = ({
   query,
   sort,
   filters,
+  topic,
 }: {
   query: string
   sort?: string
   filters?: SearchFilters
-}) => [searchPostsQueryKeyRoot, query, sort, filters]
+  topic?: string
+}) => [searchPostsQueryKeyRoot, query, sort, filters, topic]
 
 export function useSearchPostsV2Query({
   query,
   sort,
   enabled,
   filters,
+  topic,
 }: {
   query: string
   sort?: 'top' | 'latest'
   enabled?: boolean
   filters?: SearchFilters
+  topic?: string
 }) {
   const client = useAppviewClient()
   const moderationOpts = useModerationOpts()
@@ -68,7 +72,7 @@ export function useSearchPostsV2Query({
     QueryKey,
     string | undefined
   >({
-    queryKey: searchPostsV2QueryKey({query, sort, filters}),
+    queryKey: searchPostsV2QueryKey({query, sort, filters, topic}),
     queryFn: async ({pageParam}) => {
       /*
        * Operators embedded in the query string (e.g. for back-compat links) are
@@ -89,7 +93,8 @@ export function useSearchPostsV2Query({
       const finalQuery = appendFromMe(q, filters?.from === 'me')
       return await client.call(app.bsky.feed.searchPostsV2, {
         ...builtFilters,
-        query: finalQuery,
+        query: topic && !finalQuery ? undefined : finalQuery,
+        topics: topic ? [topic] : undefined,
         limit: 25,
         cursor: pageParam,
         /*

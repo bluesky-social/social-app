@@ -4,31 +4,20 @@ import {UITextView} from '@bsky.app/react-native-uitextview'
 
 import {lh, s} from '#/lib/styles'
 import {type TypographyVariant, useTheme} from '#/lib/ThemeContext'
-import {logger} from '#/logger'
 import {applyFonts, type MutableTextStyle, useAlf} from '#/alf'
-import {
-  childHasEmoji,
-  renderChildrenWithEmoji,
-  type StringChild,
-} from '#/alf/typography'
 import {IS_IOS, IS_WEB} from '#/env'
 
-export type CustomTextProps = Omit<TextProps, 'children'> & {
+export type CustomTextProps = TextProps & {
   type?: TypographyVariant
   lineHeight?: number
   title?: string
   dataSet?: Record<string, string | number>
   selectable?: boolean
-} & (
-    | {
-        emoji: true
-        children: StringChild
-      }
-    | {
-        emoji?: false
-        children: TextProps['children']
-      }
-  )
+  /**
+   * @deprecated No-op, see `emoji` in `#/alf/typography`.
+   */
+  emoji?: boolean
+}
 
 export {Text_DEPRECATED as Text}
 /**
@@ -47,15 +36,6 @@ function Text_DEPRECATED({
 }: React.PropsWithChildren<CustomTextProps>) {
   const theme = useTheme()
   const {fonts} = useAlf()
-
-  if (__DEV__) {
-    if (!emoji && childHasEmoji(children)) {
-      logger.warn(
-        // eslint-disable-next-line @typescript-eslint/restrict-template-expressions, @typescript-eslint/no-base-to-string
-        `Text: emoji detected but emoji not enabled: "${children}"\n\nPlease add <Text emoji />'`,
-      )
-    }
-  }
 
   const textProps = useMemo(() => {
     const typography = theme.typography[type]
@@ -96,9 +76,5 @@ function Text_DEPRECATED({
     type,
   ])
 
-  return (
-    <UITextView {...textProps}>
-      {renderChildrenWithEmoji(children, textProps, emoji ?? false)}
-    </UITextView>
-  )
+  return <UITextView {...textProps}>{children}</UITextView>
 }

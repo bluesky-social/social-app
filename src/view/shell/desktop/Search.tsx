@@ -1,21 +1,23 @@
-import {useState} from 'react'
-import {View} from 'react-native'
+import {useRef, useState} from 'react'
+import {type TextInput, View} from 'react-native'
 import {useSift} from '@bsky.app/sift'
 import {StackActions, useNavigation} from '@react-navigation/native'
 
+import {mergeRefs} from '#/lib/merge-refs'
 import {type NavigationProp} from '#/lib/routes/types'
 import {atoms as a} from '#/alf'
 import {
   Autocomplete as AutocompleteBase,
   type AutocompleteItem,
-  useAutocomplete,
 } from '#/components/Autocomplete'
+import {useSearchAutocomplete} from '#/components/Autocomplete/useTopicAutocomplete'
 import {SearchInput} from '#/components/forms/SearchInput'
 
 export function DesktopSearch() {
   const navigation = useNavigation<NavigationProp>()
   const [active, setActive] = useState(false)
   const [query, setQuery] = useState<string>('')
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   const showResults = active && !!query.length
 
   const sift = useSift({
@@ -46,19 +48,20 @@ export function DesktopSearch() {
   const onSubmit = () => {
     if (!query.length) return
     onClearText()
-    sift.elements.input.blur()
+    inputRef.current?.blur()
     navigation.dispatch(StackActions.push('Search', {q: query}))
   }
 
   const onSelect = (item: AutocompleteItem) => {
+    if (item.type === 'tag' || item.type === 'emoji') return
+    onClearText()
+    inputRef.current?.blur()
     if (item.type === 'profile') {
-      onClearText()
-      sift.elements.input.blur()
       navigation.navigate('Profile', {name: item.profile.handle})
     } else if (item.type === 'search') {
-      onClearText()
-      sift.elements.input.blur()
       navigation.navigate('Search', {q: item.value})
+    } else if (item.type === 'topic') {
+      navigation.navigate('TopicFeed', {value: item.value})
     }
   }
 
@@ -73,6 +76,7 @@ export function DesktopSearch() {
         onClearText={onClearText}
         onSubmitEditing={onSubmit}
         {...sift.targetProps}
+        ref={mergeRefs([sift.targetProps.ref, inputRef])}
       />
       {showResults && (
         <Inner
@@ -97,11 +101,7 @@ function Inner({
   onSelect: (item: AutocompleteItem) => void
   onDismiss: () => void
 }) {
-  const {items} = useAutocomplete({
-    type: 'profile',
-    query,
-    showSearchFallback: true,
-  })
+  const items = useSearchAutocomplete(query)
 
   return items && items.length ? (
     <AutocompleteBase

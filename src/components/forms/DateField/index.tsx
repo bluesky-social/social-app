@@ -9,21 +9,15 @@ import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import {type DateFieldProps} from '#/components/forms/DateField/types'
-import {toSimpleDateString} from '#/components/forms/DateField/utils'
+import {
+  toAppleLocale,
+  toSimpleDateString,
+} from '#/components/forms/DateField/utils'
 import * as TextField from '#/components/forms/TextField'
 import {DateFieldButton} from './index.shared'
 
 export * as utils from '#/components/forms/DateField/utils'
 export const LabelText = TextField.LabelText
-
-/**
- * SwiftUI only accepts identifiers from `Locale.availableIdentifiers`, which
- * use underscores (`pt_BR`) rather than BCP 47 hyphens (`pt-BR`). Unknown
- * identifiers make the picker fall back to the system locale.
- */
-function toAppleLocale(locale: string): string {
-  return locale.replace(/-/g, '_')
-}
 
 /**
  * Date-only input. Accepts a string in the format YYYY-MM-DD, or a Date object.

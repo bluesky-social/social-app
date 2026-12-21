@@ -1,4 +1,4 @@
-import {memo, useMemo, useState} from 'react'
+import {memo, useMemo, useRef, useState} from 'react'
 import {Text as RNText, View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
@@ -23,6 +23,7 @@ import {type OnPostSuccessData} from '#/state/shell/composer'
 import {useMergedThreadgateHiddenReplies} from '#/state/threadgate-hidden-replies'
 import {PreviewableUserAvatar} from '#/view/com/util/UserAvatar'
 import {LikesStat} from '#/screens/PostThread/components/LikesStat'
+import {PostTopicCard} from '#/screens/PostThread/components/PostTopicCard'
 import {PostViewCount} from '#/screens/PostThread/components/PostViewCount'
 import {ThreadItemAnchorFollowButton} from '#/screens/PostThread/components/ThreadItemAnchorFollowButton'
 import {
@@ -49,6 +50,7 @@ import {type AppModerationCause} from '#/components/Pills'
 import {EditedLabel} from '#/components/Post/Edited'
 import {Embed, PostEmbedViewContext} from '#/components/Post/Embed'
 import {KnownLikers} from '#/components/Post/KnownLikers'
+import {PostTopic} from '#/components/Post/PostTopic'
 import {TranslatedPost} from '#/components/Post/Translated'
 import {PostControls, PostControlsSkeleton} from '#/components/PostControls'
 import {useFormatPostStatCount} from '#/components/PostControls/util'
@@ -210,6 +212,15 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
 
   const threadRootUri = record.reply?.root?.uri || post.uri
   const authorHref = makeProfileLink(post.author)
+  const topic =
+    record.topic && ax.features.enabled(Features.TopicsEnable)
+      ? record.topic.value
+      : undefined
+  const authorHandle = sanitizeHandle(post.author.handle, '@')
+  const authorName = sanitizeDisplayName(
+    post.author.displayName || sanitizeHandle(post.author.handle),
+    moderation.ui('displayName'),
+  )
   const isThreadAuthor = getThreadAuthor(post, record) === currentAccount?.did
 
   const repostsHref = useMemo(() => {
@@ -282,6 +293,32 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
     feedItem.send('app.bsky.feed.defs#clickthroughEmbed')
   }
 
+  const authorLinkProps = {
+    to: authorHref,
+    label: authorName,
+    onPress: onOpenAuthor,
+  }
+  const authorNameRow = (
+    <View style={[a.flex_row, a.align_center, a.flex_shrink]}>
+      <Text
+        emoji
+        style={[a.flex_shrink, a.text_lg, a.font_semi_bold, a.leading_snug]}
+        numberOfLines={1}>
+        {authorName}
+      </Text>
+      <View style={a.pl_xs}>
+        <ProfileBadges profile={authorShadow} size="md" interactive />
+      </View>
+    </View>
+  )
+  const authorHandleText = (
+    <Text
+      style={[a.text_md, a.leading_snug, t.atoms.text_contrast_medium]}
+      numberOfLines={1}>
+      {authorHandle}
+    </Text>
+  )
+
   return (
     <>
       <ThreadItemAnchorParentReplyLine isRoot={isRoot} />
@@ -294,7 +331,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
             },
             isRoot && [a.pt_lg],
           ]}>
-          <View style={[a.flex_row, a.gap_md, a.pb_md]}>
+          <View style={[a.flex_row, a.gap_md, topic ? a.pb_sm : a.pb_md]}>
             <View collapsable={false}>
               <PreviewableUserAvatar
                 size={42}
@@ -305,50 +342,11 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 onBeforePress={onOpenAuthor}
               />
             </View>
-            <Link
-              to={authorHref}
-              style={[a.flex_1]}
-              label={sanitizeDisplayName(
-                post.author.displayName || sanitizeHandle(post.author.handle),
-                moderation.ui('displayName'),
-              )}
-              onPress={onOpenAuthor}>
+            <Link {...authorLinkProps} style={a.flex_1}>
               <View style={[a.flex_1, a.align_start]}>
-                <ProfileHoverCard did={post.author.did} style={[a.w_full]}>
-                  <View style={[a.flex_row, a.align_center]}>
-                    <Text
-                      emoji
-                      style={[
-                        a.flex_shrink,
-                        a.text_lg,
-                        a.font_semi_bold,
-                        a.leading_snug,
-                      ]}
-                      numberOfLines={1}>
-                      {sanitizeDisplayName(
-                        post.author.displayName ||
-                          sanitizeHandle(post.author.handle),
-                        moderation.ui('displayName'),
-                      )}
-                    </Text>
-
-                    <View style={[a.pl_xs]}>
-                      <ProfileBadges
-                        profile={authorShadow}
-                        size="md"
-                        interactive
-                      />
-                    </View>
-                  </View>
-                  <Text
-                    style={[
-                      a.text_md,
-                      a.leading_snug,
-                      t.atoms.text_contrast_medium,
-                    ]}
-                    numberOfLines={1}>
-                    {sanitizeHandle(post.author.handle, '@')}
-                  </Text>
+                <ProfileHoverCard did={post.author.did} style={a.w_full}>
+                  {authorNameRow}
+                  {authorHandleText}
                 </ProfileHoverCard>
               </View>
             </Link>
@@ -364,6 +362,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
               modui={moderation.ui('contentView')}
               ignoreMute
               childContainerStyle={[a.pt_sm]}>
+              {topic && <PostTopic value={topic} />}
               <PostAlerts
                 post={post}
                 modui={moderation.ui('contentView')}
@@ -404,6 +403,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 </View>
               )}
             </ContentHider>
+            {topic && <PostTopicCard topic={topic} />}
             <ExpandedPostDetails
               post={item.value.post}
               editedAt={post.editedAt}
@@ -549,8 +549,40 @@ function ExpandedPostDetails({
     widths.available > 0 &&
     widths.date + widths.reply > widths.available
 
+  /*
+   * Only at very large font sizes, where the views and edited labels don't fit
+   * side by side even on their own line.
+   */
+  const wrapMetaItems = widths.available > 0 && widths.meta > widths.available
+
   function measure(part: keyof typeof widths, width: number) {
     setWidths(prev => (prev[part] === width ? prev : {...prev, [part]: width}))
+  }
+
+  const metaRowRef = useRef<React.ComponentRef<typeof View>>(null)
+  const editedRef = useRef<React.ComponentRef<typeof View>>(null)
+
+  /*
+   * The row's own width is capped at its parent's, so with an edited label the
+   * natural width comes from that label's right edge, which isn't. It's read
+   * from the row's onLayout because on web that only fires on size changes,
+   * and the label can move without resizing. Once the label has wrapped to a
+   * second line, keep the last value: the row wraps only while that is wider
+   * than the available space, and unwraps (and re-measures) by itself if the
+   * labels shrink.
+   */
+  function measureMetaRow(width: number) {
+    const row = metaRowRef.current
+    const edited = editedRef.current
+    if (!row || !edited) {
+      measure('meta', width)
+      return
+    }
+    edited.measureLayout(row, (x, y, editedWidth, editedHeight) => {
+      if (y < editedHeight) {
+        measure('meta', x + editedWidth)
+      }
+    })
   }
 
   const meta =
@@ -559,22 +591,32 @@ function ExpandedPostDetails({
         key="meta"
         style={[
           {maxWidth: '100%'},
-          wrapMeta && !wrapReply
+          (wrapMeta && !wrapReply) || wrapMetaItems
             ? {width: '100%'}
             : {marginLeft: hasMeta && !wrapMeta ? a.gap_md.gap : 0},
         ]}>
+        {/*
+         * Only wraps when it has a definite width. Yoga sizes a content-sized
+         * wrapping row to exactly its children's width, then a sub-pixel
+         * rounding difference can push the last child onto a second line.
+         */}
         <View
-          onLayout={e => measure('meta', e.nativeEvent.layout.width)}
+          ref={metaRowRef}
+          onLayout={e => measureMetaRow(e.nativeEvent.layout.width)}
           style={[
             a.flex_row,
-            a.flex_wrap,
             a.align_center,
             a.gap_md,
-            a.self_start,
-            {maxWidth: '100%'},
+            wrapMetaItems
+              ? [a.flex_wrap, {rowGap: a.gap_xs.gap}]
+              : a.self_start,
           ]}>
           {showViewCount && <PostViewCount key={post.uri} post={post} />}
-          {editedAt && <EditedLabel post={post} />}
+          {editedAt && (
+            <View ref={editedRef}>
+              <EditedLabel post={post} />
+            </View>
+          )}
         </View>
       </View>
     ) : null

@@ -5,6 +5,7 @@ import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import {H3, Text} from '#/components/Typography'
 import {PollCard} from '#/features/polls/PollCard'
+import {POLL_THEMES} from '#/features/polls/themes'
 import {type PollView} from '#/features/polls/types'
 
 const HOUR = 60 * 60 * 1000
@@ -169,11 +170,49 @@ export function PollCardStorybook() {
       {states.map(s => (
         <PollState key={s.name} {...s} />
       ))}
+      {POLL_THEMES.map(theme => (
+        <ThemeState key={theme} theme={theme} />
+      ))}
+      <PollState
+        name="Theme: unknown"
+        description="A theme name this client doesn’t know, e.g. from a newer client. It shows the default look."
+        poll={makePoll({
+          theme: 'teal',
+          viewer: {isCreator: false, votedOption: 1},
+        })}
+      />
       <LiveVote />
       <PollState
         name="Live: ends a minute after opening"
         description="Starts as “Less than an hour left” and switches to the final results within a minute of the poll ending, without a refresh."
         poll={endingSoon}
+      />
+    </View>
+  )
+}
+
+/** A theme before and after voting, so both outlines and fills show. */
+function ThemeState({theme}: {theme: string}) {
+  const t = useTheme()
+  return (
+    <View
+      style={[
+        a.gap_md,
+        a.p_lg,
+        a.border,
+        a.rounded_md,
+        t.atoms.border_contrast_low,
+      ]}>
+      <View style={[a.gap_xs]}>
+        <H3>{`Theme: ${theme}`}</H3>
+        <Text style={[t.atoms.text_contrast_medium]}>
+          Before vote, then for a viewer who voted for “Dogs”.
+        </Text>
+      </View>
+      <PollCard poll={makePoll({theme})} onVote={() => {}} />
+      <PollCard
+        poll={makePoll({theme, viewer: {isCreator: false, votedOption: 1}})}
+        onVote={() => {}}
       />
     </View>
   )

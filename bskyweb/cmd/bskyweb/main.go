@@ -76,6 +76,11 @@ func run(args []string) {
 					EnvVars:  []string{"CHAT_HOST"},
 				},
 				&cli.StringFlag{
+					Name:    "chat-internal-service-secret",
+					Usage:   "Secret for signing Chat join-link preview requests",
+					EnvVars: []string{"CHAT_INTERNAL_SERVICE_SECRET"},
+				},
+				&cli.StringFlag{
 					Name:     "http-address",
 					Usage:    "Specify the local IP/port to bind to",
 					Required: false,

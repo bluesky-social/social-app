@@ -106,6 +106,7 @@ async function postDraftToServerPost(
   const draftPost: app.bsky.draft.defs.DraftPost = {
     $type: 'app.bsky.draft.defs#draftPost',
     text: post.richtext.text,
+    topic: post.topic,
   }
 
   // Add labels if present
@@ -633,6 +634,7 @@ export async function draftToComposerPosts(
       return {
         id: `draft-post-${index}`,
         richtext,
+        topic: post.topic,
         shortenedGraphemeLength: shortenLinks(richtext).graphemeLength,
         labels,
         embed,

@@ -2,8 +2,8 @@ import {setupI18n} from '@lingui/core'
 import {I18nProvider} from '@lingui/react'
 import {fireEvent, render, screen} from '@testing-library/react-native'
 
-import {LiveNowRow} from '../LiveNowRow'
-import {type Livestream} from '../useActivityFeedQuery'
+import {LiveNowRow} from '#/screens/Atmosphere/ActivityTab/components/LiveNowRow'
+import {type Livestream} from '#/screens/Atmosphere/ActivityTab/data/useActivityFeedQuery'
 
 const mockMetric = jest.fn()
 const mockContentPress = jest.fn()
@@ -35,7 +35,7 @@ jest.mock('#/alf', () => ({
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: mockMetric}),
 }))
-jest.mock('#/screens/Atmosphere/metrics/context', () => ({
+jest.mock('#/components/atmosphere/metrics/context', () => ({
   AtmosphereContentItem: ({children}: {children: React.ReactNode}) => children,
   useAtmosphereIsActive: () => true,
   useAtmosphereMetricContext: () => ({surface: 'tab', tab: 'combined'}),
@@ -76,6 +76,7 @@ jest.mock('#/components/Gallery', () => ({
   Root: ({children}: {children: React.ReactNode}) => children,
   Item: ({children}: {children: (props: object) => React.ReactNode}) =>
     children({}),
+  useItemCursorStyle: () => undefined,
 }))
 
 const stream: Livestream = {
@@ -131,11 +132,14 @@ it.each([1, 2])('shows %s live streams and logs one impression', count => {
   )
   expect(screen.getAllByText('Riley Rivers')).toHaveLength(count)
   expect(mockMetric).toHaveBeenCalledTimes(1)
-  expect(mockMetric).toHaveBeenCalledWith('atmosphere:liveNow:seen', {
-    surface: 'tab',
-    tab: 'combined',
-    streamCount: count,
-  })
+  expect(mockMetric).toHaveBeenCalledWith(
+    'atmosphere:interstitial:liveNow:seen',
+    {
+      surface: 'tab',
+      tab: 'combined',
+      streamCount: count,
+    },
+  )
 })
 
 it('keeps stream and profile presses separate', () => {

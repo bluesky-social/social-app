@@ -38,7 +38,9 @@ jest.mock('#/analytics', () => ({
     metric: mockMetric,
     features: {
       enabled: () => mockEnabled,
+      getValue: (_feature: string, fallback: unknown) => fallback,
       AtmosphereScreenEnable: 'atmosphere_screen:enable',
+      AtmosphereScreenBlogPostConfig: 'atmosphere_screen:blog_post:config',
     },
   }),
 }))
@@ -240,6 +242,7 @@ jest.mock('#/screens/Settings/components/BetaFeaturesFeedbackDialog', () => {
     ),
   }
 })
+jest.mock('#/components/Link', () => ({Link: () => null}))
 jest.mock('expo-image', () => ({Image: () => null}))
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
@@ -342,7 +345,7 @@ describe('AtmosphereScreen', () => {
     ).toEqual({selected: true})
     expect(screen.getByTestId('activityFeedTab')).toBeTruthy()
 
-    // Activity's "View all apps" jumps to the Apps tab.
+    // Activity's "View more apps" jumps to the Apps tab.
     fireEvent.press(screen.getByRole('button', {name: 'See more apps'}))
     expect(
       screen.getByRole('tab', {name: 'Apps'}).props.accessibilityState,
@@ -358,9 +361,9 @@ describe('AtmosphereScreen', () => {
         .filter(([event]) => event === 'atmosphere:tab:displayed')
         .map(([, payload]) => payload),
     ).toEqual([
-      {tab: 'combined', reason: 'focus'},
-      {tab: 'apps', previousTab: 'combined', reason: 'seeMoreApps'},
-      {tab: 'combined', previousTab: 'apps', reason: 'tap'},
+      {tab: 'combined'},
+      {tab: 'apps', previousTab: 'combined'},
+      {tab: 'combined', previousTab: 'apps'},
     ])
   })
 })

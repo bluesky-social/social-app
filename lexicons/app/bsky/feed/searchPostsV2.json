@@ -92,6 +92,16 @@
             "type": "string",
             "description": "Optional pagination cursor."
           },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000,
+              "minLength": 1,
+              "maxGraphemes": 100
+            },
+            "description": "Include posts whose declared topic matches any of these values."
+          },
           "allTime": {
             "type": "boolean",
             "description": "Search the full index instead of the recent-post window."

@@ -38,6 +38,7 @@ export {uploadBlob}
 
 interface PostOpts {
   thread: ThreadDraft
+  includeTopics: boolean
   replyTo?: string
   onStateChange?: (state: string) => void
   langs?: string[]
@@ -128,6 +129,7 @@ export async function post(queryClient: QueryClient, opts: PostOpts) {
       createdAt: toDatetimeString(now),
       text: rt.text,
       facets: rt.facets,
+      topic: opts.includeTopics ? draft.topic : undefined,
       reply,
       embed,
       langs,

@@ -9,7 +9,12 @@ import {type SelfLabel} from '#/lib/moderation'
 import {insertMentionAt} from '#/lib/strings/mention-manip'
 import {shortenLinks} from '#/lib/strings/rich-text-manip'
 import {
+  isBskyCustomFeedUrl,
+  isBskyListUrl,
   isBskyPostUrl,
+  isBskyStarterPackUrl,
+  isBskyStartUrl,
+  isShortLink,
   postUriToRelativePath,
   toBskyAppUrl,
 } from '#/lib/strings/url-helpers'
@@ -28,9 +33,12 @@ import {
   addPollOption,
   createPollDraft,
   type PollDraft,
+  type PollEnd,
   removePollOption,
+  reorderPollOptions,
   updatePollOption,
 } from '#/features/polls/state'
+import {type PollTheme} from '#/features/polls/themes'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 import {
@@ -84,15 +92,21 @@ export type EmbedDraft = {
 export type PostDraft = {
   id: string
   richtext: RichText
+  topic?: app.bsky.feed.post.Main['topic']
   labels: SelfLabel[]
   embed: EmbedDraft
-  /** A post holds a poll or an embed, not both. */
+  /**
+   * A poll can sit alongside media or a link card, but not a quote or a feed,
+   * list or starter pack card, since a post's embed holds one of a record or
+   * a poll.
+   */
   poll?: PollDraft
   shortenedGraphemeLength: number
 }
 
 export type PostAction =
   | {type: 'update_richtext'; richtext: RichText}
+  | {type: 'update_topic'; topic: PostDraft['topic']}
   | {type: 'update_labels'; labels: SelfLabel[]}
   | {type: 'embed_add_images'; images: ComposerImage[]}
   | {type: 'embed_update_image'; image: ComposerImage}
@@ -116,6 +130,9 @@ export type PostAction =
   | {type: 'poll_add_option'}
   | {type: 'poll_remove_option'; optionId: string}
   | {type: 'poll_update_option'; optionId: string; text: string}
+  | {type: 'poll_reorder_options'; optionIds: string[]}
+  | {type: 'poll_set_end'; end: PollEnd}
+  | {type: 'poll_set_theme'; theme: PollTheme}
 
 export type ThreadDraft = {
   posts: PostDraft[]
@@ -367,7 +384,11 @@ export function composerReducer(
 }
 
 function postReducer(state: PostDraft, action: PostAction): PostDraft {
-  if (state.poll && isEmbedAddAction(action)) {
+  if (
+    state.poll &&
+    action.type === 'embed_add_uri' &&
+    isRecordEmbedUri(action.uri)
+  ) {
     return state
   }
   switch (action.type) {
@@ -377,6 +398,9 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
         richtext: action.richtext,
         shortenedGraphemeLength: getShortenedLength(action.richtext),
       }
+    }
+    case 'update_topic': {
+      return {...state, topic: action.topic}
     }
     case 'update_labels': {
       return {
@@ -636,7 +660,7 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
       }
     }
     case 'poll_add': {
-      if (state.poll || hasEmbed(state.embed)) {
+      if (state.poll || hasRecordEmbed(state.embed)) {
         return state
       }
       return {...state, poll: createPollDraft()}
@@ -652,6 +676,18 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
       if (!state.poll) return state
       return {...state, poll: removePollOption(state.poll, action.optionId)}
     }
+    case 'poll_reorder_options': {
+      if (!state.poll) return state
+      return {...state, poll: reorderPollOptions(state.poll, action.optionIds)}
+    }
+    case 'poll_set_end': {
+      if (!state.poll) return state
+      return {...state, poll: {...state.poll, end: action.end}}
+    }
+    case 'poll_set_theme': {
+      if (!state.poll) return state
+      return {...state, poll: {...state.poll, theme: action.theme}}
+    }
     case 'poll_update_option': {
       if (!state.poll) return state
       return {
@@ -662,27 +698,36 @@ function postReducer(state: PostDraft, action: PostAction): PostDraft {
   }
 }
 
-function hasEmbed(embed: EmbedDraft) {
-  return !!(embed.media || embed.quote || embed.link)
+/**
+ * Bluesky links that publish as a record embed: posts, feeds, lists and
+ * starter packs, including `go.bsky.app` short links to starter packs.
+ */
+export function isRecordEmbedUri(uri: string) {
+  return (
+    isBskyPostUrl(uri) ||
+    isBskyCustomFeedUrl(uri) ||
+    isBskyListUrl(uri) ||
+    isBskyStartUrl(uri) ||
+    isBskyStarterPackUrl(uri) ||
+    isShortLink(uri)
+  )
 }
 
-function isEmbedAddAction(action: PostAction) {
-  return (
-    action.type === 'embed_add_images' ||
-    action.type === 'embed_add_video' ||
-    action.type === 'embed_add_uri' ||
-    action.type === 'embed_add_gif'
-  )
+/** Whether the embed holds a record, which a post can't combine with a poll. */
+export function hasRecordEmbed(embed: EmbedDraft) {
+  return !!embed.quote || (!!embed.link && isRecordEmbedUri(embed.link.uri))
 }
 
 export function createComposerState({
   initText,
+  initTopic,
   initMention,
   initImageUris,
   initQuoteUri,
   initInteractionSettings,
 }: {
   initText: string | undefined
+  initTopic?: ComposerOpts['topic']
   initMention: string | undefined
   initImageUris: ComposerOpts['imageUris']
   initQuoteUri: string | undefined
@@ -789,6 +834,7 @@ export function createComposerState({
         {
           id: nanoid(),
           richtext: initRichText,
+          topic: initTopic,
           shortenedGraphemeLength: getShortenedLength(initRichText),
           labels: [],
           embed: {

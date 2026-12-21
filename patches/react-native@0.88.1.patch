@@ -290,6 +290,174 @@ index d44d1e02ca5115d929a6d71516c5c734f2e1b19d..d2b9a33e457fd926d1623130a0ecd8b6
      layer.contents = (id)image.CGImage;
      layer.contentsScale = image.scale;
  
+diff --git a/React/Views/RCTBorderDrawing.m b/React/Views/RCTBorderDrawing.m
+index 472885ca0c39a6642bdb1e01d8aace0f68ddc515..8c20d8585c44d61957ce152a274c76469c56ddf0 100644
+--- a/React/Views/RCTBorderDrawing.m
++++ b/React/Views/RCTBorderDrawing.m
+@@ -213,6 +213,123 @@ static CGPathRef RCTPathCreateOuterOutline(BOOL drawToEdge, CGRect rect, RCTCorn
+   return renderer;
+ }
+ 
++static id RCTSolidBorderImageCacheColor(UIColor *color)
++{
++  if (color == nil) {
++    return [NSNull null];
++  }
++  // A dynamic color resolves differently per trait collection, so an image drawn with it can't be reused.
++  return [color resolvedColorWithTraitCollection:[UITraitCollection currentTraitCollection]] == color ? color : nil;
++}
++
++// Key of the solid border image cache. It hashes the radii and widths itself: NSArray hashes by count
++// and NSValue gives every struct of a custom type the same hash.
++@interface RCTSolidBorderImageCacheKey : NSObject
++@end
++
++@implementation RCTSolidBorderImageCacheKey {
++  RCTCornerRadii _cornerRadii;
++  UIEdgeInsets _borderInsets;
++  NSArray *_colors;
++  BOOL _drawToEdge;
++  NSUInteger _hash;
++}
++
++- (instancetype)initWithCornerRadii:(RCTCornerRadii)cornerRadii
++                       borderInsets:(UIEdgeInsets)borderInsets
++                             colors:(NSArray *)colors
++                         drawToEdge:(BOOL)drawToEdge
++{
++  if (self = [super init]) {
++    _cornerRadii = cornerRadii;
++    _borderInsets = borderInsets;
++    _colors = colors;
++    _drawToEdge = drawToEdge;
++    const CGFloat values[] = {
++        cornerRadii.topLeftHorizontal,
++        cornerRadii.topLeftVertical,
++        cornerRadii.topRightHorizontal,
++        cornerRadii.topRightVertical,
++        cornerRadii.bottomLeftHorizontal,
++        cornerRadii.bottomLeftVertical,
++        cornerRadii.bottomRightHorizontal,
++        cornerRadii.bottomRightVertical,
++        borderInsets.top,
++        borderInsets.left,
++        borderInsets.bottom,
++        borderInsets.right,
++    };
++    NSUInteger hash = drawToEdge;
++    for (size_t i = 0; i < sizeof(values) / sizeof(values[0]); i++) {
++      uint64_t bits;
++      memcpy(&bits, &values[i], sizeof(bits));
++      hash = hash * 31 + (NSUInteger)(bits ^ (bits >> 32));
++    }
++    for (id color in colors) {
++      hash = hash * 31 + [color hash];
++    }
++    _hash = hash;
++  }
++  return self;
++}
++
++- (NSUInteger)hash
++{
++  return _hash;
++}
++
++- (BOOL)isEqual:(id)object
++{
++  if (![object isKindOfClass:[RCTSolidBorderImageCacheKey class]]) {
++    return NO;
++  }
++  RCTSolidBorderImageCacheKey *other = object;
++  return _hash == other->_hash && _drawToEdge == other->_drawToEdge &&
++      memcmp(&_cornerRadii, &other->_cornerRadii, sizeof(RCTCornerRadii)) == 0 &&
++      memcmp(&_borderInsets, &other->_borderInsets, sizeof(UIEdgeInsets)) == 0 &&
++      [_colors isEqualToArray:other->_colors];
++}
++
++@end
++
++// A stretchable border image doesn't depend on the view size, only on these inputs, so views with the
++// same border can share one image instead of each drawing its own.
++static RCTSolidBorderImageCacheKey *RCTSolidBorderImageCacheKeyFor(
++    RCTCornerRadii cornerRadii,
++    UIEdgeInsets borderInsets,
++    RCTBorderColors borderColors,
++    UIColor *backgroundColor,
++    BOOL drawToEdge)
++{
++  id top = RCTSolidBorderImageCacheColor(borderColors.top);
++  id left = RCTSolidBorderImageCacheColor(borderColors.left);
++  id bottom = RCTSolidBorderImageCacheColor(borderColors.bottom);
++  id right = RCTSolidBorderImageCacheColor(borderColors.right);
++  id background = RCTSolidBorderImageCacheColor(backgroundColor);
++  if (top == nil || left == nil || bottom == nil || right == nil || background == nil) {
++    return nil;
++  }
++  return [[RCTSolidBorderImageCacheKey alloc] initWithCornerRadii:cornerRadii
++                                                     borderInsets:borderInsets
++                                                           colors:@[ top, left, bottom, right, background ]
++                                                       drawToEdge:drawToEdge];
++}
++
++// Stretchable images grow with the corner radii, so the cache is bounded by bytes, not only by count.
++static const NSUInteger RCTSolidBorderImageCacheMaxImageCost = 512 * 1024;
++
++static NSCache<RCTSolidBorderImageCacheKey *, UIImage *> *RCTSolidBorderImageCache(void)
++{
++  static NSCache<RCTSolidBorderImageCacheKey *, UIImage *> *cache;
++  static dispatch_once_t onceToken;
++  dispatch_once(&onceToken, ^{
++    cache = [NSCache new];
++    cache.countLimit = 64;
++    cache.totalCostLimit = 4 * 1024 * 1024;
++  });
++  return cache;
++}
++
+ static UIImage *RCTGetSolidBorderImage(
+     RCTCornerRadii cornerRadii,
+     CGSize viewSize,
+@@ -223,6 +340,8 @@ static CGPathRef RCTPathCreateOuterOutline(BOOL drawToEdge, CGRect rect, RCTCorn
+ {
+   const BOOL hasCornerRadii = RCTCornerRadiiAreAboveThreshold(cornerRadii);
+   const RCTCornerInsets cornerInsets = RCTGetCornerInsets(cornerRadii, borderInsets);
++  // Keyed by the widths as passed in, since the corner insets above are computed from them before rounding.
++  const UIEdgeInsets unroundedBorderInsets = borderInsets;
+ 
+   // Incorrect render for borders that are not proportional to device pixel: borders get stretched and become
+   // significantly bigger than expected.
+@@ -239,6 +358,16 @@ static CGPathRef RCTPathCreateOuterOutline(BOOL drawToEdge, CGRect rect, RCTCorn
+       (borderInsets.top + cornerInsets.topRight.height + borderInsets.bottom + cornerInsets.bottomLeft.height <=
+        viewSize.height);
+ 
++  RCTSolidBorderImageCacheKey *const cacheKey = makeStretchable
++      ? RCTSolidBorderImageCacheKeyFor(cornerRadii, unroundedBorderInsets, borderColors, backgroundColor, drawToEdge)
++      : nil;
++  if (cacheKey != nil) {
++    UIImage *cachedImage = [RCTSolidBorderImageCache() objectForKey:cacheKey];
++    if (cachedImage != nil) {
++      return cachedImage;
++    }
++  }
++
+   UIEdgeInsets edgeInsets =
+       (UIEdgeInsets){borderInsets.top + MAX(cornerInsets.topLeft.height, cornerInsets.topRight.height),
+                      borderInsets.left + MAX(cornerInsets.topLeft.width, cornerInsets.bottomLeft.width),
+@@ -417,6 +546,13 @@ static CGPathRef RCTPathCreateOuterOutline(BOOL drawToEdge, CGRect rect, RCTCorn
+ 
+   if (makeStretchable) {
+     image = [image resizableImageWithCapInsets:edgeInsets];
++    if (cacheKey != nil) {
++      CGImageRef cgImage = image.CGImage;
++      const NSUInteger cost = CGImageGetBytesPerRow(cgImage) * CGImageGetHeight(cgImage);
++      if (cost <= RCTSolidBorderImageCacheMaxImageCost) {
++        [RCTSolidBorderImageCache() setObject:image forKey:cacheKey cost:cost];
++      }
++    }
+   }
+ 
+   return image;
 diff --git a/ReactAndroid/hermes-engine/build.gradle.kts b/ReactAndroid/hermes-engine/build.gradle.kts
 index 0a1ea2abc558505f734b584066feef723bb93c00..97d829a24760741d1a3d8cbfa5c6b4c88a080357 100644
 --- a/ReactAndroid/hermes-engine/build.gradle.kts
@@ -329,10 +497,26 @@ index bcdbee9996758476eee1e055de8d08129837d62d..59d22d96f7d222627b6e86016ad19779
        val actualParentId = if (currParentView is ViewGroup) currParentView.id else View.NO_ID
        ReactSoftExceptionLogger.logSoftException(
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
-index 289cd0571949e06834b1dcd888c481ef5eaba134..441286622047d0e245aec8c61d8e53ce589cb01d 100644
+index 289cd0571949e06834b1dcd888c481ef5eaba134..1e62e3ddfbacb1ce7a523997e2f8e3913fbba2bf 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
 +++ b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
-@@ -740,7 +740,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+@@ -162,6 +162,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+   private var dragging = false
+   private var pagingEnabled = false
+   private var postTouchRunnable: Runnable? = null
++  private var momentumEndPending = false
+   private var sendMomentumEvents = false
+   private var scrollPerfTag: String? = null
+   private var endBackground: Drawable? = null
+@@ -268,6 +269,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     dragging = false
+     pagingEnabled = false
+     postTouchRunnable = null
++    momentumEndPending = false
+     _removeClippedSubviews = false
+     scrollEnabled = true
+     sendMomentumEvents = false
+@@ -740,7 +742,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
  
      velocityHelper.calculateVelocity(ev)
      val action = ev.actionMasked
@@ -341,11 +525,60 @@ index 289cd0571949e06834b1dcd888c481ef5eaba134..441286622047d0e245aec8c61d8e53ce
        ReactScrollViewHelper.updateFabricScrollState(this)
  
        val velocityX = velocityHelper.xVelocity
+@@ -1072,6 +1074,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+ 
+     if (sendMomentumEvents) {
+       ReactScrollViewHelper.emitScrollMomentumBeginEvent(this, velocityX, velocityY)
++      momentumEndPending = true
+     }
+ 
+     activelyScrolling = false
+@@ -1104,7 +1107,8 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+ 
+               if (stableFrames >= 3) {
+                 postTouchRunnable = null
+-                if (sendMomentumEvents) {
++                if (momentumEndPending) {
++                  momentumEndPending = false
+                   ReactScrollViewHelper.emitScrollMomentumEndEvent(this@ReactHorizontalScrollView)
+                 }
+                 // Kotlin name is notifyUserDrivenScrollEnded; the _internal suffix is
+@@ -1136,6 +1140,14 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+       postTouchRunnable = null
+       getFlingAnimator().cancel()
+     }
++    if (momentumEndPending) {
++      momentumEndPending = false
++      if (!dragging) {
++        ReactScrollViewHelper.emitScrollMomentumEndEvent(this)
++        ReactScrollViewHelper.notifyUserDrivenScrollEnded(this)
++        disableFpsListener()
++      }
++    }
+   }
+ 
+   private fun predictFinalScrollPosition(velocityX: Int): Int {
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt
-index b284e2437b96bcfa6052db098ca8def257c62fb5..45806a28b14d26dfb3139072c9c21b2c41711134 100644
+index b284e2437b96bcfa6052db098ca8def257c62fb5..96592bec8d3b18d71c58ba88160f98fde7a2f768 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt
 +++ b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactNestedScrollView.kt
-@@ -598,7 +598,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+@@ -196,6 +196,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+   private var dragging = false
+   private var pagingEnabled = false
+   private var postTouchRunnable: Runnable? = null
++  private var momentumEndPending = false
+   private var sendMomentumEvents = false
+   private var scrollPerfTag: String? = null
+   private var endBackground: Drawable? = null
+@@ -243,6 +244,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     dragging = false
+     pagingEnabled = false
+     postTouchRunnable = null
++    momentumEndPending = false
+     _removeClippedSubviews = false
+     scrollEnabled = true
+     sendMomentumEvents = false
+@@ -598,7 +600,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
  
      velocityHelper.calculateVelocity(ev)
      val action = ev.actionMasked
@@ -354,11 +587,61 @@ index b284e2437b96bcfa6052db098ca8def257c62fb5..45806a28b14d26dfb3139072c9c21b2c
        ReactScrollViewHelper.updateFabricScrollState(this)
        val velocityX = velocityHelper.xVelocity
        val velocityY = velocityHelper.yVelocity
+@@ -793,6 +795,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     if (sendMomentumEvents) {
+       enableFpsListener()
+       ReactScrollViewHelper.emitScrollMomentumBeginEvent(this, velocityX, velocityY)
++      momentumEndPending = true
+     }
+ 
+     activelyScrolling = false
+@@ -815,7 +818,8 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+ 
+               if (stableFrames >= 3) {
+                 postTouchRunnable = null
+-                if (sendMomentumEvents) {
++                if (momentumEndPending) {
++                  momentumEndPending = false
+                   ReactScrollViewHelper.emitScrollMomentumEndEvent(this@ReactNestedScrollView)
+                 }
+                 // Kotlin name is notifyUserDrivenScrollEnded; the _internal suffix is
+@@ -844,6 +848,15 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+       postTouchRunnable = null
+       getFlingAnimator().cancel()
+     }
++    if (momentumEndPending) {
++      momentumEndPending = false
++      // A drag emits its own begin/end pair. Any other touch won't, so finish this fling now.
++      if (!dragging) {
++        ReactScrollViewHelper.emitScrollMomentumEndEvent(this)
++        ReactScrollViewHelper.notifyUserDrivenScrollEnded(this)
++        disableFpsListener()
++      }
++    }
+   }
+ 
+   // Predict where a fling would end up so we can scroll to the nearest snap offset.
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt
-index b553f6af997d26713d27d5b6771e46e42e1aa2b1..7265c04946edf62d364f2e2810cecc859c4f0682 100644
+index b553f6af997d26713d27d5b6771e46e42e1aa2b1..776f7f468e4dd6a8155edbdfaf3de1d4306e3f23 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt
 +++ b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactScrollView.kt
-@@ -590,7 +590,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+@@ -188,6 +188,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+   private var dragging = false
+   private var pagingEnabled = false
+   private var postTouchRunnable: Runnable? = null
++  private var momentumEndPending = false
+   private var sendMomentumEvents = false
+   private var scrollPerfTag: String? = null
+   private var endBackground: Drawable? = null
+@@ -235,6 +236,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     dragging = false
+     pagingEnabled = false
+     postTouchRunnable = null
++    momentumEndPending = false
+     _removeClippedSubviews = false
+     scrollEnabled = true
+     sendMomentumEvents = false
+@@ -590,7 +592,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
  
      velocityHelper.calculateVelocity(ev)
      val action = ev.actionMasked
@@ -367,6 +650,40 @@ index b553f6af997d26713d27d5b6771e46e42e1aa2b1..7265c04946edf62d364f2e2810cecc85
        ReactScrollViewHelper.updateFabricScrollState(this)
        val velocityX = velocityHelper.xVelocity
        val velocityY = velocityHelper.yVelocity
+@@ -785,6 +787,7 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+     if (sendMomentumEvents) {
+       enableFpsListener()
+       ReactScrollViewHelper.emitScrollMomentumBeginEvent(this, velocityX, velocityY)
++      momentumEndPending = true
+     }
+ 
+     activelyScrolling = false
+@@ -807,7 +810,8 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+ 
+               if (stableFrames >= 3) {
+                 postTouchRunnable = null
+-                if (sendMomentumEvents) {
++                if (momentumEndPending) {
++                  momentumEndPending = false
+                   ReactScrollViewHelper.emitScrollMomentumEndEvent(this@ReactScrollView)
+                 }
+                 // Kotlin name is notifyUserDrivenScrollEnded; the _internal suffix is
+@@ -836,6 +840,15 @@ constructor(context: Context, private val fpsListener: FpsListener? = null) :
+       postTouchRunnable = null
+       getFlingAnimator().cancel()
+     }
++    if (momentumEndPending) {
++      momentumEndPending = false
++      // A drag emits its own begin/end pair. Any other touch won't, so finish this fling now.
++      if (!dragging) {
++        ReactScrollViewHelper.emitScrollMomentumEndEvent(this)
++        ReactScrollViewHelper.notifyUserDrivenScrollEnded(this)
++        disableFpsListener()
++      }
++    }
+   }
+ 
+   // Predict where a fling would end up so we can scroll to the nearest snap offset.
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt b/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt
 index ae2e36ca1ed64d9f6cb44e6c2519a17fcca3ca18..0eeeb63b1225a3c575abb257a79aaef609659e2f 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/view/ReactViewGroup.kt

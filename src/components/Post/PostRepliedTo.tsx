@@ -1,10 +1,8 @@
-import {View} from 'react-native'
 import {Trans} from '@lingui/react/macro'
 
 import {useSession} from '#/state/session'
 import {UserInfoText} from '#/view/com/util/UserInfoText'
 import {atoms as a, useTheme} from '#/alf'
-import {ArrowCornerDownRight_Stroke2_Corner2_Rounded as ArrowCornerDownRightIcon} from '#/components/icons/ArrowCornerDownRight'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
 import {Text} from '#/components/Typography'
 import type * as bsky from '#/types/bsky'
@@ -52,14 +50,8 @@ export function PostRepliedTo({
   }
 
   return (
-    <View style={[a.flex_row, a.align_center, a.pb_xs, a.gap_xs]}>
-      <ArrowCornerDownRightIcon
-        size="xs"
-        style={[t.atoms.text_contrast_medium, {top: -1}]}
-      />
-      <Text style={[a.flex_1, textStyle]} numberOfLines={1}>
-        {label}
-      </Text>
-    </View>
+    <Text style={[a.pb_xs, textStyle]} numberOfLines={1}>
+      {label}
+    </Text>
   )
 }

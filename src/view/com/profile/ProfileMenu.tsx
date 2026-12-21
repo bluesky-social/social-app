@@ -1,5 +1,5 @@
 import {memo, useCallback, useMemo} from 'react'
-import {Trans, useLingui} from '@lingui/react/macro'
+import {useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
 
@@ -44,7 +44,7 @@ import {
 } from '#/components/icons/Repost'
 import {SpeakerVolumeFull_Stroke2_Corner0_Rounded as UnmuteIcon} from '#/components/icons/Speaker'
 import {StarterPack_Stroke2_Corner0_Rounded as StarterPackIcon} from '#/components/icons/StarterPack'
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {BlockDialog} from '#/components/moderation/BlockDialog'
 import {
   ReportDialog,
@@ -284,8 +284,8 @@ let ProfileMenu = ({
 
   return (
     <EventStopper onKeyDown={false}>
-      <Menu.Root>
-        <Menu.Trigger label={l`More options`}>
+      <InlineMenu.Root>
+        <InlineMenu.Trigger label={l`More options`}>
           {({props}) => {
             return (
               <Button
@@ -304,276 +304,243 @@ let ProfileMenu = ({
               </Button>
             )
           }}
-        </Menu.Trigger>
+        </InlineMenu.Trigger>
 
-        <Menu.Outer style={{minWidth: 170}}>
-          <Menu.Group>
-            <Menu.Item
-              testID="profileHeaderDropdownShareBtn"
-              label={IS_WEB ? l`Copy link to profile` : l`Share via...`}
-              onPress={() => {
-                if (IS_NATIVE) {
-                  // the sheet shows the logged-out warning itself
-                  shareSheetControl.open()
-                } else if (showLoggedOutWarning) {
-                  loggedOutWarningPromptControl.open()
-                } else {
-                  onPressShare()
-                }
-              }}>
-              <Menu.ItemText>
-                {IS_WEB ? (
-                  <Trans>Copy link to profile</Trans>
-                ) : (
-                  <Trans>Share via...</Trans>
-                )}
-              </Menu.ItemText>
-              <Menu.ItemIcon
-                icon={IS_WEB ? ChainLinkIcon : ArrowOutOfBoxIcon}
-              />
-            </Menu.Item>
-            <Menu.Item
-              testID="profileHeaderDropdownSearchBtn"
-              label={l`Search posts`}
-              onPress={onPressSearch}>
-              <Menu.ItemText>
-                <Trans>Search posts</Trans>
-              </Menu.ItemText>
-              <Menu.ItemIcon icon={SearchIcon} />
-            </Menu.Item>
-          </Menu.Group>
-
+        <InlineMenu.Outer style={{minWidth: 170}}>
+          <InlineMenu.Item
+            testID="profileHeaderDropdownShareBtn"
+            label={IS_WEB ? l`Copy link to profile` : l`Share via...`}
+            onPress={() => {
+              if (IS_NATIVE) {
+                // the sheet shows the logged-out warning itself
+                shareSheetControl.open()
+              } else if (showLoggedOutWarning) {
+                loggedOutWarningPromptControl.open()
+              } else {
+                onPressShare()
+              }
+            }}>
+            <InlineMenu.ItemText>
+              {IS_WEB ? l`Copy link to profile` : l`Share via...`}
+            </InlineMenu.ItemText>
+            <InlineMenu.ItemIcon
+              icon={IS_WEB ? ChainLinkIcon : ArrowOutOfBoxIcon}
+            />
+          </InlineMenu.Item>
+          <InlineMenu.Item
+            testID="profileHeaderDropdownSearchBtn"
+            label={l`Search posts`}
+            onPress={onPressSearch}>
+            <InlineMenu.ItemText>{l`Search posts`}</InlineMenu.ItemText>
+            <InlineMenu.ItemIcon icon={SearchIcon} />
+          </InlineMenu.Item>
           {hasSession && (
             <>
-              <Menu.Divider />
-              <Menu.Group>
-                {!isSelf && (
-                  <>
-                    {(isLabelerAndNotBlocked || isFollowingBlockedAccount) && (
-                      <Menu.Item
-                        testID="profileHeaderDropdownFollowBtn"
-                        label={
-                          isFollowing ? l`Unfollow account` : l`Follow account`
-                        }
-                        onPress={
-                          isFollowing
-                            ? () => void onPressUnfollowAccount()
-                            : () => void onPressFollowAccount()
-                        }>
-                        <Menu.ItemText>
-                          {isFollowing ? (
-                            <Trans>Unfollow account</Trans>
-                          ) : (
-                            <Trans>Follow account</Trans>
-                          )}
-                        </Menu.ItemText>
-                        <Menu.ItemIcon
-                          icon={isFollowing ? UserMinusIcon : PlusIcon}
-                        />
-                      </Menu.Item>
-                    )}
-                  </>
-                )}
-                <Menu.Item
-                  testID="profileHeaderDropdownStarterPackAddRemoveBtn"
-                  label={l`Add to Starter Packs`}
-                  onPress={onPressAddToStarterPacks}>
-                  <Menu.ItemText>
-                    <Trans>Add to Starter Packs</Trans>
-                  </Menu.ItemText>
-                  <Menu.ItemIcon icon={StarterPackIcon} />
-                </Menu.Item>
-                <Menu.Item
-                  testID="profileHeaderDropdownListAddRemoveBtn"
-                  label={l`Add to lists`}
-                  onPress={onPressAddRemoveLists}>
-                  <Menu.ItemText>
-                    <Trans>Add to lists</Trans>
-                  </Menu.ItemText>
-                  <Menu.ItemIcon icon={ListIcon} />
-                </Menu.Item>
-                {isSelf && canGoLive && (
-                  <Menu.Item
-                    testID="profileHeaderDropdownListAddRemoveBtn"
-                    label={
-                      status.isDisabled
-                        ? l`Go live (disabled)`
-                        : status.isActive
-                          ? l`Edit live status`
-                          : l`Go live`
-                    }
-                    onPress={() => {
-                      if (status.isDisabled) {
-                        goLiveDisabledDialogControl.open()
-                      } else {
-                        goLiveDialogControl.open()
+              <InlineMenu.Divider />
+              {!isSelf && (
+                <>
+                  {(isLabelerAndNotBlocked || isFollowingBlockedAccount) && (
+                    <InlineMenu.Item
+                      testID="profileHeaderDropdownFollowBtn"
+                      label={
+                        isFollowing ? l`Unfollow account` : l`Follow account`
                       }
-                    }}>
-                    <Menu.ItemText>
-                      {status.isDisabled ? (
-                        <Trans>Go live (disabled)</Trans>
-                      ) : status.isActive ? (
-                        <Trans>Edit live status</Trans>
-                      ) : (
-                        <Trans>Go live</Trans>
-                      )}
-                    </Menu.ItemText>
-                    <Menu.ItemIcon icon={LiveIcon} />
-                  </Menu.Item>
-                )}
-                {verification.viewer.role === 'verifier' &&
-                  !verification.profile.isViewer &&
-                  (verification.viewer.hasIssuedVerification ? (
-                    <Menu.Item
-                      testID="profileHeaderDropdownVerificationRemoveButton"
-                      label={l`Remove verification`}
-                      onPress={() => verificationRemovePromptControl.open()}>
-                      <Menu.ItemText>
-                        <Trans>Remove verification</Trans>
-                      </Menu.ItemText>
-                      <Menu.ItemIcon icon={CircleXIcon} />
-                    </Menu.Item>
-                  ) : (
-                    <Menu.Item
-                      testID="profileHeaderDropdownVerificationCreateButton"
-                      label={l`Verify account`}
-                      onPress={() => verificationCreatePromptControl.open()}>
-                      <Menu.ItemText>
-                        <Trans>Verify account</Trans>
-                      </Menu.ItemText>
-                      <Menu.ItemIcon icon={CircleCheckIcon} />
-                    </Menu.Item>
-                  ))}
-                {!isSelf && (
-                  <>
-                    {!profile.viewer?.blocking &&
-                      !profile.viewer?.mutedByList && (
-                        <>
-                          {!profile.viewer?.muted && (
-                            <Menu.Item
-                              testID="profileHeaderDropdownMuteRepostsBtn"
-                              label={
-                                profile.viewer?.mutedOnlyReposts
-                                  ? l`Show reposts in feeds`
-                                  : l`Hide reposts in feeds`
-                              }
-                              onPress={() => void onPressMuteReposts()}>
-                              <Menu.ItemText>
-                                {profile.viewer?.mutedOnlyReposts ? (
-                                  <Trans>Show reposts in feeds</Trans>
-                                ) : (
-                                  <Trans>Hide reposts in feeds</Trans>
-                                )}
-                              </Menu.ItemText>
-                              <Menu.ItemIcon
-                                icon={
-                                  profile.viewer?.mutedOnlyReposts
-                                    ? RepostIcon
-                                    : RepostStrikeIcon
-                                }
-                              />
-                            </Menu.Item>
-                          )}
-                          <Menu.Item
-                            testID="profileHeaderDropdownMuteBtn"
+                      onPress={
+                        isFollowing
+                          ? () => void onPressUnfollowAccount()
+                          : () => void onPressFollowAccount()
+                      }>
+                      <InlineMenu.ItemText>
+                        {isFollowing ? l`Unfollow account` : l`Follow account`}
+                      </InlineMenu.ItemText>
+                      <InlineMenu.ItemIcon
+                        icon={isFollowing ? UserMinusIcon : PlusIcon}
+                      />
+                    </InlineMenu.Item>
+                  )}
+                </>
+              )}
+              <InlineMenu.Item
+                testID="profileHeaderDropdownStarterPackAddRemoveBtn"
+                label={l`Add to Starter Packs`}
+                onPress={onPressAddToStarterPacks}>
+                <InlineMenu.ItemText>
+                  {l`Add to Starter Packs`}
+                </InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={StarterPackIcon} />
+              </InlineMenu.Item>
+              <InlineMenu.Item
+                testID="profileHeaderDropdownListAddRemoveBtn"
+                label={l`Add to lists`}
+                onPress={onPressAddRemoveLists}>
+                <InlineMenu.ItemText>{l`Add to lists`}</InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={ListIcon} />
+              </InlineMenu.Item>
+              {isSelf && canGoLive && (
+                <InlineMenu.Item
+                  testID="profileHeaderDropdownListAddRemoveBtn"
+                  label={
+                    status.isDisabled
+                      ? l`Go live (disabled)`
+                      : status.isActive
+                        ? l`Edit live status`
+                        : l`Go live`
+                  }
+                  onPress={() => {
+                    if (status.isDisabled) {
+                      goLiveDisabledDialogControl.open()
+                    } else {
+                      goLiveDialogControl.open()
+                    }
+                  }}>
+                  <InlineMenu.ItemText>
+                    {status.isDisabled
+                      ? l`Go live (disabled)`
+                      : status.isActive
+                        ? l`Edit live status`
+                        : l`Go live`}
+                  </InlineMenu.ItemText>
+                  <InlineMenu.ItemIcon icon={LiveIcon} />
+                </InlineMenu.Item>
+              )}
+              {verification.viewer.role === 'verifier' &&
+                !verification.profile.isViewer &&
+                (verification.viewer.hasIssuedVerification ? (
+                  <InlineMenu.Item
+                    testID="profileHeaderDropdownVerificationRemoveButton"
+                    label={l`Remove verification`}
+                    onPress={() => verificationRemovePromptControl.open()}>
+                    <InlineMenu.ItemText>
+                      {l`Remove verification`}
+                    </InlineMenu.ItemText>
+                    <InlineMenu.ItemIcon icon={CircleXIcon} />
+                  </InlineMenu.Item>
+                ) : (
+                  <InlineMenu.Item
+                    testID="profileHeaderDropdownVerificationCreateButton"
+                    label={l`Verify account`}
+                    onPress={() => verificationCreatePromptControl.open()}>
+                    <InlineMenu.ItemText>
+                      {l`Verify account`}
+                    </InlineMenu.ItemText>
+                    <InlineMenu.ItemIcon icon={CircleCheckIcon} />
+                  </InlineMenu.Item>
+                ))}
+              {!isSelf && (
+                <>
+                  {!profile.viewer?.blocking &&
+                    !profile.viewer?.mutedByList && (
+                      <>
+                        {!profile.viewer?.muted && (
+                          <InlineMenu.Item
+                            testID="profileHeaderDropdownMuteRepostsBtn"
                             label={
-                              profile.viewer?.muted
-                                ? l`Unmute account`
-                                : l`Mute account`
+                              profile.viewer?.mutedOnlyReposts
+                                ? l`Show reposts in feeds`
+                                : l`Hide reposts in feeds`
                             }
-                            onPress={() => void onPressMuteAccount()}>
-                            <Menu.ItemText>
-                              {profile.viewer?.muted ? (
-                                <Trans>Unmute account</Trans>
-                              ) : (
-                                <Trans>Mute account</Trans>
-                              )}
-                            </Menu.ItemText>
-                            <Menu.ItemIcon
+                            onPress={() => void onPressMuteReposts()}>
+                            <InlineMenu.ItemText>
+                              {profile.viewer?.mutedOnlyReposts
+                                ? l`Show reposts in feeds`
+                                : l`Hide reposts in feeds`}
+                            </InlineMenu.ItemText>
+                            <InlineMenu.ItemIcon
                               icon={
-                                profile.viewer?.muted ? UnmuteIcon : MuteIcon
+                                profile.viewer?.mutedOnlyReposts
+                                  ? RepostIcon
+                                  : RepostStrikeIcon
                               }
                             />
-                          </Menu.Item>
-                        </>
-                      )}
-                    {!profile.viewer?.blockingByList && (
-                      <Menu.Item
-                        testID="profileHeaderDropdownBlockBtn"
-                        label={
-                          profile.viewer?.blocking
-                            ? l`Unblock account`
-                            : l`Block account`
-                        }
-                        onPress={() => blockPromptControl.open()}>
-                        <Menu.ItemText>
-                          {profile.viewer?.blocking ? (
-                            <Trans>Unblock account</Trans>
-                          ) : (
-                            <Trans>Block account</Trans>
-                          )}
-                        </Menu.ItemText>
-                        <Menu.ItemIcon
-                          icon={
-                            profile.viewer?.blocking
-                              ? PersonCheckIcon
-                              : PersonXIcon
+                          </InlineMenu.Item>
+                        )}
+                        <InlineMenu.Item
+                          testID="profileHeaderDropdownMuteBtn"
+                          label={
+                            profile.viewer?.muted
+                              ? l`Unmute account`
+                              : l`Mute account`
                           }
-                        />
-                      </Menu.Item>
+                          onPress={() => void onPressMuteAccount()}>
+                          <InlineMenu.ItemText>
+                            {profile.viewer?.muted
+                              ? l`Unmute account`
+                              : l`Mute account`}
+                          </InlineMenu.ItemText>
+                          <InlineMenu.ItemIcon
+                            icon={profile.viewer?.muted ? UnmuteIcon : MuteIcon}
+                          />
+                        </InlineMenu.Item>
+                      </>
                     )}
-                    <Menu.Item
-                      testID="profileHeaderDropdownReportBtn"
-                      label={l`Report account`}
-                      onPress={onPressReportAccount}>
-                      <Menu.ItemText>
-                        <Trans>Report account</Trans>
-                      </Menu.ItemText>
-                      <Menu.ItemIcon icon={FlagIcon} />
-                    </Menu.Item>
-                    {reportableLinks.length > 0 && (
-                      <Menu.Item
-                        testID="profileHeaderDropdownReportLinkBtn"
-                        label={l`Report a link`}
-                        onPress={() => reportLinkDialogControl.open()}>
-                        <Menu.ItemText>
-                          <Trans>Report a link</Trans>
-                        </Menu.ItemText>
-                        <Menu.ItemIcon icon={FlagIcon} />
-                      </Menu.Item>
-                    )}
-                  </>
-                )}
-              </Menu.Group>
+                  {!profile.viewer?.blockingByList && (
+                    <InlineMenu.Item
+                      testID="profileHeaderDropdownBlockBtn"
+                      label={
+                        profile.viewer?.blocking
+                          ? l`Unblock account`
+                          : l`Block account`
+                      }
+                      onPress={() => blockPromptControl.open()}>
+                      <InlineMenu.ItemText>
+                        {profile.viewer?.blocking
+                          ? l`Unblock account`
+                          : l`Block account`}
+                      </InlineMenu.ItemText>
+                      <InlineMenu.ItemIcon
+                        icon={
+                          profile.viewer?.blocking
+                            ? PersonCheckIcon
+                            : PersonXIcon
+                        }
+                      />
+                    </InlineMenu.Item>
+                  )}
+                  <InlineMenu.Item
+                    testID="profileHeaderDropdownReportBtn"
+                    label={l`Report account`}
+                    onPress={onPressReportAccount}>
+                    <InlineMenu.ItemText>
+                      {l`Report account`}
+                    </InlineMenu.ItemText>
+                    <InlineMenu.ItemIcon icon={FlagIcon} />
+                  </InlineMenu.Item>
+                  {reportableLinks.length > 0 && (
+                    <InlineMenu.Item
+                      testID="profileHeaderDropdownReportLinkBtn"
+                      label={l`Report a link`}
+                      onPress={() => reportLinkDialogControl.open()}>
+                      <InlineMenu.ItemText>
+                        {l`Report a link`}
+                      </InlineMenu.ItemText>
+                      <InlineMenu.ItemIcon icon={FlagIcon} />
+                    </InlineMenu.Item>
+                  )}
+                </>
+              )}
             </>
           )}
           {devModeEnabled ? (
             <>
-              <Menu.Divider />
-              <Menu.Group>
-                <Menu.Item
-                  testID="profileHeaderDropdownShareATURIBtn"
-                  label={l`Copy at:// URI`}
-                  onPress={onPressShareATUri}>
-                  <Menu.ItemText>
-                    <Trans>Copy at:// URI</Trans>
-                  </Menu.ItemText>
-                  <Menu.ItemIcon icon={ClipboardIcon} />
-                </Menu.Item>
-                <Menu.Item
-                  testID="profileHeaderDropdownShareDIDBtn"
-                  label={l`Copy DID`}
-                  onPress={onPressShareDID}>
-                  <Menu.ItemText>
-                    <Trans>Copy DID</Trans>
-                  </Menu.ItemText>
-                  <Menu.ItemIcon icon={ClipboardIcon} />
-                </Menu.Item>
-              </Menu.Group>
+              <InlineMenu.Divider />
+              <InlineMenu.Item
+                testID="profileHeaderDropdownShareATURIBtn"
+                label={l`Copy at:// URI`}
+                onPress={onPressShareATUri}>
+                <InlineMenu.ItemText>{l`Copy at:// URI`}</InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={ClipboardIcon} />
+              </InlineMenu.Item>
+              <InlineMenu.Item
+                testID="profileHeaderDropdownShareDIDBtn"
+                label={l`Copy DID`}
+                onPress={onPressShareDID}>
+                <InlineMenu.ItemText>{l`Copy DID`}</InlineMenu.ItemText>
+                <InlineMenu.ItemIcon icon={ClipboardIcon} />
+              </InlineMenu.Item>
             </>
           ) : null}
-        </Menu.Outer>
-      </Menu.Root>
+        </InlineMenu.Outer>
+      </InlineMenu.Root>
       <StarterPackDialog
         control={addToStarterPacksDialogControl}
         targetDid={profile.did}

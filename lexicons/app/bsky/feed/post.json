@@ -51,6 +51,11 @@
             "ref": "#replyRef",
             "type": "ref"
           },
+          "topic": {
+            "ref": "#topic",
+            "type": "ref",
+            "description": "The author-selected topic of the post."
+          },
           "facets": {
             "type": "array",
             "items": {
@@ -82,6 +87,21 @@
         }
       },
       "description": "Record containing a Bluesky post."
+    },
+    "topic": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "maxLength": 1000,
+          "minLength": 1,
+          "description": "The author-selected display value of the topic.",
+          "maxGraphemes": 100
+        }
+      }
     },
     "entity": {
       "type": "object",

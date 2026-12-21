@@ -128,7 +128,7 @@ export const SetNewPasswordForm = ({
           accessibilityHint={l`Input new password`}
         />
       </View>
-      {error && <Admonition type="error">{error}</Admonition>}
+      {!!error && <Admonition type="error">{error}</Admonition>}
       <View style={[web([a.flex_row, a.align_center]), a.pt_lg]}>
         {IS_WEB && (
           <>

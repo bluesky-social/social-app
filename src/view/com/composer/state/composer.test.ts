@@ -26,6 +26,47 @@ function createState() {
 }
 
 describe('composerReducer', () => {
+  it('preselects the requested topic for the first post only', () => {
+    const topic = {value: 'Config2026'}
+    const state = createComposerState({
+      initText: undefined,
+      initTopic: topic,
+      initMention: undefined,
+      initImageUris: undefined,
+      initQuoteUri: undefined,
+      initInteractionSettings: undefined,
+    })
+
+    const next = composerReducer(state, {type: 'add_post'})
+    expect(next.thread.posts.map(post => post.topic)).toEqual([
+      topic,
+      undefined,
+    ])
+  })
+
+  it('keeps a topic on the post it was selected for and lets it be cleared', () => {
+    let state = composerReducer(createState(), {type: 'add_post'})
+    const first = state.thread.posts[0]
+    const topic = {value: 'Config2026'}
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId: first.id,
+      postAction: {type: 'update_topic', topic},
+    })
+
+    expect(state.thread.posts[0].topic).toEqual(topic)
+    expect(state.thread.posts[0].richtext).toBe(first.richtext)
+    expect(state.thread.posts[1].topic).toBeUndefined()
+
+    state = composerReducer(state, {
+      type: 'update_post',
+      postId: first.id,
+      postAction: {type: 'update_topic', topic: undefined},
+    })
+
+    expect(state.thread.posts[0].topic).toBeUndefined()
+  })
+
   describe('add_post', () => {
     it('selects the appended post and requests focus', () => {
       const state = createState()
@@ -70,7 +111,7 @@ describe('composerReducer', () => {
       })
     }
 
-    it('ignores embeds added while a poll is attached', () => {
+    it('adds a link card alongside a poll', () => {
       let state = updatePost(createState(), {type: 'poll_add'})
       state = updatePost(state, {
         type: 'embed_add_uri',
@@ -78,17 +119,76 @@ describe('composerReducer', () => {
       })
 
       expect(state.thread.posts[0].poll).toBeDefined()
-      expect(state.thread.posts[0].embed.link).toBeUndefined()
+      expect(state.thread.posts[0].embed.link?.uri).toBe('https://example.com')
     })
 
-    it('does not add a poll to a post with an embed', () => {
+    it('adds a poll to a post with a link card', () => {
       let state = updatePost(createState(), {
         type: 'embed_add_uri',
         uri: 'https://example.com',
       })
       state = updatePost(state, {type: 'poll_add'})
 
+      expect(state.thread.posts[0].poll).toBeDefined()
+      expect(state.thread.posts[0].embed.link).toBeDefined()
+    })
+
+    it('ignores a quote added while a poll is attached', () => {
+      let state = updatePost(createState(), {type: 'poll_add'})
+      state = updatePost(state, {
+        type: 'embed_add_uri',
+        uri: 'https://bsky.app/profile/bob.test/post/3kquote',
+      })
+
+      expect(state.thread.posts[0].poll).toBeDefined()
+      expect(state.thread.posts[0].embed.quote).toBeUndefined()
+    })
+
+    it.each([
+      'https://bsky.app/profile/bob.test/feed/hot',
+      'https://bsky.app/profile/bob.test/lists/3klist',
+      'https://bsky.app/starter-pack/bob.test/3kpack',
+      'https://bsky.app/start/bob.test/3kpack',
+      'https://go.bsky.app/AbCdEf',
+    ] as const)(
+      'ignores a record link added while a poll is attached: %s',
+      uri => {
+        let state = updatePost(createState(), {type: 'poll_add'})
+        state = updatePost(state, {type: 'embed_add_uri', uri})
+
+        expect(state.thread.posts[0].poll).toBeDefined()
+        expect(state.thread.posts[0].embed.link).toBeUndefined()
+      },
+    )
+
+    it('does not add a poll to a post with a feed card', () => {
+      let state = updatePost(createState(), {
+        type: 'embed_add_uri',
+        uri: 'https://bsky.app/profile/bob.test/feed/hot',
+      })
+      state = updatePost(state, {type: 'poll_add'})
+
       expect(state.thread.posts[0].poll).toBeUndefined()
+    })
+
+    it('does not add a poll to a post with a quote', () => {
+      let state = updatePost(createState(), {
+        type: 'embed_add_uri',
+        uri: 'https://bsky.app/profile/bob.test/post/3kquote',
+      })
+      state = updatePost(state, {type: 'poll_add'})
+
+      expect(state.thread.posts[0].poll).toBeUndefined()
+    })
+
+    it('starts with the default theme and keeps a chosen one', () => {
+      let state = updatePost(createState(), {type: 'poll_add'})
+      expect(state.thread.posts[0].poll?.theme).toBe('default')
+
+      state = updatePost(state, {type: 'poll_set_theme', theme: 'green'})
+      state = updatePost(state, {type: 'poll_add_option'})
+
+      expect(state.thread.posts[0].poll?.theme).toBe('green')
     })
   })
 })
