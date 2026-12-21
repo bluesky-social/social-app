@@ -549,6 +549,14 @@ function ExpandedPostDetails({
     widths.available > 0 &&
     widths.date + widths.reply > widths.available
 
+  /*
+   * Only at very large font sizes, where the views and edited labels don't fit
+   * side by side even on their own line. `widths.meta` keeps the single-line
+   * width measured before stacking, since the stacked width would flip this
+   * straight back.
+   */
+  const stackMeta = widths.available > 0 && widths.meta > widths.available
+
   function measure(part: keyof typeof widths, width: number) {
     setWidths(prev => (prev[part] === width ? prev : {...prev, [part]: width}))
   }
@@ -563,15 +571,23 @@ function ExpandedPostDetails({
             ? {width: '100%'}
             : {marginLeft: hasMeta && !wrapMeta ? a.gap_md.gap : 0},
         ]}>
+        {/*
+         * Not `flex_wrap`: Yoga sizes a content-sized wrapping row to exactly
+         * its children's width, then a sub-pixel rounding difference can push
+         * the last child onto a second line. Whether the row fits is already
+         * decided by `wrapMeta` above.
+         */}
         <View
-          onLayout={e => measure('meta', e.nativeEvent.layout.width)}
+          onLayout={
+            stackMeta
+              ? undefined
+              : e => measure('meta', e.nativeEvent.layout.width)
+          }
           style={[
-            a.flex_row,
-            a.flex_wrap,
-            a.align_center,
-            a.gap_md,
+            stackMeta
+              ? [a.gap_xs, {maxWidth: '100%'}]
+              : [a.flex_row, a.align_center, a.gap_md],
             a.self_start,
-            {maxWidth: '100%'},
           ]}>
           {showViewCount && <PostViewCount key={post.uri} post={post} />}
           {editedAt && <EditedLabel post={post} />}
