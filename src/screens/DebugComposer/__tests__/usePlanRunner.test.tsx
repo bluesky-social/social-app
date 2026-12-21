@@ -128,6 +128,23 @@ describe('usePlanRunner', () => {
     initialSession.store.destroy()
   })
 
+  test('a stale result stops retaining its snapshot', async () => {
+    const {result, initialSession} = setup()
+    await act(async () => {
+      await result.current.runPlan()
+    })
+    const captured = initialSession.store.getState()
+    expect(result.current.result?.snapshot).toBe(captured)
+    act(() => {
+      const postId = Object.keys(captured.posts)[0]
+      initialSession.store.actions.setPostText(postId, 'edited after plan')
+    })
+    expect(result.current.result?.snapshot).toBeUndefined()
+    expect(result.current.result?.summary).toBeDefined()
+    expect(result.current.isStale).toBe(true)
+    initialSession.store.destroy()
+  })
+
   test('changing the alt-text preflight marks the result stale', async () => {
     const plan = jest.fn<typeof planThread>(() => Promise.resolve(failedResult))
     const session = makeSession('session-1', 'hello world')

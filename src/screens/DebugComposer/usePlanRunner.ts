@@ -15,8 +15,12 @@ import {type ThreadState} from '#/features/composer/store/types'
 /** One completed planning attempt, bound to the session that produced it. */
 export type PlanRunnerResult = {
   sessionKey: string
-  /** The immutable snapshot the plan was computed from. */
-  snapshot: ThreadState
+  /**
+   * The immutable snapshot the plan was computed from, kept only until the
+   * store moves past it. Once the result is stale it is dropped, so a stale or
+   * failed result does not keep removed media (and its source bytes) alive.
+   */
+  snapshot: ThreadState | undefined
   summary: PlanSummary
   /** The exact successful plan, retained for a separate explicit write action. */
   plan: ThreadPlan | undefined
@@ -71,6 +75,12 @@ export function usePlanRunner({
     session.store.subscribe,
     session.store.getState,
   )
+
+  useEffect(() => {
+    if (result?.snapshot && result.snapshot !== currentState) {
+      setResult({...result, snapshot: undefined})
+    }
+  }, [result, currentState])
 
   async function runPlan({
     skipEmptyPostsConfirmed = false,

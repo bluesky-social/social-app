@@ -171,7 +171,18 @@ plan in memory only.
 - **Unmeasured memory risks:** image compression is capped at two at a time
   but has no timeout (a timeout would free the slot while native work
   continues), and video compression has no concurrency cap. Check a thread with
-  3–4 videos on Android and web before changing either.
+  3–4 videos on Android and web before changing either. On web, a video left in
+  a retryable failed state also keeps its compressed output (a full
+  `ArrayBuffer`) until it is retried, removed, or the session ends, with no
+  byte budget across posts. If that matters, budget idle web entries or skip
+  idle retention on web; retry then recompresses.
+- **Web media sources:** the caller owns the URIs it hands the store. Picker
+  `blob:` URLs are never revoked today (the legacy composer doesn't either),
+  and workers read them lazily, so production wiring must revoke each one only
+  after its last reader: upload done, item removed, or session destroyed. The
+  shared picker also turns web images into base64 data URIs for the legacy
+  composer, roughly a third larger than the bytes. The store accepts `blob:`
+  URLs, so the new composer can skip that conversion once it owns revocation.
 
 ## Where to make changes
 
