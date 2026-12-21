@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import {KeyboardAvoidingView} from 'react-native-keyboard-controller'
-import Animated, {FadeIn, LayoutAnimationConfig} from 'react-native-reanimated'
+import {LayoutAnimationConfig} from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
 import {DEFAULT_SERVICE} from '#/lib/constants'
@@ -13,7 +13,7 @@ import {ForgotPasswordForm} from '#/screens/Login/ForgotPasswordForm'
 import {LoginForm} from '#/screens/Login/LoginForm'
 import {PasswordUpdatedForm} from '#/screens/Login/PasswordUpdatedForm'
 import {SetNewPasswordForm} from '#/screens/Login/SetNewPasswordForm'
-import {atoms as a, native} from '#/alf'
+import {atoms as a} from '#/alf'
 import {ScreenTransition} from '#/components/ScreenTransition'
 import {useAnalytics} from '#/analytics'
 import {ChooseAccountForm} from './ChooseAccountForm'
@@ -215,33 +215,31 @@ export const Login = ({
 
   return (
     <AuthLayoutNavigationContext value={navigation}>
-      <Animated.View style={a.flex_1} entering={native(FadeIn.duration(90))}>
-        <KeyboardAvoidingView
-          testID="signIn"
-          behavior="padding"
-          style={a.flex_1}
-          automaticOffset>
-          <AuthLayout.Header.Outer>
-            <AuthLayout.Header.BackButton />
-            <AuthLayout.Header.Content />
-            <AuthLayout.Header.Slot />
-          </AuthLayout.Header.Outer>
-          <LoggedOutLayout
-            leadin=""
-            title={title}
-            description={description}
-            scrollable>
-            <LayoutAnimationConfig skipEntering>
-              <ScreenTransition
-                key={currentForm}
-                direction={screenTransitionDirection}
-                style={a.flex_1}>
-                {content}
-              </ScreenTransition>
-            </LayoutAnimationConfig>
-          </LoggedOutLayout>
-        </KeyboardAvoidingView>
-      </Animated.View>
+      <KeyboardAvoidingView
+        testID="signIn"
+        behavior="padding"
+        style={a.flex_1}
+        automaticOffset>
+        <AuthLayout.Header.Outer>
+          <AuthLayout.Header.BackButton />
+          <AuthLayout.Header.Content />
+          <AuthLayout.Header.Slot />
+        </AuthLayout.Header.Outer>
+        <LoggedOutLayout
+          leadin=""
+          title={title}
+          description={description}
+          scrollable>
+          <LayoutAnimationConfig skipEntering>
+            <ScreenTransition
+              key={currentForm}
+              direction={screenTransitionDirection}
+              style={a.flex_1}>
+              {content}
+            </ScreenTransition>
+          </LayoutAnimationConfig>
+        </LoggedOutLayout>
+      </KeyboardAvoidingView>
     </AuthLayoutNavigationContext>
   )
 }
