@@ -39,6 +39,7 @@ import {
   buildPostMediaItem,
   computePostMediaSelectionsRemaining,
   filterMediaInputs,
+  findMediaItem,
   getMediaItems,
   validDimensions,
 } from '#/components/ComposerV2/store/media'
@@ -200,15 +201,23 @@ export function createThreadStore({
   }) => `${target}:${postId}`
 
   /**
-   * Actions replace touched posts and mutate only this shallow working copy.
-   * Returning null preserves the current snapshot and skips notification.
+   * Publish the next snapshot. `fn` replaces the posts it touches in this
+   * shallow working copy and must be pure. Run effects such as cancelling
+   * uploads or link requests before calling this, never after: listeners run
+   * synchronously on publish, so a later cancel would let a re-entrant
+   * subscriber see or act on a request the new state no longer owns.
+   * Returning null keeps the current snapshot and skips notification.
+   * Returns whether a snapshot was published.
    */
-  function mutateState(fn: (s: types.ThreadState) => types.ThreadState | null) {
-    if (destroyed) return
+  function mutateState(
+    fn: (s: types.ThreadState) => types.ThreadState | null,
+  ): boolean {
+    if (destroyed) return false
     const next = fn({...state, posts: {...state.posts}})
-    if (next === null) return
+    if (next === null) return false
     state = next
     for (const listener of listeners) listener()
+    return true
   }
 
   function setPostText(postId: string, text: string) {
@@ -356,16 +365,16 @@ export function createThreadStore({
   }
 
   function removePost(postId: string) {
+    if (destroyed) return
+    const post = state.posts[postId]
+    if (!post || Object.keys(state.posts).length <= 1) return
+    for (const item of getMediaItems({media: post.attachments.media})) {
+      uploads.forget({mediaId: item.id, abandoned: 'removed'})
+    }
+    linkResolver.cancel({key: linkKey({postId, target: 'record'})})
+    linkResolver.cancel({key: linkKey({postId, target: 'media'})})
+    linkResolver.cancel({key: linkKey({postId, target: 'pending-link'})})
     mutateState(s => {
-      if (Object.keys(s.posts).length <= 1 || !(postId in s.posts)) return null
-      for (const item of getMediaItems({
-        media: s.posts[postId].attachments.media,
-      })) {
-        uploads.forget({mediaId: item.id, abandoned: 'removed'})
-      }
-      linkResolver.cancel({key: linkKey({postId, target: 'record'})})
-      linkResolver.cancel({key: linkKey({postId, target: 'media'})})
-      linkResolver.cancel({key: linkKey({postId, target: 'pending-link'})})
       delete s.posts[postId]
       s.isDirty = true
       return s
@@ -412,14 +421,15 @@ export function createThreadStore({
    * Self-labels stay while other media remains (see `withMedia`).
    */
   function removeMediaItem(postId: string, mediaId: string) {
+    if (destroyed) return
+    const post = state.posts[postId]
+    if (!post || !findMediaItem({post, mediaId})) return
+    const items = getMediaItems({media: post.attachments.media}).filter(
+      item => item.id !== mediaId,
+    )
+    uploads.forget({mediaId, abandoned: 'removed'})
     mutateState(s => {
-      const post = s.posts[postId]
-      if (!post) return null
-      const items = getMediaItems({media: post.attachments.media})
-      const next = items.filter(item => item.id !== mediaId)
-      if (next.length === items.length) return null
-      uploads.forget({mediaId, abandoned: 'removed'})
-      s.posts[postId] = withMediaItems({post, items: next})
+      s.posts[postId] = withMediaItems({post, items})
       s.isDirty = true
       return s
     })
@@ -427,13 +437,14 @@ export function createThreadStore({
 
   /** Clears a card or all selected media, cancelling its pending work. */
   function removeMediaAttachment(postId: string) {
+    if (destroyed) return
+    const post = state.posts[postId]
+    if (!post?.attachments.media) return
+    linkResolver.cancel({key: linkKey({postId, target: 'media'})})
+    for (const item of getMediaItems({media: post.attachments.media})) {
+      uploads.forget({mediaId: item.id, abandoned: 'removed'})
+    }
     mutateState(s => {
-      const post = s.posts[postId]
-      if (!post || !post.attachments.media) return null
-      linkResolver.cancel({key: linkKey({postId, target: 'media'})})
-      for (const item of getMediaItems({media: post.attachments.media})) {
-        uploads.forget({mediaId: item.id, abandoned: 'removed'})
-      }
       s.posts[postId] = withMedia({post, media: undefined})
       s.isDirty = true
       return s
@@ -478,10 +489,7 @@ export function createThreadStore({
     source: types.PostMediaImageSource | undefined,
   ): {supersededUri?: string} | undefined {
     if (destroyed) return undefined
-    const post = state.posts[postId]
-    if (!post) return undefined
-    const items = getMediaItems({media: post.attachments.media})
-    const item = items.find(m => m.id === mediaId)
+    const item = findMediaItem({post: state.posts[postId], mediaId})
     if (!item || item.kind !== 'image') return undefined
 
     /* Handing back the original's own URI is a reset, not a second edit. */
@@ -540,11 +548,7 @@ export function createThreadStore({
     captions: ReadonlyArray<types.VideoCaption>,
   ): {ok: true} | {ok: false; code: CaptionLanguageErrorCode} {
     if (destroyed) return {ok: true}
-    const post = state.posts[postId]
-    if (!post) return {ok: true}
-    const item = getMediaItems({media: post.attachments.media}).find(
-      m => m.id === mediaId,
-    )
+    const item = findMediaItem({post: state.posts[postId], mediaId})
     if (!item || item.kind !== 'video') return {ok: true}
     const nextCaptions = captions.map(caption => ({
       lang: caption.lang.trim(),
@@ -589,78 +593,21 @@ export function createThreadStore({
     dirty?: boolean
     update: (item: types.PostMediaItem) => types.PostMediaItem | null
   }): boolean {
-    let published = false
-    mutateState(s => {
+    return mutateState(s => {
       const post = s.posts[postId]
-      if (!post) return null
-      const items = getMediaItems({media: post.attachments.media})
-      const current = items.find(item => item.id === mediaId)
-      if (!current) return null
+      const current = findMediaItem({post, mediaId})
+      if (!post || !current) return null
       const next = update(current)
       if (!next) return null
       s.posts[postId] = withMediaItems({
         post,
-        items: items.map(item => (item.id === mediaId ? next : item)),
+        items: getMediaItems({media: post.attachments.media}).map(item =>
+          item.id === mediaId ? next : item,
+        ),
       })
       if (dirty) s.isDirty = true
-      published = true
       return s
     })
-    return published
-  }
-
-  /** Regroup only selected items; record identity is unaffected. */
-  function withMediaItems({
-    post,
-    items,
-  }: {
-    post: types.ThreadPost
-    items: types.PostMediaItem[]
-  }): types.ThreadPost {
-    const first = items[0]
-    if (!first) return withMedia({post, media: undefined})
-    switch (first.kind) {
-      case 'image':
-        return withMedia({
-          post,
-          media: {
-            state: 'resolved',
-            kind: 'images',
-            items: items.filter(item => item.kind === 'image'),
-          },
-        })
-      case 'video':
-      case 'gif':
-        return withMedia({
-          post,
-          media:
-            first.kind === 'video'
-              ? {state: 'resolved', kind: 'video', item: first}
-              : {state: 'resolved', kind: 'gif', item: first},
-        })
-    }
-  }
-
-  /**
-   * All media replacements recompute selection capacity together. Emptying
-   * the media slot also clears the post's self-labels, as the existing
-   * composer does: they describe media (or a link card), so they must not
-   * outlive it onto a text-only post.
-   */
-  function withMedia({
-    post,
-    media,
-  }: {
-    post: types.ThreadPost
-    media: types.MediaAttachment | undefined
-  }): types.ThreadPost {
-    const emptied = !media && !!post.attachments.media
-    return {
-      ...post,
-      ...(emptied && post.labels.length > 0 ? {labels: []} : {}),
-      attachments: {...post.attachments, media},
-      ...computePostMediaSelectionsRemaining({media}),
-    }
   }
 
   /**
@@ -670,10 +617,7 @@ export function createThreadStore({
    */
   function retryMediaUpload(postId: string, mediaId: string) {
     if (destroyed) return
-    const post = state.posts[postId]
-    if (!post) return
-    const items = getMediaItems({media: post.attachments.media})
-    const item = items.find(m => m.id === mediaId)
+    const item = findMediaItem({post: state.posts[postId], mediaId})
     if (!item || !isRetryableFailedUpload({item})) return
 
     if (isRetryableFailedFile({item})) {
@@ -714,12 +658,7 @@ export function createThreadStore({
     const retriedMediaIds: string[] = []
     for (const {postId, mediaId} of candidates) {
       if (destroyed) break
-      const post = state.posts[postId]
-      const item = post
-        ? getMediaItems({media: post.attachments.media}).find(
-            media => media.id === mediaId,
-          )
-        : undefined
+      const item = findMediaItem({post: state.posts[postId], mediaId})
       if (!item || !isRetryableFailedUpload({item})) continue
       retryMediaUpload(postId, mediaId)
       retriedMediaIds.push(mediaId)
@@ -737,12 +676,8 @@ export function createThreadStore({
     restartReason?: VideoRestartReason
   }) {
     if (destroyed) return
-    const post = state.posts[postId]
-    if (!post) return
     // Read live state: a subscriber may have edited, removed, or retried this item.
-    const item = getMediaItems({media: post.attachments.media}).find(
-      m => m.id === mediaId,
-    )
+    const item = findMediaItem({post: state.posts[postId], mediaId})
     if (!item || item.kind === 'gif' || item.upload.state !== 'pending') return
     uploads.start({postId, item, restartReason})
   }
@@ -976,11 +911,8 @@ export function createThreadStore({
     postId: string
     mediaId: string
   }) {
-    const post = state.posts[postId]
-    if (destroyed || !post) return undefined
-    const found = getMediaItems({media: post.attachments.media}).find(
-      item => item.id === mediaId,
-    )
+    if (destroyed) return undefined
+    const found = findMediaItem({post: state.posts[postId], mediaId})
     return found?.kind === 'gif' ? undefined : found
   }
 
@@ -1110,7 +1042,11 @@ export function createThreadStore({
     upload: Exclude<types.CaptionUpload, {state: 'uploading'}>
     diagnostic?: types.UploadDiagnostic
   }) {
-    let previous: types.CaptionUpload | undefined
+    const item = findUploadableItem({postId, mediaId})
+    const previous =
+      item?.kind === 'video'
+        ? findCaptionUpload({item, caption: upload})
+        : undefined
     const accepted = updateMediaItem({
       postId,
       mediaId,
@@ -1120,7 +1056,6 @@ export function createThreadStore({
           isCaptionUploadFor({upload, caption}),
         )
         if (!isCurrent) return null
-        previous = findCaptionUpload({item: current, caption: upload})
         return {
           ...current,
           captionUploads: [
@@ -1282,37 +1217,35 @@ export function createThreadStore({
 
     void request.result.then(result => {
       if (!result || destroyed) return
+      const post = state.posts[postId]
+      if (!post || !request.isCurrent() || post.pendingLinkUri !== uri) return
+      const {pendingLinkUri: _uri, ...withoutLink} = post
+      let next: types.ThreadPost = withoutLink
       let reportedFailure: Extract<LinkResolution, {ok: false}> | undefined
+      if (result.ok) {
+        const landed = resolvedLinkToAttachment({link: result.link})
+        if (canLand({attachment: post.attachments[landed.slot]})) {
+          next =
+            landed.slot === 'record'
+              ? withRecordAttachment({post: next, record: landed.attachment})
+              : withMedia({post: next, media: landed.attachment})
+        }
+      } else if (
+        result.code !== 'unknown' &&
+        canLand({attachment: post.attachments.record})
+      ) {
+        next = withRecordAttachment({
+          post: next,
+          record: {
+            state: 'failed',
+            uri,
+            code: result.code,
+            retryable: result.retryable,
+          },
+        })
+        reportedFailure = result
+      }
       mutateState(s => {
-        const post = s.posts[postId]
-        if (!post || !request.isCurrent() || post.pendingLinkUri !== uri) {
-          return null
-        }
-        const {pendingLinkUri: _uri, ...withoutLink} = post
-        let next: types.ThreadPost = withoutLink
-        if (result.ok) {
-          const landed = resolvedLinkToAttachment({link: result.link})
-          if (canLand({attachment: post.attachments[landed.slot]})) {
-            next =
-              landed.slot === 'record'
-                ? withRecordAttachment({post: next, record: landed.attachment})
-                : withMedia({post: next, media: landed.attachment})
-          }
-        } else if (
-          result.code !== 'unknown' &&
-          canLand({attachment: post.attachments.record})
-        ) {
-          next = withRecordAttachment({
-            post: next,
-            record: {
-              state: 'failed',
-              uri,
-              code: result.code,
-              retryable: result.retryable,
-            },
-          })
-          reportedFailure = result
-        }
         s.posts[postId] = next
         return s
       })
@@ -1380,15 +1313,13 @@ export function createThreadStore({
         code,
         retryable,
       }
-      let accepted = false
-      mutateState(s => {
+      const accepted = mutateState(s => {
         const post = s.posts[postId]
         if (!post || !isStillPending({post})) return null
         s.posts[postId] =
           target === 'record'
             ? withRecordAttachment({post, record: failed})
             : withMedia({post, media: failed})
-        accepted = true
         return s
       })
       if (!accepted) return
@@ -1496,29 +1427,15 @@ export function createThreadStore({
   }
 
   function removeRecordAttachment(postId: string) {
+    if (destroyed) return
+    const post = state.posts[postId]
+    if (!post?.attachments.record) return
+    linkResolver.cancel({key: linkKey({postId, target: 'record'})})
     mutateState(s => {
-      const post = s.posts[postId]
-      if (!post || !post.attachments.record) return null
-      linkResolver.cancel({key: linkKey({postId, target: 'record'})})
       s.posts[postId] = withRecordAttachment({post, record: undefined})
       s.isDirty = true
       return s
     })
-  }
-
-  /**
-   * Return a copy of the post with its record attachment slot (post, feed,
-   * list, or starter pack, in any resolution state) replaced, or cleared when
-   * `record` is undefined.
-   */
-  function withRecordAttachment({
-    post,
-    record,
-  }: {
-    post: types.ThreadPost
-    record: types.RecordAttachment | undefined
-  }): types.ThreadPost {
-    return {...post, attachments: {...post.attachments, record}}
   }
 
   /** Closing the composer; in-flight video uploads report abandonment. */
@@ -1649,6 +1566,75 @@ export function createThreadStore({
       }
     },
   }
+}
+
+/** Regroup only selected items; record identity is unaffected. */
+function withMediaItems({
+  post,
+  items,
+}: {
+  post: types.ThreadPost
+  items: types.PostMediaItem[]
+}): types.ThreadPost {
+  const first = items[0]
+  if (!first) return withMedia({post, media: undefined})
+  switch (first.kind) {
+    case 'image':
+      return withMedia({
+        post,
+        media: {
+          state: 'resolved',
+          kind: 'images',
+          items: items.filter(item => item.kind === 'image'),
+        },
+      })
+    case 'video':
+    case 'gif':
+      return withMedia({
+        post,
+        media:
+          first.kind === 'video'
+            ? {state: 'resolved', kind: 'video', item: first}
+            : {state: 'resolved', kind: 'gif', item: first},
+      })
+  }
+}
+
+/**
+ * All media replacements recompute selection capacity together. Emptying the
+ * media slot also clears the post's self-labels, as the existing composer
+ * does: they describe media (or a link card), so they must not outlive it onto
+ * a text-only post.
+ */
+function withMedia({
+  post,
+  media,
+}: {
+  post: types.ThreadPost
+  media: types.MediaAttachment | undefined
+}): types.ThreadPost {
+  const emptied = !media && !!post.attachments.media
+  return {
+    ...post,
+    ...(emptied && post.labels.length > 0 ? {labels: []} : {}),
+    attachments: {...post.attachments, media},
+    ...computePostMediaSelectionsRemaining({media}),
+  }
+}
+
+/**
+ * Return a copy of the post with its record attachment slot (post, feed, list,
+ * or starter pack, in any resolution state) replaced, or cleared when `record`
+ * is undefined.
+ */
+function withRecordAttachment({
+  post,
+  record,
+}: {
+  post: types.ThreadPost
+  record: types.RecordAttachment | undefined
+}): types.ThreadPost {
+  return {...post, attachments: {...post.attachments, record}}
 }
 
 /** The slot a resolved link belongs to, and its attachment there. */

@@ -5,6 +5,7 @@ import {
   type PostMediaImage,
   type PostMediaItem,
   type PostMediaVideo,
+  type ThreadPost,
 } from '#/components/ComposerV2/store/types'
 
 /** Authoring limit for images/gallery, separate from the legacy images lexicon cap. */
@@ -26,6 +27,19 @@ export function getMediaItems({
     default:
       return []
   }
+}
+
+/** The post's selected media item with this ID, if the post still has it. */
+export function findMediaItem({
+  post,
+  mediaId,
+}: {
+  post: ThreadPost | undefined
+  mediaId: string
+}): PostMediaItem | undefined {
+  return getMediaItems({media: post?.attachments.media}).find(
+    item => item.id === mediaId,
+  )
 }
 
 /**
