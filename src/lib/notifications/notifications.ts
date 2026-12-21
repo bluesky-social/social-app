@@ -38,6 +38,14 @@ const REGISTER_RETRY_DELAY_MS = 5e3
 let latestRegistration = 0
 
 /**
+ * Drops a pending network retry, e.g. on logout, where it would otherwise
+ * re-register the token after `unregisterPushToken` has run.
+ */
+function cancelPendingRetry() {
+  latestRegistration++
+}
+
+/**
  * @private
  * Registers the device's push notification token with the Bluesky server.
  */
@@ -278,6 +286,7 @@ export function useNotificationsRegistration() {
 
     return () => {
       stale = true
+      cancelPendingRetry()
       subscription.remove()
     }
   }, [did, client, isAgeRestricted])

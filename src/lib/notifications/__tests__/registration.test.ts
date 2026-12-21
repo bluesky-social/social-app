@@ -192,3 +192,17 @@ it('drops a pending retry once a newer registration starts', async () => {
     expect.objectContaining({ageRestricted: true}),
   ])
 })
+
+it('drops a pending retry on logout', async () => {
+  mockClient.call.mockRejectedValueOnce(new TypeError('Network request failed'))
+  const {rerender} = renderHook(() => useNotificationsRegistration())
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(200)
+  })
+
+  mockAccount = undefined
+  rerender({})
+  await flush()
+
+  expect(registered(mockClient)).toHaveLength(1)
+})
