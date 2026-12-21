@@ -58,3 +58,36 @@ it('keeps suggestions through debounce and loading, then shows the new results',
   rerender('')
   expect(values()).toEqual([])
 })
+
+it('marks ranked topics as trending only when they have recent posts', async () => {
+  const art = {value: 'Art', postCount: 10, postCountWindow: 2}
+  const history = {value: 'Art history', postCount: 15, postCountWindow: 0}
+  const news = {value: 'Art news', postCount: 5, postCountWindow: 1}
+  jest.mocked(useAppviewClient).mockReturnValue(
+    new Client(path => {
+      const prefix = new URL(path, 'https://example.com').searchParams.get('q')
+      return Promise.resolve(
+        Response.json({topics: prefix ? [art, history, news] : [art, history]}),
+      )
+    }),
+  )
+  const queryClient = new QueryClient({
+    defaultOptions: {queries: {retry: false, gcTime: Infinity}},
+  })
+  const {result} = renderHook(useTopicAutocomplete, {
+    initialProps: 'art',
+    wrapper: ({children}: PropsWithChildren) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    ),
+  })
+
+  await waitFor(() =>
+    expect(
+      result.current.map(({value, trending}) => [value, trending]),
+    ).toEqual([
+      ['Art', true],
+      ['Art history', false],
+      ['Art news', false],
+    ]),
+  )
+})

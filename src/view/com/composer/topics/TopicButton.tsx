@@ -151,7 +151,10 @@ function TopicPicker({
   const recentKeys = new Set(recentTopics.map(topicKey))
   const visibleTopics = q
     ? topics
-    : topics.filter(topic => !recentKeys.has(topicKey(topic.value)))
+    : topics.filter(
+        topic =>
+          topic.postCountWindow > 0 && !recentKeys.has(topicKey(topic.value)),
+      )
   const canCreate =
     !!q &&
     validLength &&

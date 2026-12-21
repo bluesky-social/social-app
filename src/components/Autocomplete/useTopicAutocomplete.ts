@@ -24,7 +24,11 @@ export function useTopicAutocomplete(query: string): AutocompleteTopic[] {
   )
   const topics = showTopics && !results.isError ? (results.data ?? []) : []
   const {data: activeTopics} = useSearchTopicsQuery('', topics.length > 0)
-  const activeKeys = new Set(activeTopics?.map(({value}) => topicKey(value)))
+  const trendingKeys = new Set(
+    activeTopics
+      ?.filter(topic => topic.postCountWindow > 0)
+      .map(({value}) => topicKey(value)),
+  )
 
   return topics.map(({value, postCount}, index) => {
     const key = topicKey(value)
@@ -33,7 +37,7 @@ export function useTopicAutocomplete(query: string): AutocompleteTopic[] {
       type: 'topic',
       value,
       postCount,
-      trending: activeKeys.has(key),
+      trending: trendingKeys.has(key),
       startsSection: index === 0,
       endsSection: index === topics.length - 1,
     }
