@@ -21,8 +21,11 @@ export function VideoTranscodeBackdrop({uri}: {uri: string}) {
   const {data: thumbnail} = useQuery({
     queryKey: [RQKEY, uri],
     queryFn: async ({signal}) => {
-      // It's blurred, so a small image is enough
-      const result = await generateVideoThumbnail(uri, {maxSize: 512})
+      /*
+       * expo-image on iOS ignores blurRadius for native image refs, so a tiny
+       * frame scaled up stands in for the blur there.
+       */
+      const result = await generateVideoThumbnail(uri, {maxSize: 32})
       if (signal.aborted) {
         result.release()
         throw new Error('Thumbnail generation canceled')
