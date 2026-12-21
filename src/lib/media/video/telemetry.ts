@@ -59,6 +59,12 @@ export type VideoTelemetry = {
   processingCompleted: () => void
   processingFailed: (e: unknown) => void
   captionsFailed: (e: unknown) => void
+  /**
+   * Ends the trace for a cancellation that is not the user giving up, such as
+   * a teardown, without an `abandoned` event. A later abort of the
+   * abandonment signal then reports nothing.
+   */
+  cancelled: () => void
   published: () => void
 }
 
@@ -319,6 +325,11 @@ export function createVideoTelemetry({
         jobId: jobId ?? '',
         errorClass: errorClass(e),
       })
+    },
+
+    cancelled() {
+      endTxn('cancelled')
+      detachAbort()
     },
 
     published() {

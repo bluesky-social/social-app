@@ -1,6 +1,34 @@
 import {type ImagePickerAsset} from 'expo-image-picker'
 import {describe, expect, jest, test} from '@jest/globals'
 
+/** Every span the telemetry starts, so tests can check how each ended. */
+const mockSpans: Array<{
+  name: string
+  attributes: Record<string, unknown>
+  ended: boolean
+}> = []
+jest.mock('#/logger/sentry/lib', () => ({
+  Sentry: {
+    startInactiveSpan: ({name}: {name: string}) => {
+      const span = {
+        name,
+        attributes: {} as Record<string, unknown>,
+        ended: false,
+      }
+      mockSpans.push(span)
+      return {
+        setAttribute: (key: string, value: unknown) => {
+          span.attributes[key] = value
+        },
+        end: () => {
+          span.ended = true
+        },
+      }
+    },
+    withActiveSpan: (_span: unknown, run: () => unknown) => run(),
+  },
+}))
+
 import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {type Metrics} from '#/analytics/metrics'
 
@@ -48,6 +76,34 @@ describe('createVideoTelemetry abandonment', () => {
     expect(metric.mock.calls.map(([event]) => event)).toEqual([
       'video:upload:picked',
       'video:upload:validationFailed',
+    ])
+  })
+})
+
+describe('createVideoTelemetry silent cancellation', () => {
+  test('ends the trace as cancelled without an abandoned event', () => {
+    mockSpans.length = 0
+    const metric = jest.fn()
+    const controller = new AbortController()
+    const telemetry = createVideoTelemetry({
+      asset,
+      signal: controller.signal,
+      metric,
+    })
+    telemetry.compressStarted()
+    telemetry.cancelled()
+    controller.abort('closed')
+
+    expect(metric.mock.calls.map(([event]) => event)).toEqual([
+      'video:upload:compressStarted',
+    ])
+    expect(mockSpans).toEqual([
+      expect.objectContaining({
+        name: 'video.upload',
+        attributes: {outcome: 'cancelled'},
+        ended: true,
+      }),
+      expect.objectContaining({name: 'video.compress', ended: true}),
     ])
   })
 })

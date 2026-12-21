@@ -359,7 +359,12 @@ reuse the production compressor and `uploadVideo()` (a wrapper around
 `uploadVideoMultipart()`), not the legacy component reducer. Worker phases are
 `validating`, `compressing`, `uploading`, and `processing`, as applicable; they
 are not all top-level upload states. The video attempt produces only the video
-blob.
+blob. Processing status polls take the attempt's abort signal and tolerate about
+four minutes of consecutive failures (a time budget, not a count) before the
+attempt fails with the last poll's error; any good poll resets the budget. A
+retry uploads again rather than resuming the job. An account upload limit
+(`video-upload-limit`, with the server's `detail`) is retryable right away and
+keeps the retained compression; any cooldown is the UI's call.
 
 **Captions** upload separately from the video, so editing them never cancels or
 restarts compression, upload, or processing. Editable captions are
@@ -390,7 +395,9 @@ embed's `aspectRatio` if either rounds to zero.
 Each attempt that compresses gets its own telemetry and `uploadId`, created
 after source preparation. A retry that reuses a retained compression result is
 a new attempt (`picked`, `restarted`) with no compression events. Cancelled
-work records no failure. Events the store adds:
+work records no failure. Abandonment ends the trace through its signal; a
+silent cancel (a teardown) ends it with `cancelled()`, which emits no event.
+Events the store adds:
 
 - `prepareFailed`: copying a restored Android video or reading source metadata
   failed. Carries the error class only, since messages can carry local paths.

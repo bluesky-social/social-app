@@ -22,7 +22,7 @@ jest.mock('#/lib/api/resolve', () => {
 
 import {type LinkResolvers} from '#/lib/api/resolve'
 import {AbortError} from '#/lib/async/cancelable'
-import {VideoTooLargeError} from '#/lib/media/video/errors'
+import {UploadLimitError, VideoTooLargeError} from '#/lib/media/video/errors'
 import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {type CompressedVideo} from '#/lib/media/video/types'
 import {type ThreadPlan} from '#/components/ComposerV2/planner'
@@ -297,6 +297,29 @@ describe('compression reuse after an upload failure', () => {
     const mediaId = h.addVideo()
     await flush()
     expect(h.video(mediaId).upload.state).toBe('failed')
+
+    h.retry(mediaId)
+    await flush()
+
+    expect(h.video(mediaId).upload.state).toBe('uploaded')
+    expect(h.compressVideo).toHaveBeenCalledTimes(1)
+    h.store.destroy()
+  })
+
+  test('an upload limit can be retried right away from the same output', async () => {
+    const uploadVideo = jest
+      .fn<VideoUploadDependencies['uploadVideo']>()
+      .mockRejectedValueOnce(new UploadLimitError('Come back tomorrow.'))
+      .mockResolvedValue(completedJob)
+    const h = makeStore({uploadVideo})
+    const mediaId = h.addVideo()
+    await flush()
+    expect(h.video(mediaId).upload).toMatchObject({
+      state: 'failed',
+      code: 'video-upload-limit',
+      retryable: true,
+      detail: 'Come back tomorrow.',
+    })
 
     h.retry(mediaId)
     await flush()

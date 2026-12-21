@@ -51,8 +51,8 @@ export type UploadTask = {
   /**
    * `abandoned` marks a user giving up on the media, which video telemetry
    * reports: `'removed'` for removing it or its post, `'closed'` for closing
-   * the composer. Other cancellations, such as a retry or teardown, are
-   * silent.
+   * the composer. Other cancellations, such as a teardown, are silent: they
+   * end the attempt's telemetry trace without an abandoned event.
    */
   cancel(options?: {abandoned?: VideoAbandonReason}): void
 }
@@ -228,6 +228,13 @@ export type CompressedVideoLease = {
 
 /** Delay between video processing status polls. */
 const VIDEO_JOB_POLL_INTERVAL_MS = 1500
+
+/**
+ * How long status polls may keep failing in a row before the attempt fails,
+ * close to the existing composer's 50 failed polls 5s apart. Measured in time,
+ * not failures, so it holds whatever the poll interval.
+ */
+const VIDEO_JOB_POLL_FAILURE_BUDGET_MS = 4 * 60_000
 
 type ImageOptions = UploadRuntime &
   ImageUploadDependencies & {
@@ -482,7 +489,14 @@ async function runVideoUpload({
     throwIfAborted({signal})
     attempt.reportStatus({status: {state: 'uploaded', blob}})
   } catch (error) {
-    if (signal.aborted) return
+    if (signal.aborted) {
+      /*
+       * Abandonment already ended the trace through its own signal; this
+       * ends it for a silent cancel. Either way it records no failure.
+       */
+      failure.telemetry?.cancelled()
+      return
+    }
     reportVideoFailure({
       stage: failure.stage,
       error,
@@ -632,7 +646,7 @@ async function compressVideoFresh({
     },
   })
   const {uri: outputUri} = video
-  if (isNativeEncodedOutput({video})) {
+  if (isNativeEncodedOutput({video, sourceUris: [source.uri, media.uri]})) {
     resources.releaseOutput = () =>
       releaseQuietly(() => releaseCompressedVideo({uri: outputUri}))
   }
@@ -849,10 +863,19 @@ function releaseQuietly(release: () => void | Promise<void>) {
  * A native compressor output that is a new file this worker owns: re-encoded
  * (no pass-through reason) and file-backed (no web `bytes`). Pass-through and
  * GIF results alias the source or its readable copy, and web output keeps its
- * `uri` as the original source.
+ * `uri` as the original source. An output at a source URI is never ours, even
+ * without a pass-through reason, so its cleanup can never delete the source.
  */
-function isNativeEncodedOutput({video}: {video: CompressedVideo}) {
-  return !video.passthroughReason && !video.bytes
+function isNativeEncodedOutput({
+  video,
+  sourceUris,
+}: {
+  video: CompressedVideo
+  sourceUris: string[]
+}) {
+  return (
+    !video.passthroughReason && !video.bytes && !sourceUris.includes(video.uri)
+  )
 }
 
 /** Source metadata without the `File`, for telemetry that outlives the attempt. */
@@ -1031,11 +1054,16 @@ async function pollVideoJob({
   attempt: VideoUploadAttempt
 }): Promise<BlobRef> {
   const client = createVideoServiceClient()
-  let failures = 0
+  /** When the current run of failed polls began; unset after a good poll. */
+  let failingSince: number | undefined
   while (true) {
     throwIfAborted({signal})
     try {
-      const response = await client.call(app.bsky.video.getJobStatus, {jobId})
+      const response = await client.call(
+        app.bsky.video.getJobStatus,
+        {jobId},
+        {signal},
+      )
       const status = response.jobStatus
       if (status.state === 'JOB_STATE_COMPLETED') {
         if (!status.blob)
@@ -1048,7 +1076,7 @@ async function pollVideoJob({
           status.failureCode,
         )
       }
-      failures = 0
+      failingSince = undefined
       attempt.reportStatus({
         status: {
           state: 'uploading',
@@ -1059,8 +1087,10 @@ async function pollVideoJob({
     } catch (error) {
       if (signal.aborted || isComposerCancellation({cause: error})) throw error
       if (error instanceof VideoJobError) throw error
-      failures += 1
-      if (failures >= 5) throw error
+      failingSince ??= Date.now()
+      if (Date.now() - failingSince >= VIDEO_JOB_POLL_FAILURE_BUDGET_MS) {
+        throw error
+      }
     }
     await sleep({ms: VIDEO_JOB_POLL_INTERVAL_MS, signal})
   }
@@ -1096,7 +1126,11 @@ export function classifyUploadError({
   if (error instanceof UploadLimitError) {
     return {
       code: 'video-upload-limit',
-      retryable: false,
+      /*
+       * The limit is temporary, so a retry is allowed right away and reuses
+       * the retained compression; any cooldown is the UI's call.
+       */
+      retryable: true,
       kind: 'operational',
       detail: error.message,
     }

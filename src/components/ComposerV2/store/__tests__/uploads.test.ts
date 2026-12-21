@@ -9,6 +9,7 @@ jest.mock('#/env', () =>
   }),
 )
 
+import {AbortError} from '#/lib/async/cancelable'
 import {VIDEO_MAX_SIZE} from '#/lib/constants'
 import {VideoTooLargeError} from '#/lib/media/video/errors'
 import {type CompressedVideo} from '#/lib/media/video/types'
@@ -18,6 +19,7 @@ import {
   fakeUploadAttempt,
   fakeVideoDependencies,
   flush,
+  noopVideoTelemetry,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {
   type PostMediaImage,
@@ -1178,6 +1180,7 @@ describe('real media workers', () => {
     expect(createVideoServiceClient.call).toHaveBeenCalledWith(
       app.bsky.video.getJobStatus,
       {jobId: 'job-1'},
+      {signal: expect.any(AbortSignal)},
     )
     const last = statuses.at(-1)
     expect(last).toMatchObject({state: 'uploaded'})
@@ -1229,6 +1232,172 @@ describe('real media workers', () => {
 
     expect(createVideoServiceClient).toHaveBeenCalled()
     expect(statuses.at(-1)).toEqual({state: 'uploaded', blob: blob('video')})
+  })
+
+  test('a silent cancel ends the attempt telemetry', async () => {
+    const telemetry = {...noopVideoTelemetry(), cancelled: jest.fn()}
+    const task = startVideoUpload({
+      media: video({captions: []}),
+      ...runtime,
+      ...fakeVideoDependencies({
+        createVideoTelemetry: () => telemetry,
+        getVideoMetadata: () =>
+          Promise.resolve({
+            uri: 'file:///source.mp4',
+            mimeType: 'video/mp4',
+            width: 1920,
+            height: 1080,
+            duration: 1000,
+          }),
+        compressVideo: () =>
+          Promise.resolve({
+            uri: 'file:///compressed.mp4',
+            size: 100,
+            mimeType: 'video/mp4',
+          }),
+        uploadVideo: ({signal}) =>
+          new Promise((_, reject) => {
+            signal.addEventListener('abort', () => reject(new AbortError()))
+          }),
+      }),
+      attempt: fakeUploadAttempt(),
+    })
+    await flush()
+    expect(telemetry.cancelled).not.toHaveBeenCalled()
+
+    task.cancel()
+    await flush()
+
+    expect(telemetry.cancelled).toHaveBeenCalledTimes(1)
+  })
+
+  describe('video job polling', () => {
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    /**
+     * Runs a video upload to its job poll, answering each poll with
+     * `poll(n)`. Sleeping between polls advances a fake clock, so the failure
+     * budget can be crossed without waiting.
+     */
+    function runPolls({poll}: {poll: (n: number) => Promise<unknown>}) {
+      let now = 0
+      jest.spyOn(Date, 'now').mockImplementation(() => now)
+      const statuses: UploadStatus[] = []
+      let polls = 0
+      const call = jest.fn(
+        (_method: unknown, _params: unknown, _options: {signal: AbortSignal}) =>
+          poll(++polls),
+      )
+      const task = startVideoUpload({
+        media: video({captions: []}),
+        ...runtime,
+        ...fakeVideoDependencies({
+          getVideoMetadata: () =>
+            Promise.resolve({
+              uri: 'file:///source.mp4',
+              mimeType: 'video/mp4',
+              width: 1920,
+              height: 1080,
+              duration: 1000,
+            }),
+          compressVideo: () =>
+            Promise.resolve({
+              uri: 'file:///compressed.mp4',
+              size: 100,
+              mimeType: 'video/mp4',
+            }),
+          uploadVideo: (() =>
+            Promise.resolve({
+              state: 'JOB_STATE_ENCODING',
+              jobId: 'job-1',
+            })) as never,
+          createVideoServiceClient: (() => ({call})) as never,
+          sleep: ({ms}) => {
+            now += ms
+            return Promise.resolve()
+          },
+        }),
+        attempt: recordingAttempt({statuses}),
+      })
+      return {task, statuses, call, elapsed: () => now}
+    }
+
+    const networkFailure = () =>
+      Promise.reject(new TypeError('Network request failed'))
+
+    test('keeps polling through failures shorter than the budget', async () => {
+      /* Two minutes of failures, far more than five in a row. */
+      const failedPolls = 80
+      const run = runPolls({
+        poll: n =>
+          n <= failedPolls
+            ? networkFailure()
+            : Promise.resolve({
+                jobStatus: {
+                  state: 'JOB_STATE_COMPLETED',
+                  jobId: 'job-1',
+                  blob: blob('video'),
+                },
+              }),
+      })
+      await flush()
+
+      expect(run.call).toHaveBeenCalledTimes(failedPolls + 1)
+      expect(run.statuses.at(-1)).toEqual({
+        state: 'uploaded',
+        blob: blob('video'),
+      })
+    })
+
+    test('fails once polls have kept failing for about four minutes', async () => {
+      const run = runPolls({poll: networkFailure})
+      await flush()
+
+      expect(run.statuses.at(-1)).toMatchObject({
+        state: 'failed',
+        code: 'network',
+        retryable: true,
+      })
+      expect(run.elapsed()).toBeGreaterThanOrEqual(4 * 60_000)
+      expect(run.elapsed()).toBeLessThan(4 * 60_000 + 5_000)
+    })
+
+    test('a successful poll restarts the failure budget', async () => {
+      /* Three minutes failing, one good poll, three more minutes failing. */
+      const run = runPolls({
+        poll: n =>
+          n === 121
+            ? Promise.resolve({
+                jobStatus: {state: 'JOB_STATE_ENCODING', jobId: 'job-1'},
+              })
+            : n === 242
+              ? Promise.resolve({
+                  jobStatus: {
+                    state: 'JOB_STATE_COMPLETED',
+                    jobId: 'job-1',
+                    blob: blob('video'),
+                  },
+                })
+              : networkFailure(),
+      })
+      await flush()
+
+      expect(run.statuses.at(-1)).toMatchObject({state: 'uploaded'})
+    })
+
+    test('cancelling aborts a poll in flight', async () => {
+      const run = runPolls({poll: () => new Promise(() => {})})
+      await flush()
+      expect(run.call).toHaveBeenCalledTimes(1)
+      const {signal} = run.call.mock.calls[0][2]
+      expect(signal.aborted).toBe(false)
+
+      run.task.cancel()
+
+      expect(signal.aborted).toBe(true)
+    })
   })
 })
 

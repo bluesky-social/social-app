@@ -62,6 +62,7 @@ export function noopVideoTelemetry(): VideoTelemetry {
     processingCompleted: noop,
     processingFailed: noop,
     captionsFailed: noop,
+    cancelled: noop,
     published: noop,
   }
 }
@@ -232,8 +233,9 @@ export function completedJobClient({
   blob: BlobRef
   jobId?: string
 }) {
-  const call = jest.fn((_method: unknown, _params: unknown) =>
-    Promise.resolve({jobStatus: {state: 'JOB_STATE_COMPLETED', jobId, blob}}),
+  const call = jest.fn(
+    (_method: unknown, _params: unknown, _options?: unknown) =>
+      Promise.resolve({jobStatus: {state: 'JOB_STATE_COMPLETED', jobId, blob}}),
   )
   const createClient = () => ({call})
   return Object.assign(createClient, {

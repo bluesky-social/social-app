@@ -63,12 +63,13 @@ describe('classifyUploadError', () => {
       {code: 'video-too-large', ...validation},
     ],
     [
-      'upload limit, carrying the shared message as detail',
+      'upload limit, retryable and carrying the shared message as detail',
       {error: new UploadLimitError('Try again tomorrow'), mediaKind: 'video'},
       {
         code: 'video-upload-limit',
         detail: 'Try again tomorrow',
         ...operational,
+        retryable: true,
       },
     ],
     [
@@ -122,6 +123,7 @@ describe('classifyUploadError', () => {
         code: 'video-upload-limit',
         detail: networkError.message,
         ...operational,
+        retryable: true,
       },
     ],
     [

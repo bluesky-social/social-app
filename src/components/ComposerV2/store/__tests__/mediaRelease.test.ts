@@ -592,6 +592,14 @@ describe('native encoded video outputs', () => {
       } as CompressedVideo,
     },
     {
+      name: 'an output at the source URI without a passthrough reason',
+      output: {
+        uri: source.uri,
+        size: 1024,
+        mimeType: 'video/mp4',
+      } as CompressedVideo,
+    },
+    {
       name: 'a GIF',
       output: {
         uri: 'file:///tmp/a.gif',
