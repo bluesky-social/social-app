@@ -113,8 +113,10 @@ export type DraftToInitialStateInput = AdapterOptions & {
  *
  * The reply parent becomes a moderation-free preview; no thread root is
  * fabricated and no reply is inferred from a quote. Gate defaults come from
- * `postInteractionSettings`. Callbacks such as `onPost`, logging context,
- * and auth checks stay with the shell caller.
+ * `postInteractionSettings`. An initial `topic` is kept in state whatever the
+ * topics gate; the planner's `includeTopics` decides whether it is written.
+ * Callbacks such as `onPost`, logging context, and auth checks stay with the
+ * shell caller.
  *
  * An `editPost` intent is rejected with `unsupported-edit`, so an edit never
  * silently becomes a new post. Editing lives in `#/features/editPost`; the
@@ -238,6 +240,7 @@ function normalizeComposerOpts({
     posts: [
       {
         text,
+        topic: opts.topic?.value,
         attachments: {
           record,
           media,
@@ -469,6 +472,7 @@ function draftPostToInitialState({
     text: post.text,
     langs: [...langs],
     labels: draftLabels({post}),
+    topic: post.topic?.value,
     attachments: {record: normalizedRecord, media},
     /* With both slots already filled nothing could land. */
     pendingLinkUri:

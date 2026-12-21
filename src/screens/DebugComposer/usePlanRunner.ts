@@ -105,6 +105,8 @@ export function usePlanRunner({
         preflight: {
           requireAltText: planRequireAltText,
           skipEmptyPostsConfirmed,
+          /* The tester always plans topics; production passes its feature gate. */
+          includeTopics: true,
         },
       })
       if (token !== requestRef.current) return

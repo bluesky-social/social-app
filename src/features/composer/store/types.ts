@@ -296,6 +296,12 @@ export type ThreadPost = {
   labels: string[]
   /** Explicit post tags; these are separate from rich-text hashtag facets. */
   tags: string[]
+  /**
+   * Display value of the author-selected topic. Planned into the record only
+   * when the caller includes topics, and not content on its own: a post with
+   * only a topic is empty.
+   */
+  topic?: string
   attachments: PostAttachments
   /**
    * The pending link: an ambiguous URL (a short link) still resolving. It
@@ -388,6 +394,8 @@ export type ThreadPostInitialState = {
   labels?: readonly string[]
   /** Explicit post tags; draft schemas currently cannot persist these. */
   tags?: readonly string[]
+  /** Display value of the author-selected topic. */
+  topic?: string
   attachments?: {
     record?: RecordAttachmentInput
     media?: MediaAttachmentInput

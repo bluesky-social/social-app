@@ -273,6 +273,7 @@ function PostMetaRow({postId, index}: {postId: string; index: number}) {
       </View>
 
       <TagsInput postId={postId} index={index} />
+      <TopicInput postId={postId} index={index} />
 
       <LanguageSelectDialog
         control={languageControl}
@@ -319,6 +320,32 @@ function TagsInput({postId, index}: {postId: string; index: number}) {
         }
         placeholder="Tags, comma separated"
         autoCapitalize="none"
+        autoCorrect={false}
+      />
+    </TextField.Root>
+  )
+}
+
+/**
+ * Free-text topic display value; production picks it with a topic search. An
+ * empty field clears the topic.
+ */
+function TopicInput({postId, index}: {postId: string; index: number}) {
+  const store = useThreadStore()
+  const post = useThreadPost(postId)
+  /* Uncontrolled, like the tags input. */
+  const [initialTopic] = useState(() => post?.topic ?? '')
+  if (!post) return null
+  return (
+    <TextField.Root>
+      <TextField.Input
+        label={`Topic for post ${index + 1}`}
+        testID={`debugComposer-post-${postId}-topic`}
+        defaultValue={initialTopic}
+        onChangeText={text =>
+          store.actions.setPostTopic(postId, text.trim() || undefined)
+        }
+        placeholder="Topic"
         autoCorrect={false}
       />
     </TextField.Root>

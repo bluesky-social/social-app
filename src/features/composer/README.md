@@ -58,7 +58,8 @@ There is one store per open composition. Posts have stable IDs, and their order
 is the insertion order of `state.posts`. Reordering changes that order, not the
 identity of posts, media, or their background work.
 
-Each post has plain text, languages, self-labels, explicit tags, and two slots:
+Each post has plain text, languages, self-labels, explicit tags, an optional
+topic, and two slots:
 
 | Slot                 | Contents                                                    |
 | -------------------- | ----------------------------------------------------------- |
@@ -133,7 +134,9 @@ store.destroy()
 `planThread({snapshot, dependencies, preflight, onError})` returns
 `{ok: true, input, posts, writes}` or `{ok: false, error}`. It plans one
 immutable snapshot, does not wait for pending uploads, and writes no records
-(it may upload card/GIF thumbnails). Plan again after edits.
+(it may upload card/GIF thumbnails). Plan again after edits. Topics are
+written only with `preflight.includeTopics`, which mirrors the topics feature
+gate.
 
 `writeThreadPlan({plan, pdsClient, onError})` checks the plan's repo against the
 signed-in account and sends it unchanged as one `applyWrites`:
@@ -145,15 +148,17 @@ signed-in account and sends it unchanged as one `applyWrites`:
 | `WriteRejectedError` (4xx except 408/499)       | Nothing was committed      | May retry the same plan                                  |
 | Anything else (transport, abort, 5xx, 408, 499) | May or may not have posted | Keep the exact plan, reconcile, `reportPublishUncertain` |
 
-The writer never retries. Production integration must own duplicate-submission
-protection, publish state, and reconciliation; the tester keeps the attempted
-plan in memory only.
+After a confirmed write it saves the plan's topics as the account's recent
+topics. The writer never retries. Production integration must own
+duplicate-submission protection, publish state, and reconciliation; the tester
+keeps the attempted plan in memory only.
 
 ## Open work
 
 - **Production UI:** not wired into the app's composer yet. Tag typeahead and
   external-card suggestions are not planned; the tester's tags are a plain
-  comma-separated input.
+  comma-separated input, and its topic is free text rather than a topic
+  search.
 - **Drafts:** restoring a draft into the store works (`draftToInitialState`);
   saving one does not.
 - **Temporary media purge:** `purgeTemporaryImageFiles` (`src/state/gallery.ts`,

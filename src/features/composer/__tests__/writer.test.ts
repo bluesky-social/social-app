@@ -4,10 +4,14 @@ jest.unmock('multiformats/cid')
 jest.unmock('multiformats/hashes/hasher')
 /* Avoid loading the UI module chain through the real link resolver. */
 jest.mock('#/lib/api/resolve')
+jest.mock('#/view/com/composer/topics/recentTopics', () => ({
+  rememberPublishedTopics: jest.fn(),
+}))
 
 import {TID} from '@atproto/common-web'
 import {Client, getMain, XrpcResponseError} from '@atproto/lex'
 
+import {rememberPublishedTopics} from '#/view/com/composer/topics/recentTopics'
 import {createTestStore} from '#/features/composer/__tests__/testUtils'
 import {type ComposerOnError} from '#/features/composer/errorReporting'
 import {planThread, type ThreadPlan} from '#/features/composer/planner'
@@ -18,6 +22,8 @@ import {
   writeThreadPlan,
 } from '#/features/composer/writer'
 import {com} from '#/lexicons'
+
+const rememberTopics = jest.mocked(rememberPublishedTopics)
 
 /** A genuine server response error, as the lex client throws for non-2xx. */
 function xrpcResponseError(status: number) {
@@ -35,7 +41,7 @@ function xrpcResponseError(status: number) {
 const DID = 'did:plc:composer-writer'
 const BLOB_CID = 'bafkreieq5jui4j25lacwomsqgjeswwl3y5zcdrresptwgmfylxo2depppq'
 
-async function makeFixture() {
+async function makeFixture({includeTopics = false} = {}) {
   const snapshot = buildThreadState({
     input: {
       threadgateAllowRules: [],
@@ -45,6 +51,7 @@ async function makeFixture() {
           text: 'first post',
           langs: ['en'],
           tags: ['explicit-first'],
+          topic: 'First topic',
           attachments: {
             record: {
               kind: 'post',
@@ -55,7 +62,12 @@ async function makeFixture() {
             },
           },
         },
-        {text: 'second post', langs: ['fr'], tags: ['explicit-second']},
+        {
+          text: 'second post',
+          langs: ['fr'],
+          tags: ['explicit-second'],
+          topic: 'Second topic',
+        },
       ],
     },
     defaultLanguages: [],
@@ -76,6 +88,7 @@ async function makeFixture() {
       __createRkey: (index, createdAt) =>
         TID.fromTime(createdAt.getTime() * 1000, index).toString(),
     },
+    preflight: {includeTopics},
   })
   if (!result.ok) {
     throw new Error(`Expected successful fixture plan: ${result.error.code}`)
@@ -378,5 +391,58 @@ describe('thin writer', () => {
     expect(call).toHaveBeenCalledTimes(1)
     expect(JSON.stringify(plan)).toBe(planBefore)
     expect(JSON.stringify(snapshot)).toBe(snapshotBefore)
+  })
+})
+
+describe('recent topics', () => {
+  test('remembers written topics after a confirmed write, last post first', async () => {
+    rememberTopics.mockClear()
+    const {plan} = await makeFixture({includeTopics: true})
+    const {pdsClient} = mockPdsClient(DID)
+
+    await writeThreadPlan({plan, pdsClient})
+
+    expect(rememberTopics).toHaveBeenCalledTimes(1)
+    expect(rememberTopics).toHaveBeenCalledWith(DID, [
+      'Second topic',
+      'First topic',
+    ])
+  })
+
+  test('saves nothing when the write fails', async () => {
+    rememberTopics.mockClear()
+    const {plan} = await makeFixture({includeTopics: true})
+    const {pdsClient} = mockPdsClient(DID, () =>
+      Promise.reject(xrpcResponseError(400)),
+    )
+
+    await expect(writeThreadPlan({plan, pdsClient})).rejects.toBeInstanceOf(
+      WriteRejectedError,
+    )
+    expect(rememberTopics).not.toHaveBeenCalled()
+  })
+
+  test('a failed save is reported without failing the publish', async () => {
+    const {plan} = await makeFixture({includeTopics: true})
+    const {pdsClient} = mockPdsClient(DID)
+    const cause = new Error('storage unavailable')
+    rememberTopics.mockImplementationOnce(() => {
+      throw cause
+    })
+    const onError = jest.fn<ComposerOnError>()
+
+    await expect(writeThreadPlan({plan, pdsClient, onError})).resolves.toEqual({
+      uris: plan.posts.map(post => post.uri),
+    })
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(onError).toHaveBeenCalledWith(
+      {
+        source: 'writer',
+        code: 'recent-topics-save-failed',
+        kind: 'unexpected',
+        recovery: 'none',
+      },
+      cause,
+    )
   })
 })

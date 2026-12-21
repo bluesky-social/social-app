@@ -301,6 +301,19 @@ export function createThreadStore({
     })
   }
 
+  /** Set the post's topic by display value; undefined or empty clears it. */
+  function setPostTopic(postId: string, topic: string | undefined) {
+    mutateState(s => {
+      const post = s.posts[postId]
+      const next = topic || undefined
+      if (!post || post.topic === next) return null
+      const {topic: _previous, ...rest} = post
+      s.posts[postId] = next ? {...rest, topic: next} : rest
+      s.isDirty = true
+      return s
+    })
+  }
+
   /** Copy nested rules so caller mutations cannot alter published snapshots. */
   function setThreadgateAllowRules(
     allow: readonly types.ThreadgateAllowRule[] | undefined,
@@ -1573,6 +1586,7 @@ export function createThreadStore({
       setPostLanguages,
       setPostLabels,
       setPostTags,
+      setPostTopic,
       setThreadgateAllowRules,
       setPostgateEmbeddingRules,
       addPost,

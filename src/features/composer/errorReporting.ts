@@ -36,6 +36,7 @@ export type ComposerErrorEvent = {
         | 'write-precondition-failed'
         | 'apply-writes-failed'
         | 'apply-writes-rejected'
+        | 'recent-topics-save-failed'
       /** Local post identities in the dispatched plan; never full records. */
       postIds?: readonly string[]
     }

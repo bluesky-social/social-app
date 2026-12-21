@@ -103,6 +103,7 @@ export function buildThreadPost({
     langs: [...(input.langs?.length ? input.langs : defaultLanguages)],
     labels: [...(input.labels ?? [])],
     tags: [...(input.tags ?? [])],
+    ...(input.topic ? {topic: input.topic} : {}),
     attachments: {
       record: !recordInput
         ? undefined

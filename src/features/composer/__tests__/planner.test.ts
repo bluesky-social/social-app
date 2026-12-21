@@ -939,6 +939,24 @@ describe('no-write planner', () => {
     expect(tagsOnly.posts[1].record.tags).toEqual(['keep-me'])
   })
 
+  test('writes topics only when included, and a topic alone is not content', async () => {
+    const state = snapshot({
+      posts: [{text: 'first', topic: 'Cats'}, {topic: 'Dropped'}],
+    })
+
+    const gated = await plan(state)
+    expect(gated.ok).toBe(true)
+    if (!gated.ok) return
+    expect(gated.posts).toHaveLength(1)
+    expect(gated.posts[0].record.topic).toBeUndefined()
+
+    const included = await plan(state, {}, {includeTopics: true})
+    expect(included.ok).toBe(true)
+    if (!included.ok) return
+    expect(included.posts).toHaveLength(1)
+    expect(included.posts[0].record.topic).toEqual({value: 'Cats'})
+  })
+
   test('keeps pending and failed attachments as errors, not droppable posts', async () => {
     const pending = snapshot({
       posts: [{text: 'first'}, {attachments: {media: imageInputs(1)}}],

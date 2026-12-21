@@ -69,6 +69,7 @@ describe('usePlanRunner', () => {
     expect(args.preflight).toEqual({
       requireAltText: true,
       skipEmptyPostsConfirmed: false,
+      includeTopics: true,
     })
     expect(result.current.result?.summary).toEqual({
       ok: false,
@@ -109,6 +110,7 @@ describe('usePlanRunner', () => {
     expect(plan.mock.calls[0][0].preflight).toEqual({
       requireAltText: true,
       skipEmptyPostsConfirmed: true,
+      includeTopics: true,
     })
     expect(result.current.result?.skipEmptyPostsConfirmed).toBe(true)
     initialSession.store.destroy()

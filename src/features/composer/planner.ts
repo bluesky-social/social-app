@@ -90,6 +90,11 @@ export type PlannerPreflight = {
    * non-trailing empty post returns a structured error.
    */
   skipEmptyPostsConfirmed?: boolean
+  /**
+   * Mirrors the topics feature gate. When false, each post's topic stays in
+   * the composition but is left out of its record.
+   */
+  includeTopics?: boolean
 }
 
 export type PlannerDependencies = {
@@ -183,8 +188,9 @@ class PlannerFailure extends Error {
  * posts are dropped, and non-trailing empty posts require the caller's
  * explicit confirmation before being skipped. A post is empty only when it
  * has no trimmed text, no attachments, and no explicit tags - a tags-only
- * post has content and is never silently discarded. Required alt text is a
- * caller preference passed through `preflight`, not a lexicon constraint.
+ * post has content and is never silently discarded. Required alt text and
+ * whether topics are written are caller policy passed through `preflight`, not
+ * lexicon constraints.
  *
  * Text goes through the shared `resolveRichText` (authoritative mention
  * facets, link shortening). A post over `MAX_GRAPHEME_LENGTH` graphemes after
@@ -217,7 +223,12 @@ export async function planThread({
       ? await resolveExternalReply({replyTo, dependencies})
       : undefined
 
-    const records = await buildPostRecords({entries, now, dependencies})
+    const records = await buildPostRecords({
+      entries,
+      now,
+      dependencies,
+      includeTopics: !!preflight?.includeTopics,
+    })
     const plannedPosts = await assignThreadRefs({
       records,
       did: dependencies.did,
@@ -327,10 +338,12 @@ async function buildPostRecords({
   entries,
   now,
   dependencies,
+  includeTopics,
 }: {
   entries: PlanEntry[]
   now: Date
   dependencies: PlannerDependencies
+  includeTopics: boolean
 }): Promise<PostRecord[]> {
   const records: PostRecord[] = []
   for (const [order, entry] of entries.entries()) {
@@ -375,6 +388,7 @@ async function buildPostRecords({
       ...(post.langs.length ? {langs: post.langs.slice(0, 3)} : {}),
       ...(labels ? {labels} : {}),
       ...(post.tags.length ? {tags: [...post.tags]} : {}),
+      ...(includeTopics && post.topic ? {topic: {value: post.topic}} : {}),
       ...(embed ? {embed} : {}),
     }
     records.push({postId, postIndex, record})
@@ -600,7 +614,8 @@ function preflightEntries({
  * A post is empty when it has no trimmed text, no attachments, and no explicit
  * tags: a post carrying only tags has content and must not be silently
  * discarded. The pending link is not content: planning ignores it, so a link
- * still resolving is simply not attached.
+ * still resolving is simply not attached. A topic is not content either,
+ * matching the existing composer.
  */
 function isEmptyThreadPost({post}: {post: ThreadPost}): boolean {
   return (

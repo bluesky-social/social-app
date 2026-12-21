@@ -1,6 +1,7 @@
 import {type Client} from '@atproto/lex'
 
 import {getErrorStatus} from '#/lib/xrpc-error'
+import {rememberPublishedTopics} from '#/view/com/composer/topics/recentTopics'
 import {
   type ComposerOnError,
   reportComposerError,
@@ -51,6 +52,10 @@ export class WriteRejectedError extends Error {
  * plan for reconciliation and do not blindly retry or create a new plan with
  * different record keys, and report it with `store.reportPublishUncertain`.
  * This function never retries writes.
+ *
+ * After a confirmed write, the topics the plan wrote are saved as the
+ * account's recent topics, like the existing composer. That save never fails
+ * the publish; a failure is reported as `recent-topics-save-failed`.
  */
 export async function writeThreadPlan({
   plan,
@@ -131,7 +136,39 @@ export async function writeThreadPlan({
     })
     throw cause
   }
+  rememberPlannedTopics({plan, onError})
   return {uris: plan.posts.map(post => post.uri)}
+}
+
+/**
+ * Topics are read from the written records, so a plan made without
+ * `includeTopics` saves none. Reversed so the last post's topic ranks first,
+ * matching the existing composer.
+ */
+function rememberPlannedTopics({
+  plan,
+  onError,
+}: {
+  plan: ThreadPlan
+  onError?: ComposerOnError
+}) {
+  const topics = plan.posts.flatMap(post =>
+    post.record.topic ? [post.record.topic.value] : [],
+  )
+  try {
+    rememberPublishedTopics(plan.input.repo, topics.reverse())
+  } catch (cause) {
+    reportComposerError({
+      onError,
+      event: {
+        source: 'writer',
+        code: 'recent-topics-save-failed',
+        kind: 'unexpected',
+        recovery: 'none',
+      },
+      cause,
+    })
+  }
 }
 
 /**

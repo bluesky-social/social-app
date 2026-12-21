@@ -1043,3 +1043,22 @@ describe('draftToInitialState', () => {
     draftStore.destroy()
   })
 })
+
+describe('topics', () => {
+  test('both adapters carry the initial topic display value', async () => {
+    const fromIntent = await composerOptsToInitialState({
+      composerOpts: {text: 'hi', topic: {value: 'Cats'}},
+    })
+    expect(fromIntent.posts?.[0].topic).toBe('Cats')
+
+    const fromDraft = await draftToInitialState({
+      draftId: 'draft-topic',
+      draft: {posts: [draftPost({topic: {value: 'Dogs'}}), draftPost()]},
+      loadedMedia: new Map(),
+    })
+    expect(fromDraft.posts?.map(post => post.topic)).toEqual([
+      'Dogs',
+      undefined,
+    ])
+  })
+})
