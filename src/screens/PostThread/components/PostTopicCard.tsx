@@ -3,8 +3,6 @@ import {plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react/macro'
 
 import {makeTopicLink} from '#/lib/routes/links'
-import {topicKey} from '#/lib/strings/topics'
-import {useTrendingTopicKeys} from '#/state/queries/search-topics'
 import {useRecentTopic} from '#/view/com/composer/topics/recentTopics'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, useTheme} from '#/alf'
@@ -13,10 +11,15 @@ import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/ic
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 
-export function PostTopicCard({topic}: {topic: string}) {
+export function PostTopicCard({
+  topic,
+  trending = false,
+}: {
+  topic: string
+  trending?: boolean
+}) {
   const t = useTheme()
   const {t: l, i18n} = useLingui()
-  const trending = useTrendingTopicKeys().has(topicKey(topic))
   const count = useRecentTopic(topic)?.postCount
   const countLabel =
     count === undefined

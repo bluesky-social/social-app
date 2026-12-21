@@ -59,13 +59,15 @@ it('keeps suggestions through debounce and loading, then shows the new results',
   expect(values()).toEqual([])
 })
 
-it('marks ranked topics as trending only when they have recent posts', async () => {
+it('shows topic suggestions without treating recent posts as trending', async () => {
+  const prefixes: (string | null)[] = []
   const art = {value: 'Art', postCount: 10, postCountWindow: 2}
   const history = {value: 'Art history', postCount: 15, postCountWindow: 0}
   const news = {value: 'Art news', postCount: 5, postCountWindow: 1}
   jest.mocked(useAppviewClient).mockReturnValue(
     new Client(path => {
       const prefix = new URL(path, 'https://example.com').searchParams.get('q')
+      prefixes.push(prefix)
       return Promise.resolve(
         Response.json({topics: prefix ? [art, history, news] : [art, history]}),
       )
@@ -85,9 +87,10 @@ it('marks ranked topics as trending only when they have recent posts', async () 
     expect(
       result.current.map(({value, trending}) => [value, trending]),
     ).toEqual([
-      ['Art', true],
+      ['Art', false],
       ['Art history', false],
       ['Art news', false],
     ]),
   )
+  expect(prefixes).toEqual(['art'])
 })

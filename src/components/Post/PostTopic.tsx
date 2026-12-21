@@ -4,19 +4,23 @@ import {useRoute} from '@react-navigation/native'
 
 import {makeTopicLink} from '#/lib/routes/links'
 import {topicKey} from '#/lib/strings/topics'
-import {useTrendingTopicKeys} from '#/state/queries/search-topics'
 import {atoms as a, useTheme} from '#/alf'
 import {ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon} from '#/components/icons/Arrow'
 import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
 import {InlineLinkText} from '#/components/Link'
 import {Text} from '#/components/Typography'
 
-export function PostTopic({value}: {value: string}) {
+export function PostTopic({
+  value,
+  trending = false,
+}: {
+  value: string
+  trending?: boolean
+}) {
   const t = useTheme()
   const {t: l} = useLingui()
   const route = useRoute()
   const key = topicKey(value)
-  const trending = useTrendingTopicKeys().has(key)
   const currentTopic =
     route.name === 'TopicFeed' && route.params && 'value' in route.params
       ? route.params.value

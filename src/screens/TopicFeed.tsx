@@ -10,13 +10,11 @@ import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {makeTopicLink} from '#/lib/routes/links'
 import {type CommonNavigatorParams} from '#/lib/routes/types'
 import {shareUrl} from '#/lib/sharing'
-import {topicKey} from '#/lib/strings/topics'
 import {useProfileQuery} from '#/state/queries/profile'
 import {
   searchPostsV2QueryKey,
   useSearchPostsV2Query,
 } from '#/state/queries/search-posts-v2'
-import {useTrendingTopicKeys} from '#/state/queries/search-topics'
 import {useSession} from '#/state/session'
 import {useRecentTopic} from '#/view/com/composer/topics/recentTopics'
 import {POST_AVATAR_INSET} from '#/view/com/post/Post'
@@ -76,7 +74,13 @@ export default function TopicFeedScreen({
   )
 }
 
-function TopicFeed({topic}: {topic: string}) {
+function TopicFeed({
+  topic,
+  trending = false,
+}: {
+  topic: string
+  trending?: boolean
+}) {
   const {t: l, i18n} = useLingui()
   const t = useTheme()
   const {currentAccount} = useSession()
@@ -87,7 +91,6 @@ function TopicFeed({topic}: {topic: string}) {
   const aboutControl = Dialog.useDialogControl()
   const results = useSearchPostsV2Query({query: '', topic, sort, enabled: true})
   const topicInfo = useRecentTopic(topic)
-  const trending = useTrendingTopicKeys().has(topicKey(topic))
   const totalCount = topicInfo?.postCount
   const recentCount = topicInfo?.postCountWindow
   const composeLabel = l`Post about ${topic}`
