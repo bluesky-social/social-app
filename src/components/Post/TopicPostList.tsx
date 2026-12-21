@@ -11,20 +11,16 @@ import {List} from '#/view/com/util/List'
 import {ListFooter, ListMaybePlaceholder} from '#/components/Lists'
 import {type app} from '#/lexicons'
 
-const renderItem = ({
-  item,
-}: ListRenderItemInfo<app.bsky.feed.defs.PostView>) => {
-  return <Post post={item} />
-}
-
 const keyExtractor = (item: app.bsky.feed.defs.PostView, index: number) => {
   return `${item.uri}-${index}`
 }
 
 export function TopicPostList({
   results,
+  hideTopic = false,
 }: {
   results: ReturnType<typeof useSearchPostsV2Query>
+  hideTopic?: boolean
 }) {
   const {t: l} = useLingui()
   const initialNumToRender = useInitialNumToRender()
@@ -46,6 +42,12 @@ export function TopicPostList({
   const posts = useMemo(() => {
     return data?.pages.flatMap(page => page.posts) || []
   }, [data])
+
+  const renderItem = ({
+    item,
+  }: ListRenderItemInfo<app.bsky.feed.defs.PostView>) => (
+    <Post post={item} hideTopic={hideTopic} />
+  )
 
   const onRefresh = useCallback(async () => {
     setIsPTR(true)

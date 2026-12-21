@@ -220,7 +220,7 @@ function TopicFeed({topic}: {topic: string}) {
         )}
       </Layout.Center>
       <View style={a.flex_1}>
-        <TopicPostList key={sort} results={results} />
+        <TopicPostList key={sort} results={results} hideTopic />
       </View>
       {currentAccount && (
         <FAB

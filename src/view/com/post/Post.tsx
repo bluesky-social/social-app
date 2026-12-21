@@ -46,12 +46,14 @@ export function Post({
   post,
   showReplyLine,
   hideTopBorder,
+  hideTopic = false,
   style,
   onBeforePress,
 }: {
   post: app.bsky.feed.defs.PostView
   showReplyLine?: boolean
   hideTopBorder?: boolean
+  hideTopic?: boolean
   style?: StyleProp<ViewStyle>
   onBeforePress?: () => void
 }) {
@@ -90,6 +92,7 @@ export function Post({
           moderation={moderation}
           showReplyLine={showReplyLine}
           hideTopBorder={hideTopBorder}
+          hideTopic={hideTopic}
           style={style}
           onBeforePress={onBeforePress}
         />
@@ -106,6 +109,7 @@ function PostInner({
   moderation,
   showReplyLine,
   hideTopBorder,
+  hideTopic,
   style,
   onBeforePress: outerOnBeforePress,
 }: {
@@ -115,6 +119,7 @@ function PostInner({
   moderation: ModerationDecision
   showReplyLine?: boolean
   hideTopBorder?: boolean
+  hideTopic: boolean
   style?: StyleProp<ViewStyle>
   onBeforePress?: () => void
 }) {
@@ -213,7 +218,7 @@ function PostInner({
               moderation={moderation}
               timestamp={post.indexedAt}
               editedAt={post.editedAt}
-              topic={record.topic?.value}
+              topic={hideTopic ? undefined : record.topic?.value}
               postHref={itemHref}
               postUri={post.uri}
             />
