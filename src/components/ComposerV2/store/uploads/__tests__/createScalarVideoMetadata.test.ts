@@ -18,17 +18,17 @@ jest.mock('#/lib/media/manip', () => ({
   safeDelete: (...args: unknown[]) => mockSafeDelete(...args),
 }))
 
-import {videoUploadDependencies} from '#/components/ComposerV2/store/uploadDependencies'
-import {createScalarVideoMetadata} from '#/components/ComposerV2/store/utils/createScalarVideoMetadata'
+import {createScalarVideoMetadata} from '#/components/ComposerV2/store/uploads/createScalarVideoMetadata'
+import {videoUploadDependencies} from '#/components/ComposerV2/store/uploads/dependencies'
 import {
   releaseCompressedImage,
   releaseCompressedVideo,
-} from '#/components/ComposerV2/store/utils/mediaRelease'
+} from '#/components/ComposerV2/store/uploads/mediaRelease'
 import {
   releaseCompressedImage as releaseCompressedImageWeb,
   releaseCompressedVideo as releaseCompressedVideoWeb,
   releaseVideoProbeUri as releaseVideoProbeUriWeb,
-} from '#/components/ComposerV2/store/utils/mediaRelease.web'
+} from '#/components/ComposerV2/store/uploads/mediaRelease.web'
 
 const probed: ImagePickerAsset = {
   uri: 'blob:helper-created',

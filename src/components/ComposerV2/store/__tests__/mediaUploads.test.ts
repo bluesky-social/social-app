@@ -5,24 +5,24 @@ import {type VideoTelemetry} from '#/lib/media/video/telemetry'
 import {type CompressedVideo} from '#/lib/media/video/types'
 import {type ThreadPlan} from '#/components/ComposerV2/planner'
 import {
-  createMediaUploads,
-  type MediaUploadUpdate,
-} from '#/components/ComposerV2/store/mediaUploads'
+  fakeAnalytics,
+  noopVideoTelemetry,
+  testUploadRuntime,
+} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {
   type PostMediaImage,
   type PostMediaVideo,
 } from '#/components/ComposerV2/store/types'
 import {
+  createMediaUploads,
+  type MediaUploadUpdate,
+} from '#/components/ComposerV2/store/uploads/service'
+import {
   type CaptionUploadAttempt,
   type ImageUploadAttempt,
   type UploadTask,
   type VideoUploadAttempt,
-} from '#/components/ComposerV2/store/uploads'
-import {
-  fakeAnalytics,
-  noopVideoTelemetry,
-  testUploadRuntime,
-} from './uploadTestUtils'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 type Started = {
   media: PostMediaImage | PostMediaVideo

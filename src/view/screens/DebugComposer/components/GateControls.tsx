@@ -3,13 +3,13 @@ import {View} from 'react-native'
 
 import {createPostgateRecord} from '#/state/queries/postgate/util'
 import {type ThreadgateAllowUISetting} from '#/state/queries/threadgate'
+import {threadgateSummary} from '#/view/screens/DebugComposer/copy'
 import {
   mergePostgateEmbeddingRules,
   mergeThreadgateAllowRules,
   splitPostgateEmbeddingRules,
   splitThreadgateAllowRules,
 } from '#/view/screens/DebugComposer/gateRules'
-import {threadgateSummary} from '#/view/screens/DebugComposer/messages'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import {useThreadState, useThreadStore} from '#/components/ComposerV2/hooks'

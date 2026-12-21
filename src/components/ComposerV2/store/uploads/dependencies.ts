@@ -13,19 +13,19 @@ import {createVideoTelemetry} from '#/lib/media/video/telemetry'
 import {uploadVideo as uploadVideoShared} from '#/lib/media/video/upload'
 import {createTokenlessVideoServiceClient} from '#/lib/media/video/util'
 import {getVideoMetadata} from '#/view/com/composer/videos/metadata'
-import {copyVideoToCache} from '#/components/ComposerV2/store/utils/copyVideoToCache'
-import {createConcurrencyLimit} from '#/components/ComposerV2/store/utils/createConcurrencyLimit'
-import {createScalarVideoMetadata} from '#/components/ComposerV2/store/utils/createScalarVideoMetadata'
+import {copyVideoToCache} from '#/components/ComposerV2/store/uploads/copyVideoToCache'
+import {createConcurrencyLimit} from '#/components/ComposerV2/store/uploads/createConcurrencyLimit'
+import {createScalarVideoMetadata} from '#/components/ComposerV2/store/uploads/createScalarVideoMetadata'
 import {
   releaseCompressedImage,
   releaseCompressedVideo,
   releaseVideoProbeUri,
-} from '#/components/ComposerV2/store/utils/mediaRelease'
+} from '#/components/ComposerV2/store/uploads/mediaRelease'
 import {
   type CaptionUploadDependencies,
   type ImageUploadDependencies,
   type VideoUploadDependencies,
-} from './uploads'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 /*
  * One module-level limiter, so the cap holds across posts, retries, and
@@ -40,7 +40,7 @@ const limitImageCompression = createConcurrencyLimit({
 })
 
 /*
- * Production implementations createThreadStore hands the upload workers.
+ * Production implementations the upload service hands the upload workers.
  * Tests never swap these here; they fake a worker's dependencies by calling
  * it directly or through `__uploadWorkers`.
  */

@@ -6,6 +6,7 @@ import {
   type VideoRestartReason,
 } from '#/lib/media/video/types'
 import {type ThreadPlan} from '#/components/ComposerV2/planner'
+import {isCaptionUploadFor} from '#/components/ComposerV2/store/captions'
 import {
   type CaptionUpload,
   type PostMediaImage,
@@ -18,11 +19,12 @@ import {
   type UploadStatus,
   type VideoCaption,
 } from '#/components/ComposerV2/store/types'
+import {createRetainedCompressionCache} from '#/components/ComposerV2/store/uploads/createRetainedCompressionCache'
 import {
   captionUploadDependencies,
   imageUploadDependencies,
   videoUploadDependencies,
-} from '#/components/ComposerV2/store/uploadDependencies'
+} from '#/components/ComposerV2/store/uploads/dependencies'
 import {
   startCaptionUpload,
   startImageUpload,
@@ -30,9 +32,7 @@ import {
   type UploadAttempt,
   type UploadTask,
   type UploadWorkerOverrides,
-} from '#/components/ComposerV2/store/uploads'
-import {isCaptionUploadFor} from '#/components/ComposerV2/store/utils/captionUploads'
-import {createRetainedCompressionCache} from '#/components/ComposerV2/store/utils/createRetainedCompressionCache'
+} from '#/components/ComposerV2/store/uploads/workers'
 import {type AnalyticsContextType} from '#/analytics'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'

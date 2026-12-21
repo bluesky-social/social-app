@@ -6,15 +6,7 @@ import {
   isBskyStartUrl,
   isShortLink,
 } from '#/lib/strings/url-helpers'
-
-export type AttachmentSlot = 'record' | 'media'
-
-/**
- * Where an added URL waits while it resolves: a known record URL reserves
- * the record slot, a known card URL the media slot, and an ambiguous URL the
- * post's internal link lane, which reserves neither.
- */
-export type UriTarget = AttachmentSlot | 'link'
+import {type UriTarget} from '#/components/ComposerV2/store/types'
 
 /**
  * Reserve a destination synchronously using the same record URL patterns as

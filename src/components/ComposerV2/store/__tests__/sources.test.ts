@@ -15,6 +15,11 @@ import {type LinkResolvers} from '#/lib/api/resolve'
 import {pastedMediaToInput} from '#/components/ComposerV2/adapters/pastedMedia'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  flush,
+  realUploadWorkers,
+  testUploadRuntime,
+} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {
   type AddMediaInput,
   type PostMediaItem,
   type ThreadStoreInitialState,
@@ -22,8 +27,7 @@ import {
 import {
   type ImageUploadDependencies,
   type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
-import {flush, realUploadWorkers, testUploadRuntime} from './uploadTestUtils'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 const resolvers = {} as LinkResolvers
 

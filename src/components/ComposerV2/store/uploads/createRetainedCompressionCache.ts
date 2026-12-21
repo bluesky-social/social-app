@@ -1,5 +1,5 @@
 import {type CompressedVideo} from '#/lib/media/video/types'
-import {type CompressedVideoLease} from '#/components/ComposerV2/store/uploads'
+import {type CompressedVideoLease} from '#/components/ComposerV2/store/uploads/workers'
 
 /**
  * A completed video compression result kept so a retry can skip compression.

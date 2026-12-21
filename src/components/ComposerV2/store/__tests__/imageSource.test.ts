@@ -9,6 +9,12 @@ import {type LinkResolvers} from '#/lib/api/resolve'
 import {type PickerImage} from '#/lib/media/picker.shared'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  flush,
+  manualUploadWorkers,
+  realUploadWorkers,
+  testUploadRuntime,
+} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {
   type PostMediaImage,
   type PostMediaImageInput,
   type ThreadStoreInitialState,
@@ -16,13 +22,7 @@ import {
 import {
   type ImageUploadDependencies,
   type UploadWorkerOverrides,
-} from '#/components/ComposerV2/store/uploads'
-import {
-  flush,
-  manualUploadWorkers,
-  realUploadWorkers,
-  testUploadRuntime,
-} from './uploadTestUtils'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 const resolvers = {} as LinkResolvers
 

@@ -82,7 +82,7 @@ redesigned layout or its status indicators.
 | Redacted structural summary and expandable structure view            | `PlanSection.tsx`, `summarizeThreadPlan.ts`     | `-plan-structure-toggle`, `-plan-structure`, `-plan-post-{index}-structure`            | unit, manual iOS |
 | Plan summary line with singular/plural counts                        | `PlanSection.tsx`                                   | `-plan-result`                                                                         | manual web       |
 | Full planned records as expandable, selectable JSON                  | `PlanSection.tsx`                                   | `-plan-records-toggle`, `-plan-records`                                                | unit             |
-| Static error hints per code, including `text-too-long`               | `PlanSection.tsx`, `messages.ts`                    | `-plan-error`                                                                          | unit             |
+| Static error hints per code, including `text-too-long`               | `PlanSection.tsx`, `copy.ts`                    | `-plan-error`                                                                          | unit             |
 | Stale marking after edits; cleared on reset, session, account change | `usePlanRunner.ts`                                  | `-plan-stale`                                                                          | unit             |
 | Empty-post confirmation re-plan                                      | `PlanSection.tsx`, `usePlanRunner.ts`               | `-plan-confirm-skip`                                                                   | unit             |
 | Required-alt-text toggle; a change marks the plan stale              | `DebugComposer.tsx`, `usePlanRunner.ts`             | none                                                                                   | unit             |
@@ -93,7 +93,7 @@ redesigned layout or its status indicators.
 | Control / feature                                        | File               | Test IDs                           | Coverage |
 | -------------------------------------------------------- | ------------------ | ---------------------------------- | -------- |
 | Redacted state summary                                   | `StateSummary.tsx` | `-summary-toggle`, `-summary-dump` | none     |
-| Gate summary and plan error hint copy                    | `messages.ts`      | none                               | none     |
+| Gate summary and plan error hint copy                    | `copy.ts`      | none                               | none     |
 
 ## Not covered
 

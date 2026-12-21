@@ -32,9 +32,9 @@ import {
   useThreadStore,
 } from '#/components/ComposerV2/hooks'
 import {type ThreadPlan} from '#/components/ComposerV2/planner'
-import {hasRetryableCaptionFailure} from '#/components/ComposerV2/store/utils/captionUploads'
-import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
-import {releaseGifThumbnail} from '#/components/ComposerV2/store/utils/mediaRelease'
+import {hasRetryableCaptionFailure} from '#/components/ComposerV2/store/captions'
+import {getMediaItems} from '#/components/ComposerV2/store/media'
+import {releaseGifThumbnail} from '#/components/ComposerV2/store/uploads/mediaRelease'
 import {
   WritePreconditionError,
   WriteRejectedError,

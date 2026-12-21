@@ -9,13 +9,16 @@ jest.mock('#/lib/api/resolve', () => {
 import {type LinkResolvers, type ResolvedLink} from '#/lib/api/resolve'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  manualUploadWorkers,
+  testUploadRuntime,
+} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {
   type AddMediaInput,
   type MediaAttachment,
   type PostMediaItem,
   type ThreadState,
   type ThreadStoreInitialState,
 } from '#/components/ComposerV2/store/types'
-import {manualUploadWorkers, testUploadRuntime} from './uploadTestUtils'
 
 const image = {
   kind: 'image' as const,

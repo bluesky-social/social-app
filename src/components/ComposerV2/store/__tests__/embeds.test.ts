@@ -19,17 +19,17 @@ import {
   type ResolvedLink,
   type resolveLink,
 } from '#/lib/api/resolve'
-import {type ComposerOnError} from '#/components/ComposerV2/errors'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   manualUploadWorkers,
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {classifyUriTarget} from '#/components/ComposerV2/store/classifyUriTarget'
 import {
   type AddMediaInput,
   type ThreadStoreInitialState,
 } from '#/components/ComposerV2/store/types'
-import {classifyUriTarget} from '#/components/ComposerV2/store/utils/classifyUriTarget'
 import {type Gif} from '#/features/gifPicker/types'
 import {type app} from '#/lexicons'
 

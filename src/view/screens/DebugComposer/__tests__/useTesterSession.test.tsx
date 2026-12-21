@@ -23,7 +23,7 @@ jest.mock('#/logger', () => ({
 import {type LinkResolvers} from '#/lib/api/resolve'
 import {useTesterSession} from '#/view/screens/DebugComposer/useTesterSession'
 import {composerOptsToInitialState} from '#/components/ComposerV2/adapters'
-import {type ComposerOnError} from '#/components/ComposerV2/errors'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 

@@ -37,6 +37,7 @@ import {
   realUploadWorkers,
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {
   type PostMediaImage,
   type PostMediaVideo,
@@ -45,8 +46,7 @@ import {
   type ImageUploadDependencies,
   startImageUpload,
   type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
-import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 /*
  * Release of resources the composer owns: compressed image outputs and native

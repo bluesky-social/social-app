@@ -19,12 +19,12 @@ import {
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
 import {type ThreadStoreInitialState} from '#/components/ComposerV2/store/types'
-import {abortableSleep} from '#/components/ComposerV2/store/uploadDependencies'
+import {abortableSleep} from '#/components/ComposerV2/store/uploads/dependencies'
 import {
   type ImageUploadDependencies,
   type UploadWorkerOverrides,
   type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 const resolvers = {} as LinkResolvers
 

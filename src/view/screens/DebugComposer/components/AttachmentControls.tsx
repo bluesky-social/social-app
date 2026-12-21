@@ -18,6 +18,10 @@ import {
   getUploadFailureMessage,
 } from '#/components/ComposerV2/messages'
 import {
+  captionLanguageError,
+  findCaptionUpload,
+} from '#/components/ComposerV2/store/captions'
+import {
   type CaptionUpload,
   type PostMediaGif,
   type PostMediaImage,
@@ -25,8 +29,6 @@ import {
   type PostMediaVideo,
   type UploadStatus,
 } from '#/components/ComposerV2/store/types'
-import {captionLanguageError} from '#/components/ComposerV2/store/utils/captionLanguageError'
-import {findCaptionUpload} from '#/components/ComposerV2/store/utils/captionUploads'
 import * as Dialog from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
 import {Loader} from '#/components/Loader'

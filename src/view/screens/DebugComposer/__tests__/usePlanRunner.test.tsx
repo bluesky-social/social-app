@@ -10,7 +10,7 @@ jest.mock('#/lib/api/resolve', () => {
 import {type LinkResolvers} from '#/lib/api/resolve'
 import {usePlanRunner} from '#/view/screens/DebugComposer/usePlanRunner'
 import {type TesterSession} from '#/view/screens/DebugComposer/useTesterSession'
-import {type ComposerOnError} from '#/components/ComposerV2/errors'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {
   type PlannerDependencies,
   planThread,

@@ -15,11 +15,11 @@ import {
   type PlannerDependencies,
   planThread,
 } from '#/components/ComposerV2/planner'
+import {buildThreadState} from '#/components/ComposerV2/store/initialState'
 import {
   type ThreadState,
   type ThreadStoreInitialState,
 } from '#/components/ComposerV2/store/types'
-import {buildThreadState} from '#/components/ComposerV2/store/utils/buildThreadState'
 
 function snapshot(initial: ThreadStoreInitialState): ThreadState {
   let id = 0

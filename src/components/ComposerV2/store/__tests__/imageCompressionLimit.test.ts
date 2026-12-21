@@ -9,13 +9,17 @@ import {type LinkResolvers} from '#/lib/api/resolve'
 import {type PickerImage} from '#/lib/media/picker.shared'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  flush,
+  realUploadWorkers,
+  testUploadRuntime,
+} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {getMediaItems} from '#/components/ComposerV2/store/media'
+import {
   type PostMediaImage,
   type ThreadStoreInitialState,
 } from '#/components/ComposerV2/store/types'
-import {type ImageUploadDependencies} from '#/components/ComposerV2/store/uploads'
-import {createConcurrencyLimit} from '#/components/ComposerV2/store/utils/createConcurrencyLimit'
-import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
-import {flush, realUploadWorkers, testUploadRuntime} from './uploadTestUtils'
+import {createConcurrencyLimit} from '#/components/ComposerV2/store/uploads/createConcurrencyLimit'
+import {type ImageUploadDependencies} from '#/components/ComposerV2/store/uploads/workers'
 
 const resolvers = {} as LinkResolvers
 

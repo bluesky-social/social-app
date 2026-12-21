@@ -8,7 +8,7 @@ jest.mock('#/lib/api/resolve', () => {
 })
 
 import {type LinkResolvers} from '#/lib/api/resolve'
-import {type ComposerOnError} from '#/components/ComposerV2/errors'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   completedJobClient,
@@ -16,12 +16,12 @@ import {
   realUploadWorkers,
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {getCaptionsReadiness} from '#/components/ComposerV2/store/captions'
 import {type VideoCaption} from '#/components/ComposerV2/store/types'
 import {
   type CaptionUploadDependencies,
   type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
-import {getCaptionsReadiness} from '#/components/ComposerV2/store/utils/captionUploads'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 const resolvers = {} as LinkResolvers
 

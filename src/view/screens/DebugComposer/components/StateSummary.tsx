@@ -4,9 +4,9 @@ import {ScrollView, View} from 'react-native'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import {useThreadState} from '#/components/ComposerV2/hooks'
+import {findCaptionUpload} from '#/components/ComposerV2/store/captions'
+import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {type ThreadState} from '#/components/ComposerV2/store/types'
-import {findCaptionUpload} from '#/components/ComposerV2/store/utils/captionUploads'
-import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
 import {Text} from '#/components/Typography'
 
 /**

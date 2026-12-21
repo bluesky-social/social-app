@@ -2,14 +2,14 @@ import {type ImagePickerAsset} from 'expo-image-picker'
 
 import {extractDataUriMime} from '#/lib/media/util'
 import {extToMime} from '#/lib/media/video/util'
-import {IS_WEB} from '#/env'
+import {validDimensions} from '#/components/ComposerV2/store/media'
 import {
   type PostMediaImage,
   type PostMediaVideo,
   type ResolvedSourceMetadata,
-} from './types'
-import {validDimensions} from './utils/validDimensions'
-import {ValidationError} from './validationError'
+} from '#/components/ComposerV2/store/types'
+import {ValidationError} from '#/components/ComposerV2/store/uploads/errors'
+import {IS_WEB} from '#/env'
 
 /*
  * Media source preparation for the upload workers. Known item metadata is used

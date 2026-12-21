@@ -8,7 +8,7 @@ import {
   VIDEO_MAX_DURATION_MS,
   VIDEO_MAX_SIZE,
 } from '#/lib/constants'
-import {UploadLimitError, VideoTooLargeError} from '#/lib/media/video/errors'
+import {VideoTooLargeError} from '#/lib/media/video/errors'
 import {errorClass, type VideoTelemetry} from '#/lib/media/video/telemetry'
 import {
   type CompressedVideo,
@@ -16,20 +16,9 @@ import {
   type VideoRestartReason,
   type VideoValidationFailure,
 } from '#/lib/media/video/types'
-import {isNetworkError, shouldRetryError} from '#/lib/strings/errors'
 import {type ComposerImage} from '#/state/gallery'
-import {
-  type ComposerErrorKind,
-  isComposerCancellation,
-} from '#/components/ComposerV2/errors'
-import {type AnalyticsContextType} from '#/analytics'
-import {IS_ANDROID, IS_WEB} from '#/env'
-import {app} from '#/lexicons'
-import {
-  type GetVideoMetadata,
-  prepareImageSource,
-  prepareVideoSource,
-} from './prepareMediaSource'
+import {isComposerCancellation} from '#/components/ComposerV2/errorReporting'
+import {validDimensions} from '#/components/ComposerV2/store/media'
 import {
   type PostMediaImage,
   type PostMediaVideo,
@@ -41,12 +30,23 @@ import {
   type UploadRuntime,
   type UploadStatus,
   type VideoCaption,
-} from './types'
-import {type createConcurrencyLimit} from './utils/createConcurrencyLimit'
-import {validDimensions} from './utils/validDimensions'
-import {ValidationError} from './validationError'
+} from '#/components/ComposerV2/store/types'
+import {type createConcurrencyLimit} from '#/components/ComposerV2/store/uploads/createConcurrencyLimit'
+import {
+  classifyUploadError,
+  ValidationError,
+  VideoJobError,
+} from '#/components/ComposerV2/store/uploads/errors'
+import {
+  type GetVideoMetadata,
+  prepareImageSource,
+  prepareVideoSource,
+} from '#/components/ComposerV2/store/uploads/prepareMediaSource'
+import {type AnalyticsContextType} from '#/analytics'
+import {IS_ANDROID, IS_WEB} from '#/env'
+import {app} from '#/lexicons'
 
-/** Runtime handle owned by the store, never published in ThreadState. */
+/** Runtime handle owned by the upload service; never in ThreadState. */
 export type UploadTask = {
   /**
    * `abandoned` marks a user giving up on the media, which video telemetry
@@ -65,8 +65,8 @@ export type UploadWorkerOverrides = {
 }
 
 /**
- * One upload attempt for one item. The store binds and guards these; calls
- * from a stale attempt are ignored.
+ * One upload attempt for one item. The upload service (`service.ts`) binds
+ * and guards these; calls from a stale attempt are ignored.
  */
 export type UploadAttempt = {
   /** Reports progress or completion; failures go through `reportFailure`. */
@@ -109,8 +109,8 @@ export type VideoUploadAttempt = UploadAttempt & {
    * Retains a completed, validated compression result for later attempts
    * and returns this attempt's lease on it. When `release` is given (the
    * output aliases a readable copy, or is a native encoded file), on success
-   * the store takes over calling it, once nothing reads the output. Returns
-   * undefined, taking nothing over, when the attempt is stale.
+   * the upload service takes over calling it, once nothing reads the output.
+   * Returns undefined, taking nothing over, when the attempt is stale.
    */
   retainCompressedVideo(args: {
     video: CompressedVideo
@@ -118,15 +118,15 @@ export type VideoUploadAttempt = UploadAttempt & {
   }): CompressedVideoLease | undefined
   /**
    * Called when the attempt creates its telemetry, and again with the blob
-   * once the video is processed. The store links restarts, caption failures,
-   * and publication to the latest instance.
+   * once the video is processed. The upload service links restarts, caption
+   * failures, and publication to the latest instance.
    */
   setVideoTelemetry(args: {telemetry: VideoTelemetry; blob?: BlobRef}): void
 }
 
 /**
- * One upload of one caption's exact contents. The store binds and guards
- * these; calls from a stale attempt are ignored.
+ * One upload of one caption's exact contents. The upload service binds and
+ * guards these; calls from a stale attempt are ignored.
  */
 export type CaptionUploadAttempt = {
   reportUploaded(args: {blob: BlobRef}): void
@@ -137,9 +137,10 @@ export type CaptionUploadAttempt = {
 }
 
 /*
- * Workers call these implementations directly. createThreadStore supplies the
- * production versions; tests pass fakes by calling a worker themselves or
- * through `__uploadWorkers`. A worker never chooses an implementation.
+ * Workers call these implementations directly. The upload service supplies
+ * the production versions from `dependencies.ts`; tests pass fakes by calling
+ * a worker themselves or through `__uploadWorkers`. A worker never chooses an
+ * implementation.
  */
 type UploadBlob = (typeof import('#/lib/api/upload-blob'))['uploadBlob']
 /** Reads dimensions from a native file URI or a web data/object URL. */
@@ -161,8 +162,7 @@ export type ImageUploadDependencies = {
    * Gates the memory-heavy phase: the dimension read and compression. A task
    * queued when its signal aborts never runs; a running one keeps its slot
    * until it settles, since neither step can be aborted. Upload runs outside
-   * it. Production shares one instance across stores; see
-   * `uploadDependencies.ts`.
+   * it. Production shares one instance across stores; see `dependencies.ts`.
    */
   limitImageCompression: ReturnType<typeof createConcurrencyLimit>
 }
@@ -184,11 +184,11 @@ export type VideoUploadDependencies = {
    * Android only: a readable copy of a restored draft video, owned by one
    * worker attempt. See `needsReadableCopy`.
    */
-  copyVideoToCache: (typeof import('./utils/copyVideoToCache'))['copyVideoToCache']
+  copyVideoToCache: (typeof import('#/components/ComposerV2/store/uploads/copyVideoToCache'))['copyVideoToCache']
   compressVideo: (typeof import('#/lib/media/video/compress'))['compressVideo']
   /**
    * The shared helper without its `i18n` argument; production binds the
-   * global instance in `uploadDependencies.ts`, so state stays free of copy.
+   * global instance in `dependencies.ts`, so state stays free of copy.
    */
   uploadVideo: (
     args: Omit<
@@ -214,9 +214,9 @@ export type CaptionUploadDependencies = {
 }
 
 /**
- * A reader's hold on a compression result the store retained for retries.
- * The store defers cleanup of the output until every lease is released, even
- * after the entry is retired.
+ * A reader's hold on a compression result the upload service retained for
+ * retries. The service defers cleanup of the output until every lease is
+ * released, even after the entry is retired.
  */
 export type CompressedVideoLease = {
   video: CompressedVideo
@@ -415,8 +415,8 @@ type VideoFailureContext = {
 }
 
 /**
- * What an attempt must clean up. Entries are cleared as the store takes them
- * over or they are released; see `releaseVideoResources`.
+ * What an attempt must clean up. Entries are cleared as the upload service
+ * takes them over or they are released; see `releaseVideoResources`.
  */
 type VideoResources = {
   /** The lease on the retained compression result; must not outlive its use. */
@@ -688,8 +688,8 @@ async function compressVideoFresh({
 }
 
 /**
- * Creates the attempt's telemetry and records it with the store, then reports
- * the pick and any restart.
+ * Creates the attempt's telemetry and records it with the upload service,
+ * then reports the pick and any restart.
  */
 function startVideoTelemetry({
   asset,
@@ -721,12 +721,12 @@ function startVideoTelemetry({
 
 /**
  * Retains a finished, validated result for later attempts, and hands the
- * store whatever it must clean up with the entry. A pass-through that returns
- * the readable copy's URI needs the copy for as long as the entry lives, so
- * the store takes over releasing it. Likewise the store deletes a native
- * encoded output with the entry, once its last reader is done. An encoded
- * output does not alias the copy, which this attempt still releases. Whatever
- * the store does not take over stays in `resources`.
+ * upload service whatever it must clean up with the entry. A pass-through that
+ * returns the readable copy's URI needs the copy for as long as the entry
+ * lives, so the service takes over releasing it. Likewise the service deletes a
+ * native encoded output with the entry, once its last reader is done. An
+ * encoded output does not alias the copy, which this attempt still releases.
+ * Whatever the service does not take over stays in `resources`.
  */
 function retainVideoResult({
   attempt,
@@ -1096,74 +1096,6 @@ async function pollVideoJob({
   }
 }
 
-/** The one classification of an upload failure: state, diagnostic, and copy all derive from it. */
-export type UploadFailureClassification = {
-  code: UploadFailureCode
-  retryable: boolean
-  kind: ComposerErrorKind
-  /** Server-supplied text the UI may show instead of its own copy. */
-  detail?: string
-}
-
-/**
- * Classifies a worker error once. Order matters: input validation, then the
- * shared limit errors, then a rejected video job, then transport failures,
- * then what is specific to the kind of media.
- */
-export function classifyUploadError({
-  error,
-  mediaKind,
-}: {
-  error: unknown
-  mediaKind: 'image' | 'video' | 'caption'
-}): UploadFailureClassification {
-  if (error instanceof ValidationError) {
-    return {code: error.code, retryable: false, kind: 'validation'}
-  }
-  if (error instanceof VideoTooLargeError) {
-    return {code: 'video-too-large', retryable: false, kind: 'validation'}
-  }
-  if (error instanceof UploadLimitError) {
-    return {
-      code: 'video-upload-limit',
-      /*
-       * The limit is temporary, so a retry is allowed right away and reuses
-       * the retained compression; any cooldown is the UI's call.
-       */
-      retryable: true,
-      kind: 'operational',
-      detail: error.message,
-    }
-  }
-  /*
-   * A rejected job is never retryable, even when the server's message happens
-   * to look like a network error.
-   */
-  if (
-    error instanceof VideoJobError &&
-    error.failureCode === 'validation_failure'
-  ) {
-    return {code: 'video-rejected', retryable: false, kind: 'operational'}
-  }
-  if (isNetworkError(error) || shouldRetryError(error)) {
-    return {code: 'network', retryable: true, kind: 'operational'}
-  }
-  if (mediaKind === 'image') {
-    return {code: 'image-failed', retryable: true, kind: 'unexpected'}
-  }
-  if (mediaKind === 'caption') {
-    return {code: 'caption-failed', retryable: true, kind: 'unexpected'}
-  }
-  if (error instanceof VideoJobError) {
-    return {
-      code: 'video-processing-failed',
-      retryable: true,
-      kind: 'operational',
-    }
-  }
-  return {code: 'video-failed', retryable: true, kind: 'unexpected'}
-}
-
 /** What a worker hands `attempt.reportFailure`, from one classification. */
 function failureReport({
   error,
@@ -1192,15 +1124,4 @@ function failureReport({
 
 function throwIfAborted({signal}: {signal: AbortSignal}) {
   if (signal.aborted) throw new AbortError()
-}
-
-/** The video service reported a failed or unusable job; exported for the classification test. */
-export class VideoJobError extends Error {
-  constructor(
-    public message: string,
-    public failureCode?: string,
-  ) {
-    super(message)
-    this.name = 'VideoJobError'
-  }
 }

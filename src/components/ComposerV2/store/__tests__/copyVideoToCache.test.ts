@@ -25,7 +25,7 @@ jest.mock('expo-file-system', () => ({
   }),
 }))
 
-import {copyVideoToCache} from '#/components/ComposerV2/store/utils/copyVideoToCache'
+import {copyVideoToCache} from '#/components/ComposerV2/store/uploads/copyVideoToCache'
 
 test('copies to a simple cache name and releases only the copy, once', async () => {
   const durable = 'file:///docs/bsky-draft-media/video%253Avideo%252Fmp4'

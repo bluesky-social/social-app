@@ -13,8 +13,12 @@ import {
   type ComposerOnError,
   isComposerCancellation,
   reportComposerError,
-} from '#/components/ComposerV2/errors'
-import {MAX_IMAGES_PER_POST} from '#/components/ComposerV2/store/const'
+} from '#/components/ComposerV2/errorReporting'
+import {classifyUriTarget} from '#/components/ComposerV2/store/classifyUriTarget'
+import {
+  MAX_IMAGES_PER_POST,
+  validDimensions,
+} from '#/components/ComposerV2/store/media'
 import {
   type MediaAttachmentInput,
   type PostMediaImageInput,
@@ -23,8 +27,6 @@ import {
   type ThreadReplyTarget,
   type ThreadStoreInitialState,
 } from '#/components/ComposerV2/store/types'
-import {classifyUriTarget} from '#/components/ComposerV2/store/utils/classifyUriTarget'
-import {validDimensions} from '#/components/ComposerV2/store/utils/validDimensions'
 import {type Gif} from '#/features/gifPicker/types'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'

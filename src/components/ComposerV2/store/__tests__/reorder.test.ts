@@ -16,7 +16,7 @@ import {
   type ThreadStoreInitialState,
   type UploadStatus,
 } from '#/components/ComposerV2/store/types'
-import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads'
+import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads/workers'
 
 const resolvers = {} as LinkResolvers
 const postUri = 'https://bsky.app/profile/example.com/post/abc'

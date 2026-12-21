@@ -1,6 +1,6 @@
 import {type ImagePickerAsset} from 'expo-image-picker'
 
-import {type GetVideoMetadata} from '#/components/ComposerV2/store/prepareMediaSource'
+import {type GetVideoMetadata} from '#/components/ComposerV2/store/uploads/prepareMediaSource'
 
 /**
  * Adapts the shared video metadata helper to the scalar-only dependency the

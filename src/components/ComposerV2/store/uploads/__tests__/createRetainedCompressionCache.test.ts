@@ -1,7 +1,7 @@
 import {describe, expect, jest, test} from '@jest/globals'
 
 import {type CompressedVideo} from '#/lib/media/video/types'
-import {createRetainedCompressionCache} from '#/components/ComposerV2/store/utils/createRetainedCompressionCache'
+import {createRetainedCompressionCache} from '#/components/ComposerV2/store/uploads/createRetainedCompressionCache'
 
 const video = {
   uri: 'file:///c.mp4',

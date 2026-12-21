@@ -10,6 +10,13 @@ import {type LinkResolvers, type resolveLink} from '#/lib/api/resolve'
 import {type PickerImage} from '#/lib/media/picker.shared'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  flush,
+  manualUploadWorkers,
+  realUploadWorkers,
+  reportAnyStatus,
+  testUploadRuntime,
+} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {
   type AddMediaInput,
   type PostMediaItem,
   type UploadStatus,
@@ -17,15 +24,8 @@ import {
 import {
   type ImageUploadDependencies,
   type UploadWorkerOverrides,
-} from '#/components/ComposerV2/store/uploads'
+} from '#/components/ComposerV2/store/uploads/workers'
 import {type Gif} from '#/features/gifPicker/types'
-import {
-  flush,
-  manualUploadWorkers,
-  realUploadWorkers,
-  reportAnyStatus,
-  testUploadRuntime,
-} from './uploadTestUtils'
 
 function makeIdGenerator() {
   let i = 0

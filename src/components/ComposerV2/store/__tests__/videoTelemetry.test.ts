@@ -28,12 +28,12 @@ import {
   realUploadWorkers,
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {type PostMediaVideo} from '#/components/ComposerV2/store/types'
 import {
   type CaptionUploadDependencies,
   type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
-import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 const resolvers = {} as LinkResolvers
 

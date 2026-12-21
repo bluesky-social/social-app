@@ -11,11 +11,11 @@ import {TID} from '@atproto/common-web'
 import {Client, getMain, XrpcResponseError} from '@atproto/lex'
 
 import {type LinkResolvers} from '#/lib/api/resolve'
-import {type ComposerOnError} from '#/components/ComposerV2/errors'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {planThread, type ThreadPlan} from '#/components/ComposerV2/planner'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
-import {buildThreadState} from '#/components/ComposerV2/store/utils/buildThreadState'
+import {buildThreadState} from '#/components/ComposerV2/store/initialState'
 import {
   WritePreconditionError,
   WriteRejectedError,

@@ -10,14 +10,14 @@ import {
   composerOptsToInitialState,
   draftToInitialState,
 } from '#/components/ComposerV2/adapters'
-import {type ComposerOnError} from '#/components/ComposerV2/errors'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {createThreadStore} from '#/components/ComposerV2/store'
-import {type app, type com} from '#/lexicons'
 import {
   flush,
   manualUploadWorkers,
   testUploadRuntime,
-} from '../../store/__tests__/uploadTestUtils'
+} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {type app, type com} from '#/lexicons'
 
 jest.mock('#/lib/media/manip', () => ({
   getImageDim: jest.fn(),

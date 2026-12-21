@@ -4,7 +4,7 @@ import {getErrorStatus} from '#/lib/xrpc-error'
 import {
   type ComposerOnError,
   reportComposerError,
-} from '#/components/ComposerV2/errors'
+} from '#/components/ComposerV2/errorReporting'
 import {type ThreadPlan} from '#/components/ComposerV2/planner'
 import {com} from '#/lexicons'
 

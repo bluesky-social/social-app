@@ -19,7 +19,7 @@ import {
   type UploadWorkerOverrides,
   type VideoUploadAttempt,
   type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
+} from '#/components/ComposerV2/store/uploads/workers'
 import {type AnalyticsContextType} from '#/analytics'
 
 /** Analytics whose metrics a test can inspect; nothing is sent. */

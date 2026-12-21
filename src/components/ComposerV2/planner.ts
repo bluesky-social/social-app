@@ -11,6 +11,7 @@ import {type RichText} from '@bsky/sdk/richtext'
 
 import {computeCid} from '#/lib/api/computeCid'
 import {type ResolvedLink} from '#/lib/api/resolve'
+import {resolveRichText} from '#/lib/api/resolveRichText'
 import {withCreator} from '#/lib/at-card'
 import {MAX_GRAPHEME_LENGTH} from '#/lib/constants'
 import {createGIFDescription} from '#/lib/gif-alt-text'
@@ -20,8 +21,13 @@ import {
   type ComposerOnError,
   isComposerCancellation,
   reportComposerError,
-} from '#/components/ComposerV2/errors'
-import {MAX_IMAGES_PER_POST} from '#/components/ComposerV2/store/const'
+} from '#/components/ComposerV2/errorReporting'
+import {getCaptionsReadiness} from '#/components/ComposerV2/store/captions'
+import {cloneSerializable} from '#/components/ComposerV2/store/initialState'
+import {
+  MAX_IMAGES_PER_POST,
+  validDimensions,
+} from '#/components/ComposerV2/store/media'
 import {
   type MediaAttachment,
   type MediaCardValue,
@@ -32,10 +38,6 @@ import {
   type ThreadReplyTarget,
   type ThreadState,
 } from '#/components/ComposerV2/store/types'
-import {cloneSerializable} from '#/components/ComposerV2/store/utils/buildThreadState'
-import {getCaptionsReadiness} from '#/components/ComposerV2/store/utils/captionUploads'
-import {validDimensions} from '#/components/ComposerV2/store/utils/validDimensions'
-import {resolveRichText} from '#/components/ComposerV2/utils/resolveRichText'
 import {type Gif} from '#/features/gifPicker/types'
 import {app, chat, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'

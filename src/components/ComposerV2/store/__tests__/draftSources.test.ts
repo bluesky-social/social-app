@@ -22,16 +22,16 @@ import {AbortError} from '#/lib/async/cancelable'
 import {draftToInitialState} from '#/components/ComposerV2/adapters'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
-  type ImageUploadDependencies,
-  type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
-import {type app} from '#/lexicons'
-import {
   completedJobClient,
   flush,
   realUploadWorkers,
   testUploadRuntime,
-} from './uploadTestUtils'
+} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {
+  type ImageUploadDependencies,
+  type VideoUploadDependencies,
+} from '#/components/ComposerV2/store/uploads/workers'
+import {type app} from '#/lexicons'
 
 /*
  * Restored draft media from the inbound adapter through the store into the real

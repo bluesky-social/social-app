@@ -34,7 +34,7 @@ import {
   startVideoUpload,
   type VideoUploadAttempt,
   type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
+} from '#/components/ComposerV2/store/uploads/workers'
 import {app} from '#/lexicons'
 
 const blob = (name: string) =>

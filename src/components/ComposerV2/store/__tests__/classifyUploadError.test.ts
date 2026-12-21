@@ -5,9 +5,9 @@ import {UploadLimitError, VideoTooLargeError} from '#/lib/media/video/errors'
 import {
   classifyUploadError,
   type UploadFailureClassification,
+  ValidationError,
   VideoJobError,
-} from '#/components/ComposerV2/store/uploads'
-import {ValidationError} from '#/components/ComposerV2/store/validationError'
+} from '#/components/ComposerV2/store/uploads/errors'
 
 const networkError = new TypeError('Network request failed')
 const retryableXrpcError = Object.assign(Object.create(XrpcError.prototype), {

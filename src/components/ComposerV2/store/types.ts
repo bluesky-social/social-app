@@ -1,7 +1,7 @@
 import {type BlobRef, type Client} from '@atproto/lex'
 
 import {type ResolvedLink} from '#/lib/api/resolve'
-import {type ComposerErrorKind} from '#/components/ComposerV2/errors'
+import {type ComposerErrorKind} from '#/components/ComposerV2/errorReporting'
 import {type LinkResolutionFailureCode} from '#/components/ComposerV2/store/linkResolver'
 import {type Gif} from '#/features/gifPicker/types'
 import {type app, type com} from '#/lexicons'
@@ -203,6 +203,16 @@ export type PostMediaGif = {
 
 /** Individually editable media items with stable upload ownership. */
 export type PostMediaItem = PostMediaImage | PostMediaVideo | PostMediaGif
+
+/** A post's two attachment slots. */
+export type AttachmentSlot = 'record' | 'media'
+
+/**
+ * Where an added URL waits while it resolves: a known record URL reserves
+ * the record slot, a known card URL the media slot, and an ambiguous URL the
+ * post's internal link lane, which reserves neither.
+ */
+export type UriTarget = AttachmentSlot | 'link'
 
 /** Pending and failed URI candidates reserve their target attachment slot. */
 export type AttachmentResolution =

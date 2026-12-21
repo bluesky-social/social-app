@@ -10,7 +10,7 @@ import {
   type LinkResolvers,
   type ResolvedLink,
 } from '#/lib/api/resolve'
-import {type ComposerOnError} from '#/components/ComposerV2/errors'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   flush,
@@ -19,12 +19,12 @@ import {
   reportAnyStatus,
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {type ThreadStoreInitialState} from '#/components/ComposerV2/store/types'
 import {
   type ImageUploadDependencies,
   type UploadWorkerOverrides,
-} from '#/components/ComposerV2/store/uploads'
-import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 const image = {
   kind: 'image' as const,

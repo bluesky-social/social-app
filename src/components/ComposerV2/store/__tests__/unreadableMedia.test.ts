@@ -6,11 +6,15 @@ jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
 import {type LinkResolvers} from '#/lib/api/resolve'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
+  flush,
+  realUploadWorkers,
+  testUploadRuntime,
+} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {getMediaItems} from '#/components/ComposerV2/store/media'
+import {
   type ImageUploadDependencies,
   type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
-import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
-import {flush, realUploadWorkers, testUploadRuntime} from './uploadTestUtils'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 /*
  * A source whose dimension read rejects can never upload, so it fails as

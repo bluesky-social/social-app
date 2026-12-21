@@ -5,8 +5,10 @@ import {act, renderHook} from '@testing-library/react-native'
 jest.mock('#/lib/api/resolve', () => ({resolveLink: jest.fn()}))
 
 import {type LinkResolvers} from '#/lib/api/resolve'
-import {ThreadStoreProvider} from '#/components/ComposerV2/hooks/ThreadStoreContext'
-import {useThreadPostRichText} from '#/components/ComposerV2/hooks/useThreadPostRichText'
+import {
+  ThreadStoreProvider,
+  useThreadPostRichText,
+} from '#/components/ComposerV2/hooks'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {
   manualUploadWorkers,

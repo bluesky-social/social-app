@@ -14,7 +14,21 @@ import {
   type ComposerOnError,
   isComposerCancellation,
   reportComposerError,
-} from '#/components/ComposerV2/errors'
+} from '#/components/ComposerV2/errorReporting'
+import {
+  type CaptionLanguageError,
+  captionLanguageError,
+  findCaptionUpload,
+  hasRetryableCaptionFailure,
+  isCaptionUploadFor,
+} from '#/components/ComposerV2/store/captions'
+import {classifyUriTarget} from '#/components/ComposerV2/store/classifyUriTarget'
+import {
+  buildRecordAttachment,
+  buildThreadPost,
+  buildThreadState,
+  cloneSerializable,
+} from '#/components/ComposerV2/store/initialState'
 import {
   createLinkResolver,
   type LinkRequest,
@@ -22,36 +36,18 @@ import {
   type LinkResolutionFailureCode,
 } from '#/components/ComposerV2/store/linkResolver'
 import {
+  buildPostMediaItem,
+  computePostMediaSelectionsRemaining,
+  filterMediaInputs,
+  getMediaItems,
+  validDimensions,
+} from '#/components/ComposerV2/store/media'
+import type * as types from '#/components/ComposerV2/store/types'
+import {
   createMediaUploads,
   type MediaUploadUpdate,
-} from '#/components/ComposerV2/store/mediaUploads'
-import type * as types from '#/components/ComposerV2/store/types'
-import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads'
-import {buildPostMediaItem} from '#/components/ComposerV2/store/utils/buildPostMediaItem'
-import {buildRecordAttachment} from '#/components/ComposerV2/store/utils/buildRecordAttachment'
-import {buildThreadPost} from '#/components/ComposerV2/store/utils/buildThreadPost'
-import {
-  buildThreadState,
-  cloneSerializable,
-} from '#/components/ComposerV2/store/utils/buildThreadState'
-import {
-  type CaptionLanguageError,
-  captionLanguageError,
-} from '#/components/ComposerV2/store/utils/captionLanguageError'
-import {
-  findCaptionUpload,
-  hasRetryableCaptionFailure,
-  isCaptionUploadFor,
-} from '#/components/ComposerV2/store/utils/captionUploads'
-import {
-  type AttachmentSlot,
-  classifyUriTarget,
-  type UriTarget,
-} from '#/components/ComposerV2/store/utils/classifyUriTarget'
-import {computePostMediaSelectionsRemaining} from '#/components/ComposerV2/store/utils/computePostMediaSelectionsRemaining'
-import {filterMediaInputs} from '#/components/ComposerV2/store/utils/filterMediaInputs'
-import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
-import {validDimensions} from '#/components/ComposerV2/store/utils/validDimensions'
+} from '#/components/ComposerV2/store/uploads/service'
+import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads/workers'
 import {type AnalyticsContextType} from '#/analytics'
 
 /** Whether the item's own upload is a failure `retryMediaUpload` restarts. */
@@ -155,7 +151,8 @@ export function createThreadStore({
    * One resolver key per post and destination (a slot or the link lane), so
    * destinations never supersede each other.
    */
-  const linkKey = (postId: string, target: UriTarget) => `${target}:${postId}`
+  const linkKey = (postId: string, target: types.UriTarget) =>
+    `${target}:${postId}`
 
   /**
    * Actions replace touched posts and mutate only this shallow working copy.
@@ -1064,7 +1061,7 @@ export function createThreadStore({
    * slot in live state always belongs to the latest request. Like the
    * original failure, it does not dirty the draft.
    */
-  function retryAttachment(postId: string, slot: AttachmentSlot) {
+  function retryAttachment(postId: string, slot: types.AttachmentSlot) {
     if (destroyed) return
     const post = state.posts[postId]
     const current = post?.attachments[slot]
@@ -1237,7 +1234,7 @@ export function createThreadStore({
     request,
   }: {
     postId: string
-    target: AttachmentSlot
+    target: types.AttachmentSlot
     uri: string
     request: LinkRequest
   }) {
@@ -1358,7 +1355,7 @@ export function createThreadStore({
     cause,
   }: {
     postId: string
-    slot: AttachmentSlot
+    slot: types.AttachmentSlot
     code: LinkResolutionFailureCode
     retryable: boolean
     unexpected?: boolean

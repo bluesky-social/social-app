@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {ScrollView, View} from 'react-native'
 
 import {StatusBadgeText} from '#/view/screens/DebugComposer/components/StatusBadge'
-import {planErrorHint} from '#/view/screens/DebugComposer/messages'
+import {planErrorHint} from '#/view/screens/DebugComposer/copy'
 import {type PlanSummary} from '#/view/screens/DebugComposer/summarizeThreadPlan'
 import {type usePlanRunner} from '#/view/screens/DebugComposer/usePlanRunner'
 import {atoms as a, useTheme} from '#/alf'

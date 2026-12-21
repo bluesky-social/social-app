@@ -12,7 +12,7 @@ import {type BlobRef, type Client} from '@atproto/lex'
 import {type AtUriString, isValidTid} from '@atproto/syntax'
 import {CID} from 'multiformats/cid'
 
-import {type ComposerOnError} from '#/components/ComposerV2/errors'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {
   type PlannerDependencies,
   type PlannerPreflight,
@@ -20,6 +20,7 @@ import {
 } from '#/components/ComposerV2/planner'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {testUploadRuntime} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {buildThreadState} from '#/components/ComposerV2/store/initialState'
 import {
   type CaptionUpload,
   type MediaAttachmentInput,
@@ -27,8 +28,7 @@ import {
   type ThreadStoreInitialState,
   type UploadStatus,
 } from '#/components/ComposerV2/store/types'
-import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads'
-import {buildThreadState} from '#/components/ComposerV2/store/utils/buildThreadState'
+import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads/workers'
 import {app, chat} from '#/lexicons'
 
 const DID = 'did:plc:planner-test'

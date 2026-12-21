@@ -2,7 +2,7 @@ import {describe, expect, jest, test} from '@jest/globals'
 
 import {AbortError} from '#/lib/async/cancelable'
 import {flush} from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
-import {createConcurrencyLimit} from '#/components/ComposerV2/store/utils/createConcurrencyLimit'
+import {createConcurrencyLimit} from '#/components/ComposerV2/store/uploads/createConcurrencyLimit'
 
 function deferred<T = void>() {
   let resolve!: (value: T) => void

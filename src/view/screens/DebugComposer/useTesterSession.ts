@@ -5,7 +5,7 @@ import {type LinkResolvers} from '#/lib/api/resolve'
 import {useLanguagePrefs} from '#/state/preferences/languages'
 import {type TesterScenarioId} from '#/view/screens/DebugComposer/scenarios'
 import {reportInitializationError} from '#/components/ComposerV2/adapters'
-import {type ComposerOnError} from '#/components/ComposerV2/errors'
+import {type ComposerOnError} from '#/components/ComposerV2/errorReporting'
 import {type ThreadStore} from '#/components/ComposerV2/hooks'
 import {createThreadStore} from '#/components/ComposerV2/store'
 import {

@@ -42,13 +42,13 @@
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | Adapters            | Turn composer intents, saved drafts, and pasted media into store input. Synchronous; no I/O (rejections go to `onError`). | [adapters/](adapters/)                                             |
 | Store               | Owns the composition, exposes `actions`, publishes immutable snapshots.                                                   | [store/index.ts](store/index.ts), [store/types.ts](store/types.ts) |
-| Upload service      | One attempt per media item: ownership, retries, retained compression, telemetry.                                          | [store/mediaUploads.ts](store/mediaUploads.ts)                     |
-| Workers             | Prepare, compress, and upload images and video using the app's existing media code.                                       | [store/uploads.ts](store/uploads.ts)                               |
+| Upload service      | One attempt per media item: ownership, retries, retained compression, telemetry.                                          | [store/uploads/service.ts](store/uploads/service.ts)                     |
+| Workers             | Prepare, compress, and upload images and video using the app's existing media code.                                       | [store/uploads/workers.ts](store/uploads/workers.ts)                               |
 | Link resolver       | Resolves URLs into quote records or link cards, per post and slot, cancelling superseded lookups.                         | [store/linkResolver.ts](store/linkResolver.ts)                     |
-| Hooks               | React subscriptions and live rich-text feedback.                                                                          | [hooks/](hooks/)                                                   |
+| Hooks               | React subscriptions and live rich-text feedback.                                                                          | [hooks.tsx](hooks.tsx)                                                   |
 | Planner             | Snapshot to validated records: preflight, embeds, reply chain, gates.                                                     | [planner.ts](planner.ts)                                           |
 | Writer              | Sends a successful plan once and classifies the failure.                                                                  | [writer.ts](writer.ts)                                             |
-| Errors and messages | Optional per-session diagnostics; failure codes localized at the UI edge.                                                 | [errors.ts](errors.ts), [messages.ts](messages.ts)                 |
+| Errors and messages | Optional per-session diagnostics; failure codes localized at the UI edge.                                                 | [errorReporting.ts](errorReporting.ts), [messages.ts](messages.ts)                 |
 
 ## Data model
 
@@ -75,8 +75,9 @@ Empty postgate embedding rules allow quoting. Unknown rule types are preserved
 so editing never silently broadens permissions.
 
 Rich text is derived, not stored. Hooks give fast regex-only feedback; the
-planner runs the shared [`resolveRichText`](utils/resolveRichText.ts) for
-authoritative facets, mentions, and link shortening.
+planner runs the shared
+[`resolveRichText`](../../lib/api/resolveRichText.ts) for authoritative
+facets, mentions, and link shortening.
 
 ## Using the store
 
@@ -179,16 +180,16 @@ internals. Read the section for the area you are touching.
 
 | Concern                                                   | Start here                                                                                                              |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| State, commands, ownership, async coordination            | [store/index.ts](store/index.ts), [store/types.ts](store/types.ts), [store/utils/](store/utils/)                        |
-| Upload attempt lifetimes, retained compression, telemetry | [store/mediaUploads.ts](store/mediaUploads.ts), [retained compression](store/utils/createRetainedCompressionCache.ts)   |
-| Real image/video workers and dependency injection         | [store/uploads.ts](store/uploads.ts), [store/uploadDependencies.ts](store/uploadDependencies.ts)                        |
-| Media source preparation and paste/drop inputs            | [store/prepareMediaSource.ts](store/prepareMediaSource.ts), [adapters/pastedMedia.ts](adapters/pastedMedia.ts)          |
+| State, commands, ownership, async coordination            | [store/index.ts](store/index.ts), [store/types.ts](store/types.ts), [store/](store/)                        |
+| Upload attempt lifetimes, retained compression, telemetry | [store/uploads/service.ts](store/uploads/service.ts), [retained compression](store/uploads/createRetainedCompressionCache.ts)   |
+| Real image/video workers and dependency injection         | [store/uploads/workers.ts](store/uploads/workers.ts), [store/uploads/dependencies.ts](store/uploads/dependencies.ts)                        |
+| Media source preparation and paste/drop inputs            | [store/uploads/prepareMediaSource.ts](store/uploads/prepareMediaSource.ts), [adapters/pastedMedia.ts](adapters/pastedMedia.ts)          |
 | Composer intents and inbound drafts                       | [adapters/index.ts](adapters/index.ts)                                                                                  |
-| React subscriptions and text derivation                   | [hooks/](hooks/)                                                                                                        |
+| React subscriptions and text derivation                   | [hooks.tsx](hooks.tsx)                                                                                                        |
 | Preflight, embeds, reply chains, gates, record validation | [planner.ts](planner.ts)                                                                                                |
-| Post text preparation shared with the legacy composer     | [utils/resolveRichText.ts](utils/resolveRichText.ts)                                                                    |
+| Post text preparation shared with the legacy composer     | [lib/api/resolveRichText.ts](../../lib/api/resolveRichText.ts)                                                                    |
 | Sending an already successful plan                        | [writer.ts](writer.ts)                                                                                                  |
-| Per-session diagnostic contract                           | [errors.ts](errors.ts)                                                                                                  |
+| Per-session diagnostic contract                           | [errorReporting.ts](errorReporting.ts)                                                                                                  |
 | Developer controls and session/attempt lifetime           | [tester](../../view/screens/DebugComposer/DebugComposer.tsx), [debug route](../../view/screens/DebugComposer/index.tsx) |
 
 ### Writing and reconciliation
@@ -253,9 +254,10 @@ internals. Read the section for the area you are touching.
 - `internalActions.applyUploadStatus` and `applyUploadFailure` are test seams
   that call the private writes directly, skipping the upload service's task and
   compression bookkeeping; they only write state and report errors. Workers
-  instead receive one required `UploadAttempt` (see `uploads.ts`), already bound
-  to its item by the upload service (`store/mediaUploads.ts`). Its callbacks
-  (`reportStatus`, `reportFailure`, `setSourceMetadata`, `setCompressionResult`,
+  instead receive one required `UploadAttempt` (see
+  `store/uploads/workers.ts`), already bound to its item by the upload service
+  (`store/uploads/service.ts`). Its callbacks (`reportStatus`,
+  `reportFailure`, `setSourceMetadata`, `setCompressionResult`,
   `setVideoTelemetry`, and the compression cache pair) pass a single
   current-attempt guard there. Caption uploads get their own smaller attempt
   (`reportUploaded`, `reportFailure`), guarded the same way. The service's
@@ -349,8 +351,8 @@ take no `i18n`. A failed `UploadStatus` carries an `UploadFailureCode`,
 `retryable`, and an optional server-supplied `detail`; a failed
 `AttachmentResolution` carries a `LinkResolutionFailureCode` and `retryable`.
 Each upload error is classified once, by `classifyUploadError` in
-`store/uploads.ts`, which also supplies the diagnostic `kind`. Callers localize
-at the edge with `getUploadFailureMessage({failure, i18n})` and
+`store/uploads/errors.ts`, which also supplies the diagnostic `kind`. Callers
+localize at the edge with `getUploadFailureMessage({failure, i18n})` and
 `getLinkFailureMessage({code, i18n})` (`messages.ts`). They are plain functions,
 so they work inside and outside React; components pass `useLingui().i18n`.
 Planner error codes are not localized here. The production `uploadVideo`
@@ -364,10 +366,10 @@ caller without an account must not construct a store. `pdsUrl` is the account
 PDS URL, used for the video service-auth audience; the shared video API calls it
 `dispatchUrl`, and the worker maps it at that call. Analytics carries video
 telemetry. The upload service hands the workers their production dependencies
-(`store/uploadDependencies.ts`), and there is no simulated-upload fallback. The
-one test seam is `__uploadWorkers`, which replaces a whole worker; wrap it with
-`realUploadWorkers` (`store/__tests__/uploadTestUtils.ts`) to run a real worker
-with fakes.
+(`store/uploads/dependencies.ts`), and there is no simulated-upload fallback.
+The one test seam is `__uploadWorkers`, which replaces a whole worker; wrap it
+with `realUploadWorkers` (`store/__tests__/uploadTestUtils.ts`) to run a real
+worker with fakes.
 
 **Images:** compress with the existing `compressImage` and
 `IMAGE_SIZE_CONFIG_POSTS`, keep prepared MIME/dimensions/size separate from the
@@ -380,10 +382,10 @@ tests need no UI or native `Platform.Version`.
 **Image compression cap:** at most `MAX_CONCURRENT_COMPRESSIONS` (2) images go
 through the memory-heavy phase (dimension read when unknown, plus
 `compressImage`) at once, across posts, retries, replacements, and stores. A
-module-level `createConcurrencyLimit` in `store/uploadDependencies.ts` is passed
-to the worker as the required `limitImageCompression` dependency. The shared
-`compressImage` applies the same cap app-wide; the store's limiter exists
-because it also covers the dimension read and drops queued work on
+module-level `createConcurrencyLimit` in `store/uploads/dependencies.ts` is
+passed to the worker as the required `limitImageCompression` dependency. The
+shared `compressImage` applies the same cap app-wide; the store's limiter
+exists because it also covers the dimension read and drops queued work on
 cancellation. Video and network uploads are unaffected.
 Queued items still report `compressing`; cancelling a queued attempt removes it,
 while cancelling a running one keeps the slot until its compression settles.
@@ -409,7 +411,7 @@ restarts compression, upload, or processing. Editable captions are
 still match, cancels uploads for contents that are gone, and starts the rest.
 A result that no longer matches a current caption is ignored, so cancelling a
 superseded upload is only an optimization. Readiness is derived, never stored:
-`getCaptionsReadiness` (`store/utils/captionUploads.ts`) is ready only when
+`getCaptionsReadiness` (`store/captions.ts`) is ready only when
 every current caption has a matching uploaded entry. The planner refuses a video
 unless its own upload and every caption are ready (`attachment-not-ready`), or
 with `media-failed` if either failed. A caption failure (`caption-failed`, or
@@ -477,10 +479,10 @@ nobody fabricates a default MIME type or dimensions. Sources:
   object URLs; the caller that made one owns it. Restored object URLs must stay
   readable for the store's lifetime, because a retry reads the source again.
 
-Workers own preparation (`store/prepareMediaSource.ts`). They use known values
-first, then cheap sources (a web `File`'s type and size, a data URI's type, a
-recognized extension, a native file stat), and run a metadata helper only for
-values still missing:
+Workers own preparation (`store/uploads/prepareMediaSource.ts`). They use known
+values first, then cheap sources (a web `File`'s type and size, a data URI's
+type, a recognized extension, a native file stat), and run a metadata helper
+only for values still missing:
 
 - Images read dimensions with the platform image loader only when unknown. The
   compressor receives the original URI and always re-encodes to JPEG.
@@ -495,7 +497,7 @@ values still missing:
   existing composer does.
 
 Restored Android draft videos (items with a `localRefPath`) are read through a
-simple-named cache copy (`store/utils/copyVideoToCache.ts`), because draft
+simple-named cache copy (`store/uploads/copyVideoToCache.ts`), because draft
 storage double-encodes file names in a way the native metadata helper and
 compressor cannot read. GIFs take the same copy. Each attempt owns its copy and
 releases it when the attempt settles, unless a validated pass-through result
@@ -537,7 +539,7 @@ the store; an editor crops from `item.original ?? item`.
 #### Retained compression output
 
 The compressed video output is retained in a private runtime cache owned by the
-media upload service (`store/mediaUploads.ts`), keyed by media ID, never in
+media upload service (`store/uploads/service.ts`), keyed by media ID, never in
 `ThreadState`. Only a completed compression that passed output validation is
 kept (URI, MIME type, size, passthrough reason, web `bytes`). A retry after an
 upload failure leases it and uploads without copying, probing, or compressing.
@@ -563,7 +565,7 @@ deterministic and tested through injected release dependencies.
 | Video telemetry and `videoUploadIds`                   | The upload service               | `videoUploadIds` on removal/teardown; telemetry (`publishableVideos`) outlives removal for plans |
 
 - The shared web `getVideoMetadata` returns a new object URL per probe.
-  `createScalarVideoMetadata` (wired in `store/uploadDependencies.ts`) returns
+  `createScalarVideoMetadata` (wired in `store/uploads/dependencies.ts`) returns
   only scalars and revokes that URL; native returns the source URI, which is
   never released.
 - `compressImage` always writes a new file (native) or object URL (web) for the

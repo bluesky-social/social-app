@@ -36,15 +36,15 @@ import {
   realUploadWorkers,
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
+import {getCaptionsReadiness} from '#/components/ComposerV2/store/captions'
+import {getMediaItems} from '#/components/ComposerV2/store/media'
 import {type PostMediaVideo} from '#/components/ComposerV2/store/types'
 import {
   type CaptionUploadDependencies,
   startVideoUpload,
   type VideoUploadAttempt,
   type VideoUploadDependencies,
-} from '#/components/ComposerV2/store/uploads'
-import {getCaptionsReadiness} from '#/components/ComposerV2/store/utils/captionUploads'
-import {getMediaItems} from '#/components/ComposerV2/store/utils/getMediaItems'
+} from '#/components/ComposerV2/store/uploads/workers'
 
 /*
  * Reuse of a completed compression result, and of a processed video blob while

@@ -6,7 +6,9 @@ import * as Layout from '#/components/Layout'
 import {Text} from '#/components/Typography'
 import {useDevMode} from '#/storage/hooks/dev-mode'
 
-const DebugComposer = lazy(() => import('./DebugComposer'))
+const DebugComposer = lazy(
+  () => import('#/view/screens/DebugComposer/DebugComposer'),
+)
 
 export function DebugComposerScreen() {
   const [devMode] = useDevMode()
