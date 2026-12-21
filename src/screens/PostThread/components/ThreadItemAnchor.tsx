@@ -356,12 +356,12 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
               />
             </View>
           </View>
-          {topic && <PostTopic value={topic} />}
           <View style={[a.pb_sm]}>
             <ContentHider
               modui={moderation.ui('contentView')}
               ignoreMute
               childContainerStyle={[a.pt_sm]}>
+              {topic && <PostTopic value={topic} />}
               <PostAlerts
                 post={post}
                 modui={moderation.ui('contentView')}

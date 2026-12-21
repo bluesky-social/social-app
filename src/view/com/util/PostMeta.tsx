@@ -45,7 +45,10 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
   const {i18n, t: l} = useLingui()
   const ax = useAnalytics()
   const topic =
-    opts.topic && ax.features.enabled(Features.TopicsEnable)
+    opts.topic &&
+    ax.features.enabled(Features.TopicsEnable) &&
+    !opts.moderation?.ui('contentList').blur &&
+    !opts.moderation?.ui('contentView').blur
       ? opts.topic
       : undefined
 
