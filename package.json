@@ -226,7 +226,6 @@
     "expo-task-manager": "59.0.2",
     "expo-updates": "59.0.1",
     "expo-video": "~59.0.1",
-    "expo-video-thumbnails": "^58.0.2",
     "expo-web-browser": "~59.0.0",
     "expo-widgets": "59.0.4",
     "fast-deep-equal": "^3.1.3",

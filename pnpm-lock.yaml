@@ -540,9 +540,6 @@ importers:
       expo-video:
         specifier: ~59.0.1
         version: 59.0.1(expo@59.0.5)(react-native@0.89.1(patch_hash=7287c7faac515bcc3f7661c3d1a5602ef2e1b075819be284f4284375cc75bc56)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
-      expo-video-thumbnails:
-        specifier: ^58.0.2
-        version: 58.0.2(expo@59.0.5)
       expo-web-browser:
         specifier: ~59.0.0
         version: 59.0.0(expo@59.0.5)(react-native@0.89.1(patch_hash=7287c7faac515bcc3f7661c3d1a5602ef2e1b075819be284f4284375cc75bc56)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))
@@ -6386,11 +6383,6 @@ packages:
     peerDependenciesMeta:
       expo-dev-client:
         optional: true
-
-  expo-video-thumbnails@58.0.2:
-    resolution: {integrity: sha512-htFJPHGh4Ell7i9ZUZXhP18nusgKBYyd5uNufAU+R1h2EdBhi1TFaMfBHnY0o+P3AVa8JcQG986Tps4uUXTdgg==}
-    peerDependencies:
-      expo: '*'
 
   expo-video@59.0.1:
     resolution: {integrity: sha512-y14r+aIyv8+fS5l66wWCOTd0hcN2mpVy+3AhSwwJfGRzumDKaZxdIwypWBE87cJt0cjXn0PvEZngXATVGbsQ/g==}
@@ -16171,10 +16163,6 @@ snapshots:
       expo-dev-client: 59.0.2(expo@59.0.5)(react-native@0.89.1(patch_hash=7287c7faac515bcc3f7661c3d1a5602ef2e1b075819be284f4284375cc75bc56)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))
     transitivePeerDependencies:
       - supports-color
-
-  expo-video-thumbnails@58.0.2(expo@59.0.5):
-    dependencies:
-      expo: 59.0.5(patch_hash=cdae1f8286039d81fbe23ba50ac3076962fa4eeed0e8b880485dc5664f483d02)(e511739c6d82e0d84ee501acc88ac37e)
 
   expo-video@59.0.1(expo@59.0.5)(react-native@0.89.1(patch_hash=7287c7faac515bcc3f7661c3d1a5602ef2e1b075819be284f4284375cc75bc56)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:
