@@ -10,13 +10,19 @@ export function useTopicAutocomplete(query: string): AutocompleteTopic[] {
   const ax = useAnalytics()
   const q = query.trim()
   const debounced = useDebouncedValue(q, 250)
-  const enabled =
+  const showTopics =
     ax.features.enabled(Features.TopicsEnable) &&
     !!q &&
-    q === debounced &&
     app.bsky.feed.post.topic.matches({value: q})
-  const results = useSearchTopicsQuery(debounced, enabled, {limit: 6})
-  const topics = enabled && !results.isError ? (results.data ?? []) : []
+  const results = useSearchTopicsQuery(
+    debounced,
+    showTopics && q === debounced,
+    {
+      limit: 6,
+      keepPreviousResults: true,
+    },
+  )
+  const topics = showTopics && !results.isError ? (results.data ?? []) : []
   const {data: activeTopics} = useSearchTopicsQuery('', topics.length > 0)
   const activeKeys = new Set(activeTopics?.map(({value}) => topicKey(value)))
 
