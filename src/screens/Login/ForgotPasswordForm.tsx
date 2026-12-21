@@ -115,7 +115,7 @@ export const ForgotPasswordForm = ({
           "reset code" so you can set a new password.
         </Trans>
       </Text>
-      {error && <Admonition type="error">{error}</Admonition>}
+      {!!error && <Admonition type="error">{error}</Admonition>}
       <View style={[web([a.flex_row, a.align_center]), a.pt_md]}>
         {IS_WEB && (
           <>
