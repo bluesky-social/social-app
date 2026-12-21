@@ -4,6 +4,8 @@ import {
   type VideoThumbnail,
 } from 'expo-video'
 
+import {IS_ANDROID} from '#/env'
+
 const LOAD_TIMEOUT_MS = 10_000
 
 /**
@@ -14,9 +16,12 @@ export async function generateVideoThumbnail(
   uri: string,
   {maxSize}: {maxSize?: number} = {},
 ): Promise<VideoThumbnail> {
-  const player = createVideoPlayer(uri)
+  const player = createVideoPlayer(IS_ANDROID ? toAndroidFileUri(uri) : uri)
   try {
-    await waitUntilReady(player)
+    // Android reads the frame straight from the source, not the loaded player
+    if (!IS_ANDROID) {
+      await waitUntilReady(player)
+    }
     const [thumbnail] = await player.generateThumbnailsAsync(
       0,
       maxSize ? {maxWidth: maxSize, maxHeight: maxSize} : undefined,
@@ -60,4 +65,14 @@ function waitUntilReady(player: VideoPlayer) {
       },
     )
   })
+}
+
+/*
+ * expo-video on Android passes a file URI to MediaMetadataRetriever with only
+ * `file://` stripped, so percent-escapes stay in the path. Draft media file
+ * names are URI-encoded, so their URIs are full of them.
+ */
+function toAndroidFileUri(uri: string) {
+  if (!uri.startsWith('file://')) return uri
+  return 'file://' + decodeURIComponent(uri.slice('file://'.length))
 }
