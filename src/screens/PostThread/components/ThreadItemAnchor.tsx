@@ -1,5 +1,5 @@
-import {memo, useMemo, useState} from 'react'
-import {type LayoutRectangle, Text as RNText, View} from 'react-native'
+import {memo, useMemo, useRef, useState} from 'react'
+import {Text as RNText, View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
@@ -559,17 +559,30 @@ function ExpandedPostDetails({
     setWidths(prev => (prev[part] === width ? prev : {...prev, [part]: width}))
   }
 
+  const metaRowRef = useRef<React.ComponentRef<typeof View>>(null)
+  const editedRef = useRef<React.ComponentRef<typeof View>>(null)
+
   /*
-   * The row's own width is capped at its parent's, so with an edited label
-   * the natural width comes from that label's right edge, which isn't. Once
-   * it has wrapped to a second line, keep the last value: the row wraps only
-   * while that is wider than the available space, and it unwraps (and
-   * re-measures) by itself if the labels shrink.
+   * The row's own width is capped at its parent's, so with an edited label the
+   * natural width comes from that label's right edge, which isn't. It's read
+   * from the row's onLayout because on web that only fires on size changes,
+   * and the label can move without resizing. Once the label has wrapped to a
+   * second line, keep the last value: the row wraps only while that is wider
+   * than the available space, and unwraps (and re-measures) by itself if the
+   * labels shrink.
    */
-  function measureEdited(layout: LayoutRectangle) {
-    if (layout.y < layout.height) {
-      measure('meta', layout.x + layout.width)
+  function measureMetaRow(width: number) {
+    const row = metaRowRef.current
+    const edited = editedRef.current
+    if (!row || !edited) {
+      measure('meta', width)
+      return
     }
+    edited.measureLayout(row, (x, y, editedWidth, editedHeight) => {
+      if (y < editedHeight) {
+        measure('meta', x + editedWidth)
+      }
+    })
   }
 
   const meta =
@@ -588,11 +601,8 @@ function ExpandedPostDetails({
          * rounding difference can push the last child onto a second line.
          */}
         <View
-          onLayout={
-            editedAt
-              ? undefined
-              : e => measure('meta', e.nativeEvent.layout.width)
-          }
+          ref={metaRowRef}
+          onLayout={e => measureMetaRow(e.nativeEvent.layout.width)}
           style={[
             a.flex_row,
             a.align_center,
@@ -603,7 +613,7 @@ function ExpandedPostDetails({
           ]}>
           {showViewCount && <PostViewCount key={post.uri} post={post} />}
           {editedAt && (
-            <View onLayout={e => measureEdited(e.nativeEvent.layout)}>
+            <View ref={editedRef}>
               <EditedLabel post={post} />
             </View>
           )}
