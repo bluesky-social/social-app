@@ -12,14 +12,12 @@ const __DIRNAME = path.dirname(fileURLToPath(import.meta.url))
 export type AppContextOptions = {
   cfg: Config
   appviewAgent: AtpAgent
-  chatAgent: AtpAgent
   fonts: {name: string; data: Buffer; weight?: FontWeight}[]
 }
 
 export class AppContext {
   cfg: Config
   appviewAgent: AtpAgent
-  chatAgent: AtpAgent
   fonts: {name: string; data: Buffer; weight?: FontWeight}[]
   abortController = new AbortController()
 
@@ -29,13 +27,11 @@ export class AppContext {
     this.opts = opts
     this.cfg = opts.cfg
     this.appviewAgent = opts.appviewAgent
-    this.chatAgent = opts.chatAgent
     this.fonts = opts.fonts
   }
 
   static async fromConfig(cfg: Config, overrides?: Partial<AppContextOptions>) {
     const appviewAgent = new AtpAgent({service: cfg.service.appviewUrl})
-    const chatAgent = new AtpAgent({service: cfg.service.chatUrl})
     const fontDirectory = path.join(__DIRNAME, 'assets', 'fonts')
     const fontFiles = readdirSync(fontDirectory).filter(file =>
       file.endsWith('.ttf'),
@@ -50,7 +46,6 @@ export class AppContext {
     return new AppContext({
       cfg,
       appviewAgent,
-      chatAgent,
       fonts,
       ...overrides,
     })
