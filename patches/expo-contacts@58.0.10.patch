@@ -1,0 +1,144 @@
+diff --git a/ios/ContactsModule.swift b/ios/ContactsModule.swift
+index 11e4fa938a00467f6a0251b937a434aa00987b29..dafd1f65aab3879f1de992574722be210c999609 100644
+--- a/ios/ContactsModule.swift
++++ b/ios/ContactsModule.swift
+@@ -11,7 +11,12 @@ public class ContactsModule: Module, OnContactPickingResultHandler {
+   private var contactPickerDelegate: ContactPickerControllerDelegate?
+   private var contactPickingPromise: Promise?
+   private var contactManipulationPromise: Promise?
+-  private var contactChangeObserver: NSObjectProtocol?
++  private lazy var contactsObserver = ContactsObserver(
++    makeStore: { [unowned self] in self.contactStore },
++    onChange: { [weak self] body in
++      self?.sendEvent(onContactsChangeEventName, body)
++    }
++  )
+ 
+   public func definition() -> ModuleDefinition {
+     Name("ExpoContacts")
+@@ -24,15 +29,15 @@ public class ContactsModule: Module, OnContactPickingResultHandler {
+     }
+ 
+     OnDestroy {
+-      stopObservingContactChanges()
++      contactsObserver.stopObserving()
+     }
+ 
+     OnStartObserving(onContactsChangeEventName) {
+-      startObservingContactChanges()
++      contactsObserver.startObserving()
+     }
+ 
+     OnStopObserving(onContactsChangeEventName) {
+-      stopObservingContactChanges()
++      contactsObserver.stopObserving()
+     }
+ 
+     AsyncFunction("getDefaultContainerIdentifierAsync") {
+@@ -676,31 +681,4 @@ public class ContactsModule: Module, OnContactPickingResultHandler {
+ 
+     return fetchRequest
+   }
+-
+-  private func startObservingContactChanges() {
+-    guard contactChangeObserver == nil else { return }
+-
+-    contactChangeObserver = NotificationCenter.default.addObserver(
+-      forName: .CNContactStoreDidChange,
+-      object: nil,
+-      queue: .main
+-    ) { [weak self] _ in
+-      self?.handleContactStoreChange()
+-    }
+-  }
+-
+-  private func stopObservingContactChanges() {
+-    if let observer = contactChangeObserver {
+-      NotificationCenter.default.removeObserver(observer)
+-      contactChangeObserver = nil
+-    }
+-  }
+-
+-  private func handleContactStoreChange() {
+-    // Send event when contacts change - CNContactStoreDidChangeNotification
+-    // only tells us that something changed, not what specifically changed
+-    sendEvent(onContactsChangeEventName, [
+-      "body": nil
+-    ])
+-  }
+ }
+diff --git a/ios/next/ContactsNextModule.swift b/ios/next/ContactsNextModule.swift
+index d4e0e9a4424833792e9dab3e52b0242178ded18d..5cf9cc834b3940c97a561729b0b1469eb6c89fc8 100644
+--- a/ios/next/ContactsNextModule.swift
++++ b/ios/next/ContactsNextModule.swift
+@@ -4,7 +4,12 @@ import Contacts
+ 
+ public class ContactsNextModule: Module {
+   private static let contactsDidChangeEvent = "contactsDidChange"
+-  private let contactStore = CNContactStore()
++  // Creating a contact store takes about a millisecond, so it is created on first use, not at app launch. A static
++  // property is initialized lazily and thread-safely: the functions of this module run on more than one thread.
++  private static let contactStore = CNContactStore()
++  private var contactStore: CNContactStore {
++    return Self.contactStore
++  }
+   private lazy var contactRepository = ContactRepository(store: contactStore)
+   private lazy var groupRepository = GroupRepository(store: contactStore)
+   private lazy var containerRepository = ContainerRepository(store: contactStore)
+@@ -20,11 +25,13 @@ public class ContactsNextModule: Module {
+     groupRepository: groupRepository,
+     contactFactory: contactFactory
+   )
+-  private lazy var contactsObserver = ContactsObserver(onChange: { [weak self] body in
+-    guard let self = self else {
+-      return
+-    }
+-    self.sendEvent(ContactsNextModule.contactsDidChangeEvent, body)
++  private lazy var contactsObserver = ContactsObserver(
++    makeStore: { ContactsNextModule.contactStore },
++    onChange: { [weak self] body in
++      guard let self = self else {
++        return
++      }
++      self.sendEvent(ContactsNextModule.contactsDidChangeEvent, body)
+     }
+   )
+   private var contactPickingPromise: Promise?
+diff --git a/ios/next/ContactsObserver.swift b/ios/next/ContactsObserver.swift
+index 2e587602ec8a6645b1d5d7258139f479d33cf579..0205135a43cde9e1c4af175ab875e2dbe1aefad1 100644
+--- a/ios/next/ContactsObserver.swift
++++ b/ios/next/ContactsObserver.swift
+@@ -1,10 +1,16 @@
++import Contacts
++
+ typealias OnContactsChange = ([String: Any?]) -> Void
+ 
+ class ContactsObserver {
+   private var contactChangeObserver: NSObjectProtocol?
++  // `CNContactStoreDidChange` is posted only while a contact store exists in the process, so the observer holds one.
++  private var store: CNContactStore?
++  private let makeStore: () -> CNContactStore
+   private let onChange: OnContactsChange
+ 
+-  init(onChange: @escaping OnContactsChange) {
++  init(makeStore: @escaping () -> CNContactStore, onChange: @escaping OnContactsChange) {
++    self.makeStore = makeStore
+     self.onChange = onChange
+   }
+ 
+@@ -13,6 +19,7 @@ class ContactsObserver {
+       return
+     }
+ 
++    store = makeStore()
+     contactChangeObserver = NotificationCenter.default.addObserver(
+       forName: .CNContactStoreDidChange,
+       object: nil,
+@@ -28,6 +35,7 @@ class ContactsObserver {
+     if let observer = contactChangeObserver {
+       NotificationCenter.default.removeObserver(observer)
+       contactChangeObserver = nil
++      store = nil
+     }
+   }
+ }
