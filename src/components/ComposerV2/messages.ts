@@ -1,8 +1,8 @@
 import {type I18n} from '@lingui/core'
 import {msg} from '@lingui/core/macro'
 
-import {type LinkResolutionFailureCode} from '#/components/ComposerV2/store/linkResolver'
-import {type UploadFailureCode} from '#/components/ComposerV2/store/types'
+import {type LinkResolutionErrorCode} from '#/components/ComposerV2/store/linkResolver'
+import {type UploadErrorCode} from '#/components/ComposerV2/store/types'
 
 /*
  * Localized copy for the failure codes composer state holds. State stores
@@ -18,7 +18,7 @@ export function getUploadFailureMessage({
   failure,
   i18n,
 }: {
-  failure: {code: UploadFailureCode; detail?: string}
+  failure: {code: UploadErrorCode; detail?: string}
   i18n: I18n
 }): string {
   switch (failure.code) {
@@ -66,7 +66,7 @@ export function getLinkFailureMessage({
   code,
   i18n,
 }: {
-  code: LinkResolutionFailureCode
+  code: LinkResolutionErrorCode
   i18n: I18n
 }): string {
   switch (code) {

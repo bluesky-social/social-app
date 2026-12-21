@@ -14,8 +14,8 @@ import {
   type PostMediaVideo,
 } from '#/components/ComposerV2/store/types'
 import {
-  createMediaUploads,
-  type MediaUploadUpdate,
+  createUploadService,
+  type UploadUpdate,
 } from '#/components/ComposerV2/store/uploads/service'
 import {
   type CaptionUploadAttempt,
@@ -93,11 +93,11 @@ function makeUploads({
   onUpdate,
 }: {
   onStart?: (started: Started) => void
-  onUpdate?: (update: MediaUploadUpdate) => void
+  onUpdate?: (update: UploadUpdate) => void
 } = {}) {
   const started: Started[] = []
   const captions: StartedCaption[] = []
-  const updates: MediaUploadUpdate[] = []
+  const updates: UploadUpdate[] = []
   const {metric} = fakeAnalytics()
   const start = (options: Omit<Started, 'cancel'>) => {
     const entry = {...options, cancel: jest.fn<UploadTask['cancel']>()}
@@ -105,7 +105,7 @@ function makeUploads({
     onStart?.(entry)
     return {cancel: entry.cancel}
   }
-  const uploads = createMediaUploads({
+  const uploads = createUploadService({
     ...testUploadRuntime,
     metric,
     onUpdate: update => {

@@ -186,7 +186,7 @@ describe('caption uploads are independent of the video upload', () => {
 
   test('removing the video or destroying the store cancels caption uploads', () => {
     const {store, manual, video} = setup({captions: [english]})
-    store.actions.removeMedia(video().postId, video().item.id)
+    store.actions.removeMediaItem(video().postId, video().item.id)
     expect(manual.captionUploads[0].cancel).toHaveBeenCalled()
 
     const second = setup({captions: [german]})
@@ -410,7 +410,7 @@ describe('subscribers calling back into the store', () => {
       const live = store.getState().posts[postId]?.attachments.media
       if (live?.state !== 'resolved' || live.kind !== 'video') return
       if (live.item.captionUploads.some(upload => upload.lang === 'de')) {
-        store.actions.removeMedia(postId, item.id)
+        store.actions.removeMediaItem(postId, item.id)
       }
     })
 

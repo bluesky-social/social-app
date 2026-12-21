@@ -26,7 +26,7 @@ import {
   type PreparedVideo,
   type ResolvedSourceMetadata,
   type UploadDiagnostic,
-  type UploadFailureCode,
+  type UploadErrorCode,
   type UploadRuntime,
   type UploadStatus,
   type VideoCaption,
@@ -34,7 +34,7 @@ import {
 import {type createConcurrencyLimit} from '#/components/ComposerV2/store/uploads/createConcurrencyLimit'
 import {
   classifyUploadError,
-  ValidationError,
+  MediaValidationError,
   VideoJobError,
 } from '#/components/ComposerV2/store/uploads/errors'
 import {
@@ -131,7 +131,7 @@ export type VideoUploadAttempt = UploadAttempt & {
 export type CaptionUploadAttempt = {
   reportUploaded(args: {blob: BlobRef}): void
   reportFailure(args: {
-    status: {code: UploadFailureCode; retryable: boolean}
+    status: {code: UploadErrorCode; retryable: boolean}
     diagnostic: UploadDiagnostic
   }): void
 }
@@ -359,7 +359,7 @@ async function runImageUpload({
         throwIfAborted({signal})
         attempt.setSourceMetadata({metadata})
         if (!validDimensions(source)) {
-          throw new ValidationError('invalid-image-dimensions')
+          throw new MediaValidationError('invalid-image-dimensions')
         }
         const image: ComposerImage = {
           alt: media.altText,
@@ -998,7 +998,7 @@ function videoValidationFailure({
   error: unknown
 }): VideoValidationFailure | undefined {
   if (error instanceof VideoTooLargeError) return 'video-too-large'
-  if (!(error instanceof ValidationError)) return undefined
+  if (!(error instanceof MediaValidationError)) return undefined
   switch (error.code) {
     case 'unsupported-video-format':
     case 'invalid-video-dimensions':
@@ -1028,13 +1028,13 @@ function validateVideoSource({asset}: {asset: ImagePickerAsset}) {
     !!mimeType && SUPPORTED_MIME_TYPES.includes(mimeType as never)
   const isTranscodable = !IS_WEB && !!mimeType?.startsWith('video/')
   if (!isAcceptableFormat && !isTranscodable) {
-    throw new ValidationError('unsupported-video-format')
+    throw new MediaValidationError('unsupported-video-format')
   }
   if (!validDimensions(asset)) {
-    throw new ValidationError('invalid-video-dimensions')
+    throw new MediaValidationError('invalid-video-dimensions')
   }
   if (asset.duration != null && asset.duration > VIDEO_MAX_DURATION_MS) {
-    throw new ValidationError('video-too-long')
+    throw new MediaValidationError('video-too-long')
   }
   const sourceSize = asset.fileSize ?? asset.file?.size
   if (isGif && sourceSize != null && sourceSize > VIDEO_MAX_SIZE) {

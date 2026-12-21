@@ -16,13 +16,13 @@ import {
   reportComposerError,
 } from '#/components/ComposerV2/errorReporting'
 import {
-  type CaptionLanguageError,
-  captionLanguageError,
+  type CaptionLanguageErrorCode,
   findCaptionUpload,
   hasRetryableCaptionFailure,
   isCaptionUploadFor,
+  validateCaptionLanguages,
 } from '#/components/ComposerV2/store/captions'
-import {classifyUriTarget} from '#/components/ComposerV2/store/classifyUriTarget'
+import {classifyLinkTarget} from '#/components/ComposerV2/store/classifyLinkTarget'
 import {
   buildRecordAttachment,
   buildThreadPost,
@@ -33,7 +33,7 @@ import {
   createLinkResolver,
   type LinkRequest,
   type LinkResolution,
-  type LinkResolutionFailureCode,
+  type LinkResolutionErrorCode,
 } from '#/components/ComposerV2/store/linkResolver'
 import {
   buildPostMediaItem,
@@ -44,8 +44,8 @@ import {
 } from '#/components/ComposerV2/store/media'
 import type * as types from '#/components/ComposerV2/store/types'
 import {
-  createMediaUploads,
-  type MediaUploadUpdate,
+  createUploadService,
+  type UploadUpdate,
 } from '#/components/ComposerV2/store/uploads/service'
 import {type UploadWorkerOverrides} from '#/components/ComposerV2/store/uploads/workers'
 import {type AnalyticsContextType} from '#/analytics'
@@ -139,20 +139,25 @@ export function createThreadStore({
   }
   const listeners = new Set<() => void>()
 
-  const uploads = createMediaUploads({
+  const uploads = createUploadService({
     pdsClient,
     pdsUrl,
     metric: analytics.metric,
-    onUpdate: applyMediaUploadUpdate,
+    onUpdate: applyUploadUpdate,
     __uploadWorkers,
   })
   const linkResolver = createLinkResolver({resolvers, resolve: __resolveLink})
   /**
-   * One resolver key per post and destination (a slot or the link lane), so
-   * destinations never supersede each other.
+   * One resolver key per post and destination (a slot or the pending link),
+   * so destinations never supersede each other.
    */
-  const linkKey = (postId: string, target: types.UriTarget) =>
-    `${target}:${postId}`
+  const linkKey = ({
+    postId,
+    target,
+  }: {
+    postId: string
+    target: types.LinkTarget
+  }) => `${target}:${postId}`
 
   /**
    * Actions replace touched posts and mutate only this shallow working copy.
@@ -315,9 +320,9 @@ export function createThreadStore({
       })) {
         uploads.forget({mediaId: item.id, abandoned: 'removed'})
       }
-      linkResolver.cancel({key: linkKey(postId, 'record')})
-      linkResolver.cancel({key: linkKey(postId, 'media')})
-      linkResolver.cancel({key: linkKey(postId, 'link')})
+      linkResolver.cancel({key: linkKey({postId, target: 'record'})})
+      linkResolver.cancel({key: linkKey({postId, target: 'media'})})
+      linkResolver.cancel({key: linkKey({postId, target: 'pending-link'})})
       delete s.posts[postId]
       s.isDirty = true
       return s
@@ -344,21 +349,21 @@ export function createThreadStore({
       buildPostMediaItem({input, id: id(), postId}),
     )
 
-    linkResolver.cancel({key: linkKey(postId, 'media')})
+    linkResolver.cancel({key: linkKey({postId, target: 'media'})})
     mutateState(s => {
-      s.posts[postId] = replacePostMediaItems(post, [
-        ...getMediaItems({media: post.attachments.media}),
-        ...items,
-      ])
+      s.posts[postId] = withMediaItems({
+        post,
+        items: [...getMediaItems({media: post.attachments.media}), ...items],
+      })
       s.isDirty = true
       return s
     })
-    for (const item of items) startItemUploads(postId, item.id)
+    for (const item of items) startItemUploads({postId, mediaId: item.id})
     return {addedMediaIds: items.map(item => item.id)}
   }
 
   /** Removes one selected item; use removeMediaAttachment to clear the slot. */
-  function removeMedia(postId: string, mediaId: string) {
+  function removeMediaItem(postId: string, mediaId: string) {
     mutateState(s => {
       const post = s.posts[postId]
       if (!post) return null
@@ -366,7 +371,7 @@ export function createThreadStore({
       const next = items.filter(item => item.id !== mediaId)
       if (next.length === items.length) return null
       uploads.forget({mediaId, abandoned: 'removed'})
-      s.posts[postId] = replacePostMediaItems(post, next)
+      s.posts[postId] = withMediaItems({post, items: next})
       s.isDirty = true
       return s
     })
@@ -377,21 +382,17 @@ export function createThreadStore({
     mutateState(s => {
       const post = s.posts[postId]
       if (!post || !post.attachments.media) return null
-      linkResolver.cancel({key: linkKey(postId, 'media')})
+      linkResolver.cancel({key: linkKey({postId, target: 'media'})})
       for (const item of getMediaItems({media: post.attachments.media})) {
         uploads.forget({mediaId: item.id, abandoned: 'removed'})
       }
-      s.posts[postId] = replacePostMedia(post, undefined)
+      s.posts[postId] = withMedia({post, media: undefined})
       s.isDirty = true
       return s
     })
   }
 
-  function updateMediaAltText(
-    postId: string,
-    mediaId: string,
-    altText: string,
-  ) {
+  function setMediaAltText(postId: string, mediaId: string, altText: string) {
     updateMediaItem({
       postId,
       mediaId,
@@ -467,7 +468,7 @@ export function createThreadStore({
 
     uploads.cancel({mediaId})
     updateMediaItem({postId, mediaId, dirty: true, update: () => replaced})
-    startMediaUpload(postId, mediaId)
+    startMediaUpload({postId, mediaId})
     return {supersededUri}
   }
 
@@ -487,7 +488,7 @@ export function createThreadStore({
     postId: string,
     mediaId: string,
     captions: ReadonlyArray<types.VideoCaption>,
-  ): {ok: true} | {ok: false; code: CaptionLanguageError} {
+  ): {ok: true} | {ok: false; code: CaptionLanguageErrorCode} {
     if (destroyed) return {ok: true}
     const post = state.posts[postId]
     if (!post) return {ok: true}
@@ -499,7 +500,7 @@ export function createThreadStore({
       lang: caption.lang.trim(),
       content: caption.content,
     }))
-    const code = captionLanguageError({captions: nextCaptions})
+    const code = validateCaptionLanguages({captions: nextCaptions})
     if (code) return {ok: false, code}
     if (deepEqual(item.captions, nextCaptions)) return {ok: true}
 
@@ -547,10 +548,10 @@ export function createThreadStore({
       if (!current) return null
       const next = update(current)
       if (!next) return null
-      s.posts[postId] = replacePostMediaItems(
+      s.posts[postId] = withMediaItems({
         post,
-        items.map(item => (item.id === mediaId ? next : item)),
-      )
+        items: items.map(item => (item.id === mediaId ? next : item)),
+      })
       if (dirty) s.isDirty = true
       published = true
       return s
@@ -559,27 +560,34 @@ export function createThreadStore({
   }
 
   /** Regroup only selected items; record identity is unaffected. */
-  function replacePostMediaItems(
-    post: types.ThreadPost,
-    items: types.PostMediaItem[],
-  ): types.ThreadPost {
+  function withMediaItems({
+    post,
+    items,
+  }: {
+    post: types.ThreadPost
+    items: types.PostMediaItem[]
+  }): types.ThreadPost {
     const first = items[0]
-    if (!first) return replacePostMedia(post, undefined)
+    if (!first) return withMedia({post, media: undefined})
     switch (first.kind) {
       case 'image':
-        return replacePostMedia(post, {
-          state: 'resolved',
-          kind: 'images',
-          items: items.filter(item => item.kind === 'image'),
+        return withMedia({
+          post,
+          media: {
+            state: 'resolved',
+            kind: 'images',
+            items: items.filter(item => item.kind === 'image'),
+          },
         })
       case 'video':
       case 'gif':
-        return replacePostMedia(
+        return withMedia({
           post,
-          first.kind === 'video'
-            ? {state: 'resolved', kind: 'video', item: first}
-            : {state: 'resolved', kind: 'gif', item: first},
-        )
+          media:
+            first.kind === 'video'
+              ? {state: 'resolved', kind: 'video', item: first}
+              : {state: 'resolved', kind: 'gif', item: first},
+        })
     }
   }
 
@@ -589,10 +597,13 @@ export function createThreadStore({
    * composer does: they describe media (or a link card), so they must not
    * outlive it onto a text-only post.
    */
-  function replacePostMedia(
-    post: types.ThreadPost,
-    media: types.MediaAttachment | undefined,
-  ): types.ThreadPost {
+  function withMedia({
+    post,
+    media,
+  }: {
+    post: types.ThreadPost
+    media: types.MediaAttachment | undefined
+  }): types.ThreadPost {
     const emptied = !media && !!post.attachments.media
     return {
       ...post,
@@ -625,7 +636,7 @@ export function createThreadStore({
             ? null
             : {...current, upload: {state: 'pending'}},
       })
-      startMediaUpload(postId, mediaId, 'retry')
+      startMediaUpload({postId, mediaId, restartReason: 'retry'})
     }
     if (item.kind === 'video') {
       startCaptionUploads({postId, mediaId, retryFailed: true})
@@ -665,11 +676,15 @@ export function createThreadStore({
     return {retriedMediaIds}
   }
 
-  function startMediaUpload(
-    postId: string,
-    mediaId: string,
-    restartReason?: VideoRestartReason,
-  ) {
+  function startMediaUpload({
+    postId,
+    mediaId,
+    restartReason,
+  }: {
+    postId: string
+    mediaId: string
+    restartReason?: VideoRestartReason
+  }) {
     if (destroyed) return
     const post = state.posts[postId]
     if (!post) return
@@ -791,13 +806,19 @@ export function createThreadStore({
   }
 
   /** Starts a new item's eager uploads: its file and, for a video, captions. */
-  function startItemUploads(postId: string, mediaId: string) {
-    startMediaUpload(postId, mediaId)
+  function startItemUploads({
+    postId,
+    mediaId,
+  }: {
+    postId: string
+    mediaId: string
+  }) {
+    startMediaUpload({postId, mediaId})
     startCaptionUploads({postId, mediaId})
   }
 
   /** Routes what a current upload attempt reports into state and error policy. */
-  function applyMediaUploadUpdate(update: MediaUploadUpdate) {
+  function applyUploadUpdate(update: UploadUpdate) {
     const {postId, mediaId} = update
     switch (update.type) {
       case 'status':
@@ -812,13 +833,21 @@ export function createThreadStore({
         })
         break
       case 'source-metadata':
-        applyMediaSourceMetadata(postId, mediaId, update.metadata)
+        applyMediaSourceMetadata({postId, mediaId, metadata: update.metadata})
         break
       case 'image-compression-result':
-        applyImageCompressionResult(postId, mediaId, update.prepared)
+        applyImageCompressionResult({
+          postId,
+          mediaId,
+          prepared: update.prepared,
+        })
         break
       case 'video-compression-result':
-        applyVideoCompressionResult(postId, mediaId, update.prepared)
+        applyVideoCompressionResult({
+          postId,
+          mediaId,
+          prepared: update.prepared,
+        })
         break
       case 'caption-upload':
         applyCaptionUpload({
@@ -931,11 +960,15 @@ export function createThreadStore({
    * does not mark the upload complete; the uploaded blob is recorded
    * separately through upload status.
    */
-  function applyImageCompressionResult(
-    postId: string,
-    mediaId: string,
-    prepared: types.PreparedImage,
-  ) {
+  function applyImageCompressionResult({
+    postId,
+    mediaId,
+    prepared,
+  }: {
+    postId: string
+    mediaId: string
+    prepared: types.PreparedImage
+  }) {
     updateMediaItem({
       postId,
       mediaId,
@@ -948,11 +981,15 @@ export function createThreadStore({
    * Like `applyImageCompressionResult`; video `width`, `height`, and
    * `aspectRatio` are the source's (see `PreparedVideo`).
    */
-  function applyVideoCompressionResult(
-    postId: string,
-    mediaId: string,
-    prepared: types.PreparedVideo,
-  ) {
+  function applyVideoCompressionResult({
+    postId,
+    mediaId,
+    prepared,
+  }: {
+    postId: string
+    mediaId: string
+    prepared: types.PreparedVideo
+  }) {
     updateMediaItem({
       postId,
       mediaId,
@@ -967,11 +1004,15 @@ export function createThreadStore({
    * source it swaps in) and publishes nothing when there is nothing new.
    * Background preparation does not dirty drafts.
    */
-  function applyMediaSourceMetadata(
-    postId: string,
-    mediaId: string,
-    metadata: types.ResolvedSourceMetadata,
-  ) {
+  function applyMediaSourceMetadata({
+    postId,
+    mediaId,
+    metadata,
+  }: {
+    postId: string
+    mediaId: string
+    metadata: types.ResolvedSourceMetadata
+  }) {
     updateMediaItem({
       postId,
       mediaId,
@@ -1067,34 +1108,40 @@ export function createThreadStore({
     const current = post?.attachments[slot]
     if (!post || current?.state !== 'failed' || !current.retryable) return
     const {uri} = current
-    const request = linkResolver.resolve({key: linkKey(postId, slot), uri})
+    const request = linkResolver.resolve({
+      key: linkKey({postId, target: slot}),
+      uri,
+    })
     mutateState(s => {
       const currentPost = s.posts[postId]
       if (!currentPost) return null
       s.posts[postId] =
         slot === 'record'
-          ? replaceRecordAttachment(currentPost, {state: 'pending', uri})
-          : replacePostMedia(currentPost, {state: 'pending', uri})
+          ? withRecordAttachment({
+              post: currentPost,
+              record: {state: 'pending', uri},
+            })
+          : withMedia({post: currentPost, media: {state: 'pending', uri}})
       return s
     })
-    applyResolution({postId, target: slot, uri, request})
+    applyLinkResolution({postId, target: slot, uri, request})
   }
 
   /**
    * Reserve the record or media slot before resolving a URL. Settled values
    * block new candidates; pending/failed candidates can be superseded. An
-   * ambiguous URL waits in the link lane instead; see `addPendingLink`.
+   * ambiguous URL waits as the pending link instead; see `addPendingLink`.
    */
-  function addUri(postId: string, uri: string) {
+  function addLink(postId: string, uri: string) {
     if (destroyed) return
-    const target = classifyUriTarget({uri})
-    if (target === 'link') {
-      addPendingLink(postId, uri)
+    const target = classifyLinkTarget({uri})
+    if (target === 'pending-link') {
+      addPendingLink({postId, uri})
       return
     }
     const post = state.posts[postId]
     if (!post || post.attachments[target]?.state === 'resolved') return
-    const request = linkResolver.resolve({key: linkKey(postId, target), uri})
+    const request = linkResolver.resolve({key: linkKey({postId, target}), uri})
     mutateState(s => {
       const currentPost = s.posts[postId]
       if (
@@ -1104,26 +1151,32 @@ export function createThreadStore({
         return null
       }
       if (target === 'record') {
-        s.posts[postId] = replaceRecordAttachment(currentPost, {
-          state: 'pending',
-          uri,
+        s.posts[postId] = withRecordAttachment({
+          post: currentPost,
+          record: {
+            state: 'pending',
+            uri,
+          },
         })
       } else {
-        s.posts[postId] = replacePostMedia(currentPost, {state: 'pending', uri})
+        s.posts[postId] = withMedia({
+          post: currentPost,
+          media: {state: 'pending', uri},
+        })
       }
       s.isDirty = true
       return s
     })
-    applyResolution({postId, target, uri, request})
+    applyLinkResolution({postId, target, uri, request})
   }
 
   /**
-   * Hold an ambiguous URL (a short link) in the post's internal link lane,
-   * which reserves neither slot, so media can still be added while it
-   * resolves. A newer ambiguous URL supersedes the lane. When both slots
+   * Hold an ambiguous URL (a short link) as the post's pending link, which
+   * reserves neither slot, so media can still be added while it resolves. A
+   * newer ambiguous URL supersedes the pending link. When both slots
    * already hold settled attachments nothing could land, so it is ignored.
    */
-  function addPendingLink(postId: string, uri: string) {
+  function addPendingLink({postId, uri}: {postId: string; uri: string}) {
     const post = state.posts[postId]
     if (
       !post ||
@@ -1132,7 +1185,10 @@ export function createThreadStore({
     ) {
       return
     }
-    const request = linkResolver.resolve({key: linkKey(postId, 'link'), uri})
+    const request = linkResolver.resolve({
+      key: linkKey({postId, target: 'pending-link'}),
+      uri,
+    })
     mutateState(s => {
       const currentPost = s.posts[postId]
       if (!currentPost) return null
@@ -1144,17 +1200,17 @@ export function createThreadStore({
   }
 
   /**
-   * Land a link lane result where its type belongs: a record goes to the
+   * Land a pending link's result where its type belongs: a record goes to the
    * record slot and a card to the media slot, but only if that slot is empty
-   * or failed. The lane yields to any candidate already there, pending or
-   * resolved, so an explicit or earlier attachment always wins and nothing
+   * or failed. The pending link yields to any candidate already there, pending
+   * or resolved, so an explicit or earlier attachment always wins and nothing
    * is cancelled. Record-only failures (quoting disabled, blocked author)
    * land in the record slot under the same rule; any other failure is
-   * dropped, since the lane is internal and has nothing to show. The lane
-   * clears either way.
+   * dropped, since the pending link is internal and has nothing to show. The
+   * pending link clears either way.
    *
    * Like slot resolutions, the result applies only while its request is still
-   * the lane's live request and the lane still holds this URI.
+   * the pending link's live request and the post still holds this URI.
    */
   function applyPendingLinkResolution({
     postId,
@@ -1166,7 +1222,7 @@ export function createThreadStore({
     request: LinkRequest
   }) {
     /* No lookup is in flight for an empty or failed slot, so none to cancel. */
-    const canLand = (attachment: {state: string} | undefined) =>
+    const canLand = ({attachment}: {attachment: {state: string} | undefined}) =>
       !attachment || attachment.state === 'failed'
 
     void request.result.then(result => {
@@ -1181,21 +1237,24 @@ export function createThreadStore({
         let next: types.ThreadPost = withoutLink
         if (result.ok) {
           const landed = resolvedLinkToAttachment({link: result.link})
-          if (canLand(post.attachments[landed.slot])) {
+          if (canLand({attachment: post.attachments[landed.slot]})) {
             next =
               landed.slot === 'record'
-                ? replaceRecordAttachment(next, landed.attachment)
-                : replacePostMedia(next, landed.attachment)
+                ? withRecordAttachment({post: next, record: landed.attachment})
+                : withMedia({post: next, media: landed.attachment})
           }
         } else if (
           result.code !== 'unknown' &&
-          canLand(post.attachments.record)
+          canLand({attachment: post.attachments.record})
         ) {
-          next = replaceRecordAttachment(next, {
-            state: 'failed',
-            uri,
-            code: result.code,
-            retryable: result.retryable,
+          next = withRecordAttachment({
+            post: next,
+            record: {
+              state: 'failed',
+              uri,
+              code: result.code,
+              retryable: result.retryable,
+            },
           })
           reportedFailure = result
         }
@@ -1203,7 +1262,7 @@ export function createThreadStore({
         return s
       })
       if (reportedFailure) {
-        reportResolutionFailure({
+        reportLinkResolutionFailure({
           postId,
           slot: 'record',
           code: reportedFailure.code,
@@ -1227,7 +1286,7 @@ export function createThreadStore({
    * inside the mutation, only while its request is still the slot's live
    * request and the slot is still pending for this URI.
    */
-  function applyResolution({
+  function applyLinkResolution({
     postId,
     target,
     uri,
@@ -1238,17 +1297,20 @@ export function createThreadStore({
     uri: string
     request: LinkRequest
   }) {
-    const isStillPending = (post: types.ThreadPost | undefined) => {
+    const isStillPending = ({post}: {post: types.ThreadPost | undefined}) => {
       const live = post?.attachments[target]
       return (
         request.isCurrent() && live?.state === 'pending' && live.uri === uri
       )
     }
 
-    const applyFailed = (
-      failure: Extract<LinkResolution, {ok: false}>,
+    const applyFailed = ({
+      failure,
       unexpected = false,
-    ) => {
+    }: {
+      failure: Extract<LinkResolution, {ok: false}>
+      unexpected?: boolean
+    }) => {
       if (destroyed) return
       /*
        * The resolver settles our own cancellations as undefined, so an
@@ -1266,16 +1328,16 @@ export function createThreadStore({
       let accepted = false
       mutateState(s => {
         const post = s.posts[postId]
-        if (!post || !isStillPending(post)) return null
+        if (!post || !isStillPending({post})) return null
         s.posts[postId] =
           target === 'record'
-            ? replaceRecordAttachment(post, failed)
-            : replacePostMedia(post, failed)
+            ? withRecordAttachment({post, record: failed})
+            : withMedia({post, media: failed})
         accepted = true
         return s
       })
       if (!accepted) return
-      reportResolutionFailure({
+      reportLinkResolutionFailure({
         postId,
         slot: target,
         code,
@@ -1285,37 +1347,37 @@ export function createThreadStore({
       })
     }
 
-    const applyResolved = (link: ResolvedLink) => {
+    const applyResolved = ({link}: {link: ResolvedLink}) => {
       if (destroyed) return
       if ((link.type === 'record') !== (target === 'record')) {
         /* Retrying the same URI would resolve to the same type again. */
-        applyFailed(
-          {
+        applyFailed({
+          failure: {
             ok: false,
             code: 'unknown',
             retryable: false,
             cause: new Error('Unexpected attachment type'),
           },
-          true,
-        )
+          unexpected: true,
+        })
         return
       }
       const landed = resolvedLinkToAttachment({link})
       mutateState(s => {
         const post = s.posts[postId]
-        if (!post || !isStillPending(post)) return null
+        if (!post || !isStillPending({post})) return null
         s.posts[postId] =
           landed.slot === 'record'
-            ? replaceRecordAttachment(post, landed.attachment)
-            : replacePostMedia(post, landed.attachment)
+            ? withRecordAttachment({post, record: landed.attachment})
+            : withMedia({post, media: landed.attachment})
         return s
       })
     }
 
     void request.result.then(result => {
       if (!result) return
-      if (result.ok) applyResolved(result.link)
-      else applyFailed(result)
+      if (result.ok) applyResolved({link: result.link})
+      else applyFailed({failure: result})
     })
   }
 
@@ -1328,15 +1390,15 @@ export function createThreadStore({
     value: types.RecordAttachmentValue,
   ) {
     if (destroyed || !state.posts[postId]) return
-    linkResolver.cancel({key: linkKey(postId, 'record')})
+    linkResolver.cancel({key: linkKey({postId, target: 'record'})})
     const record = buildRecordAttachment({attachment: value})
     mutateState(s => {
-      s.posts[postId] = replaceRecordAttachment(s.posts[postId], record)
+      s.posts[postId] = withRecordAttachment({post: s.posts[postId], record})
       s.isDirty = true
       return s
     })
     if (record.state === 'failed') {
-      reportResolutionFailure({
+      reportLinkResolutionFailure({
         postId,
         slot: 'record',
         code: record.code,
@@ -1345,8 +1407,8 @@ export function createThreadStore({
     }
   }
 
-  /** One `uri-resolution` report for a slot that just entered failed state. */
-  function reportResolutionFailure({
+  /** One `link-resolution` report for a slot that just entered failed state. */
+  function reportLinkResolutionFailure({
     postId,
     slot,
     code,
@@ -1356,14 +1418,14 @@ export function createThreadStore({
   }: {
     postId: string
     slot: types.AttachmentSlot
-    code: LinkResolutionFailureCode
+    code: LinkResolutionErrorCode
     retryable: boolean
     unexpected?: boolean
     cause?: unknown
   }) {
     reportError(
       {
-        source: 'uri-resolution',
+        source: 'link-resolution',
         code,
         slot,
         postId,
@@ -1382,8 +1444,8 @@ export function createThreadStore({
     mutateState(s => {
       const post = s.posts[postId]
       if (!post || !post.attachments.record) return null
-      linkResolver.cancel({key: linkKey(postId, 'record')})
-      s.posts[postId] = replaceRecordAttachment(post, undefined)
+      linkResolver.cancel({key: linkKey({postId, target: 'record'})})
+      s.posts[postId] = withRecordAttachment({post, record: undefined})
       s.isDirty = true
       return s
     })
@@ -1394,10 +1456,13 @@ export function createThreadStore({
    * list, or starter pack, in any resolution state) replaced, or cleared when
    * `record` is undefined.
    */
-  function replaceRecordAttachment(
-    post: types.ThreadPost,
-    record: types.RecordAttachment | undefined,
-  ): types.ThreadPost {
+  function withRecordAttachment({
+    post,
+    record,
+  }: {
+    post: types.ThreadPost
+    record: types.RecordAttachment | undefined
+  }): types.ThreadPost {
     return {...post, attachments: {...post.attachments, record}}
   }
 
@@ -1415,7 +1480,7 @@ export function createThreadStore({
 
   /*
    * The initial state is now complete, so start its side effects: eager
-   * uploads for initial media and resolution of pending URI attachments.
+   * uploads for initial media and resolution of pending link attachments.
    * This waits until the whole snapshot exists because workers may call back
    * synchronously (the real workers report their first phase before
    * returning), and those callbacks must find every post and item in place.
@@ -1423,13 +1488,13 @@ export function createThreadStore({
   try {
     for (const [postId, post] of Object.entries(state.posts)) {
       for (const item of getMediaItems({media: post.attachments.media})) {
-        startItemUploads(postId, item.id)
+        startItemUploads({postId, mediaId: item.id})
       }
       for (const slot of ['record', 'media'] as const) {
         const attachment = post.attachments[slot]
         /* Only a blocked explicit quote starts out failed. */
         if (attachment?.state === 'failed') {
-          reportResolutionFailure({
+          reportLinkResolutionFailure({
             postId,
             slot,
             code: attachment.code,
@@ -1437,12 +1502,12 @@ export function createThreadStore({
           })
         }
         if (attachment?.state === 'pending') {
-          applyResolution({
+          applyLinkResolution({
             postId,
             target: slot,
             uri: attachment.uri,
             request: linkResolver.resolve({
-              key: linkKey(postId, slot),
+              key: linkKey({postId, target: slot}),
               uri: attachment.uri,
             }),
           })
@@ -1453,7 +1518,7 @@ export function createThreadStore({
           postId,
           uri: post.pendingLinkUri,
           request: linkResolver.resolve({
-            key: linkKey(postId, 'link'),
+            key: linkKey({postId, target: 'pending-link'}),
             uri: post.pendingLinkUri,
           }),
         })
@@ -1495,15 +1560,15 @@ export function createThreadStore({
       movePost,
       removePost,
       addMedia,
-      removeMedia,
+      removeMediaItem,
       removeMediaAttachment,
-      updateMediaAltText,
+      setMediaAltText,
       replaceImageSource,
       setVideoCaptions,
       retryMediaUpload,
       retryAllFailedUploads,
       retryAttachment,
-      addUri,
+      addLink,
       setRecordAttachment,
       removeRecordAttachment,
     },
@@ -1511,7 +1576,7 @@ export function createThreadStore({
      * Internal/test seam for exercising upload state transitions. UI callers
      * must use the upload workers rather than mutating status directly.
      */
-    internalActions: {
+    __internalActions: {
       applyUploadStatus,
       applyUploadFailure,
     },

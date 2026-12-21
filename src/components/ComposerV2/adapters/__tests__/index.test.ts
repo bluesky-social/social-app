@@ -219,7 +219,7 @@ describe('composerOptsToInitialState', () => {
         composerOpts: {text: `x ${uri}`},
       })
       expect(initial.posts?.[0].attachments?.[slot]).toEqual({
-        kind: 'uri',
+        kind: 'link',
         uri,
       })
     }
@@ -243,7 +243,7 @@ describe('composerOptsToInitialState', () => {
     })
   })
 
-  test('routes a short link in the text to the link lane, even beside explicit media', async () => {
+  test('routes a short link in the text to the pending link, even beside explicit media', async () => {
     const shortUrl = 'https://go.bsky.app/abc123'
     const textOnly = await composerOptsToInitialState({
       composerOpts: {text: `x ${shortUrl}`},
@@ -269,12 +269,12 @@ describe('composerOptsToInitialState', () => {
       composerOpts: {text: `https://example.com ${shortUrl}`},
     })
     expect(firstCardWins.posts?.[0].attachments?.media).toEqual({
-      kind: 'uri',
+      kind: 'link',
       uri: 'https://example.com',
     })
     expect(firstCardWins.posts?.[0].pendingLinkUri).toBeUndefined()
 
-    /* With both slots filled nothing could land, so there is no lane. */
+    /* With both slots filled nothing could land: no pending link. */
     const bothFilled = await composerOptsToInitialState({
       composerOpts: {
         text: `x ${shortUrl}`,
@@ -319,7 +319,7 @@ describe('composerOptsToInitialState', () => {
     const quoteUrl = 'https://bsky.app/profile/did:plc:example/post/intent'
     const alone = await composerOptsToInitialState({composerOpts: {quoteUri}})
     expect(alone.posts?.[0].attachments?.record).toEqual({
-      kind: 'uri',
+      kind: 'link',
       uri: quoteUrl,
     })
 
@@ -345,7 +345,7 @@ describe('composerOptsToInitialState', () => {
       },
     })
     expect(withDetected.posts?.[0].attachments).toMatchObject({
-      record: {kind: 'uri', uri: quoteUrl},
+      record: {kind: 'link', uri: quoteUrl},
       media: {kind: 'images'},
     })
     expect(withDetected.posts?.[0].text).toBe(
@@ -360,7 +360,7 @@ describe('composerOptsToInitialState', () => {
       },
     })
     expect(invalid.posts?.[0].attachments?.record).toEqual({
-      kind: 'uri',
+      kind: 'link',
       uri: 'https://bsky.app/profile/alice.test/post/detected',
     })
 
@@ -861,13 +861,13 @@ describe('draftToInitialState', () => {
       loadedMedia: new Map(),
     })
     expect(record.posts?.[0].attachments?.record).toEqual({
-      kind: 'uri',
+      kind: 'link',
       uri: 'https://bsky.app/profile/alice.test/feed/custom',
     })
     expect(record.posts?.[0].attachments?.media).toBeUndefined()
   })
 
-  test('restores a short link to the link lane alongside media, but not beside another card', async () => {
+  test('restores a short link as the pending link alongside media, but not beside another card', async () => {
     const shortUrl = 'https://go.bsky.app/abc123'
     const initial = await draftToInitialState({
       draftId: 'draft-short-link',
@@ -900,7 +900,7 @@ describe('draftToInitialState', () => {
       }),
     ).rejects.toMatchObject({code: 'conflicting-attachments'})
 
-    /* With both slots filled nothing could land, so there is no lane. */
+    /* With both slots filled nothing could land: no pending link. */
     const bothFilled = await draftToInitialState({
       draftId: 'draft-both-filled',
       draft: {

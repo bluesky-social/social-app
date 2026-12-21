@@ -305,7 +305,7 @@ describe('image outputs', () => {
       {
         action: 'removal',
         act: (h: ReturnType<typeof makeStore>) =>
-          h.store.actions.removeMedia(h.postId, h.mediaId),
+          h.store.actions.removeMediaItem(h.postId, h.mediaId),
       },
       {
         action: 'store destroy',
@@ -499,7 +499,7 @@ describe('native encoded video outputs', () => {
     const mediaId = h.add()
     await flush()
 
-    h.store.actions.removeMedia(h.postId, mediaId)
+    h.store.actions.removeMediaItem(h.postId, mediaId)
     await flush()
     expect(h.released).toEqual([])
 
@@ -543,7 +543,7 @@ describe('native encoded video outputs', () => {
     const mediaId = h.add()
     await flush()
 
-    h.store.actions.removeMedia(h.postId, mediaId)
+    h.store.actions.removeMediaItem(h.postId, mediaId)
     await flush()
     expect(h.released).toEqual([])
 
@@ -753,7 +753,7 @@ describe('native encoded video outputs', () => {
       ],
     } as unknown as ThreadPlan
 
-    store.actions.removeMedia(postId, mediaId)
+    store.actions.removeMediaItem(postId, mediaId)
     store.reportPublished({plan})
 
     expect(metric.mock.calls.map(([event]) => event)).toContain(

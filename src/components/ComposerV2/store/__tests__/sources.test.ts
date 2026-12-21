@@ -176,7 +176,7 @@ describe('resolved source metadata ownership', () => {
     })
     const root = rootId(store)
     const {addedMediaIds} = store.actions.addMedia(root, [videoInput])!
-    store.actions.removeMedia(root, addedMediaIds[0])
+    store.actions.removeMediaItem(root, addedMediaIds[0])
     const after = store.getState()
 
     probe.resolve(probed())

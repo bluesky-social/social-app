@@ -16,7 +16,7 @@ import {
 } from '#/components/ComposerV2/store/types'
 
 /**
- * Build the store-owned snapshot before any upload or URI resolution can start.
+ * Build the store-owned snapshot before any upload or link resolution starts.
  * Adapters may share source gate values; editable gate data is copied here so
  * later caller mutations cannot affect live state.
  */
@@ -105,7 +105,7 @@ export function buildThreadPost({
     attachments: {
       record: !recordInput
         ? undefined
-        : recordInput.kind === 'uri'
+        : recordInput.kind === 'link'
           ? {state: 'pending', uri: recordInput.uri}
           : buildRecordAttachment({attachment: recordInput}),
       media,
@@ -126,7 +126,7 @@ function buildMedia({
 }): MediaAttachment | undefined {
   if (!input) return undefined
   switch (input.kind) {
-    case 'uri':
+    case 'link':
       return {state: 'pending', uri: input.uri}
     case 'images':
       /* Unlike picker overflow, invalid normalized input must not lose data. */

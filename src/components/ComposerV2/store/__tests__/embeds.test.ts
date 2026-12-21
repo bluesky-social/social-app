@@ -25,7 +25,7 @@ import {
   manualUploadWorkers,
   testUploadRuntime,
 } from '#/components/ComposerV2/store/__tests__/uploadTestUtils'
-import {classifyUriTarget} from '#/components/ComposerV2/store/classifyUriTarget'
+import {classifyLinkTarget} from '#/components/ComposerV2/store/classifyLinkTarget'
 import {
   type AddMediaInput,
   type ThreadStoreInitialState,
@@ -204,7 +204,7 @@ describe('record and media routing', () => {
       mockResolveLink.mockReturnValue(d.promise)
       const store = makeStore()
       const root = rootId(store)
-      store.actions.addUri(root, uri)
+      store.actions.addLink(root, uri)
       expect(mockResolveLink).toHaveBeenCalledWith(resolvers, uri)
       expect(store.getState().posts[root].attachments).toEqual({
         record: {state: 'pending', uri},
@@ -228,7 +228,7 @@ describe('record and media routing', () => {
 
   test('legacy starter-pack URLs also target the record slot', () => {
     expect(
-      classifyUriTarget({uri: 'https://bsky.app/start/test.bsky.social/abc'}),
+      classifyLinkTarget({uri: 'https://bsky.app/start/test.bsky.social/abc'}),
     ).toBe('record')
   })
 
@@ -238,7 +238,7 @@ describe('record and media routing', () => {
       mockResolveLink.mockResolvedValue(link)
       const store = makeStore()
       const root = rootId(store)
-      store.actions.addUri(root, uri)
+      store.actions.addLink(root, uri)
       expect(store.getState().posts[root].attachments.media).toEqual({
         state: 'pending',
         uri,
@@ -264,8 +264,8 @@ describe('record and media routing', () => {
     const store = makeStore()
     const root = rootId(store)
 
-    store.actions.addUri(root, POST_URL)
-    store.actions.addUri(root, EXTERNAL_URL)
+    store.actions.addLink(root, POST_URL)
+    store.actions.addLink(root, EXTERNAL_URL)
     expect(store.getState().posts[root].attachments).toEqual({
       record: {state: 'pending', uri: POST_URL},
       media: {state: 'pending', uri: EXTERNAL_URL},
@@ -301,13 +301,13 @@ describe.each(records)('$link.kind coexists with media', ({uri, link}) => {
       const store = makeStore()
       const root = rootId(store)
       if (recordFirst) {
-        store.actions.addUri(root, uri)
+        store.actions.addLink(root, uri)
         await flushLinks()
       }
       expect(store.actions.addMedia(root, [input])?.addedMediaIds).toHaveLength(
         1,
       )
-      if (!recordFirst) store.actions.addUri(root, uri)
+      if (!recordFirst) store.actions.addLink(root, uri)
       await flushLinks()
       const {record, media} = store.getState().posts[root].attachments
       expect(record).toMatchObject({state: 'resolved', kind: link.kind})
@@ -332,7 +332,7 @@ describe.each(records)('$link.kind coexists with media', ({uri, link}) => {
       const root = rootId(store)
       const uris = recordFirst ? [uri, card.uri] : [card.uri, uri]
       for (const url of uris) {
-        store.actions.addUri(root, url)
+        store.actions.addLink(root, url)
         await flushLinks()
       }
       const {record, media} = store.getState().posts[root].attachments
@@ -351,10 +351,11 @@ describe('slot collisions', () => {
       mockResolveLink.mockResolvedValue(link)
       const store = makeStore()
       const root = rootId(store)
-      store.actions.addUri(root, uri)
+      store.actions.addLink(root, uri)
       await flushLinks()
       const before = store.getState()
-      for (const candidate of records) store.actions.addUri(root, candidate.uri)
+      for (const candidate of records)
+        store.actions.addLink(root, candidate.uri)
       expect(store.getState()).toBe(before)
       expect(mockResolveLink).toHaveBeenCalledTimes(1)
     },
@@ -366,14 +367,14 @@ describe('slot collisions', () => {
       mockResolveLink.mockResolvedValue(link)
       const store = makeStore()
       const root = rootId(store)
-      store.actions.addUri(root, uri)
+      store.actions.addLink(root, uri)
       await flushLinks()
       const before = store.getState()
       for (const input of uploads)
         expect(store.actions.addMedia(root, [input])).toEqual({
           addedMediaIds: [],
         })
-      for (const card of cards) store.actions.addUri(root, card.uri)
+      for (const card of cards) store.actions.addLink(root, card.uri)
       expect(store.getState()).toBe(before)
       expect(mockResolveLink).toHaveBeenCalledTimes(1)
     },
@@ -384,7 +385,7 @@ describe('slot collisions', () => {
     const root = rootId(store)
     store.actions.addMedia(root, [input])
     const before = store.getState()
-    for (const card of cards) store.actions.addUri(root, card.uri)
+    for (const card of cards) store.actions.addLink(root, card.uri)
     expect(store.getState()).toBe(before)
     expect(mockResolveLink).not.toHaveBeenCalled()
   })
@@ -397,7 +398,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       .mockResolvedValueOnce(link)
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     await flushLinks()
     const failed = store.getState().posts[root].attachments[slot]
     if (failed?.state !== 'failed') throw new Error('expected failed')
@@ -433,8 +434,8 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
         .mockReturnValueOnce(second.promise)
       const store = makeStore()
       const root = rootId(store)
-      store.actions.addUri(root, uri)
-      store.actions.addUri(root, `${uri}?new`)
+      store.actions.addLink(root, uri)
+      store.actions.addLink(root, `${uri}?new`)
       second.resolve(link)
       await second.promise
       await flushLinks()
@@ -455,14 +456,14 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       .mockReturnValueOnce(second.promise)
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     /*
      * Registered after the resolver's own handler, so this runs after the
      * old request settles but before the store applies its result.
      */
     const reAdd = () => {
       removeSlot(store, root, slot)
-      store.actions.addUri(root, uri)
+      store.actions.addLink(root, uri)
     }
     void first.promise.then(reAdd, reAdd)
     first.reject(new Error('old failure'))
@@ -485,10 +486,10 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       .mockResolvedValueOnce(link)
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     await flushLinks()
 
-    store.actions.addUri(root, `${uri}?new`)
+    store.actions.addLink(root, `${uri}?new`)
     expect(mockResolveLink).toHaveBeenCalledTimes(2)
     store.actions.retryAttachment(root, slot)
     expect(mockResolveLink).toHaveBeenCalledTimes(2)
@@ -508,10 +509,10 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       .mockReturnValueOnce(newer.promise)
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     await flushLinks()
     store.actions.retryAttachment(root, slot)
-    store.actions.addUri(root, `${uri}?new`)
+    store.actions.addLink(root, `${uri}?new`)
     retried.resolve(link)
     await retried.promise
     await flushLinks()
@@ -527,7 +528,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
     const store = makeStore()
     const root = rootId(store)
     store.actions.retryAttachment(root, slot)
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     store.actions.retryAttachment(root, slot)
     expect(mockResolveLink).toHaveBeenCalledTimes(1)
     d.resolve(link)
@@ -544,7 +545,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
     mockResolveLink.mockReturnValue(d.promise)
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     removeSlot(store, root, slot)
     const before = store.getState()
     d.resolve(link)
@@ -573,7 +574,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
     mockResolveLink.mockReturnValue(first.promise)
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     await settleThenRunBeforeApply(first, () => removeSlot(store, root, slot))
     expect(store.getState().posts[root].attachments[slot]).toBeUndefined()
   })
@@ -588,9 +589,9 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       .mockReturnValueOnce(second.promise)
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     await settleThenRunBeforeApply(first, () =>
-      store.actions.addUri(root, otherUri),
+      store.actions.addLink(root, otherUri),
     )
     expect(store.getState().posts[root].attachments[slot]).toEqual({
       state: 'pending',
@@ -610,8 +611,8 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
     )
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, POST_URL)
-    store.actions.addUri(root, EXTERNAL_URL)
+    store.actions.addLink(root, POST_URL)
+    store.actions.addLink(root, EXTERNAL_URL)
     removeSlot(store, root, slot === 'record' ? 'media' : 'record')
     await flushLinks()
     expect(store.getState().posts[root].attachments[slot]?.state).toBe(
@@ -623,7 +624,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
     mockResolveLink.mockRejectedValue(new Error('network down'))
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     await flushLinks()
     removeSlot(store, root, slot)
     const before = store.getState()
@@ -642,7 +643,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
     else attachPostRecord(store, root)
     const other = slot === 'record' ? 'media' : 'record'
     const previous = store.getState().posts[root].attachments[other]
-    store.actions.addUri(root, uri)
+    store.actions.addLink(root, uri)
     await flushLinks()
     expect(store.getState().posts[root].attachments[slot]).toMatchObject({
       state: 'failed',
@@ -657,7 +658,7 @@ describe.each(slots)('$slot resolution lifecycle', ({slot, uri, link}) => {
       mockResolveLink.mockReturnValue(d.promise)
       const store = makeStore()
       const postId = store.actions.addPost('after', rootId(store))!.addedPostId
-      store.actions.addUri(postId, uri)
+      store.actions.addLink(postId, uri)
       if (destroy) store.destroy()
       else store.actions.removePost(postId)
       const before = store.getState()
@@ -681,12 +682,12 @@ describe('short links', () => {
     })
   }
 
-  test('waits in the link lane without reserving either slot', async () => {
+  test('waits as the pending link without reserving either slot', async () => {
     addShortLink({result: externalLink})
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, SHORT_URL)
-    expect(classifyUriTarget({uri: SHORT_URL})).toBe('link')
+    store.actions.addLink(root, SHORT_URL)
+    expect(classifyLinkTarget({uri: SHORT_URL})).toBe('pending-link')
     let post = store.getState().posts[root]
     expect(post.pendingLinkUri).toBe(SHORT_URL)
     expect(post.attachments).toEqual({record: undefined, media: undefined})
@@ -705,7 +706,7 @@ describe('short links', () => {
     const store = makeStore()
     const root = rootId(store)
     store.actions.addMedia(root, [uploads[0]])
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     const post = store.getState().posts[root]
     expect(post.pendingLinkUri).toBeUndefined()
@@ -726,7 +727,7 @@ describe('short links', () => {
     mockResolveLink.mockReturnValue(pending.promise)
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     expect(
       store.actions.addMedia(root, [uploads[0]])?.addedMediaIds,
     ).toHaveLength(1)
@@ -746,8 +747,8 @@ describe('short links', () => {
     )
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, INVITE_URL)
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, INVITE_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     let post = store.getState().posts[root]
     expect(post.pendingLinkUri).toBeUndefined()
@@ -766,7 +767,7 @@ describe('short links', () => {
     addShortLink({result: starterPackLink})
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     const post = store.getState().posts[root]
     expect(post.attachments).toEqual({
@@ -788,8 +789,8 @@ describe('short links', () => {
     )
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, POST_URL)
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, POST_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     let post = store.getState().posts[root]
     expect(post.pendingLinkUri).toBeUndefined()
@@ -813,8 +814,8 @@ describe('short links', () => {
     const onError = jest.fn()
     const store = makeStore({onError})
     const root = rootId(store)
-    store.actions.addUri(root, POST_URL)
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, POST_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     const post = store.getState().posts[root]
     expect(post.pendingLinkUri).toBeUndefined()
@@ -830,12 +831,12 @@ describe('short links', () => {
     )
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, POST_URL)
+    store.actions.addLink(root, POST_URL)
     await flushLinks()
     expect(store.getState().posts[root].attachments.record?.state).toBe(
       'failed',
     )
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     expect(store.getState().posts[root].attachments).toMatchObject({
       record: {state: 'resolved', kind: 'feed'},
@@ -849,7 +850,7 @@ describe('short links', () => {
     const root = rootId(store)
     attachPostRecord(store, root)
     const record = store.getState().posts[root].attachments.record
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     const post = store.getState().posts[root]
     expect(post.pendingLinkUri).toBeUndefined()
@@ -864,7 +865,7 @@ describe('short links', () => {
     attachPostRecord(store, root)
     store.actions.addMedia(root, [uploads[0]])
     const before = store.getState()
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     expect(store.getState()).toBe(before)
     expect(mockResolveLink).not.toHaveBeenCalled()
   })
@@ -875,7 +876,7 @@ describe('short links', () => {
     const store = makeStore({onError})
     const root = rootId(store)
     store.actions.addMedia(root, [uploads[0]])
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     const post = store.getState().posts[root]
     expect(post.pendingLinkUri).toBeUndefined()
@@ -892,12 +893,12 @@ describe('short links', () => {
     )
   })
 
-  test('an unknown failure just clears the lane', async () => {
+  test('an unknown failure just clears the pending link', async () => {
     addShortLink({result: new Error('network down')})
     const onError = jest.fn<ComposerOnError>()
     const store = makeStore({onError})
     const root = rootId(store)
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     const post = store.getState().posts[root]
     expect(post.pendingLinkUri).toBeUndefined()
@@ -905,18 +906,18 @@ describe('short links', () => {
     expect(onError).not.toHaveBeenCalled()
   })
 
-  test('a transport abort clears the lane like any unknown failure', async () => {
+  test('a transport abort clears the pending link like any unknown failure', async () => {
     addShortLink({
       result: Object.assign(new Error('timed out'), {name: 'AbortError'}),
     })
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     await flushLinks()
     expect(store.getState().posts[root].pendingLinkUri).toBeUndefined()
   })
 
-  test('a newer short link supersedes the lane', async () => {
+  test('a newer short link supersedes the pending link', async () => {
     const OTHER_SHORT_URL = 'https://go.bsky.app/def456'
     const first = deferred()
     mockResolveLink.mockImplementation((_resolvers, url) =>
@@ -924,8 +925,8 @@ describe('short links', () => {
     )
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, SHORT_URL)
-    store.actions.addUri(root, OTHER_SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
+    store.actions.addLink(root, OTHER_SHORT_URL)
     expect(store.getState().posts[root].pendingLinkUri).toBe(OTHER_SHORT_URL)
     await flushLinks()
     expect(store.getState().posts[root].attachments.record).toMatchObject({
@@ -944,8 +945,8 @@ describe('short links', () => {
     const store = makeStore()
     const root = rootId(store)
     const second = store.actions.addPost('after', root)!.addedPostId
-    store.actions.addUri(root, SHORT_URL)
-    store.actions.addUri(second, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
+    store.actions.addLink(second, SHORT_URL)
     store.actions.removePost(second)
     store.destroy()
     const before = store.getState()
@@ -963,9 +964,9 @@ describe('short links', () => {
       .mockReturnValueOnce(second.promise)
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     /* Runs between the old request settling and the store applying it. */
-    const reAdd = () => store.actions.addUri(root, SHORT_URL)
+    const reAdd = () => store.actions.addLink(root, SHORT_URL)
     void first.promise.then(reAdd, reAdd)
     first.reject(new Error('old failure'))
     await flushLinks()
@@ -1003,14 +1004,14 @@ describe('short links', () => {
     )
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, SHORT_URL)
+    store.actions.addLink(root, SHORT_URL)
     let reacted = false
     store.subscribe(() => {
       const record = store.getState().posts[root].attachments.record
       if (reacted || record?.state !== 'resolved') return
       reacted = true
       store.actions.removeRecordAttachment(root)
-      store.actions.addUri(root, POST_URL)
+      store.actions.addLink(root, POST_URL)
     })
     await flushLinks()
     expect(reacted).toBe(true)
@@ -1039,7 +1040,7 @@ describe('transport aborts', () => {
       const store = makeStore({onError})
       const root = rootId(store)
       const uri = slot === 'record' ? POST_URL : EXTERNAL_URL
-      store.actions.addUri(root, uri)
+      store.actions.addLink(root, uri)
       await flushLinks()
       expect(store.getState().posts[root].attachments[slot]).toEqual({
         state: 'failed',
@@ -1061,7 +1062,7 @@ describe('direct record insertion', () => {
     const root = rootId(store)
     store.actions.addMedia(root, [uploads[0]])
     const media = store.getState().posts[root].attachments.media
-    store.actions.addUri(root, FEED_URL)
+    store.actions.addLink(root, FEED_URL)
     attachPostRecord(store, root)
     const before = store.getState()
     expect(before.isDirty).toBe(true)
@@ -1093,7 +1094,7 @@ describe('direct record insertion', () => {
     mockResolveLink.mockRejectedValue(new EmbeddingDisabledError())
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, POST_URL)
+    store.actions.addLink(root, POST_URL)
     await flushLinks()
     const failed = store.getState().posts[root].attachments.record
     expect(failed).toMatchObject({state: 'failed', code: 'embedding-disabled'})
@@ -1121,7 +1122,7 @@ describe('direct record insertion', () => {
       retryable: false,
     } as const
     const event = {
-      source: 'uri-resolution',
+      source: 'link-resolution',
       code: 'quote-author-blocked',
       slot: 'record',
       kind: 'validation',
@@ -1133,7 +1134,7 @@ describe('direct record insertion', () => {
       const onError = jest.fn<ComposerOnError>()
       const store = makeStore({onError})
       const root = rootId(store)
-      store.actions.addUri(root, POST_URL)
+      store.actions.addLink(root, POST_URL)
       await flushLinks()
       expect(store.getState().posts[root].attachments.record).toEqual({
         ...failed,
@@ -1186,7 +1187,7 @@ describe('direct record insertion', () => {
       retryable: false,
     } as const
     const event = {
-      source: 'uri-resolution',
+      source: 'link-resolution',
       code: 'embedding-disabled',
       slot: 'record',
       kind: 'validation',
@@ -1219,7 +1220,7 @@ describe('direct record insertion', () => {
     mockResolveLink.mockRejectedValue(new Error('network down'))
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, POST_URL)
+    store.actions.addLink(root, POST_URL)
     await flushLinks()
     store.destroy()
     store.actions.retryAttachment(root, 'record')

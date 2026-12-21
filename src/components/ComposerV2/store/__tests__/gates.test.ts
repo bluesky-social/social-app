@@ -272,7 +272,7 @@ describe('threadgate and postgate state', () => {
         posts: [
           {
             attachments: {
-              record: {kind: 'uri', uri: 'https://example.com/post'},
+              record: {kind: 'link', uri: 'https://example.com/post'},
             },
           },
         ],

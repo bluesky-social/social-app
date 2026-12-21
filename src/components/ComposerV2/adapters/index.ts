@@ -14,7 +14,7 @@ import {
   isComposerCancellation,
   reportComposerError,
 } from '#/components/ComposerV2/errorReporting'
-import {classifyUriTarget} from '#/components/ComposerV2/store/classifyUriTarget'
+import {classifyLinkTarget} from '#/components/ComposerV2/store/classifyLinkTarget'
 import {
   MAX_IMAGES_PER_POST,
   validDimensions,
@@ -179,18 +179,21 @@ function normalizeComposerOpts({
   const record =
     explicitRecord ??
     (detected.recordUri
-      ? ({kind: 'uri', uri: detected.recordUri} satisfies RecordAttachmentInput)
+      ? ({
+          kind: 'link',
+          uri: detected.recordUri,
+        } satisfies RecordAttachmentInput)
       : undefined)
   const cardUri = explicitMedia ? undefined : detected.cardUri
   const cardIsAmbiguous =
-    !!cardUri && classifyUriTarget({uri: cardUri}) === 'link'
+    !!cardUri && classifyLinkTarget({uri: cardUri}) === 'pending-link'
   const media =
     explicitMedia ??
     (cardUri && !cardIsAmbiguous
-      ? ({kind: 'uri', uri: cardUri} satisfies MediaAttachmentInput)
+      ? ({kind: 'link', uri: cardUri} satisfies MediaAttachmentInput)
       : undefined)
   /*
-   * A short link waits in the link lane. With explicit media it can still
+   * A short link waits as the pending link. With explicit media it can still
    * land as a record; a card result is then dropped, like any card that
    * arrives after media. With both slots already filled nothing could land.
    */
@@ -198,7 +201,7 @@ function normalizeComposerOpts({
     record && media
       ? undefined
       : explicitMedia
-        ? detected.linkUri
+        ? detected.pendingLinkUri
         : cardIsAmbiguous
           ? cardUri
           : undefined
@@ -233,7 +236,7 @@ function quoteUriToRecordInput({
 }): RecordAttachmentInput | undefined {
   const postUri = parsePostAtUri(quoteUri)
   const path = postUri ? postUriToRelativePath(postUri) : undefined
-  return path ? {kind: 'uri', uri: toBskyAppUrl(path)} : undefined
+  return path ? {kind: 'link', uri: toBskyAppUrl(path)} : undefined
 }
 
 /**
@@ -351,29 +354,29 @@ function draftPostToInitialState({
     (input): input is Extract<MediaAttachmentInput, {kind: 'gif'}> =>
       input.kind === 'gif',
   )
-  const uriInputs = externalInputs.filter(
-    (input): input is Extract<MediaAttachmentInput, {kind: 'uri'}> =>
-      input.kind === 'uri',
+  const linkInputs = externalInputs.filter(
+    (input): input is Extract<MediaAttachmentInput, {kind: 'link'}> =>
+      input.kind === 'link',
   )
-  const externalRecordInputs = uriInputs.filter(
-    input => classifyUriTarget({uri: input.uri}) === 'record',
+  const externalRecordInputs = linkInputs.filter(
+    input => classifyLinkTarget({uri: input.uri}) === 'record',
   )
-  const externalMediaInputs = uriInputs.filter(
-    input => classifyUriTarget({uri: input.uri}) === 'media',
+  const externalMediaInputs = linkInputs.filter(
+    input => classifyLinkTarget({uri: input.uri}) === 'media',
   )
   /*
-   * A short link can turn out to be a record or a card, so it waits in the
-   * link lane rather than the media slot. It doesn't conflict with images or
-   * video, but it still competes with another card URL.
+   * A short link can turn out to be a record or a card, so it waits as the
+   * pending link rather than in the media slot. It doesn't conflict with
+   * images or video, but it still competes with another card URL.
    */
-  const externalLinkInputs = uriInputs.filter(
-    input => classifyUriTarget({uri: input.uri}) === 'link',
+  const pendingLinkInputs = linkInputs.filter(
+    input => classifyLinkTarget({uri: input.uri}) === 'pending-link',
   )
 
   if (
     gifs.length > 1 ||
     externalRecordInputs.length > 1 ||
-    externalMediaInputs.length + externalLinkInputs.length > 1
+    externalMediaInputs.length + pendingLinkInputs.length > 1
   ) {
     throw new ComposerAdapterError(
       'conflicting-attachments',
@@ -386,7 +389,7 @@ function draftPostToInitialState({
       'Draft contains competing record attachments',
     )
   }
-  if (gifs.length > 0 && uriInputs.length > 0) {
+  if (gifs.length > 0 && linkInputs.length > 0) {
     throw new ComposerAdapterError(
       'conflicting-attachments',
       'Draft contains both a GIF and another external attachment',
@@ -436,7 +439,7 @@ function draftPostToInitialState({
     attachments: {record: normalizedRecord, media},
     /* With both slots already filled nothing could land. */
     pendingLinkUri:
-      normalizedRecord && media ? undefined : externalLinkInputs[0]?.uri,
+      normalizedRecord && media ? undefined : pendingLinkInputs[0]?.uri,
   }
 }
 
@@ -495,16 +498,20 @@ function restoreVideo({
 /**
  * Suggest at most one record URL and one card URL from the initial text, like
  * the existing composer. A short link can be either kind until it resolves,
- * so it competes for the card suggestion and is also reported as `linkUri`
- * for intents whose explicit media leaves no room for a card.
+ * so it competes for the card suggestion and is also reported as
+ * `pendingLinkUri` for intents whose explicit media leaves no room for a card.
  */
 function detectInitialLinks({text}: {text: string}) {
   type Match = {facet: app.bsky.richtext.facet.Main; rt: RichText}
   const recordUris = new Map<string, Match>()
   const cardUris = new Map<string, Match>()
-  const linkUris = new Map<string, Match>()
+  const pendingLinkUris = new Map<string, Match>()
   if (!text) {
-    return {recordUri: undefined, cardUri: undefined, linkUri: undefined}
+    return {
+      recordUri: undefined,
+      cardUri: undefined,
+      pendingLinkUri: undefined,
+    }
   }
 
   const richText = new RichText({text})
@@ -513,13 +520,13 @@ function detectInitialLinks({text}: {text: string}) {
     for (const feature of facet.features) {
       if (!bsky.isType(app.bsky.richtext.facet.link, feature)) continue
       const uri = feature.uri
-      const target = classifyUriTarget({uri})
+      const target = classifyLinkTarget({uri})
       const match = {facet, rt: richText}
       if (target === 'record') {
         recordUris.set(uri, match)
       } else {
         cardUris.set(uri, match)
-        if (target === 'link') linkUris.set(uri, match)
+        if (target === 'pending-link') pendingLinkUris.set(uri, match)
       }
     }
   }
@@ -527,8 +534,13 @@ function detectInitialLinks({text}: {text: string}) {
   const past = new Set<string>()
   const cardUri = suggestLinkCardUri(true, cardUris, new Map(), past)
   const recordUri = suggestLinkCardUri(true, recordUris, new Map(), past)
-  const linkUri = suggestLinkCardUri(true, linkUris, new Map(), new Set())
-  return {recordUri, cardUri, linkUri}
+  const pendingLinkUri = suggestLinkCardUri(
+    true,
+    pendingLinkUris,
+    new Map(),
+    new Set(),
+  )
+  return {recordUri, cardUri, pendingLinkUri}
 }
 
 function toReplyTarget({
@@ -590,7 +602,7 @@ function draftExternalToInput({uri}: {uri: string}): MediaAttachmentInput {
   const gif = parseDraftGif({uri})
   if (gif) return {kind: 'gif', item: {gif, altText: gif.content_description}}
 
-  return {kind: 'uri', uri}
+  return {kind: 'link', uri}
 }
 
 function parseDraftGif({uri}: {uri: string}): Gif | undefined {

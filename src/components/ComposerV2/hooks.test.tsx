@@ -48,7 +48,7 @@ describe('useThreadPostRichText', () => {
     const baseline = renders
 
     act(() => {
-      store.actions.updateMediaAltText(postId, mediaId, 'alt')
+      store.actions.setMediaAltText(postId, mediaId, 'alt')
       attempts[0].report({
         state: 'uploading',
         phase: 'uploading',

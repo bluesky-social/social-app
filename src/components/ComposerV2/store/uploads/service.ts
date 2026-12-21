@@ -42,7 +42,7 @@ import * as bsky from '#/types/bsky'
  * done its own bookkeeping (freed the id, retired compression, registered
  * telemetry) by the time one is delivered.
  */
-export type MediaUploadUpdate =
+export type UploadUpdate =
   | {
       type: 'status'
       postId: string
@@ -92,7 +92,7 @@ export type MediaUploadUpdate =
  * when to start and stop; every effect on the composition arrives through
  * `onUpdate`, and only from the attempt currently registered for that media.
  */
-export type MediaUploads = {
+export type UploadService = {
   /**
    * Starts an attempt for this item. Does nothing while an attempt for the
    * id is running or after `destroy`. A synchronous worker throw cleans up
@@ -168,7 +168,7 @@ function embeddedVideoBlob({
   return undefined
 }
 
-export function createMediaUploads({
+export function createUploadService({
   pdsClient,
   pdsUrl,
   metric,
@@ -177,13 +177,13 @@ export function createMediaUploads({
 }: UploadRuntime & {
   /** The session's analytics sink for video telemetry and publication. */
   metric: AnalyticsContextType['metric']
-  onUpdate: (update: MediaUploadUpdate) => void
+  onUpdate: (update: UploadUpdate) => void
   /**
    * Test-only worker seam; never selected implicitly in production. Wrap the
    * real worker to run it with fake dependencies.
    */
   __uploadWorkers?: UploadWorkerOverrides
-}): MediaUploads {
+}): UploadService {
   let destroyed = false
   /** Cancellation handles belong to the session, not its published snapshots. */
   const tasks = new Map<string, UploadTask>()

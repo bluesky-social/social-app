@@ -294,7 +294,7 @@ describe('image compression limit', () => {
       addImage(store, root, 'file:///c.jpg')
       await flush()
 
-      store.actions.removeMedia(root, queued)
+      store.actions.removeMediaItem(root, queued)
       fakes.compressions[0].gate.resolve(compressed('file:///a-out.jpg'))
       await flush()
 
@@ -314,7 +314,7 @@ describe('image compression limit', () => {
       addImage(store, root, 'file:///b.jpg')
       await flush()
 
-      store.actions.removeMedia(root, running)
+      store.actions.removeMediaItem(root, running)
       await flush()
       expect(fakes.compressedUris()).toEqual(['file:///a.jpg'])
 

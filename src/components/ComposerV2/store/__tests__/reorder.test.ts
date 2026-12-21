@@ -165,7 +165,7 @@ describe('movePost async ownership', () => {
           },
           {
             text: 'record post',
-            attachments: {record: {kind: 'uri', uri: postUri}},
+            attachments: {record: {kind: 'link', uri: postUri}},
           },
           {text: 'third post'},
         ],

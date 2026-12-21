@@ -6,7 +6,7 @@ import {
   isBskyStartUrl,
   isShortLink,
 } from '#/lib/strings/url-helpers'
-import {type UriTarget} from '#/components/ComposerV2/store/types'
+import {type LinkTarget} from '#/components/ComposerV2/store/types'
 
 /**
  * Reserve a destination synchronously using the same record URL patterns as
@@ -15,10 +15,10 @@ import {type UriTarget} from '#/components/ComposerV2/store/types'
  *
  * Short links (`go.bsky.app`) are the one ambiguous kind: most are ordinary
  * outbound links, but some expand to records such as starter packs. They wait
- * in the link lane and land in whichever slot their result belongs to.
+ * as the pending link and land in whichever slot their result belongs to.
  */
-export function classifyUriTarget({uri}: {uri: string}): UriTarget {
-  if (isShortLink(uri)) return 'link'
+export function classifyLinkTarget({uri}: {uri: string}): LinkTarget {
+  if (isShortLink(uri)) return 'pending-link'
   if (
     isBskyPostUrl(uri) ||
     isBskyCustomFeedUrl(uri) ||

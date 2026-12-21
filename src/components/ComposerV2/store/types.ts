@@ -2,7 +2,7 @@ import {type BlobRef, type Client} from '@atproto/lex'
 
 import {type ResolvedLink} from '#/lib/api/resolve'
 import {type ComposerErrorKind} from '#/components/ComposerV2/errorReporting'
-import {type LinkResolutionFailureCode} from '#/components/ComposerV2/store/linkResolver'
+import {type LinkResolutionErrorCode} from '#/components/ComposerV2/store/linkResolver'
 import {type Gif} from '#/features/gifPicker/types'
 import {type app, type com} from '#/lexicons'
 
@@ -14,7 +14,7 @@ export type UploadPhase =
  * Why an upload failed. State holds only this stable code; the UI turns it
  * into copy with `getUploadFailureMessage`.
  */
-export type UploadFailureCode =
+export type UploadErrorCode =
   | 'invalid-image-dimensions'
   | 'unsupported-video-format'
   | 'invalid-video-dimensions'
@@ -40,7 +40,7 @@ export type UploadStatus =
   | {state: 'uploaded'; blob: BlobRef}
   | {
       state: 'failed'
-      code: UploadFailureCode
+      code: UploadErrorCode
       retryable: boolean
       /** Server-supplied text for the code, when it has any. */
       detail?: string
@@ -58,7 +58,7 @@ export type CaptionUpload = VideoCaption &
   (
     | {state: 'uploading'}
     | {state: 'uploaded'; blob: BlobRef}
-    | {state: 'failed'; code: UploadFailureCode; retryable: boolean}
+    | {state: 'failed'; code: UploadErrorCode; retryable: boolean}
   )
 
 /**
@@ -209,19 +209,19 @@ export type AttachmentSlot = 'record' | 'media'
 
 /**
  * Where an added URL waits while it resolves: a known record URL reserves
- * the record slot, a known card URL the media slot, and an ambiguous URL the
- * post's internal link lane, which reserves neither.
+ * the record slot, a known card URL the media slot, and an ambiguous URL waits
+ * as the post's pending link, which reserves neither.
  */
-export type UriTarget = AttachmentSlot | 'link'
+export type LinkTarget = AttachmentSlot | 'pending-link'
 
-/** Pending and failed URI candidates reserve their target attachment slot. */
+/** Pending and failed link candidates reserve their target attachment slot. */
 export type AttachmentResolution =
   | {state: 'pending'; uri: string}
   | {
       state: 'failed'
       uri: string
       /** The UI localizes this code instead of rendering exception text. */
-      code: LinkResolutionFailureCode
+      code: LinkResolutionErrorCode
       /** Whether `retryAttachment` may re-resolve this slot. */
       retryable: boolean
     }
@@ -298,9 +298,9 @@ export type ThreadPost = {
   tags: string[]
   attachments: PostAttachments
   /**
-   * Internal link lane: an ambiguous URL (a short link) still resolving. It
+   * The pending link: an ambiguous URL (a short link) still resolving. It
    * reserves neither attachment slot; its result lands in the slot it belongs
-   * to only if that slot is empty or failed, and the lane clears either way.
+   * to only if that slot is empty or failed, and it clears either way.
    * Not a user-facing attachment, and ignored when planning.
    */
   pendingLinkUri?: string
@@ -362,16 +362,16 @@ export type AddMediaInput =
   | ({kind: 'gif'} & PostMediaGifInput)
 
 /** A source adapter has chosen the slot, but the URI still needs resolution. */
-export type UriAttachmentInput = {kind: 'uri'; uri: string}
+export type LinkAttachmentInput = {kind: 'link'; uri: string}
 
-export type RecordAttachmentInput = RecordAttachmentValue | UriAttachmentInput
+export type RecordAttachmentInput = RecordAttachmentValue | LinkAttachmentInput
 
 export type MediaAttachmentInput =
   | {kind: 'images'; items: readonly PostMediaImageInput[]}
   | {kind: 'video'; item: PostMediaVideoInput}
   | {kind: 'gif'; item: PostMediaGifInput}
   | MediaCardValue
-  | UriAttachmentInput
+  | LinkAttachmentInput
 
 /** Input for one post. Omitted fields default to an empty post. */
 export type ThreadPostInitialState = {
@@ -385,7 +385,7 @@ export type ThreadPostInitialState = {
     record?: RecordAttachmentInput
     media?: MediaAttachmentInput
   }
-  /** An ambiguous URL (a short link) for the internal link lane to resolve. */
+  /** An ambiguous URL (a short link) to resolve as the pending link. */
   pendingLinkUri?: string
 }
 

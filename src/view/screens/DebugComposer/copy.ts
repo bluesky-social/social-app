@@ -49,7 +49,7 @@ export function planErrorHint(code: ThreadPlanErrorCode) {
       return 'Wait for pending resolution or uploads to finish, then plan again.'
     case 'media-failed':
       return 'Retry or remove the failed attachment, then plan again.'
-    case 'media-upload-failed':
+    case 'thumbnail-upload-failed':
       return 'A blob upload failed during planning. Check the connection and plan again.'
     case 'reply-resolution-failed':
       return 'The reply parent could not be read from the AppView.'

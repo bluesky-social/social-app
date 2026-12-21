@@ -249,9 +249,9 @@ internals. Read the section for the area you are touching.
   with `removeMediaAttachment` (a card included). Removing one image of several
   keeps them. Labels describe media, so they never carry over to a text-only
   post.
-- User edits dirty the content; initialization, worker progress, URI completion,
-  and retries do not.
-- `internalActions.applyUploadStatus` and `applyUploadFailure` are test seams
+- User edits dirty the content; initialization, worker progress, link
+  completion, and retries do not.
+- `__internalActions.applyUploadStatus` and `applyUploadFailure` are test seams
   that call the private writes directly, skipping the upload service's task and
   compression bookkeeping; they only write state and report errors. Workers
   instead receive one required `UploadAttempt` (see
@@ -261,20 +261,22 @@ internals. Read the section for the area you are touching.
   `setVideoTelemetry`, and the compression cache pair) pass a single
   current-attempt guard there. Caption uploads get their own smaller attempt
   (`reportUploaded`, `reportFailure`), guarded the same way. The service's
-  bookkeeping runs first, and what survives reaches the store as a
-  `MediaUploadUpdate`, which `applyMediaUploadUpdate` routes to the private
-  `apply*` writes.
+  bookkeeping runs first, and what survives reaches the store as an
+  `UploadUpdate`, which `applyUploadUpdate` routes to the private `apply*`
+  writes.
   `getState`, `subscribe`, `destroy`, `reportError`, `reportPublished`, and
   `reportPublishUncertain` are lifecycle/read/reporting methods, not UI mutation
   shortcuts.
-- Naming inside `createThreadStore`: `set*`, `add*`, `remove*`, `update*`, and
-  `retry*` are public actions; `apply*` are private state writes reached from
-  `applyMediaUploadUpdate`; `replace*` return an updated post copy without
-  touching the store.
+- Naming inside `createThreadStore`: `set*`, `add*`, `move*`, `remove*`,
+  `replace*`, and `retry*` are public actions and take positional arguments.
+  Private helpers take one object argument (type guards excepted): `apply*`
+  write a background result (an upload update or a link resolution) into
+  state, `start*` start background work, and `with*` return an updated post
+  copy without touching the store.
 
 ### Attachment and asynchronous ownership
 
-Settled attachments block incoming URI candidates; pending or failed candidates
+Settled attachments block incoming link candidates; pending or failed candidates
 can be superseded. Explicit record setters replace the record. Removing selected
 media does not restore an old suggested card. Record and media destinations stay
 independent: a known URL reserves its slot before resolving (bsky.app record
@@ -283,9 +285,9 @@ other slot fails permanently.
 
 An ambiguous URL, today a short link (`go.bsky.app`, including the outbound
 `redirect?u=` wrapper), can expand to either a record or a link card, so it
-reserves neither slot. It waits in the post's internal link lane
-(`pendingLinkUri`, at most one per post) while it resolves, and media can be
-added meanwhile. The lane only fills gaps; it never displaces anything:
+reserves neither slot. It waits as the post's pending link (`pendingLinkUri`,
+at most one per post) while it resolves, and media can be added meanwhile. The
+pending link only fills gaps; it never displaces anything:
 
 - A record goes to the record slot, a card to the media slot, but only if that
   slot is empty or failed. A pending or resolved candidate there wins and the
@@ -293,31 +295,32 @@ added meanwhile. The lane only fills gaps; it never displaces anything:
   always beats a short link in the text. Nothing is cancelled.
 - A record-only failure (`embedding-disabled` or `quote-author-blocked`) lands
   in the record slot as a failed record under the same rule and is reported
-  with `slot: 'record'`. Any other failure is dropped silently; the lane is not
-  user-visible, so there is nothing to retry.
-- The lane clears either way.
+  with `slot: 'record'`. Any other failure is dropped silently; the pending
+  link is not user-visible, so there is nothing to retry.
+- The pending link clears either way.
 
-A newer ambiguous URL supersedes the lane, and one added while both slots hold
-resolved attachments is ignored. Setting, adding, or removing attachments does
-not touch the lane, since its result may still land in the other slot. Removing
-the post or destroying the store cancels it. The planner ignores the lane: a
-link still resolving is simply not attached, so it never blocks publishing, and
-a post holding only a lane is empty.
+A newer ambiguous URL supersedes the pending link, and one added while both
+slots hold resolved attachments is ignored. Setting, adding, or removing
+attachments does not touch the pending link, since its result may still land in
+the other slot. Removing the post or destroying the store cancels it. The
+planner ignores the pending link: a link still resolving is simply not
+attached, so it never blocks publishing, and a post holding only a pending link
+is empty.
 
-URI resolution runs through a store-independent resolver
+Link resolution runs through a store-independent resolver
 ([store/linkResolver.ts](store/linkResolver.ts)) keyed per post and destination
-(record slot, media slot, or link lane), so replacing or removing one cancels
+(record slot, media slot, or pending link), so replacing or removing one cancels
 only its own work. A superseded or cancelled request resolves to nothing, and
-the store applies a result only while its request is still the live one for
-its destination, checked inside the mutation. Request identity, not the URI,
-decides: a newer request for the same URI that starts after the old one
-settles but before it applies still wins. So a stale result can neither
-overwrite current data nor resurrect a removed attachment. The resolver also
-classifies failures (permanent `embedding-disabled` and `quote-author-blocked`
-versus retryable `unknown`); a synchronous resolver throw is treated like a
-rejection. Because the store's own cancellations never surface, an
-`AbortError` that does (a transport timeout) is an ordinary retryable `unknown`
-failure; it is just not reported.
+the store applies a result only while its request is still the live one for its
+destination, checked inside the mutation. Request identity, not the URI,
+decides: a newer request for the same URI that starts after the old one settles
+but before it applies still wins. So a stale result can neither overwrite
+current data nor resurrect a removed attachment. The resolver also classifies
+failures (permanent `embedding-disabled` and `quote-author-blocked` versus
+retryable `unknown`); a synchronous resolver throw is treated like a rejection.
+Because the store's own cancellations never surface, an `AbortError` that does
+(a transport timeout) is an ordinary retryable `unknown` failure; it is just not
+reported.
 
 `quote-author-blocked` applies to quoted posts only: the viewer blocks the
 author, is blocked by them, or blocks them through a list. Feeds, lists, and
@@ -327,7 +330,7 @@ already-resolved post view (an initial `quote` or `setRecordAttachment`)
 becomes the same failed slot without a fetch. Such a view whose author has
 disabled quoting (`viewer.embeddingDisabled`) likewise fails as
 `embedding-disabled`, matching the resolver. Each failure is reported as a
-`uri-resolution` event, and the planner refuses the failed slot like any other.
+`link-resolution` event, and the planner refuses the failed slot like any other.
 
 Upload tasks are keyed by stable media ID, and the registered task object's
 identity is the stale-callback token. Register it before invoking a worker,
@@ -347,9 +350,9 @@ not automatic retry. Empty or overlength text and pending or failed attachments
 are valid editing states; publication preflight handles readiness.
 
 State holds failure codes, never localized strings, so the store and workers
-take no `i18n`. A failed `UploadStatus` carries an `UploadFailureCode`,
+take no `i18n`. A failed `UploadStatus` carries an `UploadErrorCode`,
 `retryable`, and an optional server-supplied `detail`; a failed
-`AttachmentResolution` carries a `LinkResolutionFailureCode` and `retryable`.
+`AttachmentResolution` carries a `LinkResolutionErrorCode` and `retryable`.
 Each upload error is classified once, by `classifyUploadError` in
 `store/uploads/errors.ts`, which also supplies the diagnostic `kind`. Callers
 localize at the edge with `getUploadFailureMessage({failure, i18n})` and
@@ -602,14 +605,14 @@ captions with a blank language or a repeated language (first wins) are dropped.
 - Detects at most one record and one media URL from initial facets. Explicit
   quote/local media wins over detected candidates; explicit image plus video is
   rejected. A quote can coexist with images, video, or an external card.
-- A short link that wins the card suggestion goes to the link lane instead of
-  the media slot. With explicit media, the first short link still goes to the
-  lane, since it can land as a record. With both slots already filled there is
-  no lane, since nothing could land.
+- A short link that wins the card suggestion becomes the pending link instead
+  of filling the media slot. With explicit media, the first short link still
+  becomes the pending link, since it can land as a record. With both slots
+  already filled there is no pending link, since nothing could land.
 - Quote precedence is `quote` (a resolved view), then `quoteUri` (an
   AT-URI, converted to its bsky.app URL like the existing composer does,
   because the link resolver only reads app URLs; the store resolves it as an
-  unresolved `{kind: 'uri'}` record), then a post URL detected in the text.
+  unresolved `{kind: 'link'}` record), then a post URL detected in the text.
   A `quoteUri` that isn't a post AT-URI with a record key is dropped. A quote
   that cannot be resolved stays in the record slot as an error card; it is not
   dropped with a toast like the legacy composer did.
@@ -641,7 +644,7 @@ captions with a blank language or a repeated language (first wins) are dropped.
 - Recognizes Tenor/Klipy GIF URL conventions, including dimensions and custom
   alt text, without turning arbitrary `.gif` URLs into provider GIFs. Other
   external URLs become record/media candidates by recognized URL kind, and a
-  short link goes to the link lane. A short link can sit beside images or
+  short link becomes the pending link. A short link can sit beside images or
   video, but still conflicts with another card URL or a GIF. With both slots
   already filled the short link is dropped, since nothing could land.
 - Classifies strong refs by AT-URI collection (post/feed/list/starter pack);
@@ -740,7 +743,7 @@ local post/media IDs where applicable, and recovery (`retry`, `edit`,
   shared gate dialog stays mounted so its control is attached before the first
   open.
 - Text inputs use `defaultValue` and mirror changes into the store; replacing
-  the session remounts them by key. `internalActions` is a test seam, not a UI
+  the session remounts them by key. `__internalActions` is a test seam, not a UI
   API.
 - Pass `i18n` (from `useLingui()`) to the message helpers. Passing a Lingui
   tagged-template macro binding into an ordinary helper breaks the text.

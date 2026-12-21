@@ -116,8 +116,8 @@ describe('tester dialogs under native portalling', () => {
 
   test('attach-url dialog content reads and updates the owning store', () => {
     const store = makeStore()
-    const addUri = jest
-      .spyOn(store.actions, 'addUri')
+    const addLink = jest
+      .spyOn(store.actions, 'addLink')
       .mockImplementation(() => {})
 
     render(
@@ -135,8 +135,8 @@ describe('tester dialogs under native portalling', () => {
      * The dialog dispatched into the same store instance owned by the screen
      * subtree - the component never constructs a store of its own.
      */
-    expect(addUri).toHaveBeenCalledTimes(1)
-    expect(addUri).toHaveBeenCalledWith('post-1', 'https://example.com')
+    expect(addLink).toHaveBeenCalledTimes(1)
+    expect(addLink).toHaveBeenCalledWith('post-1', 'https://example.com')
   })
 })
 

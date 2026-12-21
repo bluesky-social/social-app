@@ -4,8 +4,8 @@ import {describe, expect, test} from '@jest/globals'
 import {UploadLimitError, VideoTooLargeError} from '#/lib/media/video/errors'
 import {
   classifyUploadError,
+  MediaValidationError,
   type UploadFailureClassification,
-  ValidationError,
   VideoJobError,
 } from '#/components/ComposerV2/store/uploads/errors'
 
@@ -26,20 +26,20 @@ describe('classifyUploadError', () => {
     [
       'invalid image dimensions',
       {
-        error: new ValidationError('invalid-image-dimensions'),
+        error: new MediaValidationError('invalid-image-dimensions'),
         mediaKind: 'image',
       },
       {code: 'invalid-image-dimensions', ...validation},
     ],
     [
       'unreadable media',
-      {error: new ValidationError('unreadable-media'), mediaKind: 'image'},
+      {error: new MediaValidationError('unreadable-media'), mediaKind: 'image'},
       {code: 'unreadable-media', ...validation},
     ],
     [
       'unsupported video format',
       {
-        error: new ValidationError('unsupported-video-format'),
+        error: new MediaValidationError('unsupported-video-format'),
         mediaKind: 'video',
       },
       {code: 'unsupported-video-format', ...validation},
@@ -47,14 +47,14 @@ describe('classifyUploadError', () => {
     [
       'invalid video dimensions',
       {
-        error: new ValidationError('invalid-video-dimensions'),
+        error: new MediaValidationError('invalid-video-dimensions'),
         mediaKind: 'video',
       },
       {code: 'invalid-video-dimensions', ...validation},
     ],
     [
       'video too long',
-      {error: new ValidationError('video-too-long'), mediaKind: 'video'},
+      {error: new MediaValidationError('video-too-long'), mediaKind: 'video'},
       {code: 'video-too-long', ...validation},
     ],
     [

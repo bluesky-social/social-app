@@ -1,17 +1,17 @@
 import {UploadLimitError, VideoTooLargeError} from '#/lib/media/video/errors'
 import {isNetworkError, shouldRetryError} from '#/lib/strings/errors'
 import {type ComposerErrorKind} from '#/components/ComposerV2/errorReporting'
-import {type UploadFailureCode} from '#/components/ComposerV2/store/types'
+import {type UploadErrorCode} from '#/components/ComposerV2/store/types'
 
 /**
  * A source that can never upload as picked: a bad dimension, an unsupported
  * format, or bytes that cannot be read. Non-retryable, unlike a transient
  * compression or network failure.
  */
-export class ValidationError extends Error {
+export class MediaValidationError extends Error {
   constructor(
     public code: Extract<
-      UploadFailureCode,
+      UploadErrorCode,
       | 'invalid-image-dimensions'
       | 'unsupported-video-format'
       | 'invalid-video-dimensions'
@@ -20,7 +20,7 @@ export class ValidationError extends Error {
     >,
   ) {
     super(code)
-    this.name = 'ValidationError'
+    this.name = 'MediaValidationError'
   }
 }
 
@@ -37,7 +37,7 @@ export class VideoJobError extends Error {
 
 /** The one classification of an upload failure: state, diagnostic, and copy all derive from it. */
 export type UploadFailureClassification = {
-  code: UploadFailureCode
+  code: UploadErrorCode
   retryable: boolean
   kind: ComposerErrorKind
   /** Server-supplied text the UI may show instead of its own copy. */
@@ -56,7 +56,7 @@ export function classifyUploadError({
   error: unknown
   mediaKind: 'image' | 'video' | 'caption'
 }): UploadFailureClassification {
-  if (error instanceof ValidationError) {
+  if (error instanceof MediaValidationError) {
     return {code: error.code, retryable: false, kind: 'validation'}
   }
   if (error instanceof VideoTooLargeError) {

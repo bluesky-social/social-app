@@ -55,7 +55,7 @@ export type ThreadPlanErrorCode =
   | 'reply-not-found'
   | 'rich-text-resolution-failed'
   | 'text-too-long'
-  | 'media-upload-failed'
+  | 'thumbnail-upload-failed'
   | 'invalid-record-key'
   | 'invalid-record'
   | 'invalid-write-input'
@@ -274,7 +274,7 @@ const PLAN_ERROR_REPORTING: Record<
   'reply-not-found': null,
   'rich-text-resolution-failed': {kind: 'operational', recovery: 'retry'},
   'text-too-long': null,
-  'media-upload-failed': {kind: 'operational', recovery: 'retry'},
+  'thumbnail-upload-failed': {kind: 'operational', recovery: 'retry'},
   'invalid-record-key': {kind: 'unexpected', recovery: 'none'},
   'invalid-record': null,
   'invalid-write-input': {kind: 'unexpected', recovery: 'none'},
@@ -581,8 +581,8 @@ function preflightEntries({
 /**
  * A post is empty when it has no trimmed text, no attachments, and no explicit
  * tags: a post carrying only tags has content and must not be silently
- * discarded. The internal link lane is not content: planning ignores it, so a
- * link still resolving is simply not attached.
+ * discarded. The pending link is not content: planning ignores it, so a link
+ * still resolving is simply not attached.
  */
 function isEmptyThreadPost({post}: {post: ThreadPost}): boolean {
   return (
@@ -886,7 +886,7 @@ async function buildMediaEmbed({
       resolved = await resolve(media.item.gif)
     } catch (cause) {
       throw failure({
-        code: 'media-upload-failed',
+        code: 'thumbnail-upload-failed',
         message: 'GIF embed preparation failed',
         postIndex: context.postIndex,
         postId: context.postId,
@@ -1090,7 +1090,7 @@ async function externalRecord({
       })
     } catch (cause) {
       throw failure({
-        code: 'media-upload-failed',
+        code: 'thumbnail-upload-failed',
         message: 'External thumbnail upload failed',
         postIndex: context.postIndex,
         postId: context.postId,

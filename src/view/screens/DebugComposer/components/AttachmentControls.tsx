@@ -18,8 +18,8 @@ import {
   getUploadFailureMessage,
 } from '#/components/ComposerV2/messages'
 import {
-  captionLanguageError,
   findCaptionUpload,
+  validateCaptionLanguages,
 } from '#/components/ComposerV2/store/captions'
 import {
   type CaptionUpload,
@@ -35,7 +35,7 @@ import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 
 /**
- * The internal link lane: an ambiguous URL (a short link) still resolving.
+ * The pending link: an ambiguous URL (a short link) still resolving.
  * It lands in the record or media slot, or is dropped, once resolved.
  */
 export function PendingLinkView({postId}: {postId: string}) {
@@ -308,7 +308,7 @@ function ImageItemRow({
           testID={`debugComposer-media-${item.id}-remove`}
           size="tiny"
           color="secondary"
-          onPress={() => store.actions.removeMedia(postId, item.id)}>
+          onPress={() => store.actions.removeMediaItem(postId, item.id)}>
           <ButtonText>Remove</ButtonText>
         </Button>
       </View>
@@ -391,7 +391,7 @@ function VideoItemRow({
           testID={`debugComposer-media-${item.id}-remove`}
           size="tiny"
           color="secondary"
-          onPress={() => store.actions.removeMedia(postId, item.id)}>
+          onPress={() => store.actions.removeMediaItem(postId, item.id)}>
           <ButtonText>Remove</ButtonText>
         </Button>
       </View>
@@ -444,7 +444,7 @@ function GifItemRow({
           testID={`debugComposer-media-${item.id}-remove`}
           size="tiny"
           color="secondary"
-          onPress={() => store.actions.removeMedia(postId, item.id)}>
+          onPress={() => store.actions.removeMediaItem(postId, item.id)}>
           <ButtonText>Remove</ButtonText>
         </Button>
       </View>
@@ -632,7 +632,7 @@ function AltTextDialogInner({
           color="primary"
           onPress={() =>
             control.close(() =>
-              store.actions.updateMediaAltText(postId, item.id, altText),
+              store.actions.setMediaAltText(postId, item.id, altText),
             )
           }>
           <ButtonText>Save</ButtonText>
@@ -691,7 +691,7 @@ function CaptionsDialogInner({
   const [captions, setCaptions] = useState(() =>
     item.captions.map(caption => ({...caption, key: nanoid()})),
   )
-  const languageError = captionLanguageError({captions})
+  const languageError = validateCaptionLanguages({captions})
   return (
     <Dialog.ScrollableInner label="Edit video captions">
       <View style={[a.gap_md]}>

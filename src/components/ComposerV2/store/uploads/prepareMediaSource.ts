@@ -8,7 +8,7 @@ import {
   type PostMediaVideo,
   type ResolvedSourceMetadata,
 } from '#/components/ComposerV2/store/types'
-import {ValidationError} from '#/components/ComposerV2/store/uploads/errors'
+import {MediaValidationError} from '#/components/ComposerV2/store/uploads/errors'
 import {IS_WEB} from '#/env'
 
 /*
@@ -59,7 +59,7 @@ async function readDimensions({
   try {
     return await getImageDimensions(uri)
   } catch {
-    throw new ValidationError('unreadable-media')
+    throw new MediaValidationError('unreadable-media')
   }
 }
 
@@ -138,7 +138,7 @@ export async function prepareVideoSource({
     if (!IS_WEB && fileSize == null) {
       /* Like a failed dimension read: a GIF that can't be stat'ed is gone. */
       fileSize = await getFileSize(media.uri).catch(() => {
-        throw new ValidationError('unreadable-media')
+        throw new MediaValidationError('unreadable-media')
       })
     }
   } else if (needsProbe()) {
@@ -185,12 +185,12 @@ async function fetchSourceBlob({uri}: {uri: string}): Promise<Blob> {
   try {
     const response = await fetch(uri)
     if (!response.ok) {
-      if (isLocal) throw new ValidationError('unreadable-media')
+      if (isLocal) throw new MediaValidationError('unreadable-media')
       throw new Error(`Video source request failed (HTTP ${response.status})`)
     }
     return await response.blob()
   } catch (error) {
-    if (isLocal) throw new ValidationError('unreadable-media')
+    if (isLocal) throw new MediaValidationError('unreadable-media')
     throw error
   }
 }

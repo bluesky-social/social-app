@@ -552,7 +552,7 @@ describe('compression reuse after an upload failure', () => {
     const h = makeStore({uploadVideo: failThenComplete()})
     const mediaId = h.addVideo()
     await flush()
-    h.store.actions.updateMediaAltText(h.postId, mediaId, 'a video')
+    h.store.actions.setMediaAltText(h.postId, mediaId, 'a video')
     h.retry(mediaId)
     await flush()
 
@@ -565,7 +565,7 @@ describe('compression reuse after an upload failure', () => {
     const h = makeStore({uploadVideo: failThenComplete()})
     const first = h.addVideo()
     await flush()
-    h.store.actions.removeMedia(h.postId, first)
+    h.store.actions.removeMediaItem(h.postId, first)
     const second = h.addVideo()
     await flush()
 
@@ -713,7 +713,7 @@ describe('android: restored passthrough copies', () => {
     {
       action: 'removing the video',
       remove: (h: ReturnType<typeof makeStore>, mediaId: string) =>
-        h.store.actions.removeMedia(h.postId, mediaId),
+        h.store.actions.removeMediaItem(h.postId, mediaId),
     },
     {
       action: 'clearing the attachment',

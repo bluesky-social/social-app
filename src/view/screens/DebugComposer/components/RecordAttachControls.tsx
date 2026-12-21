@@ -80,9 +80,9 @@ function AttachUrlDialogInner({
   const trimmed = url.trim()
   const postReference = normalizePostReference({reference: trimmed})
 
-  const onResolveUri = () => {
+  const onResolveLink = () => {
     if (!trimmed) return
-    control.close(() => store.actions.addUri(postId, trimmed))
+    control.close(() => store.actions.addLink(postId, trimmed))
   }
 
   const onFetchRecord = () => {
@@ -143,7 +143,7 @@ function AttachUrlDialogInner({
             size="small"
             color="primary"
             disabled={!trimmed}
-            onPress={onResolveUri}>
+            onPress={onResolveLink}>
             <ButtonText>Resolve URL</ButtonText>
           </Button>
           <Button

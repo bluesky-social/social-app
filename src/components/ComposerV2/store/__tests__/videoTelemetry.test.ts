@@ -350,7 +350,7 @@ describe('video telemetry', () => {
     {
       action: 'removing the video',
       remove: (h: ReturnType<typeof makeStore>, mediaId: string) =>
-        h.store.actions.removeMedia(h.postId, mediaId),
+        h.store.actions.removeMediaItem(h.postId, mediaId),
     },
     {
       action: 'clearing the attachment',

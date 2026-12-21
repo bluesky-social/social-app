@@ -1,7 +1,10 @@
 import {type ComposerAdapterErrorCode} from '#/components/ComposerV2/adapters'
 import {type ThreadPlanErrorCode} from '#/components/ComposerV2/planner'
-import {type LinkResolutionFailureCode} from '#/components/ComposerV2/store/linkResolver'
-import {type UploadFailureCode} from '#/components/ComposerV2/store/types'
+import {type LinkResolutionErrorCode} from '#/components/ComposerV2/store/linkResolver'
+import {
+  type AttachmentSlot,
+  type UploadErrorCode,
+} from '#/components/ComposerV2/store/types'
 
 /** How a reported failure is classified: bad input, a failed operation, or a bug. */
 export type ComposerErrorKind = 'validation' | 'operational' | 'unexpected'
@@ -20,11 +23,11 @@ export type ComposerErrorEvent = {
       source: 'initialization'
       code: ComposerAdapterErrorCode | 'initial-state-failed'
     }
-  | {source: 'upload'; code: UploadFailureCode | 'upload-start-failed'}
+  | {source: 'upload'; code: UploadErrorCode | 'upload-start-failed'}
   | {
-      source: 'uri-resolution'
-      code: LinkResolutionFailureCode
-      slot: 'record' | 'media'
+      source: 'link-resolution'
+      code: LinkResolutionErrorCode
+      slot: AttachmentSlot
     }
   | {source: 'planner'; code: ThreadPlanErrorCode}
   | {

@@ -97,7 +97,7 @@ describe('subscribe / getState', () => {
     expect(before.posts[root].attachments.media).toBeUndefined()
     expect(store.getState().posts[other]).toBe(before.posts[other])
     const added = store.getState()
-    store.actions.updateMediaAltText(root, mediaId, 'alt')
+    store.actions.setMediaAltText(root, mediaId, 'alt')
     const media = added.posts[root].attachments.media
     if (media?.state !== 'resolved' || media.kind !== 'images')
       throw new Error('expected images')

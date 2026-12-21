@@ -231,7 +231,7 @@ describe('planner reporting policy', () => {
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({
         postId: 'post-1',
-        code: 'media-upload-failed',
+        code: 'thumbnail-upload-failed',
         recovery: 'retry',
       }),
       cause,
@@ -950,7 +950,7 @@ describe('no-write planner', () => {
     })
   })
 
-  test('ignores the link lane: a link still resolving is not attached', async () => {
+  test('ignores the pending link: a link still resolving is not attached', async () => {
     const state = snapshot({
       posts: [
         {text: 'first', pendingLinkUri: 'https://go.bsky.app/abc123'},
@@ -960,7 +960,7 @@ describe('no-write planner', () => {
     const result = await plan(state)
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    /* A lane-only post has no content, so it is a trailing empty post. */
+    /* A post with only a pending link is a trailing empty post. */
     expect(result.posts.map(post => post.record.text)).toEqual(['first'])
     expect(result.posts[0].record.embed).toBeUndefined()
   })
@@ -1775,7 +1775,7 @@ describe('no-write planner', () => {
       const mediaId = media.items[0].id
 
       const inFlight = plan(pendingSnapshot)
-      store.internalActions.applyUploadStatus({
+      store.__internalActions.applyUploadStatus({
         postId,
         mediaId,
         status: {
@@ -1830,7 +1830,7 @@ describe('no-write planner', () => {
           aspectRatio: {width: 100, height: 80},
         },
       })
-      store.internalActions.applyUploadStatus({
+      store.__internalActions.applyUploadStatus({
         postId,
         mediaId,
         status: {
@@ -1859,7 +1859,7 @@ describe('no-write planner', () => {
           aspectRatio: {width: 48, height: 38},
         },
       })
-      store.internalActions.applyUploadStatus({
+      store.__internalActions.applyUploadStatus({
         postId,
         mediaId,
         status: {

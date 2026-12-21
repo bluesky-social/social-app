@@ -132,7 +132,7 @@ export function PostCard({
         onChange={text => store.actions.setPostText(postId, text)}
         onFacetCommitted={facet => {
           if (facet.type === 'url') {
-            store.actions.addUri(postId, facet.value)
+            store.actions.addLink(postId, facet.value)
           }
         }}
       />

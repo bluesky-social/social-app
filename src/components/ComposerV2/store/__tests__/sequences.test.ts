@@ -224,7 +224,7 @@ describe.each([image, video])('stale $kind worker ownership', input => {
       expect(attempts).toHaveLength(2)
       expect(store.getState().isDirty).toBe(false)
     } else if (transition === 'remove')
-      store.actions.removeMedia(postId, mediaId)
+      store.actions.removeMediaItem(postId, mediaId)
     else if (transition === 'remove-post') store.actions.removePost(postId)
     else if (transition === 'destroy') store.destroy()
     else if (transition === 'complete')
@@ -275,8 +275,8 @@ test.each([7, 42, 2025, 0xc0ffee])(
         },
         {
           attachments: {
-            record: {kind: 'uri', uri: recordUri},
-            media: {kind: 'uri', uri: mediaUri},
+            record: {kind: 'link', uri: recordUri},
+            media: {kind: 'link', uri: mediaUri},
           },
         },
       ],
@@ -367,7 +367,7 @@ test.each([7, 42, 2025, 0xc0ffee])(
         'text',
         'alt',
         'captions',
-        'uri',
+        'link',
         'remove-slot',
         'resolve',
         'worker',
@@ -426,14 +426,14 @@ test.each([7, 42, 2025, 0xc0ffee])(
               const inputs = Array.from({length: count}, () => first)
               store.actions.addMedia(postId, [...inputs, image, video, gif])
             } else if (operation === 'remove-media' && item)
-              store.actions.removeMedia(postId, item.id)
+              store.actions.removeMediaItem(postId, item.id)
             else if (operation === 'text') {
               const text = ['', ' ', 'edited', 'x'.repeat(301)][choose(4)]
               trace.push(`text=${JSON.stringify(text)}`)
               store.actions.setPostText(postId, text)
               expect(store.getState().posts[postId].text).toBe(text)
             } else if (operation === 'alt' && item)
-              store.actions.updateMediaAltText(postId, item.id, `alt-${index}`)
+              store.actions.setMediaAltText(postId, item.id, `alt-${index}`)
             else if (operation === 'captions' && item?.kind === 'video') {
               const starts = attempts.length
               store.actions.setVideoCaptions(postId, item.id, [
@@ -441,10 +441,10 @@ test.each([7, 42, 2025, 0xc0ffee])(
               ])
               /* Captions never restart the video's own upload. */
               expect(attempts).toHaveLength(starts)
-            } else if (operation === 'uri') {
+            } else if (operation === 'link') {
               const uri = `${choose(2) ? recordUri : mediaUri}?step=${index}`
               trace.push(uri)
-              store.actions.addUri(postId, uri)
+              store.actions.addLink(postId, uri)
             } else if (operation === 'remove-slot') {
               const slot = choose(2) ? 'record' : 'media'
               trace.push(`clear ${slot}`)
@@ -527,7 +527,7 @@ test.each([7, 42, 2025, 0xc0ffee])(
           if (!request.settled) await settle(request, !!choose(2))
         store.actions.setPostText(order[0], 'after destroy')
         store.actions.addMedia(order[0], [image])
-        store.actions.addUri(order[0], mediaUri)
+        store.actions.addLink(order[0], mediaUri)
         store.actions.retryAllFailedUploads()
         expect(store.getState()).toBe(before)
         expect(attempts).toHaveLength(starts)

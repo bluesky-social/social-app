@@ -224,7 +224,7 @@ describe('tester record inspection', () => {
     )
     try {
       await act(async () => {
-        store.actions.addUri('post-1', 'https://example.com')
+        store.actions.addLink('post-1', 'https://example.com')
         await Promise.resolve()
       })
       expect(

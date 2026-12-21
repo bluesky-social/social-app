@@ -79,7 +79,7 @@ const gifInput: AddMediaInput = {
 }
 
 // Embed-routing tests live in embeds.test.ts; here we just need a never-
-// resolving resolveLink so any addUri-driven resolution doesn't crash and
+// resolving resolveLink so any addLink-driven resolution doesn't crash and
 // no result ever lands. The promise never settles, which is what we want.
 let mockResolveLink: jest.Mock<typeof resolveLink>
 /** Upload attempts the store started, driven by hand. Fresh per test. */
@@ -107,8 +107,8 @@ test('keeps the low-level upload status setter on internal actions only', () => 
   const store = makeStore()
 
   expect('applyUploadStatus' in store.actions).toBe(false)
-  expect(typeof store.internalActions.applyUploadStatus).toBe('function')
-  expect(typeof store.internalActions.applyUploadFailure).toBe('function')
+  expect(typeof store.__internalActions.applyUploadStatus).toBe('function')
+  expect(typeof store.__internalActions.applyUploadFailure).toBe('function')
   // @ts-expect-error Upload status mutation is not a public composer command.
   void store.actions.applyUploadStatus
 
@@ -376,7 +376,7 @@ describe('addMedia respects existing media on the post', () => {
   test('is a no-op when the post has an external link card', () => {
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, 'https://example.com')
+    store.actions.addLink(root, 'https://example.com')
     const before = store.getState()
     const ids = store.actions.addMedia(root, [imageInput])
     expect(ids).toEqual({addedMediaIds: []})
@@ -439,7 +439,7 @@ describe('selectionsRemaining flags on the post', () => {
       addedMediaIds: [imgId],
     } = store.actions.addMedia(root, [imageInput])!
     expect(store.getState().posts[root].imageSelectionsRemaining).toBe(9)
-    store.actions.removeMedia(root, imgId)
+    store.actions.removeMediaItem(root, imgId)
     const post = store.getState().posts[root]
     expect(post.imageSelectionsRemaining).toBe(10)
     expect(post.videoSelectionsRemaining).toBe(1)
@@ -449,7 +449,7 @@ describe('selectionsRemaining flags on the post', () => {
   test('an external link card locks all three counters to 0', () => {
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, 'https://example.com')
+    store.actions.addLink(root, 'https://example.com')
     const post = store.getState().posts[root]
     expect(post.imageSelectionsRemaining).toBe(0)
     expect(post.videoSelectionsRemaining).toBe(0)
@@ -459,7 +459,7 @@ describe('selectionsRemaining flags on the post', () => {
   test('removing the external link card restores capacity', () => {
     const store = makeStore()
     const root = rootId(store)
-    store.actions.addUri(root, 'https://example.com')
+    store.actions.addLink(root, 'https://example.com')
     store.actions.removeMediaAttachment(root)
     const post = store.getState().posts[root]
     expect(post.imageSelectionsRemaining).toBe(10)
@@ -468,7 +468,7 @@ describe('selectionsRemaining flags on the post', () => {
   })
 })
 
-describe('removeMedia', () => {
+describe('removeMediaItem', () => {
   test('removes the matching media and leaves others intact', () => {
     const store = makeStore()
     const root = rootId(store)
@@ -476,7 +476,7 @@ describe('removeMedia', () => {
       addedMediaIds: [a, b],
     } = store.actions.addMedia(root, [imageInput, imageInput])!
 
-    store.actions.removeMedia(root, a)
+    store.actions.removeMediaItem(root, a)
     expect(getMedia(store, root).map(m => m.id)).toEqual([b])
   })
 
@@ -488,7 +488,7 @@ describe('removeMedia', () => {
     } = store.actions.addMedia(root, [imageInput])!
     const [attempt] = manual.attempts
     attempt.report({state: 'uploading', progress: 0.25})
-    store.actions.removeMedia(root, imageId)
+    store.actions.removeMediaItem(root, imageId)
     expect(attempt.cancel).toHaveBeenCalled()
     const after = store.getState()
     attempt.report({state: 'uploaded', blob: {} as never})
@@ -501,7 +501,7 @@ describe('removeMedia', () => {
     const root = rootId(store)
     store.actions.addMedia(root, [imageInput])
     const before = store.getState()
-    store.actions.removeMedia(root, 'does-not-exist')
+    store.actions.removeMediaItem(root, 'does-not-exist')
     expect(store.getState()).toBe(before)
   })
 })
@@ -517,7 +517,7 @@ describe('self-labels follow the media slot', () => {
       } = store.actions.addMedia(root, [input])!
       store.actions.setPostLabels(root, ['graphic-media'])
 
-      store.actions.removeMedia(root, mediaId)
+      store.actions.removeMediaItem(root, mediaId)
       expect(store.getState().posts[root].labels).toEqual([])
       store.destroy()
     },
@@ -531,7 +531,7 @@ describe('self-labels follow the media slot', () => {
     } = store.actions.addMedia(root, [imageInput, imageInput])!
     store.actions.setPostLabels(root, ['graphic-media'])
 
-    store.actions.removeMedia(root, a)
+    store.actions.removeMediaItem(root, a)
     expect(store.getState().posts[root].labels).toEqual(['graphic-media'])
     store.destroy()
   })
@@ -545,7 +545,7 @@ describe('self-labels follow the media slot', () => {
     [
       'a link card',
       (store: ReturnType<typeof makeStore>, root: string) =>
-        store.actions.addUri(root, 'https://example.com'),
+        store.actions.addLink(root, 'https://example.com'),
     ],
   ])('clearing %s clears the labels', (_name, attach) => {
     const store = makeStore()
@@ -626,7 +626,7 @@ describe('retryMediaUpload', () => {
         retryable: true,
       })
       // Editing the item does not supersede its failed upload.
-      store.actions.updateMediaAltText(postId, mediaId, 'edited alt')
+      store.actions.setMediaAltText(postId, mediaId, 'edited alt')
       store.actions.retryMediaUpload(postId, mediaId)
       expect(attempts).toHaveLength(2)
       const pending = store.getState()
@@ -660,7 +660,7 @@ describe('retryMediaUpload', () => {
     const {
       addedMediaIds: [imageId],
     } = store.actions.addMedia(root, [imageInput])!
-    store.internalActions.applyUploadFailure({
+    store.__internalActions.applyUploadFailure({
       postId: root,
       mediaId: imageId,
       status: {
@@ -719,7 +719,7 @@ describe('retryAllFailedUploads', () => {
     const {
       addedMediaIds: [videoId],
     } = store.actions.addMedia(second, [videoInput])!
-    store.internalActions.applyUploadFailure({
+    store.__internalActions.applyUploadFailure({
       postId: root,
       mediaId: imageId,
       status: {
@@ -729,7 +729,7 @@ describe('retryAllFailedUploads', () => {
       },
       diagnostic: {kind: 'operational', cause: undefined},
     })
-    store.internalActions.applyUploadFailure({
+    store.__internalActions.applyUploadFailure({
       postId: second,
       mediaId: videoId,
       status: {
@@ -766,7 +766,7 @@ describe('retryAllFailedUploads', () => {
     const {
       addedMediaIds: [activeId],
     } = store.actions.addMedia(third, [videoInput])!
-    store.internalActions.applyUploadFailure({
+    store.__internalActions.applyUploadFailure({
       postId: root,
       mediaId: eligibleId,
       status: {
@@ -776,7 +776,7 @@ describe('retryAllFailedUploads', () => {
       },
       diagnostic: {kind: 'operational', cause: undefined},
     })
-    store.internalActions.applyUploadFailure({
+    store.__internalActions.applyUploadFailure({
       postId: second,
       mediaId: terminalId,
       status: {
@@ -786,7 +786,7 @@ describe('retryAllFailedUploads', () => {
       },
       diagnostic: {kind: 'validation', cause: undefined},
     })
-    store.internalActions.applyUploadStatus({
+    store.__internalActions.applyUploadStatus({
       postId: third,
       mediaId: activeId,
       status: {
@@ -796,7 +796,7 @@ describe('retryAllFailedUploads', () => {
     const {
       addedMediaIds: [successfulId],
     } = store.actions.addMedia(successfulPost, [imageInput])!
-    store.internalActions.applyUploadStatus({
+    store.__internalActions.applyUploadStatus({
       postId: successfulPost,
       mediaId: successfulId,
       status: {
@@ -807,10 +807,10 @@ describe('retryAllFailedUploads', () => {
     const gifPost = store.actions.addPost('after', successfulPost)!.addedPostId
     store.actions.addMedia(gifPost, [gifInput])
     const cardPost = store.actions.addPost('after', gifPost)!.addedPostId
-    store.actions.addUri(cardPost, 'https://example.com/card')
+    store.actions.addLink(cardPost, 'https://example.com/card')
     const unresolvedPost = store.actions.addPost('after', cardPost)!.addedPostId
     mockResolveLink.mockRejectedValueOnce(new Error('bad uri'))
-    store.actions.addUri(unresolvedPost, 'https://example.com/unresolved')
+    store.actions.addLink(unresolvedPost, 'https://example.com/unresolved')
     await flush()
 
     const before = store.getState()
@@ -838,7 +838,7 @@ describe('retryAllFailedUploads', () => {
     const {
       addedMediaIds: [mediaId],
     } = store.actions.addMedia(root, [imageInput])!
-    store.internalActions.applyUploadFailure({
+    store.__internalActions.applyUploadFailure({
       postId: root,
       mediaId,
       status: {
@@ -869,7 +869,7 @@ describe('retryAllFailedUploads', () => {
       const {
         addedMediaIds: [secondId],
       } = store.actions.addMedia(second, [imageInput])!
-      store.internalActions.applyUploadFailure({
+      store.__internalActions.applyUploadFailure({
         postId: root,
         mediaId: firstId,
         status: {
@@ -879,7 +879,7 @@ describe('retryAllFailedUploads', () => {
         },
         diagnostic: {kind: 'operational', cause: undefined},
       })
-      store.internalActions.applyUploadFailure({
+      store.__internalActions.applyUploadFailure({
         postId: second,
         mediaId: secondId,
         status: {
@@ -897,7 +897,7 @@ describe('retryAllFailedUploads', () => {
         if (first.kind === 'image' && first.upload.state !== 'failed') {
           handled = true
           if (change === 'active') {
-            store.internalActions.applyUploadStatus({
+            store.__internalActions.applyUploadStatus({
               postId: second,
               mediaId: secondId,
               status: {
@@ -907,7 +907,7 @@ describe('retryAllFailedUploads', () => {
           } else {
             store.actions.removeMediaAttachment(second)
             if (change === 'supersede') {
-              store.actions.addUri(second, 'https://example.com/replacement')
+              store.actions.addLink(second, 'https://example.com/replacement')
             }
           }
         }
@@ -940,7 +940,7 @@ describe('retryAllFailedUploads', () => {
     const {
       addedMediaIds: [secondId],
     } = store.actions.addMedia(second, [imageInput])!
-    store.internalActions.applyUploadFailure({
+    store.__internalActions.applyUploadFailure({
       postId: root,
       mediaId: firstId,
       status: {
@@ -950,7 +950,7 @@ describe('retryAllFailedUploads', () => {
       },
       diagnostic: {kind: 'operational', cause: undefined},
     })
-    store.internalActions.applyUploadFailure({
+    store.__internalActions.applyUploadFailure({
       postId: second,
       mediaId: secondId,
       status: {
@@ -1027,14 +1027,14 @@ describe('retryAllFailedUploads', () => {
   })
 })
 
-describe('updateMediaAltText', () => {
+describe('setMediaAltText', () => {
   test('updates only the matching media (image)', () => {
     const store = makeStore()
     const root = rootId(store)
     const {
       addedMediaIds: [a, b],
     } = store.actions.addMedia(root, [imageInput, imageInput])!
-    store.actions.updateMediaAltText(root, b, 'a description')
+    store.actions.setMediaAltText(root, b, 'a description')
 
     const media = getMedia(store, root)
     expect(media.find(m => m.id === a)?.altText).toBe('')
@@ -1047,7 +1047,7 @@ describe('updateMediaAltText', () => {
     const {
       addedMediaIds: [gifId],
     } = store.actions.addMedia(root, [gifInput])!
-    store.actions.updateMediaAltText(root, gifId, 'animated joy')
+    store.actions.setMediaAltText(root, gifId, 'animated joy')
     expect(getMedia(store, root)[0].altText).toBe('animated joy')
   })
 
@@ -1058,7 +1058,7 @@ describe('updateMediaAltText', () => {
       addedMediaIds: [imageId],
     } = store.actions.addMedia(root, [imageInput])!
     const before = store.getState()
-    store.actions.updateMediaAltText(root, imageId, '')
+    store.actions.setMediaAltText(root, imageId, '')
     expect(store.getState()).toBe(before)
   })
 })
@@ -1089,8 +1089,9 @@ describe('attachment lifecycle', () => {
         handled = true
         const item = getMedia(store, root)[0]
         if (action === 'edit')
-          store.actions.updateMediaAltText(root, item.id, 'alt')
-        else if (action === 'remove') store.actions.removeMedia(root, item.id)
+          store.actions.setMediaAltText(root, item.id, 'alt')
+        else if (action === 'remove')
+          store.actions.removeMediaItem(root, item.id)
         else if (action === 'retry')
           store.actions.retryMediaUpload(root, item.id)
         else store.destroy()
@@ -1214,7 +1215,7 @@ describe('attachment lifecycle', () => {
     const after = store.getState()
     expect(store.actions.addMedia(root, [imageInput])).toBeUndefined()
     store.actions.retryMediaUpload(root, mediaId)
-    store.actions.addUri(root, 'https://example.com')
+    store.actions.addLink(root, 'https://example.com')
     expect(manual.attempts).toHaveLength(1)
     expect(manual.attempts[0].cancel).toHaveBeenCalled()
     expect(mockResolveLink).not.toHaveBeenCalled()
@@ -1243,9 +1244,9 @@ describe('attachment lifecycle', () => {
     const {
       addedMediaIds: [mediaId],
     } = store.actions.addMedia(root, [videoInput])!
-    store.actions.removeMedia(root, mediaId)
+    store.actions.removeMediaItem(root, mediaId)
     expect(store.getState().posts[root].attachments.media).toBeUndefined()
-    store.actions.addUri(root, 'https://example.com')
+    store.actions.addLink(root, 'https://example.com')
     expect(store.getState().posts[root].attachments.media?.state).toBe(
       'pending',
     )

@@ -143,7 +143,7 @@ describe('session error reporting', () => {
     action => {
       const {store, postId, attempts, onError} = setup()
       const mediaId = store.actions.addMedia(postId, [image])!.addedMediaIds[0]
-      if (action === 'remove') store.actions.removeMedia(postId, mediaId)
+      if (action === 'remove') store.actions.removeMediaItem(postId, mediaId)
       else if (action === 'replace') {
         store.actions.removeMediaAttachment(postId)
         store.actions.addMedia(postId, [image])
@@ -295,7 +295,7 @@ describe('session error reporting', () => {
     expect(onError.mock.calls[0][0].code).toBe('network')
   })
 
-  test('eager URI initialization reports synchronous resolver failures like rejections', async () => {
+  test('eager link initialization reports synchronous resolver failures like rejections', async () => {
     const cause = new Error('private resolver startup')
     const onError = jest.fn<ComposerOnError>()
     const store = createThreadStore({
@@ -304,7 +304,7 @@ describe('session error reporting', () => {
       resolvers,
       onError,
       initialState: {
-        posts: [{attachments: {record: {kind: 'uri', uri: recordUri}}}],
+        posts: [{attachments: {record: {kind: 'link', uri: recordUri}}}],
       },
       __resolveLink: () => {
         throw cause
@@ -314,7 +314,7 @@ describe('session error reporting', () => {
     expect(onError).toHaveBeenCalledTimes(1)
     expect(onError).toHaveBeenCalledWith(
       expect.objectContaining({
-        source: 'uri-resolution',
+        source: 'link-resolution',
         slot: 'record',
         code: 'unknown',
         kind: 'operational',
@@ -356,7 +356,7 @@ describe('session error reporting', () => {
     }
   })
 
-  test('URI lanes report independently with identity, safe state and retry actions', async () => {
+  test('link destinations report independently with identity, safe state and retry actions', async () => {
     const attempts: ReturnType<typeof deferred<ResolvedLink>>[] = []
     const onError = jest.fn<ComposerOnError>(() => {
       throw new Error('listener')
@@ -373,8 +373,8 @@ describe('session error reporting', () => {
       },
     })
     const postId = Object.keys(store.getState().posts)[0]
-    store.actions.addUri(postId, recordUri)
-    store.actions.addUri(postId, 'https://example.com')
+    store.actions.addLink(postId, recordUri)
+    store.actions.addLink(postId, 'https://example.com')
     const cause = new Error('private resolver diagnostic')
     attempts[0].reject(cause)
     attempts[1].reject(new EmbeddingDisabledError())
@@ -382,7 +382,7 @@ describe('session error reporting', () => {
     expect(onError).toHaveBeenCalledTimes(2)
     expect(onError.mock.calls[0]).toEqual([
       {
-        source: 'uri-resolution',
+        source: 'link-resolution',
         slot: 'record',
         postId,
         code: 'unknown',
@@ -425,7 +425,7 @@ describe('session error reporting', () => {
         __resolveLink: () => attempt.promise,
       })
       const postId = Object.keys(store.getState().posts)[0]
-      store.actions.addUri(postId, recordUri)
+      store.actions.addLink(postId, recordUri)
       if (action === 'replace')
         store.actions.setRecordAttachment(postId, {
           kind: 'post',

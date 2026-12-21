@@ -68,18 +68,18 @@ export function hasRetryableCaptionFailure({
   )
 }
 
-export type CaptionLanguageError =
+export type CaptionLanguageErrorCode =
   'missing-caption-language' | 'duplicate-caption-language'
 
 /**
  * Captions publish one blob per language, so a blank or repeated language can
  * never be planned correctly. Languages are compared trimmed and exact.
  */
-export function captionLanguageError({
+export function validateCaptionLanguages({
   captions,
 }: {
   captions: ReadonlyArray<{lang: string}>
-}): CaptionLanguageError | undefined {
+}): CaptionLanguageErrorCode | undefined {
   const seen = new Set<string>()
   for (const {lang} of captions) {
     const trimmed = lang.trim()

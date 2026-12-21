@@ -17,14 +17,14 @@ import {type app} from '#/lexicons'
  * Embedding-disabled and quote-author-blocked are permanent; unknown failures
  * can be retried.
  */
-export type LinkResolutionFailureCode =
+export type LinkResolutionErrorCode =
   'embedding-disabled' | 'quote-author-blocked' | 'unknown'
 
 export type LinkResolution =
   | {ok: true; link: ResolvedLink}
   | {
       ok: false
-      code: LinkResolutionFailureCode
+      code: LinkResolutionErrorCode
       /**
        * Whether the failure is worth retrying. Embedding-disabled (the author
        * has forbidden quoting) and quote-author-blocked are permanent; anything
@@ -124,13 +124,13 @@ export function createLinkResolver({
       if (destroyed) return {result: Promise.resolve(undefined), isCurrent}
       current.set(key, token)
 
-      const settle = (result: LinkResolution) =>
+      const settle = ({result}: {result: LinkResolution}) =>
         isCurrent() ? result : undefined
       try {
         return {
           result: resolve(resolvers, uri).then(
-            link => settle(classifyResolvedLink({link})),
-            cause => settle(classifyFailure({cause})),
+            link => settle({result: classifyResolvedLink({link})}),
+            cause => settle({result: classifyFailure({cause})}),
           ),
           isCurrent,
         }
@@ -142,7 +142,7 @@ export function createLinkResolver({
          */
         return {
           result: Promise.resolve().then(() =>
-            settle(classifyFailure({cause})),
+            settle({result: classifyFailure({cause})}),
           ),
           isCurrent,
         }

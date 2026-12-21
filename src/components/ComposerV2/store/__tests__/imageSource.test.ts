@@ -92,7 +92,7 @@ describe('replaceImageSource', () => {
     const store = makeStore(workers)
     const root = rootId(store)
     const [first, second, third] = addImages(store, 3)
-    store.actions.updateMediaAltText(root, second, 'a second look')
+    store.actions.setMediaAltText(root, second, 'a second look')
 
     const result = store.actions.replaceImageSource(root, second, crop)
 
@@ -293,12 +293,12 @@ describe('replaceImageSource', () => {
     const store = makeStore(workers)
     const root = rootId(store)
     const [id] = addImages(store)
-    store.actions.updateMediaAltText(root, id, 'before')
+    store.actions.setMediaAltText(root, id, 'before')
 
     store.actions.replaceImageSource(root, id, crop)
     expect(images(store)[0].altText).toBe('before')
 
-    store.actions.updateMediaAltText(root, id, 'after')
+    store.actions.setMediaAltText(root, id, 'after')
     store.actions.replaceImageSource(root, id, secondCrop)
     expect(images(store)[0].altText).toBe('after')
     store.destroy()
@@ -336,7 +336,7 @@ describe('replaceImageSource', () => {
     const store = makeStore(workers)
     const root = rootId(store)
     const [id, removed] = addImages(store, 2)
-    store.actions.removeMedia(root, removed)
+    store.actions.removeMediaItem(root, removed)
 
     expect(store.actions.replaceImageSource('nope', id, crop)).toBeUndefined()
     expect(store.actions.replaceImageSource(root, 'nope', crop)).toBeUndefined()
@@ -371,7 +371,7 @@ describe('replaceImageSource', () => {
     store.actions.replaceImageSource(root, id, crop)
     const edited = attempts[1]
 
-    store.actions.removeMedia(root, id)
+    store.actions.removeMediaItem(root, id)
     expect(edited.cancel).toHaveBeenCalledTimes(1)
     const removed = store.getState()
     edited.report({state: 'uploaded', blob: blob('late')})

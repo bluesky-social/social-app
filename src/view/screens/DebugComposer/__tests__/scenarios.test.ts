@@ -56,7 +56,7 @@ describe('buildScenarioInitialState', () => {
     const state = await buildScenarioInitialState({id: 'text'})
     expect(state.posts![0].text).toContain('https://bsky.app/about')
     expect(state.posts![0].attachments?.media).toEqual({
-      kind: 'uri',
+      kind: 'link',
       uri: 'https://bsky.app/about',
     })
   })

@@ -217,7 +217,7 @@ describe('normalized initial state', () => {
     expect(post.langs).toEqual(['en'])
     expect(post.labels).toEqual(['sexual'])
     expect(media.item.captions[0].content).toBe('WEBVTT\n')
-    store.actions.updateMediaAltText(id, media.item.id, 'Edited')
+    store.actions.setMediaAltText(id, media.item.id, 'Edited')
     expect(media.item.altText).toBe('video')
     expect(video.altText).toBe('video')
     store.destroy()
@@ -329,7 +329,7 @@ describe('initial media and eager uploads', () => {
         {
           attachments: {
             media: {kind: 'video', item: video},
-            record: {kind: 'uri', uri: POST_URL},
+            record: {kind: 'link', uri: POST_URL},
           },
         },
         {
@@ -361,7 +361,7 @@ describe('initial media and eager uploads', () => {
       postId: id,
       upload: {state: 'pending'},
     })
-    store.internalActions.applyUploadFailure({
+    store.__internalActions.applyUploadFailure({
       postId: id,
       mediaId: media.item.id,
       status: {
@@ -472,7 +472,7 @@ describe('initial media and eager uploads', () => {
   })
 })
 
-describe('initial URI resolution', () => {
+describe('initial link resolution', () => {
   test('publishes both reserved slots before resolving them without dirtying state', async () => {
     const pendingRecord = deferred()
     const pendingMedia = deferred()
@@ -484,8 +484,8 @@ describe('initial URI resolution', () => {
       posts: [
         {
           attachments: {
-            record: {kind: 'uri', uri: POST_URL},
-            media: {kind: 'uri', uri: EXTERNAL_URL},
+            record: {kind: 'link', uri: POST_URL},
+            media: {kind: 'link', uri: EXTERNAL_URL},
           },
         },
       ],
@@ -515,7 +515,7 @@ describe('initial URI resolution', () => {
       .mockRejectedValueOnce(new Error('network'))
       .mockResolvedValueOnce(externalLink)
     const store = makeStore({
-      posts: [{attachments: {media: {kind: 'uri', uri: EXTERNAL_URL}}}],
+      posts: [{attachments: {media: {kind: 'link', uri: EXTERNAL_URL}}}],
     })
     await flush()
     const failed = root(store).post.attachments.media
@@ -537,7 +537,7 @@ describe('initial URI resolution', () => {
       posts: [
         {
           attachments: {
-            record: {kind: 'uri', uri},
+            record: {kind: 'link', uri},
             media: {kind: 'images', items: [image]},
           },
         },
@@ -564,7 +564,7 @@ describe('initial URI resolution', () => {
       .mockResolvedValueOnce(externalLink)
     const store = makeStore({
       isDirty: true,
-      posts: [{attachments: {media: {kind: 'uri', uri: EXTERNAL_URL}}}],
+      posts: [{attachments: {media: {kind: 'link', uri: EXTERNAL_URL}}}],
     })
     await flush()
     const failed = root(store).post.attachments.media
@@ -582,7 +582,7 @@ describe('initial URI resolution', () => {
   test('embedding-disabled remains non-retryable on initial resolution', async () => {
     mockResolveLink.mockRejectedValue(new EmbeddingDisabledError())
     const store = makeStore({
-      posts: [{attachments: {record: {kind: 'uri', uri: POST_URL}}}],
+      posts: [{attachments: {record: {kind: 'link', uri: POST_URL}}}],
     })
     await flush()
     expect(root(store).post.attachments.record).toMatchObject({
@@ -593,17 +593,17 @@ describe('initial URI resolution', () => {
     expect(store.getState().isDirty).toBe(false)
   })
 
-  test('an initial URI can be superseded without its old result winning', async () => {
+  test('an initial link can be superseded without its old result winning', async () => {
     const first = deferred()
     mockResolveLink
       .mockReturnValueOnce(first.promise)
       .mockResolvedValueOnce(externalLink)
     const store = makeStore({
       posts: [
-        {attachments: {media: {kind: 'uri', uri: 'https://old.example'}}},
+        {attachments: {media: {kind: 'link', uri: 'https://old.example'}}},
       ],
     })
-    store.actions.addUri(root(store).id, EXTERNAL_URL)
+    store.actions.addLink(root(store).id, EXTERNAL_URL)
     await flush()
     const current = store.getState()
     first.resolve({...externalLink, uri: 'https://old.example'})
@@ -619,7 +619,7 @@ describe('initial URI resolution', () => {
       const first = deferred()
       mockResolveLink.mockReturnValue(first.promise)
       const store = makeStore({
-        posts: [{attachments: {record: {kind: 'uri', uri: POST_URL}}}],
+        posts: [{attachments: {record: {kind: 'link', uri: POST_URL}}}],
       })
       if (action === 'remove')
         store.actions.removeRecordAttachment(root(store).id)
