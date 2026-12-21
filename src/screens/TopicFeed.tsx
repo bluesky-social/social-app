@@ -24,6 +24,10 @@ import {UserAvatar} from '#/view/com/util/UserAvatar'
 import {NotFoundScreen} from '#/view/screens/NotFound'
 import {atoms as a, useTheme, web} from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
+import {
+  ComposerPromptMediaActions,
+  type ComposerPromptMediaOptions,
+} from '#/components/ComposerPromptMediaActions'
 import * as Dialog from '#/components/Dialog'
 import {
   ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon,
@@ -92,8 +96,9 @@ function TopicFeed({topic}: {topic: string}) {
     void shareUrl(new URL(makeTopicLink(topic), 'https://bsky.app').toString())
   }
 
-  const onCompose = () => {
+  const onCompose = (media?: ComposerPromptMediaOptions) => {
     openComposer({
+      ...media,
       topic: {value: topic},
       onPostSuccess: () => {
         void queryClient.invalidateQueries({
@@ -189,34 +194,44 @@ function TopicFeed({topic}: {topic: string}) {
           </View>
         </Layout.Header.Outer>
         {currentAccount && (
-          <Pressable
-            testID="topicComposePrompt"
-            accessibilityRole="button"
-            accessibilityLabel={composeLabel}
-            accessibilityHint={undefined}
-            style={({pressed, hovered}) => [
+          <View
+            style={[
               a.flex_row,
               a.align_center,
               a.w_full,
               a.pr_md,
-              a.py_sm,
               a.border_b,
               t.atoms.border_contrast_low,
-              pressed || hovered ? t.atoms.bg_contrast_50 : t.atoms.bg,
-              {columnGap: 10, paddingLeft: POST_AVATAR_INSET},
-            ]}
-            onPress={onCompose}>
-            <UserAvatar
-              size={42}
-              avatar={profile?.avatar}
-              type={profile?.associated?.labeler ? 'labeler' : 'user'}
-            />
-            <Text
-              numberOfLines={1}
-              style={[a.flex_shrink, a.text_md, t.atoms.text_contrast_low]}>
-              {l`Post to this topic`}
-            </Text>
-          </Pressable>
+              t.atoms.bg,
+            ]}>
+            <Pressable
+              testID="topicComposePrompt"
+              accessibilityRole="button"
+              accessibilityLabel={composeLabel}
+              accessibilityHint={undefined}
+              style={({pressed, hovered}) => [
+                a.flex_1,
+                a.flex_row,
+                a.align_center,
+                a.pr_md,
+                a.py_sm,
+                (pressed || hovered) && t.atoms.bg_contrast_50,
+                {columnGap: 10, paddingLeft: POST_AVATAR_INSET},
+              ]}
+              onPress={() => onCompose()}>
+              <UserAvatar
+                size={42}
+                avatar={profile?.avatar}
+                type={profile?.associated?.labeler ? 'labeler' : 'user'}
+              />
+              <Text
+                numberOfLines={1}
+                style={[a.flex_shrink, a.text_md, t.atoms.text_contrast_low]}>
+                {l`Post to this topic`}
+              </Text>
+            </Pressable>
+            <ComposerPromptMediaActions onOpenComposer={onCompose} />
+          </View>
         )}
       </Layout.Center>
       <View style={a.flex_1}>
@@ -225,7 +240,7 @@ function TopicFeed({topic}: {topic: string}) {
       {currentAccount && (
         <FAB
           testID="topicComposeFAB"
-          onPress={onCompose}
+          onPress={() => onCompose()}
           icon={<EditIcon size="lg" fill={t.palette.white} />}
           accessibilityRole="button"
           accessibilityLabel={composeLabel}
