@@ -194,6 +194,9 @@ importers:
       http-terminator:
         specifier: ^3.2.0
         version: 3.2.0
+      jose:
+        specifier: ^6.3.1
+        version: 6.3.1
       pino:
         specifier: ^9.2.0
         version: 9.2.0
@@ -837,6 +840,9 @@ packages:
 
   iso-datestring-validator@2.2.2:
     resolution: {integrity: sha512-yLEMkBbLZTlVQqOnQ4FiMujR6T4DEcCb1xizmvXS+OxuhwcbtynoosRzdMA69zZCShCNAbi+gJ71FxZBBXx1SA==}
+
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   jsonfile@4.0.0:
     resolution: {integrity: sha512-m6F1R3z8jjlf2imQHS2Qez5sjKWQzbuuhuJ/FKYFRZvPE3PuHcSMVZzfsLhGVOkfd20obL5SWEBew5ShlquNxg==}
@@ -1750,6 +1756,8 @@ snapshots:
   ipaddr.js@2.5.0: {}
 
   iso-datestring-validator@2.2.2: {}
+
+  jose@6.3.1: {}
 
   jsonfile@4.0.0:
     optionalDependencies:

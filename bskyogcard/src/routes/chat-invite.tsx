@@ -1,10 +1,11 @@
 import assert from 'node:assert'
 
-import {ChatBskyGroupDefs} from '@atproto/api'
+import {type ChatBskyGroupDefs} from '@atproto/api'
 import resvg from '@resvg/resvg-js'
 import {type Express} from 'express'
 import satori from 'satori'
 
+import {getChatJoinLinkPreview} from '../chat.js'
 import {
   CHAT_INVITE_HEIGHT,
   CHAT_INVITE_WIDTH,
@@ -26,18 +27,14 @@ export default function (ctx: AppContext, app: Express) {
     originVerifyMiddleware(ctx),
     handler(async (req, res) => {
       const {code} = req.params
-      let preview: ChatBskyGroupDefs.JoinLinkPreviewView
+      let preview: ChatBskyGroupDefs.JoinLinkPreviewView | undefined
       try {
-        const result = await ctx.chatAgent.chat.bsky.group.getJoinLinkPreviews({
-          codes: [code],
-        })
-        const found = result.data.joinLinkPreviews[0]
-        if (!ChatBskyGroupDefs.isJoinLinkPreviewView(found)) {
-          return res.status(404).end('not found')
-        }
-        preview = found
+        preview = await getChatJoinLinkPreview(ctx.cfg.service, code)
       } catch (err) {
         httpLogger.warn({err, code}, 'could not fetch chat invite preview')
+        return res.status(404).end('not found')
+      }
+      if (!preview) {
         return res.status(404).end('not found')
       }
 
