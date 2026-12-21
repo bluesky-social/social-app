@@ -1,5 +1,5 @@
 import {memo, useMemo, useState} from 'react'
-import {Text as RNText, View} from 'react-native'
+import {type LayoutRectangle, Text as RNText, View} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {RichText as RichTextAPI} from '@bsky/sdk/richtext'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
@@ -551,14 +551,25 @@ function ExpandedPostDetails({
 
   /*
    * Only at very large font sizes, where the views and edited labels don't fit
-   * side by side even on their own line. `widths.meta` keeps the single-line
-   * width measured before stacking, since the stacked width would flip this
-   * straight back.
+   * side by side even on their own line.
    */
-  const stackMeta = widths.available > 0 && widths.meta > widths.available
+  const wrapMetaItems = widths.available > 0 && widths.meta > widths.available
 
   function measure(part: keyof typeof widths, width: number) {
     setWidths(prev => (prev[part] === width ? prev : {...prev, [part]: width}))
+  }
+
+  /*
+   * The row's own width is capped at its parent's, so with an edited label
+   * the natural width comes from that label's right edge, which isn't. Once
+   * it has wrapped to a second line, keep the last value: the row wraps only
+   * while that is wider than the available space, and it unwraps (and
+   * re-measures) by itself if the labels shrink.
+   */
+  function measureEdited(layout: LayoutRectangle) {
+    if (layout.y < layout.height) {
+      measure('meta', layout.x + layout.width)
+    }
   }
 
   const meta =
@@ -567,30 +578,35 @@ function ExpandedPostDetails({
         key="meta"
         style={[
           {maxWidth: '100%'},
-          wrapMeta && !wrapReply
+          (wrapMeta && !wrapReply) || wrapMetaItems
             ? {width: '100%'}
             : {marginLeft: hasMeta && !wrapMeta ? a.gap_md.gap : 0},
         ]}>
         {/*
-         * Not `flex_wrap`: Yoga sizes a content-sized wrapping row to exactly
-         * its children's width, then a sub-pixel rounding difference can push
-         * the last child onto a second line. Whether the row fits is already
-         * decided by `wrapMeta` above.
+         * Only wraps when it has a definite width. Yoga sizes a content-sized
+         * wrapping row to exactly its children's width, then a sub-pixel
+         * rounding difference can push the last child onto a second line.
          */}
         <View
           onLayout={
-            stackMeta
+            editedAt
               ? undefined
               : e => measure('meta', e.nativeEvent.layout.width)
           }
           style={[
-            stackMeta
-              ? [a.gap_xs, {maxWidth: '100%'}]
-              : [a.flex_row, a.align_center, a.gap_md],
-            a.self_start,
+            a.flex_row,
+            a.align_center,
+            a.gap_md,
+            wrapMetaItems
+              ? [a.flex_wrap, {rowGap: a.gap_xs.gap}]
+              : a.self_start,
           ]}>
           {showViewCount && <PostViewCount key={post.uri} post={post} />}
-          {editedAt && <EditedLabel post={post} />}
+          {editedAt && (
+            <View onLayout={e => measureEdited(e.nativeEvent.layout)}>
+              <EditedLabel post={post} />
+            </View>
+          )}
         </View>
       </View>
     ) : null
