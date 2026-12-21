@@ -1,0 +1,24 @@
+diff --git a/ios/ExpoModulesCore/Utilities/ConstantsProvider.swift b/ios/ExpoModulesCore/Utilities/ConstantsProvider.swift
+index d4b04992f2d7d473d8102e678409456575b43329..051cc892f1b3b1cbf62838f4da781ab836473a83 100644
+--- a/ios/ExpoModulesCore/Utilities/ConstantsProvider.swift
++++ b/ios/ExpoModulesCore/Utilities/ConstantsProvider.swift
+@@ -13,13 +13,16 @@ internal final class ConstantsProvider: EXConstantsInterface, Sendable {
+ 
+   func constants() -> [AnyHashable: Any] {
+     // Some constants can be safely read only on the main thread
+-    let (statusBarHeight, deviceName, systemFonts) = performSynchronouslyOnMainActor {
++    let (statusBarHeight, deviceName) = performSynchronouslyOnMainActor {
+       return (
+         getStatusBarHeight(),
+-        getDeviceName(),
+-        getSystemFontNames()
++        getDeviceName()
+       )
+     }
++    // [Bluesky] Listing every installed font makes CoreText load all of them,
++    // on the main thread at launch while the JS thread waits for these
++    // constants. Nothing in the app reads `systemFonts`.
++    let systemFonts: [String] = []
+     var result = cheapConstants()
+     result["statusBarHeight"] = statusBarHeight
+     result["deviceName"] = deviceName
