@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react'
+import {useMemo, useSyncExternalStore} from 'react'
 import {type AtUriString} from '@atproto/syntax'
 import {type QueryClient} from '@tanstack/react-query'
 import {EventEmitter} from 'eventemitter3'
@@ -68,22 +68,20 @@ export function getShadowedPost(
 export function usePostShadow(
   post: app.bsky.feed.defs.PostView,
 ): Shadow<app.bsky.feed.defs.PostView> | typeof POST_TOMBSTONE {
-  const [shadow, setShadow] = useState(() => shadows.get(post))
-  const [prevPost, setPrevPost] = useState(post)
-  if (post !== prevPost) {
-    setPrevPost(post)
-    setShadow(shadows.get(post))
-  }
-
-  useEffect(() => {
-    function onUpdate() {
-      setShadow(shadows.get(post))
-    }
-    emitter.addListener(post.uri, onUpdate)
-    return () => {
-      emitter.removeListener(post.uri, onUpdate)
-    }
-  }, [post, setShadow])
+  const uri = post.uri
+  /*
+   * useSyncExternalStore re-reads after subscribing, so a write that lands
+   * before the subscription (e.g. while hidden under `<Activity>`) isn't lost.
+   */
+  const shadow = useSyncExternalStore(
+    onChange => {
+      emitter.addListener(uri, onChange)
+      return () => {
+        emitter.removeListener(uri, onChange)
+      }
+    },
+    () => shadows.get(post),
+  )
 
   return useMemo(() => {
     if (shadow) {
