@@ -10,11 +10,13 @@ import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
 import {makeTopicLink} from '#/lib/routes/links'
 import {type CommonNavigatorParams} from '#/lib/routes/types'
 import {shareUrl} from '#/lib/sharing'
+import {topicKey} from '#/lib/strings/topics'
 import {useProfileQuery} from '#/state/queries/profile'
 import {
   searchPostsV2QueryKey,
   useSearchPostsV2Query,
 } from '#/state/queries/search-posts-v2'
+import {useTrendingTopicKeys} from '#/state/queries/search-topics'
 import {useSession} from '#/state/session'
 import {useRecentTopic} from '#/view/com/composer/topics/recentTopics'
 import {POST_AVATAR_INSET} from '#/view/com/post/Post'
@@ -35,6 +37,7 @@ import {
 } from '#/components/icons/Arrow'
 import {EditBig_Stroke2_Corner2_Rounded as EditIcon} from '#/components/icons/EditBig'
 import {TinyChevronBottom_Stroke2_Corner0_Rounded as SortChevronIcon} from '#/components/icons/TinyChevronBottom'
+import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
 import * as InlineMenu from '#/components/InlineMenu'
 import * as Layout from '#/components/Layout'
 import {TopicPostList} from '#/components/Post/TopicPostList'
@@ -84,6 +87,7 @@ function TopicFeed({topic}: {topic: string}) {
   const aboutControl = Dialog.useDialogControl()
   const results = useSearchPostsV2Query({query: '', topic, sort, enabled: true})
   const topicInfo = useRecentTopic(topic)
+  const trending = useTrendingTopicKeys().has(topicKey(topic))
   const totalCount = topicInfo?.postCount
   const recentCount = topicInfo?.postCountWindow
   const composeLabel = l`Post about ${topic}`
@@ -117,11 +121,29 @@ function TopicFeed({topic}: {topic: string}) {
             <Pressable
               testID="topicAboutButton"
               accessibilityRole="button"
-              accessibilityLabel={l`About ${topic}`}
+              accessibilityLabel={
+                trending ? l`About trending topic ${topic}` : l`About ${topic}`
+              }
               accessibilityHint={l`Explains what topic feeds are`}
-              style={[a.self_start, a.max_w_full]}
+              style={[
+                a.self_start,
+                a.max_w_full,
+                a.flex_row,
+                a.align_center,
+                a.gap_2xs,
+              ]}
               onPress={() => aboutControl.open()}>
-              <Layout.Header.TitleText>{topic}</Layout.Header.TitleText>
+              {trending && (
+                <TrendingIcon
+                  aria-hidden
+                  size="sm"
+                  fill={t.palette.primary_500}
+                  style={a.flex_shrink_0}
+                />
+              )}
+              <Layout.Header.TitleText style={a.flex_shrink}>
+                {topic}
+              </Layout.Header.TitleText>
             </Pressable>
             {recentCount !== undefined && recentCount > 0 ? (
               <Layout.Header.SubtitleText>
@@ -263,35 +285,32 @@ function TopicFeed({topic}: {topic: string}) {
               ]}>
               {topic}
             </H2>
-            <View style={[a.flex_row, a.gap_md]}>
-              <View
-                style={[
-                  a.align_center,
-                  a.justify_center,
-                  a.rounded_full,
-                  t.atoms.bg_contrast_50,
-                  {width: 36, height: 36},
-                ]}>
+            <AboutTopicRow
+              icon={
                 <ArrowCornerIcon
                   aria-hidden
                   width={18}
                   fill={t.atoms.text.color}
                 />
-              </View>
-              <View style={[a.flex_1, a.gap_2xs]}>
-                <Text style={[a.text_md, a.font_semi_bold, a.leading_snug]}>
-                  {l`This is a topic feed`}
-                </Text>
-                <Text
-                  style={[
-                    a.text_sm,
-                    a.leading_snug,
-                    t.atoms.text_contrast_medium,
-                  ]}>
-                  {l`Topics bring together posts about the same subject, so you can follow a conversation without following everyone in it. When you post here, your post is added to this topic.`}
-                </Text>
-              </View>
-            </View>
+              }
+              iconBackground={t.atoms.bg_contrast_50.backgroundColor}
+              title={l`This is a topic feed`}
+              description={l`Topics bring together posts about the same subject, so you can follow a conversation without following everyone in it. When you post here, your post is added to this topic.`}
+            />
+            {trending && (
+              <AboutTopicRow
+                icon={
+                  <TrendingIcon
+                    aria-hidden
+                    width={18}
+                    fill={t.palette.primary_500}
+                  />
+                }
+                iconBackground={t.palette.primary_50}
+                title={l`It’s trending`}
+                description={l`Lots of people are posting about this topic right now. Trending topics change throughout the day as conversations pick up and slow down.`}
+              />
+            )}
             <Button
               label={l`Got it`}
               size="large"
@@ -304,5 +323,40 @@ function TopicFeed({topic}: {topic: string}) {
         </Dialog.ScrollableInner>
       </Dialog.Outer>
     </Layout.Screen>
+  )
+}
+
+function AboutTopicRow({
+  icon,
+  iconBackground,
+  title,
+  description,
+}: {
+  icon: React.ReactNode
+  iconBackground: string
+  title: string
+  description: string
+}) {
+  const t = useTheme()
+  return (
+    <View style={[a.flex_row, a.gap_md]}>
+      <View
+        style={[
+          a.align_center,
+          a.justify_center,
+          a.rounded_full,
+          {width: 36, height: 36, backgroundColor: iconBackground},
+        ]}>
+        {icon}
+      </View>
+      <View style={[a.flex_1, a.gap_2xs]}>
+        <Text style={[a.text_md, a.font_semi_bold, a.leading_snug]}>
+          {title}
+        </Text>
+        <Text style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
+          {description}
+        </Text>
+      </View>
+    </View>
   )
 }
