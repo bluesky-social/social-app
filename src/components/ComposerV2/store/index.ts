@@ -220,6 +220,42 @@ export function createThreadStore({
     return true
   }
 
+  /**
+   * Replace one live media item. Reads the item inside mutateState, so callers
+   * never act on a stale lookup. Publishes nothing when the post or item is
+   * gone or `update` returns null. Returns whether a change was published.
+   */
+  function updateMediaItem({
+    postId,
+    mediaId,
+    dirty = false,
+    update,
+  }: {
+    postId: string
+    mediaId: string
+    /** Mark the draft dirty (user edits); background progress passes false. */
+    dirty?: boolean
+    update: (item: types.PostMediaItem) => types.PostMediaItem | null
+  }): boolean {
+    return mutateState(s => {
+      const post = s.posts[postId]
+      const current = findMediaItem({post, mediaId})
+      if (!post || !current) return null
+      const next = update(current)
+      if (!next) return null
+      s.posts[postId] = withMediaItems({
+        post,
+        items: getMediaItems({media: post.attachments.media}).map(item =>
+          item.id === mediaId ? next : item,
+        ),
+      })
+      if (dirty) s.isDirty = true
+      return s
+    })
+  }
+
+  // Public actions, in the order of the returned `actions` object.
+
   function setPostText(postId: string, text: string) {
     mutateState(s => {
       const post = s.posts[postId]
@@ -577,40 +613,6 @@ export function createThreadStore({
   }
 
   /**
-   * Replace one live media item. Reads the item inside mutateState, so callers
-   * never act on a stale lookup. Publishes nothing when the post or item is
-   * gone or `update` returns null. Returns whether a change was published.
-   */
-  function updateMediaItem({
-    postId,
-    mediaId,
-    dirty = false,
-    update,
-  }: {
-    postId: string
-    mediaId: string
-    /** Mark the draft dirty (user edits); background progress passes false. */
-    dirty?: boolean
-    update: (item: types.PostMediaItem) => types.PostMediaItem | null
-  }): boolean {
-    return mutateState(s => {
-      const post = s.posts[postId]
-      const current = findMediaItem({post, mediaId})
-      if (!post || !current) return null
-      const next = update(current)
-      if (!next) return null
-      s.posts[postId] = withMediaItems({
-        post,
-        items: getMediaItems({media: post.attachments.media}).map(item =>
-          item.id === mediaId ? next : item,
-        ),
-      })
-      if (dirty) s.isDirty = true
-      return s
-    })
-  }
-
-  /**
    * Retries only currently retryable failures, never active or completed
    * work. A video's file and its captions retry independently: a failed
    * caption never re-uploads an uploaded video, and the other way around.
@@ -665,6 +667,120 @@ export function createThreadStore({
     }
     return {retriedMediaIds}
   }
+
+  /**
+   * Re-resolve a failed link with the same URI. Only a live, retryable failed
+   * slot qualifies. Stale results are dropped before they apply, so a failed
+   * slot in live state always belongs to the latest request. Like the
+   * original failure, it does not dirty the draft.
+   */
+  function retryAttachment(postId: string, slot: types.AttachmentSlot) {
+    if (destroyed) return
+    const post = state.posts[postId]
+    const current = post?.attachments[slot]
+    if (!post || current?.state !== 'failed' || !current.retryable) return
+    const {uri} = current
+    const request = linkResolver.resolve({
+      key: linkKey({postId, target: slot}),
+      uri,
+    })
+    mutateState(s => {
+      const currentPost = s.posts[postId]
+      if (!currentPost) return null
+      s.posts[postId] =
+        slot === 'record'
+          ? withRecordAttachment({
+              post: currentPost,
+              record: {state: 'pending', uri},
+            })
+          : withMedia({post: currentPost, media: {state: 'pending', uri}})
+      return s
+    })
+    applyLinkResolution({postId, target: slot, uri, request})
+  }
+
+  /**
+   * Reserve the record or media slot before resolving a URL. Settled values
+   * block new candidates; pending/failed candidates can be superseded. An
+   * ambiguous URL waits as the pending link instead; see `addPendingLink`.
+   */
+  function addLink(postId: string, uri: string) {
+    if (destroyed) return
+    const target = classifyLinkTarget({uri})
+    if (target === 'pending-link') {
+      addPendingLink({postId, uri})
+      return
+    }
+    const post = state.posts[postId]
+    if (!post || post.attachments[target]?.state === 'resolved') return
+    const request = linkResolver.resolve({key: linkKey({postId, target}), uri})
+    mutateState(s => {
+      const currentPost = s.posts[postId]
+      if (
+        !currentPost ||
+        currentPost.attachments[target]?.state === 'resolved'
+      ) {
+        return null
+      }
+      if (target === 'record') {
+        s.posts[postId] = withRecordAttachment({
+          post: currentPost,
+          record: {
+            state: 'pending',
+            uri,
+          },
+        })
+      } else {
+        s.posts[postId] = withMedia({
+          post: currentPost,
+          media: {state: 'pending', uri},
+        })
+      }
+      s.isDirty = true
+      return s
+    })
+    applyLinkResolution({postId, target, uri, request})
+  }
+
+  /**
+   * Direct insertion of a known record replaces only the record slot. A quote
+   * of a blocked author lands as the resolver's permanent failure instead.
+   */
+  function setRecordAttachment(
+    postId: string,
+    value: types.RecordAttachmentValue,
+  ) {
+    if (destroyed || !state.posts[postId]) return
+    linkResolver.cancel({key: linkKey({postId, target: 'record'})})
+    const record = buildRecordAttachment({attachment: value})
+    mutateState(s => {
+      s.posts[postId] = withRecordAttachment({post: s.posts[postId], record})
+      s.isDirty = true
+      return s
+    })
+    if (record.state === 'failed') {
+      reportLinkResolutionFailure({
+        postId,
+        slot: 'record',
+        code: record.code,
+        retryable: record.retryable,
+      })
+    }
+  }
+
+  function removeRecordAttachment(postId: string) {
+    if (destroyed) return
+    const post = state.posts[postId]
+    if (!post?.attachments.record) return
+    linkResolver.cancel({key: linkKey({postId, target: 'record'})})
+    mutateState(s => {
+      s.posts[postId] = withRecordAttachment({post, record: undefined})
+      s.isDirty = true
+      return s
+    })
+  }
+
+  // Uploads: starting work and applying what current attempts report.
 
   function startMediaUpload({
     postId,
@@ -1082,79 +1198,7 @@ export function createThreadStore({
     }
   }
 
-  /**
-   * Re-resolve a failed link with the same URI. Only a live, retryable failed
-   * slot qualifies. Stale results are dropped before they apply, so a failed
-   * slot in live state always belongs to the latest request. Like the
-   * original failure, it does not dirty the draft.
-   */
-  function retryAttachment(postId: string, slot: types.AttachmentSlot) {
-    if (destroyed) return
-    const post = state.posts[postId]
-    const current = post?.attachments[slot]
-    if (!post || current?.state !== 'failed' || !current.retryable) return
-    const {uri} = current
-    const request = linkResolver.resolve({
-      key: linkKey({postId, target: slot}),
-      uri,
-    })
-    mutateState(s => {
-      const currentPost = s.posts[postId]
-      if (!currentPost) return null
-      s.posts[postId] =
-        slot === 'record'
-          ? withRecordAttachment({
-              post: currentPost,
-              record: {state: 'pending', uri},
-            })
-          : withMedia({post: currentPost, media: {state: 'pending', uri}})
-      return s
-    })
-    applyLinkResolution({postId, target: slot, uri, request})
-  }
-
-  /**
-   * Reserve the record or media slot before resolving a URL. Settled values
-   * block new candidates; pending/failed candidates can be superseded. An
-   * ambiguous URL waits as the pending link instead; see `addPendingLink`.
-   */
-  function addLink(postId: string, uri: string) {
-    if (destroyed) return
-    const target = classifyLinkTarget({uri})
-    if (target === 'pending-link') {
-      addPendingLink({postId, uri})
-      return
-    }
-    const post = state.posts[postId]
-    if (!post || post.attachments[target]?.state === 'resolved') return
-    const request = linkResolver.resolve({key: linkKey({postId, target}), uri})
-    mutateState(s => {
-      const currentPost = s.posts[postId]
-      if (
-        !currentPost ||
-        currentPost.attachments[target]?.state === 'resolved'
-      ) {
-        return null
-      }
-      if (target === 'record') {
-        s.posts[postId] = withRecordAttachment({
-          post: currentPost,
-          record: {
-            state: 'pending',
-            uri,
-          },
-        })
-      } else {
-        s.posts[postId] = withMedia({
-          post: currentPost,
-          media: {state: 'pending', uri},
-        })
-      }
-      s.isDirty = true
-      return s
-    })
-    applyLinkResolution({postId, target, uri, request})
-  }
+  // Link resolution.
 
   /**
    * Hold an ambiguous URL (a short link) as the post's pending link, which
@@ -1367,32 +1411,6 @@ export function createThreadStore({
     })
   }
 
-  /**
-   * Direct insertion of a known record replaces only the record slot. A quote
-   * of a blocked author lands as the resolver's permanent failure instead.
-   */
-  function setRecordAttachment(
-    postId: string,
-    value: types.RecordAttachmentValue,
-  ) {
-    if (destroyed || !state.posts[postId]) return
-    linkResolver.cancel({key: linkKey({postId, target: 'record'})})
-    const record = buildRecordAttachment({attachment: value})
-    mutateState(s => {
-      s.posts[postId] = withRecordAttachment({post: s.posts[postId], record})
-      s.isDirty = true
-      return s
-    })
-    if (record.state === 'failed') {
-      reportLinkResolutionFailure({
-        postId,
-        slot: 'record',
-        code: record.code,
-        retryable: record.retryable,
-      })
-    }
-  }
-
   /** One `link-resolution` report for a slot that just entered failed state. */
   function reportLinkResolutionFailure({
     postId,
@@ -1426,17 +1444,7 @@ export function createThreadStore({
     )
   }
 
-  function removeRecordAttachment(postId: string) {
-    if (destroyed) return
-    const post = state.posts[postId]
-    if (!post?.attachments.record) return
-    linkResolver.cancel({key: linkKey({postId, target: 'record'})})
-    mutateState(s => {
-      s.posts[postId] = withRecordAttachment({post, record: undefined})
-      s.isDirty = true
-      return s
-    })
-  }
+  // Lifecycle.
 
   /** Closing the composer; in-flight video uploads report abandonment. */
   function destroy() {
@@ -1449,6 +1457,8 @@ export function createThreadStore({
     linkResolver.destroy()
     listeners.clear()
   }
+
+  // Startup.
 
   /*
    * The initial state is now complete, so start its side effects: eager
