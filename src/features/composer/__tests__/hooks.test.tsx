@@ -1,0 +1,59 @@
+import {describe, expect, jest, test} from '@jest/globals'
+import {act, renderHook} from '@testing-library/react-native'
+
+/* Avoid loading the UI module chain through the real link resolver. */
+jest.mock('#/lib/api/resolve')
+
+import {
+  createTestStore,
+  manualUploadWorkers,
+  rootPostId,
+} from '#/features/composer/__tests__/testUtils'
+import {
+  ThreadStoreProvider,
+  useThreadPostRichText,
+} from '#/features/composer/hooks'
+
+describe('useThreadPostRichText', () => {
+  test('rerenders for text changes only, not alt text or upload progress', () => {
+    const {attempts, workers} = manualUploadWorkers()
+    const store = createTestStore({
+      initialState: {posts: [{text: 'hello'}]},
+      __uploadWorkers: workers,
+    })
+    const postId = rootPostId(store)
+    const {
+      addedMediaIds: [mediaId],
+    } = store.actions.addMedia(postId, [
+      {kind: 'image', uri: 'file:///a.jpg', width: 10, height: 10},
+    ])!
+    let renders = 0
+    const {result} = renderHook(
+      () => {
+        renders += 1
+        return useThreadPostRichText(postId)
+      },
+      {
+        wrapper: ({children}) => (
+          <ThreadStoreProvider store={store}>{children}</ThreadStoreProvider>
+        ),
+      },
+    )
+    const baseline = renders
+
+    act(() => {
+      store.actions.setMediaAltText(postId, mediaId, 'alt')
+      attempts[0].report({
+        state: 'uploading',
+        phase: 'uploading',
+        progress: 0.5,
+      })
+    })
+    expect(renders).toBe(baseline)
+
+    act(() => store.actions.setPostText(postId, 'hello world'))
+    expect(renders).toBe(baseline + 1)
+    expect(result.current.richtext.text).toBe('hello world')
+    store.destroy()
+  })
+})
