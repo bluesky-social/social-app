@@ -1,14 +1,11 @@
 <!--
-If a robot helped make this PR, keep the section below and check the boxes
+If a robot helped make this PR, keep the checklist below and check the boxes
 that are true. You don't need to check them all. Just be honest. If no robot
-was involved, delete the section.
+was involved, delete the checklist.
 -->
 
-> [!NOTE]
-> this PR was created using robots 🤖
->
-> - [ ] The change has been [roasted](https://github.com/bluesky-social/roast)
-> - [ ] A robot has QA'd it (using [Argent](https://argent.swmansion.com) or similar)
+- [ ] The change has been [roasted](https://github.com/bluesky-social/roast)
+- [ ] A robot has QA'd it (using [Argent](https://argent.swmansion.com) or similar)
 
 ---
 

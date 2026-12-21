@@ -596,7 +596,7 @@ combined patch. See `patches/react-native/README.md`.
 
 ## Pull Requests
 
-Start the body of every PR you open with the robots section from
+Start the body of every PR you open with the robot checklist from
 `.github/pull_request_template.md`. `gh pr create --body` skips the template,
 so copy it in yourself. Only check the boxes that are true.
 
