@@ -880,6 +880,20 @@ describe('no-write planner', () => {
     })
   })
 
+  test('a link still resolving in the link lane blocks the post it belongs to', async () => {
+    const state = snapshot({
+      posts: [{text: 'first'}, {pendingLinkUri: 'https://go.bsky.app/abc123'}],
+    })
+    expect(await plan(state)).toEqual({
+      ok: false,
+      error: expect.objectContaining({
+        code: 'attachment-not-ready',
+        postIndex: 1,
+        postId: Object.keys(state.posts)[1],
+      }),
+    })
+  })
+
   test('refuses a blocked quote, which builds as a failed record slot', async () => {
     const uri = 'at://did:plc:blocked/app.bsky.feed.post/1'
     const state = snapshot({

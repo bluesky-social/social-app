@@ -83,6 +83,7 @@ export function summarizeThreadState({state}: {state: ThreadState}) {
         gif: post.gifSelectionsRemaining,
       },
       record: post.attachments.record?.state ?? 'none',
+      pendingLink: post.pendingLinkUri ? 'resolving' : 'none',
       media:
         post.attachments.media === undefined
           ? 'none'

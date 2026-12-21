@@ -33,6 +33,32 @@ import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 
 /**
+ * The internal link lane: an ambiguous URL (a short link) still resolving.
+ * It lands in the record or media slot, or is dropped, once resolved.
+ */
+export function PendingLinkView({postId}: {postId: string}) {
+  const t = useTheme()
+  const post = useThreadPost(postId)
+  const uri = post?.pendingLinkUri
+  if (!uri) return null
+
+  return (
+    <View
+      style={[a.pt_sm, a.border_t, a.gap_xs, t.atoms.border_contrast_low]}
+      testID={`debugComposer-post-${postId}-pending-link`}>
+      <View style={[a.flex_row, a.align_center, a.gap_sm, a.flex_wrap]}>
+        <Text style={[a.text_xs, a.font_bold]}>Link</Text>
+        <Loader size="xs" />
+        <StatusBadgeText tone="progress">resolving</StatusBadgeText>
+      </View>
+      <Text style={[a.text_xs, t.atoms.text_contrast_medium]} numberOfLines={1}>
+        {uri}
+      </Text>
+    </View>
+  )
+}
+
+/**
  * Record-slot display for one post: URL resolution progress, failures with
  * retry, the resolved record kind/ref, and removal. Structural data only, plus
  * the real record URI, which is a genuine ref rather than diagnostic leakage.

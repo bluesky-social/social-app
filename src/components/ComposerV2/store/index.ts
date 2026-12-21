@@ -10,7 +10,6 @@ import {
   type VideoAbandonReason,
   type VideoRestartReason,
 } from '#/lib/media/video/types'
-import {isShortLink} from '#/lib/strings/url-helpers'
 import {
   type ComposerOnError,
   isComposerCancellation,
@@ -46,6 +45,7 @@ import {
 import {
   type AttachmentSlot,
   classifyUriTarget,
+  type UriTarget,
 } from '#/components/ComposerV2/store/utils/classifyUriTarget'
 import {computePostMediaSelectionsRemaining} from '#/components/ComposerV2/store/utils/computePostMediaSelectionsRemaining'
 import {filterMediaInputs} from '#/components/ComposerV2/store/utils/filterMediaInputs'
@@ -150,8 +150,11 @@ export function createThreadStore({
     __uploadWorkers,
   })
   const linkResolver = createLinkResolver({resolvers, resolve: __resolveLink})
-  /** One resolver key per post and slot, so slots never supersede each other. */
-  const linkKey = (postId: string, slot: AttachmentSlot) => `${slot}:${postId}`
+  /**
+   * One resolver key per post and destination (a slot or the link lane), so
+   * destinations never supersede each other.
+   */
+  const linkKey = (postId: string, target: UriTarget) => `${target}:${postId}`
 
   /**
    * Actions replace touched posts and mutate only this shallow working copy.
@@ -316,6 +319,7 @@ export function createThreadStore({
       }
       linkResolver.cancel({key: linkKey(postId, 'record')})
       linkResolver.cancel({key: linkKey(postId, 'media')})
+      linkResolver.cancel({key: linkKey(postId, 'link')})
       delete s.posts[postId]
       s.isDirty = true
       return s
@@ -1026,11 +1030,16 @@ export function createThreadStore({
 
   /**
    * Reserve the record or media slot before resolving a URL. Settled values
-   * block new candidates; pending/failed candidates can be superseded.
+   * block new candidates; pending/failed candidates can be superseded. An
+   * ambiguous URL waits in the link lane instead; see `addPendingLink`.
    */
   function addUri(postId: string, uri: string) {
     if (destroyed) return
     const target = classifyUriTarget({uri})
+    if (target === 'link') {
+      addPendingLink(postId, uri)
+      return
+    }
     const post = state.posts[postId]
     if (!post || post.attachments[target]?.state === 'resolved') return
     const resolution = linkResolver.resolve({key: linkKey(postId, target), uri})
@@ -1057,13 +1066,105 @@ export function createThreadStore({
   }
 
   /**
+   * Hold an ambiguous URL (a short link) in the post's internal link lane,
+   * which reserves neither slot, so media can still be added while it
+   * resolves. A newer ambiguous URL supersedes the lane. When both slots
+   * already hold settled attachments nothing could land, so it is ignored.
+   */
+  function addPendingLink(postId: string, uri: string) {
+    const post = state.posts[postId]
+    if (
+      !post ||
+      (post.attachments.record?.state === 'resolved' &&
+        post.attachments.media?.state === 'resolved')
+    ) {
+      return
+    }
+    const resolution = linkResolver.resolve({key: linkKey(postId, 'link'), uri})
+    mutateState(s => {
+      const currentPost = s.posts[postId]
+      if (!currentPost) return null
+      s.posts[postId] = {...currentPost, pendingLinkUri: uri}
+      s.isDirty = true
+      return s
+    })
+    applyPendingLinkResolution({postId, uri, resolution})
+  }
+
+  /**
+   * Land a link lane result as if its expanded URL had been added when the
+   * result arrived: a record goes to the record slot and a card to the media
+   * slot, unless that slot already holds a resolved attachment, in which case
+   * the result is dropped. A pending or failed candidate there is superseded
+   * and its lookup cancelled. Record-only failures (quoting disabled, blocked
+   * author) land in the record slot the same way; any other failure is
+   * dropped, since the lane is internal and has nothing to show. The lane
+   * clears either way.
+   *
+   * Like slot resolutions, the store re-checks that the lane still holds this
+   * URI, and cancels a superseded lookup before notifying subscribers, so a
+   * subscriber's new candidate is never cancelled by this landing.
+   */
+  function applyPendingLinkResolution({
+    postId,
+    uri,
+    resolution,
+  }: {
+    postId: string
+    uri: string
+    resolution: Promise<LinkResolution | undefined>
+  }) {
+    void resolution.then(result => {
+      if (!result || destroyed) return
+      if (!result.ok && isComposerCancellation({cause: result.cause})) return
+      let reportedFailure: Extract<LinkResolution, {ok: false}> | undefined
+      mutateState(s => {
+        const post = s.posts[postId]
+        if (!post || post.pendingLinkUri !== uri) return null
+        const {pendingLinkUri: _uri, ...withoutLink} = post
+        let next: types.ThreadPost = withoutLink
+        if (result.ok) {
+          const landed = resolvedLinkToAttachment({link: result.link})
+          if (post.attachments[landed.slot]?.state !== 'resolved') {
+            linkResolver.cancel({key: linkKey(postId, landed.slot)})
+            next =
+              landed.slot === 'record'
+                ? replaceRecordAttachment(next, landed.attachment)
+                : replacePostMedia(next, landed.attachment)
+          }
+        } else if (
+          result.code !== 'unknown' &&
+          post.attachments.record?.state !== 'resolved'
+        ) {
+          linkResolver.cancel({key: linkKey(postId, 'record')})
+          next = replaceRecordAttachment(next, {
+            state: 'failed',
+            uri,
+            code: result.code,
+            retryable: result.retryable,
+          })
+          reportedFailure = result
+        }
+        s.posts[postId] = next
+        return s
+      })
+      if (reportedFailure) {
+        reportResolutionFailure({
+          postId,
+          slot: 'record',
+          code: reportedFailure.code,
+          retryable: reportedFailure.retryable,
+          cause: reportedFailure.cause,
+        })
+      }
+    })
+  }
+
+  /**
    * Apply one reserved destination's resolution. The resolver drops results
    * that were superseded or cancelled, and this attempt's destination, post,
-   * and URI are closed over. A result for the other slot fails permanently,
-   * with one exception: a short link reserves the media slot like any
-   * unrecognized URL, but may expand to a record. That record (or a
-   * record-only failure) then behaves as if the expanded URL had been added
-   * directly; see `moveShortLinkToRecordSlot`.
+   * and URI are closed over so a result can never be redirected into the
+   * other attachment slot; a result for the other slot fails permanently.
    *
    * The store also re-checks that the live slot is still pending for this
    * request's URI. The resolver's promise settles one microtask before
@@ -1087,32 +1188,6 @@ export function createThreadStore({
       return live?.state === 'pending' && live.uri === uri
     }
 
-    /* Only a short link in the media slot can turn out to be a record. */
-    const mayMoveToRecord = target === 'media' && isShortLink(uri)
-
-    /**
-     * Moves a short link's record result into the record slot, exactly as
-     * if its expanded URL had been added: it lands unless the record slot
-     * already holds a resolved record, and either way the short link's media
-     * reservation is cleared. Returns whether the record landed.
-     */
-    const moveShortLinkToRecordSlot = (record: types.RecordAttachment) => {
-      let landed = false
-      mutateState(s => {
-        const post = s.posts[postId]
-        if (!post || !isStillPending(post)) return null
-        const withoutCard = replacePostMedia(post, undefined)
-        landed = post.attachments.record?.state !== 'resolved'
-        s.posts[postId] = landed
-          ? replaceRecordAttachment(withoutCard, record)
-          : withoutCard
-        return s
-      })
-      /* The moved record supersedes any candidate still resolving there. */
-      if (landed) linkResolver.cancel({key: linkKey(postId, 'record')})
-      return landed
-    }
-
     const applyFailed = (
       failure: Extract<LinkResolution, {ok: false}>,
       unexpected = false,
@@ -1126,18 +1201,6 @@ export function createThreadStore({
         // The UI localizes this stable code; raw diagnostics never enter state.
         code,
         retryable,
-      }
-      if (mayMoveToRecord && code !== 'unknown') {
-        /* Embedding-disabled and blocked authors only happen for records. */
-        if (!moveShortLinkToRecordSlot(failed)) return
-        reportResolutionFailure({
-          postId,
-          slot: 'record',
-          code,
-          retryable,
-          cause,
-        })
-        return
       }
       let accepted = false
       mutateState(s => {
@@ -1163,11 +1226,6 @@ export function createThreadStore({
 
     const applyResolved = (link: ResolvedLink) => {
       if (destroyed) return
-      if (mayMoveToRecord && link.type === 'record') {
-        const {type: _type, ...record} = link
-        moveShortLinkToRecordSlot({state: 'resolved', ...record})
-        return
-      }
       if ((link.type === 'record') !== (target === 'record')) {
         /* Retrying the same URI would resolve to the same type again. */
         applyFailed(
@@ -1181,30 +1239,14 @@ export function createThreadStore({
         )
         return
       }
+      const landed = resolvedLinkToAttachment({link})
       mutateState(s => {
         const post = s.posts[postId]
         if (!post || !isStillPending(post)) return null
-        if (link.type === 'record') {
-          const {type: _type, ...record} = link
-          s.posts[postId] = replaceRecordAttachment(post, {
-            state: 'resolved',
-            ...record,
-          })
-        } else if (link.type === 'external') {
-          const {type: _type, ...external} = link
-          s.posts[postId] = replacePostMedia(post, {
-            state: 'resolved',
-            kind: 'external',
-            ...external,
-          })
-        } else {
-          const {type: _type, ...invite} = link
-          s.posts[postId] = replacePostMedia(post, {
-            state: 'resolved',
-            kind: 'chat-invite',
-            ...invite,
-          })
-        }
+        s.posts[postId] =
+          landed.slot === 'record'
+            ? replaceRecordAttachment(post, landed.attachment)
+            : replacePostMedia(post, landed.attachment)
         return s
       })
     }
@@ -1345,6 +1387,16 @@ export function createThreadStore({
           })
         }
       }
+      if (post.pendingLinkUri) {
+        applyPendingLinkResolution({
+          postId,
+          uri: post.pendingLinkUri,
+          resolution: linkResolver.resolve({
+            key: linkKey(postId, 'link'),
+            uri: post.pendingLinkUri,
+          }),
+        })
+      }
     }
   } catch (cause) {
     /*
@@ -1413,5 +1465,31 @@ export function createThreadStore({
         listeners.delete(listener)
       }
     },
+  }
+}
+
+/** The slot a resolved link belongs to, and its attachment there. */
+function resolvedLinkToAttachment({
+  link,
+}: {
+  link: ResolvedLink
+}):
+  | {slot: 'record'; attachment: types.RecordAttachment}
+  | {slot: 'media'; attachment: types.MediaAttachment} {
+  if (link.type === 'record') {
+    const {type: _type, ...record} = link
+    return {slot: 'record', attachment: {state: 'resolved', ...record}}
+  }
+  if (link.type === 'external') {
+    const {type: _type, ...external} = link
+    return {
+      slot: 'media',
+      attachment: {state: 'resolved', kind: 'external', ...external},
+    }
+  }
+  const {type: _type, ...invite} = link
+  return {
+    slot: 'media',
+    attachment: {state: 'resolved', kind: 'chat-invite', ...invite},
   }
 }

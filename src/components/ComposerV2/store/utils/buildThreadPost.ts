@@ -41,6 +41,7 @@ export function buildThreadPost({
           : buildRecordAttachment({attachment: recordInput}),
       media,
     },
+    ...(input.pendingLinkUri ? {pendingLinkUri: input.pendingLinkUri} : {}),
     ...computePostMediaSelectionsRemaining({media}),
   }
 }

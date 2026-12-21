@@ -233,6 +233,38 @@ describe('composerOptsToInitialState', () => {
     })
   })
 
+  test('routes a short link in the text to the link lane, even beside explicit media', async () => {
+    const shortUrl = 'https://go.bsky.app/abc123'
+    const textOnly = await composerOptsToInitialState({
+      composerOpts: {text: `x ${shortUrl}`},
+    })
+    expect(textOnly.posts?.[0]).toMatchObject({
+      attachments: {record: undefined, media: undefined},
+      pendingLinkUri: shortUrl,
+    })
+
+    const withMedia = await composerOptsToInitialState({
+      composerOpts: {
+        text: `https://example.com ${shortUrl}`,
+        imageUris: [{uri: 'file:///image.jpg', width: 1, height: 1}],
+      },
+    })
+    expect(withMedia.posts?.[0]).toMatchObject({
+      attachments: {media: {kind: 'images'}},
+      pendingLinkUri: shortUrl,
+    })
+
+    /* Without explicit media, only one card URL is suggested, as before. */
+    const firstCardWins = await composerOptsToInitialState({
+      composerOpts: {text: `https://example.com ${shortUrl}`},
+    })
+    expect(firstCardWins.posts?.[0].attachments?.media).toEqual({
+      kind: 'uri',
+      uri: 'https://example.com',
+    })
+    expect(firstCardWins.posts?.[0].pendingLinkUri).toBeUndefined()
+  })
+
   test('rejects conflicting and oversized explicit media', async () => {
     await expect(
       composerOptsToInitialState({
@@ -756,6 +788,40 @@ describe('draftToInitialState', () => {
       uri: 'https://bsky.app/profile/alice.test/feed/custom',
     })
     expect(record.posts?.[0].attachments?.media).toBeUndefined()
+  })
+
+  test('restores a short link to the link lane alongside media, but not beside another card', async () => {
+    const shortUrl = 'https://go.bsky.app/abc123'
+    const initial = await draftToInitialState({
+      draftId: 'draft-short-link',
+      draft: {
+        posts: [
+          draftPost({
+            embedImages: [imageRef('image-1')],
+            embedExternals: [{uri: shortUrl}],
+          }),
+        ],
+      },
+      loadedMedia: new Map([['image-1', 'file:///image-1.jpg']]),
+    })
+    expect(initial.posts?.[0]).toMatchObject({
+      attachments: {media: {kind: 'images'}},
+      pendingLinkUri: shortUrl,
+    })
+
+    await expect(
+      draftToInitialState({
+        draftId: 'draft-two-cards',
+        draft: {
+          posts: [
+            draftPost({
+              embedExternals: [{uri: 'https://example.com'}, {uri: shortUrl}],
+            }),
+          ],
+        },
+        loadedMedia: new Map(),
+      }),
+    ).rejects.toMatchObject({code: 'conflicting-attachments'})
   })
 
   test('surfaces missing media and unsupported content', async () => {

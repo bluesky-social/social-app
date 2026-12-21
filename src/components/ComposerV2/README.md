@@ -65,7 +65,9 @@ Each post has plain text, languages, self-labels, explicit tags, and two slots:
 
 Both slots can coexist; the planner combines them into `recordWithMedia`. One to
 four images publish as `app.bsky.embed.images`, five to ten as
-`app.bsky.embed.gallery`. A reply target is separate from both slots.
+`app.bsky.embed.gallery`. A reply target is separate from both slots. A short
+link still resolving waits outside both in `pendingLinkUri`; see
+[Attachment and asynchronous ownership](#attachment-and-asynchronous-ownership).
 
 Threadgate and postgate settings are shared across the composition.
 `threadgateAllowRules: undefined` means everybody can reply; `[]` means nobody.
@@ -268,20 +270,37 @@ internals. Read the section for the area you are touching.
 Settled attachments block incoming URI candidates; pending or failed candidates
 can be superseded. Explicit record setters replace the record. Removing selected
 media does not restore an old suggested card. Record and media destinations stay
-independent, even for unclassified URLs that reserve a lane and resolve later.
-A result for the other slot fails permanently, with one exception below.
+independent: a known URL reserves its slot before resolving (bsky.app record
+URLs the record slot, everything else the media slot), and a result for the
+other slot fails permanently.
 
-Short links (`go.bsky.app`, including the outbound `redirect?u=` wrapper) are
-mostly ordinary links, so they reserve the media slot. One that expands to a
-record behaves as if its expanded URL had been added: the record (or a
-record-only failure, `embedding-disabled` or `quote-author-blocked`) moves to
-the record slot unless that slot already holds a resolved record, and the short
-link's media reservation is cleared either way. The record slot is checked when
-the result arrives, and any candidate still resolving there is cancelled.
+An ambiguous URL, today a short link (`go.bsky.app`, including the outbound
+`redirect?u=` wrapper), can expand to either a record or a link card, so it
+reserves neither slot. It waits in the post's internal link lane
+(`pendingLinkUri`, at most one per post) while it resolves, and media can be
+added meanwhile. When the result arrives it lands as if its expanded URL had
+been added then:
+
+- A record goes to the record slot, a card to the media slot, unless that slot
+  already holds a resolved attachment, in which case the result is dropped. A
+  pending or failed candidate there is superseded and its lookup cancelled.
+- A record-only failure (`embedding-disabled` or `quote-author-blocked`) lands
+  in the record slot as a failed record under the same rule and is reported
+  with `slot: 'record'`. Any other failure is dropped silently; the lane is not
+  user-visible, so there is nothing to retry.
+- The lane clears either way.
+
+A newer ambiguous URL supersedes the lane, and one added while both slots hold
+resolved attachments is ignored. Setting, adding, or removing attachments does
+not touch the lane, since its result may still land in the other slot. Removing
+the post or destroying the store cancels it. The planner refuses a post whose
+lane is still resolving with `attachment-not-ready`, and such a post is not
+empty.
 
 URI resolution runs through a store-independent resolver
-([store/linkResolver.ts](store/linkResolver.ts)) keyed per post and slot, so
-replacing or removing one slot cancels only its own work. A superseded or
+([store/linkResolver.ts](store/linkResolver.ts)) keyed per post and destination
+(record slot, media slot, or link lane), so replacing or removing one cancels
+only its own work. A superseded or
 cancelled request resolves to nothing, so a stale result can neither overwrite
 current data nor resurrect a removed attachment. The resolver also classifies
 failures (permanent `embedding-disabled` and `quote-author-blocked` versus
@@ -570,6 +589,9 @@ captions with a blank language or a repeated language (first wins) are dropped.
 - Detects at most one record and one media URL from initial facets. Explicit
   quote/local media wins over detected candidates; explicit image plus video is
   rejected. A quote can coexist with images, video, or an external card.
+- A short link that wins the card suggestion goes to the link lane instead of
+  the media slot. With explicit media, the first short link still goes to the
+  lane, since it can land as a record.
 - Quote precedence is `quote` (a resolved view), then `quoteUri` (an
   AT-URI, converted to its bsky.app URL like the existing composer does,
   because the link resolver only reads app URLs; the store resolves it as an
@@ -604,7 +626,9 @@ captions with a blank language or a repeated language (first wins) are dropped.
   MIME type from the MIME-in-local-ref convention.
 - Recognizes Tenor/Klipy GIF URL conventions, including dimensions and custom
   alt text, without turning arbitrary `.gif` URLs into provider GIFs. Other
-  external URLs become record/media candidates by recognized URL kind.
+  external URLs become record/media candidates by recognized URL kind, and a
+  short link goes to the link lane. A short link can sit beside images or
+  video, but still conflicts with another card URL or a GIF.
 - Classifies strong refs by AT-URI collection (post/feed/list/starter pack);
   known refs are not fetched again.
 - Throws `ComposerAdapterError` for missing loaded media, overflow, conflicting

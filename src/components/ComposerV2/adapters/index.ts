@@ -175,11 +175,24 @@ function normalizeComposerOpts({
     (detected.recordUri
       ? ({kind: 'uri', uri: detected.recordUri} satisfies RecordAttachmentInput)
       : undefined)
+  const cardUri = explicitMedia ? undefined : detected.cardUri
+  const cardIsAmbiguous =
+    !!cardUri && classifyUriTarget({uri: cardUri}) === 'link'
   const media =
     explicitMedia ??
-    (!explicitMedia && detected.mediaUri
-      ? ({kind: 'uri', uri: detected.mediaUri} satisfies MediaAttachmentInput)
+    (cardUri && !cardIsAmbiguous
+      ? ({kind: 'uri', uri: cardUri} satisfies MediaAttachmentInput)
       : undefined)
+  /*
+   * A short link waits in the link lane. With explicit media it can still
+   * land as a record; a card result is then dropped, like any card that
+   * arrives after media.
+   */
+  const pendingLinkUri = explicitMedia
+    ? detected.linkUri
+    : cardIsAmbiguous
+      ? cardUri
+      : undefined
 
   return {
     replyTo: opts.replyTo ? toReplyTarget({replyTo: opts.replyTo}) : undefined,
@@ -193,6 +206,7 @@ function normalizeComposerOpts({
           record,
           media,
         },
+        pendingLinkUri,
       },
     ],
   }
@@ -337,11 +351,19 @@ function draftPostToInitialState({
   const externalMediaInputs = uriInputs.filter(
     input => classifyUriTarget({uri: input.uri}) === 'media',
   )
+  /*
+   * A short link can turn out to be a record or a card, so it waits in the
+   * link lane rather than the media slot. It doesn't conflict with images or
+   * video, but it still competes with another card URL.
+   */
+  const externalLinkInputs = uriInputs.filter(
+    input => classifyUriTarget({uri: input.uri}) === 'link',
+  )
 
   if (
     gifs.length > 1 ||
     externalRecordInputs.length > 1 ||
-    externalMediaInputs.length > 1
+    externalMediaInputs.length + externalLinkInputs.length > 1
   ) {
     throw new ComposerAdapterError(
       'conflicting-attachments',
@@ -402,6 +424,7 @@ function draftPostToInitialState({
     langs: [...langs],
     labels: draftLabels({post}),
     attachments: {record: normalizedRecord, media},
+    pendingLinkUri: externalLinkInputs[0]?.uri,
   }
 }
 
@@ -457,16 +480,20 @@ function restoreVideo({
   }
 }
 
+/**
+ * Suggest at most one record URL and one card URL from the initial text, like
+ * the existing composer. A short link can be either kind until it resolves,
+ * so it competes for the card suggestion and is also reported as `linkUri`
+ * for intents whose explicit media leaves no room for a card.
+ */
 function detectInitialLinks({text}: {text: string}) {
-  const recordUris = new Map<
-    string,
-    {facet: app.bsky.richtext.facet.Main; rt: RichText}
-  >()
-  const mediaUris = new Map<
-    string,
-    {facet: app.bsky.richtext.facet.Main; rt: RichText}
-  >()
-  if (!text) return {recordUri: undefined, mediaUri: undefined}
+  type Match = {facet: app.bsky.richtext.facet.Main; rt: RichText}
+  const recordUris = new Map<string, Match>()
+  const cardUris = new Map<string, Match>()
+  const linkUris = new Map<string, Match>()
+  if (!text) {
+    return {recordUri: undefined, cardUri: undefined, linkUri: undefined}
+  }
 
   const richText = new RichText({text})
   richText.detectFacetsWithoutResolution()
@@ -476,15 +503,20 @@ function detectInitialLinks({text}: {text: string}) {
       const uri = feature.uri
       const target = classifyUriTarget({uri})
       const match = {facet, rt: richText}
-      if (target === 'record') recordUris.set(uri, match)
-      else mediaUris.set(uri, match)
+      if (target === 'record') {
+        recordUris.set(uri, match)
+      } else {
+        cardUris.set(uri, match)
+        if (target === 'link') linkUris.set(uri, match)
+      }
     }
   }
 
   const past = new Set<string>()
-  const mediaUri = suggestLinkCardUri(true, mediaUris, new Map(), past)
+  const cardUri = suggestLinkCardUri(true, cardUris, new Map(), past)
   const recordUri = suggestLinkCardUri(true, recordUris, new Map(), past)
-  return {recordUri, mediaUri}
+  const linkUri = suggestLinkCardUri(true, linkUris, new Map(), new Set())
+  return {recordUri, cardUri, linkUri}
 }
 
 function toReplyTarget({

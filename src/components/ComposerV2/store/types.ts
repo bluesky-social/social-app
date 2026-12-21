@@ -287,6 +287,12 @@ export type ThreadPost = {
   /** Explicit post tags; these are separate from rich-text hashtag facets. */
   tags: string[]
   attachments: PostAttachments
+  /**
+   * Internal link lane: an ambiguous URL (a short link) still resolving. It
+   * reserves neither attachment slot; its result lands in whichever slot it
+   * belongs to, and the lane clears either way. Not a user-facing attachment.
+   */
+  pendingLinkUri?: string
   /** Derived from the media slot; record attachments never consume capacity. */
   imageSelectionsRemaining: number
   videoSelectionsRemaining: number
@@ -368,6 +374,8 @@ export type ThreadPostInitialState = {
     record?: RecordAttachmentInput
     media?: MediaAttachmentInput
   }
+  /** An ambiguous URL (a short link) for the internal link lane to resolve. */
+  pendingLinkUri?: string
 }
 
 /**

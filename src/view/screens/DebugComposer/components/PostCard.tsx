@@ -10,6 +10,7 @@ import {
 } from '#/view/com/composer/SelectMediaButton'
 import {
   MediaAttachmentView,
+  PendingLinkView,
   RecordAttachmentView,
 } from '#/view/screens/DebugComposer/components/AttachmentControls'
 import {AttachUrlDialogButton} from '#/view/screens/DebugComposer/components/RecordAttachControls'
@@ -137,6 +138,7 @@ export function PostCard({
       />
 
       <PostMetaRow postId={postId} index={index} />
+      <PendingLinkView postId={postId} />
       <RecordAttachmentView postId={postId} />
       <MediaAttachmentView
         postId={postId}
