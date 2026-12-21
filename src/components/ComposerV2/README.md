@@ -266,6 +266,15 @@ Settled attachments block incoming URI candidates; pending or failed candidates
 can be superseded. Explicit record setters replace the record. Removing selected
 media does not restore an old suggested card. Record and media destinations stay
 independent, even for unclassified URLs that reserve a lane and resolve later.
+A result for the other slot fails permanently, with one exception below.
+
+Short links (`go.bsky.app`, including the outbound `redirect?u=` wrapper) are
+mostly ordinary links, so they reserve the media slot. One that expands to a
+record behaves as if its expanded URL had been added: the record (or a
+record-only failure, `embedding-disabled` or `quote-author-blocked`) moves to
+the record slot unless that slot already holds a resolved record, and the short
+link's media reservation is cleared either way. The record slot is checked when
+the result arrives, and any candidate still resolving there is cancelled.
 
 URI resolution runs through a store-independent resolver
 ([store/linkResolver.ts](store/linkResolver.ts)) keyed per post and slot, so
@@ -278,10 +287,10 @@ retryable `unknown`); a synchronous resolver throw is treated like a rejection.
 `quote-author-blocked` applies to quoted posts only: the viewer blocks the
 author, is blocked by them, or blocks them through a list. Feeds, lists, and
 starter packs by a blocked creator still attach. Every path into the record
-slot gets the same check. The resolver refuses a resolved post, and an already-resolved post
-view (an initial `quote` or `setRecordAttachment`) becomes the same failed slot
-without a fetch. Each failure is reported as a `uri-resolution` event, and the
-planner refuses the failed slot like any other.
+slot gets the same check. The resolver refuses a resolved post, and an
+already-resolved post view (an initial `quote` or `setRecordAttachment`)
+becomes the same failed slot without a fetch. Each failure is reported as a
+`uri-resolution` event, and the planner refuses the failed slot like any other.
 
 Upload tasks are keyed by stable media ID, and the registered task object's
 identity is the stale-callback token. Register it before invoking a worker,

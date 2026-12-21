@@ -10,6 +10,7 @@ import {
   type VideoAbandonReason,
   type VideoRestartReason,
 } from '#/lib/media/video/types'
+import {isShortLink} from '#/lib/strings/url-helpers'
 import {
   type ComposerOnError,
   isComposerCancellation,
@@ -1040,8 +1041,11 @@ export function createThreadStore({
   /**
    * Apply one reserved destination's resolution. The resolver drops results
    * that were superseded or cancelled, and this attempt's destination, post,
-   * and URI are closed over so a result can never be redirected into the other
-   * attachment slot.
+   * and URI are closed over. A result for the other slot fails permanently,
+   * with one exception: a short link reserves the media slot like any
+   * unrecognized URL, but may expand to a record. That record (or a
+   * record-only failure) then behaves as if the expanded URL had been added
+   * directly; see `moveShortLinkToRecordSlot`.
    *
    * The store also re-checks that the live slot is still pending for this
    * request's URI. The resolver's promise settles one microtask before
@@ -1065,6 +1069,32 @@ export function createThreadStore({
       return live?.state === 'pending' && live.uri === uri
     }
 
+    /* Only a short link in the media slot can turn out to be a record. */
+    const mayMoveToRecord = target === 'media' && isShortLink(uri)
+
+    /**
+     * Moves a short link's record result into the record slot, exactly as
+     * if its expanded URL had been added: it lands unless the record slot
+     * already holds a resolved record, and either way the short link's media
+     * reservation is cleared. Returns whether the record landed.
+     */
+    const moveShortLinkToRecordSlot = (record: types.RecordAttachment) => {
+      let landed = false
+      mutateState(s => {
+        const post = s.posts[postId]
+        if (!post || !isStillPending(post)) return null
+        const withoutCard = replacePostMedia(post, undefined)
+        landed = post.attachments.record?.state !== 'resolved'
+        s.posts[postId] = landed
+          ? replaceRecordAttachment(withoutCard, record)
+          : withoutCard
+        return s
+      })
+      /* The moved record supersedes any candidate still resolving there. */
+      if (landed) linkResolver.cancel({key: linkKey(postId, 'record')})
+      return landed
+    }
+
     const applyFailed = (
       failure: Extract<LinkResolution, {ok: false}>,
       unexpected = false,
@@ -1078,6 +1108,18 @@ export function createThreadStore({
         // The UI localizes this stable code; raw diagnostics never enter state.
         code,
         retryable,
+      }
+      if (mayMoveToRecord && code !== 'unknown') {
+        /* Embedding-disabled and blocked authors only happen for records. */
+        if (!moveShortLinkToRecordSlot(failed)) return
+        reportResolutionFailure({
+          postId,
+          slot: 'record',
+          code,
+          retryable,
+          cause,
+        })
+        return
       }
       let accepted = false
       mutateState(s => {
@@ -1103,12 +1145,18 @@ export function createThreadStore({
 
     const applyResolved = (link: ResolvedLink) => {
       if (destroyed) return
+      if (mayMoveToRecord && link.type === 'record') {
+        const {type: _type, ...record} = link
+        moveShortLinkToRecordSlot({state: 'resolved', ...record})
+        return
+      }
       if ((link.type === 'record') !== (target === 'record')) {
+        /* Retrying the same URI would resolve to the same type again. */
         applyFailed(
           {
             ok: false,
             code: 'unknown',
-            retryable: true,
+            retryable: false,
             cause: new Error('Unexpected attachment type'),
           },
           true,
