@@ -795,7 +795,44 @@ export function createThreadStore({
     // Read live state: a subscriber may have edited, removed, or retried this item.
     const item = findMediaItem({post: state.posts[postId], mediaId})
     if (!item || item.kind === 'gif' || item.upload.state !== 'pending') return
-    uploads.start({postId, item, restartReason})
+    try {
+      uploads.start({postId, item, restartReason})
+    } catch (cause) {
+      failMediaStart({postId, mediaId})
+      throw cause
+    }
+  }
+
+  /**
+   * An item whose worker threw before starting: marks it failed if it is still
+   * pending or uploading, so it isn't left waiting on a task that doesn't
+   * exist. Not retryable, since the same worker would throw again.
+   * `start-failed` already reported the cause. Mirrors `failCaptionStart`.
+   */
+  function failMediaStart({
+    postId,
+    mediaId,
+  }: {
+    postId: string
+    mediaId: string
+  }) {
+    updateMediaItem({
+      postId,
+      mediaId,
+      update: current => {
+        if (current.kind === 'gif') return null
+        const {state} = current.upload
+        if (state !== 'pending' && state !== 'uploading') return null
+        return {
+          ...current,
+          upload: {
+            state: 'failed',
+            code: current.kind === 'image' ? 'image-failed' : 'video-failed',
+            retryable: false,
+          },
+        }
+      },
+    })
   }
 
   /**

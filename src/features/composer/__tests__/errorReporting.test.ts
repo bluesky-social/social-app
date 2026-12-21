@@ -223,6 +223,32 @@ describe('session error reporting', () => {
     expect(cancel).toHaveBeenCalledTimes(1)
   })
 
+  test('a worker that throws before starting leaves its item failed, not waiting', () => {
+    const cause = new Error('worker startup')
+    const onError = jest.fn<ComposerOnError>()
+    const store = createTestStore({
+      onError,
+      __uploadWorkers: {
+        startImageUpload: () => {
+          throw cause
+        },
+      },
+    })
+    const postId = rootPostId(store)
+
+    expect(() => store.actions.addMedia(postId, [image])).toThrow(cause)
+
+    const [item] = getMediaItems({
+      media: store.getState().posts[postId].attachments.media,
+    })
+    expect(item).toMatchObject({
+      upload: {state: 'failed', code: 'image-failed', retryable: false},
+    })
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(onError.mock.calls[0][0].code).toBe('upload-start-failed')
+    store.destroy()
+  })
+
   test('a worker that throws after its accepted failure does not report the same attempt twice', () => {
     const cause = new Error('worker threw after reporting')
     const onError = jest.fn<ComposerOnError>()
