@@ -26,6 +26,8 @@ import {IS_NATIVE} from '#/env'
 import {app} from '#/lexicons'
 import {getRecentTopics, topicKey, useRecentTopic} from './recentTopics'
 
+type TopicView = app.bsky.feed.searchTopics.$OutputBody['topics'][number]
+
 export function TopicButton({
   did,
   value,
@@ -157,7 +159,9 @@ function TopicPicker({
     !topics.some(topic => topicKey(topic.value) === topicKey(q))
   const searchLabel = l`Search topics`
 
-  const postCountLabel = (count: number, recent: boolean) => {
+  const formatPostCount = ({postCount, postCountWindow}: TopicView) => {
+    const recent = postCountWindow > 0
+    const count = recent ? postCountWindow : postCount
     const formatted = formatCount(i18n, count)
     return recent
       ? plural(count, {
@@ -238,7 +242,7 @@ function TopicPicker({
               <RecentTopicRow
                 key={recent}
                 value={recent}
-                formatRecentCount={count => postCountLabel(count, true)}
+                formatPostCount={formatPostCount}
                 onSelect={onSelect}
               />
             ))}
@@ -263,7 +267,7 @@ function TopicPicker({
           <TopicRow
             key={topic.value}
             value={topic.value}
-            detail={postCountLabel(topic.postCountWindow, true)}
+            detail={formatPostCount(topic)}
             onPress={() => onSelect(topic.value)}
           />
         ))}
@@ -333,11 +337,11 @@ function TopicSectionHeading({
 
 function RecentTopicRow({
   value,
-  formatRecentCount,
+  formatPostCount,
   onSelect,
 }: {
   value: string
-  formatRecentCount: (count: number) => string
+  formatPostCount: (topic: TopicView) => string
   onSelect: (value: string) => void
 }) {
   const topic = useRecentTopic(value)
@@ -345,7 +349,7 @@ function RecentTopicRow({
   return (
     <TopicRow
       value={displayValue}
-      detail={topic && formatRecentCount(topic.postCountWindow)}
+      detail={topic && formatPostCount(topic)}
       onPress={() => onSelect(displayValue)}
     />
   )
