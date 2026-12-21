@@ -304,7 +304,7 @@ describe('replaceImageSource', () => {
     store.destroy()
   })
 
-  test('leaves localRefPath untouched', () => {
+  test('moves localRefPath onto the original while edited and restores it on reset', () => {
     const {workers} = manualUploadWorkers()
     const restored: PostMediaImageInput = {
       uri: original.uri,
@@ -314,9 +314,20 @@ describe('replaceImageSource', () => {
       posts: [{attachments: {media: {kind: 'images', items: [restored]}}}],
     })
 
-    store.actions.replaceImageSource(rootId(store), images(store)[0].id, crop)
+    const root = rootId(store)
+    const id = images(store)[0].id
 
+    store.actions.replaceImageSource(root, id, crop)
+    expect(images(store)[0].localRefPath).toBeUndefined()
+    expect(images(store)[0].original?.localRefPath).toBe('image:abc')
+
+    store.actions.replaceImageSource(root, id, secondCrop)
+    expect(images(store)[0].localRefPath).toBeUndefined()
+    expect(images(store)[0].original?.localRefPath).toBe('image:abc')
+
+    store.actions.replaceImageSource(root, id, undefined)
     expect(images(store)[0].localRefPath).toBe('image:abc')
+    expect(images(store)[0].original).toBeUndefined()
     store.destroy()
   })
 

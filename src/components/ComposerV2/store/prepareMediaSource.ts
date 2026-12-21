@@ -74,7 +74,8 @@ export async function prepareImageSource({
   source: {uri: string; width: number; height: number; mimeType?: string}
   metadata: ResolvedSourceMetadata
 }> {
-  const mimeType = media.mimeType ?? dataUriMimeType({uri: media.uri})
+  /* An empty MIME type is as good as missing, so the fallbacks still run. */
+  const mimeType = media.mimeType || dataUriMimeType({uri: media.uri})
   let dimensions = validDimensions(media)
     ? {width: media.width, height: media.height}
     : undefined
@@ -107,9 +108,9 @@ export async function prepareVideoSource({
     ? toFile({blob: media.file, type: media.mimeType})
     : undefined
   let mimeType =
-    media.mimeType ??
-    (file?.type || undefined) ??
-    dataUriMimeType({uri: media.uri}) ??
+    media.mimeType ||
+    file?.type ||
+    dataUriMimeType({uri: media.uri}) ||
     extensionMimeType({uri: media.uri})
   let dimensions = validDimensions(media)
     ? {width: media.width, height: media.height}
@@ -134,7 +135,12 @@ export async function prepareVideoSource({
 
   if (mimeType === 'image/gif') {
     dimensions ??= await readDimensions({uri: media.uri, getImageDimensions})
-    if (!IS_WEB && fileSize == null) fileSize = await getFileSize(media.uri)
+    if (!IS_WEB && fileSize == null) {
+      /* Like a failed dimension read: a GIF that can't be stat'ed is gone. */
+      fileSize = await getFileSize(media.uri).catch(() => {
+        throw new ValidationError('unreadable-media')
+      })
+    }
   } else if (needsProbe()) {
     const probed = IS_WEB
       ? await getVideoMetadata(file!, mimeType)
@@ -170,14 +176,18 @@ export async function prepareVideoSource({
 /**
  * A `blob:` or `data:` URI is local to this page, so a failed read means the
  * link is dead (a revoked object URL throws a TypeError that would classify as
- * a retryable network error). Remote URIs can fail transiently and keep the
- * raw error.
+ * a retryable network error). Remote URIs can fail transiently, so they keep
+ * the raw error, and a non-OK response is a retryable failure rather than an
+ * error page read as the video.
  */
 async function fetchSourceBlob({uri}: {uri: string}): Promise<Blob> {
   const isLocal = uri.startsWith('blob:') || uri.startsWith('data:')
   try {
     const response = await fetch(uri)
-    if (isLocal && !response.ok) throw new ValidationError('unreadable-media')
+    if (!response.ok) {
+      if (isLocal) throw new ValidationError('unreadable-media')
+      throw new Error(`Video source request failed (HTTP ${response.status})`)
+    }
     return await response.blob()
   } catch (error) {
     if (isLocal) throw new ValidationError('unreadable-media')

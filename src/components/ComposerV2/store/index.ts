@@ -404,7 +404,9 @@ export function createThreadStore({
    * edits crop from it and replace only the edited result; with `undefined`,
    * the item returns to `original` and drops it. Alt text, id, and position
    * stay. Every current-source field is overwritten, so values the new source
-   * omits become unknown and the worker resolves them again.
+   * omits become unknown and the worker resolves them again. That includes
+   * `localRefPath`: it moves onto `original` with the bytes it describes, and
+   * a reset brings it back.
    *
    * The upload restarts from the new source: the running task is cancelled
    * (its late results are discarded by the task-identity guard), and any
@@ -444,6 +446,7 @@ export function createThreadStore({
           height: item.height,
           mimeType: item.mimeType,
           fileSize: item.fileSize,
+          localRefPath: item.localRefPath,
         })
     const replaced: types.PostMediaImage = {
       kind: 'image',
@@ -456,7 +459,7 @@ export function createThreadStore({
       mimeType: next.mimeType,
       fileSize: next.fileSize,
       original,
-      localRefPath: item.localRefPath,
+      localRefPath: next.localRefPath,
       upload: {state: 'pending'},
     }
 

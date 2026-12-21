@@ -19,7 +19,10 @@ import {StateSummary} from '#/view/screens/DebugComposer/components/StateSummary
 import {StatusBadgeText} from '#/view/screens/DebugComposer/components/StatusBadge'
 import {type PlanSummary} from '#/view/screens/DebugComposer/summarizeThreadPlan'
 import {usePlanRunner} from '#/view/screens/DebugComposer/usePlanRunner'
-import {useTesterSession} from '#/view/screens/DebugComposer/useTesterSession'
+import {
+  type TesterSession,
+  useTesterSession,
+} from '#/view/screens/DebugComposer/useTesterSession'
 import {atoms as a, useTheme} from '#/alf'
 import * as Admonition from '#/components/Admonition'
 import {Button, ButtonText} from '#/components/Button'
@@ -69,7 +72,10 @@ export default function DebugComposer() {
       </View>
     )
   }
-  return <DebugComposerSession account={currentAccount} />
+  /* Keyed by account, so no session state carries over to another account. */
+  return (
+    <DebugComposerSession key={currentAccount.did} account={currentAccount} />
+  )
 }
 
 function DebugComposerSession({account}: {account: SessionAccount}) {
@@ -88,40 +94,6 @@ function DebugComposerSession({account}: {account: SessionAccount}) {
     analytics,
   })
   const {session} = sessionApi
-  const [publishAttempt, setPublishAttempt] = useState<PublishAttempt>()
-  const publishStartedRef = useRef(false)
-
-  async function publishPlan(plan: ThreadPlan) {
-    if (publishStartedRef.current) return
-    publishStartedRef.current = true
-    setPublishAttempt({status: 'writing', plan})
-    try {
-      await writeThreadPlan({
-        plan,
-        pdsClient,
-        onError: session.store.reportError,
-      })
-    } catch (cause) {
-      const rejection =
-        cause instanceof WriteRejectedError
-          ? `The server rejected the write (HTTP ${cause.status})`
-          : cause instanceof WritePreconditionError
-            ? `The write was refused before sending (${cause.message})`
-            : undefined
-      if (rejection) {
-        /* Nothing was written, so unlock and allow the same plan again. */
-        publishStartedRef.current = false
-        setPublishAttempt({status: 'rejected', plan, reason: rejection})
-        return
-      }
-      setPublishAttempt({status: 'uncertain', plan})
-      session.store.reportPublishUncertain({plan, cause})
-      return
-    }
-    setPublishAttempt({status: 'published', plan})
-    /* Only a confirmed write publishes; an uncertain one reports nothing. */
-    session.store.reportPublished({plan})
-  }
 
   /*
    * Local preflight toggle initialized from the user preference, so the
@@ -157,33 +129,105 @@ function DebugComposerSession({account}: {account: SessionAccount}) {
           Publishing needs opt-in. Nothing is saved as a draft.
         </Admonition.Admonition>
         <SessionControls {...sessionApi} />
-        {publishAttempt && <PublishAttemptNotice attempt={publishAttempt} />}
-        <Divider />
-        {/* Keying by session remounts every uncontrolled input on reset. */}
-        <View key={session.key} style={[a.gap_md]}>
-          <ThreadSection planError={planError} />
-          <Divider />
-          <GateControls />
-          <Divider />
-          <PlanSection
-            plan={plan}
-            requireAltText={requireAltText}
-            onChangeRequireAltText={setRequireAltText}
-            accountDid={account.did}
-            publishLocked={
-              publishAttempt !== undefined &&
-              publishAttempt.status !== 'rejected'
-            }
-            publishStatus={publishAttempt?.status}
-            onPublishPlan={plan => {
-              void publishPlan(plan)
-            }}
-          />
-          <Divider />
-          <StateSummary />
-        </View>
+        {/*
+         * Keying by session remounts every uncontrolled input and drops the
+         * previous session's publish attempt on reset or scenario switch.
+         */}
+        <SessionBody
+          key={session.key}
+          session={session}
+          plan={plan}
+          planError={planError}
+          requireAltText={requireAltText}
+          onChangeRequireAltText={setRequireAltText}
+          accountDid={account.did}
+        />
       </View>
     </ThreadStoreProvider>
+  )
+}
+
+/**
+ * One session's editing, planning, and publishing UI. It owns the publish
+ * attempt, so a reset, scenario switch, or account change starts unlocked.
+ */
+function SessionBody({
+  session,
+  plan,
+  planError,
+  requireAltText,
+  onChangeRequireAltText,
+  accountDid,
+}: {
+  session: TesterSession
+  plan: ReturnType<typeof usePlanRunner>
+  planError?: Extract<PlanSummary, {ok: false}>['error']
+  requireAltText: boolean
+  onChangeRequireAltText: (value: boolean) => void
+  accountDid: string
+}) {
+  const pdsClient = usePdsClient()
+  const [publishAttempt, setPublishAttempt] = useState<PublishAttempt>()
+  const publishStartedRef = useRef(false)
+
+  async function publishPlan(plan: ThreadPlan) {
+    if (publishStartedRef.current) return
+    publishStartedRef.current = true
+    setPublishAttempt({status: 'writing', plan})
+    try {
+      await writeThreadPlan({
+        plan,
+        pdsClient,
+        onError: session.store.reportError,
+      })
+    } catch (cause) {
+      const rejection =
+        cause instanceof WriteRejectedError
+          ? `The server rejected the write (HTTP ${cause.status})`
+          : cause instanceof WritePreconditionError
+            ? `The write was refused before sending (${cause.message})`
+            : undefined
+      if (rejection) {
+        /* Nothing was written, so unlock and allow the same plan again. */
+        publishStartedRef.current = false
+        setPublishAttempt({status: 'rejected', plan, reason: rejection})
+        return
+      }
+      setPublishAttempt({status: 'uncertain', plan})
+      session.store.reportPublishUncertain({plan, cause})
+      return
+    }
+    setPublishAttempt({status: 'published', plan})
+    /* Only a confirmed write publishes; an uncertain one reports nothing. */
+    session.store.reportPublished({plan})
+  }
+
+  return (
+    <>
+      {publishAttempt && <PublishAttemptNotice attempt={publishAttempt} />}
+      <Divider />
+      <View style={[a.gap_md]}>
+        <ThreadSection planError={planError} />
+        <Divider />
+        <GateControls />
+        <Divider />
+        <PlanSection
+          plan={plan}
+          requireAltText={requireAltText}
+          onChangeRequireAltText={onChangeRequireAltText}
+          accountDid={accountDid}
+          publishLocked={
+            publishAttempt !== undefined && publishAttempt.status !== 'rejected'
+          }
+          publishStatus={publishAttempt?.status}
+          onPublishPlan={plan => {
+            void publishPlan(plan)
+          }}
+        />
+        <Divider />
+        <StateSummary />
+      </View>
+    </>
   )
 }
 

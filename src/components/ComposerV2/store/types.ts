@@ -117,6 +117,8 @@ export type PostMediaImageSource = {
   mimeType?: string
   /** Source byte size, when known. */
   fileSize?: number
+  /** Durable draft path holding exactly these bytes, if they came from one. */
+  localRefPath?: string
 }
 
 export type PostMediaImage = {
@@ -143,7 +145,11 @@ export type PostMediaImage = {
    * outside the store.
    */
   original?: PostMediaImageSource
-  /** Durable draft path, reused when saving restored media. */
+  /**
+   * Durable draft path holding exactly the bytes at `uri`, reused when saving
+   * restored media. An edit moves it onto `original` and a reset brings it
+   * back, so it never points at bytes other than the current source.
+   */
   localRefPath?: string
   /** Output of the post image compressor; the source fields remain unchanged. */
   prepared?: PreparedImage

@@ -227,6 +227,7 @@ function planEmbedding({postId}: {postId: string}): ThreadPlan {
 afterEach(() => {
   mockIsWeb = false
   mockIsAndroid = false
+  jest.restoreAllMocks()
 })
 
 describe('compression reuse after an upload failure', () => {
@@ -331,6 +332,11 @@ describe('compression reuse after an upload failure', () => {
 
   test('web keeps the compressed bytes out of state and uploads them intact on retry', async () => {
     mockIsWeb = true
+    /* A URI-only web source is fetched into a File before probing. */
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      blob: () => Promise.resolve(new Blob(['video'], {type: 'video/mp4'})),
+    } as Response)
     const bytes = new Uint8Array([1, 2, 3]).buffer
     const output: CompressedVideo = {
       uri: 'blob:original',

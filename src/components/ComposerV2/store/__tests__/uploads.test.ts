@@ -739,6 +739,8 @@ describe('real media workers', () => {
     test.each([
       ['a GIF MIME type', {uri: 'file:///source.mp4', mimeType: 'image/gif'}],
       ['a .gif extension', {uri: 'file:///source.gif', mimeType: undefined}],
+      /* An empty MIME type is missing, so the extension still decides. */
+      ['an empty MIME type', {uri: 'file:///source.gif', mimeType: ''}],
     ])(
       'native: a GIF identified by %s never reaches the video probe',
       async (_case, source) => {
@@ -778,6 +780,22 @@ describe('real media workers', () => {
         expect(statuses.at(-1)).toMatchObject({state: 'uploaded'})
       },
     )
+
+    test('native: a GIF whose size stat fails is a permanent unreadable-media failure', async () => {
+      const {statuses, compressVideo} = await runVideo({
+        media: {uri: 'file:///missing.gif', mimeType: 'image/gif'},
+        dependencies: {
+          getFileSize: () => Promise.reject(new Error('stat failed')),
+        },
+      })
+
+      expect(compressVideo).not.toHaveBeenCalled()
+      expect(statuses.at(-1)).toEqual({
+        state: 'failed',
+        code: 'unreadable-media',
+        retryable: false,
+      })
+    })
 
     test('web: a File source gives the probe a File and supplies type and size itself', async () => {
       mockIsWeb = true
@@ -906,6 +924,33 @@ describe('real media workers', () => {
         expect(statuses.at(-1)).toMatchObject({
           state: 'failed',
           code: 'network',
+          retryable: true,
+        })
+      } finally {
+        fetchSpy.mockRestore()
+      }
+    })
+
+    test('web: a non-OK remote response fails retryably instead of compressing the error page', async () => {
+      mockIsWeb = true
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue({
+        ok: false,
+        status: 404,
+        blob: () => Promise.resolve(new Blob(['<html>'], {type: 'text/html'})),
+      } as Response)
+      try {
+        const {statuses, compressVideo} = await runVideo({
+          media: {
+            uri: 'https://example.com/video',
+            mimeType: undefined,
+            duration: 1000,
+          },
+        })
+
+        expect(compressVideo).not.toHaveBeenCalled()
+        expect(statuses.at(-1)).toEqual({
+          state: 'failed',
+          code: 'video-failed',
           retryable: true,
         })
       } finally {

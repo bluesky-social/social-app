@@ -487,8 +487,10 @@ the store; an editor crops from `item.original ?? item`.
   `replaceImageSource(postId, mediaId, undefined)` resets to `original`, which is
   then dropped. Passing the original's own URI is a reset.
 - Every current-source field is overwritten, and any the new source omits becomes
-  unknown for the worker to resolve again. Alt text, id, position, and
-  `localRefPath` are untouched.
+  unknown for the worker to resolve again. Alt text, id, and position are
+  untouched. `localRefPath` follows the bytes it describes: an edit moves it
+  onto `original` and a reset brings it back, so a draft save never reuses the
+  unedited file for edited bytes.
 - The running task is cancelled and its late results dropped. `prepared` and any
   uploaded blob are cleared, the upload returns to `pending`, and a new attempt
   starts, so a publish never uses pre-edit bytes. The composition becomes dirty.

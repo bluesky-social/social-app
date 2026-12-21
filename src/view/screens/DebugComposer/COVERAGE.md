@@ -3,7 +3,8 @@
 Developer tester at Settings > Developer options > Debug Composer
 (`/sys/debug-composer`). It drives the real store, adapters, workers, and
 planner. Publishing is a separate opt-in action that locks after any attempt
-except a rejected one, and nothing is saved as a draft.
+except a rejected one, until Reset, a scenario switch, or an account change.
+Nothing is saved as a draft.
 
 Test IDs share the prefix `debugComposer`, omitted below. `{postId}`,
 `{mediaId}`, `{index}`, and `{i}` are runtime values. Files are in this
