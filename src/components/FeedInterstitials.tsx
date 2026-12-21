@@ -1,17 +1,11 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
 import {ScrollView, View} from 'react-native'
-import Animated, {
-  Easing,
-  FadeIn,
-  FadeOut,
-  LayoutAnimationConfig,
-  LinearTransition,
-} from 'react-native-reanimated'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
 import {getTabNavigationAction} from '#/lib/routes/navigation'
 import {type NavigationProp} from '#/lib/routes/types'
+import {sanitizeHandle} from '#/lib/strings/handles'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useGetPopularFeedsQuery} from '#/state/queries/feed'
 import {type FeedDescriptor} from '#/state/queries/post-feed'
@@ -21,16 +15,15 @@ import {useSession} from '#/state/session'
 import {BlockDrawerGesture} from '#/view/shell/BlockDrawerGesture'
 import {
   atoms as a,
-  native,
   useBreakpoints,
   useGutters,
   useTheme,
   type ViewStyleProp,
-  web,
 } from '#/alf'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import * as FeedCard from '#/components/FeedCard'
+import * as Gallery from '#/components/Gallery'
 import {ArrowRight_Stroke2_Corner0_Rounded as ArrowRight} from '#/components/icons/Arrow'
 import {Hashtag_Stroke2_Corner0_Rounded as Hashtag} from '#/components/icons/Hashtag'
 import {TimesLarge_Stroke2_Corner0_Rounded as X} from '#/components/icons/Times'
@@ -44,10 +37,16 @@ import {type app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
 import {FollowDialogWithoutGuide} from './ProgressGuide/FollowDialog'
 
-const DISMISS_ANIMATION_DURATION = 200
-
 const MOBILE_CARD_WIDTH = 165
 const FINAL_CARD_WIDTH = 120
+
+/** Width of a suggested profile card in the `ProfileGrid` gallery. */
+const CARD_WIDTH = MOBILE_CARD_WIDTH
+/*
+ * The gallery's scroll view clips its content, so slides carry the vertical
+ * padding themselves to leave room for the cards' shadows.
+ */
+const CARD_SLIDE_PADDING = [a.pt_md, a.pb_lg]
 
 function CardOuter({
   children,
@@ -180,6 +179,8 @@ export function SuggestedFollowsHome() {
   )
 }
 
+type ProfileGridLogContext = Metrics['suggestedUser:dismiss']['logContext']
+
 export function ProfileGrid({
   isSuggestionsLoading,
   error,
@@ -213,14 +214,14 @@ export function ProfileGrid({
   const isProfileHeaderContext = viewContext === 'profileHeader'
   const isFeedContext = viewContext === 'feed'
 
-  const maxLength = gtMobile ? 3 : isProfileHeaderContext ? 12 : 6
+  const maxLength = isProfileHeaderContext ? 12 : 6
   const minLength = gtMobile ? 3 : 4
 
   // Track seen profiles
   const seenProfilesRef = useRef<Set<string>>(new Set())
   const containerRef = useRef<React.ComponentRef<typeof View>>(null)
   const hasTrackedRef = useRef(false)
-  const logContext: Metrics['suggestedUser:seen']['logContext'] = isFeedContext
+  const logContext: ProfileGridLogContext = isFeedContext
     ? 'DiscoverInterstitial'
     : isProfileHeaderContext
       ? 'ProfileHeader'
@@ -289,153 +290,6 @@ export function ProfileGrid({
     }
   }, [isProfileHeaderContext, isLoading, error, profiles.length, fireSeen])
 
-  const content = isLoading
-    ? Array(maxLength)
-        .fill(0)
-        .map((_, i) => (
-          <View
-            key={i}
-            style={[
-              a.flex_1,
-              gtMobile &&
-                web([
-                  a.flex_0,
-                  a.flex_grow,
-                  {width: `calc(30% - ${a.gap_md.gap / 2}px)`},
-                ]),
-            ]}>
-            <SuggestedFollowPlaceholder />
-          </View>
-        ))
-    : error || !profiles.length
-      ? null
-      : profiles.slice(0, maxLength).map((profile, index) => (
-          <Animated.View
-            key={profile.actor.did}
-            layout={native(
-              LinearTransition.delay(DISMISS_ANIMATION_DURATION).easing(
-                Easing.out(Easing.exp),
-              ),
-            )}
-            exiting={FadeOut.duration(DISMISS_ANIMATION_DURATION)}
-            // for web, as the cards are static, not in a list
-            entering={web(FadeIn.delay(DISMISS_ANIMATION_DURATION * 2))}
-            style={[
-              a.flex_1,
-              gtMobile &&
-                web([
-                  a.flex_0,
-                  a.flex_grow,
-                  {width: `calc(30% - ${a.gap_md.gap / 2}px)`},
-                ]),
-            ]}>
-            <ProfileCard.Link
-              profile={profile.actor}
-              onPress={() => {
-                ax.metric('suggestedUser:press', {
-                  logContext,
-                  recId: profile.recId,
-                  position: index,
-                  suggestedDid: profile.actor.did,
-                  category: null,
-                })
-              }}
-              style={[a.flex_1]}>
-              {({hovered, pressed}) => (
-                <CardOuter
-                  style={[
-                    (hovered || pressed) && t.atoms.border_contrast_high,
-                  ]}>
-                  <ProfileCard.Outer>
-                    {onDismiss && (
-                      <Button
-                        label={l`Dismiss this suggestion`}
-                        onPress={e => {
-                          e.preventDefault()
-                          onDismiss(profile.actor.did)
-                          ax.metric('suggestedUser:dismiss', {
-                            logContext,
-                            position: index,
-                            suggestedDid: profile.actor.did,
-                            recId: profile.recId,
-                          })
-                        }}
-                        style={[
-                          a.absolute,
-                          a.z_10,
-                          a.p_xs,
-                          {top: -4, right: -4},
-                        ]}>
-                        {({
-                          hovered: dismissHovered,
-                          pressed: dismissPressed,
-                        }) => (
-                          <X
-                            size="xs"
-                            fill={
-                              dismissHovered || dismissPressed
-                                ? t.atoms.text.color
-                                : t.atoms.text_contrast_medium.color
-                            }
-                          />
-                        )}
-                      </Button>
-                    )}
-                    <View
-                      style={[
-                        a.flex_col,
-                        a.align_center,
-                        a.gap_sm,
-                        a.pb_sm,
-                        a.mb_auto,
-                      ]}>
-                      <ProfileCard.Avatar
-                        profile={profile.actor}
-                        moderationOpts={moderationOpts}
-                        disabledPreview
-                        size={88}
-                      />
-                      <View style={[a.flex_col, a.align_center, a.max_w_full]}>
-                        <ProfileCard.Name
-                          profile={profile.actor}
-                          moderationOpts={moderationOpts}
-                        />
-                        <ProfileCard.Description
-                          profile={profile.actor}
-                          numberOfLines={2}
-                          style={[
-                            t.atoms.text_contrast_medium,
-                            a.text_center,
-                            a.text_xs,
-                          ]}
-                        />
-                      </View>
-                    </View>
-
-                    <ProfileCard.FollowButton
-                      profile={profile.actor}
-                      moderationOpts={moderationOpts}
-                      logContext="FeedInterstitial"
-                      withIcon={false}
-                      style={[a.rounded_full]}
-                      onFollow={() => {
-                        ax.metric('suggestedUser:follow', {
-                          logContext,
-                          location: 'Profile',
-                          recId: profile.recId,
-                          position: index,
-                          suggestedDid: profile.actor.did,
-                          category: null,
-                        })
-                      }}
-                    />
-                  </ProfileCard.Outer>
-                </CardOuter>
-              )}
-            </ProfileCard.Link>
-          </Animated.View>
-        ))
-
   // Use totalProfileCount (before dismissals) for minLength check on initial render.
   const profileCountForMinCheck = totalProfileCount ?? profiles.length
 
@@ -450,104 +304,281 @@ export function ProfileGrid({
     return null
   }
 
+  const profilesToShow = profiles.slice(0, maxLength)
+
   return (
-    <View
-      ref={containerRef}
-      style={[
-        !isProfileHeaderContext && a.border_t,
-        t.atoms.border_contrast_low,
-        t.atoms.bg_contrast_25,
-      ]}
-      pointerEvents={IS_IOS ? 'auto' : 'box-none'}>
+    <Gallery.Bleed>
       <View
+        ref={containerRef}
         style={[
-          gutters,
-          a.pt_md,
-          a.flex_row,
-          a.align_center,
-          a.justify_between,
+          !isProfileHeaderContext && a.border_t,
+          t.atoms.border_contrast_low,
+          t.atoms.bg_contrast_25,
         ]}
         pointerEvents={IS_IOS ? 'auto' : 'box-none'}>
-        <View style={[a.w_full, a.pl_xs, a.flex_row, a.align_center]}>
-          <Text style={[a.flex_1, a.text_md, a.font_semi_bold]}>
-            <Trans>Suggested for you</Trans>
-          </Text>
-          <Button
-            label={l`See more suggested profiles`}
-            onPress={() => {
-              followDialogControl.open()
-              ax.metric('suggestedUser:seeMore', {
-                logContext,
-                recId,
-              })
-            }}>
-            {({hovered, pressed}) => (
-              <Text
-                style={[
-                  a.text_sm,
-                  a.font_medium,
-                  {
-                    color:
-                      hovered || pressed
-                        ? t.palette.contrast_800
-                        : t.palette.contrast_500,
-                  },
-                ]}>
-                <Trans>See more</Trans>
-              </Text>
-            )}
-          </Button>
+        <View
+          style={[
+            gutters,
+            a.pt_md,
+            a.flex_row,
+            a.align_center,
+            a.justify_between,
+          ]}
+          pointerEvents={IS_IOS ? 'auto' : 'box-none'}>
+          <View style={[a.w_full, a.pl_xs, a.flex_row, a.align_center]}>
+            <Text style={[a.flex_1, a.text_md, a.font_semi_bold]}>
+              <Trans>Suggested for you</Trans>
+            </Text>
+            <Button
+              label={l`See more suggested profiles`}
+              onPress={() => {
+                followDialogControl.open()
+                ax.metric('suggestedUser:seeMore', {
+                  logContext,
+                  recId,
+                })
+              }}>
+              {({hovered, pressed}) => (
+                <Text
+                  style={[
+                    a.text_sm,
+                    a.font_medium,
+                    {
+                      color:
+                        hovered || pressed
+                          ? t.palette.contrast_800
+                          : t.palette.contrast_500,
+                    },
+                  ]}>
+                  <Trans>See more</Trans>
+                </Text>
+              )}
+            </Button>
+          </View>
         </View>
-      </View>
-      <FollowDialogWithoutGuide control={followDialogControl} />
-      <LayoutAnimationConfig skipExiting skipEntering>
-        {gtMobile ? (
-          <View style={[a.p_lg, a.pt_md]}>
-            <View style={[a.flex_1, a.flex_row, a.flex_wrap, a.gap_md]}>
-              {content}
-            </View>
+        <FollowDialogWithoutGuide control={followDialogControl} />
+        {isLoading ? (
+          <View
+            style={[a.flex_row, a.gap_sm, a.px_lg, a.overflow_hidden]}
+            accessibilityRole="progressbar"
+            accessibilityLabel={l`Loading suggested profiles`}
+            accessibilityHint="">
+            {Array.from({length: maxLength}, (_, i) => (
+              <View
+                key={i}
+                style={[
+                  a.flex_shrink_0,
+                  CARD_SLIDE_PADDING,
+                  {width: CARD_WIDTH},
+                ]}>
+                <SuggestedFollowPlaceholder />
+              </View>
+            ))}
           </View>
         ) : (
-          <BlockDrawerGesture>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={[a.p_lg, a.pt_md, a.flex_row, a.gap_md]}
-              snapToInterval={MOBILE_CARD_WIDTH + a.gap_md.gap}
-              decelerationRate="fast">
-              {content}
+          <View style={[a.px_lg]}>
+            <Gallery.Root
+              snapToItems
+              stretch
+              label={l`Suggested for you`}
+              testID="suggestedFollowsGallery">
+              {profilesToShow.map((profile, index) => (
+                <Gallery.Item
+                  key={profile.actor.did}
+                  label={
+                    profile.actor.displayName ||
+                    sanitizeHandle(profile.actor.handle)
+                  }>
+                  {focusProps => (
+                    <SuggestedFollowCard
+                      profile={profile}
+                      position={index}
+                      logContext={logContext}
+                      onDismiss={onDismiss}
+                      focusProps={focusProps}
+                    />
+                  )}
+                </Gallery.Item>
+              ))}
+              <Gallery.Item key="seeMore">
+                {focusProps => (
+                  <View
+                    style={[
+                      a.flex_grow,
+                      CARD_SLIDE_PADDING,
+                      {width: FINAL_CARD_WIDTH},
+                    ]}>
+                    <SeeMoreSuggestedProfilesCard
+                      focusProps={focusProps}
+                      onPress={() => {
+                        followDialogControl.open()
+                        ax.metric('suggestedUser:seeMore', {
+                          logContext,
+                        })
+                      }}
+                    />
+                  </View>
+                )}
+              </Gallery.Item>
+            </Gallery.Root>
+          </View>
+        )}
+      </View>
+    </Gallery.Bleed>
+  )
+}
 
-              <SeeMoreSuggestedProfilesCard
-                onPress={() => {
-                  followDialogControl.open()
-                  ax.metric('suggestedUser:seeMore', {
+/** One suggested profile in the `ProfileGrid` gallery. */
+function SuggestedFollowCard({
+  profile,
+  position,
+  logContext,
+  onDismiss,
+  focusProps,
+}: {
+  profile: {actor: bsky.profile.AnyProfileView; recId?: string}
+  position: number
+  logContext: ProfileGridLogContext
+  onDismiss?: (did: string) => void
+  focusProps: Gallery.ItemFocusProps
+}) {
+  const t = useTheme()
+  const ax = useAnalytics()
+  const {t: l} = useLingui()
+  const moderationOpts = useModerationOpts()
+  const cursorStyle = Gallery.useItemCursorStyle()
+
+  if (!moderationOpts) return null
+
+  return (
+    <View style={[a.flex_grow, CARD_SLIDE_PADDING, {width: CARD_WIDTH}]}>
+      <ProfileCard.Link
+        profile={profile.actor}
+        ref={focusProps.focusRef}
+        tabIndex={focusProps.tabIndex}
+        onFocus={focusProps.onFocus}
+        onPress={() => {
+          ax.metric('suggestedUser:press', {
+            logContext,
+            recId: profile.recId,
+            position,
+            suggestedDid: profile.actor.did,
+            category: null,
+          })
+        }}
+        style={[a.flex_grow, cursorStyle]}>
+        {({hovered, pressed}) => (
+          <CardOuter
+            style={[(hovered || pressed) && t.atoms.border_contrast_high]}>
+            <ProfileCard.Outer>
+              {onDismiss && (
+                <Button
+                  label={l`Dismiss this suggestion`}
+                  onPress={e => {
+                    e.preventDefault()
+                    onDismiss(profile.actor.did)
+                    ax.metric('suggestedUser:dismiss', {
+                      logContext,
+                      position,
+                      suggestedDid: profile.actor.did,
+                      recId: profile.recId,
+                    })
+                  }}
+                  style={[a.absolute, a.z_10, a.p_xs, {top: -4, right: -4}]}>
+                  {({hovered: dismissHovered, pressed: dismissPressed}) => (
+                    <X
+                      size="xs"
+                      fill={
+                        dismissHovered || dismissPressed
+                          ? t.atoms.text.color
+                          : t.atoms.text_contrast_medium.color
+                      }
+                    />
+                  )}
+                </Button>
+              )}
+              <View
+                style={[
+                  a.flex_col,
+                  a.align_center,
+                  a.gap_sm,
+                  a.pb_sm,
+                  a.mb_auto,
+                ]}>
+                <ProfileCard.Avatar
+                  profile={profile.actor}
+                  moderationOpts={moderationOpts}
+                  disabledPreview
+                  size={88}
+                />
+                <View style={[a.flex_col, a.align_center, a.max_w_full]}>
+                  <ProfileCard.Name
+                    profile={profile.actor}
+                    moderationOpts={moderationOpts}
+                  />
+                  <ProfileCard.Description
+                    profile={profile.actor}
+                    numberOfLines={2}
+                    style={[
+                      t.atoms.text_contrast_medium,
+                      a.text_center,
+                      a.text_xs,
+                    ]}
+                  />
+                </View>
+              </View>
+
+              <ProfileCard.FollowButton
+                profile={profile.actor}
+                moderationOpts={moderationOpts}
+                logContext="FeedInterstitial"
+                withIcon={false}
+                style={[a.rounded_full]}
+                onFollow={() => {
+                  ax.metric('suggestedUser:follow', {
                     logContext,
+                    location: 'Profile',
+                    recId: profile.recId,
+                    position,
+                    suggestedDid: profile.actor.did,
+                    category: null,
                   })
                 }}
               />
-            </ScrollView>
-          </BlockDrawerGesture>
+            </ProfileCard.Outer>
+          </CardOuter>
         )}
-      </LayoutAnimationConfig>
+      </ProfileCard.Link>
     </View>
   )
 }
 
-function SeeMoreSuggestedProfilesCard({onPress}: {onPress: () => void}) {
+function SeeMoreSuggestedProfilesCard({
+  onPress,
+  focusProps,
+}: {
+  onPress: () => void
+  focusProps: Gallery.ItemFocusProps
+}) {
   const {t: l} = useLingui()
+  const cursorStyle = Gallery.useItemCursorStyle()
 
   return (
     <Button
       label={l`Browse more accounts`}
       onPress={onPress}
+      ref={focusProps.focusRef}
+      tabIndex={focusProps.tabIndex}
+      onFocus={focusProps.onFocus}
       style={[
+        a.flex_grow,
         a.flex_col,
         a.align_center,
         a.justify_center,
         a.gap_sm,
         a.p_md,
         a.rounded_xl,
-        {width: FINAL_CARD_WIDTH},
+        cursorStyle,
       ]}>
       <ButtonIcon icon={ArrowRight} size="lg" />
       <ButtonText
