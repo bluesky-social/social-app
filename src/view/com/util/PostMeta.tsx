@@ -181,7 +181,7 @@ let PostMeta = (opts: PostMetaOpts): React.ReactNode => {
         </View>
       )}
       {topic ? (
-        <View style={a.flex_shrink}>
+        <View style={[a.flex_shrink, a.gap_2xs]}>
           {byline}
           <PostTopic value={topic} />
         </View>

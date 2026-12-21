@@ -4,6 +4,7 @@ import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {useDebouncedValue} from '#/lib/hooks/useDebouncedValue'
+import {topicKey} from '#/lib/strings/topics'
 import {useSearchTopicsQuery} from '#/state/queries/search-topics'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {atoms as a, native, useTheme, web} from '#/alf'
@@ -24,7 +25,7 @@ import {Pressable} from '#/components/Pressable'
 import {H2, Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {app} from '#/lexicons'
-import {getRecentTopics, topicKey, useRecentTopic} from './recentTopics'
+import {getRecentTopics, useRecentTopic} from './recentTopics'
 
 type TopicView = app.bsky.feed.searchTopics.$OutputBody['topics'][number]
 

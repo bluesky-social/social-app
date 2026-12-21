@@ -49,6 +49,7 @@ export function Composer() {
           quoteUri={state.quoteUri}
           mention={state.mention}
           text={state.text}
+          topic={state.topic}
           imageUris={state.imageUris}
           videoUri={state.videoUri}
           openGallery={state.openGallery}
