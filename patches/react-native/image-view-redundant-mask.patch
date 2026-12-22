@@ -1,0 +1,23 @@
+diff --git a/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
+index d44d1e0..4b17f76 100644
+--- a/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
++++ b/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
+@@ -1380,8 +1380,18 @@ - (void)invalidateLayer
+         self.currentContainerView.layer.mask = maskLayer;
+       }
+ 
++      BOOL hasBorder = !borderMetrics.borderWidths.isUniform() || borderMetrics.borderWidths.left != 0;
+       for (UIView *subview in self.currentContainerView.subviews) {
+         if ([subview isKindOfClass:[UIImageView class]]) {
++          // Without a border, the container already clips an image view that covers it to this shape.
++          // A mask would only make Core Animation render the image offscreen.
++          // The outset allows for rounding errors in the frame.
++          CGRect imageFrame = CGRectInset(subview.frame, -0.01, -0.01);
++          if (!hasBorder && CGRectContainsRect(imageFrame, self.currentContainerView.bounds)) {
++            subview.layer.mask = nil;
++            continue;
++          }
++
+           RCTCornerInsets cornerInsets = RCTGetCornerInsets(
+               RCTCornerRadiiFromBorderRadii(borderMetrics.borderRadii),
+               RCTUIEdgeInsetsFromEdgeInsets(borderMetrics.borderWidths));

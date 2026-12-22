@@ -249,7 +249,7 @@ index e042d4868a0fcefcf11cd83ca0a5dde9874415b0..3e1a9a9af6aabd71a2fc73ef34b9655c
  {
    [_backedTextInputView removeFromSuperview];
 diff --git a/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
-index ce85971d0b8fc27385f20667e508c80ba883189f..ddb95205bcdffc39f46481d53459e9684c90e9e1 100644
+index ce85971d0b8fc27385f20667e508c80ba883189f..4699396f5f97e59b858bf0e74a08f3fda578e646 100644
 --- a/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
 +++ b/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm
 @@ -997,9 +997,17 @@ static void RCTAddContourEffectToLayer(
@@ -271,6 +271,25 @@ index ce85971d0b8fc27385f20667e508c80ba883189f..ddb95205bcdffc39f46481d53459e968
      layer.contents = (id)image.CGImage;
      layer.contentsScale = image.scale;
  
+@@ -1492,8 +1500,18 @@ - (void)invalidateLayer
+         self.currentContainerView.layer.mask = maskLayer;
+       }
+ 
++      BOOL hasBorder = !borderMetrics.borderWidths.isUniform() || borderMetrics.borderWidths.left != 0;
+       for (UIView *subview in self.currentContainerView.subviews) {
+         if ([subview isKindOfClass:[UIImageView class]]) {
++          // Without a border, the container already clips an image view that covers it to this shape.
++          // A mask would only make Core Animation render the image offscreen.
++          // The outset allows for rounding errors in the frame.
++          CGRect imageFrame = CGRectInset(subview.frame, -0.01, -0.01);
++          if (!hasBorder && CGRectContainsRect(imageFrame, self.currentContainerView.bounds)) {
++            subview.layer.mask = nil;
++            continue;
++          }
++
+           RCTCornerInsets cornerInsets = RCTGetCornerInsets(
+               RCTCornerRadiiFromBorderRadii(borderMetrics.borderRadii),
+               RCTUIEdgeInsetsFromEdgeInsets(borderMetrics.borderWidths));
 diff --git a/React/Views/RCTBorderDrawing.m b/React/Views/RCTBorderDrawing.m
 index 472885ca0c39a6642bdb1e01d8aace0f68ddc515..8c20d8585c44d61957ce152a274c76469c56ddf0 100644
 --- a/React/Views/RCTBorderDrawing.m
