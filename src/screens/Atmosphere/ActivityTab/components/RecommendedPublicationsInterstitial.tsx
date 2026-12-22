@@ -3,7 +3,10 @@ import {useLingui} from '@lingui/react/macro'
 
 import {InterstitialFrame} from '#/screens/Atmosphere/ActivityTab/components/Interstitial'
 import {useRecommendationFeedback} from '#/screens/Atmosphere/ActivityTab/data/useRecommendationFeedback'
-import {useRecommendedPublicationsQuery} from '#/screens/Atmosphere/ActivityTab/data/useRecommendedPublicationsQuery'
+import {
+  type RecommendedPublication as RecommendedPublicationItem,
+  useRecommendedPublicationsQuery,
+} from '#/screens/Atmosphere/ActivityTab/data/useRecommendedPublicationsQuery'
 import {atoms as a, useTheme} from '#/alf'
 import {
   AtmosphereFeedbackProvider,
@@ -12,22 +15,47 @@ import {
 import {getContentMetricContextProps} from '#/components/atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
+  type SeenCarousel,
+  useAtmosphereMetricContext,
+  useLogCarouselImpressions,
   useLogContentPress,
 } from '#/components/atmosphere/metrics/context'
 import {PublicationCard} from '#/components/atmosphere/standardSite/PublicationCard'
 import * as Gallery from '#/components/Gallery'
 import {Newspaper_Stroke2_Corner2_Rounded as PublicationIcon} from '#/components/icons/Newspaper'
 import * as Skeleton from '#/components/Skeleton'
+import {useAnalytics} from '#/analytics'
 import {type app} from '#/lexicons'
 
 const CARD_WIDTH = 320
 
 /** Iris-recommended publications, with a skeleton while they load. */
-export function RecommendedPublicationsInterstitial() {
+export function RecommendedPublicationsInterstitial({
+  seenCarousel,
+}: {
+  /** Set once the slot is seen, so the cards log impressions. */
+  seenCarousel?: SeenCarousel
+}) {
   const {t: l} = useLingui()
+  const ax = useAnalytics()
+  const metricContext = useAtmosphereMetricContext()
   const {data, isPending} = useRecommendedPublicationsQuery()
   const feedback = useRecommendationFeedback(data)
   const publications = data?.items ?? []
+  useLogCarouselImpressions(
+    seenCarousel,
+    publications,
+    item => item.content.view.uri,
+    (item, position) => {
+      const metric = getPublicationMetric(item, position)
+      if (metricContext && metric) {
+        ax.metric('atmosphere:content:impression', {
+          ...metricContext,
+          ...metric,
+        })
+      }
+    },
+  )
 
   if (!isPending && !publications.length) return null
 
@@ -56,16 +84,7 @@ export function RecommendedPublicationsInterstitial() {
                   {focusProps => (
                     <View style={[a.flex_grow, {width: CARD_WIDTH}]}>
                       <AtmosphereContentItem
-                        item={getContentMetricContextProps(
-                          'publication',
-                          publication,
-                          {
-                            interstitial: 'recommendedPublications',
-                            position: index,
-                            recommendationSource:
-                              item.feedContext?.split(':')[0] || undefined,
-                          },
-                        )}>
+                        item={getPublicationMetric(item, index)}>
                         <AtmosphereFeedbackProvider
                           value={feedback.forItem(item)}>
                           <RecommendedPublication
@@ -84,6 +103,17 @@ export function RecommendedPublicationsInterstitial() {
       </View>
     </InterstitialFrame>
   )
+}
+
+function getPublicationMetric(
+  {content, feedContext}: RecommendedPublicationItem,
+  position: number,
+) {
+  return getContentMetricContextProps('publication', content.view, {
+    interstitial: 'recommendedPublications',
+    position,
+    recommendationSource: feedContext?.split(':')[0] || undefined,
+  })
 }
 
 /**

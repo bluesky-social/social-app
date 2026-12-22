@@ -38,8 +38,10 @@ import {
 import {getContentMetricContextProps} from '#/components/atmosphere/metrics/content'
 import {
   AtmosphereContentItem,
+  type SeenCarousel,
   useLogContentImpression,
   useLogInterstitialSeen,
+  useSeenCarousels,
 } from '#/components/atmosphere/metrics/context'
 import {ListFooter} from '#/components/Lists'
 import {Loader} from '#/components/Loader'
@@ -89,10 +91,14 @@ export function ActivityTab({
       ? {key: row.key, interstitial: row.interstitial.type}
       : undefined,
   )
+  const carousels = useSeenCarousels(rows, row =>
+    row.kind === 'interstitial' ? row.key : undefined,
+  )
   const onItemSeen = useNonReactiveCallback(
     (row: ActivityFeedRow, position: number | undefined) => {
       logImpression(row, position)
       logInterstitialSeen(row, position)
+      carousels.onItemSeen(row, position)
       if (row.kind === 'recommended') {
         feedback.onItemSeen(row.item, row.recommendationPosition)
       }
@@ -158,6 +164,7 @@ export function ActivityTab({
             row={item}
             position={index}
             previous={rows[index - 1]}
+            seenCarousel={carousels.seen.get(item.key)}
             onPressSeeMoreApps={onPressSeeMoreApps}
             feedback={
               item.kind === 'recommended'
@@ -166,6 +173,8 @@ export function ActivityTab({
             }
           />
         )}
+        // Rerenders interstitials when their slot is seen.
+        extraData={carousels.seen}
         onItemSeen={onItemSeen}
         onScrolledDownChange={setIsScrolledDown}
         refreshing={isPTRing}
@@ -208,6 +217,7 @@ function ActivityFeedItem({
   position,
   previous,
   feedback,
+  seenCarousel,
   onPressSeeMoreApps,
 }: {
   row: ActivityFeedRow
@@ -216,6 +226,8 @@ function ActivityFeedItem({
   /** The row above, if any. */
   previous: ActivityFeedRow | undefined
   feedback: AtmosphereFeedback | undefined
+  /** Set once an interstitial's slot is seen, so it logs its cards. */
+  seenCarousel: SeenCarousel | undefined
   onPressSeeMoreApps?: () => void
 }) {
   const headerDivider = !!previous
@@ -240,10 +252,15 @@ function ActivityFeedItem({
       switch (row.interstitial.type) {
         case 'featuredApps':
           return (
-            <FeaturedAppsInterstitial onPressSeeMore={onPressSeeMoreApps} />
+            <FeaturedAppsInterstitial
+              seenCarousel={seenCarousel}
+              onPressSeeMore={onPressSeeMoreApps}
+            />
           )
         case 'recommendedPublications':
-          return <RecommendedPublicationsInterstitial />
+          return (
+            <RecommendedPublicationsInterstitial seenCarousel={seenCarousel} />
+          )
       }
   }
 }
