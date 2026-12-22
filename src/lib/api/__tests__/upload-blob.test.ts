@@ -11,29 +11,33 @@ describe.each([
     jest.restoreAllMocks()
   })
 
-  it('rejects with an AbortError when an in-flight upload is aborted', async () => {
-    /* A transport that never answers, so only the abort can settle it. */
-    const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(
-      (_input, init) =>
-        new Promise((_resolve, reject) => {
-          init?.signal?.addEventListener('abort', () =>
-            reject(Object.assign(new Error('Aborted'), {name: 'AbortError'})),
-          )
-        }),
-    )
-    const client = createLexClient({service: 'https://pds.example'})
-    const controller = new AbortController()
+  /*
+   * Every fetch hangs until aborted, so a data URL is aborted while its
+   * source is read and a Blob while it uploads.
+   */
+  it.each([
+    ['a Blob', new Blob(['x'], {type: 'image/png'})],
+    ['a data URL', 'data:image/png;base64,eA=='],
+  ])(
+    'rejects with an AbortError when %s is aborted in flight',
+    async (_name, input) => {
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockImplementation(
+        (_input, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () =>
+              reject(Object.assign(new Error('Aborted'), {name: 'AbortError'})),
+            )
+          }),
+      )
+      const client = createLexClient({service: 'https://pds.example'})
+      const controller = new AbortController()
 
-    const upload = uploadBlob(
-      client,
-      new Blob(['x'], {type: 'image/png'}),
-      'image/png',
-      controller.signal,
-    )
-    await new Promise(resolve => setTimeout(resolve, 0))
-    expect(fetchSpy).toHaveBeenCalled()
-    controller.abort()
+      const upload = uploadBlob(client, input, 'image/png', controller.signal)
+      await new Promise(resolve => setTimeout(resolve, 0))
+      expect(fetchSpy).toHaveBeenCalled()
+      controller.abort()
 
-    await expect(upload).rejects.toBeInstanceOf(AbortError)
-  })
+      await expect(upload).rejects.toBeInstanceOf(AbortError)
+    },
+  )
 })

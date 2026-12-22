@@ -24,19 +24,19 @@ export async function uploadBlob(
   encoding?: string,
   signal?: AbortSignal,
 ): Promise<UploadBlobResult> {
-  let blob: Blob
-  if (
-    typeof input === 'string' &&
-    (input.startsWith('data:') || input.startsWith('blob:'))
-  ) {
-    blob = await fetch(input, {signal}).then(r => r.blob())
-  } else if (input instanceof Blob) {
-    blob = input
-  } else {
-    throw new TypeError(`Invalid uploadBlob input: ${typeof input}`)
-  }
-
   try {
+    let blob: Blob
+    if (
+      typeof input === 'string' &&
+      (input.startsWith('data:') || input.startsWith('blob:'))
+    ) {
+      blob = await fetch(input, {signal}).then(r => r.blob())
+    } else if (input instanceof Blob) {
+      blob = input
+    } else {
+      throw new TypeError(`Invalid uploadBlob input: ${typeof input}`)
+    }
+
     const res = await client.uploadBlob(blob, {
       /*
        * The lex encoding option is a branded mime string
@@ -48,7 +48,10 @@ export async function uploadBlob(
     })
     return {blob: res.body.blob}
   } catch (e) {
-    // lex wraps an aborted request in XrpcFetchError
+    /*
+     * lex wraps an aborted request in XrpcFetchError, and an aborted source
+     * read rejects with the platform's own error.
+     */
     if (signal?.aborted) throw new AbortError()
     throw e
   }
