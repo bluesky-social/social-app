@@ -169,6 +169,8 @@ export class Convo {
    */
   private updatesDuringResync:
     Map<string, chat.bsky.convo.defs.MessageView | null> | undefined
+  private updatesDuringHistory:
+    Map<string, chat.bsky.convo.defs.MessageView | null> | undefined
   /**
    * Bumped whenever the loaded messages are replaced, so a history fetch that
    * started before then can tell its page no longer lines up.
@@ -182,6 +184,7 @@ export class Convo {
   private startNewHistoryGeneration() {
     this.historyGeneration++
     this.isFetchingHistory = false
+    this.updatesDuringHistory = undefined
   }
 
   private emitter = new EventEmitter<{event: [ConvoEvent]}>()
@@ -831,6 +834,9 @@ export class Convo {
     if (this.fetchMessageHistoryError) return
 
     const generation = this.historyGeneration
+    // The log can deliver changes beyond the snapshot returned by this page.
+    const updates = new Map<string, chat.bsky.convo.defs.MessageView | null>()
+    this.updatesDuringHistory = updates
 
     try {
       this.isFetchingHistory = true
@@ -873,6 +879,9 @@ export class Convo {
           bsky.isType(chat.bsky.convo.defs.deletedMessageView, message) ||
           bsky.isType(chat.bsky.convo.defs.systemMessageView, message)
         ) {
+          const update = updates.get(message.id)
+          if (update === null) continue
+
           /*
            * If this message is already in new messages, it was added by the
            * firehose ingestion, and we can safely overwrite it. This trusts
@@ -881,7 +890,12 @@ export class Convo {
           if (this.newMessages.has(message.id)) {
             this.newMessages.delete(message.id)
           }
-          this.pastMessages.set(message.id, message)
+          this.pastMessages.set(
+            message.id,
+            update && bsky.isType(chat.bsky.convo.defs.messageView, message)
+              ? {...message, reactions: update.reactions}
+              : message,
+          )
         }
       }
     } catch (err) {
@@ -903,6 +917,7 @@ export class Convo {
       // a newer generation may have started its own fetch by now
       if (generation === this.historyGeneration) {
         this.isFetchingHistory = false
+        this.updatesDuringHistory = undefined
       }
       this.commit()
     }
@@ -1147,6 +1162,7 @@ export class Convo {
             this.newMessages.delete(ev.message.id)
             this.deletedMessages.add(ev.message.id)
             this.updatesDuringResync?.set(ev.message.id, null)
+            this.updatesDuringHistory?.set(ev.message.id, null)
             needsCommit = true
           } else if (
             (bsky.isType(chat.bsky.convo.defs.logAddReaction, ev) ||
@@ -1158,6 +1174,7 @@ export class Convo {
              * page may have it even if we don't, so that gets it too.
              */
             this.updatesDuringResync?.set(ev.message.id, ev.message)
+            this.updatesDuringHistory?.set(ev.message.id, ev.message)
             if (this.pastMessages.has(ev.message.id)) {
               this.pastMessages.set(ev.message.id, ev.message)
               needsCommit = true
