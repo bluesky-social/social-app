@@ -324,6 +324,58 @@ describe(`#/state/messages/convo`, () => {
       expect(sends()[1]?.[1]).toMatchObject({message: {text: 'second'}})
       expect(messageIds(convo).slice(-2)).toEqual(['m11', 'm12'])
     })
+
+    it.each(['succeeds', 'fails'] as const)(
+      `keeps the new queue independent when a batch %s after reset`,
+      async outcome => {
+        const {convo, service} = await createConvo()
+        const networkError = new XrpcFetchError(
+          chat.bsky.convo.sendMessage.main,
+          new TypeError('Network request failed'),
+        )
+        service.state.sendMessageError = networkError
+        convo.sendMessage({text: 'before reset'})
+        await flush()
+
+        const batch = deferred<{items: chat.bsky.convo.defs.MessageView[]}>()
+        service.state.batchResponse = batch.promise
+        pendingMessage(convo)?.retry?.()
+        convo.suspend()
+        convo.resume()
+        await flush()
+        expect(convo.getSnapshot().status).toBe(ConvoStatus.Ready)
+
+        const next = deferred<chat.bsky.convo.defs.MessageView>()
+        const call = service.call.getMockImplementation()!
+        service.state.sendMessageError = undefined
+        service.call.mockImplementation((method, params) => {
+          if (method === chat.bsky.convo.sendMessage) return next.promise
+          return call(method, params)
+        })
+        service.call.mockClear()
+        convo.sendMessage({text: 'after reset'})
+        const sends = () =>
+          service.call.mock.calls.filter(
+            ([method]) => method === chat.bsky.convo.sendMessage,
+          )
+        expect(sends()).toHaveLength(1)
+
+        if (outcome === 'succeeds') batch.resolve({items: [message(100)]})
+        else batch.reject(networkError)
+        await flush()
+        expect(messageIds(convo)).not.toContain('m100')
+        expect(pendingMessage(convo)?.failed).toBe(false)
+
+        convo.sendMessage({text: 'queued after reset'})
+        expect(sends()).toHaveLength(1)
+        service.state.latest += 1
+        service.call.mockImplementation(call)
+        next.resolve(message(service.state.latest))
+        await flush()
+        expect(sends()).toHaveLength(2)
+        expect(messageIds(convo).slice(-2)).toEqual(['m11', 'm12'])
+      },
+    )
     it.todo(
       `successfully sent messages are re-ordered, if needed, by events received from server`,
     )
