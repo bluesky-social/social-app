@@ -594,6 +594,33 @@ describe(`#/state/messages/convo`, () => {
     expect(findMessage(convo, msg.id)?.reactions ?? []).toEqual([])
   })
 
+  it(`rejects a queued reaction change canceled by a conversation reset`, async () => {
+    const {convo, service} = await createConvo()
+    const msg = message(10)
+    const adding = deferred<{message: chat.bsky.convo.defs.MessageView}>()
+    const response = jest.fn(() => adding.promise)
+    service.state.reactionResponse = response
+
+    const add = convo.addReaction(msg.id, '👍')
+    const removalResult = convo
+      .removeReaction(msg.id, '👍')
+      .catch(error => error)
+    await flush()
+    expect(response).toHaveBeenCalledTimes(1)
+
+    convo.suspend()
+    convo.resume()
+    await flush()
+    expect(convo.getSnapshot().status).toBe(ConvoStatus.Ready)
+
+    adding.resolve({message: reacted(msg)})
+    await expect(add).resolves.toBeUndefined()
+    expect(await removalResult).toEqual(
+      new Error('Reaction request canceled because the conversation was reset'),
+    )
+    expect(response).toHaveBeenCalledTimes(1)
+  })
+
   describe(`log handling`, () => {
     it.todo(`updates rev to latest message received`)
     it.todo(`only handles log events for this convoId`)

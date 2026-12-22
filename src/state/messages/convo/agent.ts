@@ -1716,7 +1716,11 @@ export class Convo {
     // Order changes to the same emoji. Independent emojis can settle in either order.
     const previous = pending.findLast(update => update.emoji === emoji)?.request
     const send = async () => {
-      if (this.pendingReactions !== queues) return
+      if (this.pendingReactions !== queues) {
+        throw new Error(
+          'Reaction request canceled because the conversation was reset',
+        )
+      }
 
       const before = this.messageMap(messageId).get(messageId)
       const previousReaction = bsky.isType(
