@@ -12,9 +12,6 @@ export type VideoCompressSkipReason =
  */
 export type VideoAbandonReason = 'removed' | 'closed'
 
-/** Why a new upload attempt replaced an earlier one for the same video. */
-export type VideoRestartReason = 'retry'
-
 /** A source rejected before compression, as `video:upload:validationFailed`. */
 export type VideoValidationFailure =
   | 'unsupported-video-format'

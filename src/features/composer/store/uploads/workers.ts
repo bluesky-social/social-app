@@ -32,7 +32,6 @@ import {errorClass, type VideoTelemetry} from '#/lib/media/video/telemetry'
 import {
   type CompressedVideo,
   type VideoAbandonReason,
-  type VideoRestartReason,
   type VideoValidationFailure,
 } from '#/lib/media/video/types'
 import {type ComposerImage} from '#/state/gallery'
@@ -137,7 +136,7 @@ export type VideoUploadAttempt = UploadAttempt & {
   }): CompressedVideoLease | undefined
   /**
    * Called when the attempt creates its telemetry, and again with the blob
-   * once the video is processed. The upload service links restarts, caption
+   * once the video is processed. The upload service links retries, caption
    * failures, and publication to the latest instance.
    */
   setVideoTelemetry(args: {telemetry: VideoTelemetry; blob?: BlobRef}): void
@@ -274,8 +273,8 @@ type VideoOptions = UploadRuntime &
     media: PostMediaVideo
     /** The session's analytics sink for video upload telemetry. */
     metric: AnalyticsContextType['metric']
-    /** Set when this attempt replaces an earlier one for the same video. */
-    restart?: {reason: VideoRestartReason; previousUploadId?: string}
+    /** Set when this attempt retries an earlier one for the same video. */
+    retry?: {previousUploadId?: string}
   }
 type CaptionOptions = UploadRuntime &
   CaptionUploadDependencies & {
@@ -305,9 +304,9 @@ export function startImageUpload(opts: ImageOptions): UploadTask {
  * `video:upload:*` funnel so both stay comparable. Each attempt that
  * compresses gets its own telemetry and `uploadId`, created after source
  * preparation; a retry that reuses a retained result is a new attempt
- * (`picked`, `restarted`) with no compression events. Cancelled work records
+ * (`picked`, `retried`) with no compression events. Cancelled work records
  * no failure. Events this composer adds: `prepareFailed` (error class only,
- * since messages can carry local paths), `validationFailed`, `restarted`,
+ * since messages can carry local paths), `validationFailed`, `retried`,
  * `captionsFailed`, and `abandoned` (see `UploadTask.cancel`).
  */
 export function startVideoUpload(opts: VideoOptions): UploadTask {
@@ -476,7 +475,7 @@ type VideoResources = {
 /** The attempt's reusable inputs, shared by the compression sub-steps. */
 type ObtainVideoArgs = Pick<
   VideoOptions,
-  'attempt' | 'media' | 'metric' | 'restart'
+  'attempt' | 'media' | 'metric' | 'retry'
 > &
   Pick<
     VideoUploadDependencies,
@@ -507,7 +506,7 @@ async function runVideoUpload({
       attempt,
       media,
       metric,
-      restart: opts.restart,
+      retry: opts.retry,
       getVideoMetadata: opts.getVideoMetadata,
       getImageDimensions: opts.getImageDimensions,
       getFileSize: opts.getFileSize,
@@ -744,7 +743,7 @@ async function compressVideoFresh({
 
 /**
  * Creates the attempt's telemetry and records it with the upload service,
- * then reports the pick and any restart.
+ * then reports the pick and any retry.
  */
 function startVideoTelemetry({
   asset,
@@ -752,11 +751,11 @@ function startVideoTelemetry({
   createVideoTelemetry,
   abandonmentSignal,
   metric,
-  restart,
+  retry,
   failure,
 }: Pick<
   ObtainVideoArgs,
-  'attempt' | 'createVideoTelemetry' | 'metric' | 'restart'
+  'attempt' | 'createVideoTelemetry' | 'metric' | 'retry'
 > & {
   asset: ImagePickerAsset
   abandonmentSignal: AbortSignal
@@ -770,7 +769,7 @@ function startVideoTelemetry({
   failure.telemetry = telemetry
   attempt.setVideoTelemetry({telemetry})
   telemetry.picked()
-  if (restart) telemetry.restarted(restart)
+  if (retry) telemetry.retried(retry)
   return telemetry
 }
 

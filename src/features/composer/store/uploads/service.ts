@@ -1,10 +1,7 @@
 import {type BlobRef} from '@atproto/lex'
 
 import {errorClass, type VideoTelemetry} from '#/lib/media/video/telemetry'
-import {
-  type VideoAbandonReason,
-  type VideoRestartReason,
-} from '#/lib/media/video/types'
+import {type VideoAbandonReason} from '#/lib/media/video/types'
 import {type AnalyticsContextType} from '#/analytics'
 import {type ThreadPlan} from '#/features/composer/planner'
 import {isCaptionUploadFor} from '#/features/composer/store/captions'
@@ -103,7 +100,7 @@ export type UploadService = {
   start(args: {
     postId: string
     item: PostMediaImage | PostMediaVideo
-    restartReason?: VideoRestartReason
+    isRetry?: boolean
   }): void
   /** Stops the running attempt. Retained compression stays for a retry. */
   cancel(args: {mediaId: string; abandoned?: VideoAbandonReason}): void
@@ -204,7 +201,7 @@ export function createUploadService({
   const publishableVideos = new WeakMap<BlobRef, VideoTelemetry>()
   const compression = createRetainedCompressionCache()
   /**
-   * The latest attempt's telemetry per video. Restarts link to its uploadId
+   * The latest attempt's telemetry per video. Retries link to its uploadId
    * and caption failures report through it. Kept across retries; cleared on
    * forget and destroy.
    */
@@ -230,11 +227,11 @@ export function createUploadService({
   function start({
     postId,
     item,
-    restartReason,
+    isRetry,
   }: {
     postId: string
     item: PostMediaImage | PostMediaVideo
-    restartReason?: VideoRestartReason
+    isRetry?: boolean
   }) {
     const mediaId = item.id
     if (destroyed || tasks.has(mediaId)) return
@@ -314,10 +311,9 @@ export function createUploadService({
               ...videoUploadDependencies,
               media: item,
               metric,
-              restart: restartReason && {
-                reason: restartReason,
-                previousUploadId: videoTelemetries.get(mediaId)?.uploadId,
-              },
+              retry: isRetry
+                ? {previousUploadId: videoTelemetries.get(mediaId)?.uploadId}
+                : undefined,
               attempt: {
                 ...attempt,
                 setCompressionResult: ({prepared}) => {

@@ -84,7 +84,7 @@ export function noopVideoTelemetry(): VideoTelemetry {
     uploadId: 'test-upload',
     engine: 'test',
     picked: noop,
-    restarted: noop,
+    retried: noop,
     validationFailed: noop,
     compressStarted: noop,
     probed: noop,

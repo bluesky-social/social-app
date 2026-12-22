@@ -5,7 +5,6 @@ import {nanoid} from 'nanoid/non-secure'
 import {
   type ProbedMetadata,
   type VideoCompressSkipReason,
-  type VideoRestartReason,
   type VideoValidationFailure,
 } from '#/lib/media/video/types'
 import {Sentry} from '#/logger/sentry/lib'
@@ -38,10 +37,7 @@ export type VideoTelemetry = {
   readonly uploadId: string
   readonly engine: string
   picked: () => void
-  restarted: (restart: {
-    reason: VideoRestartReason
-    previousUploadId?: string
-  }) => void
+  retried: (args: {previousUploadId?: string}) => void
   validationFailed: (code: VideoValidationFailure) => void
   compressStarted: () => void
   probed: (metadata: ProbedMetadata) => void
@@ -171,13 +167,8 @@ export function createVideoTelemetry({
       })
     },
 
-    restarted({reason, previousUploadId}) {
-      metric('video:upload:restarted', {
-        uploadId,
-        engine,
-        reason,
-        previousUploadId,
-      })
+    retried({previousUploadId}) {
+      metric('video:upload:retried', {uploadId, engine, previousUploadId})
     },
 
     validationFailed(code) {
@@ -322,7 +313,6 @@ export function createVideoTelemetry({
       metric('video:upload:captionsFailed', {
         uploadId,
         engine,
-        jobId: jobId ?? '',
         errorClass: errorClass(e),
       })
     },

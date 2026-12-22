@@ -55,7 +55,7 @@ afterEach(() => {
 type Started = {
   media: PostMediaImage | PostMediaVideo
   attempt: ImageUploadAttempt & VideoUploadAttempt
-  restart?: {reason: string; previousUploadId?: string}
+  retry?: {previousUploadId?: string}
   cancel: jest.Mock<UploadTask['cancel']>
 }
 
@@ -410,23 +410,17 @@ describe('retained compression', () => {
 })
 
 describe('video telemetry identity', () => {
-  test('links a restart to the previous attempt until forgotten', () => {
+  test('links a retry to the previous attempt until forgotten', () => {
     const {uploads, started} = makeUploads()
     uploads.start({postId: 'post', item: videoItem()})
     started[0].attempt.setVideoTelemetry({telemetry: telemetry('u1')})
     uploads.cancel({mediaId: 'vid'})
-    uploads.start({postId: 'post', item: videoItem(), restartReason: 'retry'})
-    expect(started[1].restart).toEqual({
-      reason: 'retry',
-      previousUploadId: 'u1',
-    })
+    uploads.start({postId: 'post', item: videoItem(), isRetry: true})
+    expect(started[1].retry).toEqual({previousUploadId: 'u1'})
 
     uploads.forget({mediaId: 'vid'})
-    uploads.start({postId: 'post', item: videoItem(), restartReason: 'retry'})
-    expect(started[2].restart).toEqual({
-      reason: 'retry',
-      previousUploadId: undefined,
-    })
+    uploads.start({postId: 'post', item: videoItem(), isRetry: true})
+    expect(started[2].retry).toEqual({previousUploadId: undefined})
   })
 })
 
@@ -896,8 +890,7 @@ describe('video telemetry', () => {
     await flush()
 
     expect(harness.video(mediaId).upload.state).toBe('uploaded')
-    expect(harness.payload('video:upload:restarted')).toMatchObject({
-      reason: 'retry',
+    expect(harness.payload('video:upload:retried')).toMatchObject({
       previousUploadId: first.uploadId,
     })
   })
@@ -924,7 +917,6 @@ describe('video telemetry', () => {
     const picked = harness.payload('video:upload:picked') as {uploadId: string}
     expect(harness.payload('video:upload:captionsFailed')).toMatchObject({
       uploadId: picked.uploadId,
-      jobId: 'job-1',
       errorClass: 'Error',
     })
 

@@ -332,22 +332,18 @@ describe('compression reuse after an upload failure', () => {
     /* A linked new attempt with real transfer events, but no fake compression. */
     expect(h.events().slice(firstEvents)).toEqual([
       'video:upload:picked',
-      'video:upload:restarted',
+      'video:upload:retried',
       'video:upload:uploadStarted',
       'video:upload:uploadCompleted',
       'video:upload:processingStarted',
       'video:upload:processingCompleted',
     ])
-    const [restarted] = h.payloads('video:upload:restarted') as Array<{
+    const [retried] = h.payloads('video:upload:retried') as Array<{
       uploadId: string
-      reason: string
       previousUploadId: string
     }>
-    expect(restarted).toMatchObject({
-      reason: 'retry',
-      previousUploadId: first.uploadId,
-    })
-    expect(restarted.uploadId).not.toBe(first.uploadId)
+    expect(retried).toMatchObject({previousUploadId: first.uploadId})
+    expect(retried.uploadId).not.toBe(first.uploadId)
     expect(h.payloads('video:upload:uploadStarted')[1]).toMatchObject({
       bytes: compressed.size,
     })
@@ -355,7 +351,7 @@ describe('compression reuse after an upload failure', () => {
     /* Publication is attributed to the attempt that uploaded the blob. */
     h.store.reportPublished({plan: planEmbedding({postId: h.postId})})
     expect(h.payloads('video:upload:published')).toEqual([
-      expect.objectContaining({uploadId: restarted.uploadId}),
+      expect.objectContaining({uploadId: retried.uploadId}),
     ])
     h.store.destroy()
   })
@@ -799,7 +795,7 @@ describe('caption edits during a video upload', () => {
 
       /* One video funnel, published under the attempt that uploaded it. */
       expect(h.payloads('video:upload:picked')).toHaveLength(1)
-      expect(h.payloads('video:upload:restarted')).toHaveLength(0)
+      expect(h.payloads('video:upload:retried')).toHaveLength(0)
       const [picked] = h.payloads('video:upload:picked') as Array<{
         uploadId: string
       }>

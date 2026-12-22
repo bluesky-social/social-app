@@ -8,7 +8,6 @@ import {type NotificationReason} from '#/lib/hooks/useNotificationHandler'
 import {
   type VideoAbandonReason,
   type VideoCompressSkipReason,
-  type VideoRestartReason,
   type VideoValidationFailure,
 } from '#/lib/media/video/types'
 import {type GroupedNotificationsFeed} from '#/state/queries/notifications/grouped/types'
@@ -2229,13 +2228,12 @@ export type Events = {
     engine: string
     code: VideoValidationFailure
   }
-  // This attempt replaced an earlier one for the same video, so its picked
+  // This attempt retries an earlier one for the same video, so its picked
   // is not a new selection. previousUploadId is absent when the earlier
   // attempt failed before its source could be read.
-  'video:upload:restarted': {
+  'video:upload:retried': {
     uploadId: string
     engine: string
-    reason: VideoRestartReason
     previousUploadId?: string
   }
   // The source could not be read before an uploadId exists: copying it to a
@@ -2337,7 +2335,6 @@ export type Events = {
   'video:upload:captionsFailed': {
     uploadId: string
     engine: string
-    jobId: string
     errorClass: string
   }
   'video:upload:published': {

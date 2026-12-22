@@ -6,10 +6,7 @@ import {
   type ResolvedLink,
   type resolveLink,
 } from '#/lib/api/resolve'
-import {
-  type VideoAbandonReason,
-  type VideoRestartReason,
-} from '#/lib/media/video/types'
+import {type VideoAbandonReason} from '#/lib/media/video/types'
 import {type AnalyticsContextType} from '#/analytics'
 import {
   type ComposerOnError,
@@ -666,7 +663,7 @@ export function createThreadStore({
             ? null
             : {...current, upload: {state: 'pending'}},
       })
-      startMediaUpload({postId, mediaId, restartReason: 'retry'})
+      startMediaUpload({postId, mediaId, isRetry: true})
     }
     if (item.kind === 'video') {
       startCaptionUploads({postId, mediaId, retryFailed: true})
@@ -819,18 +816,18 @@ export function createThreadStore({
   function startMediaUpload({
     postId,
     mediaId,
-    restartReason,
+    isRetry,
   }: {
     postId: string
     mediaId: string
-    restartReason?: VideoRestartReason
+    isRetry?: boolean
   }) {
     if (destroyed) return
     // Read live state: a subscriber may have edited, removed, or retried this item.
     const item = findMediaItem({post: state.posts[postId], mediaId})
     if (!item || item.kind === 'gif' || item.upload.state !== 'pending') return
     try {
-      uploads.start({postId, item, restartReason})
+      uploads.start({postId, item, isRetry})
     } catch (cause) {
       failMediaStart({postId, mediaId})
       throw cause
