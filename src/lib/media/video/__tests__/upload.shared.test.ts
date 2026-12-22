@@ -141,10 +141,14 @@ describe('getVideoUploadLimits', () => {
     expect(error).toBeInstanceOf(XrpcResponseError)
   })
 
-  it('does not treat an auth failure as a limit', async () => {
-    mockVideoService(() =>
-      json(401, {canUpload: false, error: 'invalid_token'}),
-    )
+  it.each([
+    [
+      'a video service auth failure',
+      {canUpload: false, error: 'invalid_token'},
+    ],
+    ['a 401 without canUpload', {error: 'AuthenticationRequired'}],
+  ])('does not treat %s as a limit', async (_name, body) => {
+    mockVideoService(() => json(401, body))
     const error = await getError()
     expect(error).not.toBeInstanceOf(UploadLimitError)
     expect(error).toBeInstanceOf(XrpcResponseError)

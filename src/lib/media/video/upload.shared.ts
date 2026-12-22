@@ -122,15 +122,20 @@ const AUTH_ERROR_CODE = /^(invalid_token|missing_identity|missing_token)\b/
 
 /**
  * The video service answers every `canUpload: false` outcome with a 401 and
- * an `{error, message}` body. Anything else - transport failures, 5xx, auth
- * failures - is not a limit and must propagate unchanged.
+ * a `{canUpload: false, error, message}` body. Anything else - transport
+ * failures, 5xx, auth failures, a 401 from elsewhere - is not a limit and must
+ * propagate unchanged.
  */
 function isUploadLimitResponse(err: unknown): err is XrpcResponseError {
   if (!(err instanceof XrpcResponseError) || err.status !== 401) {
     return false
   }
-  const code = getBodyString(err.body, 'error')
-  return code !== undefined && !AUTH_ERROR_CODE.test(code)
+  const body = err.body
+  if (typeof body !== 'object' || body === null || !('canUpload' in body)) {
+    return false
+  }
+  const code = getBodyString(body, 'error')
+  return body.canUpload === false && !!code && !AUTH_ERROR_CODE.test(code)
 }
 
 /**

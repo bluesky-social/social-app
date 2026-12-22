@@ -23,6 +23,26 @@ export async function uploadBlob(
   encoding?: string,
   signal?: AbortSignal,
 ): Promise<UploadBlobResult> {
+  // Native file preparation can't be cancelled, so don't start it needlessly
+  if (signal?.aborted) throw new AbortError()
+  try {
+    return await upload(client, input, encoding, signal)
+  } catch (e) {
+    /*
+     * lex wraps an aborted request in XrpcFetchError, and an aborted source
+     * read rejects with the platform's own error.
+     */
+    if (signal?.aborted) throw new AbortError()
+    throw e
+  }
+}
+
+async function upload(
+  client: Client,
+  input: string | Blob,
+  encoding?: string,
+  signal?: AbortSignal,
+): Promise<UploadBlobResult> {
   if (typeof input === 'string' && input.startsWith('file:')) {
     const blob = await asBlob(input)
     return uploadBlobResult(client, blob, encoding, signal)
@@ -51,22 +71,16 @@ async function uploadBlobResult(
   encoding?: string,
   signal?: AbortSignal,
 ): Promise<UploadBlobResult> {
-  try {
-    const res = await client.uploadBlob(blob, {
-      /*
-       * The lex encoding option is a branded mime string
-       * (`${string}/${string}`); callers pass a plain mime string, so assert
-       * the brand here.
-       */
-      encoding: encoding as EncodingString | undefined,
-      signal,
-    })
-    return {blob: res.body.blob}
-  } catch (e) {
-    // lex wraps an aborted request in XrpcFetchError
-    if (signal?.aborted) throw new AbortError()
-    throw e
-  }
+  const res = await client.uploadBlob(blob, {
+    /*
+     * The lex encoding option is a branded mime string
+     * (`${string}/${string}`); callers pass a plain mime string, so assert the
+     * brand here.
+     */
+    encoding: encoding as EncodingString | undefined,
+    signal,
+  })
+  return {blob: res.body.blob}
 }
 
 async function asBlob(uri: string): Promise<Blob> {
