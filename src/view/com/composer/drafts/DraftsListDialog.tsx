@@ -22,9 +22,16 @@ import {type DraftSummary} from './state/schema'
 export function DraftsListDialog({
   control,
   onSelectDraft,
+  openDraftId,
 }: {
   control: Dialog.DialogControlProps
   onSelectDraft: (draft: DraftSummary) => void
+  /**
+   * The draft open in the composer. It can't be deleted from the list, since
+   * deleting it removes local media the composer still uses and leaves the
+   * composer saving to a draft that no longer exists.
+   */
+  openDraftId?: string
 }) {
   const {t: l} = useLingui()
   const t = useTheme()
@@ -120,13 +127,14 @@ export function DraftsListDialog({
         <View style={[gtPhone ? [a.px_md, a.pt_md] : [a.px_sm, a.pt_sm]]}>
           <DraftItem
             draft={item}
+            isOpen={item.id === openDraftId}
             onSelect={handleSelectDraft}
             onDelete={handleDeleteDraft}
           />
         </View>
       )
     },
-    [handleSelectDraft, handleDeleteDraft, gtPhone],
+    [handleSelectDraft, handleDeleteDraft, gtPhone, openDraftId],
   )
 
   /*

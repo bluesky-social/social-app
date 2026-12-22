@@ -1594,7 +1594,7 @@ export const ComposePost = ({
             onDiscard={handleClearComposer}
             isEmpty={isComposerEmpty}
             isDirty={composerState.isDirty}
-            isEditingDraft={!!composerState.draftId}
+            draftId={composerState.draftId}
             canSaveDraft={allPostsWithinLimit}
             hasPoll={hasPoll}
             textLength={thread.posts[0].richtext.text.length}>
@@ -2020,7 +2020,7 @@ function ComposerTopBar({
   onDiscard,
   isEmpty,
   isDirty,
-  isEditingDraft,
+  draftId,
   canSaveDraft,
   hasPoll,
   textLength,
@@ -2041,7 +2041,8 @@ function ComposerTopBar({
   onDiscard: () => void
   isEmpty: boolean
   isDirty: boolean
-  isEditingDraft: boolean
+  /** ID of the draft open in the composer, if any. */
+  draftId?: string
   canSaveDraft: boolean
   hasPoll: boolean
   textLength: number
@@ -2094,7 +2095,7 @@ function ComposerTopBar({
                 onDiscard={onDiscard}
                 isEmpty={isEmpty}
                 isDirty={isDirty}
-                isEditingDraft={isEditingDraft}
+                draftId={draftId}
                 isSaving={isSavingDraft}
                 canSaveDraft={canSaveDraft}
                 hasPoll={hasPoll}
