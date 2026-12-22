@@ -234,6 +234,7 @@ describe('real media workers', () => {
       expect.anything(),
       'file:///compressed.jpg',
       'image/jpeg',
+      expect.any(AbortSignal),
     )
     expect(prepared).toHaveBeenCalledWith({
       prepared: {
@@ -1117,6 +1118,7 @@ describe('real media workers', () => {
           pdsClient,
           'file:///compressed.jpg',
           'image/jpeg',
+          expect.any(AbortSignal),
         )
         expect(statuses.at(-1)).toEqual({
           state: 'uploaded',
@@ -1542,6 +1544,7 @@ describe('startCaptionUpload', () => {
       runtime.pdsClient,
       expect.any(Blob),
       'text/vtt',
+      expect.any(AbortSignal),
     )
     const file = uploadBlob.mock.calls[0][1] as Blob
     expect(file.type).toBe('text/vtt')
@@ -1560,13 +1563,18 @@ describe('startCaptionUpload', () => {
     })
   })
 
-  test('reports nothing once cancelled', async () => {
+  test('aborts the upload and reports nothing once cancelled', async () => {
+    let uploadSignal: AbortSignal | undefined
     const {attempt, task} = run({
-      uploadBlob: () => Promise.resolve({blob: blob('caption')}),
+      uploadBlob: (_client, _input, _encoding, signal) => {
+        uploadSignal = signal
+        return Promise.resolve({blob: blob('caption')})
+      },
     })
     task.cancel()
     await flush()
 
+    expect(uploadSignal?.aborted).toBe(true)
     expect(attempt.reportUploaded).not.toHaveBeenCalled()
     expect(attempt.reportFailure).not.toHaveBeenCalled()
   })

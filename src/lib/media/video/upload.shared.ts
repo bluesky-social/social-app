@@ -1,4 +1,4 @@
-import {type Client} from '@atproto/lex'
+import {type Client, XrpcResponseError} from '@atproto/lex'
 import {type NsidString} from '@atproto/syntax'
 import {type I18n} from '@lingui/core'
 import {msg} from '@lingui/core/macro'
@@ -94,22 +94,55 @@ export async function getVideoUploadLimits(client: Client, i18n: I18n) {
   const limits = await videoClient
     .call(app.bsky.video.getUploadLimits)
     .catch(err => {
-      if (err instanceof Error) {
-        throw new UploadLimitError(err.message)
-      } else {
-        throw err
+      if (isUploadLimitResponse(err)) {
+        throw limitError(getBodyString(err.body, 'message'), i18n)
       }
+      throw err
     })
 
   if (!limits.canUpload) {
-    if (limits.message) {
-      throw new UploadLimitError(limits.message)
-    } else {
-      throw new UploadLimitError(
-        i18n._(
-          msg`You have temporarily reached the limit for video uploads. Please try again later.`,
-        ),
-      )
-    }
+    throw limitError(limits.message, i18n)
   }
+}
+
+function limitError(message: string | undefined, i18n: I18n) {
+  return new UploadLimitError(
+    message ||
+      i18n._(
+        msg`You have temporarily reached the limit for video uploads. Please try again later.`,
+      ),
+  )
+}
+
+/**
+ * Error codes the video service sends for a missing or invalid service auth
+ * token. They share the 401 status of real limit outcomes but are not limits.
+ */
+const AUTH_ERROR_CODE = /^(invalid_token|missing_identity|missing_token)\b/
+
+/**
+ * The video service answers every `canUpload: false` outcome with a 401 and
+ * an `{error, message}` body. Anything else - transport failures, 5xx, auth
+ * failures - is not a limit and must propagate unchanged.
+ */
+function isUploadLimitResponse(err: unknown): err is XrpcResponseError {
+  if (!(err instanceof XrpcResponseError) || err.status !== 401) {
+    return false
+  }
+  const code = getBodyString(err.body, 'error')
+  return code !== undefined && !AUTH_ERROR_CODE.test(code)
+}
+
+/**
+ * Reads a string field from the raw error body. `XrpcResponseError.message`
+ * falls back to a synthesized string like `email_check_failed Lexicon RPC
+ * error` that is not fit for display, and `error` is replaced when the code
+ * is not a valid lexicon error name.
+ */
+function getBodyString(body: unknown, key: 'error' | 'message') {
+  if (typeof body === 'object' && body !== null && key in body) {
+    const value = (body as Record<string, unknown>)[key]
+    return typeof value === 'string' ? value : undefined
+  }
+  return undefined
 }
