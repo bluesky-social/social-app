@@ -434,7 +434,7 @@ describe('native encoded video outputs', () => {
       .mockRejectedValueOnce(new Error('network'))
       .mockResolvedValue(completed)
 
-  test('a retained output survives a failed upload and is deleted once the blob supersedes it', async () => {
+  test('a retained output survives a failed upload and its successful retry, for drafts, until the session ends', async () => {
     const h = makeStore({uploadVideo: failFirstUpload()})
     const mediaId = h.add()
     await flush()
@@ -445,8 +445,21 @@ describe('native encoded video outputs', () => {
     await flush()
 
     expect(h.video(mediaId).upload.state).toBe('uploaded')
-    expect(h.released).toEqual([encoded.uri])
+    expect(h.released).toEqual([])
+    const lease = h.store.leaseCompressedVideoFile({mediaId})
+    expect(lease?.video.uri).toBe(encoded.uri)
+    lease?.release()
     h.store.destroy()
+    expect(h.released).toEqual([encoded.uri])
+  })
+
+  test('removing an uploaded video deletes its kept output', async () => {
+    const h = makeStore()
+    const mediaId = h.add()
+    await flush()
+    expect(h.video(mediaId).upload.state).toBe('uploaded')
+
+    h.store.actions.removeMediaItem(h.postId, mediaId)
     expect(h.released).toEqual([encoded.uri])
   })
 
@@ -455,7 +468,6 @@ describe('native encoded video outputs', () => {
     const mediaId = h.add()
     await flush()
 
-    expect(h.released).toEqual([encoded.uri])
     expect(h.video(mediaId).prepared).not.toHaveProperty('uri')
     expect(h.video(mediaId).prepared).toMatchObject({
       size: 1024,
@@ -640,11 +652,12 @@ describe('native encoded video outputs', () => {
     b.add()
     await flush()
 
-    expect(b.released).toEqual(['file:///b.mp4'])
     a.store.destroy()
     aUpload.reject(new AbortError())
     await flush()
     expect(a.released).toEqual(['file:///a.mp4'])
+    expect(b.released).toEqual([])
+    b.store.destroy()
     expect(b.released).toEqual(['file:///b.mp4'])
   })
 

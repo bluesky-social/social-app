@@ -47,8 +47,9 @@ export type RetainedCompressionCache = {
  * Compression results by media ID, for videos only. A video's source never
  * changes (a replacement is a new item with a new ID) and caption or alt text
  * edits do not affect compression, so the ID identifies a result. Callers
- * retire an entry when the item is removed, a processed blob supersedes it,
- * the item fails for good, or the session ends.
+ * retire an entry when the item is removed, the item fails for good, or the
+ * session ends, and once its upload succeeds unless it is a native encoded
+ * output file, which drafts can save instead of the source.
  */
 export function createRetainedCompressionCache(): RetainedCompressionCache {
   const entries = new Map<string, CompressionEntry>()

@@ -1,6 +1,10 @@
 import {afterEach, describe, expect, jest, test} from '@jest/globals'
 
-import {type ResolvedLink, resolveLink} from '#/lib/api/resolve'
+import {
+  EmbeddingDisabledError,
+  type ResolvedLink,
+  resolveLink,
+} from '#/lib/api/resolve'
 import {getImageDim} from '#/lib/media/manip'
 import {isBskyPostUrl} from '#/lib/strings/url-helpers'
 import {type ComposerOpts} from '#/state/shell/composer'
@@ -672,8 +676,8 @@ describe('draftToInitialState', () => {
     ])
     expect(initial.posts?.[0].labels).toEqual(['sexual'])
     expect(initial.posts?.[0].attachments?.record).toEqual({
-      kind: 'post',
-      record: postRef,
+      kind: 'link',
+      uri: 'https://bsky.app/profile/did:plc:example/post/abc',
     })
     expect(initial.posts?.[0].attachments?.media).toMatchObject({
       kind: 'images',
@@ -938,6 +942,44 @@ describe('draftToInitialState', () => {
     expect(store.getState().posts['post-id'].attachments.record).toMatchObject({
       state: 'resolved',
       kind: 'feed',
+    })
+    store.destroy()
+  })
+
+  test('a restored record is fetched again and fails its quote checks like a pasted one', async () => {
+    jest.mocked(resolveLink).mockRejectedValue(new EmbeddingDisabledError())
+    const store = createTestStore({
+      initialState: await draftToInitialState({
+        draftId: 'draft-quote',
+        draft: {
+          posts: [
+            draftPost({
+              embedRecords: [
+                {
+                  record: {
+                    uri: 'at://did:plc:example/app.bsky.feed.post/abc',
+                    cid: 'bafyreiexample',
+                  },
+                },
+              ],
+            }),
+          ],
+        },
+        loadedMedia: new Map(),
+      }),
+      __createId: () => 'post-id',
+    })
+    await flush()
+
+    expect(jest.mocked(resolveLink)).toHaveBeenCalledWith(
+      expect.anything(),
+      'https://bsky.app/profile/did:plc:example/post/abc',
+    )
+    expect(store.getState().posts['post-id'].attachments.record).toEqual({
+      state: 'failed',
+      uri: 'https://bsky.app/profile/did:plc:example/post/abc',
+      code: 'embedding-disabled',
+      retryable: false,
     })
     store.destroy()
   })

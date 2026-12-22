@@ -28,6 +28,8 @@ export type TesterScenarioId =
   | 'reply'
   | 'quote'
   | 'media'
+  /** A draft saved to the account, opened from the drafts list. */
+  | 'saved-draft'
 
 /**
  * A clearly labelled inbound draft fixture used only to exercise the

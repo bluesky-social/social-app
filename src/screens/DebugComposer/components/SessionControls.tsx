@@ -79,6 +79,8 @@ export function SessionControls({
         return 'Quote'
       case 'media':
         return 'Initial media'
+      case 'saved-draft':
+        return 'Saved draft'
     }
   }
 

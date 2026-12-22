@@ -12,9 +12,9 @@
   added, so publishing usually just writes records.
 - **Status:** the store, adapters, planner, and writer are built and covered by
   unit tests; manual checks so far cover the iOS simulator and Chrome, not
-  Android. They are not yet wired into the production composer UI or draft
-  saving. Today the only UI is the developer tester (**Settings > Developer
-  options > Debug Composer**).
+  Android. Drafts save and restore through the existing draft storage. None of
+  it is wired into the production composer UI yet. Today the only UI is the
+  developer tester (**Settings > Developer options > Debug Composer**).
 - **The one rule to remember:** a failed write may still have committed,
   unless it was refused before sending or with a 4xx other than a 408/499
   timeout. Keep the exact plan and reconcile; never blindly retry with new
@@ -50,6 +50,7 @@
 | Hooks               | React subscriptions and live rich-text feedback.                                                                | [hooks.tsx](hooks.tsx)                                             |
 | Planner             | Snapshot to validated records: preflight, embeds, reply chain, gates.                                           | [planner.ts](planner.ts)                                           |
 | Writer              | Sends a successful plan once and classifies the failure.                                                        | [writer.ts](writer.ts)                                             |
+| Drafts              | Saves a snapshot as a draft plus its local media; restore goes through the adapters.                            | [drafts/](drafts/)                                                 |
 | Errors and messages | Optional per-session diagnostics; failure codes localized at the UI edge.                                       | [errorReporting.ts](errorReporting.ts), [messages.ts](messages.ts) |
 
 ## Data model
@@ -153,14 +154,47 @@ topics. The writer never retries. Production integration must own
 duplicate-submission protection, publish state, and reconciliation; the tester
 keeps the attempted plan in memory only.
 
+## Drafts
+
+`createDraftSaver({store, client, defaultLanguages})` saves one session's
+drafts in the existing composer's format, through the same draft endpoints and
+local media storage, so either composer opens the other's drafts. Create it
+with the store, before any edit. `save()` resolves with `{ok: true, draftId}`
+or `{ok: false, error}`; saves run one at a time.
+
+A save converts the snapshot with `serializeDraft`, copies new media into
+draft storage under new paths, then creates or updates the draft. Only then
+does the store adopt the draft ID (staying dirty if it was edited meanwhile),
+and the saver deletes stored media that neither the saved draft nor the
+composition still uses. A rejected save deletes its new copies; an uncertain
+one keeps them, and saving again after an uncertain create may duplicate the
+draft.
+
+What a draft can't hold:
+
+- **Replies:** fail with `reply-not-supported`.
+- **Per-post languages:** drafts have one list for the thread, taken from the
+  first post that has any, else the account default.
+- **Explicit tags:** dropped.
+- **Previews:** cards, GIFs, and unresolved quotes or links are saved as URLs
+  and resolved again on restore. Resolved quotes are saved as strong refs and
+  also fetched again on restore, so they get the usual block and embedding
+  checks. A draft post holds one URL, so an unresolved quote next to a card or
+  GIF is dropped.
+
+Media is saved from local bytes and never waits for an upload. Native videos
+store their compressed output when it exists, which the upload service keeps
+past upload for this; otherwise the source. Web always stores the source,
+since its compressed output is a memory buffer. Restoring a video runs the
+normal upload flow, which compresses it again if it is 25 MB or more; skipping
+that needs a draft schema flag (APP-4450).
+
 ## Open work
 
 - **Production UI:** not wired into the app's composer yet. Tag typeahead and
   external-card suggestions are not planned; the tester's tags are a plain
   comma-separated input, and its topic is free text rather than a topic
   search.
-- **Drafts:** restoring a draft into the store works (`draftToInitialState`);
-  saving one does not.
 - **Temporary media purge:** `purgeTemporaryImageFiles` (`src/state/gallery.ts`,
   native only, run on legacy composer close and from Settings) wipes
   `bsky-composer/`, `ImagePicker/`, and `ImageManipulator/` wholesale. Running
@@ -171,8 +205,8 @@ keeps the attempted plan in memory only.
   cache directory. That is where the native compressor writes its output, so
   it includes the store's in-flight or retained compressed videos. A retained
   output that disappears is caught by the size check on retry and recompressed,
-  but an upload reading the file at that moment would fail. Production wiring
-  must account for both purges.
+  and a draft save falls back to the source, but an upload reading the file at
+  that moment would fail. Production wiring must account for both purges.
 - **Unmeasured memory risks:** image compression is capped at two at a time
   and video compression at one, across posts and stores, but neither has a
   timeout (a timeout would free the slot while native work continues). Check a
@@ -198,6 +232,7 @@ keeps the attempted plan in memory only.
 | Real image/video workers and dependency injection         | [store/uploads/workers.ts](store/uploads/workers.ts), [store/uploads/dependencies.ts](store/uploads/dependencies.ts)           |
 | Media source preparation and paste/drop inputs            | [store/uploads/prepareMediaSource.ts](store/uploads/prepareMediaSource.ts), [adapters/pastedMedia.ts](adapters/pastedMedia.ts) |
 | Composer intents and inbound drafts                       | [adapters/index.ts](adapters/index.ts)                                                                                         |
+| Saving drafts and their local media                       | [drafts/createDraftSaver.ts](drafts/createDraftSaver.ts), [drafts/serializeDraft.ts](drafts/serializeDraft.ts)                 |
 | React subscriptions and text derivation                   | [hooks.tsx](hooks.tsx)                                                                                                         |
 | Preflight, embeds, reply chains, gates, record validation | [planner.ts](planner.ts)                                                                                                       |
 | Post text preparation shared with the legacy composer     | [lib/api/resolveRichText.ts](../../lib/api/resolveRichText.ts)                                                                 |

@@ -6,6 +6,7 @@ import {
   type ComposerOnError,
   reportComposerError,
 } from '#/features/composer/errorReporting'
+import {isDefiniteRejection} from '#/features/composer/isDefiniteRejection'
 import {type ThreadPlan} from '#/features/composer/planner'
 import {com} from '#/lexicons'
 
@@ -106,6 +107,7 @@ export async function writeThreadPlan({
   try {
     await pdsClient.call(com.atproto.repo.applyWrites, plan.input)
   } catch (cause) {
+    /* applyWrites is atomic, so a definite rejection wrote nothing. */
     const status = getErrorStatus(cause)
     if (isDefiniteRejection(status)) {
       reportComposerError({
@@ -169,20 +171,4 @@ function rememberPlannedTopics({
       cause,
     })
   }
-}
-
-/**
- * applyWrites is atomic, so a 4xx response means nothing was written. The
- * exceptions are timeouts: a proxy can return 408 (Request Timeout) or 499
- * (client closed request) after forwarding the request to the PDS, so those
- * stay ambiguous.
- */
-function isDefiniteRejection(status: number | undefined): status is number {
-  return (
-    status !== undefined &&
-    status >= 400 &&
-    status < 500 &&
-    status !== 408 &&
-    status !== 499
-  )
 }

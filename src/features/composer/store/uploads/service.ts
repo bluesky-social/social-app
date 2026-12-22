@@ -27,6 +27,7 @@ import {
   videoUploadDependencies,
 } from '#/features/composer/store/uploads/dependencies'
 import {
+  type CompressedVideoLease,
   startCaptionUpload,
   startImageUpload,
   startVideoUpload,
@@ -146,6 +147,15 @@ export type UploadService = {
    */
   reportPublishUncertain(args: {plan: ThreadPlan; cause: unknown}): void
   /**
+   * A hold on the video's compressed output file, if one is kept: a native
+   * encoded output, including after upload. Web output lives in memory and a
+   * pass-through is the source, so neither is offered. The file stays readable until the holder releases it, even if
+   * the item is removed meanwhile.
+   */
+  leaseCompressedVideoFile(args: {
+    mediaId: string
+  }): CompressedVideoLease | undefined
+  /**
    * Cancels everything and drops retained state. Idempotent. Publication
    * reporting keeps working.
    */
@@ -252,7 +262,15 @@ export function createUploadService({
         if (!isCurrent()) return
         if (status.state === 'uploaded') {
           tasks.delete(mediaId)
-          compression.retire({mediaId})
+          /*
+           * A native encoded output file stays until the item leaves or the
+           * session ends, so a draft save can store it instead of the larger
+           * source. Web output is a memory buffer that drafts never use, and
+           * a pass-through is just the source; free both.
+           */
+          const file = leaseCompressedVideoFile({mediaId})
+          if (file) file.release()
+          else compression.retire({mediaId})
         }
         onUpdate({type: 'status', postId, mediaId, status})
       },
@@ -434,6 +452,16 @@ export function createUploadService({
     }
   }
 
+  function leaseCompressedVideoFile({mediaId}: {mediaId: string}) {
+    const lease = compression.lease({mediaId})
+    /* A pass-through output is the source itself (or a copy of it). */
+    if (lease && !lease.video.bytes && !lease.video.passthroughReason) {
+      return lease
+    }
+    lease?.release()
+    return undefined
+  }
+
   function forget({
     mediaId,
     abandoned,
@@ -498,6 +526,7 @@ export function createUploadService({
     forget,
     reportPublished,
     reportPublishUncertain,
+    leaseCompressedVideoFile,
     destroy,
   }
 }

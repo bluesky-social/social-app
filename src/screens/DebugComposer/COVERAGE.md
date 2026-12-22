@@ -7,7 +7,8 @@ store, adapters, workers, and planner, so it is not a sandbox: media uploads
 are real, and **Plan records** builds and validates records without writing
 them. Publishing is a separate opt-in action that writes to your account and
 locks after any attempt except a rejected one, until Reset, a scenario switch,
-or an account change. Nothing is saved as a draft.
+or an account change. **Save draft** writes a real draft to your account and
+its media to this device's draft storage.
 
 Test IDs share the prefix `debugComposer`, omitted below. `{postId}`,
 `{mediaId}`, `{index}`, and `{i}` are runtime values. Files are in this
@@ -52,6 +53,13 @@ Coverage values:
 | Scenario: reply / quote from a real fetched post                        | `SessionControls.tsx`, `scenarios.ts`        | `-scenario-reply-quote`, `-post-url-input`, `-post-url-reply`, `-post-url-quote`                        | unit, manual iOS, manual web, manual Android                 |
 | Scenario: initial media from the picker                                 | `SessionControls.tsx`, `scenarios.ts`        | `-scenario-media-picker`                                                                                | unit                                                         |
 | Scenario build failure message (typed, static)                          | `useTesterSession.ts`, `SessionControls.tsx` | `-scenario-error`                                                                                       | unit, manual iOS                                             |
+
+## Drafts
+
+| Control / feature                                                       | File                                                   | Test IDs                                                       | Coverage |
+| ----------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------- | -------- |
+| Save the session as a new draft or update the open one; status line     | `DraftControls.tsx`, `createDraftSaver.ts`             | `-drafts-save`, `-drafts-status`                               | unit     |
+| List, open, and delete the account's drafts (except the open one)     | `DraftControls.tsx`, `useTesterSession.ts`             | `-draft-{id}-open`, `-draft-{id}-delete`                       | none     |
 
 ## Editing
 

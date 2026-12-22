@@ -171,7 +171,10 @@ export type PostMediaVideo = {
   duration?: number
   /** Source byte size, when known. */
   fileSize?: number
-  /** Durable draft path, reused when saving restored media. */
+  /**
+   * Durable draft path holding this video (its source or its compressed
+   * output), reused by later saves while the source is unchanged.
+   */
   localRefPath?: string
   /** Web picker input retained for metadata/compression; never serialized to drafts. */
   file?: Blob

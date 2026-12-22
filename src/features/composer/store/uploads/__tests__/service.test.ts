@@ -334,24 +334,40 @@ describe('retained compression', () => {
     expect(release).not.toHaveBeenCalled()
   })
 
-  test('uploaded retires it, and cleanup waits for the last lease', () => {
+  test('an uploaded native encoded output stays, for drafts, until the item is forgotten', () => {
     const release = jest.fn()
-    const {started, lease} = retain({release})
-    started[0].attempt.reportStatus({status: {state: 'uploaded', blob}})
-    expect(release).not.toHaveBeenCalled()
+    const {uploads, started, lease} = retain({release})
     lease.release()
+    started[0].attempt.reportStatus({status: {state: 'uploaded', blob}})
+
+    const kept = uploads.leaseCompressedVideoFile({mediaId: 'vid'})
+    expect(kept?.video).toBe(video)
+    uploads.forget({mediaId: 'vid'})
+    expect(release).not.toHaveBeenCalled()
+    kept?.release()
     expect(release).toHaveBeenCalledTimes(1)
   })
 
-  test('an uploaded video retires it, and cleanup waits for the last lease', () => {
-    const release = jest.fn()
-    const {started, lease} = retain({release})
-    started[0].attempt.reportStatus({status: {state: 'uploaded', blob}})
-    expect(started[0].attempt.acquireCompressedVideo()).toBeUndefined()
-    expect(release).not.toHaveBeenCalled()
-    lease.release()
-    expect(release).toHaveBeenCalledTimes(1)
-  })
+  test.each([
+    ['web output', {...video, bytes: new ArrayBuffer(1)}],
+    ['a pass-through', {...video, passthroughReason: 'below-byte-threshold'}],
+  ] as const)(
+    'an uploaded %s is retired, and cleanup waits for the last lease',
+    (_label, output) => {
+      const release = jest.fn()
+      const {uploads, started} = makeUploads()
+      uploads.start({postId: 'post', item: videoItem()})
+      const lease = started[0].attempt.retainCompressedVideo({
+        video: output,
+        release,
+      })!
+      expect(uploads.leaseCompressedVideoFile({mediaId: 'vid'})).toBeUndefined()
+      started[0].attempt.reportStatus({status: {state: 'uploaded', blob}})
+      expect(release).not.toHaveBeenCalled()
+      lease.release()
+      expect(release).toHaveBeenCalledTimes(1)
+    },
+  )
 
   test('a retryable failure keeps it and a final failure retires it', () => {
     const kept = jest.fn()

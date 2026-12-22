@@ -10,6 +10,7 @@ import {
   usePdsClient,
   useSession,
 } from '#/state/session'
+import {DraftControls} from '#/screens/DebugComposer/components/DraftControls'
 import {GateControls} from '#/screens/DebugComposer/components/GateControls'
 import {PlanSection} from '#/screens/DebugComposer/components/PlanSection'
 import {PostCard} from '#/screens/DebugComposer/components/PostCard'
@@ -125,9 +126,16 @@ function DebugComposerSession({account}: {account: SessionAccount}) {
       <View style={[a.p_md, a.gap_md]} testID="debugComposer">
         <Admonition.Admonition type="info">
           Tester only. Uploads are real and start on add. Planning never writes.
-          Publishing needs opt-in. Nothing is saved as a draft.
+          Publishing needs opt-in. Drafts save only from the Drafts section.
         </Admonition.Admonition>
         <SessionControls {...sessionApi} />
+        {/* One saver per session; see DraftControls. */}
+        <DraftControls
+          key={`drafts-${session.key}`}
+          session={session}
+          client={appviewClient}
+          applyScenario={sessionApi.applyScenario}
+        />
         {/*
          * Keying by session remounts every uncontrolled input and drops the
          * previous session's publish attempt on reset or scenario switch.

@@ -209,13 +209,32 @@ export function createThreadStore({
    * Returning null keeps the current snapshot and skips notification.
    * Returns whether a snapshot was published.
    */
+  /**
+   * Counts committed user edits, so a draft save can tell whether the content
+   * it captured is still current. Upload progress and link resolution change
+   * snapshots without changing content, so snapshot identity can't tell.
+   */
+  let contentRevision = 0
+  /** Set by `markEdited` during one `mutateState` call. */
+  let editedInMutation = false
+
+  /** Records a user edit in the state being built; see `contentRevision`. */
+  function markEdited(s: types.ThreadState) {
+    s.isDirty = true
+    editedInMutation = true
+  }
+
   function mutateState(
     fn: (s: types.ThreadState) => types.ThreadState | null,
   ): boolean {
     if (destroyed) return false
+    editedInMutation = false
     const next = fn({...state, posts: {...state.posts}})
+    const edited = editedInMutation
+    editedInMutation = false
     if (next === null) return false
     state = next
+    if (edited) contentRevision += 1
     for (const listener of listeners) listener()
     return true
   }
@@ -249,7 +268,7 @@ export function createThreadStore({
           item.id === mediaId ? next : item,
         ),
       })
-      if (dirty) s.isDirty = true
+      if (dirty) markEdited(s)
       return s
     })
   }
@@ -261,7 +280,7 @@ export function createThreadStore({
       const post = s.posts[postId]
       if (!post || post.text === text) return null
       s.posts[postId] = {...post, text}
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -273,7 +292,7 @@ export function createThreadStore({
       if (!post) return null
       if (deepEqual(post.langs, languages)) return null
       s.posts[postId] = {...post, langs: [...languages]}
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -284,7 +303,7 @@ export function createThreadStore({
       if (!post) return null
       if (deepEqual(post.labels, labels)) return null
       s.posts[postId] = {...post, labels: [...labels]}
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -296,7 +315,7 @@ export function createThreadStore({
       if (!post) return null
       if (deepEqual(post.tags, tags)) return null
       s.posts[postId] = {...post, tags: [...tags]}
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -309,7 +328,7 @@ export function createThreadStore({
       if (!post || post.topic === next) return null
       const {topic: _previous, ...rest} = post
       s.posts[postId] = next ? {...rest, topic: next} : rest
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -323,7 +342,7 @@ export function createThreadStore({
       s.threadgateAllowRules = allow?.map(rule =>
         cloneSerializable({value: rule}),
       )
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -336,7 +355,7 @@ export function createThreadStore({
       s.postgateEmbeddingRules = embeddingRules.map(rule =>
         cloneSerializable({value: rule}),
       )
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -372,7 +391,7 @@ export function createThreadStore({
         }
       }
       s.posts = next
-      s.isDirty = true
+      markEdited(s)
       return s
     })
     return {addedPostId: newId}
@@ -407,7 +426,7 @@ export function createThreadStore({
       const next: Record<string, types.ThreadPost> = {}
       for (const [id, post] of entries) next[id] = post
       s.posts = next
-      s.isDirty = true
+      markEdited(s)
       return s
     })
     return {movedPostId: postId}
@@ -425,7 +444,7 @@ export function createThreadStore({
     linkResolver.cancel({key: linkKey({postId, target: 'pending-link'})})
     mutateState(s => {
       delete s.posts[postId]
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -458,7 +477,7 @@ export function createThreadStore({
         post,
         items: [...getMediaItems({media: post.attachments.media}), ...items],
       })
-      s.isDirty = true
+      markEdited(s)
       return s
     })
     for (const item of items) startItemUploads({postId, mediaId: item.id})
@@ -479,7 +498,7 @@ export function createThreadStore({
     uploads.forget({mediaId, abandoned: 'removed'})
     mutateState(s => {
       s.posts[postId] = withMediaItems({post, items})
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -495,7 +514,7 @@ export function createThreadStore({
     }
     mutateState(s => {
       s.posts[postId] = withMedia({post, media: undefined})
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -749,7 +768,7 @@ export function createThreadStore({
           media: {state: 'pending', uri},
         })
       }
-      s.isDirty = true
+      markEdited(s)
       return s
     })
     applyLinkResolution({postId, target, uri, request})
@@ -768,7 +787,7 @@ export function createThreadStore({
     const record = buildRecordAttachment({attachment: value})
     mutateState(s => {
       s.posts[postId] = withRecordAttachment({post: s.posts[postId], record})
-      s.isDirty = true
+      markEdited(s)
       return s
     })
     if (record.state === 'failed') {
@@ -788,7 +807,7 @@ export function createThreadStore({
     linkResolver.cancel({key: linkKey({postId, target: 'record'})})
     mutateState(s => {
       s.posts[postId] = withRecordAttachment({post, record: undefined})
-      s.isDirty = true
+      markEdited(s)
       return s
     })
   }
@@ -1277,7 +1296,7 @@ export function createThreadStore({
       const currentPost = s.posts[postId]
       if (!currentPost) return null
       s.posts[postId] = {...currentPost, pendingLinkUri: uri}
-      s.isDirty = true
+      markEdited(s)
       return s
     })
     applyPendingLinkResolution({postId, uri, request})
@@ -1494,6 +1513,62 @@ export function createThreadStore({
     )
   }
 
+  // Drafts.
+
+  /**
+   * Applies a successful draft save. The draft ID is always adopted, but the
+   * composition only becomes clean if no edit landed after the save captured
+   * `revision`. Each saved item that still holds the same source gets the
+   * local ref its bytes were stored under, so the next save reuses it. Not a
+   * user edit; a destroyed store ignores it.
+   */
+  function acknowledgeDraftSave({
+    draftId,
+    revision,
+    savedMedia,
+  }: {
+    draftId: string
+    revision: number
+    savedMedia: ReadonlyArray<{
+      mediaId: string
+      /** The item source the save read; a replaced source keeps its own ref. */
+      uri: string
+      localRefPath: string
+    }>
+  }) {
+    mutateState(s => {
+      let changed = s.draftId !== draftId
+      s.draftId = draftId
+      if (s.isDirty && revision === contentRevision) {
+        s.isDirty = false
+        changed = true
+      }
+      for (const saved of savedMedia) {
+        for (const [postId, post] of Object.entries(s.posts)) {
+          const item = findMediaItem({post, mediaId: saved.mediaId})
+          if (
+            !item ||
+            item.kind === 'gif' ||
+            item.uri !== saved.uri ||
+            item.localRefPath === saved.localRefPath
+          ) {
+            continue
+          }
+          s.posts[postId] = withMediaItems({
+            post,
+            items: getMediaItems({media: post.attachments.media}).map(other =>
+              other.id === item.id
+                ? {...item, localRefPath: saved.localRefPath}
+                : other,
+            ),
+          })
+          changed = true
+        }
+      }
+      return changed ? s : null
+    })
+  }
+
   // Lifecycle.
 
   /** Closing the composer; in-flight video uploads report abandonment. */
@@ -1580,6 +1655,15 @@ export function createThreadStore({
     reportError,
     reportPublished: uploads.reportPublished,
     reportPublishUncertain: uploads.reportPublishUncertain,
+    /**
+     * The current content revision: it changes with every user edit and
+     * nothing else. Read it with `getState` to capture a save.
+     */
+    getContentRevision() {
+      return contentRevision
+    },
+    acknowledgeDraftSave,
+    leaseCompressedVideoFile: uploads.leaseCompressedVideoFile,
     /** User-facing composer commands for editing a thread. */
     actions: {
       setPostText,

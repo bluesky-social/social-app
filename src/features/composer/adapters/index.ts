@@ -282,8 +282,8 @@ function quoteUriToRecordInput({
  * `embedImages` are read before `embedGallery` items under the shared
  * ten-image limit. Tenor and Klipy URLs become GIFs; other URLs become record
  * or card candidates by kind, and a short link becomes the pending link
- * unless both slots are already filled. Known strong refs are classified by
- * collection and not fetched again.
+ * unless both slots are already filled. Saved records are fetched again as
+ * links, so they get the same checks as any other quote.
  */
 export function draftToInitialState({
   onError,
@@ -598,26 +598,50 @@ function toReplyTarget({
   }
 }
 
+/**
+ * A saved record is restored as its bsky.app URL, so the store fetches it
+ * again like a pasted link: it gets a fresh preview and the same block and
+ * embedding checks as any other quote, and a record that now fails them
+ * becomes a failed record slot rather than disappearing.
+ */
 function draftRecordToAttachment({
   record,
 }: {
   record: app.bsky.draft.defs.DraftEmbedRecord['record']
 }): RecordAttachmentInput {
-  let kind: 'post' | 'feed' | 'list' | 'starter-pack'
-  try {
-    const collection = new AtUri(record.uri).collection
-    if (collection === 'app.bsky.feed.post') kind = 'post'
-    else if (collection === 'app.bsky.feed.generator') kind = 'feed'
-    else if (collection === 'app.bsky.graph.list') kind = 'list'
-    else if (collection === 'app.bsky.graph.starterpack') kind = 'starter-pack'
-    else throw new Error('unsupported collection')
-  } catch {
+  const url = recordUriToBskyAppUrl({uri: record.uri})
+  if (!url) {
     throw new ComposerAdapterError(
       'unsupported-record',
       'Draft contains an unsupported record attachment',
     )
   }
-  return {kind, record: {uri: record.uri, cid: record.cid}}
+  return {kind: 'link', uri: url}
+}
+
+/** The bsky.app URL the link resolver reads for a record kind it supports. */
+function recordUriToBskyAppUrl({uri}: {uri: string}): string | undefined {
+  let parsed: AtUri
+  try {
+    parsed = new AtUri(uri)
+  } catch {
+    return undefined
+  }
+  const {hostname: did, collection, rkey} = parsed
+  if (!rkey) return undefined
+  if (collection === 'app.bsky.feed.post') {
+    return toBskyAppUrl(`/profile/${did}/post/${rkey}`)
+  }
+  if (collection === 'app.bsky.feed.generator') {
+    return toBskyAppUrl(`/profile/${did}/feed/${rkey}`)
+  }
+  if (collection === 'app.bsky.graph.list') {
+    return toBskyAppUrl(`/profile/${did}/lists/${rkey}`)
+  }
+  if (collection === 'app.bsky.graph.starterpack') {
+    return toBskyAppUrl(`/starter-pack/${did}/${rkey}`)
+  }
+  return undefined
 }
 
 function isDraftImageEntry(
