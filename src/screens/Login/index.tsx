@@ -48,17 +48,17 @@ export const Login = ({
   const [startTime] = useState(() => Date.now())
 
   const {accounts} = useSession()
-  const {requestedAccountSwitchTo} = useLoggedOutView()
+  const {requestedAccountSwitchTo, requestedLogin} = useLoggedOutView()
   const requestedAccount = accounts.find(
     acc => acc.did === requestedAccountSwitchTo,
   )
 
   const [error, setError] = useState('')
   const [serviceUrl, setServiceUrl] = useState(
-    requestedAccount?.service || DEFAULT_SERVICE,
+    requestedLogin?.service || requestedAccount?.service || DEFAULT_SERVICE,
   )
   const [initialHandle, setInitialHandle] = useState(
-    requestedAccount?.handle || '',
+    requestedLogin?.identifier || requestedAccount?.handle || '',
   )
   const [currentForm, setCurrentForm] = useState<Forms>(
     requestedAccount
