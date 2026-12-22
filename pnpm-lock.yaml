@@ -177,6 +177,7 @@ overrides:
 packageExtensionsChecksum: sha256-KbeCj471Qk3TA758q8nLPkiGCPDA0TX18iO/Coy89lo=
 
 patchedDependencies:
+  '@bsky.app/video-compressor@0.3.3': e3cef2ebe2871d3e6a633d4a36d34b8a8a2c02f5da381328ea3e574ea0aa08b2
   '@expo/cli@58.1.19': e1e6ca6311d03c9e5605eb2a37ba850af9cca678b6cd0b504cd4c693375f3ceb
   '@expo/metro-config@58.0.21': 97f8fabd0366739daf617be58a7d256b3914ca75c763d8927546a5d15c338197
   '@expo/ui@58.0.27': 3e6884e1927a7eff54d03896b4b4bc236eae84732f4d45c2f0c8fa6e3907a913
@@ -272,7 +273,7 @@ importers:
         version: 0.5.2(expo@58.0.23)(react-native@0.88.1(patch_hash=2ac63b330357709ccad77adf7334d494c3a4c5769fc00ce1b33917b22efc01cf)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@bsky.app/video-compressor':
         specifier: 0.3.3
-        version: 0.3.3(expo@58.0.23)(react-native@0.88.1(patch_hash=2ac63b330357709ccad77adf7334d494c3a4c5769fc00ce1b33917b22efc01cf)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        version: 0.3.3(patch_hash=e3cef2ebe2871d3e6a633d4a36d34b8a8a2c02f5da381328ea3e574ea0aa08b2)(expo@58.0.23)(react-native@0.88.1(patch_hash=2ac63b330357709ccad77adf7334d494c3a4c5769fc00ce1b33917b22efc01cf)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@bsky/sdk':
         specifier: 2.0.0
         version: 2.0.0(@atproto/lex@0.8.4)
@@ -11165,7 +11166,7 @@ snapshots:
       react-native: 0.88.1(patch_hash=2ac63b330357709ccad77adf7334d494c3a4c5769fc00ce1b33917b22efc01cf)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       tlds: 1.261.0
 
-  '@bsky.app/video-compressor@0.3.3(expo@58.0.23)(react-native@0.88.1(patch_hash=2ac63b330357709ccad77adf7334d494c3a4c5769fc00ce1b33917b22efc01cf)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
+  '@bsky.app/video-compressor@0.3.3(patch_hash=e3cef2ebe2871d3e6a633d4a36d34b8a8a2c02f5da381328ea3e574ea0aa08b2)(expo@58.0.23)(react-native@0.88.1(patch_hash=2ac63b330357709ccad77adf7334d494c3a4c5769fc00ce1b33917b22efc01cf)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
     dependencies:
       expo: 58.0.23(patch_hash=928cb4167c53b38ce825fa72af267d9faa046b83e189c8cbee672a7d45c2f089)(03983b554a12a17751b45fc1da4e39b2)
       mediabunny: 1.66.5

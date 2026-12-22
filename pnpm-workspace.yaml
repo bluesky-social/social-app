@@ -35,6 +35,7 @@ allowBuilds:
   'protobufjs': false
   'unrs-resolver': true
 patchedDependencies:
+  '@bsky.app/video-compressor@0.3.3': patches/@bsky.app__video-compressor@0.3.3.patch
   '@expo/cli@58.1.19': patches/@expo__cli@58.1.19.patch
   '@expo/metro-config@58.0.21': patches/@expo__metro-config@58.0.21.patch
   '@expo/ui@58.0.27': patches/@expo__ui@58.0.27.patch

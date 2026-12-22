@@ -1,0 +1,26 @@
+diff --git a/android/src/main/java/expo/modules/blueskyvideocompressor/VideoProber.kt b/android/src/main/java/expo/modules/blueskyvideocompressor/VideoProber.kt
+index aa99884dc6b47c4a3971fa9bb264950938132253..b48f10320ac5616e987301d94261437987a59269 100644
+--- a/android/src/main/java/expo/modules/blueskyvideocompressor/VideoProber.kt
++++ b/android/src/main/java/expo/modules/blueskyvideocompressor/VideoProber.kt
+@@ -19,14 +19,19 @@ object VideoProber {
+         retriever.setDataSource(uriString)
+       }
+ 
+-      val width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
++      val codedWidth = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+         ?.toIntOrNull() ?: 0
+-      val height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
++      val codedHeight = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+         ?.toIntOrNull() ?: 0
+       val durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+         ?.toLongOrNull() ?: 0L
+       val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+         ?.toIntOrNull() ?: 0
++      // MediaMetadataRetriever reports coded dimensions and rotation separately.
++      // Swap for 90/270 so width/height are display-oriented, matching iOS.
++      val isRotated = rotation % 180 != 0
++      val width = if (isRotated) codedHeight else codedWidth
++      val height = if (isRotated) codedWidth else codedHeight
+       val bitrate = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_BITRATE)
+         ?.toIntOrNull() ?: 0
+       val hasAudio = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO)
