@@ -95,17 +95,24 @@ describe('initialization reporting', () => {
     const onError = jest.fn<ComposerOnError>()
     const error: unknown = await draftToInitialState({
       draftId: 'draft',
-      draft: {posts: [draftPost({embedImages: [imageRef('missing-ref')]})]},
+      draft: {
+        posts: [
+          draftPost({
+            embedImages: [imageRef('image:one')],
+            embedVideos: [{localRef: {path: 'video:video/mp4:one.mp4'}}],
+          }),
+        ],
+      },
       loadedMedia: new Map(),
       onError,
     }).catch((value: unknown) => value)
     if (!(error instanceof ComposerAdapterError))
       throw new Error('expected adapter error')
-    expect(error.code).toBe('missing-local-media')
+    expect(error.code).toBe('conflicting-attachments')
     expect(onError).toHaveBeenCalledTimes(1)
     expect(onError.mock.calls[0][0]).toEqual({
       source: 'initialization',
-      code: 'missing-local-media',
+      code: 'conflicting-attachments',
       kind: 'validation',
       recovery: 'edit',
     })
@@ -984,17 +991,46 @@ describe('draftToInitialState', () => {
     store.destroy()
   })
 
-  test('surfaces missing media and unsupported content', async () => {
-    await expect(
-      draftToInitialState({
-        draftId: 'missing',
-        draft: {posts: [draftPost({embedImages: [imageRef('missing')]})]},
-        loadedMedia: new Map(),
-      }),
-    ).rejects.toMatchObject({
-      code: 'missing-local-media',
+  test('opens without media that did not load, like the existing composer', async () => {
+    const labels = {
+      $type: 'com.atproto.label.defs#selfLabels' as const,
+      values: [{val: 'nudity'}],
+    }
+    const initial = await draftToInitialState({
+      draftId: 'missing',
+      draft: {
+        posts: [
+          draftPost({
+            labels,
+            embedImages: [
+              imageRef('image:here', 'kept'),
+              imageRef('image:gone'),
+            ],
+          }),
+          draftPost({labels, embedImages: [imageRef('image:gone-too')]}),
+          draftPost({
+            embedVideos: [{localRef: {path: 'video:video/mp4:gone.mp4'}}],
+          }),
+        ],
+      },
+      loadedMedia: new Map([['image:here', 'file:///here.jpg']]),
     })
+    const [partial, emptied, video] = initial.posts ?? []
+    expect(partial.labels).toEqual(['nudity'])
+    expect(partial.attachments?.media).toEqual({
+      kind: 'images',
+      items: [
+        {uri: 'file:///here.jpg', altText: 'kept', localRefPath: 'image:here'},
+      ],
+    })
+    /* Nothing left to label, so the labels go too. */
+    expect(emptied.labels).toEqual([])
+    expect(emptied.attachments?.media).toBeUndefined()
+    expect(emptied.text).toBe('draft text')
+    expect(video.attachments?.media).toBeUndefined()
+  })
 
+  test('surfaces unsupported content', async () => {
     await expect(
       draftToInitialState({
         draftId: 'unsupported-gallery',

@@ -189,6 +189,10 @@ since its compressed output is a memory buffer. Restoring a video runs the
 normal upload flow, which compresses it again if it is 25 MB or more; skipping
 that needs a draft schema flag (APP-4450).
 
+Opening a draft leaves out media whose local file isn't on this device (saved
+on another device, or deleted since), as the existing composer does. A post
+left with no media also loses its self-labels.
+
 ## Open work
 
 - **Production UI:** not wired into the app's composer yet. Tag typeahead and

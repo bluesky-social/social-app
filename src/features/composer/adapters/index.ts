@@ -48,7 +48,6 @@ export type ComposerAdapterErrorCode =
   | 'conflicting-explicit-media'
   | 'conflicting-attachments'
   | 'oversized-images'
-  | 'missing-local-media'
   | 'unsupported-gallery-entry'
   | 'unsupported-record'
   | 'unsupported-labels'
@@ -270,12 +269,15 @@ function quoteUriToRecordInput({
 /**
  * Convert a loaded draft without mounting a store or dispatching edits.
  *
- * Structural problems (missing loaded media, conflicting or unsupported
- * content) reject here. Media metadata is not read: restored images and videos
- * pass through with their durable local ref, and the upload workers prepare
- * them, so a metadata failure surfaces as that item's upload failure rather
- * than blocking the whole draft, keeping its local ref. It returns a promise,
- * and rejects rather than throws, so callers can treat both adapters alike.
+ * Structural problems (conflicting or unsupported content) reject here. Media
+ * whose local file did not load (saved on another device, or deleted) is left
+ * out, as in the existing composer, and a post left with nothing to label
+ * loses its self-labels. Media metadata is not read: restored images and
+ * videos pass through with their durable local ref, and the upload workers
+ * prepare them, so a metadata failure surfaces as that item's upload failure
+ * rather than blocking the whole draft, keeping its local ref. It returns a
+ * promise, and rejects rather than throws, so callers can treat both adapters
+ * alike.
  *
  * Post order, text, and self-labels are kept; the draft's top-level `langs`
  * apply to every post, and `isDirty` starts false. Saved gate fields are used
@@ -357,6 +359,7 @@ function draftPostToInitialState({
   langs: readonly string[]
   loadedMedia: ReadonlyMap<string, string>
 }) {
+  /* Structural checks count every saved item, loaded or not. */
   const images = restoreImages({post, loadedMedia})
   const videos = post.embedVideos ?? []
   if (videos.length > 1) {
@@ -438,7 +441,7 @@ function draftPostToInitialState({
   const video = videos[0]
     ? restoreVideo({video: videos[0], loadedMedia})
     : undefined
-  if (images.length > 0 && video) {
+  if (images.length > 0 && videos.length > 0) {
     throw new ComposerAdapterError(
       'conflicting-attachments',
       'Draft contains both images and video',
@@ -453,26 +456,36 @@ function draftPostToInitialState({
       'Draft contains images and another media attachment',
     )
   }
-  if (video && (gifs.length > 0 || externalMediaInputs.length > 0)) {
+  if (
+    videos.length > 0 &&
+    (gifs.length > 0 || externalMediaInputs.length > 0)
+  ) {
     throw new ComposerAdapterError(
       'conflicting-attachments',
       'Draft contains video and another media attachment',
     )
   }
 
+  /*
+   * Media saved on another device, or deleted since, is left out, as in the
+   * existing composer. Labels go with it once nothing is left to label, as
+   * when the media slot is emptied by hand.
+   */
+  const loadedImages = images.filter(image => image !== undefined)
   let media: MediaAttachmentInput | undefined
-  if (images.length > 0) {
-    media = {kind: 'images', items: images}
+  if (loadedImages.length > 0) {
+    media = {kind: 'images', items: loadedImages}
   } else if (video) {
     media = {kind: 'video', item: video}
   } else {
     media = gifs[0] ?? externalMediaInputs[0]
   }
+  const lostAllMedia = !media && (images.length > 0 || videos.length > 0)
 
   return {
     text: post.text,
     langs: [...langs],
-    labels: draftLabels({post}),
+    labels: lostAllMedia ? [] : draftLabels({post}),
     topic: post.topic?.value,
     attachments: {record: normalizedRecord, media},
     /* With both slots already filled nothing could land. */
@@ -487,7 +500,7 @@ function restoreImages({
 }: {
   post: app.bsky.draft.defs.DraftPost
   loadedMedia: ReadonlyMap<string, string>
-}): PostMediaImageInput[] {
+}): (PostMediaImageInput | undefined)[] {
   const entries = [...(post.embedImages ?? [])]
   if (post.embedGallery) {
     for (const item of post.embedGallery.items) {
@@ -501,18 +514,23 @@ function restoreImages({
     }
   }
 
-  /* The image worker reads dimensions; drafts do not store them. */
-  return entries.map(image => ({
-    uri: requireLoadedMedia({loadedMedia, path: image.localRef.path}),
-    altText: image.alt,
-    localRefPath: image.localRef.path,
-  }))
+  /*
+   * The image worker reads dimensions; drafts do not store them. An image
+   * whose file did not load is undefined.
+   */
+  return entries.map(image => {
+    const uri = loadedMedia.get(image.localRef.path)
+    return uri
+      ? {uri, altText: image.alt, localRefPath: image.localRef.path}
+      : undefined
+  })
 }
 
 /**
  * The MIME type comes from the local ref (the only type a draft records); the
  * video worker resolves dimensions, duration, and size. An `image/gif` ref
- * keeps an animated GIF file on the GIF-safe preparation path.
+ * keeps an animated GIF file on the GIF-safe preparation path. Undefined when
+ * the file did not load.
  */
 function restoreVideo({
   video,
@@ -520,9 +538,11 @@ function restoreVideo({
 }: {
   video: app.bsky.draft.defs.DraftEmbedVideo
   loadedMedia: ReadonlyMap<string, string>
-}): PostMediaVideoInput {
+}): PostMediaVideoInput | undefined {
+  const uri = loadedMedia.get(video.localRef.path)
+  if (!uri) return undefined
   return {
-    uri: requireLoadedMedia({loadedMedia, path: video.localRef.path}),
+    uri,
     mimeType: parseVideoMimeType({localRefPath: video.localRef.path}),
     altText: video.alt,
     localRefPath: video.localRef.path,
@@ -763,23 +783,6 @@ function draftLabels({post}: {post: app.bsky.draft.defs.DraftPost}): string[] {
     }
     return (value as {val: string}).val
   })
-}
-
-function requireLoadedMedia({
-  loadedMedia,
-  path,
-}: {
-  loadedMedia: ReadonlyMap<string, string>
-  path: string
-}) {
-  const uri = loadedMedia.get(path)
-  if (!uri) {
-    throw new ComposerAdapterError(
-      'missing-local-media',
-      'Draft references media that is not loaded',
-    )
-  }
-  return uri
 }
 
 function parseVideoMimeType({localRefPath}: {localRefPath: string}): string {
