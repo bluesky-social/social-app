@@ -14,6 +14,7 @@ import {
   type ThreadPost,
   type ThreadState,
 } from '#/features/composer/store/types'
+import {knownVideoMimeType} from '#/features/composer/store/uploads/prepareMediaSource'
 import {type app} from '#/lexicons'
 
 /** The draft schema's post limit. */
@@ -225,7 +226,13 @@ function serializeVideo({
   createId: () => string
 }): app.bsky.draft.defs.DraftEmbedVideo {
   const sourceUri = file?.uri ?? item.uri
-  const mimeType = file?.mimeType ?? item.mimeType ?? 'video/mp4'
+  /*
+   * Restore routes by the MIME type in the path, so infer it from the source
+   * when preparation hasn't recorded one yet: an animated GIF saved as MP4
+   * would restore into the video probe instead of the GIF-safe path.
+   */
+  const mimeType =
+    file?.mimeType ?? knownVideoMimeType({media: item}) ?? 'video/mp4'
   return {
     $type: 'app.bsky.draft.defs#draftEmbedVideo',
     localRef: storeMedia({

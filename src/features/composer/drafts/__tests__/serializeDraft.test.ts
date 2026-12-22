@@ -224,6 +224,12 @@ describe('serializeDraft', () => {
             },
           },
         },
+        /* Saved before preparation recorded a MIME type. */
+        {
+          attachments: {
+            media: {kind: 'video', item: {uri: 'file:///picked.gif'}},
+          },
+        },
       ],
     })
     if (!result.ok) throw new Error(result.error.code)
@@ -231,6 +237,10 @@ describe('serializeDraft', () => {
       {
         localRefPath: 'video:video/quicktime:new-1.mov',
         sourceUri: 'file:///source.mov',
+      },
+      {
+        localRefPath: 'video:image/gif:new-2.gif',
+        sourceUri: 'file:///picked.gif',
       },
     ])
   })

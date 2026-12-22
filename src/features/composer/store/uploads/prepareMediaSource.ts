@@ -110,11 +110,7 @@ export async function prepareVideoSource({
   let file = media.file
     ? toFile({blob: media.file, type: media.mimeType})
     : undefined
-  let mimeType =
-    media.mimeType ||
-    file?.type ||
-    dataUriMimeType({uri: media.uri}) ||
-    extensionMimeType({uri: media.uri})
+  let mimeType = knownVideoMimeType({media})
   let dimensions = validDimensions(media)
     ? {width: media.width, height: media.height}
     : undefined
@@ -205,6 +201,24 @@ async function fetchSourceBlob({uri}: {uri: string}): Promise<Blob> {
 function dataUriMimeType({uri}: {uri: string}) {
   if (!uri.startsWith('data:')) return undefined
   return extractDataUriMime(uri) || undefined
+}
+
+/**
+ * A video's MIME type when it is known without reading the source: its
+ * declared type, its web File's type, a data URI's type, or the URI's file
+ * extension. An `image/gif` result keeps an animated GIF off the video probe.
+ */
+export function knownVideoMimeType({
+  media,
+}: {
+  media: Pick<PostMediaVideo, 'mimeType' | 'file' | 'uri'>
+}): string | undefined {
+  return (
+    media.mimeType ||
+    media.file?.type ||
+    dataUriMimeType({uri: media.uri}) ||
+    extensionMimeType({uri: media.uri})
+  )
 }
 
 /** The video extensions the upload path already recognizes, including GIF. */
