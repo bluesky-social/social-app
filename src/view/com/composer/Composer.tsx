@@ -1879,7 +1879,8 @@ let ComposerPost = memo(function ComposerPost({
         <TextInput
           ref={mergeRefs([inputRef, textInputRef])}
           header={
-            topicsEnabled && (
+            topicsEnabled &&
+            !isReply && (
               <TopicButton
                 did={currentDid}
                 value={post.topic?.value}
