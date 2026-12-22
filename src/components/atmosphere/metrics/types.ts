@@ -81,9 +81,10 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
    */
   postUri?: string
   /**
-   * Post embeds only: the feed the post was shown in, e.g. `following` or
-   * `feedgen|at://...`, as on `post:photoEmbed:*`. Unset outside feeds, such
-   * as thread replies and notifications, and for cards in quoted posts.
+   * Post embeds only: the custom feed (including Discover) the post was
+   * shown in, e.g. `feedgen|at://...`, as on `post:photoEmbed:open`. Unset
+   * everywhere else, including Following, profiles, threads (except an
+   * anchor opened from a custom feed), notifications and quoted posts.
    */
   feedDescriptor?: string
   /**
