@@ -9,6 +9,7 @@ import {EventEmitter} from 'eventemitter3'
 import {nanoid} from 'nanoid/non-secure'
 
 import {networkRetry} from '#/lib/async/retry'
+import {EMOJI_REACTION_LIMIT} from '#/lib/constants'
 import {
   isErrorMaybeAppPasswordPermissions,
   isNetworkError,
@@ -97,6 +98,12 @@ function toDeletedMessageView(
   }
 }
 
+type PendingReaction = {
+  emoji: string
+  reaction: chat.bsky.convo.defs.ReactionView | undefined
+  request: Promise<void>
+}
+
 export class Convo {
   private id: string
 
@@ -133,6 +140,7 @@ export class Convo {
       optimisticReplyTo?: $Typed<chat.bsky.convo.defs.MessageView>
     }
   > = new Map()
+  private pendingReactions = new Map<string, PendingReaction[]>()
   private deletedMessages: Set<string> = new Set()
   private relatedProfiles: Map<string, chat.bsky.actor.defs.ProfileViewBasic> =
     new Map()
@@ -590,6 +598,7 @@ export class Convo {
     this.pastMessages = new Map()
     this.newMessages = new Map()
     this.pendingMessages = new Map()
+    this.pendingReactions = new Map()
     this.isProcessingPendingMessages = false
     this.deletedMessages = new Set()
     this.relatedProfiles = new Map()
@@ -1529,7 +1538,7 @@ export class Convo {
         items.unshift({
           type: 'message',
           key: m.id,
-          message: this.tombstoneDeletedReplyTo(m),
+          message: this.tombstoneDeletedReplyTo(this.withPendingReactions(m)),
         })
       } else if (bsky.isType(chat.bsky.convo.defs.deletedMessageView, m)) {
         items.unshift({
@@ -1562,7 +1571,7 @@ export class Convo {
         items.push({
           type: 'message',
           key: m.id,
-          message: this.tombstoneDeletedReplyTo(m),
+          message: this.tombstoneDeletedReplyTo(this.withPendingReactions(m)),
         })
       } else if (bsky.isType(chat.bsky.convo.defs.deletedMessageView, m)) {
         items.push({
@@ -1629,136 +1638,131 @@ export class Convo {
     })
   }
 
-  private applyOptimisticReaction(
-    messages: Convo['pastMessages'],
-    previous: chat.bsky.convo.defs.MessageView,
-    reactions: chat.bsky.convo.defs.MessageView['reactions'],
-  ) {
-    const optimistic = {...previous, reactions}
-    messages.set(previous.id, optimistic)
-    this.commit()
-
-    return () => {
-      // A history page or log may have replaced or moved this message.
-      const currentMessages = this.pastMessages.has(previous.id)
-        ? this.pastMessages
-        : this.newMessages
-      if (currentMessages.get(previous.id) !== optimistic) return
-
-      currentMessages.set(previous.id, previous)
-      this.commit()
-    }
-  }
-
-  /**
-   * Add an emoji reaction to a message
-   *
-   * @param messageId - the id of the message to add the reaction to
-   * @param emoji - must be one grapheme
-   */
-  async addReaction(messageId: string, emoji: string) {
-    const optimisticReaction: chat.bsky.convo.defs.ReactionView = {
-      value: emoji,
-      sender: {did: this.senderUserDid},
-      createdAt: toDatetimeString(new Date()),
-    }
-    let restore: null | (() => void) = null
-    if (this.pastMessages.has(messageId)) {
-      const prevMessage = this.pastMessages.get(messageId)
-      if (
-        bsky.isType(chat.bsky.convo.defs.messageView, prevMessage) &&
-        // skip optimistic update if reaction already exists
-        !prevMessage.reactions?.find(
-          reaction =>
-            reaction.sender.did === this.senderUserDid &&
-            reaction.value === emoji,
-        )
-      ) {
-        if (prevMessage.reactions) {
-          if (
-            prevMessage.reactions.filter(
-              reaction => reaction.sender.did === this.senderUserDid,
-            ).length >= 5
-          ) {
-            throw new Error('Maximum reactions reached')
-          }
-        }
-        restore = this.applyOptimisticReaction(this.pastMessages, prevMessage, [
-          ...(prevMessage.reactions ?? []),
-          optimisticReaction,
-        ])
-      }
-    } else if (this.newMessages.has(messageId)) {
-      const prevMessage = this.newMessages.get(messageId)
-      if (
-        bsky.isType(chat.bsky.convo.defs.messageView, prevMessage) &&
-        !prevMessage.reactions?.find(reaction => reaction.value === emoji)
-      ) {
-        if (prevMessage.reactions && prevMessage.reactions.length >= 5)
-          throw new Error('Maximum reactions reached')
-        restore = this.applyOptimisticReaction(this.newMessages, prevMessage, [
-          ...(prevMessage.reactions ?? []),
-          optimisticReaction,
-        ])
-      }
-    }
-
-    try {
-      logger.debug(`Adding reaction ${emoji} to message ${messageId}`)
-      const data = await this.chatClient.call(chat.bsky.convo.addReaction, {
-        messageId,
-        value: emoji,
-        convoId: this.convoId,
-      })
-      if (bsky.isType(chat.bsky.convo.defs.messageView, data.message)) {
-        if (this.pastMessages.has(messageId)) {
-          this.pastMessages.set(messageId, data.message)
-          this.commit()
-        } else if (this.newMessages.has(messageId)) {
-          this.newMessages.set(messageId, data.message)
-          this.commit()
-        }
-      }
-    } catch (error) {
-      if (restore) restore()
-      throw error
-    }
-  }
-
-  /*
-   * Remove a reaction from a message.
-   *
-   * @param messageId - The ID of the message to remove the reaction from.
-   * @param emoji - The emoji to remove.
-   */
-  async removeReaction(messageId: string, emoji: string) {
-    const messages = this.pastMessages.has(messageId)
+  private messageMap(messageId: string) {
+    return this.pastMessages.has(messageId)
       ? this.pastMessages
       : this.newMessages
-    const previous = messages.get(messageId)
-    let restore: undefined | (() => void)
-    if (bsky.isType(chat.bsky.convo.defs.messageView, previous)) {
-      restore = this.applyOptimisticReaction(
-        messages,
-        previous,
-        previous.reactions?.filter(
-          reaction =>
-            reaction.value !== emoji ||
-            reaction.sender.did !== this.senderUserDid,
-        ),
-      )
+  }
+
+  private ownReaction(
+    message: chat.bsky.convo.defs.MessageView,
+    emoji: string,
+  ) {
+    return message.reactions?.find(
+      reaction =>
+        reaction.sender.did === this.senderUserDid && reaction.value === emoji,
+    )
+  }
+
+  private withReaction(
+    message: chat.bsky.convo.defs.MessageView,
+    emoji: string,
+    reaction: chat.bsky.convo.defs.ReactionView | undefined,
+  ) {
+    const current = this.ownReaction(message, emoji)
+    if (current === reaction) return message
+
+    const others = message.reactions?.filter(item => item !== current) ?? []
+    return {...message, reactions: reaction ? [...others, reaction] : others}
+  }
+
+  private withPendingReactions(message: chat.bsky.convo.defs.MessageView) {
+    for (const {emoji, reaction} of this.pendingReactions.get(message.id) ??
+      []) {
+      message = this.withReaction(message, emoji, reaction)
+    }
+    return message
+  }
+
+  async addReaction(messageId: string, emoji: string) {
+    const message = this.messageMap(messageId).get(messageId)
+    const visible = bsky.isType(chat.bsky.convo.defs.messageView, message)
+      ? this.withPendingReactions(message)
+      : undefined
+    const existing = visible && this.ownReaction(visible, emoji)
+    if (
+      !existing &&
+      (visible?.reactions?.filter(
+        reaction => reaction.sender.did === this.senderUserDid,
+      ).length ?? 0) >= EMOJI_REACTION_LIMIT
+    ) {
+      throw new Error('Maximum reactions reached')
     }
 
-    try {
-      logger.debug(`Removing reaction ${emoji} from message ${messageId}`)
-      await this.chatClient.call(chat.bsky.convo.removeReaction, {
-        messageId,
+    await this.updateReaction(
+      messageId,
+      emoji,
+      existing ?? {
         value: emoji,
-        convoId: this.convoId,
-      })
-    } catch (error) {
-      if (restore) restore()
-      throw error
+        sender: {did: this.senderUserDid},
+        createdAt: toDatetimeString(new Date()),
+      },
+    )
+  }
+
+  async removeReaction(messageId: string, emoji: string) {
+    await this.updateReaction(messageId, emoji, undefined)
+  }
+
+  private async updateReaction(
+    messageId: string,
+    emoji: string,
+    reaction: chat.bsky.convo.defs.ReactionView | undefined,
+  ) {
+    const queues = this.pendingReactions
+    const pending = queues.get(messageId) ?? []
+    queues.set(messageId, pending)
+
+    // Order changes to the same emoji. Independent emojis can settle in either order.
+    const previous = pending.findLast(update => update.emoji === emoji)?.request
+    const send = async () => {
+      if (this.pendingReactions !== queues) return
+
+      const before = this.messageMap(messageId).get(messageId)
+      const previousReaction = bsky.isType(
+        chat.bsky.convo.defs.messageView,
+        before,
+      )
+        ? this.ownReaction(before, emoji)
+        : undefined
+      const params = {messageId, value: emoji, convoId: this.convoId}
+      const data = reaction
+        ? await this.chatClient.call(chat.bsky.convo.addReaction, params)
+        : await this.chatClient.call(chat.bsky.convo.removeReaction, params)
+
+      if (this.pendingReactions !== queues) return
+
+      // Keep newer log updates and merge only the reaction this request changed.
+      const messages = this.messageMap(messageId)
+      const current = messages.get(messageId)
+      if (
+        bsky.isType(chat.bsky.convo.defs.messageView, current) &&
+        this.ownReaction(current, emoji)?.createdAt ===
+          previousReaction?.createdAt
+      ) {
+        messages.set(
+          messageId,
+          this.withReaction(
+            current,
+            emoji,
+            this.ownReaction(data.message, emoji),
+          ),
+        )
+      }
+    }
+    const request = previous
+      ? previous.then(send, send)
+      : Promise.resolve().then(send)
+    const update = {emoji, reaction, request}
+    pending.push(update)
+    this.commit()
+
+    try {
+      await request
+    } finally {
+      pending.splice(pending.indexOf(update), 1)
+      if (pending.length === 0) queues.delete(messageId)
+      if (queues === this.pendingReactions) this.commit()
     }
   }
 

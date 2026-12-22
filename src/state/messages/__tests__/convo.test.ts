@@ -113,7 +113,11 @@ function createFakeChatService({latest}: {latest: number}) {
     sendMessageError: undefined as Error | undefined,
     sendResponse: undefined as
       Promise<chat.bsky.convo.defs.MessageView> | undefined,
-    reactionResponse: undefined as Promise<never> | undefined,
+    reactionResponse: undefined as
+      | ((
+          emoji: string,
+        ) => Promise<{message: chat.bsky.convo.defs.MessageView}>)
+      | undefined,
     batchResponse: undefined as
       | Promise<{
           items: chat.bsky.convo.defs.MessageView[]
@@ -123,7 +127,10 @@ function createFakeChatService({latest}: {latest: number}) {
   const heldPages: (() => void)[] = []
 
   const call = jest.fn(
-    async (method: unknown, params: {cursor?: string; limit?: number}) => {
+    async (
+      method: unknown,
+      params: {cursor?: string; limit?: number; value?: string},
+    ) => {
       if (method === chat.bsky.convo.getConvo) return {convo: convoView}
       if (method === chat.bsky.convo.getConvoMembers) {
         return {members: convoView.members}
@@ -150,9 +157,10 @@ function createFakeChatService({latest}: {latest: number}) {
       if (
         (method === chat.bsky.convo.addReaction ||
           method === chat.bsky.convo.removeReaction) &&
-        state.reactionResponse
+        state.reactionResponse &&
+        params.value !== undefined
       ) {
-        return state.reactionResponse
+        return state.reactionResponse(params.value)
       }
       throw new Error('unexpected method')
     },
@@ -467,7 +475,7 @@ describe(`#/state/messages/convo`, () => {
       events.emit({type: 'logs', logs: [log('logCreateMessage', 10, msg)]})
 
       const response = deferred<never>()
-      service.state.reactionResponse = response.promise
+      service.state.reactionResponse = () => response.promise
       const request = (
         mode === 'add'
           ? convo.addReaction(msg.id, '👍')
@@ -488,7 +496,7 @@ describe(`#/state/messages/convo`, () => {
       events.emit({type: 'logs', logs: [log('logCreateMessage', 10, msg)]})
 
       const response = deferred<never>()
-      service.state.reactionResponse = response.promise
+      service.state.reactionResponse = () => response.promise
       const request = (
         mode === 'add'
           ? convo.addReaction(msg.id, '👍')
@@ -508,6 +516,82 @@ describe(`#/state/messages/convo`, () => {
       await expect(request).resolves.toBe(failure)
       expect(findMessage(convo, msg.id)?.reactions).toEqual(confirmed.reactions)
     })
+  })
+
+  it.each(['failure first', 'success first'] as const)(
+    `restores only the failed removal when two reactions overlap (%s)`,
+    async order => {
+      const {convo, events, service} = await createConvo()
+      const msg = message(10)
+      const first: chat.bsky.convo.defs.ReactionView = {
+        value: '👍',
+        sender: {did: SELF},
+        createdAt: msg.sentAt,
+      }
+      const second = {...first, value: '🎉'}
+      events.emit({
+        type: 'logs',
+        logs: [
+          log('logCreateMessage', 10, {...msg, reactions: [first, second]}),
+        ],
+      })
+
+      const failed = deferred<never>()
+      const succeeded = deferred<{message: chat.bsky.convo.defs.MessageView}>()
+      service.state.reactionResponse = emoji =>
+        emoji === first.value ? failed.promise : succeeded.promise
+
+      const firstRemoval = convo
+        .removeReaction(msg.id, first.value)
+        .catch(error => error)
+      const secondRemoval = convo.removeReaction(msg.id, second.value)
+      expect(findMessage(convo, msg.id)?.reactions).toEqual([])
+      const failure = new Error('first removal failed')
+
+      if (order === 'failure first') {
+        failed.reject(failure)
+        expect(await firstRemoval).toBe(failure)
+        expect(findMessage(convo, msg.id)?.reactions).toEqual([first])
+        succeeded.resolve({message: {...msg, reactions: [first]}})
+        await secondRemoval
+      } else {
+        succeeded.resolve({message: {...msg, reactions: [first]}})
+        await secondRemoval
+        expect(findMessage(convo, msg.id)?.reactions).toEqual([])
+        failed.reject(failure)
+        expect(await firstRemoval).toBe(failure)
+      }
+      expect(findMessage(convo, msg.id)?.reactions).toEqual([first])
+    },
+  )
+
+  it(`sends changes to the same reaction in tap order`, async () => {
+    const {convo, service} = await createConvo()
+    const msg = message(10)
+    const adding = deferred<{message: chat.bsky.convo.defs.MessageView}>()
+    const removing = deferred<{message: chat.bsky.convo.defs.MessageView}>()
+    const response =
+      jest.fn<
+        (emoji: string) => Promise<{message: chat.bsky.convo.defs.MessageView}>
+      >()
+    response
+      .mockReturnValueOnce(adding.promise)
+      .mockReturnValueOnce(removing.promise)
+    service.state.reactionResponse = response
+
+    const add = convo.addReaction(msg.id, '👍')
+    const remove = convo.removeReaction(msg.id, '👍')
+    await flush()
+    expect(response).toHaveBeenCalledTimes(1)
+    expect(findMessage(convo, msg.id)?.reactions ?? []).toEqual([])
+
+    adding.resolve({message: reacted(msg)})
+    await add
+    await flush()
+    expect(response).toHaveBeenCalledTimes(2)
+    removing.resolve({message: msg})
+    await remove
+    expect(findMessage(convo, msg.id)?.reactions ?? []).toEqual([])
   })
 
   describe(`log handling`, () => {
