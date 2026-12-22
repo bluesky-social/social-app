@@ -35,13 +35,23 @@ Coverage values:
   stale record fetch guard (Slow 3G), and publishing to a test account: a
   published post and an uncertain (offline) write both lock publishing until
   Reset, and a plan captured while a short link was still resolving published
-  without it. Published single, thread + threadgate + image, and quote + video
-  - caption sets, then deleted them.
+  without it. Published single, thread + threadgate + image, and
+  quote + video + caption sets, then deleted them. The drafts pass saved and
+  reopened a four-post thread (languages, topic, gates, link card, quote, GIF),
+  images with alt text and a self label, a captioned video, and a video saved
+  mid-upload, matching the planned records; it also checked the reply and
+  1,000-grapheme rejections, opening drafts whose media is on another device
+  (without that media), and restored quotes of a post with quoting disabled
+  and of a blocked author.
 - `manual Android`: a physical device pass (Android 15) repeating the latest
   iOS flows: short links (empty slot and yielding to a quote), quote and reply
   scenarios, images with alt text and the alt-text preflight, video with a
   caption, GIFs, text + link, multi-post with a threadgate, and mention, plus
-  publishing a GIF post to a test account.
+  publishing a GIF post to a test account. The drafts pass saved a compressed
+  video and an image, updated the draft in place without recopying media,
+  restored a thread saved on web, opened a draft with web-only media without
+  it, saved a video mid-compression as its original, and deleted drafts with
+  their files.
 - `none`: not covered. Manual coverage is by area, not per control.
 
 ## Sessions and scenarios
@@ -51,15 +61,15 @@ Coverage values:
 | Session creation, reset, account change, unmount, stale scenario builds | `useTesterSession.ts`                        | `-reset`                                                                                                | unit, manual iOS, manual web                                 |
 | Scenarios: empty, text + link, multi-post, mention, draft fixture       | `scenarios.ts`, `SessionControls.tsx`        | `-scenario-empty`, `-scenario-text`, `-scenario-thread`, `-scenario-mention`, `-scenario-draft-fixture` | unit (draft fixture), manual iOS, manual web, manual Android |
 | Scenario: reply / quote from a real fetched post                        | `SessionControls.tsx`, `scenarios.ts`        | `-scenario-reply-quote`, `-post-url-input`, `-post-url-reply`, `-post-url-quote`                        | unit, manual iOS, manual web, manual Android                 |
-| Scenario: initial media from the picker                                 | `SessionControls.tsx`, `scenarios.ts`        | `-scenario-media-picker`                                                                                | unit                                                         |
-| Scenario build failure message (typed, static)                          | `useTesterSession.ts`, `SessionControls.tsx` | `-scenario-error`                                                                                       | unit, manual iOS                                             |
+| Scenario: initial media from the picker                                 | `SessionControls.tsx`, `scenarios.ts`        | `-scenario-media-picker`                                                                                | unit, manual web, manual Android                             |
+| Scenario build failure message (typed, static)                          | `useTesterSession.ts`, `SessionControls.tsx` | `-scenario-error`                                                                                       | unit, manual iOS, manual web, manual Android                 |
 
 ## Drafts
 
-| Control / feature                                                       | File                                                   | Test IDs                                                       | Coverage |
-| ----------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------- | -------- |
-| Save the session as a new draft or update the open one; status line     | `DraftControls.tsx`, `createDraftSaver.ts`             | `-drafts-save`, `-drafts-status`                               | unit     |
-| List, open, and delete the account's drafts (except the open one)     | `DraftControls.tsx`, `useTesterSession.ts`             | `-draft-{id}-open`, `-draft-{id}-delete`                       | none     |
+| Control / feature                                                   | File                                       | Test IDs                                 | Coverage                         |
+| ------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------- | -------------------------------- |
+| Save the session as a new draft or update the open one; status line | `DraftControls.tsx`, `createDraftSaver.ts` | `-drafts-save`, `-drafts-status`         | unit, manual web, manual Android |
+| List, open, and delete the account's drafts (except the open one)   | `DraftControls.tsx`, `useTesterSession.ts` | `-draft-{id}-open`, `-draft-{id}-delete` | manual web, manual Android       |
 
 ## Editing
 
