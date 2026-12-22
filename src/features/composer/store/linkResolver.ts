@@ -5,25 +5,27 @@
  * nothing about posts, slots, or store state, only keyed requests. That keeps
  * it movable to `#/lib` if another surface needs the same behavior.
  *
- * Failures are classified once: `embedding-disabled` and
- * `quote-author-blocked` are permanent, and anything else is a retryable
- * `unknown`. That includes an `AbortError` from a transport timeout, since
+ * Failures are classified once: `embedding-disabled`,
+ * `quote-author-blocked`, and `post-not-found` are permanent, and anything
+ * else is a retryable `unknown`. That includes an `AbortError` from a transport timeout, since
  * the resolver's own cancellations never surface as results.
  */
 import {
   EmbeddingDisabledError,
   type LinkResolvers,
+  PostNotFoundError,
   type ResolvedLink,
   resolveLink,
 } from '#/lib/api/resolve'
 import {type app} from '#/lexicons'
 
 /**
- * Embedding-disabled and quote-author-blocked are permanent; unknown failures
- * can be retried.
+ * Embedding-disabled, quote-author-blocked, and post-not-found are permanent;
+ * unknown failures can be retried. The appview omits posts hidden by a block,
+ * so a quote of a blocked author usually fails as post-not-found.
  */
 export type LinkResolutionErrorCode =
-  'embedding-disabled' | 'quote-author-blocked' | 'unknown'
+  'embedding-disabled' | 'quote-author-blocked' | 'post-not-found' | 'unknown'
 
 export type LinkResolution =
   | {ok: true; link: ResolvedLink}
@@ -32,8 +34,8 @@ export type LinkResolution =
       code: LinkResolutionErrorCode
       /**
        * Whether the failure is worth retrying. Embedding-disabled (the author
-       * has forbidden quoting) and quote-author-blocked are permanent; anything
-       * else is a transient or unknown failure.
+       * has forbidden quoting), quote-author-blocked, and post-not-found are
+       * permanent; anything else is a transient or unknown failure.
        */
       retryable: boolean
       /** The raw thrown value; untrusted, so keep it out of displayed state. */
@@ -103,6 +105,9 @@ function classifyResolvedLink({link}: {link: ResolvedLink}): LinkResolution {
 function classifyFailure({cause}: {cause: unknown}): LinkResolution {
   if (cause instanceof EmbeddingDisabledError) {
     return {ok: false, code: 'embedding-disabled', retryable: false, cause}
+  }
+  if (cause instanceof PostNotFoundError) {
+    return {ok: false, code: 'post-not-found', retryable: false, cause}
   }
   return {ok: false, code: 'unknown', retryable: true, cause}
 }

@@ -12,5 +12,11 @@ export class EmbeddingDisabledError extends Error {
   }
 }
 
+export class PostNotFoundError extends Error {
+  constructor() {
+    super('getPost: post not found')
+  }
+}
+
 export const resolveLink = jest.fn()
 export const resolveGif = jest.fn()

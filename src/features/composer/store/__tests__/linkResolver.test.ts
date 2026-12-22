@@ -5,6 +5,7 @@ jest.mock('#/lib/api/resolve')
 import {
   EmbeddingDisabledError,
   type LinkResolvers,
+  PostNotFoundError,
   type ResolvedLink,
   type resolveLink,
 } from '#/lib/api/resolve'
@@ -68,6 +69,19 @@ describe('createLinkResolver', () => {
     expect(await result).toEqual({
       ok: false,
       code: 'embedding-disabled',
+      retryable: false,
+      cause,
+    })
+  })
+
+  test('a post the appview omits, as it does for blocks, is a permanent failure', async () => {
+    const {attempts, resolver} = setup()
+    const result = resolver.resolve({key: 'a', uri: 'x'}).result
+    const cause = new PostNotFoundError()
+    attempts[0].reject(cause)
+    expect(await result).toEqual({
+      ok: false,
+      code: 'post-not-found',
       retryable: false,
       cause,
     })

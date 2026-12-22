@@ -108,8 +108,9 @@ export type DraftToInitialStateInput = AdapterOptions & {
  * The quote comes from `quote` (an already-resolved view, never refetched),
  * then `quoteUri` (resolved by the store), then a post URL detected in the
  * text. A quote that cannot be resolved stays in the record slot as a failed
- * attachment; it is not dropped with a toast as in the legacy composer, and a
- * quote of a blocked author fails as `quote-author-blocked`.
+ * attachment; it is not dropped with a toast as in the legacy composer. A
+ * quote of a blocked author fails as `quote-author-blocked`, or as
+ * `post-not-found` when the appview hides the post.
  *
  * The reply parent becomes a moderation-free preview; no thread root is
  * fabricated and no reply is inferred from a quote. Gate defaults come from

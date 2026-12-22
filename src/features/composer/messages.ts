@@ -79,6 +79,9 @@ export function getLinkFailureMessage({
     case 'quote-author-blocked':
       /* Same copy as the legacy composer, so it reuses its translations. */
       return i18n._(msg`Cannot interact with a blocked user`)
+    case 'post-not-found':
+      /* Shared with the thread screen, so it reuses its translations. */
+      return i18n._(msg`Post not found`)
     case 'unknown':
       return i18n._(msg`The link could not be resolved. Please try again.`)
     default:
