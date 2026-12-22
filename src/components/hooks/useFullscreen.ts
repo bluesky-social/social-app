@@ -38,7 +38,7 @@ function requestFullscreen(element: HTMLElement) {
   if (holdingFullscreenLayout) return
 
   // The browser can move the document's scroll position before React has
-  // rendered the fullscreen state. Keep the row and player mounted from
+  // rendered the fullscreen state. Suspend the player observers from
   // before the request until the scroll position has been restored on exit.
   const scrollY = window.scrollY
   const page = window.location.href
