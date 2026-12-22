@@ -7,6 +7,7 @@
     "./src/logger/sentry/setup/*",
     "./src/platform/polyfills*",
     "./src/platform/markBundleStartTime.ts",
+    "./src/lib/moderation/label-definitions.ts",
     "./index.ts",
     "./index.web.ts"
   ],
