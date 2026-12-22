@@ -48,9 +48,8 @@ export function getDefinition(
   }
 
   // check global definitions
-  const globalDef = LABELS[label.val as keyof typeof LABELS]
-  if (globalDef) {
-    return globalDef
+  if (Object.hasOwn(LABELS, label.val)) {
+    return LABELS[label.val as keyof typeof LABELS]
   }
 
   // fallback to a noop definition
