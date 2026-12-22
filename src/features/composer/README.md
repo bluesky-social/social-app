@@ -174,13 +174,13 @@ keeps the attempted plan in memory only.
   but an upload reading the file at that moment would fail. Production wiring
   must account for both purges.
 - **Unmeasured memory risks:** image compression is capped at two at a time
-  but has no timeout (a timeout would free the slot while native work
-  continues), and video compression has no concurrency cap. Check a thread with
-  3–4 videos on Android and web before changing either. On web, a video left in
-  a retryable failed state also keeps its compressed output (a full
-  `ArrayBuffer`) until it is retried, removed, or the session ends, with no
-  byte budget across posts. If that matters, budget idle web entries or skip
-  idle retention on web; retry then recompresses.
+  and video compression at one, across posts and stores, but neither has a
+  timeout (a timeout would free the slot while native work continues). Check a
+  thread with 3–4 videos on low-end Android before changing either. On web, a
+  video left in a retryable failed state also keeps its compressed output (a
+  full `ArrayBuffer`) until it is retried, removed, or the session ends, with
+  no byte budget across posts. If that matters, budget idle web entries or
+  skip idle retention on web; retry then recompresses.
 - **Web media sources:** the caller owns the URIs it hands the store. Picker
   `blob:` URLs are never revoked today (the legacy composer doesn't either),
   and workers read them lazily, so production wiring must revoke each one only

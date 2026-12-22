@@ -33,11 +33,18 @@ import {
  * still running. It matches the shared compressImage limit, which caps
  * compressions app-wide; this one also covers the dimension read and drops
  * queued work when an attempt is cancelled, which the shared limit cannot.
- * Video compression does not use it.
  */
 const limitImageCompression = createConcurrencyLimit({
   max: MAX_CONCURRENT_COMPRESSIONS,
 })
+
+/*
+ * One video compression at a time, across posts and stores. Each one holds
+ * a hardware encoder and large buffers, and several at once is the same
+ * memory risk that capped image compression (APP-3190). Videos wait in
+ * order; the existing composer has no such cap.
+ */
+const limitVideoCompression = createConcurrencyLimit({max: 1})
 
 /*
  * Production implementations the upload service hands the upload workers.
@@ -63,6 +70,7 @@ export const videoUploadDependencies: VideoUploadDependencies = {
   copyVideoToCache,
   createVideoTelemetry,
   compressVideo,
+  limitVideoCompression,
   uploadVideo: args => uploadVideoShared({...args, i18n}),
   releaseCompressedVideo,
   createVideoServiceClient: createTokenlessVideoServiceClient,

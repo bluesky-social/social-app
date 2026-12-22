@@ -1332,6 +1332,60 @@ describe('real media workers', () => {
     expect(telemetry.cancelled).toHaveBeenCalledTimes(1)
   })
 
+  test('videos compress one at a time, and a video cancelled in the queue never compresses', async () => {
+    const limitVideoCompression = createConcurrencyLimit({max: 1})
+    const gates: Array<ReturnType<typeof deferred<CompressedVideo>>> = []
+    const compressVideo = jest.fn((_asset: {uri: string}) => {
+      const gate = deferred<CompressedVideo>()
+      gates.push(gate)
+      return gate.promise
+    })
+    const start = (name: string) =>
+      startVideoUpload({
+        media: video({
+          id: name,
+          uri: `file:///${name}.mp4`,
+          captions: [],
+          ...completeSource,
+        }),
+        ...runtime,
+        ...fakeVideoDependencies({
+          compressVideo,
+          limitVideoCompression,
+          uploadVideo: ({signal}) =>
+            new Promise((_, reject) => {
+              signal.addEventListener('abort', () => reject(new AbortError()))
+            }),
+        }),
+        attempt: fakeUploadAttempt(),
+      })
+    const tasks = ['a', 'b', 'c'].map(start)
+    await flush()
+    expect(compressVideo.mock.calls.map(([asset]) => asset.uri)).toEqual([
+      'file:///a.mp4',
+    ])
+
+    tasks[1].cancel()
+    gates[0].resolve({
+      uri: 'file:///a-out.mp4',
+      size: 100,
+      mimeType: 'video/mp4',
+    })
+    await flush()
+
+    expect(compressVideo.mock.calls.map(([asset]) => asset.uri)).toEqual([
+      'file:///a.mp4',
+      'file:///c.mp4',
+    ])
+    for (const task of tasks) task.cancel()
+    gates[1].resolve({
+      uri: 'file:///c-out.mp4',
+      size: 100,
+      mimeType: 'video/mp4',
+    })
+    await flush()
+  })
+
   describe('video job polling', () => {
     afterEach(() => {
       jest.restoreAllMocks()

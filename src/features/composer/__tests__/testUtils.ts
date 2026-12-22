@@ -238,7 +238,7 @@ function unexpected(name: string) {
  * already-aborted contract. Tests of the cap pass a real
  * `createConcurrencyLimit` instead; never the production singleton.
  */
-const unboundedImageCompression: ImageUploadDependencies['limitImageCompression'] =
+const unboundedCompression: ImageUploadDependencies['limitImageCompression'] =
   ({task, signal}) =>
     signal.aborted ? Promise.reject(new AbortError()) : task()
 
@@ -252,7 +252,7 @@ export function fakeImageDependencies(
     uploadBlob: unexpected('uploadBlob'),
     releaseCompressedImage:
       jest.fn<ImageUploadDependencies['releaseCompressedImage']>(),
-    limitImageCompression: unboundedImageCompression,
+    limitImageCompression: unboundedCompression,
     ...overrides,
   }
 }
@@ -292,6 +292,7 @@ export function fakeVideoDependencies(
     copyVideoToCache: unexpected('copyVideoToCache'),
     createVideoTelemetry: noopVideoTelemetry,
     compressVideo: unexpected('compressVideo'),
+    limitVideoCompression: unboundedCompression,
     uploadVideo: unexpected('uploadVideo'),
     releaseCompressedVideo:
       jest.fn<VideoUploadDependencies['releaseCompressedVideo']>(),

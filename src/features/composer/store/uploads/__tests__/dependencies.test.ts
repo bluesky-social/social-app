@@ -100,6 +100,13 @@ describe('upload worker dependency wiring', () => {
     expect(first.limitImageCompression).toBe(second.limitImageCompression)
   })
 
+  test('every store shares one video compression limiter', () => {
+    const first = captureWorkerOptions().video
+    const second = captureWorkerOptions().video
+
+    expect(first.limitVideoCompression).toBe(second.limitVideoCompression)
+  })
+
   test("video workers report to the session's analytics", () => {
     const {metric, analytics} = fakeAnalytics()
     const {video} = captureWorkerOptions({analytics})

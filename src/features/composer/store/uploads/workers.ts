@@ -207,6 +207,13 @@ export type VideoUploadDependencies = {
   copyVideoToCache: (typeof import('#/features/composer/store/uploads/copyVideoToCache'))['copyVideoToCache']
   compressVideo: (typeof import('#/lib/media/video/compress'))['compressVideo']
   /**
+   * Gates compression only; probing and upload run outside it. A video
+   * queued when its signal aborts never compresses; a running one keeps its
+   * slot until compression settles. Production shares one instance across
+   * stores; see `dependencies.ts`.
+   */
+  limitVideoCompression: ReturnType<typeof createConcurrencyLimit>
+  /**
    * The shared helper without its `i18n` argument; production binds the
    * global instance in `dependencies.ts`, so state stays free of copy.
    */
@@ -479,6 +486,7 @@ type ObtainVideoArgs = Pick<
     | 'copyVideoToCache'
     | 'createVideoTelemetry'
     | 'compressVideo'
+    | 'limitVideoCompression'
     | 'releaseCompressedVideo'
   > & {
     signal: AbortSignal
@@ -506,6 +514,7 @@ async function runVideoUpload({
       copyVideoToCache: opts.copyVideoToCache,
       createVideoTelemetry: opts.createVideoTelemetry,
       compressVideo: opts.compressVideo,
+      limitVideoCompression: opts.limitVideoCompression,
       releaseCompressedVideo: opts.releaseCompressedVideo,
       signal,
       abandonmentSignal,
@@ -631,6 +640,7 @@ async function compressVideoFresh({
     getFileSize,
     copyVideoToCache,
     compressVideo,
+    limitVideoCompression,
     releaseCompressedVideo,
   } = args
   /*
@@ -671,17 +681,23 @@ async function compressVideoFresh({
 
   attempt.reportStatus({status: {state: 'uploading', phase: 'compressing'}})
   failure.stage = 'compress'
-  telemetry.compressStarted()
-  const video = await compressVideo(asset, {
+  const video = await limitVideoCompression({
     signal,
-    /* The compressor probes the source again only for this event. */
-    onProbe: probed => telemetry.probed(probed),
-    onProgress: progress => {
-      if (!signal.aborted) {
-        attempt.reportStatus({
-          status: {state: 'uploading', phase: 'compressing', progress},
-        })
-      }
+    task: () => {
+      /* Started here so queue time is not counted as compression. */
+      telemetry.compressStarted()
+      return compressVideo(asset, {
+        signal,
+        /* The compressor probes the source again only for this event. */
+        onProbe: probed => telemetry.probed(probed),
+        onProgress: progress => {
+          if (!signal.aborted) {
+            attempt.reportStatus({
+              status: {state: 'uploading', phase: 'compressing', progress},
+            })
+          }
+        },
+      })
     },
   })
   const {uri: outputUri} = video
