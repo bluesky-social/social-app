@@ -13,3 +13,4 @@ export class EmbeddingDisabledError extends Error {
 }
 
 export const resolveLink = jest.fn()
+export const resolveGif = jest.fn()

@@ -10,7 +10,10 @@ import {
 import {type RichText} from '@bsky/sdk/richtext'
 
 import {computeCid} from '#/lib/api/computeCid'
-import {type ResolvedLink} from '#/lib/api/resolve'
+import {
+  type ResolvedLink,
+  resolveGif as resolveSharedGif,
+} from '#/lib/api/resolve'
 import {resolveRichText} from '#/lib/api/resolveRichText'
 import {withCreator} from '#/lib/at-card'
 import {MAX_GRAPHEME_LENGTH} from '#/lib/constants'
@@ -38,6 +41,7 @@ import {
   type ThreadReplyTarget,
   type ThreadState,
 } from '#/features/composer/store/types'
+import {releaseGifThumbnail as releaseSharedGifThumbnail} from '#/features/composer/store/uploads/mediaRelease'
 import {type Gif} from '#/features/gifPicker/types'
 import {app, chat, com} from '#/lexicons'
 import * as bsky from '#/types/bsky'
@@ -120,14 +124,19 @@ export type PlannerDependencies = {
   ) => Promise<NonNullable<app.bsky.feed.post.Main['reply']>>
   /** Uploads a card/GIF thumbnail. This is a blob upload, never a record write. */
   uploadBlob?: (input: {path: string; mime: string}) => Promise<BlobRef>
-  /** Injectable GIF resolver keeps planner tests off the network. */
+  /**
+   * Resolves a GIF into an external embed with a thumbnail. Defaults to the
+   * shared `resolveGif`, paired with its thumbnail release; injectable to
+   * keep planner tests off the network.
+   */
   resolveGif?: (gif: Gif) => Promise<Extract<ResolvedLink, {type: 'external'}>>
   /**
-   * Frees the thumbnail `resolveGif` created. The planner resolves the GIF on
-   * every plan, so each thumbnail belongs to one planning call; it is released
-   * once its upload settles, success or failure. Pair it only with a resolver
-   * whose thumbnails are fresh per call (like the shared `resolveGif`), never
-   * one that returns caller-owned or cached files. Failures are ignored.
+   * Frees the thumbnail a caller-supplied `resolveGif` created; ignored when
+   * `resolveGif` is defaulted, since the default brings its own. The planner
+   * resolves the GIF on every plan, so each thumbnail belongs to one planning
+   * call; it is released once its upload settles, success or failure. Pass it
+   * only with a resolver whose thumbnails are fresh per call, never one that
+   * returns caller-owned or cached files. Failures are ignored.
    */
   releaseGifThumbnail?: (thumb: {path: string}) => void
 }
@@ -911,15 +920,9 @@ async function buildMediaEmbed({
     return videoRecord({item: media.item, ...context})
   }
   if (media.kind === 'gif') {
-    const resolve = context.dependencies.resolveGif
-    if (!resolve) {
-      throw failure({
-        code: 'missing-dependency',
-        message: 'A GIF resolver is required for a GIF embed',
-        postIndex: context.postIndex,
-        postId: context.postId,
-      })
-    }
+    const {resolve, release} = gifResolver({
+      dependencies: context.dependencies,
+    })
     let resolved: Extract<ResolvedLink, {type: 'external'}>
     try {
       resolved = await resolve(media.item.gif)
@@ -937,10 +940,7 @@ async function buildMediaEmbed({
     try {
       external = await externalRecord({link: resolved, ...context})
     } finally {
-      releaseGifThumbnailQuietly({
-        resolved,
-        dependencies: context.dependencies,
-      })
+      releaseGifThumbnailQuietly({resolved, release})
     }
     return {
       ...external,
@@ -955,18 +955,32 @@ async function buildMediaEmbed({
   return externalRecord({link: media, ...context})
 }
 
+/**
+ * The shared resolver writes a fresh thumbnail on every call, so it always
+ * comes with its release. A caller-supplied resolver keeps only the release
+ * the caller passes.
+ */
+function gifResolver({dependencies}: {dependencies: PlannerDependencies}) {
+  return dependencies.resolveGif
+    ? {
+        resolve: dependencies.resolveGif,
+        release: dependencies.releaseGifThumbnail,
+      }
+    : {resolve: resolveSharedGif, release: releaseSharedGifThumbnail}
+}
+
 /** The thumbnail's only reader, its upload, has settled by the time this runs. */
 function releaseGifThumbnailQuietly({
   resolved,
-  dependencies,
+  release,
 }: {
   resolved: Extract<ResolvedLink, {type: 'external'}>
-  dependencies: PlannerDependencies
+  release: PlannerDependencies['releaseGifThumbnail']
 }) {
   const path = resolved.thumb?.source.path
   if (!path) return
   try {
-    dependencies.releaseGifThumbnail?.({path})
+    release?.({path})
   } catch {
     /* A leftover cache file is harmless; it must not fail the plan. */
   }

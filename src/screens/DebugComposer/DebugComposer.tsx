@@ -1,7 +1,6 @@
 import {useRef, useState} from 'react'
 import {View} from 'react-native'
 
-import {resolveGif} from '#/lib/api/resolve'
 import {uploadBlob} from '#/lib/api/upload-blob'
 import {useRequireAltTextEnabled} from '#/state/preferences'
 import {
@@ -37,7 +36,6 @@ import {
 import {type ThreadPlan} from '#/features/composer/planner'
 import {hasRetryableCaptionFailure} from '#/features/composer/store/captions'
 import {getMediaItems} from '#/features/composer/store/media'
-import {releaseGifThumbnail} from '#/features/composer/store/uploads/mediaRelease'
 import {
   WritePreconditionError,
   WriteRejectedError,
@@ -112,8 +110,6 @@ function DebugComposerSession({account}: {account: SessionAccount}) {
     dependencies: {
       did: account.did,
       appviewClient,
-      resolveGif,
-      releaseGifThumbnail,
       uploadBlob: async ({path, mime}) =>
         (await uploadBlob(pdsClient, path, mime)).blob,
     },

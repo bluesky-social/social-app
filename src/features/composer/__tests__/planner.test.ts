@@ -4,12 +4,14 @@ jest.unmock('multiformats/cid')
 jest.unmock('multiformats/hashes/hasher')
 /* Avoid loading the UI module chain through the real link resolver. */
 jest.mock('#/lib/api/resolve')
+jest.mock('#/features/composer/store/uploads/mediaRelease')
 
 import {TID} from '@atproto/common-web'
 import {type BlobRef, type Client} from '@atproto/lex'
 import {type AtUriString, isValidTid} from '@atproto/syntax'
 import {CID} from 'multiformats/cid'
 
+import {resolveGif as resolveSharedGif} from '#/lib/api/resolve'
 import {
   createTestStore,
   rootPostId,
@@ -28,6 +30,7 @@ import {
   type ThreadStoreInitialState,
   type UploadStatus,
 } from '#/features/composer/store/types'
+import {releaseGifThumbnail as releaseSharedGifThumbnail} from '#/features/composer/store/uploads/mediaRelease'
 import {type UploadWorkerOverrides} from '#/features/composer/store/uploads/workers'
 import {app, chat} from '#/lexicons'
 
@@ -825,6 +828,49 @@ describe('no-write planner', () => {
       ])
     },
   )
+
+  test('the default GIF resolver comes with its release; a supplied one does not', async () => {
+    const resolved = {
+      type: 'external' as const,
+      uri: 'https://example.com/gif',
+      title: 'GIF',
+      description: 'ALT: GIF',
+      thumb: {
+        alt: '',
+        source: {
+          id: 'thumb',
+          path: 'file:///gif-thumb.jpg',
+          width: 100,
+          height: 100,
+          mime: 'image/jpeg',
+        },
+      },
+    }
+    const state = snapshot({
+      posts: [
+        {
+          attachments: {
+            media: {kind: 'gif', item: {gif: {} as never, altText: 'wave'}},
+          },
+        },
+      ],
+    })
+    const uploadBlob = () => Promise.resolve(blob('image/jpeg'))
+    const release = jest.mocked(releaseSharedGifThumbnail)
+    jest.mocked(resolveSharedGif).mockResolvedValue(resolved)
+    release.mockClear()
+
+    expect((await plan(state, {uploadBlob})).ok).toBe(true)
+    expect(release).toHaveBeenCalledWith({path: 'file:///gif-thumb.jpg'})
+
+    release.mockClear()
+    const supplied = await plan(state, {
+      uploadBlob,
+      resolveGif: () => Promise.resolve(resolved),
+    })
+    expect(supplied.ok).toBe(true)
+    expect(release).not.toHaveBeenCalled()
+  })
 
   test('rejects an entirely empty composition', async () => {
     const empty = await plan(snapshot({}))
