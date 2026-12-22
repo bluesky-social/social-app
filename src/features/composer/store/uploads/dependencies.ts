@@ -43,8 +43,16 @@ const limitImageCompression = createConcurrencyLimit({
  * a hardware encoder and large buffers, and several at once is the same
  * memory risk that capped image compression (APP-3190). Videos wait in
  * order; the existing composer has no such cap.
+ *
+ * The compressor rejects the moment it is cancelled, while the native encoder
+ * is still winding down (APP-4457). Holding the slot briefly after a cancel
+ * keeps the next video from starting a second encoder alongside it; a hung
+ * encoder (APP-4453) still frees the slot once the grace ends.
  */
-const limitVideoCompression = createConcurrencyLimit({max: 1})
+const limitVideoCompression = createConcurrencyLimit({
+  max: 1,
+  abortGraceMs: 2000,
+})
 
 /*
  * Production implementations the upload service hands the upload workers.

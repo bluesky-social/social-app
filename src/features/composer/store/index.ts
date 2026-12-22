@@ -95,7 +95,9 @@ function isRetryableFailedUpload({item}: {item: types.PostMediaItem}): boolean {
  *   removing or replacing one thing cancels only its own work.
  * - `destroy` cancels uploads, invalidates link resolution, clears
  *   subscribers, and makes reporting inert. It does not abort the caller's
- *   own planning or other promises; guard those with session tokens.
+ *   own planning or other promises; guard those with session tokens. It also
+ *   deletes the session's link card thumbnails, so a plan still uploading one
+ *   fails: don't destroy a session whose plan you still mean to publish.
  *
  * Naming: public `set*`, `add*`, `move*`, `remove*`, `replace*`, and `retry*`
  * actions take positional arguments. Private helpers take one object argument

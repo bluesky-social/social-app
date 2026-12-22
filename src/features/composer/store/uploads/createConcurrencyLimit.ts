@@ -5,7 +5,18 @@ import {AbortError} from '#/lib/async/cancelable'
  * signal aborts is removed and never runs. A running task keeps its slot
  * until its promise settles, because the work it wraps may not be abortable.
  */
-export function createConcurrencyLimit({max}: {max: number}) {
+export function createConcurrencyLimit({
+  max,
+  abortGraceMs = 0,
+}: {
+  max: number
+  /**
+   * How long a task that rejects after its signal aborted keeps its slot
+   * past settling, for wrapped work that rejects on abort before it has
+   * actually stopped.
+   */
+  abortGraceMs?: number
+}) {
   /** Starters for queued tasks, oldest first. */
   const queue: Array<() => void> = []
   let running = 0
@@ -42,7 +53,13 @@ export function createConcurrencyLimit({max}: {max: number}) {
         /* The async wrapper turns a synchronous throw into a rejection. */
         const result = (async () => task())()
         resolve(result)
-        void result.then(release, release)
+        void result.then(release, () => {
+          if (signal.aborted && abortGraceMs > 0) {
+            setTimeout(release, abortGraceMs)
+          } else {
+            release()
+          }
+        })
       }
       signal.addEventListener('abort', onAbort, {once: true})
       queue.push(start)

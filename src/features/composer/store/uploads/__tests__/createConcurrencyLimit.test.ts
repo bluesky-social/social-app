@@ -126,6 +126,33 @@ describe('createConcurrencyLimit', () => {
     expect(started).toEqual(['a', 'b'])
   })
 
+  test('a task that rejects after an abort keeps its slot for the grace period', async () => {
+    jest.useFakeTimers()
+    try {
+      const limit = createConcurrencyLimit({max: 1, abortGraceMs: 2000})
+      const running = new AbortController()
+      const {signal} = new AbortController()
+      const started: string[] = []
+      const a = manualTask('a', started)
+      const b = manualTask('b', started)
+
+      const first = limit({task: a.task, signal: running.signal})
+      void limit({task: b.task, signal})
+      await jest.advanceTimersByTimeAsync(0)
+
+      running.abort()
+      a.reject(new AbortError())
+      await expect(first).rejects.toThrow(AbortError)
+      await jest.advanceTimersByTimeAsync(1999)
+      expect(started).toEqual(['a'])
+
+      await jest.advanceTimersByTimeAsync(1)
+      expect(started).toEqual(['a', 'b'])
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
   test('a rejection releases the slot', async () => {
     const limit = createConcurrencyLimit({max: 1})
     const {signal} = new AbortController()
