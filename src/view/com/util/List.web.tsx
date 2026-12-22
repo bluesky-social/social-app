@@ -26,6 +26,7 @@ import {useIsWithinSplitView} from '#/screens/Messages/components/splitView/cont
 import {useTheme, web} from '#/alf'
 import * as Layout from '#/components/Layout'
 import {useAnalytics} from '#/analytics'
+import {type ListRowStore, ListRowStoreProvider} from './ListRowStore'
 import {useListVirtualizer} from './useListVirtualizer.web'
 
 export type ListMethods = {
@@ -186,6 +187,25 @@ function ListImpl<ItemT>(
   const keys = isEmpty
     ? []
     : (data as Array<ItemT>).map((item, index) => keyExtractor!(item, index))
+
+  const [rowStores] = useState(() => new Map<string, ListRowStore>())
+  const getRowStore = useCallback(
+    (key: string) => {
+      let store = rowStores.get(key)
+      if (!store) {
+        store = new Map()
+        rowStores.set(key, store)
+      }
+      return store
+    },
+    [rowStores],
+  )
+  useEffect(() => {
+    const current = new Set(keys)
+    for (const key of rowStores.keys()) {
+      if (!current.has(key)) rowStores.delete(key)
+    }
+  }, [keys, rowStores])
   const {
     start: windowStart,
     end: windowEnd,
@@ -443,6 +463,7 @@ function ListImpl<ItemT>(
                       onItemSeen={onItemSeen}
                       registerRowNode={registerRowNode}
                       observeRow={observeRow}
+                      getRowStore={getRowStore}
                     />
                   )
                 })}
@@ -744,6 +765,7 @@ let Row = function RowImpl<ItemT>({
   onItemSeen,
   registerRowNode,
   observeRow,
+  getRowStore,
 }: {
   rowKey: string
   item: ItemT
@@ -754,6 +776,7 @@ let Row = function RowImpl<ItemT>({
   onItemSeen: ListProps<ItemT>['onItemSeen']
   registerRowNode: (index: number, node: HTMLElement | null) => void
   observeRow: ((key: string, node: HTMLElement | null) => void) | undefined
+  getRowStore: (key: string) => ListRowStore
 }): React.ReactNode {
   const rowRef = useRef(null)
   const intersectionTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -837,11 +860,14 @@ let Row = function RowImpl<ItemT>({
       ref={rowRef}
       // @ts-expect-error web only, for the tooltip rule in style.css
       dataSet={{listRow: ''}}>
-      {renderItem({
-        item,
-        index,
-        separators: null as unknown as ListRenderItemInfo<ItemT>['separators'],
-      })}
+      <ListRowStoreProvider value={getRowStore(rowKey)}>
+        {renderItem({
+          item,
+          index,
+          separators:
+            null as unknown as ListRenderItemInfo<ItemT>['separators'],
+        })}
+      </ListRowStoreProvider>
     </View>
   )
 }
@@ -855,6 +881,7 @@ Row = memo(Row) as <ItemT>(props: {
   onItemSeen: ListProps<ItemT>['onItemSeen']
   registerRowNode: (index: number, node: HTMLElement | null) => void
   observeRow: ((key: string, node: HTMLElement | null) => void) | undefined
+  getRowStore: (key: string) => ListRowStore
 }) => React.ReactNode
 
 /**
