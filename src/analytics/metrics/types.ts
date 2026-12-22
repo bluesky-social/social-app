@@ -5,7 +5,11 @@
 import {type Platform} from 'react-native'
 
 import {type NotificationReason} from '#/lib/hooks/useNotificationHandler'
-import {type VideoCompressSkipReason} from '#/lib/media/video/types'
+import {
+  type VideoAbandonReason,
+  type VideoCompressSkipReason,
+  type VideoValidationFailure,
+} from '#/lib/media/video/types'
 import {type GroupedNotificationsFeed} from '#/state/queries/notifications/grouped/types'
 import {type NotificationType} from '#/state/queries/notifications/types'
 import {type FeedDescriptor} from '#/state/queries/post-feed'
@@ -525,6 +529,13 @@ export type Events = {
     signupDuration: number
     fieldErrorsTotal: number
     backgroundCount: number
+  }
+  // A composer write was sent but its outcome is unknown: it may have
+  // committed. videoUploadIds joins the videos it carried to their funnels.
+  'composer:publish:uncertain': {
+    postCount: number
+    videoUploadIds: string[]
+    errorClass: string
   }
   'post:create': {
     imageCount: number
@@ -2211,6 +2222,28 @@ export type Events = {
     sourceWidth?: number
     sourceHeight?: number
   }
+  // The source was rejected after picked, before compression. Ends the funnel.
+  'video:upload:validationFailed': {
+    uploadId: string
+    engine: string
+    code: VideoValidationFailure
+  }
+  // This attempt retries an earlier one for the same video, so its picked
+  // is not a new selection. previousUploadId is absent when the earlier
+  // attempt failed before its source could be read.
+  'video:upload:retried': {
+    uploadId: string
+    engine: string
+    previousUploadId?: string
+  }
+  // The source could not be read before an uploadId exists: copying it to a
+  // readable location (Android restored drafts) or reading its metadata.
+  'video:upload:prepareFailed': {
+    step: 'copy' | 'metadata'
+    restored: boolean
+    sourceMimeType?: string
+    errorClass: string
+  }
   'video:upload:compressStarted': {
     uploadId: string
     engine: string
@@ -2297,6 +2330,13 @@ export type Events = {
     errorClass: string
     elapsedMs: number
   }
+  // A caption upload failed. Captions upload separately from the video, so a
+  // caption retry reuses this uploadId.
+  'video:upload:captionsFailed': {
+    uploadId: string
+    engine: string
+    errorClass: string
+  }
   'video:upload:published': {
     uploadId: string
     engine: string
@@ -2309,6 +2349,7 @@ export type Events = {
     uploadId: string
     engine: string
     phase: 'compress' | 'upload' | 'processing'
+    reason: VideoAbandonReason
     jobId?: string
     elapsedInPhaseMs: number
   }
