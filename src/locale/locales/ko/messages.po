@@ -3057,7 +3057,7 @@ msgid "Blogging"
 msgstr "블로그"
 
 #. Under the “Featured apps” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:64
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:70
 msgid "Blogging, photos, livestreams and more"
 msgstr "블로그, 사진, 라이브 스트리밍 등"
 
@@ -4513,11 +4513,11 @@ msgid "Could not leave chat."
 msgstr "대화에서 나갈 수 없습니다."
 
 #: src/screens/Atmosphere/ActivityList/index.tsx:116
-#: src/screens/Atmosphere/ActivityTab/index.tsx:135
+#: src/screens/Atmosphere/ActivityTab/index.tsx:141
 msgid "Could not load activity. Please try again."
 msgstr "활동을 불러올 수 없습니다. 다시 시도해 주세요."
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:123
+#: src/screens/Atmosphere/AppsTab/index.tsx:181
 msgid "Could not load Atmosphere content. Please try again."
 msgstr "Atmosphere 콘텐츠를 불러올 수 없습니다. 다시 시도해 주세요."
 
@@ -6448,12 +6448,12 @@ msgid "Favorite"
 msgstr "즐겨찾기"
 
 #. Heading for a carousel of apps picked by Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:71
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:97
 msgid "Featured"
 msgstr "추천"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:63
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:133
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:69
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:165
 msgid "Featured apps"
 msgstr "추천 앱"
 
@@ -6952,7 +6952,7 @@ msgstr "보안상의 이유로 이 비밀번호는 다시 볼 수 없습니다. 
 msgid "For the best experience, we recommend using the theme font."
 msgstr "최상의 경험을 위해 테마 글꼴을 사용하는 것을 추천합니다."
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:65
+#: src/screens/Atmosphere/AppsTab/index.tsx:90
 msgid "For you"
 msgstr ""
 
@@ -8395,7 +8395,7 @@ msgid "Last initiated just now"
 msgstr "방금 시작함"
 
 #. Heading for the apps that most recently joined Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:47
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:126
 #: src/screens/Hashtag.tsx:99
 #: src/screens/Post/PostQuotes.tsx:90
 #: src/screens/Search/SearchResults.tsx:90
@@ -8925,7 +8925,7 @@ msgstr "팔로우하는 사용자의 새 게시물 불러오기"
 msgid "Load older actions"
 msgstr "이전 조치 불러오기"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:143
+#: src/screens/Atmosphere/AppsTab/index.tsx:200
 msgid "Loading Atmosphere content"
 msgstr "Atmosphere 콘텐츠 불러오는 중"
 
@@ -8934,7 +8934,7 @@ msgctxt "placeholder"
 msgid "Loading chat…"
 msgstr "대화를 불러오는 중…"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:89
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:96
 msgid "Loading featured apps"
 msgstr "추천 앱을 불러오는 중"
 
@@ -8954,7 +8954,7 @@ msgstr "알림 설정 불러오는 중"
 msgid "Loading post interaction settings..."
 msgstr "게시물 상호작용 설정 불러오는 중…"
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:125
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:155
 msgid "Loading recommended publications"
 msgstr "추천 발행물 불러오는 중"
 
@@ -9013,7 +9013,7 @@ msgid "Long press to open tag menu for {0}"
 msgstr "길게 눌러 {0}에 대한 태그 메뉴를 엽니다"
 
 #. Under the “Recommended publications” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:39
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:67
 msgid "Longform writing across many platforms"
 msgstr "다양한 플랫폼에 걸친 장문 글쓰기"
 
@@ -9864,7 +9864,7 @@ msgstr "광고, 사생활 침해 트래킹, 참여 유도 함정이 없습니다
 msgid "No app passwords yet"
 msgstr "앱 비밀번호 없음"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:209
+#: src/screens/Atmosphere/AppsTab/index.tsx:257
 msgid "No apps in this category yet."
 msgstr "이 카테고리에 아직 앱이 없습니다."
 
@@ -10210,7 +10210,7 @@ msgstr "참고: Bluesky는 개방형 공개 네트워크인 Atmosphere의 일부
 msgid "Note: This post is only visible to logged-in users."
 msgstr "참고: 이 게시물은 로그인한 사용자만 볼 수 있습니다."
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:335
+#: src/screens/Atmosphere/ActivityTab/index.tsx:352
 msgid "Nothing here yet. Check back soon."
 msgstr "아직 아무것도 없습니다. 나중에 다시 확인해 보세요."
 
@@ -11356,7 +11356,7 @@ msgstr "Atmosphere에서 인기"
 msgid "Popular with people who like what you like"
 msgstr "나와 취향이 비슷한 사용자에게 인기"
 
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:39
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:125
 msgid "Popular with people you follow"
 msgstr "내가 팔로우하는 사용자에게 인기"
 
@@ -12017,7 +12017,7 @@ msgstr "추천 기사"
 
 #. Eyebrow introducing an individual recommendation in the Activity feed. A reason may appear on the line below.
 #: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:32
-#: src/screens/Atmosphere/ActivityTab/index.tsx:315
+#: src/screens/Atmosphere/ActivityTab/index.tsx:332
 msgid "Recommended for you"
 msgstr "나를 위한 추천"
 
@@ -12026,8 +12026,8 @@ msgstr "나를 위한 추천"
 msgid "Recommended gallery"
 msgstr "추천 갤러리"
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:38
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:50
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:66
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:78
 msgid "Recommended publications"
 msgstr "추천 발행물"
 
@@ -13143,7 +13143,7 @@ msgstr "답장한 메시지로 스크롤하기"
 msgid "Scroll to top"
 msgstr "맨 위로 스크롤"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:198
+#: src/screens/Atmosphere/ActivityTab/index.tsx:207
 msgid "Scroll to top and refresh"
 msgstr "맨 위로 스크롤하고 새로 고침"
 
@@ -14050,7 +14050,7 @@ msgid "Show when you’re live"
 msgstr "내가 라이브 중일 때 표시하기"
 
 #. placeholder {0}: tab.label
-#: src/screens/Atmosphere/AppsTab/index.tsx:183
+#: src/screens/Atmosphere/AppsTab/index.tsx:245
 msgid "Shows {0} apps"
 msgstr "앱 {0}개를 표시합니다"
 
@@ -15593,7 +15593,7 @@ msgstr "앱 비밀번호를 사용하는 동안에는 이 기능을 사용할 �
 
 #. Under the “Recommended for you” heading in the Activity feed, which follows the viewer’s activity.
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
-#: src/screens/Atmosphere/ActivityTab/index.tsx:317
+#: src/screens/Atmosphere/ActivityTab/index.tsx:334
 msgid "This feed is built from who you follow. Follow more to see their content here."
 msgstr "이 피드는 회원님이 팔로우하는 사용자를 기반으로 구성됩니다. 여기에서 더 많은 콘텐츠를 보려면 더 많은 사용자를 팔로우하세요."
 
@@ -17108,8 +17108,8 @@ msgstr "이 라벨에 대한 정보 보기"
 msgid "View more"
 msgstr "더 보기"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:204
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:205
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:230
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:231
 msgid "View more apps"
 msgstr "더 많은 앱 보기"
 
@@ -18306,7 +18306,7 @@ msgstr "이제 {0}에 대한 알림을 받습니다!"
 msgid "You'll stay updated with these feeds"
 msgstr "다음 피드를 구독하게 됩니다"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:316
+#: src/screens/Atmosphere/ActivityTab/index.tsx:333
 msgid "You’re all caught up"
 msgstr "모두 확인했습니다"
 

@@ -3057,7 +3057,7 @@ msgid "Blogging"
 msgstr "Blogak"
 
 #. Under the “Featured apps” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:64
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:70
 msgid "Blogging, photos, livestreams and more"
 msgstr "Blogak, argazkiak, zuzeneko emanaldiak eta gehiago"
 
@@ -4513,11 +4513,11 @@ msgid "Could not leave chat."
 msgstr "Ezin izan da txata utzi."
 
 #: src/screens/Atmosphere/ActivityList/index.tsx:116
-#: src/screens/Atmosphere/ActivityTab/index.tsx:135
+#: src/screens/Atmosphere/ActivityTab/index.tsx:141
 msgid "Could not load activity. Please try again."
 msgstr "Ezin izan da jarduera kargatu. Mesedez, saiatu berriro."
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:123
+#: src/screens/Atmosphere/AppsTab/index.tsx:181
 msgid "Could not load Atmosphere content. Please try again."
 msgstr "Ezin izan da Atmosphere edukia kargatu. Mesedez, saiatu berriro."
 
@@ -6448,12 +6448,12 @@ msgid "Favorite"
 msgstr "Gogokoa"
 
 #. Heading for a carousel of apps picked by Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:71
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:97
 msgid "Featured"
 msgstr "Nabarmenduak"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:63
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:133
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:69
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:165
 msgid "Featured apps"
 msgstr "Nabarmendutako aplikazioak"
 
@@ -6952,7 +6952,7 @@ msgstr "Segurtasun arrazoiengatik, ezingo duzu hau berriro ikusi. Aplikazioaren 
 msgid "For the best experience, we recommend using the theme font."
 msgstr "Esperientzia onena lortzeko, gaiaren letra-tipoa erabiltzea gomendatzen dizugu."
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:65
+#: src/screens/Atmosphere/AppsTab/index.tsx:90
 msgid "For you"
 msgstr "Zuretzat"
 
@@ -8395,7 +8395,7 @@ msgid "Last initiated just now"
 msgstr "Azkenekoz orain hasi da"
 
 #. Heading for the apps that most recently joined Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:47
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:126
 #: src/screens/Hashtag.tsx:99
 #: src/screens/Post/PostQuotes.tsx:90
 #: src/screens/Search/SearchResults.tsx:90
@@ -8925,7 +8925,7 @@ msgstr "Kargatu jarraitzen dituzun pertsonen post berriak"
 msgid "Load older actions"
 msgstr "Kargatu ekintza zaharragoak"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:143
+#: src/screens/Atmosphere/AppsTab/index.tsx:200
 msgid "Loading Atmosphere content"
 msgstr "Atmosphere edukia kargatzen"
 
@@ -8934,7 +8934,7 @@ msgctxt "placeholder"
 msgid "Loading chat…"
 msgstr "Txata kargatzen…"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:89
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:96
 msgid "Loading featured apps"
 msgstr "Nabarmendutako aplikazioak kargatzen"
 
@@ -8954,7 +8954,7 @@ msgstr "Jakinarazpenen ezarpenak kargatzen"
 msgid "Loading post interaction settings..."
 msgstr "Posten interakzio-ezarpenak kargatzen..."
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:125
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:155
 msgid "Loading recommended publications"
 msgstr "Gomendatutako argitalpenak kargatzen"
 
@@ -9013,7 +9013,7 @@ msgid "Long press to open tag menu for {0}"
 msgstr "Luze sakatu {0} etiketa-menua irekitzeko"
 
 #. Under the “Recommended publications” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:39
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:67
 msgid "Longform writing across many platforms"
 msgstr "Idazkera luzea plataforma askotan"
 
@@ -9864,7 +9864,7 @@ msgstr "Iragarkirik ez, jarraipen inbaditzailerik ez, parte-hartze tranparik ez.
 msgid "No app passwords yet"
 msgstr "Oraindik ez dago aplikazioen pasahitzik"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:209
+#: src/screens/Atmosphere/AppsTab/index.tsx:257
 msgid "No apps in this category yet."
 msgstr "Oraindik ez dago aplikaziorik kategoria honetan."
 
@@ -10210,7 +10210,7 @@ msgstr "Oharra: Bluesky Atmosphere-ren parte da, sare publiko ireki batena. Ezar
 msgid "Note: This post is only visible to logged-in users."
 msgstr "Oharra: Post hau saioa hasi duten erabiltzaileentzat bakarrik ikus daiteke."
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:335
+#: src/screens/Atmosphere/ActivityTab/index.tsx:352
 msgid "Nothing here yet. Check back soon."
 msgstr "Oraindik ez dago ezer hemen. Itzuli laster."
 
@@ -11356,7 +11356,7 @@ msgstr "Ezaguna Atmosphere-n"
 msgid "Popular with people who like what you like"
 msgstr "Zuri gustatzen zaizuna gustuko duten pertsonen artean ezaguna"
 
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:39
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:125
 msgid "Popular with people you follow"
 msgstr "Jarraitzen duzun jendearen artean ezaguna"
 
@@ -12017,7 +12017,7 @@ msgstr "Gomendatutako artikulua"
 
 #. Eyebrow introducing an individual recommendation in the Activity feed. A reason may appear on the line below.
 #: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:32
-#: src/screens/Atmosphere/ActivityTab/index.tsx:315
+#: src/screens/Atmosphere/ActivityTab/index.tsx:332
 msgid "Recommended for you"
 msgstr "Zuretzat gomendatua"
 
@@ -12026,8 +12026,8 @@ msgstr "Zuretzat gomendatua"
 msgid "Recommended gallery"
 msgstr "Gomendatutako galeria"
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:38
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:50
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:66
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:78
 msgid "Recommended publications"
 msgstr "Gomendatutako argitalpenak"
 
@@ -13143,7 +13143,7 @@ msgstr "Joan honek erantzuten dion mezura"
 msgid "Scroll to top"
 msgstr "Joan gora"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:198
+#: src/screens/Atmosphere/ActivityTab/index.tsx:207
 msgid "Scroll to top and refresh"
 msgstr "Joan goraino eta freskatu"
 
@@ -14050,7 +14050,7 @@ msgid "Show when you’re live"
 msgstr "Erakutsi zuzenean zaudenean"
 
 #. placeholder {0}: tab.label
-#: src/screens/Atmosphere/AppsTab/index.tsx:183
+#: src/screens/Atmosphere/AppsTab/index.tsx:245
 msgid "Shows {0} apps"
 msgstr "{0} aplikazio erakusten ditu"
 
@@ -15593,7 +15593,7 @@ msgstr "Ezaugarri hau ez dago erabilgarri aplikazioaren pasahitza erabiltzen duz
 
 #. Under the “Recommended for you” heading in the Activity feed, which follows the viewer’s activity.
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
-#: src/screens/Atmosphere/ActivityTab/index.tsx:317
+#: src/screens/Atmosphere/ActivityTab/index.tsx:334
 msgid "This feed is built from who you follow. Follow more to see their content here."
 msgstr "Feeda jarraitzen dituzunekin eraikita dago. Jarraitu gehiagori haien edukia hemen ikusteko."
 
@@ -17108,8 +17108,8 @@ msgstr "Ikusi etiketa hauei buruzko informazioa"
 msgid "View more"
 msgstr "Ikusi gehiago"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:204
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:205
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:230
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:231
 msgid "View more apps"
 msgstr "Ikusi aplikazio gehiago"
 
@@ -18306,7 +18306,7 @@ msgstr "{0}-ri buruzko jakinarazpenak jasotzen hasiko zara!"
 msgid "You'll stay updated with these feeds"
 msgstr "Feed hauekin eguneratuta egongo zara"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:316
+#: src/screens/Atmosphere/ActivityTab/index.tsx:333
 msgid "You’re all caught up"
 msgstr "Dena ikusita duzu"
 

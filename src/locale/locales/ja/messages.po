@@ -3057,7 +3057,7 @@ msgid "Blogging"
 msgstr "ブログ"
 
 #. Under the “Featured apps” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:64
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:70
 msgid "Blogging, photos, livestreams and more"
 msgstr "ブログ、写真、ライブ配信など"
 
@@ -4513,11 +4513,11 @@ msgid "Could not leave chat."
 msgstr "チャットを退出できませんでした。"
 
 #: src/screens/Atmosphere/ActivityList/index.tsx:116
-#: src/screens/Atmosphere/ActivityTab/index.tsx:135
+#: src/screens/Atmosphere/ActivityTab/index.tsx:141
 msgid "Could not load activity. Please try again."
 msgstr "アクティビティを読み込めませんでした。もう一度お試しください。"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:123
+#: src/screens/Atmosphere/AppsTab/index.tsx:181
 msgid "Could not load Atmosphere content. Please try again."
 msgstr "Atmosphereのコンテンツを読み込めませんでした。もう一度お試しください。"
 
@@ -6448,12 +6448,12 @@ msgid "Favorite"
 msgstr "お気に入り"
 
 #. Heading for a carousel of apps picked by Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:71
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:97
 msgid "Featured"
 msgstr "おすすめ"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:63
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:133
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:69
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:165
 msgid "Featured apps"
 msgstr "おすすめアプリ"
 
@@ -6952,7 +6952,7 @@ msgstr "セキュリティ上の理由から、これを再度表示すること
 msgid "For the best experience, we recommend using the theme font."
 msgstr "ベストな体験のために、テーマフォントの使用をお勧めします。"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:65
+#: src/screens/Atmosphere/AppsTab/index.tsx:90
 msgid "For you"
 msgstr "あなたへ"
 
@@ -8395,7 +8395,7 @@ msgid "Last initiated just now"
 msgstr "最後の開始：たった今"
 
 #. Heading for the apps that most recently joined Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:47
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:126
 #: src/screens/Hashtag.tsx:99
 #: src/screens/Post/PostQuotes.tsx:90
 #: src/screens/Search/SearchResults.tsx:90
@@ -8925,7 +8925,7 @@ msgstr "フォロー中のユーザーから新しい投稿を読み込む"
 msgid "Load older actions"
 msgstr "過去のアクションを読み込む"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:143
+#: src/screens/Atmosphere/AppsTab/index.tsx:200
 msgid "Loading Atmosphere content"
 msgstr "Atmosphereコンテンツを読み込み中"
 
@@ -8934,7 +8934,7 @@ msgctxt "placeholder"
 msgid "Loading chat…"
 msgstr "チャットを読み込み中…"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:89
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:96
 msgid "Loading featured apps"
 msgstr "注目のアプリを読み込み中"
 
@@ -8954,7 +8954,7 @@ msgstr "通知の設定を読み込み中"
 msgid "Loading post interaction settings..."
 msgstr "投稿への反応の設定を読み込み中…"
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:125
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:155
 msgid "Loading recommended publications"
 msgstr "おすすめの媒体を読み込み中"
 
@@ -9013,7 +9013,7 @@ msgid "Long press to open tag menu for {0}"
 msgstr "長押しで {0} のタグメニューを開く"
 
 #. Under the “Recommended publications” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:39
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:67
 msgid "Longform writing across many platforms"
 msgstr "さまざまなプラットフォームでの長文投稿"
 
@@ -9864,7 +9864,7 @@ msgstr "広告ゼロ。しつこい追跡なし。使い続けさせるために
 msgid "No app passwords yet"
 msgstr "アプリパスワードはまだありません"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:209
+#: src/screens/Atmosphere/AppsTab/index.tsx:257
 msgid "No apps in this category yet."
 msgstr "このカテゴリにはまだアプリがありません。"
 
@@ -10210,7 +10210,7 @@ msgstr "注記：Blueskyはオープンでパブリックなネットワーク�
 msgid "Note: This post is only visible to logged-in users."
 msgstr "注：この投稿はログイン中のユーザーにのみ表示されます。"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:335
+#: src/screens/Atmosphere/ActivityTab/index.tsx:352
 msgid "Nothing here yet. Check back soon."
 msgstr "まだ何もありません。すぐに戻ってチェックしてください。"
 
@@ -11356,7 +11356,7 @@ msgstr "Atmosphereで人気"
 msgid "Popular with people who like what you like"
 msgstr "あなたが気に入った人に人気"
 
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:39
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:125
 msgid "Popular with people you follow"
 msgstr "あなたがフォローしている人たちで人気"
 
@@ -12017,7 +12017,7 @@ msgstr "おすすめの記事"
 
 #. Eyebrow introducing an individual recommendation in the Activity feed. A reason may appear on the line below.
 #: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:32
-#: src/screens/Atmosphere/ActivityTab/index.tsx:315
+#: src/screens/Atmosphere/ActivityTab/index.tsx:332
 msgid "Recommended for you"
 msgstr "あなたにおすすめ"
 
@@ -12026,8 +12026,8 @@ msgstr "あなたにおすすめ"
 msgid "Recommended gallery"
 msgstr "おすすめのギャラリー"
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:38
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:50
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:66
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:78
 msgid "Recommended publications"
 msgstr "おすすめの媒体"
 
@@ -13143,7 +13143,7 @@ msgstr "返信先のメッセージにスクロール"
 msgid "Scroll to top"
 msgstr "一番上までスクロール"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:198
+#: src/screens/Atmosphere/ActivityTab/index.tsx:207
 msgid "Scroll to top and refresh"
 msgstr "一番上までスクロールして更新"
 
@@ -14050,7 +14050,7 @@ msgid "Show when you’re live"
 msgstr "ライブ状態を表示"
 
 #. placeholder {0}: tab.label
-#: src/screens/Atmosphere/AppsTab/index.tsx:183
+#: src/screens/Atmosphere/AppsTab/index.tsx:245
 msgid "Shows {0} apps"
 msgstr "{0}個のアプリを表示"
 
@@ -15593,7 +15593,7 @@ msgstr "この機能はアプリパスワードでは利用できません。メ
 
 #. Under the “Recommended for you” heading in the Activity feed, which follows the viewer’s activity.
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
-#: src/screens/Atmosphere/ActivityTab/index.tsx:317
+#: src/screens/Atmosphere/ActivityTab/index.tsx:334
 msgid "This feed is built from who you follow. Follow more to see their content here."
 msgstr "このフィードはフォローを元に作成されます。もっとフォローして、そのコンテンツをここに表示しましょう。"
 
@@ -17108,8 +17108,8 @@ msgstr "これらのラベルに関する情報を見る"
 msgid "View more"
 msgstr "もっと表示"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:204
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:205
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:230
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:231
 msgid "View more apps"
 msgstr "もっとアプリを見る"
 
@@ -18306,7 +18306,7 @@ msgstr "{0}の通知を受信し始めます！"
 msgid "You'll stay updated with these feeds"
 msgstr "これらのフィードの更新を受け取ります"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:316
+#: src/screens/Atmosphere/ActivityTab/index.tsx:333
 msgid "You’re all caught up"
 msgstr "すべてに追いつきました"
 
