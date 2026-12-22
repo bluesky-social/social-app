@@ -70,6 +70,7 @@ it('attributes presses and actions to the post it is embedded in', () => {
       external={external}
       onOpen={onOpen}
       post={{uri: POST_URI} as never}
+      feedDescriptor="following"
     />,
   )
   fireEvent.press(screen.getByTestId('open'))
@@ -82,6 +83,7 @@ it('attributes presses and actions to the post it is embedded in', () => {
     authorDid: AUTHOR,
     position: 0,
     postUri: POST_URI,
+    feedDescriptor: 'following',
   }
   expect(onOpen).toHaveBeenCalledTimes(1)
   expect(mockMetric.mock.calls).toEqual([

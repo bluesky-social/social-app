@@ -81,6 +81,12 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
    */
   postUri?: string
   /**
+   * Post embeds only: the feed the post was shown in, e.g. `following` or
+   * `feedgen|at://...`, as on `post:photoEmbed:*`. Unset outside feeds, such
+   * as thread replies and notifications, and for cards in quoted posts.
+   */
+  feedDescriptor?: string
+  /**
    * Activity only: the collection (record NSID) of the activity that got the
    * content shown, e.g. a recommend, which can differ from `collection`.
    */

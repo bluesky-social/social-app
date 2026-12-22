@@ -1703,8 +1703,9 @@ export type Events = {
   /**
    * The signed-in user recommended, favorited or subscribed to content, or
    * undid it, in Atmosphere or a post embed (`surface: 'postEmbed'`, with
-   * `postUri`). Logged per accepted press; rapid presses can cancel each
-   * other's writes, so this counts intent, not records written.
+   * `postUri` and `feedDescriptor`). Logged per accepted press; rapid presses
+   * can cancel each other's writes, so this counts intent, not records
+   * written.
    */
   'atmosphere:content:action': AtmosphereContentMetricContext & {
     kind: 'recommend' | 'favorite' | 'subscribe'

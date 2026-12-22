@@ -69,6 +69,7 @@ export function AtmospherePostEmbed({
   moderation,
   onOpen,
   post,
+  feedDescriptor,
   style,
 }: CommonProps & {
   content: Content
@@ -108,6 +109,7 @@ export function AtmospherePostEmbed({
               item={getContentMetricContextProps(content.type, content.view, {
                 position: 0,
                 postUri: post.uri,
+                feedDescriptor,
               })}>
               <Card content={content} onOpen={onOpen} />
             </AtmosphereContentItem>
