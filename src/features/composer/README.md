@@ -168,7 +168,9 @@ does the store adopt the draft ID (staying dirty if it was edited meanwhile),
 and the saver deletes stored media that neither the saved draft nor the
 composition still uses. A rejected save deletes its new copies; an uncertain
 one keeps them, and saving again after an uncertain create may duplicate the
-draft.
+draft. Like the existing composer's save, a successful save waits up to about
+five seconds for the drafts index to list the saved contents, so a refreshed
+list doesn't reopen a stale version.
 
 What a draft can't hold:
 

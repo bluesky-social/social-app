@@ -11,6 +11,7 @@ import {
   type DraftSaveErrorCode,
   type DraftSaveResult,
 } from '#/features/composer/drafts/types'
+import {waitForDraftIndex} from '#/features/composer/drafts/waitForDraftIndex'
 import {type ThreadStore} from '#/features/composer/hooks'
 import {isDefiniteRejection} from '#/features/composer/isDefiniteRejection'
 import {getMediaItems} from '#/features/composer/store/media'
@@ -33,6 +34,11 @@ import {app} from '#/lexicons'
  *    dirty if the composition changed meanwhile.
  * 6. Deletes owned media the saved draft no longer uses, unless the
  *    composition still does (an edited image keeps its original's copy).
+ * 7. Waits, for up to about five seconds, for the drafts index to list the
+ *    saved contents (`waitForDraftIndex`), so a drafts list refreshed after
+ *    the save doesn't reopen a stale version whose media may be gone. A
+ *    save the index hasn't shown yet still succeeds: failing it would invite
+ *    a retry that duplicates a new draft.
  *
  * A rejected save deletes its new copies. An uncertain one keeps them, since
  * the server may now reference them; a later save of the same draft cleans
@@ -147,6 +153,7 @@ export function createDraftSaver({
         ...[...ownedRefs].filter(ref => live.has(ref)),
       ])
       await removeQuietly({refs: unused})
+      await waitForDraftIndex({client, draftId, draft})
       return {ok: true, draftId}
     } finally {
       for (const lease of leases.values()) lease.release()

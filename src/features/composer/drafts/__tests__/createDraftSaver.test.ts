@@ -1,6 +1,8 @@
 import {type Client, getMain, XrpcResponseError} from '@atproto/lex'
 import {describe, expect, jest, test} from '@jest/globals'
 
+/* The drafts index check compares drafts with lexToJson, which needs real CIDs. */
+jest.unmock('multiformats/cid')
 /* Avoid loading the UI module chain through the real link resolver. */
 jest.mock('#/lib/api/resolve')
 jest.mock('#/features/composer/drafts/draftMediaStorage', () => ({}))
@@ -26,6 +28,7 @@ function setup({
   respond = () => Promise.resolve({id: 'draft-1'}),
   missingFiles = [],
   failCopy,
+  indexLag = 0,
 }: {
   initialState?: ThreadStoreInitialState
   /** Local refs already in draft storage. */
@@ -34,6 +37,8 @@ function setup({
   missingFiles?: string[]
   /** Which copy (1-based) fails to store. */
   failCopy?: number
+  /** How many drafts index reads miss the latest save. */
+  indexLag?: number
 } = {}) {
   const events: string[] = []
   const storedRefs = new Set(stored)
@@ -53,11 +58,30 @@ function setup({
     },
     fileExists: uri => !missingFiles.includes(uri),
   }
-  const call = jest.fn((method: unknown, _input: unknown) => {
+  const call = jest.fn((method: unknown, input: unknown) => {
     const kind = method === app.bsky.draft.createDraft ? 'create' : 'update'
     events.push(kind)
-    return respond(kind)
+    return respond(kind).then(response => {
+      const sent = input as {draft: {id?: string; draft?: unknown}}
+      indexed = {
+        id: sent.draft.id ?? (response as {id: string}).id,
+        draft: sent.draft.draft ?? sent.draft,
+      }
+      lagging = indexLag
+      return response
+    })
   })
+  /* A drafts index that shows each save only after `indexLag` reads. */
+  let indexed: {id: string; draft: unknown} | undefined
+  let lagging = 0
+  const getDrafts = jest.fn(() => {
+    const visible = indexed && lagging-- <= 0
+    return Promise.resolve({drafts: visible ? [indexed] : []})
+  })
+  const client = {
+    call: (method: unknown, input: unknown) =>
+      method === app.bsky.draft.getDrafts ? getDrafts() : call(method, input),
+  } as unknown as Client
   const uploads = manualUploadWorkers()
   const store = createTestStore({
     initialState,
@@ -66,14 +90,14 @@ function setup({
   let n = 0
   const saver = createDraftSaver({
     store,
-    client: {call} as unknown as Client,
+    client,
     defaultLanguages: ['en'],
     storage,
     deviceId: 'device-1',
     deviceName: 'Test device',
     createId: () => `new-${++n}`,
   })
-  return {store, saver, events, call, uploads, storedRefs}
+  return {store, saver, events, call, getDrafts, uploads, storedRefs}
 }
 
 function items(store: Store) {
@@ -134,6 +158,29 @@ describe('createDraftSaver', () => {
       draft: {id: 'draft-1', draft: {posts: [{text: 'edited'}]}},
     })
     store.destroy()
+  })
+
+  test('resolves only once the drafts index shows the saved contents', async () => {
+    jest.useFakeTimers()
+    try {
+      const {store, saver, getDrafts} = setup({indexLag: 1})
+      store.actions.setPostText(rootPostId(store), 'indexed')
+      let settled = false
+      const result = saver.save().then(value => {
+        settled = true
+        return value
+      })
+      await jest.advanceTimersByTimeAsync(0)
+      expect(getDrafts).toHaveBeenCalledTimes(1)
+      expect(settled).toBe(false)
+
+      await jest.advanceTimersByTimeAsync(1000)
+      expect(await result).toEqual({ok: true, draftId: 'draft-1'})
+      expect(getDrafts).toHaveBeenCalledTimes(2)
+      store.destroy()
+    } finally {
+      jest.useRealTimers()
+    }
   })
 
   test('an edit made during a save adopts the draft but stays dirty', async () => {
