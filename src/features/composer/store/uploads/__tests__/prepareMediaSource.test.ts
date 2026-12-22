@@ -744,6 +744,7 @@ describe('pasted and dropped sources through the store', () => {
       testUploadRuntime.pdsClient,
       'file:///compressed.jpg',
       'image/jpeg',
+      expect.any(AbortSignal),
     )
     store.destroy()
   })

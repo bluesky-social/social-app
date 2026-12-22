@@ -1,8 +1,11 @@
-import {type Client} from '@atproto/lex'
+import {type Client, XrpcFetchError, XrpcResponseError} from '@atproto/lex'
+import {type I18n} from '@lingui/core'
 
+import {UploadLimitError} from '#/lib/media/video/errors'
 import {com} from '#/lexicons'
 import {
   getServiceAuthToken,
+  getVideoUploadLimits,
   SERVICE_AUTH_TTL_SEC,
   serviceAuthExp,
 } from '../upload.shared'
@@ -66,5 +69,93 @@ describe('getServiceAuthToken', () => {
       }),
     ).rejects.toThrow('Invalid service auth exp')
     expect(call).not.toHaveBeenCalled()
+  })
+})
+
+describe('getVideoUploadLimits', () => {
+  const i18n = {_: () => 'Generic limit message'} as unknown as I18n
+
+  /* Answers the video service request with a real response for lex to parse. */
+  function mockVideoService(response: () => Response | Promise<Response>) {
+    jest.spyOn(globalThis, 'fetch').mockImplementation(async () => response())
+  }
+
+  function json(status: number, body: unknown) {
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: {'content-type': 'application/json'},
+    })
+  }
+
+  async function getError() {
+    const {client} = createClient()
+    return getVideoUploadLimits(client, i18n).then(
+      () => {
+        throw new Error('Expected getVideoUploadLimits to reject')
+      },
+      (e: unknown) => e,
+    )
+  }
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('resolves when the user can upload', async () => {
+    mockVideoService(() => json(200, {canUpload: true}))
+    const {client} = createClient()
+    await expect(getVideoUploadLimits(client, i18n)).resolves.toBeUndefined()
+  })
+
+  it('surfaces the server message for a limit response', async () => {
+    mockVideoService(() =>
+      json(401, {
+        canUpload: false,
+        error: 'daily_vid_limit_exceeded',
+        message: 'User has exceeded daily upload videos limit',
+      }),
+    )
+    const error = await getError()
+    expect(error).toBeInstanceOf(UploadLimitError)
+    expect((error as Error).message).toBe(
+      'User has exceeded daily upload videos limit',
+    )
+  })
+
+  it('falls back to generic copy for a limit response without a message', async () => {
+    mockVideoService(() =>
+      json(401, {canUpload: false, error: 'email_check_failed'}),
+    )
+    const error = await getError()
+    expect(error).toBeInstanceOf(UploadLimitError)
+    expect((error as Error).message).toBe('Generic limit message')
+  })
+
+  it('does not treat a server error as a limit', async () => {
+    /* 501 is not retryable, so this guards against keying off shouldRetry. */
+    mockVideoService(() =>
+      json(501, {error: 'MethodNotImplemented', message: 'Not Implemented'}),
+    )
+    const error = await getError()
+    expect(error).not.toBeInstanceOf(UploadLimitError)
+    expect(error).toBeInstanceOf(XrpcResponseError)
+  })
+
+  it('does not treat an auth failure as a limit', async () => {
+    mockVideoService(() =>
+      json(401, {canUpload: false, error: 'invalid_token'}),
+    )
+    const error = await getError()
+    expect(error).not.toBeInstanceOf(UploadLimitError)
+    expect(error).toBeInstanceOf(XrpcResponseError)
+  })
+
+  it('does not treat a network failure as a limit', async () => {
+    mockVideoService(() => {
+      throw new TypeError('Network request failed')
+    })
+    const error = await getError()
+    expect(error).not.toBeInstanceOf(UploadLimitError)
+    expect(error).toBeInstanceOf(XrpcFetchError)
   })
 })

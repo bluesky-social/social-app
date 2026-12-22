@@ -159,14 +159,19 @@ describe('image outputs', () => {
 
   test('is not released while an upload started before cancellation still runs', async () => {
     const upload = deferred<{blob: BlobRef}>()
+    let uploadSignal: AbortSignal | undefined
     const run = runImage({
       compressImage: () => Promise.resolve(output('file:///out.jpg')),
-      uploadBlob: () => upload.promise,
+      uploadBlob: (_client, _input, _encoding, signal) => {
+        uploadSignal = signal
+        return upload.promise
+      },
     })
     await flush()
 
     run.task.cancel()
     await flush()
+    expect(uploadSignal?.aborted).toBe(true)
     expect(run.released).toEqual([])
 
     upload.resolve({blob: blob('up')})

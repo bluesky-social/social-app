@@ -348,6 +348,7 @@ async function runCaptionUpload({
       pdsClient,
       new Blob([caption.content], {type: 'text/vtt'}),
       'text/vtt',
+      signal,
     )
     if (signal.aborted) return
     attempt.reportUploaded({blob})
@@ -433,7 +434,12 @@ async function runImageUpload({
     })
     throwIfAborted({signal})
     attempt.reportStatus({status: {state: 'uploading', phase: 'uploading'}})
-    const result = await uploadBlob(pdsClient, compressed.path, compressed.mime)
+    const result = await uploadBlob(
+      pdsClient,
+      compressed.path,
+      compressed.mime,
+      signal,
+    )
     throwIfAborted({signal})
     attempt.reportStatus({status: {state: 'uploaded', blob: result.blob}})
   } catch (error) {
