@@ -115,10 +115,10 @@
     "prettier": "prettier --check ."
   },
   "dependencies": {
-    "@atproto/common-web": "0.5.10",
-    "@atproto/lex": "0.3.8",
-    "@atproto/lex-password-session": "0.2.2",
-    "@atproto/syntax": "0.7.5",
+    "@atproto/common-web": "0.5.23",
+    "@atproto/lex": "0.8.4",
+    "@atproto/lex-password-session": "0.4.1",
+    "@atproto/syntax": "0.8.0",
     "@braintree/sanitize-url": "^6.0.2",
     "@bsky.app/alf": "^0.2.2",
     "@bsky.app/bottom-sheet": "link:./modules/bottom-sheet",
@@ -139,7 +139,7 @@
     "@bsky.app/tapper": "^0.8.0",
     "@bsky.app/video": "0.5.2",
     "@bsky.app/video-compressor": "0.3.3",
-    "@bsky/sdk": "1.8.0",
+    "@bsky/sdk": "2.0.0",
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
     "@expo/metro-runtime": "~58.0.17",
@@ -288,7 +288,7 @@
     "tippy.js": "^6.3.7",
     "tlds": "^1.234.0",
     "tldts": "^6.1.46",
-    "unicode-segmenter": "0.14.5",
+    "unicode-segmenter": "0.17.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {

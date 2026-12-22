@@ -45,8 +45,9 @@ export function TopicPostList({
 
   const renderItem = ({
     item,
+    index,
   }: ListRenderItemInfo<app.bsky.feed.defs.PostView>) => (
-    <Post post={item} hideTopic={hideTopic} />
+    <Post post={item} hideTopic={hideTopic} hideTopBorder={index === 0} />
   )
 
   const onRefresh = useCallback(async () => {
