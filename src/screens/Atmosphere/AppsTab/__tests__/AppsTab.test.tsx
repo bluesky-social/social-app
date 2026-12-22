@@ -24,8 +24,17 @@ jest.mock('@lingui/react', () => ({
 /* The most recent shared value, so tests can read it after effects run. */
 const mockProgress: {get: () => number} = {get: () => 0}
 
+jest.mock('#/state/shell/shell-layout', () => ({
+  useShellLayout: () => ({footerHeight: {get: () => 0}}),
+}))
+
 jest.mock('react-native-reanimated', () => ({
-  useAnimatedRef: () => ({current: null}),
+  __esModule: true,
+  default: {
+    View: jest.requireActual<typeof import('react-native')>('react-native')
+      .View,
+  },
+  useAnimatedStyle: (fn: () => object) => fn(),
   useSharedValue: (initial: number) => {
     const {useState} = require('react') as typeof import('react')
     return useState(() => {
@@ -41,22 +50,65 @@ jest.mock('react-native-reanimated', () => ({
   withTiming: (value: number) => value,
 }))
 
+/* Renders every row, and exposes onItemSeen for impression tests. */
+let mockOnItemSeen: ((row: unknown, index: number) => void) | undefined
+let mockRows: unknown[] = []
+jest.mock('#/view/com/util/List', () => {
+  const {View} =
+    jest.requireActual<typeof import('react-native')>('react-native')
+  return {
+    List: ({
+      testID,
+      data,
+      renderItem,
+      onItemSeen,
+      ListHeaderComponent,
+      ListEmptyComponent,
+      ...props
+    }: {
+      testID: string
+      data: unknown[]
+      renderItem: (info: {item: unknown; index: number}) => React.ReactNode
+      onItemSeen: (row: unknown, index: number) => void
+      ListHeaderComponent: React.ReactNode
+      ListEmptyComponent: React.ReactNode
+    }) => {
+      mockOnItemSeen = onItemSeen
+      mockRows = data
+      return (
+        <View testID={testID} {...props}>
+          {ListHeaderComponent}
+          {data.length
+            ? data.map((item, index) => (
+                <View key={index}>{renderItem({item, index})}</View>
+              ))
+            : ListEmptyComponent}
+        </View>
+      )
+    },
+  }
+})
+
 jest.mock('#/components/KnownFollowers', () => ({
   shouldShowKnownFollowers: () => false,
 }))
 
 // For you's sections pick from every app, so this lists what it receives.
 jest.mock('#/screens/Atmosphere/AppsTab/AppsForYou', () => {
-  const {Text, View} =
+  const {View} =
     jest.requireActual<typeof import('react-native')>('react-native')
   return {
-    AppsForYou: ({apps}: {apps: {id: string; title: string}[]}) => (
-      <View testID="appsForYou">
-        {apps.map(app => (
-          <Text key={app.id}>{app.title}</Text>
-        ))}
-      </View>
-    ),
+    getForYouRows: (apps: {id: string}[]) => [
+      {kind: 'featured', key: 'featured'},
+      ...apps.map((app, position) => ({
+        kind: 'app',
+        key: `popular:${app.id}`,
+        app,
+        metric: {position, hasSocialProof: false, forYouSection: 'popular'},
+      })),
+    ],
+    FeaturedSection: () => <View testID="appsForYou" />,
+    SectionHeader: () => null,
   }
 })
 
@@ -147,11 +199,22 @@ jest.mock('#/screens/Notifications/components/TabPills', () => {
 const mockQuery = jest.mocked(useAtmosphereAppsQuery)
 const refetch = jest.fn()
 
-function getRefreshControlProps() {
-  const {refreshControl} = screen.getByTestId('atmosphereAppsTab').props as {
-    refreshControl: React.ReactElement<RefreshControlProps>
+/** The loading and error states use a RefreshControl; the list takes props. */
+function getRefreshControlProps(): {
+  refreshing?: boolean
+  onRefresh?: () => void
+} {
+  const props = screen.getByTestId('atmosphereAppsTab').props as {
+    refreshControl?: React.ReactElement<RefreshControlProps>
+    refreshing?: boolean
+    onRefresh?: () => void
   }
-  return refreshControl.props
+  return (
+    props.refreshControl?.props ?? {
+      refreshing: props.refreshing,
+      onRefresh: props.onRefresh,
+    }
+  )
 }
 
 function setQuery(result: Partial<ReturnType<typeof useAtmosphereAppsQuery>>) {
@@ -301,6 +364,57 @@ describe('AtmosphereAppsTab', () => {
           category: 'all',
           previousCategory: 'writing',
           resultCount: 10,
+        },
+      ],
+    ])
+  })
+
+  it('logs app card impressions once per category, when active', () => {
+    setQuery({data})
+    const scope = (isActive: boolean) => (
+      <AtmosphereMetricsScope tab="apps" surface="tab" isActive={isActive}>
+        <AtmosphereAppsTab />
+      </AtmosphereMetricsScope>
+    )
+    const {rerender} = render(scope(false))
+    const seeRow = (index: number) =>
+      act(() => mockOnItemSeen?.(mockRows[index], index))
+
+    // The featured row and untitled apps don't log here.
+    seeRow(0)
+    seeRow(1)
+    expect(mockMetric).not.toHaveBeenCalled()
+    rerender(scope(true))
+    seeRow(1)
+    fireEvent.press(screen.getByTestId('pill-writing'))
+    seeRow(0)
+    seeRow(0)
+
+    expect(
+      mockMetric.mock.calls.filter(
+        ([event]) => event === 'atmosphere:appCard:impression',
+      ),
+    ).toEqual([
+      [
+        'atmosphere:appCard:impression',
+        {
+          tab: 'apps',
+          surface: 'tab',
+          position: 0,
+          hasSocialProof: false,
+          forYouSection: 'popular',
+        },
+      ],
+      [
+        'atmosphere:appCard:impression',
+        {
+          tab: 'apps',
+          surface: 'tab',
+          appUrl: url,
+          appCategory: 'writing',
+          position: 0,
+          hasSocialProof: false,
+          selectedCategory: 'writing',
         },
       ],
     ])

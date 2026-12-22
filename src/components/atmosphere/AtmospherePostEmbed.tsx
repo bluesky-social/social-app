@@ -12,6 +12,12 @@ import {
   getAssociatedProfile,
   getGalleryImage,
 } from '#/components/atmosphere/content'
+import {getContentMetricContextProps} from '#/components/atmosphere/metrics/content'
+import {
+  AtmosphereContentItem,
+  AtmosphereMetricsScope,
+  useLogContentPress,
+} from '#/components/atmosphere/metrics/context'
 import {moderateAtmosphereContent} from '#/components/atmosphere/moderation'
 import {PhotoCard} from '#/components/atmosphere/PhotoCard'
 import {Document} from '#/components/atmosphere/standardSite/Document'
@@ -62,6 +68,7 @@ export function AtmospherePostEmbed({
   external,
   moderation,
   onOpen,
+  post,
   style,
 }: CommonProps & {
   content: Content
@@ -91,14 +98,40 @@ export function AtmospherePostEmbed({
       <EventStopper
         onKeyDown={false}
         style={[a.mt_sm, web({cursor: 'default'}), style]}>
-        {content.type === 'article' ? (
-          <Document view={content.view} onPressCallback={onOpen} />
-        ) : content.type === 'publication' ? (
-          <PublicationCard view={content.view} onPressCallback={onOpen} />
+        {post ? (
+          /*
+           * Attributes the card's presses, actions and menus to the post. Post
+           * embeds don't log impressions, so the scope is never active.
+           */
+          <AtmosphereMetricsScope surface="postEmbed" isActive={false}>
+            <AtmosphereContentItem
+              item={getContentMetricContextProps(content.type, content.view, {
+                position: 0,
+                postUri: post.uri,
+              })}>
+              <Card content={content} onOpen={onOpen} />
+            </AtmosphereContentItem>
+          </AtmosphereMetricsScope>
         ) : (
-          <PhotoCard view={content.view} onPressCallback={onOpen} />
+          <Card content={content} onOpen={onOpen} />
         )}
       </EventStopper>
     </ContentHider>
+  )
+}
+
+/** Logs presses when rendered in an `AtmosphereContentItem`. */
+function Card({content, onOpen}: {content: Content; onOpen?: () => void}) {
+  const logPress = useLogContentPress()
+  const onPress = () => {
+    logPress()
+    onOpen?.()
+  }
+  return content.type === 'article' ? (
+    <Document view={content.view} onPressCallback={onPress} />
+  ) : content.type === 'publication' ? (
+    <PublicationCard view={content.view} onPressCallback={onPress} />
+  ) : (
+    <PhotoCard view={content.view} onPressCallback={onPress} />
   )
 }

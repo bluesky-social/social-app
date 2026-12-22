@@ -1,15 +1,22 @@
-import {useEffect, useImperativeHandle, useState} from 'react'
+import {useEffect, useImperativeHandle, useRef, useState} from 'react'
 import {RefreshControl, View} from 'react-native'
-import type Animated from 'react-native-reanimated'
-import {
-  useAnimatedRef,
+import Animated, {
+  useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
 import {useLingui} from '@lingui/react/macro'
 
+import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
+import {useShellLayout} from '#/state/shell/shell-layout'
 import {ErrorMessage} from '#/view/com/util/error/ErrorMessage'
-import {AppsForYou} from '#/screens/Atmosphere/AppsTab/AppsForYou'
+import {List, type ListMethods} from '#/view/com/util/List'
+import {
+  type AppsTabRow,
+  FeaturedSection,
+  getForYouRows,
+  SectionHeader,
+} from '#/screens/Atmosphere/AppsTab/AppsForYou'
 import {sortByKnownFollowers} from '#/screens/Atmosphere/AppsTab/sortApps'
 import {
   type AtmosphereApp,
@@ -22,12 +29,23 @@ import {atoms as a, useTheme} from '#/alf'
 import {AppListCard} from '#/components/atmosphere/apps/AppListCard'
 import {useAtmosphereAppCategories} from '#/components/atmosphere/apps/categories'
 import {getAppMetric} from '#/components/atmosphere/apps/utils'
-import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
+import {
+  type SeenCarousel,
+  useAtmosphereMetricContext,
+  useLogAppImpression,
+  useSeenCarousels,
+} from '#/components/atmosphere/metrics/context'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {IS_WEB} from '#/env'
+import {IS_NATIVE, IS_WEB} from '#/env'
+
+/*
+ * On web, List only counts rows as seen above the bottom 200px of the
+ * viewport, so the footer leaves room for the last rows to scroll up that far.
+ */
+const WEB_FOOTER_MIN_HEIGHT = 200
 
 /**
  * The apps in a category tab. For you (`all`) gets the whole catalog and
@@ -45,7 +63,14 @@ export function AtmosphereAppsTab({
   ref?: React.Ref<{scrollToTopAndRefresh: () => void}>
 }) {
   const t = useTheme()
-  const scrollRef = useAnimatedRef<Animated.ScrollView>()
+  const listRef = useRef<ListMethods>(null)
+  const {footerHeight} = useShellLayout()
+  // Clears the bottom bar, like `Layout.Content` does.
+  const footerStyle = useAnimatedStyle(() => ({
+    height: IS_WEB
+      ? Math.max(footerHeight.get(), WEB_FOOTER_MIN_HEIGHT)
+      : footerHeight.get(),
+  }))
   const {t: l} = useLingui()
   const {data, isError, isPending, refetch} = useAtmosphereAppsQuery()
   const {refetch: refetchFeatured} = useAtmosphereFeaturedAppsQuery()
@@ -98,16 +123,42 @@ export function AtmosphereAppsTab({
 
   useImperativeHandle(ref, () => ({
     scrollToTopAndRefresh() {
-      // The window scrolls on web, not the tab's scroll view.
-      if (IS_WEB) {
-        window.scrollTo({top: 0})
-      } else {
-        scrollRef.current?.scrollTo({y: 0, animated: true})
-      }
+      listRef.current?.scrollToOffset({offset: 0, animated: IS_NATIVE})
       metrics.logRefresh()
       void refetchAll()
     },
   }))
+
+  const activeKey = selectedIndex === -1 ? 'all' : selectedKey
+  const apps = filterByCategory(data ?? [], activeKey)
+  const rows: AppsTabRow[] =
+    activeKey === 'all' && apps.length
+      ? getForYouRows(apps)
+      : sortByKnownFollowers(apps).map((app, index) => ({
+          kind: 'app',
+          key: `category:${activeKey}:${app.id}`,
+          app,
+          metric: getAppMetric({
+            app,
+            position: index,
+            selectedCategory: activeKey,
+          }),
+        }))
+  const logImpression = useLogAppImpression(rows, row =>
+    // Untitled apps render nothing.
+    row.kind === 'app' && row.app.title
+      ? [{key: row.key, metric: row.metric}]
+      : undefined,
+  )
+  const carousels = useSeenCarousels(rows, row =>
+    row.kind === 'featured' ? row.key : undefined,
+  )
+  const onItemSeen = useNonReactiveCallback(
+    (row: AppsTabRow, position: number | undefined) => {
+      logImpression(row, position)
+      carousels.onItemSeen(row, position)
+    },
+  )
 
   const refreshControl = (
     <RefreshControl
@@ -130,7 +181,6 @@ export function AtmosphereAppsTab({
   if (!data) {
     return (
       <Layout.Content
-        ref={scrollRef}
         testID="atmosphereAppsTab"
         alwaysBounceVertical
         refreshControl={refreshControl}
@@ -152,66 +202,75 @@ export function AtmosphereAppsTab({
     )
   }
 
-  const activeKey = selectedIndex === -1 ? 'all' : selectedKey
-  const apps = filterByCategory(data, activeKey)
-
   return (
-    <Layout.Content
-      ref={scrollRef}
+    <List
+      ref={listRef}
       testID="atmosphereAppsTab"
-      alwaysBounceVertical
-      refreshControl={refreshControl}
-      contentContainerStyle={[a.pb_xl]}>
-      <View style={[a.gap_lg, a.pt_lg]}>
-        {isError ? <View style={[a.px_lg]}>{errorMessage}</View> : undefined}
-        <TabPills
-          tabs={categories}
-          selectedTab={activeKey}
-          dragProgress={dragProgress}
-          onSelectTab={key => {
-            if (key === activeKey) return
-            if (metricContext) {
-              ax.metric('atmosphere:appsTab:categorySelected', {
-                ...metricContext,
-                category: key,
-                previousCategory: activeKey,
-                resultCount: filterByCategory(data, key).length,
-              })
-            }
-            setSelectedKey(key)
-          }}
-          getAccessibilityHint={tab => l`Shows ${tab.label} apps`}
-        />
-        {activeKey === 'all' && apps.length ? (
-          <AppsForYou apps={apps} />
-        ) : (
-          <View>
-            {apps.length ? (
-              sortByKnownFollowers(apps).map((app, index) => (
-                <AppListCard
-                  key={app.id}
-                  app={app}
-                  metric={getAppMetric({
-                    app,
-                    position: index,
-                    selectedCategory: activeKey,
-                  })}
-                />
-              ))
-            ) : (
-              <Text
-                style={[
-                  a.text_center,
-                  a.leading_snug,
-                  a.py_xl,
-                  t.atoms.text_contrast_medium,
-                ]}>
-                {l`No apps in this category yet.`}
-              </Text>
-            )}
-          </View>
-        )}
-      </View>
-    </Layout.Content>
+      data={rows}
+      keyExtractor={(row: AppsTabRow) => row.key}
+      renderItem={({item}: {item: AppsTabRow}) => (
+        <AppsTabItem row={item} seenCarousel={carousels.seen.get(item.key)} />
+      )}
+      // Rerenders the featured row when it's seen.
+      extraData={carousels.seen}
+      onItemSeen={onItemSeen}
+      refreshing={isRefreshing}
+      onRefresh={() => void onRefresh()}
+      ListHeaderComponent={
+        <View style={[a.gap_lg, a.py_lg]}>
+          {isError ? <View style={[a.px_lg]}>{errorMessage}</View> : undefined}
+          <TabPills
+            tabs={categories}
+            selectedTab={activeKey}
+            dragProgress={dragProgress}
+            onSelectTab={key => {
+              if (key === activeKey) return
+              if (metricContext) {
+                ax.metric('atmosphere:appsTab:categorySelected', {
+                  ...metricContext,
+                  category: key,
+                  previousCategory: activeKey,
+                  resultCount: filterByCategory(data, key).length,
+                })
+              }
+              setSelectedKey(key)
+            }}
+            getAccessibilityHint={tab => l`Shows ${tab.label} apps`}
+          />
+        </View>
+      }
+      ListEmptyComponent={
+        <Text
+          style={[
+            a.text_center,
+            a.leading_snug,
+            a.py_xl,
+            t.atoms.text_contrast_medium,
+          ]}>
+          {l`No apps in this category yet.`}
+        </Text>
+      }
+      ListFooterComponent={<Animated.View style={footerStyle} />}
+      contentContainerStyle={[a.pb_xl]}
+      sideBorders={false}
+    />
   )
+}
+
+function AppsTabItem({
+  row,
+  seenCarousel,
+}: {
+  row: AppsTabRow
+  /** Set once the featured row is seen, so its cards log impressions. */
+  seenCarousel: SeenCarousel | undefined
+}) {
+  switch (row.kind) {
+    case 'featured':
+      return <FeaturedSection seenCarousel={seenCarousel} />
+    case 'sectionHeader':
+      return <SectionHeader section={row.section} />
+    case 'app':
+      return <AppListCard app={row.app} metric={row.metric} rank={row.rank} />
+  }
 }

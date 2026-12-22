@@ -4,6 +4,10 @@ import {fireEvent, render, screen} from '@testing-library/react-native'
 
 import {FeaturedAppsInterstitial} from '#/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial'
 import {type AtmosphereApp} from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
+import {
+  AtmosphereMetricsScope,
+  type SeenCarousel,
+} from '#/components/atmosphere/metrics/context'
 
 const mockMetric = jest.fn()
 const mockGalleryFocus = {focusRef: jest.fn(), tabIndex: 0, onFocus: jest.fn()}
@@ -12,9 +16,6 @@ let mockApps: AtmosphereApp[] = []
 
 jest.mock('#/analytics', () => ({
   useAnalytics: () => ({metric: mockMetric}),
-}))
-jest.mock('#/components/atmosphere/metrics/context', () => ({
-  useAtmosphereMetricContext: () => ({tab: 'combined', surface: 'tab'}),
 }))
 jest.mock('#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery', () => ({
   useAtmosphereFeaturedAppsQuery: () => ({
@@ -143,10 +144,18 @@ jest.mock('#/components/Button', () => {
 
 i18n.loadAndActivate({locale: 'en', messages: {}})
 
-function renderInterstitial(onPressSeeMore?: () => void) {
+function renderInterstitial(
+  onPressSeeMore?: () => void,
+  seenCarousel?: SeenCarousel,
+) {
   return render(
     <I18nProvider i18n={i18n}>
-      <FeaturedAppsInterstitial onPressSeeMore={onPressSeeMore} />
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
+        <FeaturedAppsInterstitial
+          onPressSeeMore={onPressSeeMore}
+          seenCarousel={seenCarousel}
+        />
+      </AtmosphereMetricsScope>
     </I18nProvider>,
   )
 }
@@ -229,6 +238,36 @@ it('forwards gallery focus and attributes card metrics to the interstitial', () 
       },
     ],
   ])
+})
+
+it('logs each card once, only after the carousel is seen', () => {
+  // Six featured apps, so the feed's half has three.
+  mockApps = [app, ...otherApps(5)]
+  const {rerender} = renderInterstitial()
+  expect(mockMetric).not.toHaveBeenCalled()
+
+  const seen: SeenCarousel = new Set()
+  const element = (
+    <I18nProvider i18n={i18n}>
+      <AtmosphereMetricsScope tab="combined" surface="tab" isActive>
+        <FeaturedAppsInterstitial seenCarousel={seen} />
+      </AtmosphereMetricsScope>
+    </I18nProvider>
+  )
+  rerender(element)
+  rerender(element)
+  expect(mockMetric.mock.calls).toEqual(
+    [0, 1, 2].map(position => [
+      'atmosphere:appCard:impression',
+      {
+        tab: 'combined',
+        surface: 'tab',
+        interstitial: 'featuredApps',
+        position,
+        hasSocialProof: position === 0,
+      },
+    ]),
+  )
 })
 
 it('omits View all without a navigation callback', () => {

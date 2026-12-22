@@ -16,47 +16,70 @@ import {
   useAtmosphereFeaturedAppsQuery,
 } from '#/screens/Atmosphere/AppsTab/useAtmosphereAppsQuery'
 import {atoms as a} from '#/alf'
-import {AppListCard} from '#/components/atmosphere/apps/AppListCard'
-import {getAppMetric} from '#/components/atmosphere/apps/utils'
+import {type AppMetric, getAppMetric} from '#/components/atmosphere/apps/utils'
+import {type SeenCarousel} from '#/components/atmosphere/metrics/context'
 import * as Gallery from '#/components/Gallery'
 
 /** How many apps each list section shows. */
 const SECTION_SIZE = 5
 
-/** The For you tab: featured apps, then short lists picked from the catalog. */
-export function AppsForYou({apps}: {apps: AtmosphereApp[]}) {
-  const {t: l} = useLingui()
-  const popular = getPopularApps(apps)
-  const latest = getLatestApps(apps)
+/** A row in the Apps tab's list. */
+export type AppsTabRow =
+  | {kind: 'featured'; key: string}
+  | {kind: 'sectionHeader'; key: string; section: 'popular' | 'latest'}
+  | {
+      kind: 'app'
+      key: string
+      app: AtmosphereApp
+      metric: AppMetric
+      /** The app's place in a ranked list. */
+      rank?: number
+    }
 
-  return (
-    // Extra space below the pills, to set the sections apart.
-    <View style={[a.gap_lg, a.pt_sm]}>
-      <FeaturedSection />
-      {popular.length ? (
-        <AppListSection
-          testID="atmosphereAppsPopular"
-          title={l`Popular with people you follow`}
-          apps={popular}
-          ranked
-        />
-      ) : undefined}
-      {latest.length ? (
-        <AppListSection
-          testID="atmosphereAppsLatest"
-          title={l({
-            message: 'Latest',
-            comment: 'Heading for the apps that most recently joined Bluesky.',
-          })}
-          apps={latest}
-        />
-      ) : undefined}
-    </View>
-  )
+/**
+ * The For you tab's rows: featured apps, then short lists picked from the
+ * catalog, each with a header.
+ */
+export function getForYouRows(apps: AtmosphereApp[]): AppsTabRow[] {
+  const section = (
+    forYouSection: 'popular' | 'latest',
+    sectionApps: AtmosphereApp[],
+    ranked: boolean,
+  ): AppsTabRow[] =>
+    sectionApps.length
+      ? [
+          {
+            kind: 'sectionHeader',
+            key: forYouSection,
+            section: forYouSection,
+          },
+          ...sectionApps.map((app, index) => ({
+            kind: 'app' as const,
+            key: `${forYouSection}:${app.id}`,
+            app,
+            rank: ranked ? index + 1 : undefined,
+            metric: {
+              ...getAppMetric({app, position: index, selectedCategory: 'all'}),
+              forYouSection,
+            },
+          })),
+        ]
+      : []
+
+  return [
+    {kind: 'featured', key: 'featured'},
+    ...section('popular', getPopularApps(apps), true),
+    ...section('latest', getLatestApps(apps), false),
+  ]
 }
 
 /** The featured apps carousel, hidden if there are none. */
-function FeaturedSection() {
+export function FeaturedSection({
+  seenCarousel,
+}: {
+  /** Set once the row is seen, so the cards log impressions. */
+  seenCarousel?: SeenCarousel
+}) {
   const {t: l} = useLingui()
   const {data, isPending} = useAtmosphereFeaturedAppsQuery()
   const apps = getFeaturedAppsHalf(data ?? [], 'second')
@@ -66,48 +89,47 @@ function FeaturedSection() {
   return (
     // Lets the carousel scroll to the tab's edges, past the header's padding.
     <Gallery.Bleed>
-      <View testID="atmosphereAppsFeatured" style={[a.gap_md, a.pb_md]}>
+      {/* Extra space below the pills, to set the sections apart. */}
+      <View
+        testID="atmosphereAppsFeatured"
+        style={[a.gap_md, a.pt_sm, a.pb_md]}>
         <AppListHeader
           title={l({
             message: 'Featured',
             comment: 'Heading for a carousel of apps picked by Bluesky.',
           })}
         />
-        {isPending ? <FeaturedAppsSkeleton /> : <FeaturedApps apps={apps} />}
+        {isPending ? (
+          <FeaturedAppsSkeleton />
+        ) : (
+          <FeaturedApps
+            apps={apps}
+            metric={{selectedCategory: 'all', forYouSection: 'featured'}}
+            seenCarousel={seenCarousel}
+          />
+        )}
       </View>
     </Gallery.Bleed>
   )
 }
 
-function AppListSection({
-  testID,
-  title,
-  apps,
-  ranked = false,
-}: {
-  testID: string
-  title: string
-  apps: AtmosphereApp[]
-  /** Numbers the apps, for lists in a meaningful order. */
-  ranked?: boolean
-}) {
+/** The header above a For you list section. */
+export function SectionHeader({section}: {section: 'popular' | 'latest'}) {
+  const {t: l} = useLingui()
+
   return (
-    <View testID={testID} style={[a.gap_xs]}>
-      <AppListHeader title={title} />
-      <View>
-        {apps.map((app, index) => (
-          <AppListCard
-            key={app.id}
-            app={app}
-            rank={ranked ? index + 1 : undefined}
-            metric={getAppMetric({
-              app,
-              position: index,
-              selectedCategory: 'all',
-            })}
-          />
-        ))}
-      </View>
+    <View testID={`atmosphereApps-${section}`} style={[a.pt_lg, a.pb_xs]}>
+      <AppListHeader
+        title={
+          section === 'popular'
+            ? l`Popular with people you follow`
+            : l({
+                message: 'Latest',
+                comment:
+                  'Heading for the apps that most recently joined Bluesky.',
+              })
+        }
+      />
     </View>
   )
 }
