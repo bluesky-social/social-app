@@ -74,6 +74,16 @@ function ids(from: number, to: number) {
   return Array.from({length: to - from + 1}, (_, i) => `m${from + i}`)
 }
 
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (error: Error) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return {promise, resolve, reject}
+}
+
 /**
  * A chat service with one direct convo holding messages 1 to `latest`, paged
  * newest first like the real `getMessages`.
@@ -100,6 +110,11 @@ function createFakeChatService({latest}: {latest: number}) {
     historyHeld: false,
     newestHeld: false,
     sendMessageError: undefined as Error | undefined,
+    batchResponse: undefined as
+      | Promise<{
+          items: chat.bsky.convo.defs.MessageView[]
+        }>
+      | undefined,
   }
   const heldPages: (() => void)[] = []
 
@@ -124,12 +139,16 @@ function createFakeChatService({latest}: {latest: number}) {
         state.latest += 1
         return message(state.latest)
       }
+      if (method === chat.bsky.convo.sendMessageBatch && state.batchResponse) {
+        return state.batchResponse
+      }
       throw new Error('unexpected method')
     },
   )
 
   return {
     client: {call, assertDid: SELF} as unknown as Client,
+    call,
     state,
     getMessagesCalls() {
       return call.mock.calls.filter(
@@ -275,6 +294,35 @@ describe(`#/state/messages/convo`, () => {
       const pending = pendingMessage(convo)
       expect(pending?.failed).toBe(true)
       expect(pending?.retry).toBeUndefined()
+    })
+
+    it(`sends newly queued messages after the retry batch finishes`, async () => {
+      const {convo, service} = await createConvo()
+      service.state.sendMessageError = new XrpcFetchError(
+        chat.bsky.convo.sendMessage.main,
+        new TypeError('Network request failed'),
+      )
+      convo.sendMessage({text: 'first'})
+      await flush()
+
+      service.state.sendMessageError = undefined
+      const batch = deferred<{items: chat.bsky.convo.defs.MessageView[]}>()
+      service.state.batchResponse = batch.promise
+      pendingMessage(convo)?.retry?.()
+      convo.sendMessage({text: 'second'})
+
+      const sends = () =>
+        service.call.mock.calls.filter(
+          ([method]) => method === chat.bsky.convo.sendMessage,
+        )
+      expect(sends()).toHaveLength(1)
+
+      service.state.latest += 1
+      batch.resolve({items: [message(service.state.latest)]})
+      await flush()
+      expect(sends()).toHaveLength(2)
+      expect(sends()[1]?.[1]).toMatchObject({message: {text: 'second'}})
+      expect(messageIds(convo).slice(-2)).toEqual(['m11', 'm12'])
     })
     it.todo(
       `successfully sent messages are re-ordered, if needed, by events received from server`,

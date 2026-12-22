@@ -1399,11 +1399,13 @@ export class Convo {
   }
 
   async batchRetryPendingMessages() {
-    if (this.pendingMessageFailure === null) return
+    if (this.isProcessingPendingMessages || this.pendingMessageFailure === null)
+      return
 
     const messageArray = Array.from(this.pendingMessages.values())
     if (messageArray.length === 0) return
 
+    this.isProcessingPendingMessages = true
     this.pendingMessageFailure = null
     this.commit()
 
@@ -1444,7 +1446,13 @@ export class Convo {
     } catch (err) {
       const e = err as Error
       this.handleSendMessageFailure(e)
+      return
+    } finally {
+      this.isProcessingPendingMessages = false
     }
+
+    // Messages queued during the batch still need to be sent.
+    void this.processPendingMessages()
   }
 
   async deleteMessage(messageId: string) {
