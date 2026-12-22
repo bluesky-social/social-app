@@ -11,9 +11,9 @@
 - **Uploads are eager:** media starts processing and uploading as soon as it is
   added, so publishing usually just writes records.
 - **Status:** the store, adapters, planner, and writer are built and covered by
-  unit tests; manual checks so far cover the iOS simulator and Chrome, not
-  Android. Drafts save and restore through the existing draft storage. None of
-  it is wired into the production composer UI yet. Today the only UI is the
+  unit tests, and checked by hand on the iOS simulator, Chrome, and Android.
+  Drafts save and restore through the existing draft storage. None of it is
+  wired into the production composer UI yet. Today the only UI is the
   developer tester (**Settings > Developer options > Debug Composer**).
 - **The one rule to remember:** a failed write may still have committed,
   unless it was refused before sending or with a 4xx other than a 408/499
