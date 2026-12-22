@@ -98,6 +98,8 @@ export function sessionAccountToSessionData(
  * without them), so the routing has to live in the session data rather than in
  * a wrapper that absolutizes request URLs. The next refresh replaces the seeded
  * document with the real one, so a PDS move is picked up as soon as one lands.
+ * If the server returns no didDoc at all, the seeded one is dropped too and the
+ * session falls back to its login service until the next cold start.
  *
  * A stored url that is missing or malformed (legacy writes, corruption) is
  * ignored, leaving the session to route against its own service.

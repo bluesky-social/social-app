@@ -482,16 +482,32 @@ describe('routeSessionDataToPds', () => {
     ])
   })
 
-  it('follows the didDoc a refresh delivers', async () => {
+  it('refreshes against the login service, then follows the new didDoc', async () => {
     const session = makeRoutedSession(PDS_HOST)
+    const client = buildPdsClient(session)
+
     await session.refresh()
+
+    expect(urlsOf(fetchMock)).toEqual([
+      `${SERVICE}/xrpc/com.atproto.server.refreshSession`,
+    ])
+    expect(
+      headersFor(fetchMock, 'com.atproto.server.refreshSession').get(
+        'authorization',
+      ),
+    ).toBe('Bearer refresh-jwt')
     fetchMock.mockClear()
 
-    await buildPdsClient(session).call(com.atproto.server.getSession, {})
+    await client.call(com.atproto.server.getSession, {})
 
     expect(urlsOf(fetchMock)).toEqual([
       `${DIDDOC_PDS_HOST}/xrpc/com.atproto.server.getSession`,
     ])
+    expect(
+      headersFor(fetchMock, 'com.atproto.server.getSession').get(
+        'authorization',
+      ),
+    ).toBe('Bearer access-jwt-2')
   })
 
   it.each([undefined, 'not a url'])(

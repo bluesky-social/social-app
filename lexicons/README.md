@@ -53,8 +53,9 @@ Other `app.bsky.unspecced` schemas are not synced from bsky `main`: some there
 lack fields the app uses (such as `recIdStr`) that atproto still adds through
 `lexicons-overrides`.
 
-To update one, copy the upstream JSON over the file, then run
-`pnpm lexicons:install` to refresh its CID in `lexicons.json`.
+To update one, merge the upstream JSON into the file, keeping the local
+additions above, then run `pnpm lexicons:install` to refresh its CID in
+`lexicons.json`.
 
 The authenticated Activity timeline (`getAtmosphereTimelineV2`) uses the
 session's appview client. Its feed contains activity items, actor groups, and
