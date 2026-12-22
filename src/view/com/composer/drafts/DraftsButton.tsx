@@ -14,7 +14,7 @@ export function DraftsButton({
   onDiscard,
   isEmpty,
   isDirty,
-  isEditingDraft,
+  draftId,
   isSaving,
   canSaveDraft,
   hasPoll,
@@ -25,7 +25,8 @@ export function DraftsButton({
   onDiscard: () => void
   isEmpty: boolean
   isDirty: boolean
-  isEditingDraft: boolean
+  /** ID of the draft open in the composer, if any. */
+  draftId?: string
   isSaving: boolean
   canSaveDraft: boolean
   /** Drafts don't store polls, so saving one drops the poll. */
@@ -36,6 +37,7 @@ export function DraftsButton({
   const ax = useAnalytics()
   const draftsDialogControl = Dialog.useDialogControl()
   const savePromptControl = Prompt.usePromptControl()
+  const isEditingDraft = !!draftId
 
   const handlePress = () => {
     if (isEmpty || !isDirty) {
@@ -83,6 +85,7 @@ export function DraftsButton({
       <DraftsListDialog
         control={draftsDialogControl}
         onSelectDraft={onSelectDraft}
+        openDraftId={draftId}
       />
       <Prompt.Outer control={savePromptControl}>
         <Prompt.Content>
