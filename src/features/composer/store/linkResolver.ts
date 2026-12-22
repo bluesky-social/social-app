@@ -9,6 +9,11 @@
  * `quote-author-blocked`, and `post-not-found` are permanent, and anything
  * else is a retryable `unknown`. That includes an `AbortError` from a transport timeout, since
  * the resolver's own cancellations never surface as results.
+ *
+ * Each external link's thumbnail is a fresh file the resolver owns. A
+ * superseded or cancelled result releases its thumbnail at once, since nothing
+ * else saw it. Every other thumbnail is released on `destroy`, not when its
+ * card leaves the composition, because a plan may still be uploading it.
  */
 import {
   EmbeddingDisabledError,
@@ -17,6 +22,7 @@ import {
   type ResolvedLink,
   resolveLink,
 } from '#/lib/api/resolve'
+import {releaseLinkThumbnail} from '#/features/composer/store/uploads/mediaRelease'
 import {type app} from '#/lexicons'
 
 /**
@@ -65,7 +71,10 @@ export type LinkResolver = {
   resolve(args: {key: string; uri: string}): LinkRequest
   /** Drop the in-flight request for `key`, if any. */
   cancel(args: {key: string}): void
-  /** Drop everything; later resolve calls resolve to undefined. Idempotent. */
+  /**
+   * Drop everything and release every thumbnail handed out; later resolve
+   * calls resolve to undefined. Idempotent.
+   */
   destroy(): void
 }
 
@@ -115,16 +124,21 @@ function classifyFailure({cause}: {cause: unknown}): LinkResolution {
 export function createLinkResolver({
   resolvers,
   resolve = resolveLink,
+  releaseThumbnail = releaseLinkThumbnail,
 }: {
   resolvers: LinkResolvers
   /** Override the network call; useful for deterministic tests. */
   resolve?: typeof resolveLink
+  /** Override thumbnail deletion; useful for tests. */
+  releaseThumbnail?: (thumb: {path: string}) => void
 }): LinkResolver {
   /**
    * The live request token per key. A token is kept after its request
    * settles and only replaced by a newer request or removed by a cancel.
    */
   const current = new Map<string, object>()
+  /** Thumbnails of results handed to the caller, released on destroy. */
+  const thumbnails = new Set<string>()
   let destroyed = false
 
   return {
@@ -134,8 +148,15 @@ export function createLinkResolver({
       if (destroyed) return {result: Promise.resolve(undefined), isCurrent}
       current.set(key, token)
 
-      const settle = ({result}: {result: LinkResolution}) =>
-        isCurrent() ? result : undefined
+      const settle = ({result}: {result: LinkResolution}) => {
+        const path = result.ok ? thumbnailPath({link: result.link}) : undefined
+        if (!isCurrent()) {
+          if (path) releaseThumbnail({path})
+          return undefined
+        }
+        if (path) thumbnails.add(path)
+        return result
+      }
       try {
         return {
           result: resolve(resolvers, uri).then(
@@ -164,6 +185,13 @@ export function createLinkResolver({
     destroy() {
       destroyed = true
       current.clear()
+      for (const path of thumbnails) releaseThumbnail({path})
+      thumbnails.clear()
     },
   }
+}
+
+/** The local thumbnail file of an external link card, if it has one. */
+function thumbnailPath({link}: {link: ResolvedLink}) {
+  return link.type === 'external' ? link.thumb?.source.path : undefined
 }

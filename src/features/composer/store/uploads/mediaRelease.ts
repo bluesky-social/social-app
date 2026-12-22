@@ -25,6 +25,14 @@ export function releaseGifThumbnail({path}: {path: string}) {
 }
 
 /**
+ * Native: the shared `imageToThumb` copies each link card thumbnail into the
+ * composer cache, so the link resolver that requested it may delete it.
+ */
+export function releaseLinkThumbnail({path}: {path: string}) {
+  safeDelete(path)
+}
+
+/**
  * Native: the metadata helper returns the source URI it was given, which the
  * caller owns, so there is nothing to release.
  */

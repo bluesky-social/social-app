@@ -45,8 +45,18 @@ function setup() {
     attempts.push(attempt)
     return attempt.promise
   })
-  const resolver = createLinkResolver({resolvers, resolve: mockResolve})
-  return {attempts, mockResolve, resolver}
+  const releaseThumbnail = jest.fn<(thumb: {path: string}) => void>()
+  const resolver = createLinkResolver({
+    resolvers,
+    resolve: mockResolve,
+    releaseThumbnail,
+  })
+  return {attempts, mockResolve, releaseThumbnail, resolver}
+}
+
+/** An external link card whose thumbnail is a local file. */
+function linkWithThumbnail({path}: {path: string}): ResolvedLink {
+  return {...link, thumb: {source: {path}}} as unknown as ResolvedLink
 }
 
 describe('createLinkResolver', () => {
@@ -237,6 +247,26 @@ describe('createLinkResolver', () => {
       await resolver.resolve({key: 'a', uri: 'two'}).result,
     ).toBeUndefined()
     expect(mockResolve).toHaveBeenCalledTimes(1)
+  })
+
+  test('releases a superseded thumbnail at once and accepted ones on destroy', async () => {
+    const {attempts, releaseThumbnail, resolver} = setup()
+    const superseded = resolver.resolve({key: 'a', uri: 'one'}).result
+    const accepted = resolver.resolve({key: 'a', uri: 'two'}).result
+    attempts[1].resolve(linkWithThumbnail({path: 'file:///accepted.jpg'}))
+    await accepted
+    attempts[0].resolve(linkWithThumbnail({path: 'file:///superseded.jpg'}))
+    expect(await superseded).toBeUndefined()
+    expect(releaseThumbnail.mock.calls).toEqual([
+      [{path: 'file:///superseded.jpg'}],
+    ])
+
+    resolver.destroy()
+    resolver.destroy()
+    expect(releaseThumbnail.mock.calls).toEqual([
+      [{path: 'file:///superseded.jpg'}],
+      [{path: 'file:///accepted.jpg'}],
+    ])
   })
 
   test('keys are independent', async () => {

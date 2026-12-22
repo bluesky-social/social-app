@@ -201,7 +201,12 @@ left with no media also loses its self-labels.
   external-card suggestions are not planned; the tester's tags are a plain
   comma-separated input, and its topic is free text rather than a topic
   search.
-- **Temporary media purge:** `purgeTemporaryImageFiles` (`src/state/gallery.ts`,
+- **Temporary media purge:** the session deletes every temporary file it
+  creates (compressed images and videos, readable video copies, GIF and link
+  card thumbnails) once nothing needs it, at the latest on `destroy`. It does
+  not own picked or edited sources, which belong to the caller, or the
+  compressors' scratch files while they run, so purges should only need to
+  catch those. `purgeTemporaryImageFiles` (`src/state/gallery.ts`,
   native only, run on legacy composer close and from Settings) wipes
   `bsky-composer/`, `ImagePicker/`, and `ImageManipulator/` wholesale. Running
   it during uploads deletes their files, so production wiring must decide when
