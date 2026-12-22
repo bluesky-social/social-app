@@ -97,6 +97,7 @@ import {
   disposeBundle,
   finishPreparation,
   makeSessionHooks,
+  type OnSessionChange,
   registerBundleKillSwitch,
   sessionAccountToSessionData,
   type SessionBundle,
@@ -1031,5 +1032,98 @@ describe('a throwing onSessionChange does not brick the session', () => {
     await expect(
       session.fetchHandler('/xrpc/app.bsky.actor.getProfile', {}),
     ).resolves.toBeDefined()
+  })
+})
+
+/*
+ * A refresh in flight when its bundle is disposed has already rotated the
+ * tokens on the server. The hooks still forward that 'update', with the token
+ * it rotated from, so the reducer can compare-and-set it into storage.
+ */
+describe('rotations that land after disposal', () => {
+  function setup(
+    refreshSession?: (url: string, init: RequestInit) => Promise<Response>,
+  ) {
+    const onSessionChange = jest.fn<OnSessionChange>()
+    const hooks = makeSessionHooks({
+      onSessionChange,
+      getBundle: () => ({}) as SessionBundle,
+      getDid: () => DID,
+    })
+    const fetchMock = makeMockFetch(
+      refreshSession
+        ? {'com.atproto.server.refreshSession': refreshSession}
+        : {},
+    )
+    const session = new PasswordSession(
+      sessionAccountToSessionData(makeAccount()),
+      {...hooks, fetch: asFetch(fetchMock)},
+    )
+    return {onSessionChange, hooks, session}
+  }
+
+  it('threads the pre-rotation refresh token on a live update', async () => {
+    const {onSessionChange, hooks, session} = setup()
+    hooks.arm()
+
+    await session.refresh()
+
+    expect(onSessionChange).toHaveBeenCalledTimes(1)
+    expect(onSessionChange.mock.calls[0][2]).toBe('update')
+    expect(onSessionChange.mock.calls[0][3]?.refreshJwt).toBe('refresh-jwt-2')
+    expect(onSessionChange.mock.calls[0][4]).toBe('refresh-jwt')
+  })
+
+  it('forwards a rotation that completes after kill()', async () => {
+    let respond!: () => void
+    const {onSessionChange, hooks, session} = setup(
+      () =>
+        new Promise<Response>(resolve => {
+          respond = () =>
+            resolve(
+              new Response(
+                JSON.stringify({
+                  accessJwt: 'access-jwt-2',
+                  refreshJwt: 'refresh-jwt-2',
+                  handle: HANDLE,
+                  did: DID,
+                  emailConfirmed: true,
+                  didDoc: makeDidDoc(PDS_URL),
+                  active: true,
+                }),
+                {status: 200, headers: {'content-type': 'application/json'}},
+              ),
+            )
+        }),
+    )
+    hooks.arm()
+
+    const refreshing = session.refresh()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    hooks.kill()
+    respond()
+    await refreshing
+
+    expect(onSessionChange).toHaveBeenCalledTimes(1)
+    expect(onSessionChange.mock.calls[0][2]).toBe('update')
+    expect(onSessionChange.mock.calls[0][3]?.refreshJwt).toBe('refresh-jwt-2')
+    expect(onSessionChange.mock.calls[0][4]).toBe('refresh-jwt')
+  })
+
+  it('still drops other events after kill()', async () => {
+    const {onSessionChange, hooks, session} = setup(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({error: 'ExpiredToken'}), {
+          status: 400,
+          headers: {'content-type': 'application/json'},
+        }),
+      ),
+    )
+    hooks.arm()
+    hooks.kill()
+
+    await expect(session.refresh()).rejects.toBeDefined()
+
+    expect(onSessionChange).not.toHaveBeenCalled()
   })
 })

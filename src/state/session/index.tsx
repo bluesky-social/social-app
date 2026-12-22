@@ -48,6 +48,7 @@ export type {SessionAccount} from '#/state/session/types'
 
 import {clearPersistedQueryStorage} from '#/lib/persisted-query-storage'
 import {
+  type SessionAccount,
   type SessionApiContext,
   type SessionStateContext,
 } from '#/state/session/types'
@@ -156,6 +157,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         accountDid: string,
         sessionEvent: AtpSessionEvent,
         sessionData?: SessionData,
+        rotatedFromRefreshJwt?: string,
       ) => void)
     | null
   >(null)
@@ -166,6 +168,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       accountDid: string,
       sessionEvent: AtpSessionEvent,
       sessionData?: SessionData,
+      rotatedFromRefreshJwt?: string,
     ) => {
       let matchesPersistedSnapshot: boolean | undefined
       /*
@@ -273,13 +276,17 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         })
         emitSessionDropped()
       }
-      // Bundle identity prevents stale sessions from changing the active account.
+      /*
+       * Bundle identity prevents stale sessions from changing the active
+       * account. A stale rotation is only compare-and-set into its entry.
+       */
       store.dispatch({
         type: 'received-session-event',
         bundle,
         refreshedAccount,
         accountDid,
         sessionEvent,
+        rotatedFromRefreshJwt,
       })
     },
     [store],
@@ -433,27 +440,56 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         account: redactAccount(storedAccount),
       })
       const signal = cancelPendingTask()
-      const {bundle, account} = await createSessionBundleAndResume(
-        storedAccount,
-        onSessionChange,
-      )
+      let source = storedAccount
+      let resumed: {bundle: SessionBundle; account: SessionAccount}
+      for (;;) {
+        resumed = await createSessionBundleAndResume(source, onSessionChange)
+        const {bundle, account} = resumed
+        const rotated =
+          !!source.refreshJwt && account.refreshJwt !== source.refreshJwt
 
-      if (signal.aborted) {
-        // The factory returns an armed bundle, so a superseded resume must dispose it.
-        disposeBundle(bundle)
-        return
+        if (signal.aborted) {
+          // The factory returns an armed bundle, so a superseded resume must dispose it.
+          disposeBundle(bundle)
+          /*
+           * Preparation may already have rotated the tokens on the server, so
+           * keep them unless the entry has moved on.
+           */
+          if (rotated) {
+            store.dispatch({
+              type: 'stored-detached-rotation',
+              refreshedAccount: account,
+              rotatedFromRefreshJwt: source.refreshJwt!,
+            })
+          }
+          return
+        }
+        /*
+         * A cross-tab logout may clear or remove the account while resume is in
+         * flight. Check the account entry rather than the current did so
+         * ordinary account switching remains valid.
+         */
+        const latestEntry = store
+          .getState()
+          .accounts.find(a => a.did === account.did)
+        if (!latestEntry || !latestEntry.refreshJwt) {
+          disposeBundle(bundle)
+          return
+        }
+        /*
+         * Without a rotation of its own, this bundle still holds the token it
+         * started from. If the entry moved on while it ran (e.g. a stale bundle
+         * stored its rotation), switching in would write that older token back
+         * over it, so resume again from the entry instead.
+         */
+        if (!rotated && latestEntry.refreshJwt !== source.refreshJwt) {
+          disposeBundle(bundle)
+          source = latestEntry
+          continue
+        }
+        break
       }
-      /*
-       * A cross-tab logout may clear or remove the account while resume is in
-       * flight. Check the account entry rather than the current did so ordinary
-       * account switching remains valid.
-       */
-      const latest = store.getState()
-      const latestEntry = latest.accounts.find(a => a.did === account.did)
-      if (!latestEntry || !latestEntry.refreshJwt) {
-        disposeBundle(bundle)
-        return
-      }
+      const {bundle, account} = resumed
       store.dispatch({
         type: 'switched-to-account',
         newBundle: bundle,
