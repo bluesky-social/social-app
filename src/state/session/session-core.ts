@@ -164,6 +164,14 @@ export function makeSessionHooks({
       return diagnostics.fetch(input, init)
     },
     onUpdated(data) {
+      /*
+       * A refresh replaces the session data outright, and the server leaves out
+       * `didDoc` when it fails to resolve one. Without a didDoc the session
+       * would route to its login service, and the entryway rejects calls proxied
+       * to chat, moderation and feed generators. PasswordSession commits this
+       * same object once the hook returns, so filling it in here is enough.
+       */
+      data.didDoc ??= this.session.didDoc
       dispatch('update', data)
     },
     onDeleted(data) {
