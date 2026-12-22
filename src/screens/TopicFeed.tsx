@@ -28,6 +28,7 @@ import {
   ComposerPromptMediaActions,
   type ComposerPromptMediaOptions,
 } from '#/components/ComposerPromptMediaActions'
+import {ComposerPromptPressable} from '#/components/ComposerPromptPressable'
 import * as Dialog from '#/components/Dialog'
 import {
   ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon,
@@ -227,18 +228,16 @@ function TopicFeed({
               t.atoms.border_contrast_low,
               t.atoms.bg,
             ]}>
-            <Pressable
+            <ComposerPromptPressable
               testID="topicComposePrompt"
               accessibilityRole="button"
               accessibilityLabel={composeLabel}
               accessibilityHint={undefined}
-              style={({pressed, hovered}) => [
+              style={[
                 a.flex_1,
-                a.flex_row,
                 a.align_center,
                 a.pr_md,
                 a.py_sm,
-                (pressed || hovered) && t.atoms.bg_contrast_50,
                 {columnGap: 10, paddingLeft: POST_AVATAR_INSET},
               ]}
               onPress={() => onCompose()}>
@@ -252,7 +251,7 @@ function TopicFeed({
                 style={[a.flex_shrink, a.text_md, t.atoms.text_contrast_low]}>
                 {l`Post to this topic`}
               </Text>
-            </Pressable>
+            </ComposerPromptPressable>
             <ComposerPromptMediaActions onOpenComposer={onCompose} />
           </View>
         )}
