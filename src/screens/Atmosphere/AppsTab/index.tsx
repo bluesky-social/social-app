@@ -1,4 +1,4 @@
-import {useEffect, useImperativeHandle, useRef, useState} from 'react'
+import {useEffect, useImperativeHandle, useMemo, useRef, useState} from 'react'
 import {RefreshControl, View} from 'react-native'
 import Animated, {
   useAnimatedStyle,
@@ -130,9 +130,15 @@ export function AtmosphereAppsTab({
   }))
 
   const activeKey = selectedIndex === -1 ? 'all' : selectedKey
-  const apps = filterByCategory(data ?? [], activeKey)
-  const rows: AppsTabRow[] =
-    activeKey === 'all' && apps.length
+  /*
+   * Memoized explicitly: impressions drop List callbacks whose row isn't the
+   * current one at that position, so rows must keep their identity across
+   * renders. React Compiler skips this component (try/finally), so it can't
+   * be relied on here.
+   */
+  const rows = useMemo((): AppsTabRow[] => {
+    const apps = filterByCategory(data ?? [], activeKey)
+    return activeKey === 'all' && apps.length
       ? getForYouRows(apps)
       : sortByKnownFollowers(apps).map((app, index) => ({
           kind: 'app',
@@ -144,6 +150,7 @@ export function AtmosphereAppsTab({
             selectedCategory: activeKey,
           }),
         }))
+  }, [data, activeKey])
   const logImpression = useLogAppImpression(rows, row =>
     // Untitled apps render nothing.
     row.kind === 'app' && row.app.title
