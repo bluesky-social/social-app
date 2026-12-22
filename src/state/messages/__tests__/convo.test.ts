@@ -267,7 +267,7 @@ describe(`#/state/messages/convo`, () => {
       expect(error?.code).toBe(ConvoItemError.HistoryFailed)
       const requests = service.getMessagesCalls().length
       service.state.historyError = undefined
-      error?.retry()
+      error?.retry?.()
       await flush()
 
       expect(service.getMessagesCalls()).toHaveLength(requests + 1)
