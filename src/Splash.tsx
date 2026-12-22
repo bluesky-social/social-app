@@ -80,8 +80,9 @@ export function Splash(props: React.PropsWithChildren<Props>) {
   const [reduceMotion, setReduceMotion] = useState<boolean | undefined>(
     undefined,
   )
-  const isSplashReady = isImageLoaded && isLayoutReady
-  const isReady = props.isReady && isSplashReady && reduceMotion !== undefined
+  const [isNativeSplashHidden, setIsNativeSplashHidden] = useState(false)
+  const isReady =
+    props.isReady && isNativeSplashHidden && reduceMotion !== undefined
 
   const colorScheme = useColorScheme()
   const isDarkMode = colorScheme === 'dark'
@@ -130,12 +131,14 @@ export function Splash(props: React.PropsWithChildren<Props>) {
 
   /*
    * Our splash looks the same as the native one, so swap them as soon as we
-   * can. Waiting for the app would hide the start of the animation, which
-   * begins as the app mounts.
+   * can. The animation begins as the app mounts, so hiding the native splash
+   * any later would cover the start of it.
    */
   useEffect(() => {
-    if (isSplashReady) SplashScreen.hide()
-  }, [isSplashReady])
+    if (!isImageLoaded || !isLayoutReady) return
+    const onHidden = () => setIsNativeSplashHidden(true)
+    SplashScreen.hideAsync().then(onHidden, onHidden)
+  }, [isImageLoaded, isLayoutReady])
 
   useEffect(() => {
     if (!isReady) return
