@@ -95,10 +95,11 @@ export type PlannerPreflight = {
    */
   skipEmptyPostsConfirmed?: boolean
   /**
-   * Mirrors the topics feature gate. When false, each post's topic stays in
-   * the composition but is left out of its record.
+   * Mirrors the `TopicsEnable` feature gate. When false, each post's topic
+   * stays in the composition but is left out of its record. Required so a
+   * caller can't drop topics by omission or write them past the gate.
    */
-  includeTopics?: boolean
+  includeTopics: boolean
 }
 
 export type PlannerDependencies = {
@@ -213,7 +214,7 @@ export async function planThread({
 }: {
   snapshot: ThreadState
   dependencies: PlannerDependencies
-  preflight?: PlannerPreflight
+  preflight: PlannerPreflight
   /** Pass a session/attempt-guarded callback when planning can be superseded. */
   onError?: ComposerOnError
 }): Promise<ThreadPlanResult> {
@@ -236,7 +237,7 @@ export async function planThread({
       entries,
       now,
       dependencies,
-      includeTopics: !!preflight?.includeTopics,
+      includeTopics: preflight.includeTopics,
     })
     const plannedPosts = await assignThreadRefs({
       records,
@@ -587,7 +588,7 @@ function preflightEntries({
   preflight,
 }: {
   allEntries: Array<[string, ThreadPost]>
-  preflight: PlannerPreflight | undefined
+  preflight: PlannerPreflight
 }): PlanEntry[] {
   const emptyFlags = allEntries.map(([, post]) => isEmptyThreadPost({post}))
   if (emptyFlags.every(Boolean)) {
@@ -597,7 +598,7 @@ function preflightEntries({
     })
   }
 
-  if (preflight?.requireAltText) {
+  if (preflight.requireAltText) {
     requireAltText({allEntries})
   }
 
@@ -605,7 +606,7 @@ function preflightEntries({
   const firstNonTrailingEmpty = emptyFlags.findIndex(
     (empty, index) => empty && index < lastNonEmptyIndex,
   )
-  if (firstNonTrailingEmpty !== -1 && !preflight?.skipEmptyPostsConfirmed) {
+  if (firstNonTrailingEmpty !== -1 && !preflight.skipEmptyPostsConfirmed) {
     throw failure({
       code: 'empty-post-requires-confirmation',
       message: 'Skipping an empty post inside the thread requires confirmation',

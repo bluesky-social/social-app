@@ -55,6 +55,7 @@ describe('tester record inspection', () => {
         session,
         dependencies: {did: 'did:plc:tester', appviewClient},
         requireAltText: false,
+        includeTopics: true,
         __plan: planner,
       })
       return (
@@ -154,6 +155,7 @@ describe('tester record inspection', () => {
         session,
         dependencies: {did: 'did:plc:tester', appviewClient},
         requireAltText: false,
+        includeTopics: true,
         __plan: planner,
       })
       return (

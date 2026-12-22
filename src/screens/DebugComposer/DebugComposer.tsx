@@ -108,6 +108,7 @@ function DebugComposerSession({account}: {account: SessionAccount}) {
   const plan = usePlanRunner({
     session,
     requireAltText,
+    includeTopics: analytics.features.enabled(analytics.features.TopicsEnable),
     dependencies: {
       did: account.did,
       appviewClient,

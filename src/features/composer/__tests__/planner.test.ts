@@ -117,7 +117,7 @@ function readyImages(state: ThreadState, count = 1) {
 function plan(
   state: ThreadState,
   extra: Partial<PlannerDependencies> = {},
-  preflight?: PlannerPreflight,
+  preflight: Partial<PlannerPreflight> = {},
   onError?: ComposerOnError,
 ) {
   return planThread({
@@ -130,7 +130,7 @@ function plan(
         TID.fromTime(createdAt.getTime() * 1000, index).toString(),
       ...extra,
     },
-    preflight,
+    preflight: {includeTopics: false, ...preflight},
     onError,
   })
 }
@@ -1649,6 +1649,7 @@ describe('no-write planner', () => {
             },
           }),
       },
+      preflight: {includeTopics: false},
     })
     expect(result.ok).toBe(true)
 

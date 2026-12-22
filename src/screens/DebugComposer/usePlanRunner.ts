@@ -42,11 +42,14 @@ export function usePlanRunner({
   session,
   dependencies,
   requireAltText,
+  includeTopics,
   __plan = planThread,
 }: {
   session: TesterSession
   dependencies: PlannerDependencies
   requireAltText: boolean
+  /** The `TopicsEnable` gate, as production passes it. */
+  includeTopics: boolean
   /** Test seam; production always uses the real planner. */
   __plan?: typeof planThread
 }) {
@@ -105,8 +108,7 @@ export function usePlanRunner({
         preflight: {
           requireAltText: planRequireAltText,
           skipEmptyPostsConfirmed,
-          /* The tester always plans topics; production passes its feature gate. */
-          includeTopics: true,
+          includeTopics,
         },
       })
       if (token !== requestRef.current) return

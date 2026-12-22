@@ -37,6 +37,7 @@ function plan(state: ThreadState, extra: Partial<PlannerDependencies> = {}) {
         TID.fromTime(createdAt.getTime() * 1000, index).toString(),
       ...extra,
     },
+    preflight: {includeTopics: false},
   })
 }
 

@@ -49,6 +49,7 @@ function setup(planImpl?: typeof planThread) {
         session,
         dependencies,
         requireAltText: true,
+        includeTopics: true,
         __plan: plan,
       }),
     {initialProps: {session: initialSession}},
@@ -152,7 +153,13 @@ describe('usePlanRunner', () => {
     const session = makeSession('session-1', 'hello world')
     const {result, rerender} = renderHook(
       ({requireAltText}: {requireAltText: boolean}) =>
-        usePlanRunner({session, dependencies, requireAltText, __plan: plan}),
+        usePlanRunner({
+          session,
+          dependencies,
+          requireAltText,
+          includeTopics: true,
+          __plan: plan,
+        }),
       {initialProps: {requireAltText: false}},
     )
     await act(async () => {

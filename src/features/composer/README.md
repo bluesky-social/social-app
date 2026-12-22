@@ -136,8 +136,8 @@ store.destroy()
 `{ok: true, input, posts, writes}` or `{ok: false, error}`. It plans one
 immutable snapshot, does not wait for pending uploads, and writes no records
 (it may upload card/GIF thumbnails). Plan again after edits. Topics are
-written only with `preflight.includeTopics`, which mirrors the topics feature
-gate.
+written only with `preflight.includeTopics`, which callers must set from the
+`TopicsEnable` feature gate; it is required so it can't be forgotten.
 
 `writeThreadPlan({plan, pdsClient, onError})` checks the plan's repo against the
 signed-in account and sends it unchanged as one `applyWrites`:
