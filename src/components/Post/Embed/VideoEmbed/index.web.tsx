@@ -18,7 +18,10 @@ import {
 } from '#/lib/media/video/feedFeedback'
 import {ErrorBoundary} from '#/view/com/util/ErrorBoundary'
 import {atoms as a, useTheme} from '#/alf'
-import {useFullscreen} from '#/components/hooks/useFullscreen'
+import {
+  isFullscreenLayoutSuspended,
+  useFullscreenLayoutSuspended,
+} from '#/components/hooks/useFullscreen'
 import {ConstrainedImage} from '#/components/images/AutoSizedImage'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {
@@ -71,7 +74,7 @@ function VideoEmbedInner({embed, post}: VideoEmbedProps) {
   } = useActiveVideoWeb()
   const [onScreen, setOnScreen] = useState(false)
   const [meaningfullyVisible, setMeaningfullyVisible] = useState(false)
-  const [isFullscreen] = useFullscreen()
+  const layoutSuspended = useFullscreenLayoutSuspended()
   const lastKnownTime = useRef<number | undefined>(undefined)
   const impressionTrackedRef = useRef(false)
   const playbackStartTrackedRef = useRef(false)
@@ -139,11 +142,11 @@ function VideoEmbedInner({embed, post}: VideoEmbedProps) {
   useEffect(() => {
     if (!ref.current) return
     // paused while fullscreen - see ViewportObserver
-    if (isFullscreen) return
+    if (layoutSuspended) return
     const observer = new IntersectionObserver(
       entries => {
         const entry = entries[0]
-        if (!entry) return
+        if (!entry || isFullscreenLayoutSuspended()) return
         setOnScreen(entry.isIntersecting)
         setMeaningfullyVisible(
           entry.isIntersecting && entry.intersectionRatio >= 0.5,
@@ -159,7 +162,7 @@ function VideoEmbedInner({embed, post}: VideoEmbedProps) {
     )
     observer.observe(ref.current)
     return () => observer.disconnect()
-  }, [sendPosition, isFullscreen, isGif])
+  }, [sendPosition, layoutSuspended, isGif])
 
   const [key, setKey] = useState(0)
   const renderError = useCallback(
@@ -339,7 +342,7 @@ function ViewportObserver({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [nearScreen, setNearScreen] = useState(false)
-  const [isFullscreen] = useFullscreen()
+  const layoutSuspended = useFullscreenLayoutSuspended()
 
   /*
    * The look-ahead comes from rootMargin, not from the observed element:
@@ -353,11 +356,11 @@ function ViewportObserver({
    */
   useEffect(() => {
     const element = ref.current
-    if (!element || isFullscreen) return
+    if (!element || layoutSuspended) return
     const observer = new IntersectionObserver(
       entries => {
         const entry = entries[0]
-        if (!entry) return
+        if (!entry || isFullscreenLayoutSuspended()) return
         setNearScreen(entry.isIntersecting)
         sendPosition(
           entry.boundingClientRect.y + entry.boundingClientRect.height / 2,
@@ -367,7 +370,7 @@ function ViewportObserver({
     )
     observer.observe(element)
     return () => observer.disconnect()
-  }, [sendPosition, isFullscreen])
+  }, [sendPosition, layoutSuspended])
 
   /*
    * While near the screen, report the position as the page (or any inner
@@ -375,10 +378,11 @@ function ViewportObserver({
    */
   useEffect(() => {
     const element = ref.current
-    if (!element || !nearScreen || isFullscreen) return
+    if (!element || !nearScreen || layoutSuspended) return
     let frame = 0
     const measure = () => {
       frame = 0
+      if (isFullscreenLayoutSuspended()) return
       const rect = element.getBoundingClientRect()
       sendPosition(rect.y + rect.height / 2)
     }
@@ -395,16 +399,21 @@ function ViewportObserver({
       window.removeEventListener('resize', schedule)
       if (frame) cancelAnimationFrame(frame)
     }
-  }, [nearScreen, isFullscreen, sendPosition])
+  }, [nearScreen, layoutSuspended, sendPosition])
 
   // In case scrolling hasn't started yet, send up the position
   useEffect(() => {
     const element = ref.current
-    if (element && !isAnyViewActive) {
+    if (
+      element &&
+      !isAnyViewActive &&
+      !layoutSuspended &&
+      !isFullscreenLayoutSuspended()
+    ) {
       const rect = element.getBoundingClientRect()
       sendPosition(rect.y + rect.height / 2)
     }
-  }, [isAnyViewActive, sendPosition])
+  }, [isAnyViewActive, layoutSuspended, sendPosition])
 
   return (
     <View
