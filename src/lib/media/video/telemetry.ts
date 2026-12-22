@@ -2,6 +2,7 @@ import {Platform} from 'react-native'
 import {type ImagePickerAsset} from 'expo-image-picker'
 import {nanoid} from 'nanoid/non-secure'
 
+import {redactErrorMessage} from '#/lib/media/redactError'
 import {
   type ProbedMetadata,
   type VideoCompressSkipReason,
@@ -26,6 +27,15 @@ type Phase = 'compress' | 'upload' | 'processing'
 export function errorClass(e: unknown): string {
   if (e instanceof Error) return e.name || 'Error'
   return 'Unknown'
+}
+
+/**
+ * Redacted before truncating, so a path cut off at the limit can't slip past
+ * the redaction.
+ */
+function errorMessage(e: unknown): string {
+  const message = e instanceof Error ? e.message : String(e)
+  return redactErrorMessage(message).slice(0, 256)
 }
 
 export type VideoTelemetry = {
@@ -230,6 +240,7 @@ export function createVideoTelemetry({
         uploadId,
         engine,
         errorClass: errorClass(e),
+        errorMessage: errorMessage(e),
         elapsedMs: Date.now() - phaseStartedAt,
       })
       endTxn('error')

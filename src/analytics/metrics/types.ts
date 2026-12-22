@@ -2308,6 +2308,8 @@ export type Events = {
     uploadId: string
     engine: string
     errorClass: string
+    /** Paths and IDs redacted, then truncated to 256 chars */
+    errorMessage: string
     elapsedMs: number
   }
   'video:upload:uploadStarted': {

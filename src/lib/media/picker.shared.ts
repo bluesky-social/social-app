@@ -1,23 +1,54 @@
 import {
   type ImagePickerOptions,
+  type ImagePickerResult,
   launchImageLibraryAsync,
   UIImagePickerPreferredAssetRepresentationMode,
   VideoExportPreset,
 } from 'expo-image-picker'
 import {t} from '@lingui/core/macro'
 
+import {logger} from '#/logger'
 import {type ImageMeta} from '#/state/gallery'
 import * as Toast from '#/components/Toast'
 import {IS_IOS} from '#/env'
 import {VIDEO_MAX_DURATION_MS} from '../constants'
+import {redactError} from './redactError'
 import {getDataUriSize} from './util'
 
 export type PickerImage = ImageMeta & {
   size: number
 }
 
+/**
+ * Wraps `launchImageLibraryAsync` so a native failure doesn't fail silently.
+ * The picker resolves (not rejects) when the user cancels, so any rejection is
+ * a real failure, e.g. a corrupt image or a cache directory the app can't
+ * write to. Callers already treat a canceled result as a no-op, so we report
+ * the failure to the user and resolve as canceled.
+ */
+export async function safeLaunchImageLibrary(
+  options: ImagePickerOptions,
+): Promise<ImagePickerResult> {
+  try {
+    return await launchImageLibraryAsync(options)
+  } catch (e) {
+    logger.error(redactError(e), {
+      message: 'Failed to load media from picker',
+      code:
+        e instanceof Error && 'code' in e && typeof e.code === 'string'
+          ? e.code
+          : undefined,
+    })
+    Toast.show(
+      t`Couldn’t load the selected file. Try again or choose a different one.`,
+      {type: 'error'},
+    )
+    return {canceled: true, assets: null}
+  }
+}
+
 export async function openPicker(opts?: ImagePickerOptions) {
-  const response = await launchImageLibraryAsync({
+  const response = await safeLaunchImageLibrary({
     exif: false,
     mediaTypes: ['images'],
     quality: 1,
@@ -53,7 +84,7 @@ export async function openUnifiedPicker({
   selectionCountRemaining: number
   videoMaxDurationMs?: number
 }) {
-  return await launchImageLibraryAsync({
+  return await safeLaunchImageLibrary({
     exif: false,
     mediaTypes: ['images', 'videos'],
     quality: 1,
