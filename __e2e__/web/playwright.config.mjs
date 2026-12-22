@@ -5,7 +5,8 @@ import {defineConfig, devices} from '@playwright/test'
 export default defineConfig({
   testDir: '.',
   testMatch: '*.spec.mjs',
-  timeout: 90_000,
+  // Warm-up includes the app bundle and the lazily loaded HLS player.
+  timeout: 180_000,
   outputDir: '../../.expo/playwright-results',
   use: {
     baseURL: process.env.WEB_E2E_URL ?? 'http://localhost:19009',

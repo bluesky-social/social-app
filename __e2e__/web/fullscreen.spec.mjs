@@ -110,13 +110,16 @@ test.beforeEach(async ({page, baseURL}) => {
 })
 
 async function visitVideo(page) {
-  await page.goto(profilePath, {waitUntil: 'domcontentloaded'})
+  await page.goto(profilePath, {
+    waitUntil: 'domcontentloaded',
+    timeout: 120_000,
+  })
   const quote = page.getByRole('link', {
     name: 'Post by filmmaker.test',
     exact: true,
   })
   await expect(page.getByText(/Fixture row 0/).first()).toBeVisible({
-    timeout: 15_000,
+    timeout: 45_000,
   })
   for (let i = 0; i < 22 && !(await quote.count()); i++) {
     await page.mouse.move(Math.floor(page.viewportSize().width / 2), 700)
@@ -132,7 +135,7 @@ async function visitVideo(page) {
   await quote.evaluate(el => el.scrollIntoView({block: 'center'}))
   const player = quote.locator('video')
   await expect
-    .poll(() => player.evaluate(video => video.readyState))
+    .poll(() => player.evaluate(video => video.readyState), {timeout: 45_000})
     .toBeGreaterThanOrEqual(2)
   const original = await player.elementHandle()
   const enter = quote.getByRole('button', {
@@ -143,13 +146,13 @@ async function visitVideo(page) {
 }
 
 async function checkFullscreenCycle(page, enter, original) {
-  await enter.hover()
+  await enter.hover({timeout: 5_000})
   const scroll = await page.evaluate(() => scrollY)
   expect(scroll).toBeGreaterThan(1000)
-  await enter.click()
+  await enter.click({timeout: 5_000})
   await expect(
     page.getByRole('button', {name: 'Exit fullscreen', exact: true}),
-  ).toBeVisible({timeout: 15_000})
+  ).toBeVisible({timeout: 5_000})
   expect(
     await original.evaluate(
       video => video.isConnected && document.fullscreenElement?.contains(video),
