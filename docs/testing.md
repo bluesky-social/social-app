@@ -9,6 +9,33 @@ Install dependencies in `/dev-env`
 cd dev-env && pnpm i
 ```
 
+## Web fullscreen regression
+
+This suite runs the real web app in Playwright Chromium, Firefox and WebKit.
+It needs no test account, live AppView, media CDN, or `.env.test`. Unlike
+the mobile sections below, it does not use Maestro or `dev-env`.
+
+From the repository root:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm intl:build
+pnpm exec playwright install --with-deps chromium firefox webkit
+pnpm e2e:web --workers=2
+```
+
+The runner starts local Expo on port 19009; set `WEB_E2E_URL` to use a different
+running development server. Use `--project chromium`, `--project firefox`, or
+`--project webkit` to run one browser. The Linux WebKit project tests the WebKit
+engine, not Safari.app. Report a failed check with its Playwright trace under
+`.expo/playwright-results`.
+
+The fullscreen suite uses a local synthetic feed and HLS clip. Chromium's
+specific regression case delivers the early near-screen callback after a real
+fullscreen request has fulfilled and only when real browser geometry places
+the element beyond that observer's root margin. It tests the quoted player's
+visibility observer, not the independent outer feed virtualizer rollout.
+
 ## Using Maestro
 
 1. Install Maestro by following [these instructions](https://maestro.mobile.dev/getting-started/installing-maestro). This will help us run the E2E tests.

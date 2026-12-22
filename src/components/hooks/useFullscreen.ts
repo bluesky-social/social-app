@@ -18,7 +18,7 @@ export function isFullscreenLayoutSuspended() {
   return holdingFullscreenLayout || getFullscreenSnapshot()
 }
 
-export function subscribeToFullscreenLayout(onChange: () => void) {
+function subscribeToFullscreenLayout(onChange: () => void) {
   const unsubscribe = fullscreenSubscribe(onChange)
   layoutListeners.add(onChange)
   return () => {
