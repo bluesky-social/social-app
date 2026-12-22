@@ -3057,7 +3057,7 @@ msgid "Blogging"
 msgstr "Blogs"
 
 #. Under the “Featured apps” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:64
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:70
 msgid "Blogging, photos, livestreams and more"
 msgstr "Blogs, photos, diffusions en direct et plus encore"
 
@@ -4513,11 +4513,11 @@ msgid "Could not leave chat."
 msgstr "Impossible de partir de la discussion."
 
 #: src/screens/Atmosphere/ActivityList/index.tsx:116
-#: src/screens/Atmosphere/ActivityTab/index.tsx:135
+#: src/screens/Atmosphere/ActivityTab/index.tsx:141
 msgid "Could not load activity. Please try again."
 msgstr "Impossible de charger l’activité. Veuillez réessayer."
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:123
+#: src/screens/Atmosphere/AppsTab/index.tsx:181
 msgid "Could not load Atmosphere content. Please try again."
 msgstr "Impossible de charger le contenu de l’Atmosphère. Veuillez réessayer."
 
@@ -6448,12 +6448,12 @@ msgid "Favorite"
 msgstr "Favori"
 
 #. Heading for a carousel of apps picked by Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:71
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:97
 msgid "Featured"
 msgstr "À la une"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:63
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:133
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:69
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:165
 msgid "Featured apps"
 msgstr "Applis à la une"
 
@@ -6952,7 +6952,7 @@ msgstr "Pour des raisons de sécurité, vous ne pouvez consulter ceci qu’une s
 msgid "For the best experience, we recommend using the theme font."
 msgstr "Pour une meilleure expérience, nous vous recommandons d’utiliser la police thématique."
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:65
+#: src/screens/Atmosphere/AppsTab/index.tsx:90
 msgid "For you"
 msgstr "Pour vous"
 
@@ -8395,7 +8395,7 @@ msgid "Last initiated just now"
 msgstr "Démarré la dernière fois à l’instant"
 
 #. Heading for the apps that most recently joined Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:47
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:126
 #: src/screens/Hashtag.tsx:99
 #: src/screens/Post/PostQuotes.tsx:90
 #: src/screens/Search/SearchResults.tsx:90
@@ -8925,7 +8925,7 @@ msgstr "Charger de nouveaux posts d’abonnements"
 msgid "Load older actions"
 msgstr "Charger des mesures plus anciennes"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:143
+#: src/screens/Atmosphere/AppsTab/index.tsx:200
 msgid "Loading Atmosphere content"
 msgstr "Chargement du contenu de l’Atmosphère"
 
@@ -8934,7 +8934,7 @@ msgctxt "placeholder"
 msgid "Loading chat…"
 msgstr "Chargement de la discussion…"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:89
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:96
 msgid "Loading featured apps"
 msgstr "Chargement des applis mises en avant"
 
@@ -8954,7 +8954,7 @@ msgstr "Chargement des paramètres de notification"
 msgid "Loading post interaction settings..."
 msgstr "Chargement des paramètres d’interaction du post…"
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:125
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:155
 msgid "Loading recommended publications"
 msgstr "Chargement des publications recommandées"
 
@@ -9013,7 +9013,7 @@ msgid "Long press to open tag menu for {0}"
 msgstr "Appuyer longtemps pour ouvrir le menu de mot-clé pour {0}"
 
 #. Under the “Recommended publications” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:39
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:67
 msgid "Longform writing across many platforms"
 msgstr "Articles et essais venant de nombreuses plateformes"
 
@@ -9864,7 +9864,7 @@ msgstr "Pas de publicité, pas de traçage intrusif, pas de piège à engagement
 msgid "No app passwords yet"
 msgstr "Aucun mot de passe d’application"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:209
+#: src/screens/Atmosphere/AppsTab/index.tsx:257
 msgid "No apps in this category yet."
 msgstr "Aucune appli. dans cette catégorie pour l’instant."
 
@@ -10210,7 +10210,7 @@ msgstr "Note : Bluesky fait partie de l’Atmosphère, un réseau public et ouv
 msgid "Note: This post is only visible to logged-in users."
 msgstr "Note : Ce post n’est visible qu’aux personnes connectées."
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:335
+#: src/screens/Atmosphere/ActivityTab/index.tsx:352
 msgid "Nothing here yet. Check back soon."
 msgstr "Rien ici pour le moment. Revenez vite."
 
@@ -11356,7 +11356,7 @@ msgstr "Populaire dans l’Atmosphère"
 msgid "Popular with people who like what you like"
 msgstr "Populaire auprès des personnes qui aiment ce que vous aimez"
 
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:39
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:125
 msgid "Popular with people you follow"
 msgstr "Populaire auprès de vos abonnements"
 
@@ -12017,7 +12017,7 @@ msgstr "Article recommandé"
 
 #. Eyebrow introducing an individual recommendation in the Activity feed. A reason may appear on the line below.
 #: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:32
-#: src/screens/Atmosphere/ActivityTab/index.tsx:315
+#: src/screens/Atmosphere/ActivityTab/index.tsx:332
 msgid "Recommended for you"
 msgstr "Recommandé pour vous"
 
@@ -12026,8 +12026,8 @@ msgstr "Recommandé pour vous"
 msgid "Recommended gallery"
 msgstr "Galerie recommandée"
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:38
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:50
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:66
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:78
 msgid "Recommended publications"
 msgstr "Publications recommandées"
 
@@ -13143,7 +13143,7 @@ msgstr "Faire défiler jusqu’au message à l’origine de cette réponse"
 msgid "Scroll to top"
 msgstr "Remonter en haut"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:198
+#: src/screens/Atmosphere/ActivityTab/index.tsx:207
 msgid "Scroll to top and refresh"
 msgstr "Faire défiler jusqu’en haut et rafraîchir"
 
@@ -14050,7 +14050,7 @@ msgid "Show when you’re live"
 msgstr "Rendez visibles vos streams"
 
 #. placeholder {0}: tab.label
-#: src/screens/Atmosphere/AppsTab/index.tsx:183
+#: src/screens/Atmosphere/AppsTab/index.tsx:245
 msgid "Shows {0} apps"
 msgstr "Affiche {0} applis"
 
@@ -15593,7 +15593,7 @@ msgstr "Cette fonctionnalité n’est pas disponible lorsque vous utilisez un mo
 
 #. Under the “Recommended for you” heading in the Activity feed, which follows the viewer’s activity.
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
-#: src/screens/Atmosphere/ActivityTab/index.tsx:317
+#: src/screens/Atmosphere/ActivityTab/index.tsx:334
 msgid "This feed is built from who you follow. Follow more to see their content here."
 msgstr "Ce fil est créé à partir de vos abonnements. Abonnez-vous à davantage de comptes pour suivre leurs contenus ici."
 
@@ -17108,8 +17108,8 @@ msgstr "Voir les informations sur ces étiquettes"
 msgid "View more"
 msgstr "Voir plus"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:204
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:205
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:230
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:231
 msgid "View more apps"
 msgstr "Voir plus d’applis"
 
@@ -18306,7 +18306,7 @@ msgstr "Vous recevrez désormais des notifications concernant {0} !"
 msgid "You'll stay updated with these feeds"
 msgstr "Vous resterez informé grâce à ces fils d’actu"
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:316
+#: src/screens/Atmosphere/ActivityTab/index.tsx:333
 msgid "You’re all caught up"
 msgstr "Vous êtes à jour"
 

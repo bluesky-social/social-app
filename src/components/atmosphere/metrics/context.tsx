@@ -1,8 +1,9 @@
-import {createContext, useContext, useEffect, useRef} from 'react'
+import {createContext, useContext, useEffect, useRef, useState} from 'react'
 
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useAnalytics} from '#/analytics'
 import {
+  type AtmosphereAppMetricContext,
   type AtmosphereContentMetricContext,
   type AtmosphereFeedInterstitial,
   type AtmosphereMetricContext,
@@ -187,6 +188,92 @@ export function useLogInterstitialSeen<T>(
         position,
       }),
   )
+}
+
+type AppItem = Omit<AtmosphereAppMetricContext, keyof AtmosphereMetricContext>
+
+/**
+ * Logs each app card in a list once per mounted list, like content
+ * impressions. `getApps` returns each card's key, unique in the list, and
+ * metrics.
+ */
+export function useLogAppImpression<T>(
+  items: readonly T[],
+  getApps: (
+    item: T,
+    position: number,
+  ) => {key: string; metric: AppItem}[] | undefined,
+) {
+  const ax = useAnalytics()
+  return useLogSeen(
+    items,
+    (item: T, position: number) => getApps(item, position) ?? [],
+    app => app.key,
+    (scope, {metric}) =>
+      ax.metric('atmosphere:appCard:impression', {
+        tab: scope.tab,
+        surface: scope.surface,
+        ...metric,
+      }),
+  )
+}
+
+/**
+ * A carousel's cards already logged, keyed by card. Set once the carousel's
+ * list item is seen.
+ */
+export type SeenCarousel = Set<string>
+
+/**
+ * Tracks which carousels in a list were seen, using List's onItemSeen, like
+ * content impressions. Pass `seen.get(key)` to the carousel, for
+ * `useLogCarouselImpressions`. Unlike the list's own impressions, this waits
+ * for a carousel's cards to load.
+ */
+export function useSeenCarousels<T>(
+  items: readonly T[],
+  getCarouselKey: (item: T) => string | undefined,
+) {
+  const [seen, setSeen] = useState<ReadonlyMap<string, SeenCarousel>>(
+    () => new Map(),
+  )
+  const onItemSeen = useLogSeen(
+    items,
+    (item: T) => {
+      const key = getCarouselKey(item)
+      return key ? [key] : []
+    },
+    key => key,
+    (_scope, key) => setSeen(prev => new Map(prev).set(key, new Set())),
+  )
+  return {seen, onItemSeen}
+}
+
+/**
+ * Logs every card in a carousel once it's seen (see `useSeenCarousels`) and
+ * the scope is active, each card once until the list unmounts. Carousels
+ * can't yet tell which of their cards are on screen, so this counts cards
+ * scrolled out of view too, and over-counts.
+ */
+export function useLogCarouselImpressions<C>(
+  seen: SeenCarousel | undefined,
+  cards: readonly C[],
+  getKey: (card: C) => string,
+  log: (card: C, position: number) => void,
+) {
+  const isActive = useAtmosphereIsActive()
+  const logNew = useNonReactiveCallback(() => {
+    if (!seen) return
+    for (const [position, card] of cards.entries()) {
+      const key = getKey(card)
+      if (seen.has(key)) continue
+      seen.add(key)
+      log(card, position)
+    }
+  })
+  useEffect(() => {
+    if (seen && isActive) logNew()
+  }, [seen, isActive, cards, logNew])
 }
 
 /**

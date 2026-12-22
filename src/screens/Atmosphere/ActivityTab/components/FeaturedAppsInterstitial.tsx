@@ -18,9 +18,12 @@ import {
   APP_FEATURED_CARD_WIDTH,
   AppFeaturedCard,
 } from '#/components/atmosphere/apps/AppFeaturedCard'
-import {getAppMetric} from '#/components/atmosphere/apps/utils'
-import {useAtmosphereMetricContext} from '#/components/atmosphere/metrics/context'
-import {type AtmosphereInterstitial} from '#/components/atmosphere/metrics/types'
+import {type AppMetric, getAppMetric} from '#/components/atmosphere/apps/utils'
+import {
+  type SeenCarousel,
+  useAtmosphereMetricContext,
+  useLogCarouselImpressions,
+} from '#/components/atmosphere/metrics/context'
 import * as Gallery from '#/components/Gallery'
 import {Window_Stroke2_Corner2_Rounded as AppsIcon} from '#/components/icons/Window'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
@@ -36,8 +39,11 @@ const PREVIEW_LOGO_COUNT = 6
  * carousel ends with a card linking to the full catalog.
  */
 export function FeaturedAppsInterstitial({
+  seenCarousel,
   onPressSeeMore,
 }: {
+  /** Set once the slot is seen, so the cards log impressions. */
+  seenCarousel?: SeenCarousel
   onPressSeeMore?: () => void
 }) {
   const {t: l} = useLingui()
@@ -70,7 +76,8 @@ export function FeaturedAppsInterstitial({
       ) : (
         <FeaturedApps
           apps={apps}
-          interstitial="featuredApps"
+          metric={{interstitial: 'featuredApps'}}
+          seenCarousel={seenCarousel}
           onPressSeeMore={onPressSeeMoreWithMetric}
         />
       )}
@@ -113,15 +120,40 @@ function AppCardSkeleton() {
  */
 export function FeaturedApps({
   apps,
-  interstitial,
+  metric: carouselMetric,
+  seenCarousel,
   onPressSeeMore,
 }: {
   apps: AtmosphereApp[]
-  /** The interstitial the carousel is in, for metrics. */
-  interstitial?: AtmosphereInterstitial
+  /** Where the carousel is, for metrics. */
+  metric: Pick<AppMetric, 'interstitial' | 'selectedCategory' | 'forYouSection'>
+  /** Set once the carousel is seen, so the cards log impressions. */
+  seenCarousel?: SeenCarousel
   onPressSeeMore?: () => void
 }) {
   const {t: l} = useLingui()
+  const ax = useAnalytics()
+  const metricContext = useAtmosphereMetricContext()
+  const getMetric = (app: AtmosphereApp, position: number) => ({
+    ...getAppMetric({app, position}),
+    ...carouselMetric,
+    hasSocialProof:
+      app.profile?.followersCount != null ||
+      !!app.profile?.viewer?.knownFollowers?.followers.length,
+  })
+  useLogCarouselImpressions(
+    seenCarousel,
+    apps,
+    app => app.id,
+    (app, position) => {
+      if (metricContext) {
+        ax.metric('atmosphere:appCard:impression', {
+          ...metricContext,
+          ...getMetric(app, position),
+        })
+      }
+    },
+  )
 
   if (!apps.length) return null
 
@@ -133,13 +165,7 @@ export function FeaturedApps({
         label={l`Featured apps`}
         testID="atmosphereAppsGallery">
         {apps.map((app, index) => {
-          const metric = {
-            ...getAppMetric({app, position: index}),
-            interstitial,
-            hasSocialProof:
-              app.profile?.followersCount != null ||
-              !!app.profile?.viewer?.knownFollowers?.followers.length,
-          }
+          const metric = getMetric(app, index)
           return (
             <Gallery.Item key={app.id} label={app.title}>
               {focusProps => (

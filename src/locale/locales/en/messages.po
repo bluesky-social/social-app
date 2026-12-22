@@ -3052,7 +3052,7 @@ msgid "Blogging"
 msgstr "Blogging"
 
 #. Under the “Featured apps” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:64
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:70
 msgid "Blogging, photos, livestreams and more"
 msgstr "Blogging, photos, livestreams and more"
 
@@ -4508,11 +4508,11 @@ msgid "Could not leave chat."
 msgstr "Could not leave chat."
 
 #: src/screens/Atmosphere/ActivityList/index.tsx:116
-#: src/screens/Atmosphere/ActivityTab/index.tsx:135
+#: src/screens/Atmosphere/ActivityTab/index.tsx:141
 msgid "Could not load activity. Please try again."
 msgstr "Could not load activity. Please try again."
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:123
+#: src/screens/Atmosphere/AppsTab/index.tsx:181
 msgid "Could not load Atmosphere content. Please try again."
 msgstr "Could not load Atmosphere content. Please try again."
 
@@ -6443,12 +6443,12 @@ msgid "Favorite"
 msgstr "Favorite"
 
 #. Heading for a carousel of apps picked by Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:71
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:97
 msgid "Featured"
 msgstr "Featured"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:63
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:133
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:69
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:165
 msgid "Featured apps"
 msgstr "Featured apps"
 
@@ -6947,7 +6947,7 @@ msgstr ""
 msgid "For the best experience, we recommend using the theme font."
 msgstr ""
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:65
+#: src/screens/Atmosphere/AppsTab/index.tsx:90
 msgid "For you"
 msgstr "For you"
 
@@ -8390,7 +8390,7 @@ msgid "Last initiated just now"
 msgstr ""
 
 #. Heading for the apps that most recently joined Bluesky.
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:47
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:126
 #: src/screens/Hashtag.tsx:99
 #: src/screens/Post/PostQuotes.tsx:90
 #: src/screens/Search/SearchResults.tsx:90
@@ -8920,7 +8920,7 @@ msgstr "Load new posts from the people you follow"
 msgid "Load older actions"
 msgstr "Load older actions"
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:143
+#: src/screens/Atmosphere/AppsTab/index.tsx:200
 msgid "Loading Atmosphere content"
 msgstr "Loading Atmosphere content"
 
@@ -8929,7 +8929,7 @@ msgctxt "placeholder"
 msgid "Loading chat…"
 msgstr "Loading chat…"
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:89
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:96
 msgid "Loading featured apps"
 msgstr "Loading featured apps"
 
@@ -8949,7 +8949,7 @@ msgstr "Loading notification settings"
 msgid "Loading post interaction settings..."
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:125
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:155
 msgid "Loading recommended publications"
 msgstr "Loading recommended publications"
 
@@ -9008,7 +9008,7 @@ msgid "Long press to open tag menu for {0}"
 msgstr ""
 
 #. Under the “Recommended publications” heading in the Activity feed.
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:39
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:67
 msgid "Longform writing across many platforms"
 msgstr "Longform writing across many platforms"
 
@@ -9859,7 +9859,7 @@ msgstr ""
 msgid "No app passwords yet"
 msgstr ""
 
-#: src/screens/Atmosphere/AppsTab/index.tsx:209
+#: src/screens/Atmosphere/AppsTab/index.tsx:257
 msgid "No apps in this category yet."
 msgstr "No apps in this category yet."
 
@@ -10205,7 +10205,7 @@ msgstr "Note: Bluesky is part of the Atmosphere, an open public network. These s
 msgid "Note: This post is only visible to logged-in users."
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:335
+#: src/screens/Atmosphere/ActivityTab/index.tsx:352
 msgid "Nothing here yet. Check back soon."
 msgstr "Nothing here yet. Check back soon."
 
@@ -11351,7 +11351,7 @@ msgstr "Popular in the Atmosphere"
 msgid "Popular with people who like what you like"
 msgstr "Popular with people who like what you like"
 
-#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:39
+#: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:125
 msgid "Popular with people you follow"
 msgstr "Popular with people you follow"
 
@@ -12012,7 +12012,7 @@ msgstr "Recommended article"
 
 #. Eyebrow introducing an individual recommendation in the Activity feed. A reason may appear on the line below.
 #: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:32
-#: src/screens/Atmosphere/ActivityTab/index.tsx:315
+#: src/screens/Atmosphere/ActivityTab/index.tsx:332
 msgid "Recommended for you"
 msgstr "Recommended for you"
 
@@ -12021,8 +12021,8 @@ msgstr "Recommended for you"
 msgid "Recommended gallery"
 msgstr "Recommended gallery"
 
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:38
-#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:50
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:66
+#: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:78
 msgid "Recommended publications"
 msgstr "Recommended publications"
 
@@ -13138,7 +13138,7 @@ msgstr "Scroll to the message this is replying to"
 msgid "Scroll to top"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:198
+#: src/screens/Atmosphere/ActivityTab/index.tsx:207
 msgid "Scroll to top and refresh"
 msgstr "Scroll to top and refresh"
 
@@ -14045,7 +14045,7 @@ msgid "Show when you’re live"
 msgstr ""
 
 #. placeholder {0}: tab.label
-#: src/screens/Atmosphere/AppsTab/index.tsx:183
+#: src/screens/Atmosphere/AppsTab/index.tsx:245
 msgid "Shows {0} apps"
 msgstr "Shows {0} apps"
 
@@ -15588,7 +15588,7 @@ msgstr ""
 
 #. Under the “Recommended for you” heading in the Activity feed, which follows the viewer’s activity.
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
-#: src/screens/Atmosphere/ActivityTab/index.tsx:317
+#: src/screens/Atmosphere/ActivityTab/index.tsx:334
 msgid "This feed is built from who you follow. Follow more to see their content here."
 msgstr "This feed is built from who you follow. Follow more to see their content here."
 
@@ -17103,8 +17103,8 @@ msgstr ""
 msgid "View more"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:204
-#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:205
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:230
+#: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:231
 msgid "View more apps"
 msgstr "View more apps"
 
@@ -18301,7 +18301,7 @@ msgstr ""
 msgid "You'll stay updated with these feeds"
 msgstr ""
 
-#: src/screens/Atmosphere/ActivityTab/index.tsx:316
+#: src/screens/Atmosphere/ActivityTab/index.tsx:333
 msgid "You’re all caught up"
 msgstr "You’re all caught up"
 

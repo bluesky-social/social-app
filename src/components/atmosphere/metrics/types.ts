@@ -13,22 +13,22 @@ export type AtmosphereTab = 'combined' | 'apps'
  * - `tab`: one of the Atmosphere screen's tabs.
  * - `activityList`: the activity list opened from a grouped content count.
  * - `appDialog`: the details dialog opened from an app card.
+ * - `postEmbed`: an Atmosphere card embedded in a Bluesky post, outside the
+ *   Atmosphere screen.
  */
-export type AtmosphereSurface = 'tab' | 'activityList' | 'appDialog'
+export type AtmosphereSurface =
+  'tab' | 'activityList' | 'appDialog' | 'postEmbed'
 
 export type AtmosphereMetricContext = {
   /**
    * The tab the event happened on, or a dialog was opened from. Unset for
-   * activity lists and dialogs opened from them.
+   * activity lists, post embeds, and dialogs opened from them.
    */
   tab?: AtmosphereTab
   surface: AtmosphereSurface
 }
 
-/**
- * Details for the featured apps interstitial and the Apps directory. App cards do
- * not log impressions; these events count actions, not people who saw the card.
- */
+/** Details for an app card in the featured apps interstitial or the Apps tab. */
 export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
   /** The DID of the app's Bluesky profile, if it has one. */
   appProfileDid?: string
@@ -50,6 +50,8 @@ export type AtmosphereAppMetricContext = AtmosphereMetricContext & {
   hasSocialProof: boolean
   /** Apps tab only: the category filter in use, e.g. `all`. */
   selectedCategory?: string
+  /** The For you section the card is in, since `position` restarts in each. */
+  forYouSection?: 'featured' | 'popular' | 'latest'
   /** The interstitial the card is in, e.g. `featuredApps` in Activity. */
   interstitial?: AtmosphereInterstitial
 }
@@ -68,11 +70,23 @@ export type AtmosphereContentMetricContext = AtmosphereMetricContext & {
   authorDid: string
   /**
    * 0-based, in its list or its interstitial. Can differ between events for
-   * the same content.
+   * the same content. Always 0 in post embeds.
    */
   position: number
   /** The interstitial the card is in, if any. */
   interstitial?: AtmosphereInterstitial
+  /**
+   * Post embeds only: the AT URI of the post the card is embedded in. For a
+   * card in a quoted post, that's the quoted post.
+   */
+  postUri?: string
+  /**
+   * Post embeds only: the custom feed (including Discover) the post was
+   * shown in, e.g. `feedgen|at://...`, as on `post:photoEmbed:open`. Unset
+   * everywhere else, including Following, profiles, threads (except an
+   * anchor opened from a custom feed), notifications and quoted posts.
+   */
+  feedDescriptor?: string
   /**
    * Activity only: the collection (record NSID) of the activity that got the
    * content shown, e.g. a recommend, which can differ from `collection`.
