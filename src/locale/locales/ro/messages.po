@@ -8,7 +8,7 @@ msgstr ""
 "Language: ro\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 23:01\n"
+"PO-Revision-Date: 2026-12-22 19:12\n"
 "Last-Translator: \n"
 "Language-Team: Romanian\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
@@ -633,7 +633,7 @@ msgstr "{count, plural, =0 {Nicio cerere de alăturare} one {o cerere de alătur
 #. placeholder {1}: formatCount(i18n, count)
 #: src/components/atmosphere/standardSite/PublicationCard.tsx:459
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr "{count, plural, one {Un abonat} few {{0} abonați} other {{1} de abonați}}"
+msgstr "{count, plural, one {Un abonat} few {{0} abonați} other {{0} de abonați}}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:58
 msgid "{count, plural, one {# account} other {# accounts}}"
@@ -1132,7 +1132,7 @@ msgstr "@{displayedHandle}"
 #. Rank of an app in a ranked list, e.g. “#1”.
 #: src/components/atmosphere/apps/AppListCard.tsx:125
 msgid "#{rank}"
-msgstr ""
+msgstr "#{rank}"
 
 #. Number of images beyond the first 3
 #. placeholder {0}: labels.length
@@ -2323,7 +2323,7 @@ msgstr "O machetă a unui iPhone care arată aplicația Bluesky deschisă la pro
 
 #: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:53
 msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it! Welcome to the social internet :)"
-msgstr ""
+msgstr "O rețea deschisă de aplicații conectate. Bluesky este una dintre ele, așa că faceți deja parte din ea! Bine ați venit pe internetul social :)"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
@@ -11943,7 +11943,7 @@ msgstr "Citiți Termenii noștri de Serviciu"
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:22
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:29
 msgid "Read the blog post"
-msgstr ""
+msgstr "Citiți postarea de pe blog"
 
 #: src/view/com/auth/SplashScreen.web.tsx:172
 msgid "Read the Bluesky blog"
@@ -13145,7 +13145,7 @@ msgstr "Derulați până sus"
 
 #: src/screens/Atmosphere/ActivityTab/index.tsx:198
 msgid "Scroll to top and refresh"
-msgstr ""
+msgstr "Derulați în partea de sus și reîmprospătați"
 
 #: src/components/dialogs/SearchablePeopleList.tsx:692
 #: src/components/forms/SearchInput.tsx:57
@@ -15469,16 +15469,16 @@ msgstr "Această contestație va fi trimisă la serviciul de moderare al compani
 #. {app} is the name of the app the article was made on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:188
 msgid "This article is from <0>{app}</0>. Your recommendation is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and write your own articles."
-msgstr ""
+msgstr "Acest articol este de pe <0>{app}</0>. Recomandarea dvs. este salvată în contul dvs., așa că vă puteți conecta la <1>{app}</1> cu identificatorul dvs. Bluesky pentru a o vedea și pentru a vă scrie propriile articole."
 
 #. {domain} is the article’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:195
 msgid "This article lives on <0>{domain}</0>. Your recommendation is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Acest articol se află pe <0>{domain}</0>. Recomandarea dvs. este salvată în contul dvs., astfel încât și alte aplicații o pot folosi."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:201
 msgid "This article lives on its own website. Your recommendation is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Acest articol se află pe propriul său website. Recomandarea dvs. este salvată în contul dvs., astfel încât și alte aplicații o pot folosi."
 
 #: src/screens/PostThread/components/ThreadItemAnchorNoUnauthenticated.tsx:27
 #: src/screens/PostThread/components/ThreadItemPostNoUnauthenticated.tsx:47
@@ -15595,7 +15595,7 @@ msgstr "Această caracteristică nu este disponibilă când utilizați o Parolă
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
 #: src/screens/Atmosphere/ActivityTab/index.tsx:317
 msgid "This feed is built from who you follow. Follow more to see their content here."
-msgstr ""
+msgstr "Acest flux este construit din persoanele pe care le urmăriți. Urmăriți mai multe persoane pentru a vedea conținutul lor aici."
 
 #: src/view/com/posts/PostFeedErrorMessage.tsx:126
 msgid "This feed is currently receiving high traffic and is temporarily unavailable. Please try again later."
@@ -15618,16 +15618,16 @@ msgstr "Acest flux nu mai este online. În schimb, afișăm <0>Descoperiți</0>.
 #. {app} is the name of the app the gallery was shared on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:211
 msgid "This gallery is from <0>{app}</0>. Your favorite is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and share your own photos."
-msgstr ""
+msgstr "Această galerie este de pe <0>{app}</0>. Aprecierea dvs. este salvat în contul dvs., așa că vă puteți conecta la <1>{app}</1> cu identificatorul dvs. Bluesky pentru a o vedea și pentru a partaja propriile fotografii."
 
 #. {domain} is the gallery’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:218
 msgid "This gallery lives on <0>{domain}</0>. Your favorite is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Această galerie se află pe <0>{domain}</0>. Aprecierea dvs. este salvat în contul dvs., astfel încât și alte aplicații o pot folosi."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:224
 msgid "This gallery lives on its own website. Your favorite is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Această galerie se află pe propriul său website. Aprecierea dvs. este salvată în contul dvs., astfel încât și alte aplicații o pot folosi."
 
 #: src/screens/Messages/components/ChatLocked.tsx:83
 msgid "This group is locked by a moderation action on the owner"
@@ -15776,16 +15776,16 @@ msgstr "Acest profil este vizibil numai pentru utilizatorii conectați. Nu va fi
 #. {app} is the name of the app the publication was created on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:234
 msgid "This publication is from <0>{app}</0>. Your subscription is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and create your own publication."
-msgstr ""
+msgstr "Această publicație este de pe <0>{app}</0>. Abonamentul dvs. a fost salvat în contul dvs. astfel încât vă puteți conecta la <1>{app}</1> cu identificatorul dvs. Bluesky pentru a o vedea și pentru a vă crea propria publicație."
 
 #. {domain} is the publication’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:241
 msgid "This publication lives on <0>{domain}</0>. Your subscription is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Această publicație se află pe <0>{domain}</0>. Abonamentul dvs. este salvat în contul dvs., astfel încât și alte aplicații îl pot folosi."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:247
 msgid "This publication lives on its own website. Your subscription is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Această publicație se află pe propriul său website. Abonamentul dvs. este salvată în contul dvs., astfel încât și alte aplicații îl pot folosi."
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:899
 msgid "This reply will be sorted into a hidden section at the bottom of your thread and will mute notifications for subsequent replies - both for yourself and others."
@@ -17316,7 +17316,7 @@ msgstr "Nu am putut găsi niciun rezultat pentru acea etichetă."
 
 #: src/screens/Topic.tsx:168
 msgid "We couldn't find any results for that topic."
-msgstr "Nu am putut găsi niciun rezultat pentru acest subiect."
+msgstr ""
 
 #: src/screens/Messages/Conversation.tsx:137
 msgid "We couldn't load this conversation"
@@ -18136,15 +18136,15 @@ msgstr "V-ați alăturat la Bluesky folosind un pachet de pornire chiar acum"
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:209
 msgid "You just favorited a gallery made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Tocmai ați adăugat la favorite o galerie creată în afara Bluesky. Asta pentru că Bluesky este doar una dintre sutele de aplicații dintr-o rețea cunoscută sub numele de Atmosferă."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:186
 msgid "You just recommended an article made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Tocmai ați recomandat un articol creat în afara Bluesky. Asta pentru că Bluesky este doar una dintre sutele de aplicații dintr-o rețea cunoscută sub numele de Atmosferă."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:232
 msgid "You just subscribed to a publication made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Tocmai v-ați abonat la o publicație creată în afara Bluesky. Asta pentru că Bluesky este doar una dintre sutele de aplicații dintr-o rețea cunoscută sub numele de Atmosferă."
 
 #: src/components/moderation/LabelsOnMeDialog.tsx:83
 msgid "You may appeal non-self labels if you feel they were placed in error."

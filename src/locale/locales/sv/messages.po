@@ -8,7 +8,7 @@ msgstr ""
 "Language: sv\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 23:01\n"
+"PO-Revision-Date: 2026-12-22 19:12\n"
 "Last-Translator: \n"
 "Language-Team: Swedish\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1132,7 +1132,7 @@ msgstr "@{displayedHandle}"
 #. Rank of an app in a ranked list, e.g. “#1”.
 #: src/components/atmosphere/apps/AppListCard.tsx:125
 msgid "#{rank}"
-msgstr ""
+msgstr "#{rank}"
 
 #. Number of images beyond the first 3
 #. placeholder {0}: labels.length
@@ -2323,7 +2323,7 @@ msgstr "En visualisering av en iPhone med Bluesky-appen öppen, där profilen ti
 
 #: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:53
 msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it! Welcome to the social internet :)"
-msgstr ""
+msgstr "Ett öppet nätverk av sammankopplade appar. Eftersom Bluesky är en av dessa appar deltar du redan i nätverket! Välkommen till det sociala internet :)"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
@@ -11943,7 +11943,7 @@ msgstr "Läs våra användarvillkor"
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:22
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:29
 msgid "Read the blog post"
-msgstr ""
+msgstr "Läs blogginlägget"
 
 #: src/view/com/auth/SplashScreen.web.tsx:172
 msgid "Read the Bluesky blog"
@@ -13145,7 +13145,7 @@ msgstr "Gå till toppen"
 
 #: src/screens/Atmosphere/ActivityTab/index.tsx:198
 msgid "Scroll to top and refresh"
-msgstr ""
+msgstr "Rulla till toppen och uppdatera"
 
 #: src/components/dialogs/SearchablePeopleList.tsx:692
 #: src/components/forms/SearchInput.tsx:57
@@ -14263,7 +14263,7 @@ msgstr "Mjukvaruutveckling"
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:153
 msgid "Some account features may be restricted."
-msgstr ""
+msgstr "Vissa kontofunktioner kan vara begränsade."
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:147
 msgid "Some account features may be restricted. Strikes come off your record over time."
@@ -15076,7 +15076,7 @@ msgstr "Appen kommer att startas om"
 #: src/screens/ModerationInbox/Notice.tsx:327
 #: src/screens/ModerationInbox/Notice.tsx:368
 msgid "The appeal window has closed."
-msgstr ""
+msgstr "Tidsfönstret för omprövningsbegäran har stängts."
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:139
 #: src/lib/moderation/useModerationCauseDescription.ts:126
@@ -15469,7 +15469,7 @@ msgstr "Denna omprövningsbegäran kommer att skickas till Blueskys modereringst
 #. {app} is the name of the app the article was made on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:188
 msgid "This article is from <0>{app}</0>. Your recommendation is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and write your own articles."
-msgstr ""
+msgstr "Den här artikeln är från <0>{app}</0>. Din rekommendation har sparats på ditt konto, så du kan logga in på <1>{app}</1> med ditt Bluesky-namn för att se den och skriva dina egna artiklar."
 
 #. {domain} is the article’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:195
@@ -15595,7 +15595,7 @@ msgstr "Den här funktionen är inte tillgänglig när du är inloggad med ett a
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
 #: src/screens/Atmosphere/ActivityTab/index.tsx:317
 msgid "This feed is built from who you follow. Follow more to see their content here."
-msgstr ""
+msgstr "Det här flödet baseras på de du följer. Följ fler personer för att se deras innehåll här."
 
 #: src/view/com/posts/PostFeedErrorMessage.tsx:126
 msgid "This feed is currently receiving high traffic and is temporarily unavailable. Please try again later."
@@ -15814,7 +15814,7 @@ msgstr "Detta bör bara ta några minuter."
 
 #: src/screens/ModerationInbox/Notice.tsx:371
 msgid "This subject can no longer be appealed."
-msgstr ""
+msgstr "Det går inte längre att begära omprövning för det här ärendet."
 
 #: src/screens/ModerationInbox/Notice.tsx:365
 msgid "This subject has already been appealed."
@@ -17316,7 +17316,7 @@ msgstr "Vi kunde inte hitta några resultat för den taggen."
 
 #: src/screens/Topic.tsx:168
 msgid "We couldn't find any results for that topic."
-msgstr "Vi kunde inte hitta några resultat för det ämnet."
+msgstr ""
 
 #: src/screens/Messages/Conversation.tsx:137
 msgid "We couldn't load this conversation"
@@ -18000,7 +18000,7 @@ msgstr "Du har inga sparade flöden."
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/PostSubjectPreview.tsx:180
 msgid "You edited this post after it was reported"
-msgstr ""
+msgstr "Du redigerade det här inlägget efter att det anmälts"
 
 #: src/components/contacts/screens/ViewMatches.tsx:320
 msgid "You got here first"
@@ -18425,7 +18425,7 @@ msgstr "Ditt konto har varningar registrerade"
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:142
 msgid "Your account has strikes against it. Strikes come off your record over time."
-msgstr ""
+msgstr "Ditt konto har anmärkningar registrerade. Anmärkningar faller bort från din historik med tiden."
 
 #: src/screens/ModerationInbox/components/AccountStatus.tsx:80
 msgid "Your account is at risk of permanent suspension"
@@ -18684,7 +18684,7 @@ msgstr "Dina pronomen visas bredvid ditt användarnamn på din profil."
 
 #: src/screens/ModerationInbox/components/YourAccountRow.tsx:91
 msgid "Your removed post has been restored"
-msgstr ""
+msgstr "Ditt borttagna inlägg har återställts"
 
 #: src/view/com/composer/Composer.tsx:1295
 msgid "Your reply was sent"

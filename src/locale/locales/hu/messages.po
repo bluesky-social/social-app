@@ -8,7 +8,7 @@ msgstr ""
 "Language: hu\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 23:01\n"
+"PO-Revision-Date: 2026-12-22 19:12\n"
 "Last-Translator: \n"
 "Language-Team: Hungarian\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -316,7 +316,7 @@ msgstr "{0} és {1} fel lett véve a csoportba"
 #. placeholder {0}: view.publisher.title
 #: src/components/atmosphere/standardSite/Document.tsx:118
 msgid "{0} by {handle}"
-msgstr ""
+msgstr "{0} – Szerző: {handle}"
 
 #. placeholder {0}: app.title
 #: src/components/atmosphere/apps/AppDialog.tsx:40
@@ -562,11 +562,11 @@ msgstr "{action}, {countLabel}"
 
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:64
 msgid "{actor} and {others, plural, one {# other} other {# others}} recommended an article"
-msgstr ""
+msgstr "{actor} és {others, plural, other {# további személy}} elolvasásra ajánlott egy cikket"
 
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:97
 msgid "{actor} and {others, plural, one {# other} other {# others}} subscribed to a publication"
-msgstr ""
+msgstr "{actor} és {others, plural, other {# további személy}} feliratkozott egy kiadványra"
 
 #. Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:57
@@ -613,12 +613,12 @@ msgstr "{actor} feliratkozott egy kiadványra"
 #. Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:51
 msgid "{actor}, {secondActor}, and {others, plural, one {# other} other {# others}} recommended an article"
-msgstr ""
+msgstr "{actor}, {secondActor} és {others, plural, other {# további személy}} elolvasásra ajánlott egy cikket"
 
 #. Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:84
 msgid "{actor}, {secondActor}, and {others, plural, one {# other} other {# others}} subscribed to a publication"
-msgstr ""
+msgstr "{actor}, {secondActor} és {others, plural, other {# további személy}} feliratkozott egy kiadványra"
 
 #: src/screens/Moderation/index.tsx:178
 msgid "{badge, plural, one {# update} other {# updates}}"
@@ -633,7 +633,7 @@ msgstr "{count, plural, =0 {Nincsenek csatlakozási kérelmek} one {# csatlakoz�
 #. placeholder {1}: formatCount(i18n, count)
 #: src/components/atmosphere/standardSite/PublicationCard.tsx:459
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr "{count, plural, one {{0} feliratkozó} other {{1} feliratkozó}}"
+msgstr "{count, plural, other {# feliratkozó}}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:58
 msgid "{count, plural, one {# account} other {# accounts}}"
@@ -646,17 +646,17 @@ msgstr "{count, plural, one {#} other {#}} új esemény a csevegésben"
 #. Below a few of someone’s articles, opens the rest of them.
 #: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:78
 msgid "{count, plural, one {# more article} other {# more articles}}"
-msgstr ""
+msgstr "{count, plural, other {# további cikk}}"
 
 #. Below a few of someone’s photo galleries, opens the rest of them.
 #: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:93
 msgid "{count, plural, one {# more gallery} other {# more galleries}}"
-msgstr ""
+msgstr "{count, plural, other {# további galéria}}"
 
 #. Below one of the publications someone subscribed to, opens the rest of them.
 #: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:85
 msgid "{count, plural, one {# more publication} other {# more publications}}"
-msgstr ""
+msgstr "{count, plural, other {# további galéria}}"
 
 #. Number of people you follow who also follow this account
 #: src/screens/Notifications/components/NotificationItem/Item/profile.tsx:353
@@ -815,7 +815,7 @@ msgstr "{joinedAllTimeCount, plural, other {#}} felhasználó csatlakozott ezzel
 #. placeholder {1}: formatCount(i18n, knownCount)
 #: src/components/atmosphere/standardSite/PublicationCard.tsx:467
 msgid "{knownCount, plural, one {{0} you follow} other {{1} you follow}}"
-msgstr "{knownCount, plural, one {{0} ismert} other {{1} ismert}}"
+msgstr "{knownCount, plural, other {# ismert}}"
 
 #: src/view/shell/desktop/LeftNav.tsx:454
 #: src/view/shell/Drawer.tsx:794
@@ -929,7 +929,7 @@ msgstr "{name} és {secondName} megosztotta a megosztott bejegyzésedet"
 #. The publication an article is from, then its author, e.g. “Field Notes by @alice.com”.
 #: src/components/atmosphere/standardSite/Document.tsx:358
 msgid "{name} by <0>{handle}</0>"
-msgstr ""
+msgstr "{name} – Szerző: <0>{handle}</0>"
 
 #: src/screens/Notifications/components/NotificationItem/kinds/profile.tsx:196
 msgid "{name} followed you back"
@@ -1099,7 +1099,7 @@ msgstr "{title}. {description}"
 #. Names a few articles, publications or galleries in a list, then counts the others, e.g. “Lab Notes, The Tropopause and 4 more”.
 #: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:109
 msgid "{unnamed, plural, one {{list} and # more} other {{list} and # more}}"
-msgstr ""
+msgstr "{unnamed, plural, other {{list} és # további}}"
 
 #: src/screens/Settings/Settings.tsx:205
 #: src/view/shell/Drawer.tsx:771
@@ -1132,7 +1132,7 @@ msgstr "@{displayedHandle}"
 #. Rank of an app in a ranked list, e.g. “#1”.
 #: src/components/atmosphere/apps/AppListCard.tsx:125
 msgid "#{rank}"
-msgstr ""
+msgstr "{rank}."
 
 #. Number of images beyond the first 3
 #. placeholder {0}: labels.length
@@ -2323,7 +2323,7 @@ msgstr "Egy kék pipával rendelkező felhasználó, az iPhone-os Bluesky alkalm
 
 #: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:53
 msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it! Welcome to the social internet :)"
-msgstr ""
+msgstr "Összekapcsolt alkalmazások nyílt hálózata. A Bluesky is ilyen, úgyhogy Te már fent vagy a hálózaton. Isten hozott a közösségi interneten! :)"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
@@ -3059,7 +3059,7 @@ msgstr "Blogok"
 #. Under the “Featured apps” heading in the Activity feed.
 #: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:64
 msgid "Blogging, photos, livestreams and more"
-msgstr ""
+msgstr "Blogolás, fényképmegosztás, élő adások közvetítése és még sok más"
 
 #. Advanced search: Examples of hashtags
 #: src/screens/Search/components/AdvancedSearchDialog/hooks.tsx:17
@@ -3251,7 +3251,7 @@ msgstr "Szerző: {authorName}"
 #. Under the name of a publication: who writes it, e.g. “by @alice.com”.
 #: src/components/atmosphere/standardSite/PublicationCard.tsx:228
 msgid "by {handle}"
-msgstr ""
+msgstr "Szerző: {handle}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:54
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:61
@@ -6450,7 +6450,7 @@ msgstr "Kedvencnek jelölés"
 #. Heading for a carousel of apps picked by Bluesky.
 #: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:71
 msgid "Featured"
-msgstr ""
+msgstr "Kiemelt"
 
 #: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:63
 #: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:133
@@ -6954,7 +6954,7 @@ msgstr "A legjobb élmény érdekében a témabetűtípus használatát javasolj
 
 #: src/screens/Atmosphere/AppsTab/index.tsx:65
 msgid "For you"
-msgstr ""
+msgstr "Javasolt"
 
 #: src/components/ProgressGuide/FollowDialog.tsx:131
 #: src/screens/Onboarding/StepSuggestedAccounts/index.tsx:353
@@ -9015,7 +9015,7 @@ msgstr "Tartsd lenyomva a(z) {0} címkét a menü megnyitásához"
 #. Under the “Recommended publications” heading in the Activity feed.
 #: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:39
 msgid "Longform writing across many platforms"
-msgstr ""
+msgstr "Hosszabb írások különböző platformokon"
 
 #: src/screens/Feeds/NoSavedFeedsOfAnyType.tsx:44
 msgid "Looks like you haven't saved any feeds! Use our recommendations or browse more below."
@@ -10787,7 +10787,7 @@ msgstr "Saját profil megnyitása"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:109
 msgid "Opens view count information and settings"
-msgstr ""
+msgstr "Megtekintésszámláló leírásának és beállításainak megnyitása"
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
 msgid "Opt out"
@@ -11358,7 +11358,7 @@ msgstr "A hasonló érdeklődésű személyek között felkapott"
 
 #: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:39
 msgid "Popular with people you follow"
-msgstr ""
+msgstr "Az Általad követett személyek köreiben népszerű"
 
 #. Recommendation reason: people the viewer interacts with engaged with this content.
 #: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:75
@@ -11943,7 +11943,7 @@ msgstr "A felhasználási feltételek megtekintése"
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:22
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:29
 msgid "Read the blog post"
-msgstr ""
+msgstr "Blogbejegyzés megtekintése"
 
 #: src/view/com/auth/SplashScreen.web.tsx:172
 msgid "Read the Bluesky blog"
@@ -13145,7 +13145,7 @@ msgstr "Vissza a tetejére"
 
 #: src/screens/Atmosphere/ActivityTab/index.tsx:198
 msgid "Scroll to top and refresh"
-msgstr ""
+msgstr "Görgetés a lap tetejére és újratöltés"
 
 #: src/components/dialogs/SearchablePeopleList.tsx:692
 #: src/components/forms/SearchInput.tsx:57
@@ -13299,7 +13299,7 @@ msgstr "A felhasználó #{tag} címkével ellátott bejegyzéseinek megtekintés
 #. Description of a feature flag (Post view counts)
 #: src/analytics/features/index.ts:154
 msgid "See how often your posts were seen. No one else can see this number and it can be disabled from your content and media settings."
-msgstr ""
+msgstr "A bejegyzés megtekintéseinek ellenőrzése. Ezt a számot csak Te láthatod, és a tartalom és mellékletbeállításokban elrejthető."
 
 #: src/view/com/auth/SplashScreen.web.tsx:177
 msgid "See jobs at Bluesky"
@@ -14683,7 +14683,7 @@ msgstr "Feliratkozva"
 #: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:233
 msgctxt "toast"
 msgid "Subscribed to {title}"
-msgstr ""
+msgstr "Feliratkoztál a(z) {title} kiadványra"
 
 #: src/ageAssurance/components/RedirectOverlay.tsx:251
 #: src/components/ageAssurance/AgeAssuranceRedirectDialog.tsx:160
@@ -15471,16 +15471,16 @@ msgstr "Ez a fellebbezés a Bluesky moderálási szolgáltatásához lesz elkül
 #. {app} is the name of the app the article was made on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:188
 msgid "This article is from <0>{app}</0>. Your recommendation is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and write your own articles."
-msgstr ""
+msgstr "Ez a cikk a(z) <0>{app}</0> alkalmazásból származik. Az ajánlásod a fiókodba van elmentve, így ha a Bluesky-felhasználóneveddel jelentkezel be a(z) <1>{app}</1> alkalmazásba, akkor ugyanúgy hozzáférsz és saját cikkeket is írhatsz."
 
 #. {domain} is the article’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:195
 msgid "This article lives on <0>{domain}</0>. Your recommendation is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Ez a cikk a(z) <0>{domain}</0> webhelyről származik. Az ajánlásod a fiókodba van elmentve, így más alkalmazások is felhasználhatják azt."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:201
 msgid "This article lives on its own website. Your recommendation is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Ez a cikk a saját webhelyéről származik. Az ajánlásod a fiókodba van elmentve, így más alkalmazások is felhasználhatják azt."
 
 #: src/screens/PostThread/components/ThreadItemAnchorNoUnauthenticated.tsx:27
 #: src/screens/PostThread/components/ThreadItemPostNoUnauthenticated.tsx:47
@@ -15597,7 +15597,7 @@ msgstr "Jelenleg egy alkalmazásjelszóval vagy bejelentkezve. A funkció haszn�
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
 #: src/screens/Atmosphere/ActivityTab/index.tsx:317
 msgid "This feed is built from who you follow. Follow more to see their content here."
-msgstr ""
+msgstr "Ez a hírfolyam az Általad követett személyekből rakódik össze. Minél több fiókot követsz, annál változatosabb lesz."
 
 #: src/view/com/posts/PostFeedErrorMessage.tsx:126
 msgid "This feed is currently receiving high traffic and is temporarily unavailable. Please try again later."
@@ -15620,16 +15620,16 @@ msgstr "Ez a hírfolyam már nem elérhető. Helyette a <0>Felfedezés</0> hírf
 #. {app} is the name of the app the gallery was shared on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:211
 msgid "This gallery is from <0>{app}</0>. Your favorite is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and share your own photos."
-msgstr ""
+msgstr "Ez a galéria a(z) <0>{app}</0> alkalmazásból származik. A kedvencnek jelölésed a fiókodba van elmentve, így ha a Bluesky-felhasználóneveddel jelentkezel be a(z) <1>{app}</1> alkalmazásba, akkor ugyanúgy hozzáférsz és saját fényképeket is megoszthatsz."
 
 #. {domain} is the gallery’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:218
 msgid "This gallery lives on <0>{domain}</0>. Your favorite is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Ez a galéria a(z) <0>{domain}</0> webhelyről származik. A kedvencnek jelölésed a fiókodba van elmentve, így más alkalmazások is felhasználhatják azt."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:224
 msgid "This gallery lives on its own website. Your favorite is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Ez a galéria a saját webhelyéről származik. A kedvencnek jelölésed a fiókodba van elmentve, így más alkalmazások is felhasználhatják azt."
 
 #: src/screens/Messages/components/ChatLocked.tsx:83
 msgid "This group is locked by a moderation action on the owner"
@@ -15778,16 +15778,16 @@ msgstr "Ez a profil csak a bejelentkezett felhasználók számára látható; a 
 #. {app} is the name of the app the publication was created on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:234
 msgid "This publication is from <0>{app}</0>. Your subscription is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and create your own publication."
-msgstr ""
+msgstr "Ez a kiadvány a(z) <0>{app}</0> alkalmazásból származik. A feliratkozásod a fiókodba van elmentve, így ha a Bluesky-felhasználóneveddel jelentkezel be a(z) <1>{app}</1> alkalmazásba, akkor ugyanúgy hozzáférsz és kiadványokat is közzé tehetsz."
 
 #. {domain} is the publication’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:241
 msgid "This publication lives on <0>{domain}</0>. Your subscription is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Ez a kiadvány a(z) <0>{domain}</0> webhelyről származik. A feliratkozásod a fiókodba van elmentve, így más alkalmazások is felhasználhatják azt."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:247
 msgid "This publication lives on its own website. Your subscription is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Ez a kiadvány a saját webhelyéről származik. A feliratkozásod a fiókodba van elmentve, így más alkalmazások is felhasználhatják azt."
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:899
 msgid "This reply will be sorted into a hidden section at the bottom of your thread and will mute notifications for subsequent replies - both for yourself and others."
@@ -16168,13 +16168,13 @@ msgstr "Elírtál valamit? Pontosítanál? Javíts törlés vagy újrakezdés n�
 #: src/components/atmosphere/LikeButton/index.tsx:115
 msgctxt "tooltip"
 msgid "Un-favorite"
-msgstr ""
+msgstr "Mégsem kedvenc"
 
 #. Tooltip shown when hovering the sparkle button on an article the viewer already recommended. Un-recommending is like unliking a post. Keep it short; it names the action, not its state.
 #: src/components/atmosphere/LikeButton/index.tsx:148
 msgctxt "tooltip"
 msgid "Un-recommend"
-msgstr ""
+msgstr "Javaslás visszavonása"
 
 #: src/components/dialogs/DeviceLocationRequestDialog.tsx:87
 msgid "Unable to access location. You'll need to visit your system settings to enable location services for Bluesky."
@@ -16517,13 +16517,13 @@ msgstr "Leiratkozás a feljegyzőről"
 #: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:246
 msgctxt "toast"
 msgid "Unsubscribed"
-msgstr ""
+msgstr "Leiratkozva"
 
 #. {title} is the name of a publication, e.g. a blog.
 #: src/components/atmosphere/LikeButton/useAtmosphereLike.ts:241
 msgctxt "toast"
 msgid "Unsubscribed from {title}"
-msgstr ""
+msgstr "Leiratkoztál a(z) {title} kiadványról"
 
 #: src/screens/List/ListHiddenScreen.tsx:90
 msgid "Unsubscribed from list"
@@ -17318,7 +17318,7 @@ msgstr "Erre a címkére nincs találat."
 
 #: src/screens/Topic.tsx:168
 msgid "We couldn't find any results for that topic."
-msgstr "Erre a témakörre nincs találat."
+msgstr ""
 
 #: src/screens/Messages/Conversation.tsx:137
 msgid "We couldn't load this conversation"
@@ -18138,15 +18138,15 @@ msgstr "Épp most csatlakoztál a Blueskyhoz egy kezdőcsomag igénybevételéve
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:209
 msgid "You just favorited a gallery made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Az épp jelöltél kedvencnek egy olyan galériát, amely a Blueskyon kívülről származik. Ez azért lehetséges, mert a Bluesky egy több száz alkalmazásból álló hálózat, az Atmosphere részét képezi."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:186
 msgid "You just recommended an article made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Az épp ajánlottál egy olyan cikket, amely a Blueskyon kívülről származik. Ez azért lehetséges, mert a Bluesky egy több száz alkalmazásból álló hálózat, az Atmosphere részét képezi."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:232
 msgid "You just subscribed to a publication made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Az épp iratkoztál fel egy olyan kiadványra, amely a Blueskyon kívülről származik. Ez azért lehetséges, mert a Bluesky egy több száz alkalmazásból álló hálózat, az Atmosphere részét képezi."
 
 #: src/components/moderation/LabelsOnMeDialog.tsx:83
 msgid "You may appeal non-self labels if you feel they were placed in error."
