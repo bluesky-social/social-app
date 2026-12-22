@@ -122,7 +122,8 @@ import {SubtitleDialogBtn} from '#/view/com/composer/videos/SubtitleDialog'
 import {VideoPreview} from '#/view/com/composer/videos/VideoPreview'
 import {VideoTranscodeProgress} from '#/view/com/composer/videos/VideoTranscodeProgress'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {atoms as a, native, useBreakpoints, useTheme, web} from '#/alf'
+import {atoms as a, native, useAlf, useBreakpoints, useTheme, web} from '#/alf'
+import {useNativeFontScale} from '#/alf/util/dimensions'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as EmojiPicker from '#/components/EmojiPicker'
@@ -193,6 +194,11 @@ import {
   type VideoState,
 } from './state/video'
 import {videoProgressWithinPhase} from './state/videoProgress'
+import {
+  NATIVE_TEXT_INPUT_BORDER_WIDTH,
+  textInputTypography,
+  WEB_TEXT_INPUT_PADDING,
+} from './text-input/layout'
 import {type TextInputRef} from './text-input/TextInput.types'
 import {rememberPublishedTopics} from './topics/recentTopics'
 import {TopicButton} from './topics/TopicButton'
@@ -1788,6 +1794,8 @@ let ComposerPost = memo(function ComposerPost({
   const currentDid = currentAccount!.did
   const inputRef = useRef<TextInputRef>(null)
   const {t: l} = useLingui()
+  const {fonts} = useAlf()
+  const nativeFontScale = useNativeFontScale()
   const {data: currentProfile} = useProfileQuery({did: currentDid})
   const richtext = post.richtext
   const isTextOnly =
@@ -1858,6 +1866,19 @@ let ComposerPost = memo(function ComposerPost({
 
   useHideKeyboardOnBackground()
 
+  const avatarSize = 42
+  const inputPadding = a.pt_xs
+  const firstLineInset = IS_WEB
+    ? WEB_TEXT_INPUT_PADDING
+    : inputPadding.paddingTop + NATIVE_TEXT_INPUT_BORDER_WIDTH
+  const lineHeight = Math.round(
+    textInputTypography.fontSize *
+      fonts.scaleMultiplier *
+      textInputTypography.lineHeight,
+  )
+  const firstLineHeight = IS_NATIVE ? lineHeight * nativeFontScale : lineHeight
+  const avatarTop = firstLineInset + (firstLineHeight - avatarSize) / 2
+
   return (
     <View
       // Keep focused inputs attached while active-state opacity changes.
@@ -1869,33 +1890,37 @@ let ComposerPost = memo(function ComposerPost({
         !isActive && styles.inactivePost,
         isTextOnly && isLastPost && IS_NATIVE && a.flex_grow,
       ]}>
+      {topicsEnabled && !isReply && (
+        <View
+          style={[
+            a.pl_md,
+            isPartOfThread && a.pr_4xl,
+            {marginLeft: avatarSize},
+          ]}>
+          <TopicButton
+            did={currentDid}
+            value={post.topic?.value}
+            disabled={topicDisabled}
+            onSelect={value => {
+              dispatchPost({
+                type: 'update_topic',
+                topic: value ? {value} : undefined,
+              })
+              inputRef.current?.focus()
+            }}
+          />
+        </View>
+      )}
       <View style={[a.flex_row, IS_NATIVE && a.flex_1]}>
         <UserAvatar
           avatar={currentProfile?.avatar}
-          size={42}
+          size={avatarSize}
           type={currentProfile?.associated?.labeler ? 'labeler' : 'user'}
-          style={[a.mt_xs]}
+          style={{marginTop: avatarTop}}
         />
         <TextInput
           ref={mergeRefs([inputRef, textInputRef])}
-          header={
-            topicsEnabled &&
-            !isReply && (
-              <TopicButton
-                did={currentDid}
-                value={post.topic?.value}
-                disabled={topicDisabled}
-                onSelect={value => {
-                  dispatchPost({
-                    type: 'update_topic',
-                    topic: value ? {value} : undefined,
-                  })
-                  inputRef.current?.focus()
-                }}
-              />
-            )
-          }
-          style={[a.pt_xs]}
+          style={inputPadding}
           richtext={richtext}
           placeholder={selectTextInputPlaceholder}
           autoFocus={isActive}

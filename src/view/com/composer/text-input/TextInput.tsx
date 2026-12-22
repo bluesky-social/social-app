@@ -29,6 +29,7 @@ import {normalizeTextStyles} from '#/alf/typography'
 import {IS_ANDROID} from '#/env'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
+import {NATIVE_TEXT_INPUT_BORDER_WIDTH, textInputTypography} from './layout'
 import {Autocomplete} from './mobile/Autocomplete'
 import {type TextInputProps} from './TextInput.types'
 
@@ -39,7 +40,6 @@ interface Selection {
 
 export function TextInput({
   ref,
-  header,
   richtext,
   placeholder,
   hasRightPadding,
@@ -165,14 +165,11 @@ export function TextInput({
   )
 
   const inputTextStyle = useMemo(() => {
-    const style = normalizeTextStyles(
-      [a.text_lg, a.leading_snug, t.atoms.text],
-      {
-        fontScale: fonts.scaleMultiplier,
-        fontFamily: fonts.family,
-        flags: {},
-      },
-    )
+    const style = normalizeTextStyles([textInputTypography, t.atoms.text], {
+      fontScale: fonts.scaleMultiplier,
+      fontFamily: fonts.family,
+      flags: {},
+    })
 
     /*
      * Android impl of `PasteInput` doesn't support the array syntax for `fontVariant`
@@ -208,10 +205,7 @@ export function TextInput({
 
   return (
     <View style={[a.flex_1, a.pl_md, hasRightPadding && a.pr_4xl]}>
-      {header}
-      <TextInputWrapper
-        onPaste={onPaste}
-        style={header ? a.flex_shrink : undefined}>
+      <TextInputWrapper onPaste={onPaste}>
         <RNTextInput
           testID="composerTextInput"
           ref={textInput}
@@ -238,7 +232,7 @@ export function TextInput({
               includeFontPadding: false,
             },
             {
-              borderWidth: 1,
+              borderWidth: NATIVE_TEXT_INPUT_BORDER_WIDTH,
               borderColor: 'transparent',
             },
             props.style,

@@ -20,7 +20,6 @@ export type TextInputRef = {
 
 export type TextInputProps = {
   ref: React.Ref<TextInputRef>
-  header?: React.ReactNode
   richtext: RichText
   webForceMinHeight: boolean
   hasRightPadding: boolean
