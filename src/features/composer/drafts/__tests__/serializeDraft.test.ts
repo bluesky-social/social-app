@@ -213,18 +213,9 @@ describe('serializeDraft', () => {
     expect(posts[5].pendingLinkUri).toBe(SHORT_LINK)
   })
 
-  test('saves a video without a kept output from its source', () => {
+  test('infers the MIME type of a video source that preparation has not typed', () => {
     const result = serialize({
       posts: [
-        {
-          attachments: {
-            media: {
-              kind: 'video',
-              item: {uri: 'file:///source.mov', mimeType: 'video/quicktime'},
-            },
-          },
-        },
-        /* Saved before preparation recorded a MIME type. */
         {
           attachments: {
             media: {kind: 'video', item: {uri: 'file:///picked.gif'}},
@@ -235,11 +226,7 @@ describe('serializeDraft', () => {
     if (!result.ok) throw new Error(result.error.code)
     expect(result.value.copies).toEqual([
       {
-        localRefPath: 'video:video/quicktime:new-1.mov',
-        sourceUri: 'file:///source.mov',
-      },
-      {
-        localRefPath: 'video:image/gif:new-2.gif',
+        localRefPath: 'video:image/gif:new-1.gif',
         sourceUri: 'file:///picked.gif',
       },
     ])

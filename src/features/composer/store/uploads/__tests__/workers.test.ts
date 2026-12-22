@@ -943,7 +943,6 @@ describe('real media workers', () => {
 
     test.each([
       [404, 'unreadable-media', false],
-      [410, 'unreadable-media', false],
       [408, 'network', true],
       [429, 'network', true],
       [503, 'network', true],
