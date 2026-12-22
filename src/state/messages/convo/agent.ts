@@ -1629,6 +1629,27 @@ export class Convo {
     })
   }
 
+  private applyOptimisticReaction(
+    messages: Convo['pastMessages'],
+    previous: chat.bsky.convo.defs.MessageView,
+    reactions: chat.bsky.convo.defs.MessageView['reactions'],
+  ) {
+    const optimistic = {...previous, reactions}
+    messages.set(previous.id, optimistic)
+    this.commit()
+
+    return () => {
+      // A history page or log may have replaced or moved this message.
+      const currentMessages = this.pastMessages.has(previous.id)
+        ? this.pastMessages
+        : this.newMessages
+      if (currentMessages.get(previous.id) !== optimistic) return
+
+      currentMessages.set(previous.id, previous)
+      this.commit()
+    }
+  }
+
   /**
    * Add an emoji reaction to a message
    *
@@ -1662,15 +1683,10 @@ export class Convo {
             throw new Error('Maximum reactions reached')
           }
         }
-        this.pastMessages.set(messageId, {
-          ...prevMessage,
-          reactions: [...(prevMessage.reactions ?? []), optimisticReaction],
-        })
-        this.commit()
-        restore = () => {
-          this.pastMessages.set(messageId, prevMessage)
-          this.commit()
-        }
+        restore = this.applyOptimisticReaction(this.pastMessages, prevMessage, [
+          ...(prevMessage.reactions ?? []),
+          optimisticReaction,
+        ])
       }
     } else if (this.newMessages.has(messageId)) {
       const prevMessage = this.newMessages.get(messageId)
@@ -1680,15 +1696,10 @@ export class Convo {
       ) {
         if (prevMessage.reactions && prevMessage.reactions.length >= 5)
           throw new Error('Maximum reactions reached')
-        this.newMessages.set(messageId, {
-          ...prevMessage,
-          reactions: [...(prevMessage.reactions ?? []), optimisticReaction],
-        })
-        this.commit()
-        restore = () => {
-          this.newMessages.set(messageId, prevMessage)
-          this.commit()
-        }
+        restore = this.applyOptimisticReaction(this.newMessages, prevMessage, [
+          ...(prevMessage.reactions ?? []),
+          optimisticReaction,
+        ])
       }
     }
 
@@ -1721,41 +1732,21 @@ export class Convo {
    * @param emoji - The emoji to remove.
    */
   async removeReaction(messageId: string, emoji: string) {
-    let restore: null | (() => void) = null
-    if (this.pastMessages.has(messageId)) {
-      const prevMessage = this.pastMessages.get(messageId)
-      if (bsky.isType(chat.bsky.convo.defs.messageView, prevMessage)) {
-        this.pastMessages.set(messageId, {
-          ...prevMessage,
-          reactions: prevMessage.reactions?.filter(
-            reaction =>
-              reaction.value !== emoji ||
-              reaction.sender.did !== this.senderUserDid,
-          ),
-        })
-        this.commit()
-        restore = () => {
-          this.pastMessages.set(messageId, prevMessage)
-          this.commit()
-        }
-      }
-    } else if (this.newMessages.has(messageId)) {
-      const prevMessage = this.newMessages.get(messageId)
-      if (bsky.isType(chat.bsky.convo.defs.messageView, prevMessage)) {
-        this.newMessages.set(messageId, {
-          ...prevMessage,
-          reactions: prevMessage.reactions?.filter(
-            reaction =>
-              reaction.value !== emoji ||
-              reaction.sender.did !== this.senderUserDid,
-          ),
-        })
-        this.commit()
-        restore = () => {
-          this.newMessages.set(messageId, prevMessage)
-          this.commit()
-        }
-      }
+    const messages = this.pastMessages.has(messageId)
+      ? this.pastMessages
+      : this.newMessages
+    const previous = messages.get(messageId)
+    let restore: undefined | (() => void)
+    if (bsky.isType(chat.bsky.convo.defs.messageView, previous)) {
+      restore = this.applyOptimisticReaction(
+        messages,
+        previous,
+        previous.reactions?.filter(
+          reaction =>
+            reaction.value !== emoji ||
+            reaction.sender.did !== this.senderUserDid,
+        ),
+      )
     }
 
     try {

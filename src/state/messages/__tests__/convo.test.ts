@@ -113,6 +113,7 @@ function createFakeChatService({latest}: {latest: number}) {
     sendMessageError: undefined as Error | undefined,
     sendResponse: undefined as
       Promise<chat.bsky.convo.defs.MessageView> | undefined,
+    reactionResponse: undefined as Promise<never> | undefined,
     batchResponse: undefined as
       | Promise<{
           items: chat.bsky.convo.defs.MessageView[]
@@ -145,6 +146,13 @@ function createFakeChatService({latest}: {latest: number}) {
       }
       if (method === chat.bsky.convo.sendMessageBatch && state.batchResponse) {
         return state.batchResponse
+      }
+      if (
+        (method === chat.bsky.convo.addReaction ||
+          method === chat.bsky.convo.removeReaction) &&
+        state.reactionResponse
+      ) {
+        return state.reactionResponse
       }
       throw new Error('unexpected method')
     },
@@ -192,8 +200,12 @@ async function flush() {
   }
 }
 
-async function createConvo({latest = 10}: {latest?: number} = {}) {
+async function createConvo({
+  latest = 10,
+  holdInitialHistory = false,
+}: {latest?: number; holdInitialHistory?: boolean} = {}) {
   const service = createFakeChatService({latest})
+  service.state.newestHeld = holdInitialHistory
   const events = createFakeEventBus()
   const convo = new Convo({
     convoId: CONVO_ID,
@@ -444,6 +456,58 @@ describe(`#/state/messages/convo`, () => {
     it.todo(`messages are optimistically deleted from the chat`)
     it.todo(`messages are confirmed deleted via events from the server`)
     it.todo(`deleted messages are cleaned up from state after firehose event`)
+  })
+
+  describe.each(['add', 'remove'] as const)(`optimistic reaction %s`, mode => {
+    it(`keeps just the history row when the reaction fails after a page merge`, async () => {
+      const {convo, events, service} = await createConvo({
+        holdInitialHistory: true,
+      })
+      const msg = mode === 'add' ? message(10) : reacted(message(10))
+      events.emit({type: 'logs', logs: [log('logCreateMessage', 10, msg)]})
+
+      const response = deferred<never>()
+      service.state.reactionResponse = response.promise
+      const request = (
+        mode === 'add'
+          ? convo.addReaction(msg.id, '👍')
+          : convo.removeReaction(msg.id, '👍')
+      ).catch(error => error)
+
+      service.release()
+      await flush()
+      const failure = new Error('request failed')
+      response.reject(failure)
+      await expect(request).resolves.toBe(failure)
+      expect(messageIds(convo).filter(id => id === msg.id)).toHaveLength(1)
+    })
+
+    it(`keeps a confirmed reaction that arrives before the local request fails`, async () => {
+      const {convo, events, service} = await createConvo()
+      const msg = mode === 'add' ? message(10) : reacted(message(10))
+      events.emit({type: 'logs', logs: [log('logCreateMessage', 10, msg)]})
+
+      const response = deferred<never>()
+      service.state.reactionResponse = response.promise
+      const request = (
+        mode === 'add'
+          ? convo.addReaction(msg.id, '👍')
+          : convo.removeReaction(msg.id, '👍')
+      ).catch(error => error)
+
+      const confirmed = {
+        ...msg,
+        reactions: [
+          ...(msg.reactions ?? []),
+          {value: '🎉', sender: {did: OTHER}, createdAt: msg.sentAt},
+        ],
+      }
+      events.emit({type: 'logs', logs: [log('logAddReaction', 11, confirmed)]})
+      const failure = new Error('request failed')
+      response.reject(failure)
+      await expect(request).resolves.toBe(failure)
+      expect(findMessage(convo, msg.id)?.reactions).toEqual(confirmed.reactions)
+    })
   })
 
   describe(`log handling`, () => {
