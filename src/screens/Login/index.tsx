@@ -79,10 +79,12 @@ export const Login = ({
   } = useServiceQuery(serviceUrl)
 
   const onSelectAccount = (account?: SessionAccount) => {
-    if (account?.service) {
-      setServiceUrl(account.service)
-    }
-    setInitialHandle(account?.handle || '')
+    const login =
+      account && account.did === requestedAccountSwitchTo
+        ? requestedLogin
+        : undefined
+    setServiceUrl(login?.service || account?.service || DEFAULT_SERVICE)
+    setInitialHandle(login?.identifier || account?.handle || '')
     gotoForm(Forms.Login)
   }
 
