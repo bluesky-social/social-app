@@ -8,7 +8,7 @@ msgstr ""
 "Language: eo\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 23:01\n"
+"PO-Revision-Date: 2026-12-22 19:12\n"
 "Last-Translator: \n"
 "Language-Team: Esperanto\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -316,7 +316,7 @@ msgstr "{0} kaj {1} aligitaj al babilejo"
 #. placeholder {0}: view.publisher.title
 #: src/components/atmosphere/standardSite/Document.tsx:118
 msgid "{0} by {handle}"
-msgstr ""
+msgstr "{0} de {handle}"
 
 #. placeholder {0}: app.title
 #: src/components/atmosphere/apps/AppDialog.tsx:40
@@ -562,11 +562,11 @@ msgstr "{action}, {countLabel}"
 
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:64
 msgid "{actor} and {others, plural, one {# other} other {# others}} recommended an article"
-msgstr ""
+msgstr "{actor} kaj {others, plural, one {# alia} other {# aliaj}} rekomendis artikolon"
 
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:97
 msgid "{actor} and {others, plural, one {# other} other {# others}} subscribed to a publication"
-msgstr ""
+msgstr "{actor} kaj {others, plural, one {# alia} other {# aliaj}} abonis publikigon"
 
 #. Two people recommended an article, e.g. "Eric and Dan recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:57
@@ -613,12 +613,12 @@ msgstr "{actor} abonis publikigon"
 #. Two people and a count of others recommended an article, e.g. "Eric, Dan, and 2 others recommended an article". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:51
 msgid "{actor}, {secondActor}, and {others, plural, one {# other} other {# others}} recommended an article"
-msgstr ""
+msgstr "{actor}, {secondActor}, kaj {others, plural, one {# alia} other {# aliaj}} rekomendis artikolon"
 
 #. Two people and a count of others subscribed to a publication, e.g. "Eric, Dan, and 2 others subscribed to a publication". {actor} and {secondActor} are names.
 #: src/screens/Atmosphere/ActivityTab/components/ActivitySentence.tsx:84
 msgid "{actor}, {secondActor}, and {others, plural, one {# other} other {# others}} subscribed to a publication"
-msgstr ""
+msgstr "{actor}, {secondActor}, kaj {others, plural, one {# alia} other {# aliaj}} abonis publikigon"
 
 #: src/screens/Moderation/index.tsx:178
 msgid "{badge, plural, one {# update} other {# updates}}"
@@ -646,17 +646,17 @@ msgstr "{count, plural, one {# babileja aktualigo} other {# babilejaj aktualigoj
 #. Below a few of someone’s articles, opens the rest of them.
 #: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:78
 msgid "{count, plural, one {# more article} other {# more articles}}"
-msgstr ""
+msgstr "{count, plural, one {# plia artikolo} other {# pliaj artikoloj}}"
 
 #. Below a few of someone’s photo galleries, opens the rest of them.
 #: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:93
 msgid "{count, plural, one {# more gallery} other {# more galleries}}"
-msgstr ""
+msgstr "{count, plural, one {# plia galerio} other {# pliaj galerioj}}"
 
 #. Below one of the publications someone subscribed to, opens the rest of them.
 #: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:85
 msgid "{count, plural, one {# more publication} other {# more publications}}"
-msgstr ""
+msgstr "{count, plural, one {# plia publikigo} other {# pliaj publikigoj}}"
 
 #. Number of people you follow who also follow this account
 #: src/screens/Notifications/components/NotificationItem/Item/profile.tsx:353
@@ -929,7 +929,7 @@ msgstr "{name} kaj {secondName} reafiŝis vian reafiŝon"
 #. The publication an article is from, then its author, e.g. “Field Notes by @alice.com”.
 #: src/components/atmosphere/standardSite/Document.tsx:358
 msgid "{name} by <0>{handle}</0>"
-msgstr ""
+msgstr "{name} de <0>{handle}</0>"
 
 #: src/screens/Notifications/components/NotificationItem/kinds/profile.tsx:196
 msgid "{name} followed you back"
@@ -1099,7 +1099,7 @@ msgstr "{title}. {description}"
 #. Names a few articles, publications or galleries in a list, then counts the others, e.g. “Lab Notes, The Tropopause and 4 more”.
 #: src/screens/Atmosphere/ActivityTab/components/MoreRow.tsx:109
 msgid "{unnamed, plural, one {{list} and # more} other {{list} and # more}}"
-msgstr ""
+msgstr "{unnamed, plural, one {{list} kaj # plia} other {{list} kaj # pliaj}}"
 
 #: src/screens/Settings/Settings.tsx:205
 #: src/view/shell/Drawer.tsx:771
@@ -1132,7 +1132,7 @@ msgstr "@{displayedHandle}"
 #. Rank of an app in a ranked list, e.g. “#1”.
 #: src/components/atmosphere/apps/AppListCard.tsx:125
 msgid "#{rank}"
-msgstr ""
+msgstr "#{rank}"
 
 #. Number of images beyond the first 3
 #. placeholder {0}: labels.length
@@ -2323,7 +2323,7 @@ msgstr "Ekrankopio de iPhone montranta la Bluesky-apon malfermitan kun la profil
 
 #: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:53
 msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it! Welcome to the social internet :)"
-msgstr ""
+msgstr "Malfermita reto de interkonektitaj apoj. Bluesky estas unu el ili, vi do jam estas parto de ĝi! Bonvenon al la socia interreto :)"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
@@ -3059,7 +3059,7 @@ msgstr "Blogado"
 #. Under the “Featured apps” heading in the Activity feed.
 #: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:64
 msgid "Blogging, photos, livestreams and more"
-msgstr ""
+msgstr "Blogoj, bildoj, tujelsendoj kaj pli"
 
 #. Advanced search: Examples of hashtags
 #: src/screens/Search/components/AdvancedSearchDialog/hooks.tsx:17
@@ -3251,7 +3251,7 @@ msgstr "De {authorName}"
 #. Under the name of a publication: who writes it, e.g. “by @alice.com”.
 #: src/components/atmosphere/standardSite/PublicationCard.tsx:228
 msgid "by {handle}"
-msgstr ""
+msgstr "de {handle}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:54
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:61
@@ -6450,7 +6450,7 @@ msgstr "Ŝati"
 #. Heading for a carousel of apps picked by Bluesky.
 #: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:71
 msgid "Featured"
-msgstr ""
+msgstr "Elstarigitaj"
 
 #: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:63
 #: src/screens/Atmosphere/ActivityTab/components/FeaturedAppsInterstitial.tsx:133
@@ -6954,7 +6954,7 @@ msgstr "Por la plej bona sperto, ni rekomendas uzi la tiparon de la etoso."
 
 #: src/screens/Atmosphere/AppsTab/index.tsx:65
 msgid "For you"
-msgstr ""
+msgstr "Por vi"
 
 #: src/components/ProgressGuide/FollowDialog.tsx:131
 #: src/screens/Onboarding/StepSuggestedAccounts/index.tsx:353
@@ -9015,7 +9015,7 @@ msgstr "Longe premu por malfermi la kradvortan menuon por {0}"
 #. Under the “Recommended publications” heading in the Activity feed.
 #: src/screens/Atmosphere/ActivityTab/components/RecommendedPublicationsInterstitial.tsx:39
 msgid "Longform writing across many platforms"
-msgstr ""
+msgstr "Longaj skribaĵoj ĉe pluraj platformoj"
 
 #: src/screens/Feeds/NoSavedFeedsOfAnyType.tsx:44
 msgid "Looks like you haven't saved any feeds! Use our recommendations or browse more below."
@@ -10787,7 +10787,7 @@ msgstr "Tio malfermas ĉi tiun profilon"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:109
 msgid "Opens view count information and settings"
-msgstr ""
+msgstr "Tio malfermas la informon kaj agordojn de vidnombroj"
 
 #: src/screens/StarterPack/StarterPackScreen.tsx:796
 msgid "Opt out"
@@ -11358,7 +11358,7 @@ msgstr "Populara ĉe homoj kun via sama gusto"
 
 #: src/screens/Atmosphere/AppsTab/AppsForYou.tsx:39
 msgid "Popular with people you follow"
-msgstr ""
+msgstr "Populara ĉe viaj sekvatoj"
 
 #. Recommendation reason: people the viewer interacts with engaged with this content.
 #: src/screens/Atmosphere/ActivityTab/components/RecommendedEyebrow.tsx:75
@@ -11943,7 +11943,7 @@ msgstr "Legu niajn uzokondiĉojn"
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:22
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:29
 msgid "Read the blog post"
-msgstr ""
+msgstr "Legi la blogafiŝon"
 
 #: src/view/com/auth/SplashScreen.web.tsx:172
 msgid "Read the Bluesky blog"
@@ -17316,7 +17316,7 @@ msgstr "Ni ne povis trovi trafojn por tiu kradvorto."
 
 #: src/screens/Topic.tsx:168
 msgid "We couldn't find any results for that topic."
-msgstr "Ni ne povis trovi trafojn por tiu temo."
+msgstr ""
 
 #: src/screens/Messages/Conversation.tsx:137
 msgid "We couldn't load this conversation"

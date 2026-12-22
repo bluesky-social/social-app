@@ -8,7 +8,7 @@ msgstr ""
 "Language: ca\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 23:01\n"
+"PO-Revision-Date: 2026-12-22 19:12\n"
 "Last-Translator: \n"
 "Language-Team: Catalan\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -1132,7 +1132,7 @@ msgstr "@{displayedHandle}"
 #. Rank of an app in a ranked list, e.g. “#1”.
 #: src/components/atmosphere/apps/AppListCard.tsx:125
 msgid "#{rank}"
-msgstr ""
+msgstr "#{rank}"
 
 #. Number of images beyond the first 3
 #. placeholder {0}: labels.length
@@ -2323,7 +2323,7 @@ msgstr "Una maqueta d'un iPhone que mostra l'aplicació Bluesky oberta al perfil
 
 #: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:53
 msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it! Welcome to the social internet :)"
-msgstr ""
+msgstr "Una xarxa oberta d'aplicacions connectades. Bluesky és una d'elles, així que ja en formes part! Benvingut a l'internet social :)"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
@@ -11943,7 +11943,7 @@ msgstr "Llegeix els nostres termes de servei"
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:22
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:29
 msgid "Read the blog post"
-msgstr ""
+msgstr "Llegeix la publicació del blog"
 
 #: src/view/com/auth/SplashScreen.web.tsx:172
 msgid "Read the Bluesky blog"
@@ -13145,7 +13145,7 @@ msgstr "Desplaça't cap a dalt"
 
 #: src/screens/Atmosphere/ActivityTab/index.tsx:198
 msgid "Scroll to top and refresh"
-msgstr ""
+msgstr "Desplaça amunt i actualitza"
 
 #: src/components/dialogs/SearchablePeopleList.tsx:692
 #: src/components/forms/SearchInput.tsx:57
@@ -15469,16 +15469,16 @@ msgstr "Aquesta apel·lació s'enviarà al servei de moderació de Bluesky."
 #. {app} is the name of the app the article was made on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:188
 msgid "This article is from <0>{app}</0>. Your recommendation is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and write your own articles."
-msgstr ""
+msgstr "Aquest article és de <0>{app}</0>. La teva recomanació es desa al teu compte, de manera que pots iniciar sessió a <1>{app}</1> amb el teu identificador de Bluesky per veure'l i escriure els teus propis articles."
 
 #. {domain} is the article’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:195
 msgid "This article lives on <0>{domain}</0>. Your recommendation is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Aquest article es troba a <0>{domain}</0>. La teva recomanació es desa al teu compte, de manera que altres aplicacions també la poden utilitzar."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:201
 msgid "This article lives on its own website. Your recommendation is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Aquest article es troba al seu propi lloc web. La teva recomanació es desa al teu compte, de manera que altres aplicacions també la poden utilitzar."
 
 #: src/screens/PostThread/components/ThreadItemAnchorNoUnauthenticated.tsx:27
 #: src/screens/PostThread/components/ThreadItemPostNoUnauthenticated.tsx:47
@@ -15595,7 +15595,7 @@ msgstr "Aquesta funció no està disponible mentre s'utilitza una contrasenya d'
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
 #: src/screens/Atmosphere/ActivityTab/index.tsx:317
 msgid "This feed is built from who you follow. Follow more to see their content here."
-msgstr ""
+msgstr "Aquest canal es construeix a partir dels comptes que segueixes. Segueix-ne més per veure el seu contingut aquí."
 
 #: src/view/com/posts/PostFeedErrorMessage.tsx:126
 msgid "This feed is currently receiving high traffic and is temporarily unavailable. Please try again later."
@@ -15618,16 +15618,16 @@ msgstr "Aquest canal ja no està en línia. En el seu lloc et mostrem <0>Discove
 #. {app} is the name of the app the gallery was shared on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:211
 msgid "This gallery is from <0>{app}</0>. Your favorite is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and share your own photos."
-msgstr ""
+msgstr "Aquesta galeria és de <0>{app}</0>. El teu preferit es desa al teu compte, de manera que pots iniciar sessió a <1>{app}</1> amb el teu identificador de Bluesky per veure'l, i compartir les teves pròpies fotos."
 
 #. {domain} is the gallery’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:218
 msgid "This gallery lives on <0>{domain}</0>. Your favorite is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Aquesta galeria es troba a <0>{domain}</0>. El teu preferit es desa al teu compte, de manera que altres aplicacions també el poden utilitzar."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:224
 msgid "This gallery lives on its own website. Your favorite is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Aquesta galeria es troba al seu propi lloc web. El vostre preferit es desa al vostre compte, de manera que altres aplicacions també el poden utilitzar."
 
 #: src/screens/Messages/components/ChatLocked.tsx:83
 msgid "This group is locked by a moderation action on the owner"
@@ -15776,16 +15776,16 @@ msgstr "Aquest perfil només és visible per als usuaris que han iniciat sessió
 #. {app} is the name of the app the publication was created on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:234
 msgid "This publication is from <0>{app}</0>. Your subscription is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and create your own publication."
-msgstr ""
+msgstr "Aquesta publicació és de <0>{app}</0>. La teva subscripció es desa al teu compte, així que pots iniciar sessió a <1>{app}</1> amb el teu identificador de Bluesky per veure-la i crear la teva pròpia publicació."
 
 #. {domain} is the publication’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:241
 msgid "This publication lives on <0>{domain}</0>. Your subscription is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Aquesta publicació viu a <0>{domain}</0>. La teva subscripció es desa al teu compte, així altres aplicacions també la poden utilitzar."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:247
 msgid "This publication lives on its own website. Your subscription is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "Aquesta publicació es troba al seu propi lloc web. La teva subscripció es desa al teu compte, de manera que altres aplicacions també la puguin fer servir."
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:899
 msgid "This reply will be sorted into a hidden section at the bottom of your thread and will mute notifications for subsequent replies - both for yourself and others."
@@ -17316,7 +17316,7 @@ msgstr "No hem trobat cap resultat per a aquesta etiqueta."
 
 #: src/screens/Topic.tsx:168
 msgid "We couldn't find any results for that topic."
-msgstr "No hem trobat cap resultat per a aquest tema"
+msgstr ""
 
 #: src/screens/Messages/Conversation.tsx:137
 msgid "We couldn't load this conversation"
@@ -18136,15 +18136,15 @@ msgstr "T'has unit a Bluesky, utilitzant un Starter Pack"
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:209
 msgid "You just favorited a gallery made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Acabes de marcar com a preferida una galeria feta fora de Bluesky. Això és perquè Bluesky és només una de les centenars d'aplicacions d'una xarxa coneguda com a Atmosphere."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:186
 msgid "You just recommended an article made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Acabes de recomanar un article fet fora de Bluesky. Això és perquè Bluesky és només una de les centenars d'aplicacions d'una xarxa coneguda com l'Atmosphere."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:232
 msgid "You just subscribed to a publication made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Acabes de subscriure't a una publicació feta fora de Bluesky. Això és perquè Bluesky és només una de centenars d'aplicacions en una xarxa coneguda com l'Atmosphere."
 
 #: src/components/moderation/LabelsOnMeDialog.tsx:83
 msgid "You may appeal non-self labels if you feel they were placed in error."

@@ -8,7 +8,7 @@ msgstr ""
 "Language: vi\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 23:01\n"
+"PO-Revision-Date: 2026-12-22 19:12\n"
 "Last-Translator: \n"
 "Language-Team: Vietnamese\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -17316,7 +17316,7 @@ msgstr ""
 
 #: src/screens/Topic.tsx:168
 msgid "We couldn't find any results for that topic."
-msgstr "Chúng tôi không tìm thấy kết quả nào cho chủ đề đó."
+msgstr ""
 
 #: src/screens/Messages/Conversation.tsx:137
 msgid "We couldn't load this conversation"

@@ -8,7 +8,7 @@ msgstr ""
 "Language: ko\n"
 "Project-Id-Version: 49a8cb746fbc2ae5707392ee41ddec4c\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 23:01\n"
+"PO-Revision-Date: 2026-12-22 19:12\n"
 "Last-Translator: \n"
 "Language-Team: Korean\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -633,7 +633,7 @@ msgstr "참여 요청 {count, plural, =0 {없음} other {#개}}"
 #. placeholder {1}: formatCount(i18n, count)
 #: src/components/atmosphere/standardSite/PublicationCard.tsx:459
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
-msgstr "구독자 {count, plural, one {{0}명} other {{1}명}}"
+msgstr "구독자 {count, plural, other {{1}명}}"
 
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:58
 msgid "{count, plural, one {# account} other {# accounts}}"
@@ -815,7 +815,7 @@ msgstr "{joinedAllTimeCount, plural, other {#명}}의 사용자가 가입했습�
 #. placeholder {1}: formatCount(i18n, knownCount)
 #: src/components/atmosphere/standardSite/PublicationCard.tsx:467
 msgid "{knownCount, plural, one {{0} you follow} other {{1} you follow}}"
-msgstr "내 팔로우 {knownCount, plural, one {{0}명} other {{1}명}}"
+msgstr "내 팔로우 {knownCount, plural, other {{1}명}}"
 
 #: src/view/shell/desktop/LeftNav.tsx:454
 #: src/view/shell/Drawer.tsx:794
@@ -2323,7 +2323,7 @@ msgstr "파란색 체크 표시가 달린 인증된 사용자의 프로필 화�
 
 #: src/components/atmosphere/dialogs/AboutAtmosphereDialog.tsx:53
 msgid "An open network of connected apps. Bluesky is one of them, so you’re already part of it! Welcome to the social internet :)"
-msgstr ""
+msgstr "서로 연결된 앱들로 이루어진 개방형 네트워크입니다. Bluesky도 그중 하나이므로 나도 이미 이 네트워크의 일원이죠! 소셜 인터넷에 오신 것을 환영합니다 :)"
 
 #: src/components/moderation/ModerationDetailsDialog.tsx:154
 #: src/lib/moderation/useModerationCauseDescription.ts:142
@@ -11943,7 +11943,7 @@ msgstr "서비스 이용약관 읽기"
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:22
 #: src/components/atmosphere/dialogs/BlogPostButton.tsx:29
 msgid "Read the blog post"
-msgstr ""
+msgstr "블로그 게시물 읽기"
 
 #: src/view/com/auth/SplashScreen.web.tsx:172
 msgid "Read the Bluesky blog"
@@ -13145,7 +13145,7 @@ msgstr "맨 위로 스크롤"
 
 #: src/screens/Atmosphere/ActivityTab/index.tsx:198
 msgid "Scroll to top and refresh"
-msgstr ""
+msgstr "맨 위로 스크롤하고 새로 고침"
 
 #: src/components/dialogs/SearchablePeopleList.tsx:692
 #: src/components/forms/SearchInput.tsx:57
@@ -15469,16 +15469,16 @@ msgstr "이 이의신청을 Bluesky 검토 서비스로 전송합니다."
 #. {app} is the name of the app the article was made on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:188
 msgid "This article is from <0>{app}</0>. Your recommendation is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and write your own articles."
-msgstr ""
+msgstr "이 기사는 <0>{app}</0>에서 가져온 것입니다. 추천 정보는 계정에 저장되므로 Bluesky 핸들로 <1>{app}</1>에 로그인해 확인하고, 직접 기사를 쓸 수도 있습니다."
 
 #. {domain} is the article’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:195
 msgid "This article lives on <0>{domain}</0>. Your recommendation is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "이 기사는 <0>{domain}</0>에 있습니다. 추천 정보는 계정에 저장되므로 다른 앱에서도 사용할 수 있습니다."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:201
 msgid "This article lives on its own website. Your recommendation is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "이 기사는 자체 웹사이트에 있습니다. 추천 정보는 계정에 저장되므로 다른 앱에서도 사용할 수 있습니다."
 
 #: src/screens/PostThread/components/ThreadItemAnchorNoUnauthenticated.tsx:27
 #: src/screens/PostThread/components/ThreadItemPostNoUnauthenticated.tsx:47
@@ -15595,7 +15595,7 @@ msgstr "앱 비밀번호를 사용하는 동안에는 이 기능을 사용할 �
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:42
 #: src/screens/Atmosphere/ActivityTab/index.tsx:317
 msgid "This feed is built from who you follow. Follow more to see their content here."
-msgstr ""
+msgstr "이 피드는 회원님이 팔로우하는 사용자를 기반으로 구성됩니다. 여기에서 더 많은 콘텐츠를 보려면 더 많은 사용자를 팔로우하세요."
 
 #: src/view/com/posts/PostFeedErrorMessage.tsx:126
 msgid "This feed is currently receiving high traffic and is temporarily unavailable. Please try again later."
@@ -15618,16 +15618,16 @@ msgstr "이 피드는 더 이상 온라인 상태가 아닙니다. 대신 <0>Dis
 #. {app} is the name of the app the gallery was shared on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:211
 msgid "This gallery is from <0>{app}</0>. Your favorite is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and share your own photos."
-msgstr ""
+msgstr "이 갤러리는 <0>{app}</0>에서 가져온 것입니다. 즐겨찾기 정보는 계정에 저장되므로 Bluesky 핸들로 <1>{app}</1>에 로그인해 확인하고, 직접 사진을 공유할 수도 있습니다."
 
 #. {domain} is the gallery’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:218
 msgid "This gallery lives on <0>{domain}</0>. Your favorite is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "이 갤러리는 <0>{domain}</0>에 있습니다. 즐겨찾기 정보는 계정에 저장되므로 다른 앱에서도 사용할 수 있습니다."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:224
 msgid "This gallery lives on its own website. Your favorite is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "이 갤러리는 자체 웹사이트에 있습니다. 즐겨찾기 정보는 계정에 저장되므로 다른 앱에서도 사용할 수 있습니다."
 
 #: src/screens/Messages/components/ChatLocked.tsx:83
 msgid "This group is locked by a moderation action on the owner"
@@ -15776,16 +15776,16 @@ msgstr "이 프로필은 로그인한 사용자에게만 표시됩니다. 로그
 #. {app} is the name of the app the publication was created on.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:234
 msgid "This publication is from <0>{app}</0>. Your subscription is saved to your account, so you can sign in to <1>{app}</1> with your Bluesky handle to see it, and create your own publication."
-msgstr ""
+msgstr "이 발행물은 <0>{app}</0>에서 발행되었습니다. 구독 정보는 계정에 저장되므로 Bluesky 핸들로 <1>{app}</1>에 로그인해 확인하고, 직접 발행물을 만들 수도 있습니다."
 
 #. {domain} is the publication’s website, e.g. example.com.
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:241
 msgid "This publication lives on <0>{domain}</0>. Your subscription is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "이 발행물은 <0>{domain}</0>에 있습니다. 구독 정보는 계정에 저장되므로 다른 앱에서도 사용할 수 있습니다."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:247
 msgid "This publication lives on its own website. Your subscription is saved to your account, so other apps can use it too."
-msgstr ""
+msgstr "이 발행물은 자체 웹사이트에 있습니다. 구독 정보는 계정에 저장되므로 다른 앱에서도 사용할 수 있습니다."
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:899
 msgid "This reply will be sorted into a hidden section at the bottom of your thread and will mute notifications for subsequent replies - both for yourself and others."
@@ -17316,7 +17316,7 @@ msgstr "해당 태그에 대한 검색 결과를 찾을 수 없습니다."
 
 #: src/screens/Topic.tsx:168
 msgid "We couldn't find any results for that topic."
-msgstr "해당 주제에 대한 결과를 찾을 수 없습니다."
+msgstr ""
 
 #: src/screens/Messages/Conversation.tsx:137
 msgid "We couldn't load this conversation"
@@ -18136,15 +18136,15 @@ msgstr "방금 스타터 팩을 사용하여 Bluesky에 가입했습니다"
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:209
 msgid "You just favorited a gallery made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Bluesky 외부에서 만들어진 갤러리를 즐겨찾기에 추가했습니다. Bluesky는 Atmosphere라는 네트워크의 수백 개 앱 중 하나이기 때문입니다."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:186
 msgid "You just recommended an article made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Bluesky 외부에서 만들어진 글을 추천했습니다. Bluesky는 Atmosphere라는 네트워크의 수백 개 앱 중 하나이기 때문입니다."
 
 #: src/components/atmosphere/dialogs/AtmosphereFirstActionWelcomeDialog.tsx:232
 msgid "You just subscribed to a publication made outside of Bluesky. That’s because Bluesky is just one of hundreds of apps in a network known as the Atmosphere."
-msgstr ""
+msgstr "Bluesky 외부에서 만들어진 발행물을 구독했습니다. Bluesky는 Atmosphere라는 네트워크의 수백 개 앱 중 하나이기 때문입니다."
 
 #: src/components/moderation/LabelsOnMeDialog.tsx:83
 msgid "You may appeal non-self labels if you feel they were placed in error."
