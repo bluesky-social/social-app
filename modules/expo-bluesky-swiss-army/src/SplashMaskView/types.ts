@@ -1,6 +1,9 @@
 import {type StyleProp, type ViewStyle} from 'react-native'
 
 export type SplashMaskViewProps = {
+  /**
+   * iOS only. Android draws `backdropColor` alone, to match its system splash.
+   */
   source: string
   backdropColor: string
   /**
@@ -8,10 +11,14 @@ export type SplashMaskViewProps = {
    */
   fillColor: string
   /**
-   * Vertical offset of the butterfly hole from the centre of the view, in
-   * points.
+   * iOS only. Vertical offset of the butterfly hole from the centre of the
+   * view, in points. Android puts it where the system splash does.
    */
   logoOffsetY: number
+  /**
+   * iOS only. How long the butterfly takes to appear. On Android it's there
+   * from the start.
+   */
   introDuration: number
   /**
    * How long the butterfly takes to contract to `contractScale` between the
@@ -31,7 +38,7 @@ export type SplashMaskViewProps = {
    */
   playing: boolean
   /**
-   * Fires once, whether or not the image loaded successfully.
+   * iOS only. Fires once, whether or not the image loaded successfully.
    */
   onImageLoad: () => void
   onAnimationStart: () => void
