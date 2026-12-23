@@ -290,7 +290,11 @@ const GalleryItem = ({
       <View style={imageControlsStyle}>
         {isUploading && (
           <View style={[styles.imageControl, {pointerEvents: 'none'}]}>
-            <Loader size="xs" fill={colors.white} />
+            <Loader
+              size="xs"
+              fill={colors.white}
+              style={{color: colors.white}}
+            />
           </View>
         )}
         <TouchableOpacity
