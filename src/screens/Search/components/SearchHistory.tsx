@@ -1,11 +1,8 @@
 import {View} from 'react-native'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
-import {createLimit} from '#/lib/async/limit'
-import {topicKey} from '#/lib/strings/topics'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useProfilesQuery} from '#/state/queries/profile'
-import {useSearchTopicsQuery} from '#/state/queries/search-topics'
 import {
   SearchProfileRow,
   SearchRow,
@@ -24,9 +21,6 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {type RecentSearch} from '#/storage'
 import type * as bsky from '#/types/bsky'
-
-const RECENT_TOPIC_SEARCH_LIMIT = 6
-const scheduleRecentTopicLookup = createLimit(4)
 
 export function SearchHistory({
   entries,
@@ -126,10 +120,11 @@ export function SearchHistory({
             }
             if (entry.type === 'topic') {
               return (
-                <RecentTopicRow
+                <SearchTopicRow
                   key={key}
+                  recent
                   value={entry.value}
-                  onPress={onTopicClick}
+                  onPress={() => onTopicClick(entry.value)}
                   onRemove={remove}
                 />
               )
@@ -170,39 +165,5 @@ export function SearchHistory({
         confirmButtonColor="negative"
       />
     </Layout.Content>
-  )
-}
-
-function RecentTopicRow({
-  value,
-  onPress,
-  onRemove,
-}: {
-  value: string
-  onPress: (topic: string) => void
-  onRemove: () => void
-}) {
-  const {data} = useSearchTopicsQuery(value, true, {
-    limit: RECENT_TOPIC_SEARCH_LIMIT,
-    schedule: scheduleRecentTopicLookup,
-  })
-  const key = topicKey(value)
-  const topic = data?.find(item => topicKey(item.value) === key)
-  // A full prefix result can omit the exact match.
-  const {data: widerResults} = useSearchTopicsQuery(
-    value,
-    !topic && data?.length === RECENT_TOPIC_SEARCH_LIMIT,
-    {limit: 100, schedule: scheduleRecentTopicLookup},
-  )
-  const counts =
-    topic ?? widerResults?.find(item => topicKey(item.value) === key)
-  return (
-    <SearchTopicRow
-      recent
-      value={value}
-      counts={counts}
-      onPress={() => onPress(value)}
-      onRemove={onRemove}
-    />
   )
 }
