@@ -31,7 +31,8 @@ import {useProfileQuery} from '#/state/queries/profile'
 import {useSession} from '#/state/session'
 import {videoProgressForPhase} from '#/view/com/composer/state/videoProgress'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {atoms as a, native, useBreakpoints, useTheme} from '#/alf'
+import {atoms as a, native, useAlf, useBreakpoints, useTheme} from '#/alf'
+import {useNativeFontScale} from '#/alf/util/dimensions'
 import {Admonition} from '#/components/Admonition'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as EmojiPicker from '#/components/EmojiPicker'
@@ -73,8 +74,10 @@ import {
 // TODO: Prevent naming components that coincide with RN primitives
 // due to linting false positives
 import {
+  POST_TEXT_INPUT_PADDING_TOP,
   PostTextInput,
   type PostTextInputRef,
+  postTextInputTypography,
 } from '#/features/composer/compat-ui/text-input/PostTextInput'
 import {ThreadgateBtn} from '#/features/composer/compat-ui/threadgate/ThreadgateBtn'
 import {TopicButton} from '#/features/composer/compat-ui/topics/TopicButton'
@@ -371,6 +374,8 @@ export function ComposerPost({postId, index}: {postId: string; index: number}) {
   const {t: l} = useLingui()
   const {data: currentProfile} = useProfileQuery({did: currentDid})
   const discardPromptControl = Prompt.usePromptControl()
+  const {fonts} = useAlf()
+  const nativeFontScale = useNativeFontScale()
 
   if (!post) return null
 
@@ -389,6 +394,18 @@ export function ComposerPost({postId, index}: {postId: string; index: number}) {
       : l`Add another post`
     : l`What's up?`
 
+  /* With the topic above it, center the avatar on the input's first line. */
+  const showTopicRow = c.topicsEnabled && !isReply
+  const avatarSize = 42
+  const lineHeight = Math.round(
+    postTextInputTypography.fontSize *
+      fonts.scaleMultiplier *
+      postTextInputTypography.lineHeight,
+  )
+  const firstLineHeight = IS_NATIVE ? lineHeight * nativeFontScale : lineHeight
+  const avatarTop =
+    POST_TEXT_INPUT_PADDING_TOP + (firstLineHeight - avatarSize) / 2
+
   return (
     <View
       // Keep focused inputs attached while active-state opacity changes.
@@ -400,29 +417,33 @@ export function ComposerPost({postId, index}: {postId: string; index: number}) {
         !isActive && styles.inactivePost,
         isTextOnly && isLastPost && IS_NATIVE && a.flex_grow,
       ]}>
+      {showTopicRow && (
+        <View
+          style={[
+            a.pl_md,
+            isPartOfThread && a.pr_4xl,
+            {marginLeft: avatarSize},
+          ]}>
+          <TopicButton
+            did={currentDid}
+            value={post.topic}
+            disabled={topicDisabled}
+            onSelect={value => {
+              store.actions.setPostTopic(postId, value)
+              inputRef.current?.focus()
+            }}
+          />
+        </View>
+      )}
       <View style={[a.flex_row, IS_NATIVE && a.flex_1]}>
         <UserAvatar
           avatar={currentProfile?.avatar}
-          size={42}
+          size={avatarSize}
           type={currentProfile?.associated?.labeler ? 'labeler' : 'user'}
-          style={[a.mt_xs]}
+          style={showTopicRow ? {marginTop: avatarTop} : a.mt_xs}
         />
         <PostTextInput
           ref={mergeRefs([inputRef, isActive ? c.textInputRef : null])}
-          header={
-            c.topicsEnabled &&
-            !isReply && (
-              <TopicButton
-                did={currentDid}
-                value={post.topic}
-                disabled={topicDisabled}
-                onSelect={value => {
-                  store.actions.setPostTopic(postId, value)
-                  inputRef.current?.focus()
-                }}
-              />
-            )
-          }
           initialText={post.text}
           placeholder={placeholder}
           autoFocus={isActive}

@@ -1,5 +1,5 @@
-import {useState} from 'react'
-import {ActivityIndicator, Keyboard, View} from 'react-native'
+import {useRef, useState} from 'react'
+import {ActivityIndicator, Keyboard, type TextInput, View} from 'react-native'
 import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
@@ -15,7 +15,6 @@ import {atoms as a, native, useTheme, web} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
 import * as Dialog from '#/components/Dialog'
 import * as TextField from '#/components/forms/TextField'
-import {ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon} from '#/components/icons/Arrow'
 import {Clock_Stroke2_Corner0_Rounded as ClockIcon} from '#/components/icons/Clock'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {MagnifyingGlass_Stroke2_Corner0_Rounded as SearchIcon} from '#/components/icons/MagnifyingGlass'
@@ -24,6 +23,7 @@ import {
   PlusSmall_Stroke2_Corner0_Rounded as PlusSmallIcon,
 } from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as CloseIcon} from '#/components/icons/TimesLarge'
+import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
 import {Pressable} from '#/components/Pressable'
 import {H2, Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
@@ -34,11 +34,13 @@ type TopicView = app.bsky.feed.searchTopics.$OutputBody['topics'][number]
 export function TopicButton({
   did,
   value,
+  trending = false,
   disabled,
   onSelect,
 }: {
   did: string
   value?: string
+  trending?: boolean
   disabled: boolean
   onSelect: (value?: string) => void
 }) {
@@ -46,20 +48,39 @@ export function TopicButton({
   const {t: l} = useLingui()
   const control = Dialog.useDialogControl()
   const [isOpen, setIsOpen] = useState(false)
+  const showTopicPhrase = !!value && !trending
+  const label = value
+    ? trending
+      ? l`Change trending topic: ${value}`
+      : l`Change topic: ${value}`
+    : l`Add topic`
 
   return (
     <>
-      <View style={a.flex_row}>
-        <Button
+      <View style={[a.flex_row, a.align_center, a.gap_xs]}>
+        {value && trending && (
+          <TrendingIcon
+            aria-hidden
+            width={15}
+            fill={t.palette.primary_500}
+            style={a.flex_shrink_0}
+          />
+        )}
+        <Pressable
           testID="composerTopicButton"
-          label={value ? l`Change topic: ${value}` : l`Add topic`}
+          accessibilityRole="button"
+          accessibilityLabel={label}
           accessibilityHint={l`Opens the topic picker`}
+          accessibilityState={{disabled}}
           disabled={disabled}
-          variant="ghost"
-          color="secondary"
-          size="tiny"
-          style={[a.flex_shrink, a.px_0, a.bg_transparent]}
-          hoverStyle={a.bg_transparent}
+          style={[
+            a.flex_row,
+            a.align_center,
+            a.flex_shrink,
+            a.gap_2xs,
+            {paddingVertical: 5},
+            !disabled && web({cursor: 'pointer'}),
+          ]}
           onPress={() => {
             if (IS_NATIVE) Keyboard.dismiss()
             control.open()
@@ -68,23 +89,15 @@ export function TopicButton({
             const interacting = (hovered || pressed) && !disabled
             const color = value
               ? interacting
-                ? t.atoms.text_contrast_medium.color
-                : t.atoms.text_contrast_high.color
+                ? t.atoms.text_contrast_high.color
+                : t.atoms.text.color
               : interacting
                 ? t.atoms.text_contrast_high.color
                 : t.palette.contrast_500
 
             return (
-              <View
-                style={[a.flex_row, a.align_center, a.gap_2xs, a.flex_shrink]}>
-                {value ? (
-                  <ArrowCornerIcon
-                    aria-hidden
-                    width={15}
-                    fill={t.atoms.text_contrast_medium.color}
-                    style={[a.flex_shrink_0, {transform: [{translateY: -2}]}]}
-                  />
-                ) : (
+              <>
+                {!value && (
                   <PlusSmallIcon
                     aria-hidden
                     size="sm"
@@ -92,21 +105,38 @@ export function TopicButton({
                     style={[a.flex_shrink_0, {marginRight: -2}]}
                   />
                 )}
-                <ButtonText
+                <Text
                   numberOfLines={1}
                   style={[
                     a.flex_shrink,
                     a.text_md,
-                    a.font_medium,
+                    value && trending ? a.font_semi_bold : a.font_medium,
                     a.leading_snug,
-                    {color},
+                    showTopicPhrase ? t.atoms.text_contrast_medium : {color},
                   ]}>
-                  {value ?? l`Add topic`}
-                </ButtonText>
-              </View>
+                  {showTopicPhrase ? (
+                    <Trans
+                      context="Composer topic"
+                      comment="Indicates the selected topic for a new post, as in 'in Photography'.">
+                      in{' '}
+                      <Text
+                        style={[
+                          a.text_md,
+                          a.font_semi_bold,
+                          a.leading_snug,
+                          {color},
+                        ]}>
+                        {value}
+                      </Text>
+                    </Trans>
+                  ) : (
+                    (value ?? l`Add topic`)
+                  )}
+                </Text>
+              </>
             )
           }}
-        </Button>
+        </Pressable>
       </View>
       <Dialog.Outer
         control={control}
@@ -138,6 +168,7 @@ function TopicPicker({
   const t = useTheme()
   const {t: l, i18n} = useLingui()
   const [input, setInput] = useState('')
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
   // oxlint-disable-next-line react/hook-use-state
   const [recentTopics] = useState(() => getRecentTopics(did))
   const hasRecentTopics = recentTopics.length > 0
@@ -162,8 +193,11 @@ function TopicPicker({
     !topics.some(topic => topicKey(topic.value) === topicKey(q))
   const searchLabel = l`Search topics`
 
-  const formatPostCount = ({postCount, postCountWindow}: TopicView) => {
-    const recent = postCountWindow > 0
+  const formatPostCount = (
+    {postCount, postCountWindow}: TopicView,
+    preferRecent = false,
+  ) => {
+    const recent = preferRecent && postCountWindow > 0
     const count = recent ? postCountWindow : postCount
     const formatted = formatCount(i18n, count)
     return recent
@@ -184,21 +218,20 @@ function TopicPicker({
         header={
           <View
             style={[
-              web(a.gap_md),
               a.px_lg,
-              a.pt_lg,
               a.pb_sm,
+              native(a.pt_2xs),
+              web(a.pt_lg),
               native(t.atoms.bg),
             ]}>
             <H2 style={[a.text_lg, a.font_bold]}>
               <Trans>Add a topic</Trans>
             </H2>
-            <TextField.Root
-              isInvalid={!validLength}
-              style={native({marginTop: 18})}>
+            <TextField.Root isInvalid={!validLength} style={a.mt_md}>
               <TextField.Icon icon={SearchIcon} />
               <Dialog.Input
                 testID="composerTopicSearchInput"
+                inputRef={inputRef}
                 label={searchLabel}
                 placeholder={searchLabel}
                 value={input}
@@ -206,7 +239,40 @@ function TopicPicker({
                 autoFocus
                 autoCapitalize="none"
                 autoCorrect={false}
+                returnKeyType="done"
               />
+              {input.length > 0 && (
+                <Pressable
+                  testID="clearComposerTopicSearch"
+                  accessibilityRole="button"
+                  accessibilityLabel={l`Clear search query`}
+                  accessibilityHint={undefined}
+                  style={[
+                    a.z_20,
+                    a.align_end,
+                    a.justify_center,
+                    {width: 44, height: 44},
+                  ]}
+                  onPress={() => {
+                    setInput('')
+                    inputRef.current?.focus()
+                  }}>
+                  <View
+                    style={[
+                      a.align_center,
+                      a.justify_center,
+                      a.rounded_full,
+                      t.atoms.bg,
+                      {width: 26, height: 26},
+                    ]}>
+                    <CloseIcon
+                      aria-hidden
+                      size="xs"
+                      fill={t.atoms.text_contrast_medium.color}
+                    />
+                  </View>
+                </Pressable>
+              )}
             </TextField.Root>
             {value && (
               <Button
@@ -217,10 +283,10 @@ function TopicPicker({
                 style={[
                   a.self_start,
                   a.gap_sm,
+                  a.mt_md,
                   a.pl_md,
                   a.pr_sm,
                   a.py_xs,
-                  native(a.mt_lg),
                   {minHeight: 36, maxWidth: '100%'},
                 ]}
                 onPress={() => onSelect()}>
@@ -240,12 +306,12 @@ function TopicPicker({
         }>
         {!q && hasRecentTopics && (
           <>
-            <TopicSectionHeading icon={ClockIcon} label={l`Recent topics`} />
+            <TopicSectionHeading label={l`Recent topics`} />
             {recentTopics.map(recent => (
               <RecentTopicRow
                 key={recent}
                 value={recent}
-                formatPostCount={formatPostCount}
+                formatPostCount={topic => formatPostCount(topic, true)}
                 onSelect={onSelect}
               />
             ))}
@@ -253,7 +319,6 @@ function TopicPicker({
         )}
         {!q && visibleTopics.length > 0 && (
           <TopicSectionHeading
-            icon={ArrowCornerIcon}
             label={l`Suggested topics`}
             separated={hasRecentTopics}
           />
@@ -306,35 +371,27 @@ function TopicPicker({
 }
 
 function TopicSectionHeading({
-  icon: Icon,
   label,
   separated = false,
 }: {
-  icon: React.ComponentType<SVGIconProps>
   label: string
   separated?: boolean
 }) {
   const t = useTheme()
   return (
-    <View
+    <Text
+      accessibilityRole="header"
       style={[
-        a.flex_row,
-        a.align_center,
-        a.gap_2xs,
         a.px_lg,
-        a.py_sm,
+        a.pt_sm,
+        a.pb_xs,
         separated && a.mt_md,
-        a.border_b,
-        t.atoms.border_contrast_low,
+        a.text_sm,
+        a.font_medium,
+        t.atoms.text_contrast_medium,
       ]}>
-      <Icon aria-hidden size="xs" style={t.atoms.text_contrast_high} />
-      <Text
-        emoji
-        style={[a.text_xs, t.atoms.text_contrast_high]}
-        numberOfLines={1}>
-        {label}
-      </Text>
-    </View>
+      {label}
+    </Text>
   )
 }
 
@@ -353,6 +410,7 @@ function RecentTopicRow({
     <TopicRow
       value={displayValue}
       detail={topic && formatPostCount(topic)}
+      icon={ClockIcon}
       onPress={() => onSelect(displayValue)}
     />
   )
@@ -377,31 +435,45 @@ function TopicRow({
       accessibilityLabel={detail ? l`${value}, ${detail}` : value}
       accessibilityHint={undefined}
       style={({pressed, hovered}) => [
-        a.flex_col,
-        a.align_start,
-        a.gap_2xs,
+        a.flex_row,
+        a.align_center,
+        a.gap_md,
         a.px_lg,
-        a.py_md,
-        a.border_b,
-        t.atoms.border_contrast_low,
+        a.py_sm,
         pressed || hovered ? t.atoms.bg_contrast_50 : t.atoms.bg,
       ]}
       onPress={onPress}>
-      <Text emoji style={[a.text_md, a.font_medium]} numberOfLines={1}>
-        {value}
-      </Text>
-      {detail ? (
-        <View style={[a.flex_row, a.align_center, a.gap_2xs]}>
-          {Icon && (
-            <Icon aria-hidden size="2xs" style={t.atoms.text_contrast_low} />
-          )}
+      <View
+        style={[
+          a.flex_shrink_0,
+          a.align_center,
+          a.justify_center,
+          a.rounded_full,
+          Icon && t.atoms.bg_contrast_50,
+          {width: 40, height: 40},
+        ]}>
+        {Icon && (
+          <Icon
+            aria-hidden
+            size="sm"
+            fill={t.atoms.text_contrast_medium.color}
+          />
+        )}
+      </View>
+      <View style={[a.flex_1, a.gap_2xs]}>
+        <Text
+          style={[a.text_md, a.font_semi_bold, a.leading_tight]}
+          numberOfLines={1}>
+          {value}
+        </Text>
+        {detail && (
           <Text
-            style={[a.flex_shrink, a.text_xs, t.atoms.text_contrast_low]}
+            style={[a.text_xs, a.leading_tight, t.atoms.text_contrast_low]}
             numberOfLines={1}>
             {detail}
           </Text>
-        </View>
-      ) : null}
+        )}
+      </View>
     </Pressable>
   )
 }

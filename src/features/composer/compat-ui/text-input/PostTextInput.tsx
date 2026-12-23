@@ -63,6 +63,11 @@ function measureInWindow(node: {
   })
 }
 
+/** Text style of the post input, for aligning things with its first line. */
+export const postTextInputTypography = {...a.text_lg, ...a.leading_snug}
+/** Top padding of the post input, above its first line. */
+export const POST_TEXT_INPUT_PADDING_TOP = 4
+
 /**
  * Post text input built on the shared Tapper/Sift composer: mention and emoji
  * autocomplete, link facets, and image paste. The thread store holds the
@@ -70,7 +75,6 @@ function measureInWindow(node: {
  */
 export function PostTextInput({
   ref,
-  header,
   initialText,
   placeholder,
   autoFocus,
@@ -87,7 +91,6 @@ export function PostTextInput({
   onPressPublish,
 }: {
   ref?: React.Ref<PostTextInputRef>
-  header?: React.ReactNode
   initialText: string
   placeholder: string
   autoFocus: boolean
@@ -187,7 +190,6 @@ export function PostTextInput({
       accessible={false}
       onPress={() => inputRef.current?.focus()}
       style={[a.flex_1, a.pl_md, hasRightPadding && a.pr_4xl]}>
-      {header}
       <MediaPasteTarget
         isActive={isActive}
         onPhotoPasted={onPhotoPasted}
@@ -204,8 +206,11 @@ export function PostTextInput({
           defaultValue={initialText}
           autoFocus={autoFocus}
           autoCapitalize="sentences"
-          contentTextStyle={[a.text_lg]}
-          contentPaddingStyle={{paddingTop: 4, paddingBottom: 4}}
+          contentTextStyle={postTextInputTypography}
+          contentPaddingStyle={{
+            paddingTop: POST_TEXT_INPUT_PADDING_TOP,
+            paddingBottom: 4,
+          }}
           outerStyle={[web({minHeight: forceMinHeight ? 140 : undefined})]}
           onFocus={onFocus}
           onBlur={clearActiveFacet}
