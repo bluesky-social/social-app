@@ -62,23 +62,31 @@ export function SearchHistory({
       {visibleEntries.length > 0 && (
         <View style={[a.w_full, a.pb_lg]}>
           <View
-            style={[a.flex_row, a.align_center, a.justify_between, a.px_lg]}>
+            style={[
+              a.flex_row,
+              a.align_center,
+              a.justify_between,
+              a.px_lg,
+              {minHeight: 40},
+            ]}>
             <Text
               accessibilityRole="header"
               style={[a.text_md, a.font_semi_bold]}>
               <Trans context="Search history">Recent</Trans>
             </Text>
-            <Pressable
-              testID="searchHistoryClearAllBtn"
-              accessibilityRole="button"
-              accessibilityLabel={l`Clear all recent searches`}
-              accessibilityHint={undefined}
-              style={[a.justify_center, {minHeight: 40}]}
-              onPress={() => clearAllPromptControl.open()}>
-              <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
-                <Trans context="action">Clear all</Trans>
-              </Text>
-            </Pressable>
+            {visibleEntries.length > 1 && (
+              <Pressable
+                testID="searchHistoryClearAllBtn"
+                accessibilityRole="button"
+                accessibilityLabel={l`Clear all recent searches`}
+                accessibilityHint={undefined}
+                style={[a.self_stretch, a.justify_center]}
+                onPress={() => clearAllPromptControl.open()}>
+                <Text style={[a.text_sm, t.atoms.text_contrast_medium]}>
+                  <Trans context="action">Clear all</Trans>
+                </Text>
+              </Pressable>
+            )}
           </View>
           {visibleEntries.map((entry, position) => {
             const key = recentSearchKey(entry)

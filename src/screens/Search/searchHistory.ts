@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useSyncExternalStore} from 'react'
+import {useCallback, useSyncExternalStore} from 'react'
 
 import {topicKey} from '#/lib/strings/topics'
 import {account, type RecentSearch} from '#/storage'
@@ -51,10 +51,11 @@ function legacyListChanged(actual: string[] | undefined, expected: string[]) {
   )
 }
 
-export function readSearchHistory(scope: string): RecentSearch[] {
-  const unified = account.get([scope, 'searchHistory'])
-  const terms = account.get([scope, 'searchTermHistory'])
-  const profiles = account.get([scope, 'searchAccountHistory'])
+function reconcileSearchHistory(
+  unified: RecentSearch[] | undefined,
+  terms: string[] | undefined,
+  profiles: string[] | undefined,
+): RecentSearch[] {
   if (!unified) return interleaveLegacyHistory(terms, profiles)
 
   const expected = getLegacyLists(unified)
@@ -75,6 +76,14 @@ export function readSearchHistory(scope: string): RecentSearch[] {
         !(profilesChanged && item.type === 'profile'),
     ),
   ].slice(0, MAX_RECENT_SEARCHES)
+}
+
+export function readSearchHistory(scope: string): RecentSearch[] {
+  return reconcileSearchHistory(
+    account.get([scope, 'searchHistory']),
+    account.get([scope, 'searchTermHistory']),
+    account.get([scope, 'searchAccountHistory']),
+  )
 }
 
 function writeSearchHistory(scope: string, entries: RecentSearch[]) {
@@ -108,6 +117,13 @@ export function clearSearchHistory(scope: string) {
   writeSearchHistory(scope, [])
 }
 
+function readSnapshotValue<T>(raw: string | null): T | undefined {
+  if (!raw) return undefined
+  // Storage wraps each value in a JSON envelope.
+  const envelope: {data?: T} = JSON.parse(raw)
+  return envelope.data
+}
+
 export function useSearchHistory(scope: string) {
   const subscribe = useCallback(
     (onChange: () => void) => {
@@ -121,5 +137,12 @@ export function useSearchHistory(scope: string) {
   const getSnapshot = () =>
     JSON.stringify(HISTORY_KEYS.map(key => account.getRaw([scope, key])))
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
-  return useMemo(() => readSearchHistory(scope), [scope, snapshot])
+  const values: [string | null, string | null, string | null] =
+    JSON.parse(snapshot)
+  const [unified, terms, profiles] = values
+  return reconcileSearchHistory(
+    readSnapshotValue<RecentSearch[]>(unified),
+    readSnapshotValue<string[]>(terms),
+    readSnapshotValue<string[]>(profiles),
+  )
 }

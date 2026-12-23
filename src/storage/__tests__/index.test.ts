@@ -1,14 +1,23 @@
 import {afterEach, beforeEach, expect, jest, test} from '@jest/globals'
+import {act, renderHook} from '@testing-library/react-native'
 
-import {readSearchHistory, rememberSearch} from '#/screens/Search/searchHistory'
+import {
+  clearSearchHistory,
+  readSearchHistory,
+  rememberSearch,
+  removeSearch,
+  useSearchHistory,
+} from '#/screens/Search/searchHistory'
 import {account, Storage} from '#/storage'
 
 jest.mock('react-native-mmkv', () => ({
   MMKV: class MMKVMock {
     _store = new Map()
+    _listeners: Set<(mockKey: string) => void> = new Set()
 
     set(key: string, value: unknown) {
       this._store.set(key, value)
+      this._listeners.forEach(listener => listener(key))
     }
 
     getString(key: string) {
@@ -17,6 +26,11 @@ jest.mock('react-native-mmkv', () => ({
 
     delete(key: string) {
       return this._store.delete(key)
+    }
+
+    addOnValueChangedListener(listener: (key: string) => void) {
+      this._listeners.add(listener)
+      return {remove: () => this._listeners.delete(listener)}
     }
   },
 }))
@@ -152,4 +166,21 @@ test('preserves unified entries when legacy history is capped or missing', () =>
 
   account.remove([rollbackScope, 'searchTermHistory'])
   expect(readSearchHistory(rollbackScope)).toHaveLength(7)
+})
+
+test('updates the mounted history after a removal and a clear', () => {
+  const historyScope = 'did:plc:remove-recent'
+  const term = {type: 'term', value: 'birds'} as const
+  const topic = {type: 'topic', value: 'Gardening'} as const
+  rememberSearch(historyScope, term)
+  rememberSearch(historyScope, topic)
+
+  const {result} = renderHook(() => useSearchHistory(historyScope))
+  expect(result.current).toEqual([topic, term])
+
+  act(() => removeSearch(historyScope, term))
+  expect(result.current).toEqual([topic])
+
+  act(() => clearSearchHistory(historyScope))
+  expect(result.current).toEqual([])
 })
