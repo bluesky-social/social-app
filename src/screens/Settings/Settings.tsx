@@ -10,6 +10,7 @@ import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
 import {HELP_DESK_URL, HITSLOP_10} from '#/lib/constants'
 import {useAccountSwitcher} from '#/lib/hooks/useAccountSwitcher'
+import {useCanUseInternalSettings} from '#/lib/hooks/useIsBskyTeam'
 import {useApplyPullRequestOTAUpdate} from '#/lib/hooks/useOTAUpdates'
 import {getHomeNavigationAction} from '#/lib/routes/navigation'
 import {
@@ -47,6 +48,7 @@ import {SwitchAccountDialog} from '#/components/dialogs/SwitchAccount'
 import {Accessibility_Stroke2_Corner2_Rounded as AccessibilityIcon} from '#/components/icons/Accessibility'
 import {Beaker_Stroke2_Corner2_Rounded as BeakerIcon} from '#/components/icons/Beaker'
 import {Bell_Stroke2_Corner0_Rounded as NotificationIcon} from '#/components/icons/Bell'
+import {Mark as BlueskyIcon} from '#/components/icons/brands/Mark'
 import {BubbleInfo_Stroke2_Corner2_Rounded as BubbleInfoIcon} from '#/components/icons/Bubble'
 import {ChevronTop_Stroke2_Corner0_Rounded as ChevronUpIcon} from '#/components/icons/Chevron'
 import {CircleQuestion_Stroke2_Corner2_Rounded as CircleQuestionIcon} from '#/components/icons/Circle'
@@ -78,7 +80,6 @@ import {useActorStatus} from '#/features/liveNow'
 import {type app} from '#/lexicons'
 import {device, useStorage} from '#/storage'
 import {useActivitySubscriptionsNudged} from '#/storage/hooks/activity-subscriptions-nudged'
-import {useCompatComposerEnabled} from '#/storage/hooks/compat-composer'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'Settings'>
 export function SettingsScreen({}: Props) {
@@ -87,6 +88,7 @@ export function SettingsScreen({}: Props) {
   const unreadCountQuery = useModerationInboxUnreadCountQuery()
   const unreadCount = unreadCountQuery.data?.unreadCounts.total ?? 0
   const reducedMotion = useReducedMotion()
+  const canUseInternalSettings = useCanUseInternalSettings()
   const {logoutEveryAccount} = useSessionApi()
   const {accounts, currentAccount} = useSession()
   const switchAccountControl = useDialogControl()
@@ -273,6 +275,16 @@ export function SettingsScreen({}: Props) {
               <Trans>Beta features</Trans>
             </SettingsList.ItemText>
           </SettingsList.LinkItem>
+          {canUseInternalSettings && (
+            <SettingsList.LinkItem
+              to="/settings/internal"
+              label="Bluesky internal settings">
+              <SettingsList.ItemIcon icon={BlueskyIcon} />
+              <SettingsList.ItemText>
+                Bluesky internal settings
+              </SettingsList.ItemText>
+            </SettingsList.LinkItem>
+          )}
           <SettingsList.PressableItem
             onPress={() => void Linking.openURL(HELP_DESK_URL)}
             label={l`Help`}
@@ -411,8 +423,6 @@ function DevOptions() {
     currentChannel,
   } = useApplyPullRequestOTAUpdate()
   const [actyNotifNudged, setActyNotifNudged] = useActivitySubscriptionsNudged()
-  const [compatComposerEnabled, setCompatComposerEnabled] =
-    useCompatComposerEnabled()
   const growthbookControl = useDialogControl()
 
   const resetOnboarding = () => {
@@ -503,16 +513,6 @@ function DevOptions() {
         onPress={() => navigation.navigate('DebugComposer')}
         label="Open composer debug page">
         <SettingsList.ItemText>Debug Composer</SettingsList.ItemText>
-      </SettingsList.PressableItem>
-      <SettingsList.PressableItem
-        testID="settings-compat-composer"
-        onPress={() => setCompatComposerEnabled(!compatComposerEnabled)}
-        label="Toggle the compat composer">
-        <SettingsList.ItemText>
-          {compatComposerEnabled
-            ? 'Use legacy composer'
-            : 'Use compat composer (new engine)'}
-        </SettingsList.ItemText>
       </SettingsList.PressableItem>
       <SettingsList.PressableItem
         onPress={() => deleteChatDeclarationRecord()}

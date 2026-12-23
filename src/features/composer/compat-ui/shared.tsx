@@ -110,103 +110,138 @@ export function ComposerTopBar({
   const isReply = !!c.replyTo
   const isThread = c.postIds.length > 1
 
+  const rowPadding = IS_LIQUID_GLASS ? [a.px_lg, a.pt_lg, a.pb_md] : [a.p_sm]
+
   return (
     <Animated.View style={style}>
-      <View
-        style={[
-          a.flex_row,
-          a.align_center,
-          a.gap_xs,
-          IS_LIQUID_GLASS ? [a.px_lg, a.pt_lg, a.pb_md] : [a.p_sm],
-        ]}>
-        <Button
-          label={l`Cancel`}
-          variant="ghost"
-          color="primary"
-          shape="default"
-          size="small"
-          style={[{paddingLeft: 7, paddingRight: 7}]}
-          hoverStyle={[a.bg_transparent, {opacity: 0.5}]}
-          onPress={c.onPressCancel}
-          disabled={c.isSavingDraft}
-          accessibilityHint={l`Closes post composer and discards post draft`}>
-          <ButtonText style={[a.text_md]} maxFontSizeMultiplier={2}>
-            <Trans>Cancel</Trans>
-          </ButtonText>
-        </Button>
-        <View style={a.flex_1} />
-        {c.isPublishing ? (
-          <>
-            <Text style={[t.atoms.text_contrast_medium]}>
-              {c.publishingStage}
-            </Text>
-            <View style={styles.postBtn}>
-              <ActivityIndicator />
-            </View>
-          </>
-        ) : (
-          <>
-            {!isReply && (
-              <DraftsButton
-                onSelectDraft={draft => void c.selectDraft(draft)}
-                onSaveDraft={c.saveCurrentDraft}
-                onDiscard={() => c.clearComposer({openDraftsList: true})}
-                openListOnMount={c.openDraftsList}
-                onListOpenedOnMount={c.consumeOpenDraftsList}
-                isEmpty={c.isEmpty}
-                isDirty={c.state.isDirty}
-                draftId={c.state.draftId}
-                isSaving={c.isSavingDraft}
-                canSaveDraft={c.allPostsWithinDraftLimit}
-                textLength={c.state.posts[c.postIds[0]].text.length}
-              />
-            )}
-            <Button
-              testID="composerPublishBtn"
-              label={
-                isReply
-                  ? isThread
-                    ? l({
-                        message: 'Publish replies',
-                        comment:
-                          'Accessibility label for button to publish multiple replies in a thread',
-                      })
-                    : l({
-                        message: 'Publish reply',
-                        comment:
-                          'Accessibility label for button to publish a single reply',
-                      })
-                  : isThread
-                    ? l({
-                        message: 'Publish posts',
-                        comment:
-                          'Accessibility label for button to publish multiple posts in a thread',
-                      })
-                    : l({
-                        message: 'Publish post',
-                        comment:
-                          'Accessibility label for button to publish a single post',
-                      })
-              }
-              color="primary"
-              size="small"
-              onPress={() => void c.publish()}
-              disabled={!c.canPost || c.publishQueued || c.isSavingDraft}>
-              <ButtonText style={[a.text_md]} maxFontSizeMultiplier={2}>
-                {isReply ? (
-                  <Trans context="action">Reply</Trans>
-                ) : isThread ? (
-                  <Trans context="action">Post All</Trans>
-                ) : (
-                  <Trans context="action">Post</Trans>
-                )}
-              </ButtonText>
-            </Button>
-          </>
-        )}
+      <View style={[a.relative]}>
+        <View style={[a.flex_row, a.align_center, a.gap_xs, rowPadding]}>
+          <Button
+            label={l`Cancel`}
+            variant="ghost"
+            color="primary"
+            shape="default"
+            size="small"
+            style={[{paddingLeft: 7, paddingRight: 7}]}
+            hoverStyle={[a.bg_transparent, {opacity: 0.5}]}
+            onPress={c.onPressCancel}
+            disabled={c.isSavingDraft}
+            accessibilityHint={l`Closes post composer and discards post draft`}>
+            <ButtonText style={[a.text_md]} maxFontSizeMultiplier={2}>
+              <Trans>Cancel</Trans>
+            </ButtonText>
+          </Button>
+          <View style={a.flex_1} />
+          {c.isPublishing ? (
+            <>
+              <Text style={[t.atoms.text_contrast_medium]}>
+                {c.publishingStage}
+              </Text>
+              <View style={styles.postBtn}>
+                <ActivityIndicator />
+              </View>
+            </>
+          ) : (
+            <>
+              {!isReply && (
+                <DraftsButton
+                  onSelectDraft={draft => void c.selectDraft(draft)}
+                  onSaveDraft={c.saveCurrentDraft}
+                  onDiscard={() => c.clearComposer({openDraftsList: true})}
+                  openListOnMount={c.openDraftsList}
+                  onListOpenedOnMount={c.consumeOpenDraftsList}
+                  isEmpty={c.isEmpty}
+                  isDirty={c.state.isDirty}
+                  draftId={c.state.draftId}
+                  isSaving={c.isSavingDraft}
+                  canSaveDraft={c.allPostsWithinDraftLimit}
+                  textLength={c.state.posts[c.postIds[0]].text.length}
+                />
+              )}
+              <Button
+                testID="composerPublishBtn"
+                label={
+                  isReply
+                    ? isThread
+                      ? l({
+                          message: 'Publish replies',
+                          comment:
+                            'Accessibility label for button to publish multiple replies in a thread',
+                        })
+                      : l({
+                          message: 'Publish reply',
+                          comment:
+                            'Accessibility label for button to publish a single reply',
+                        })
+                    : isThread
+                      ? l({
+                          message: 'Publish posts',
+                          comment:
+                            'Accessibility label for button to publish multiple posts in a thread',
+                        })
+                      : l({
+                          message: 'Publish post',
+                          comment:
+                            'Accessibility label for button to publish a single post',
+                        })
+                }
+                color="primary"
+                size="small"
+                onPress={() => void c.publish()}
+                disabled={!c.canPost || c.publishQueued || c.isSavingDraft}>
+                <ButtonText style={[a.text_md]} maxFontSizeMultiplier={2}>
+                  {isReply ? (
+                    <Trans context="action">Reply</Trans>
+                  ) : isThread ? (
+                    <Trans context="action">Post All</Trans>
+                  ) : (
+                    <Trans context="action">Post</Trans>
+                  )}
+                </ButtonText>
+              </Button>
+            </>
+          )}
+        </View>
+        <View
+          style={[
+            a.absolute,
+            a.inset_0,
+            a.flex_row,
+            a.align_center,
+            a.justify_center,
+            rowPadding,
+            {pointerEvents: 'none'},
+          ]}>
+          <NewTag />
+        </View>
       </View>
       {children}
     </Animated.View>
+  )
+}
+
+/**
+ * Marks the composer as the new composer engine. Copy of `BetaTag`; only team
+ * members see it, so the text is not translated.
+ */
+function NewTag() {
+  const t = useTheme()
+  return (
+    <Text
+      style={[
+        a.rounded_full,
+        a.px_sm,
+        a.text_xs,
+        a.font_semi_bold,
+        {
+          backgroundColor: t.palette.primary_100,
+          color: t.palette.primary_600,
+          paddingTop: 3,
+          paddingBottom: 3,
+        },
+      ]}>
+      New
+    </Text>
   )
 }
 
