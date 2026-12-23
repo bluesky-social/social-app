@@ -1866,6 +1866,7 @@ let ComposerPost = memo(function ComposerPost({
 
   useHideKeyboardOnBackground()
 
+  const showTopicRow = topicsEnabled && !isReply
   const avatarSize = 42
   const inputPadding = a.pt_xs
   const firstLineInset = IS_WEB
@@ -1890,7 +1891,7 @@ let ComposerPost = memo(function ComposerPost({
         !isActive && styles.inactivePost,
         isTextOnly && isLastPost && IS_NATIVE && a.flex_grow,
       ]}>
-      {topicsEnabled && !isReply && (
+      {showTopicRow && (
         <View
           style={[
             a.pl_md,
@@ -1916,7 +1917,7 @@ let ComposerPost = memo(function ComposerPost({
           avatar={currentProfile?.avatar}
           size={avatarSize}
           type={currentProfile?.associated?.labeler ? 'labeler' : 'user'}
-          style={{marginTop: avatarTop}}
+          style={showTopicRow ? {marginTop: avatarTop} : a.mt_xs}
         />
         <TextInput
           ref={mergeRefs([inputRef, textInputRef])}
