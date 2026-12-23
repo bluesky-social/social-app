@@ -9,6 +9,7 @@ import {
   useContext,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -64,7 +65,7 @@ import * as Toast from '#/components/Toast'
 import {useAnalytics} from '#/analytics'
 import {IS_ANDROID} from '#/env'
 import {
-  composerOptsToInitialState,
+  composerOptsToInitialStateSync,
   draftToInitialState,
 } from '#/features/composer/adapters'
 import {pastedMediaToInput} from '#/features/composer/adapters/pastedMedia'
@@ -203,28 +204,17 @@ export function useComposerSession({opts}: {opts: ComposerOpts}) {
     setSession(createSession(initialState, meta))
   }
 
-  useEffect(() => {
-    const postInteractionSettings = preferences?.postInteractionSettings
-    void replaceSession(
-      async () => {
-        try {
-          return await composerOptsToInitialState({
-            composerOpts: opts,
-            postInteractionSettings,
-            onError,
-          })
-        } catch {
-          /*
-           * The intent's media can't be represented (images plus a video, or
-           * too many images). Keep everything else.
-           */
-          return await composerOptsToInitialState({
-            composerOpts: {...opts, imageUris: undefined, videoUri: undefined},
-            postInteractionSettings,
-          }).catch(() => ({}))
-        }
-      },
-      {openGallery: opts.openGallery},
+  /*
+   * The first session is built synchronously in a layout effect, so the
+   * composer renders before the first paint instead of flashing empty. Keeping
+   * store creation out of render avoids leaking stores on discarded renders.
+   */
+  useLayoutEffect(() => {
+    ++requestRef.current
+    setSession(
+      createSession(initialStateFromOpts(opts), {
+        openGallery: opts.openGallery,
+      }),
     )
     return () => {
       requestRef.current += 1
@@ -232,6 +222,36 @@ export function useComposerSession({opts}: {opts: ComposerOpts}) {
     // Sessions are built once per mount; later intents never replace them.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  function initialStateFromOpts(
+    composerOpts: ComposerOpts,
+  ): ThreadStoreInitialState {
+    const postInteractionSettings = preferences?.postInteractionSettings
+    try {
+      return composerOptsToInitialStateSync({
+        composerOpts,
+        postInteractionSettings,
+        onError,
+      })
+    } catch {
+      /*
+       * The intent's media can't be represented (images plus a video, or too
+       * many images). Keep everything else.
+       */
+      try {
+        return composerOptsToInitialStateSync({
+          composerOpts: {
+            ...composerOpts,
+            imageUris: undefined,
+            videoUri: undefined,
+          },
+          postInteractionSettings,
+        })
+      } catch {
+        return {}
+      }
+    }
+  }
 
   /* Destroy replaced stores, and the final store on unmount. */
   const store = session?.store
@@ -246,7 +266,7 @@ const ComposerContext = createContext<ComposerController | null>(null)
 
 /**
  * Owns the session and provides its store and controller to the shell's UI.
- * Renders nothing until the first session is built.
+ * The first session is built before the first paint.
  */
 export function ComposerRoot({
   opts,

@@ -1,4 +1,4 @@
-import {lazy, Suspense, useEffect} from 'react'
+import {Suspense, useEffect} from 'react'
 import {StatusBar} from 'react-native'
 import Animated, {
   Easing,
@@ -9,20 +9,19 @@ import Animated, {
 import {useComposerState} from '#/state/shell/composer'
 import {ComposePost} from '#/view/com/composer/Composer'
 import {atoms as a, useTheme} from '#/alf'
+import {
+  CompatComposePost,
+  CompatComposerFallback,
+  usePreloadCompatComposer,
+} from '#/features/composer/compat-ui/lazy'
 import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 import {useCompatComposerEnabled} from '#/storage/hooks/compat-composer'
-
-/** Dev-only; lazy so the main bundle doesn't carry it. */
-const CompatComposePost = lazy(() =>
-  import('#/features/composer/compat-ui/Composer').then(m => ({
-    default: m.ComposePost,
-  })),
-)
 
 export function Composer() {
   const state = useComposerState()
   const t = useTheme()
   const [compatComposerEnabled] = useCompatComposerEnabled()
+  usePreloadCompatComposer(compatComposerEnabled)
   const NewPostComposer = compatComposerEnabled
     ? CompatComposePost
     : ComposePost
@@ -53,7 +52,7 @@ export function Composer() {
       {state.editPost ? (
         <EditPostComposer post={state.editPost} />
       ) : (
-        <Suspense fallback={null}>
+        <Suspense fallback={<CompatComposerFallback />}>
           <NewPostComposer
             replyTo={state.replyTo}
             onPost={state.onPost}

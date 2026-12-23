@@ -1,4 +1,4 @@
-import {lazy, Suspense, useEffect, useState} from 'react'
+import {Suspense, useEffect, useState} from 'react'
 import {Modal, StatusBar, View} from 'react-native'
 import {SafeAreaProvider} from 'react-native-safe-area-context'
 
@@ -7,21 +7,20 @@ import {ComposePost, useComposerCancelRef} from '#/view/com/composer/Composer'
 import {atoms as a, BreakpointWidthContext, useTheme} from '#/alf'
 import {SheetCompatProvider as TooltipSheetCompatProvider} from '#/components/Tooltip'
 import {IS_IPAD, IS_LIQUID_GLASS} from '#/env'
+import {
+  CompatComposePost,
+  CompatComposerFallback,
+  usePreloadCompatComposer,
+} from '#/features/composer/compat-ui/lazy'
 import {EditPostComposer} from '#/features/editPost/EditPostComposer'
 import {useCompatComposerEnabled} from '#/storage/hooks/compat-composer'
-
-/** Dev-only; lazy so the main bundle doesn't carry it. */
-const CompatComposePost = lazy(() =>
-  import('#/features/composer/compat-ui/Composer').then(m => ({
-    default: m.ComposePost,
-  })),
-)
 
 export function Composer() {
   const t = useTheme()
   const state = useComposerState()
   const ref = useComposerCancelRef()
   const [compatComposerEnabled] = useCompatComposerEnabled()
+  usePreloadCompatComposer(compatComposerEnabled)
   const NewPostComposer = compatComposerEnabled
     ? CompatComposePost
     : ComposePost
@@ -74,7 +73,7 @@ export function Composer() {
               {editPost ? (
                 <EditPostComposer cancelRef={ref} post={editPost} />
               ) : (
-                <Suspense fallback={null}>
+                <Suspense fallback={<CompatComposerFallback />}>
                   <NewPostComposer
                     cancelRef={ref}
                     replyTo={state?.replyTo}
