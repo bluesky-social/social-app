@@ -6,8 +6,15 @@ published schema's URI and CID, and `pnpm lexicons:verify` checks the installed
 files against it. Do not hand-edit published schemas.
 
 Unpublished schemas, such as the `app.bsky.unspecced` ones, are plain files in
-this directory and are not listed in `lexicons.json`. `pnpm lexicons:generate`
+this directory. `lexicons.json` lists them too, but a `directory` resolver
+pointing at this directory answers for their NSIDs, so the installer locks them
+by `file://` URI and CID instead of fetching them. `pnpm lexicons:generate`
 builds them like any other file.
+
+The installer deletes any JSON file here that has no `lexicons.json` entry, so
+every new local schema needs one: add its NSID to `lexicons`, and to the
+resolver's `include` if no existing pattern covers it, then run
+`pnpm lexicons:install`.
 
 ## Local extension: `app.bsky.embed.external`
 
@@ -26,7 +33,8 @@ scoped updates until the published schema includes these fields.
 
 The `app.bsky.unspecced` namespace is intentionally unpublished (it is a DNS
 carveout upstream, and resolving it is a CI violation there), so the installer
-cannot fetch it. These schemas are files only, with no `lexicons.json` entry.
+cannot fetch it. The `directory` resolver's `include` covers it, so the
+installer never tries the network for these NSIDs.
 The `getAtmosphere*` schemas are copied from `lexicons/app/bsky/unspecced/` in
 bluesky-social/bsky `main` at `d92c6fe74100d33b5250f076b767e6bb8cea9026`,
 except `getAtmosphereApps`, which is from `95b1771fc89195d8f537c6580ae648a0354c43c7`
@@ -45,9 +53,9 @@ Other `app.bsky.unspecced` schemas are not synced from bsky `main`: some there
 lack fields the app uses (such as `recIdStr`) that atproto still adds through
 `lexicons-overrides`.
 
-To update one, copy the upstream JSON over the file. Don't add these schemas to
-`lexicons.json`: the installer would try to fetch them from the network, and
-`pnpm lexicons:update` fails when it can't.
+To update one, merge the upstream JSON into the file, keeping the local
+additions above, then run `pnpm lexicons:install` to refresh its CID in
+`lexicons.json`.
 
 The authenticated Activity timeline (`getAtmosphereTimelineV2`) uses the
 session's appview client. Its feed contains activity items, actor groups, and

@@ -102,6 +102,7 @@ import {
   type SessionBundle,
   sessionDataToSessionAccount,
 } from '../session-core'
+import {routeSessionDataToPds} from '../session-data'
 import {
   asFetch,
   DID,
@@ -198,6 +199,15 @@ describe('sessionDataToSessionAccount', () => {
       PDS_URL,
     )!
     expect(account.pdsUrl).toBe(`${PDS_URL}/`)
+  })
+
+  it('drops a malformed stored PDS instead of throwing', () => {
+    const account = sessionDataToSessionAccount(
+      makeSessionData({didDoc: undefined}),
+      'https://bsky.social',
+      'not a url',
+    )!
+    expect(account.pdsUrl).toBe(undefined)
   })
 
   it('derives isSelfHosted from the service URL', () => {
@@ -383,6 +393,18 @@ describe('createSessionBundleFromStoredAccount', () => {
     ).rejects.toThrow('session disposed')
   })
 
+  it('routes the session to the stored PDS until a refresh delivers a didDoc', () => {
+    const account = makeAccount({pdsUrl: `${PDS_URL}/`})
+    const result = createSessionBundleFromStoredAccount(account, jest.fn())!
+
+    expect(result.bundle.session.session.didDoc).toEqual(
+      synthDidDoc(DID, `${PDS_URL}/`),
+    )
+    expect(result.bundle.service.toString()).toBe(`${SERVICE}/`)
+    expect(result.account.pdsUrl).toBe(`${PDS_URL}/`)
+    disposeBundle(result.bundle)
+  })
+
   it('disposes a bundle rejected by the activation guard', async () => {
     const onSessionChange = jest.fn()
     let rejectedBundle: SessionBundle | undefined
@@ -405,12 +427,12 @@ describe('createSessionBundleFromStoredAccount', () => {
 
 describe('makeSessionHooks arm-latch + event mapping', () => {
   /*
-   * The hooks read neither `this` (the PasswordSession) nor their data
-   * argument, so we invoke them with empty stand-ins cast to the declared
+   * The hooks only read `didDoc` from `this` (the PasswordSession) and their
+   * data argument, so we invoke them with empty stand-ins cast to the declared
    * parameter types. This keeps the test focused on the arm-latch + event
    * mapping.
    */
-  const fakeSession = {} as PasswordSession
+  const fakeSession = {session: {}} as PasswordSession
   const fakeData = {} as SessionData
 
   function setup() {
@@ -766,6 +788,52 @@ describe('PasswordSession.refresh through armed hooks', () => {
     expect(snapshot.accessJwt).toBe('access-jwt-2')
     expect(snapshot.refreshJwt).toBe('refresh-jwt-2')
   })
+
+  it.each(['refresh', 'resume'] as const)(
+    'keeps routing to the stored PDS when a %s returns no didDoc',
+    async method => {
+      const fetchMock = makeMockFetch({
+        'com.atproto.server.refreshSession': () =>
+          new Response(
+            JSON.stringify({
+              accessJwt: 'access-jwt-2',
+              refreshJwt: 'refresh-jwt-2',
+              handle: 'alice.test',
+              did: DID,
+              active: true,
+            }),
+            {headers: {'content-type': 'application/json'}},
+          ),
+      })
+      const hooks = {
+        ...makeSessionHooks({
+          onSessionChange: jest.fn(),
+          getBundle: () => ({}) as SessionBundle,
+          getDid: () => DID,
+        }),
+        fetch: asFetch(fetchMock),
+      }
+      const data = routeSessionDataToPds(
+        sessionAccountToSessionData(makeAccount()),
+        PDS_URL,
+      )
+
+      let session: PasswordSession
+      if (method === 'resume') {
+        session = await PasswordSession.resume(data, hooks)
+      } else {
+        session = new PasswordSession(data, hooks)
+        await session.refresh()
+      }
+      fetchMock.mockClear()
+      await session.fetchHandler('/xrpc/app.bsky.feed.getTimeline', {})
+
+      expect(session.session.accessJwt).toBe('access-jwt-2')
+      expect(String(fetchMock.mock.calls[0][0])).toBe(
+        `${PDS_URL}/xrpc/app.bsky.feed.getTimeline`,
+      )
+    },
+  )
 
   it('propagates a rejection from refresh() (invalid session)', async () => {
     const fetchMock = makeMockFetch({

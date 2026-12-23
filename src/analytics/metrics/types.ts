@@ -5,7 +5,11 @@
 import {type Platform} from 'react-native'
 
 import {type NotificationReason} from '#/lib/hooks/useNotificationHandler'
-import {type VideoCompressSkipReason} from '#/lib/media/video/types'
+import {
+  type VideoAbandonReason,
+  type VideoCompressSkipReason,
+  type VideoValidationFailure,
+} from '#/lib/media/video/types'
 import {type GroupedNotificationsFeed} from '#/state/queries/notifications/grouped/types'
 import {type NotificationType} from '#/state/queries/notifications/types'
 import {type FeedDescriptor} from '#/state/queries/post-feed'
@@ -525,6 +529,13 @@ export type Events = {
     signupDuration: number
     fieldErrorsTotal: number
     backgroundCount: number
+  }
+  // A composer write was sent but its outcome is unknown: it may have
+  // committed. videoUploadIds joins the videos it carried to their funnels.
+  'composer:publish:uncertain': {
+    postCount: number
+    videoUploadIds: string[]
+    errorClass: string
   }
   'post:create': {
     imageCount: number
@@ -1670,10 +1681,15 @@ export type Events = {
   /** The user pulled to refresh a tab or activity list. */
   'atmosphere:content:refresh': AtmosphereMetricContext
   /**
-   * Activity feed rows, including each card in an actor group, and the
-   * activity list. Not content inside interstitials. Each uri counts once
-   * until its list is unmounted, regardless of position or activity group.
-   * Switching tabs does not reset the count.
+   * Activity feed rows, including each card in an actor group, the activity
+   * list, and cards in the recommended publications interstitial. Each uri
+   * counts once until its list is unmounted, regardless of position or
+   * activity group, and separately in each interstitial. Switching tabs does
+   * not reset the count.
+   *
+   * Interstitial cards over-count: once the interstitial's slot is seen (see
+   * `atmosphere:interstitial:seen`) and its cards have loaded, every card in
+   * the carousel counts, including ones scrolled out of view.
    *
    * List waits 500 ms. Native needs 40% of the row visible; web needs any part
    * visible above the bottom 200px of the browser viewport. The platforms use
@@ -1688,8 +1704,8 @@ export type Events = {
    * The user pressed a content card. Repeated presses count again. `external`
    * does not confirm that its site or app opened, or that the content was read.
    *
-   * Presses can occur without an impression, including content in
-   * interstitials and revealed blurred cards. Dividing presses by impressions
+   * Presses can occur without an impression, including revealed blurred
+   * cards, the live now row and post embeds. Dividing presses by impressions
    * does not give the share of shown cards that were pressed. Opening an
    * article from an iOS link preview is not counted
    * (bluesky-social/toolbox#95; not tested on-device).
@@ -1697,8 +1713,10 @@ export type Events = {
   'atmosphere:content:press': AtmosphereContentMetricContext
   /**
    * The signed-in user recommended, favorited or subscribed to content, or
-   * undid it. Logged per accepted press; rapid presses can cancel each other's
-   * writes, so this counts intent, not records written.
+   * undid it, in Atmosphere or a post embed (`surface: 'postEmbed'`, with
+   * `postUri` and `feedDescriptor`). Logged per accepted press; rapid presses
+   * can cancel each other's writes, so this counts intent, not records
+   * written.
    */
   'atmosphere:content:action': AtmosphereContentMetricContext & {
     kind: 'recommend' | 'favorite' | 'subscribe'
@@ -1769,7 +1787,8 @@ export type Events = {
    * the feed is unmounted, with the same visibility rules and inactive-tab
    * handling as `atmosphere:content:impression`. It counts the slot, even
    * while it's still loading. An interstitial with nothing to show renders
-   * nothing, which never counts on native but may on web.
+   * nothing, which never counts on native but may on web. Its cards log
+   * their own impressions once they load.
    */
   'atmosphere:interstitial:seen': AtmosphereMetricContext & {
     /** `liveNow` sits above the feed and logs its own event instead. */
@@ -1792,6 +1811,18 @@ export type Events = {
    * switches to the Apps tab.
    */
   'atmosphere:interstitial:featuredApps:seeMore': AtmosphereMetricContext
+  /**
+   * An app card was seen, in the featured apps interstitial or the Apps tab.
+   * Each card counts once per list until it's unmounted, with the same
+   * visibility rules and inactive-tab handling as
+   * `atmosphere:content:impression`. In the Apps tab, that's once per
+   * category or For you section, so an app can count in several.
+   *
+   * Featured apps carousels over-count: once the carousel is seen and its
+   * apps have loaded, every card in it counts, including ones scrolled out of
+   * view.
+   */
+  'atmosphere:appCard:impression': AtmosphereAppMetricContext
   /**
    * The user opened an app card's details dialog, from the featured apps
    * interstitial (`interstitial: 'featuredApps'`) or the Apps tab.
@@ -2211,6 +2242,28 @@ export type Events = {
     sourceWidth?: number
     sourceHeight?: number
   }
+  // The source was rejected after picked, before compression. Ends the funnel.
+  'video:upload:validationFailed': {
+    uploadId: string
+    engine: string
+    code: VideoValidationFailure
+  }
+  // This attempt retries an earlier one for the same video, so its picked
+  // is not a new selection. previousUploadId is absent when the earlier
+  // attempt failed before its source could be read.
+  'video:upload:retried': {
+    uploadId: string
+    engine: string
+    previousUploadId?: string
+  }
+  // The source could not be read before an uploadId exists: copying it to a
+  // readable location (Android restored drafts) or reading its metadata.
+  'video:upload:prepareFailed': {
+    step: 'copy' | 'metadata'
+    restored: boolean
+    sourceMimeType?: string
+    errorClass: string
+  }
   'video:upload:compressStarted': {
     uploadId: string
     engine: string
@@ -2255,7 +2308,7 @@ export type Events = {
     uploadId: string
     engine: string
     errorClass: string
-    /** Truncated to 256 chars */
+    /** Paths and IDs redacted, then truncated to 256 chars */
     errorMessage: string
     elapsedMs: number
   }
@@ -2297,6 +2350,13 @@ export type Events = {
     errorClass: string
     elapsedMs: number
   }
+  // A caption upload failed. Captions upload separately from the video, so a
+  // caption retry reuses this uploadId.
+  'video:upload:captionsFailed': {
+    uploadId: string
+    engine: string
+    errorClass: string
+  }
   'video:upload:published': {
     uploadId: string
     engine: string
@@ -2309,6 +2369,7 @@ export type Events = {
     uploadId: string
     engine: string
     phase: 'compress' | 'upload' | 'processing'
+    reason: VideoAbandonReason
     jobId?: string
     elapsedInPhaseMs: number
   }

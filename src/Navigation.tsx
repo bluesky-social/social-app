@@ -95,6 +95,7 @@ import {AtmosphereActivityListScreen} from '#/screens/Atmosphere/ActivityList'
 import {BookmarksScreen} from '#/screens/Bookmarks'
 import {CustomFeedScreen} from '#/screens/CustomFeed'
 import {CustomFeedLikedByScreen} from '#/screens/CustomFeed/CustomFeedLikedBy'
+import {DebugComposerScreen} from '#/screens/DebugComposer'
 import {SharedPreferencesTesterScreen} from '#/screens/E2E/SharedPreferencesTesterScreen'
 import {FindContactsFlowScreen} from '#/screens/FindContactsFlowScreen'
 import HashtagScreen from '#/screens/Hashtag'
@@ -397,6 +398,11 @@ function commonScreens(Stack: typeof Flat, unreadCountLabel?: string) {
         name="InviteScanner"
         getComponent={() => InviteScannerScreen}
         options={{title: title(msg`Scan QR code`), requireAuth: true}}
+      />
+      <Stack.Screen
+        name="DebugComposer"
+        getComponent={() => DebugComposerScreen}
+        options={{title: title(msg`Debug Composer`), requireAuth: true}}
       />
       <Stack.Screen
         name="SharedPreferencesTester"

@@ -94,6 +94,16 @@ export class EmbeddingDisabledError extends Error {
 }
 
 /**
+ * The appview returned no post: it was deleted or taken down, or a block
+ * between the viewer and its author hides it.
+ */
+export class PostNotFoundError extends Error {
+  constructor() {
+    super('getPost: post not found')
+  }
+}
+
+/**
  * The clients a link resolution may need.
  *
  * Everything but the chat-invite branch is an appview read, and the chat invite
@@ -219,7 +229,7 @@ export async function resolveLink(
     if (data.posts[0]) {
       return data.posts[0]
     }
-    throw new Error('getPost: post not found')
+    throw new PostNotFoundError()
   }
 
   // Forked from useFetchDid. TODO: move into RQ.

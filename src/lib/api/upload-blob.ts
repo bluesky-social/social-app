@@ -2,6 +2,7 @@ import uuid from 'react-native-uuid'
 import {File, Paths} from 'expo-file-system'
 import {type BlobRef, type Client, type EncodingString} from '@atproto/lex'
 
+import {AbortError} from '#/lib/async/cancelable'
 import {safeDelete} from '#/lib/media/manip'
 
 /**
@@ -14,29 +15,51 @@ type UploadBlobResult = {blob: BlobRef}
  * @param encoding Allows overriding the blob's type. Passed as the lex upload
  * option (NEVER a content-type header - lex-client throws if the encoding is
  * set via headers).
+ * @param signal Aborts the upload request.
  */
 export async function uploadBlob(
   client: Client,
   input: string | Blob,
   encoding?: string,
+  signal?: AbortSignal,
+): Promise<UploadBlobResult> {
+  // Native file preparation can't be cancelled, so don't start it needlessly
+  if (signal?.aborted) throw new AbortError()
+  try {
+    return await upload(client, input, encoding, signal)
+  } catch (e) {
+    /*
+     * lex wraps an aborted request in XrpcFetchError, and an aborted source
+     * read rejects with the platform's own error.
+     */
+    if (signal?.aborted) throw new AbortError()
+    throw e
+  }
+}
+
+async function upload(
+  client: Client,
+  input: string | Blob,
+  encoding?: string,
+  signal?: AbortSignal,
 ): Promise<UploadBlobResult> {
   if (typeof input === 'string' && input.startsWith('file:')) {
     const blob = await asBlob(input)
-    return uploadBlobResult(client, blob, encoding)
+    return uploadBlobResult(client, blob, encoding, signal)
   }
 
   if (typeof input === 'string' && input.startsWith('/')) {
     const blob = await asBlob(`file://${input}`)
-    return uploadBlobResult(client, blob, encoding)
+    return uploadBlobResult(client, blob, encoding, signal)
   }
 
   if (typeof input === 'string' && input.startsWith('data:')) {
-    const blob = await fetch(input).then(r => r.blob())
-    return uploadBlobResult(client, blob, encoding)
+    const blob = await fetch(input, {signal}).then(r => r.blob())
+    return uploadBlobResult(client, blob, encoding, signal)
   }
 
   if (input instanceof Blob) {
-    return uploadBlobResult(client, input, encoding)
+    return uploadBlobResult(client, input, encoding, signal)
   }
 
   throw new TypeError(`Invalid uploadBlob input: ${typeof input}`)
@@ -46,6 +69,7 @@ async function uploadBlobResult(
   client: Client,
   blob: Blob,
   encoding?: string,
+  signal?: AbortSignal,
 ): Promise<UploadBlobResult> {
   const res = await client.uploadBlob(blob, {
     /*
@@ -54,6 +78,7 @@ async function uploadBlobResult(
      * brand here.
      */
     encoding: encoding as EncodingString | undefined,
+    signal,
   })
   return {blob: res.body.blob}
 }

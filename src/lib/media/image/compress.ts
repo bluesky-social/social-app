@@ -8,7 +8,7 @@ import {type ComposerImage} from '#/state/gallery'
  * (about 48 MB for a 12 MP photo), so compressing a 10-image gallery all at
  * once is enough to get the app killed for memory (APP-3190).
  */
-const MAX_CONCURRENT_COMPRESSIONS = 2
+export const MAX_CONCURRENT_COMPRESSIONS = 2
 const limit = createLimit(MAX_CONCURRENT_COMPRESSIONS)
 
 /**

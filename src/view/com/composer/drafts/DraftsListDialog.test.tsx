@@ -14,9 +14,9 @@ jest.mock('./state/queries', () => ({
   useDeleteDraftMutation: () => ({mutate: jest.fn()}),
 }))
 jest.mock('./DraftItem', () => ({
-  DraftItem: ({draft}: {draft: {id: string}}) => {
+  DraftItem: ({draft, isOpen}: {draft: {id: string}; isOpen: boolean}) => {
     const {Text} = require('react-native')
-    return <Text>{draft.id}</Text>
+    return <Text>{isOpen ? `${draft.id} (open)` : draft.id}</Text>
   },
 }))
 jest.mock('#/components/Typography', () => ({
@@ -109,10 +109,14 @@ function queryState(overrides = {}) {
   }
 }
 
-function dialog() {
+function dialog(openDraftId?: string) {
   return (
     <I18nProvider i18n={i18n}>
-      <DraftsListDialog control={control} onSelectDraft={jest.fn()} />
+      <DraftsListDialog
+        control={control}
+        onSelectDraft={jest.fn()}
+        openDraftId={openDraftId}
+      />
     </I18nProvider>
   )
 }
@@ -181,4 +185,15 @@ it('refreshes when the dialog is opened', () => {
   render(dialog())
   fireEvent.press(screen.getByTestId('openDrafts'))
   expect(query.refetch).toHaveBeenCalledTimes(1)
+})
+
+it('marks only the draft open in the composer, so it cannot be deleted', () => {
+  jest.mocked(useDraftsQuery).mockReturnValue(
+    queryState({
+      data: {pages: [{drafts: [{id: 'open draft'}, {id: 'other draft'}]}]},
+    }) as never,
+  )
+  render(dialog('open draft'))
+  expect(screen.getByText('open draft (open)')).toBeTruthy()
+  expect(screen.getByText('other draft')).toBeTruthy()
 })

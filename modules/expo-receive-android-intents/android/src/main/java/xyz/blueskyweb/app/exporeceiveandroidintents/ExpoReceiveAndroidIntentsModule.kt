@@ -233,8 +233,14 @@ class ExpoReceiveAndroidIntentsModule : Module() {
     val height: Int?
     try {
       retriever.setDataSource(appContext.currentActivity, uri)
-      width = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull()
-      height = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull()
+      val codedWidth = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull()
+      val codedHeight = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull()
+      val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+      // MediaMetadataRetriever reports coded dimensions; swap for 90/270 so the
+      // composer gets display-oriented dimensions.
+      val isRotated = rotation % 180 != 0
+      width = if (isRotated) codedHeight else codedWidth
+      height = if (isRotated) codedWidth else codedHeight
     } catch (e: Exception) {
       // The URI may be unreadable or not a valid media source. Skip rather than crash.
       Log.w(TAG, "Failed to read shared video metadata", e)

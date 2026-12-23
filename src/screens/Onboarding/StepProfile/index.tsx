@@ -12,7 +12,6 @@ import {Image as ExpoImage} from 'expo-image'
 import {ImageManipulator, SaveFormat} from 'expo-image-manipulator'
 import {
   type ImagePickerOptions,
-  launchImageLibraryAsync,
   UIImagePickerPreferredAssetRepresentationMode,
 } from 'expo-image-picker'
 import {useLingui} from '@lingui/react/macro'
@@ -22,6 +21,7 @@ import {IMAGE_SIZE_CONFIG_2K_1MB} from '#/lib/constants'
 import {usePhotoLibraryPermission} from '#/lib/hooks/usePermissions'
 import {compressIfNeeded} from '#/lib/media/manip'
 import {openCropper} from '#/lib/media/picker'
+import {safeLaunchImageLibrary} from '#/lib/media/picker.shared'
 import {getUriSize} from '#/lib/media/uriSize'
 import {useRequestNotificationsPermission} from '#/lib/notifications/notifications'
 import {isCancelledError} from '#/lib/strings/errors'
@@ -105,7 +105,7 @@ export function StepProfile() {
   const openPicker = useCallback(
     async (opts?: ImagePickerOptions) => {
       const response = await sheetWrapper(
-        launchImageLibraryAsync({
+        safeLaunchImageLibrary({
           exif: false,
           shouldDownloadFromNetwork: true,
           mediaTypes: ['images'],

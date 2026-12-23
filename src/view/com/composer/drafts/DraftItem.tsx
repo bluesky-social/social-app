@@ -12,6 +12,7 @@ import {Button} from '#/components/Button'
 import {CirclePlus_Stroke2_Corner0_Rounded as CirclePlusIcon} from '#/components/icons/CirclePlus'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as DotsIcon} from '#/components/icons/DotGrid'
+import {Pencil_Stroke2_Corner0_Rounded as PencilIcon} from '#/components/icons/Pencil'
 import {CloseQuote_Stroke2_Corner0_Rounded as CloseQuoteIcon} from '#/components/icons/Quote'
 import {Warning_Stroke2_Corner0_Rounded as WarningIcon} from '#/components/icons/Warning'
 import * as MediaPreview from '#/components/MediaPreview'
@@ -25,10 +26,13 @@ import * as storage from './state/storage'
 
 export function DraftItem({
   draft,
+  isOpen = false,
   onSelect,
   onDelete,
 }: {
   draft: DraftSummary
+  /** Whether this draft is open in the composer. Hides the delete option. */
+  isOpen?: boolean
   onSelect: (draft: DraftSummary) => void
   onDelete: (draft: DraftSummary) => void
 }) {
@@ -42,6 +46,7 @@ export function DraftItem({
   const mediaIsMissing =
     draft.meta.isOriginatingDevice && draft.meta.hasMissingMedia
   const hasMetadata =
+    isOpen ||
     draft.meta.replyCount > 0 ||
     mediaExistsOnOtherDevice ||
     draft.meta.hasQuotes
@@ -110,6 +115,17 @@ export function DraftItem({
 
             {hasMetadata && (
               <View style={[a.gap_xs]}>
+                {isOpen && (
+                  <DraftMetadataTag
+                    icon={PencilIcon}
+                    text={_(
+                      msg({
+                        message: `Currently editing`,
+                        comment: `Marks the draft that is open in the composer`,
+                      }),
+                    )}
+                  />
+                )}
                 {mediaExistsOnOtherDevice && (
                   <DraftMetadataTag
                     icon={WarningIcon}
@@ -179,60 +195,62 @@ export function DraftItem({
         </View>
 
         {/* Menu button */}
-        <View
-          style={[
-            a.absolute,
-            {
-              top: a.pt_md.paddingTop,
-              right: a.pr_md.paddingRight,
-            },
-          ]}>
-          <Button
-            label={_(msg`More options`)}
-            hitSlop={8}
-            onPress={e => {
-              e.stopPropagation()
-              discardPromptControl.open()
-            }}
+        {!isOpen && (
+          <View
             style={[
-              a.pointer,
-              a.rounded_full,
+              a.absolute,
               {
-                height: 20,
-                width: 20,
+                top: a.pt_md.paddingTop,
+                right: a.pr_md.paddingRight,
               },
             ]}>
-            {({pressed, hovered}) => (
-              <>
-                <View
-                  style={[
-                    a.absolute,
-                    a.rounded_full,
-                    {
-                      top: -4,
-                      bottom: -4,
-                      left: -4,
-                      right: -4,
-                      backgroundColor:
-                        pressed || hovered
-                          ? select(t.name, {
-                              light: t.atoms.bg_contrast_50.backgroundColor,
-                              dark: t.atoms.bg_contrast_100.backgroundColor,
-                              dim: t.atoms.bg_contrast_100.backgroundColor,
-                            })
-                          : 'transparent',
-                    },
-                  ]}
-                />
-                <DotsIcon
-                  width={16}
-                  fill={t.atoms.text_contrast_low.color}
-                  style={[a.z_20]}
-                />
-              </>
-            )}
-          </Button>
-        </View>
+            <Button
+              label={_(msg`More options`)}
+              hitSlop={8}
+              onPress={e => {
+                e.stopPropagation()
+                discardPromptControl.open()
+              }}
+              style={[
+                a.pointer,
+                a.rounded_full,
+                {
+                  height: 20,
+                  width: 20,
+                },
+              ]}>
+              {({pressed, hovered}) => (
+                <>
+                  <View
+                    style={[
+                      a.absolute,
+                      a.rounded_full,
+                      {
+                        top: -4,
+                        bottom: -4,
+                        left: -4,
+                        right: -4,
+                        backgroundColor:
+                          pressed || hovered
+                            ? select(t.name, {
+                                light: t.atoms.bg_contrast_50.backgroundColor,
+                                dark: t.atoms.bg_contrast_100.backgroundColor,
+                                dim: t.atoms.bg_contrast_100.backgroundColor,
+                              })
+                            : 'transparent',
+                      },
+                    ]}
+                  />
+                  <DotsIcon
+                    width={16}
+                    fill={t.atoms.text_contrast_low.color}
+                    style={[a.z_20]}
+                  />
+                </>
+              )}
+            </Button>
+          </View>
+        )}
       </View>
 
       <Prompt.Basic

@@ -2,7 +2,7 @@ import {AtUri, toDatetimeString} from '@atproto/syntax'
 import {type RichText} from '@bsky/sdk/richtext'
 import {useMutation, useQueryClient} from '@tanstack/react-query'
 
-import {resolveRT} from '#/lib/api'
+import {resolveRichText} from '#/lib/api/resolveRichText'
 import {until} from '#/lib/async/until'
 import {type SelfLabel} from '#/lib/moderation'
 import {matchXrpcError} from '#/lib/xrpc-error'
@@ -86,7 +86,7 @@ export function useEditPostMutation() {
       let text = original.text
       let facets = original.facets
       if (richtext) {
-        const rt = await resolveRT(appviewClient, richtext)
+        const rt = await resolveRichText({appviewClient, text: richtext.text})
         text = rt.text
         facets = rt.facets?.length ? rt.facets : undefined
       }

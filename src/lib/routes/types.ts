@@ -81,6 +81,7 @@ export type CommonNavigatorParams = {
   ProfileLabelerLikedBy: {name: string}
   Debug: {story?: string} | undefined
   DebugMod: undefined
+  DebugComposer: undefined
   SharedPreferencesTester: undefined
   Log: undefined
   Support: undefined

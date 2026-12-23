@@ -22,7 +22,10 @@ jest.mock('#/components/atmosphere/metrics/context', () => ({
   AtmosphereContentItem: ({children}: {children: React.ReactNode}) => children,
   useLogContentPress: () => mockLogPress,
   useAtmosphereIsActive: () => true,
+  useAtmosphereMetricContext: () => undefined,
+  useLogCarouselImpressions: () => {},
 }))
+jest.mock('#/analytics', () => ({useAnalytics: () => ({metric: jest.fn()})}))
 jest.mock('#/alf', () => ({
   atoms: {},
   useTheme: () => ({atoms: {}}),

@@ -21,6 +21,7 @@ export function LabelsBtn({
   labels,
   lockedLabels = [],
   onChange,
+  testID = 'labelsBtn',
 }: {
   labels: SelfLabel[]
   /**
@@ -29,6 +30,8 @@ export function LabelsBtn({
    */
   lockedLabels?: SelfLabel[]
   onChange: (v: SelfLabel[]) => void
+  /** Override the default test ID when several posts render label buttons. */
+  testID?: string
 }) {
   const control = Dialog.useDialogControl()
   const {t: l} = useLingui()
@@ -56,7 +59,7 @@ export function LabelsBtn({
       <Button
         color="secondary"
         size="small"
-        testID="labelsBtn"
+        testID={testID}
         onPress={() => {
           Keyboard.dismiss()
           control.open()
