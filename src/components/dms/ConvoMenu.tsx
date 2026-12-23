@@ -303,9 +303,18 @@ function useConvoMenuSections({
 
   const [queueBlock, queueUnblock] = useProfileBlockMutationQueue(profile)
 
+  /*
+   * On iOS, the native menu opens without running the trigger's `onPress`,
+   * so the keyboard can still be up when an item opens a prompt.
+   */
+  const openPrompt = (control: Prompt.PromptControlProps) => {
+    Keyboard.dismiss()
+    control.open()
+  }
+
   const toggleBlock = () => {
     if (listBlocks.length) {
-      blockedByListControl.open()
+      openPrompt(blockedByListControl)
       return
     }
 
@@ -320,7 +329,7 @@ function useConvoMenuSections({
     text: l`Leave conversation`,
     label: l`Leave conversation`,
     icon: ArrowBoxLeftIcon,
-    onPress: () => leaveConvoControl.open(),
+    onPress: () => openPrompt(leaveConvoControl),
     destructive: true,
   }
 
@@ -367,7 +376,7 @@ function useConvoMenuSections({
       text: l`Report conversation`,
       label: l`Report conversation`,
       icon: Flag,
-      onPress: () => reportControl.open(),
+      onPress: () => openPrompt(reportControl),
       destructive: true,
     })
   }
