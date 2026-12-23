@@ -218,6 +218,11 @@ let List = forwardRef<ListMethods, ListProps>(
           scrollEventThrottle={1}
           style={[style, centerOnTablet && {width: '100%'}]}
           contentContainerStyle={[
+            /*
+             * Without this, Yoga measures rows against the total content
+             * height, so one row mounting re-measures all the others.
+             */
+            {overflow: 'scroll'},
             // Keep the gutters inside the scrollable viewport.
             centerOnTablet && {
               width: '100%',
