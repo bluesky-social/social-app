@@ -9,6 +9,7 @@ import {atoms as a} from '#/alf'
 import {Autocomplete, type AutocompleteItem} from '#/components/Autocomplete'
 import {useSearchAutocomplete} from '#/components/Autocomplete/useTopicAutocomplete'
 import {SearchInput} from '#/components/forms/SearchInput'
+import {renderSearchAutocompleteResult} from './renderResult'
 import {type SearchAutocompleteInputProps} from './shared'
 
 /**
@@ -21,6 +22,7 @@ export function SearchAutocompleteInput({
   fixedParams,
   onSelectProfile,
   onSelectSearch,
+  onSelectTopic,
   value = '',
   onFocus,
   onBlur,
@@ -59,6 +61,7 @@ export function SearchAutocompleteInput({
     } else if (item.type === 'search') {
       onSelectSearch?.(item.value)
     } else if (item.type === 'topic') {
+      onSelectTopic?.(item.value)
       navigation.navigate('TopicFeed', {value: item.value})
     }
     inputRef.current?.blur()
@@ -108,6 +111,7 @@ export function SearchAutocompleteInput({
         <Autocomplete
           sift={sift}
           data={items}
+          render={renderSearchAutocompleteResult}
           onSelect={onSelect}
           onDismiss={() => setDismissed(true)}
           fullWidth

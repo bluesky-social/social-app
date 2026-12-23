@@ -35,6 +35,7 @@ export type AutocompleteTopic = {
   type: 'topic'
   value: string
   postCount: number
+  postCountWindow: number
   trending: boolean
   startsSection: boolean
   endsSection: boolean

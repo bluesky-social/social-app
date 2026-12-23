@@ -24,7 +24,7 @@ import {Pressable} from '#/components/Pressable'
 import {H2, Text} from '#/components/Typography'
 import {IS_NATIVE} from '#/env'
 import {app} from '#/lexicons'
-import {getRecentTopics, useRecentTopic} from './recentTopics'
+import {getRecentTopics} from './recentTopics'
 
 type TopicView = app.bsky.feed.searchTopics.$OutputBody['topics'][number]
 
@@ -190,11 +190,8 @@ function TopicPicker({
     !topics.some(topic => topicKey(topic.value) === topicKey(q))
   const searchLabel = l`Search topics`
 
-  const formatPostCount = (
-    {postCount, postCountWindow}: TopicView,
-    preferRecent = false,
-  ) => {
-    const recent = preferRecent && postCountWindow > 0
+  const formatPostCount = ({postCount, postCountWindow}: TopicView) => {
+    const recent = postCountWindow > 0
     const count = recent ? postCountWindow : postCount
     const formatted = formatCount(i18n, count)
     return recent
@@ -305,11 +302,11 @@ function TopicPicker({
           <>
             <TopicSectionHeading label={l`Recent topics`} />
             {recentTopics.map(recent => (
-              <RecentTopicRow
+              <TopicRow
                 key={recent}
                 value={recent}
-                formatPostCount={topic => formatPostCount(topic, true)}
-                onSelect={onSelect}
+                icon={ClockIcon}
+                onPress={() => onSelect(recent)}
               />
             ))}
           </>
@@ -389,27 +386,6 @@ function TopicSectionHeading({
       ]}>
       {label}
     </Text>
-  )
-}
-
-function RecentTopicRow({
-  value,
-  formatPostCount,
-  onSelect,
-}: {
-  value: string
-  formatPostCount: (topic: TopicView) => string
-  onSelect: (value: string) => void
-}) {
-  const topic = useRecentTopic(value)
-  const displayValue = topic?.value ?? value
-  return (
-    <TopicRow
-      value={displayValue}
-      detail={topic && formatPostCount(topic)}
-      icon={ClockIcon}
-      onPress={() => onSelect(displayValue)}
-    />
   )
 }
 
