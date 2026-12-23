@@ -368,7 +368,7 @@ const ThreadItemAnchorInner = memo(function ThreadItemAnchorInner({
                 modui={moderation.ui('contentView')}
                 view="expanded"
                 includeMute
-                style={[a.pb_sm]}
+                style={[topic && a.mt_xs, a.pb_sm]}
                 additionalCauses={additionalPostAlerts}
               />
               {richText?.text ? (

@@ -45,6 +45,7 @@ import {Portal} from '#/components/Portal'
 import {Text} from '#/components/Typography'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
+import {textInputTypography, WEB_TEXT_INPUT_PADDING} from './layout'
 import {type TextInputProps} from './TextInput.types'
 import {type AutocompleteRef, createSuggestion} from './web/Autocomplete'
 import {LinkDecorator} from './web/LinkDecorator'
@@ -52,7 +53,6 @@ import {TagDecorator} from './web/TagDecorator'
 
 export function TextInput({
   ref,
-  header,
   richtext,
   placeholder,
   webForceMinHeight,
@@ -351,14 +351,11 @@ export function TextInput({
   }))
 
   const inputStyle = useMemo(() => {
-    const style = normalizeTextStyles(
-      [a.text_lg, a.leading_snug, t.atoms.text],
-      {
-        fontScale: fonts.scaleMultiplier,
-        fontFamily: fonts.family,
-        flags: {},
-      },
-    )
+    const style = normalizeTextStyles([textInputTypography, t.atoms.text], {
+      fontScale: fonts.scaleMultiplier,
+      fontFamily: fonts.family,
+      flags: {},
+    })
     /*
      * TipTap component isn't a RN View and while it seems to convert
      * `fontSize` to `px`, it doesn't convert `lineHeight`.
@@ -375,7 +372,6 @@ export function TextInput({
   return (
     <>
       <View style={[styles.container, hasRightPadding && styles.rightPadding]}>
-        {header}
         {/* @ts-expect-error inputStyle is fine */}
         <EditorContent editor={editor} style={inputStyle} />
       </View>
@@ -499,7 +495,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     alignSelf: 'flex-start',
-    padding: 5,
+    padding: WEB_TEXT_INPUT_PADDING,
     marginLeft: 8,
     marginBottom: 10,
   },
