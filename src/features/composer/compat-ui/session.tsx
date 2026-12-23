@@ -69,7 +69,7 @@ import {
   draftToInitialState,
 } from '#/features/composer/adapters'
 import {pastedMediaToInput} from '#/features/composer/adapters/pastedMedia'
-import {type TextInputRef} from '#/features/composer/compat-ui/text-input/TextInput.types'
+import {type PostTextInputRef} from '#/features/composer/compat-ui/text-input/PostTextInput'
 import {clearThumbnailCache} from '#/features/composer/compat-ui/videos/VideoTranscodeBackdrop'
 import {
   createDraftSaver,
@@ -347,7 +347,7 @@ export function useComposerController({
   const requireAltTextEnabled = useRequireAltTextEnabled()
   const setLangPrefs = useLanguagePrefsApi()
   const {mutate: cleanupPublishedDraft} = useCleanupPublishedDraftMutation()
-  const textInputRef = useRef<TextInputRef>(null)
+  const textInputRef = useRef<PostTextInputRef>(null)
   const discardPromptControl = Prompt.usePromptControl()
   const emptyPostsPromptControl = Prompt.usePromptControl()
 

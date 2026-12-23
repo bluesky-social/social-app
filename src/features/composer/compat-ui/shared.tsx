@@ -72,18 +72,16 @@ import {
 } from '#/features/composer/compat-ui/session'
 // TODO: Prevent naming components that coincide with RN primitives
 // due to linting false positives
-import {TextInput} from '#/features/composer/compat-ui/text-input/TextInput'
-import {type TextInputRef} from '#/features/composer/compat-ui/text-input/TextInput.types'
+import {
+  PostTextInput,
+  type PostTextInputRef,
+} from '#/features/composer/compat-ui/text-input/PostTextInput'
 import {ThreadgateBtn} from '#/features/composer/compat-ui/threadgate/ThreadgateBtn'
 import {TopicButton} from '#/features/composer/compat-ui/topics/TopicButton'
 import {SubtitleDialogBtn} from '#/features/composer/compat-ui/videos/SubtitleDialog'
 import {VideoPreview} from '#/features/composer/compat-ui/videos/VideoPreview'
 import {VideoTranscodeProgress} from '#/features/composer/compat-ui/videos/VideoTranscodeProgress'
-import {
-  useThreadPost,
-  useThreadPostRichText,
-  useThreadStore,
-} from '#/features/composer/hooks'
+import {useThreadPost, useThreadStore} from '#/features/composer/hooks'
 import {
   getLinkFailureMessage,
   getUploadFailureMessage,
@@ -342,10 +340,9 @@ export function ComposerPost({postId, index}: {postId: string; index: number}) {
   const c = useComposer()
   const store = useThreadStore()
   const post = useThreadPost(postId)
-  const {richtext} = useThreadPostRichText(postId)
   const {currentAccount} = useSession()
   const currentDid = currentAccount!.did
-  const inputRef = useRef<TextInputRef>(null)
+  const inputRef = useRef<PostTextInputRef>(null)
   const {t: l} = useLingui()
   const {data: currentProfile} = useProfileQuery({did: currentDid})
   const discardPromptControl = Prompt.usePromptControl()
@@ -385,7 +382,7 @@ export function ComposerPost({postId, index}: {postId: string; index: number}) {
           type={currentProfile?.associated?.labeler ? 'labeler' : 'user'}
           style={[a.mt_xs]}
         />
-        <TextInput
+        <PostTextInput
           ref={mergeRefs([inputRef, isActive ? c.textInputRef : null])}
           header={
             c.topicsEnabled &&
@@ -401,21 +398,19 @@ export function ComposerPost({postId, index}: {postId: string; index: number}) {
               />
             )
           }
-          style={[a.pt_xs]}
-          richtext={richtext}
+          initialText={post.text}
           placeholder={placeholder}
           autoFocus={isActive}
-          webForceMinHeight={forceMinHeight}
+          forceMinHeight={forceMinHeight}
           // To avoid overlap with the close button:
           hasRightPadding={isPartOfThread}
           isActive={isActive}
-          setRichText={rt => store.actions.setPostText(postId, rt.text)}
+          onChange={text => store.actions.setPostText(postId, text)}
           onFocus={() => c.setActivePostId(postId)}
           onPhotoPasted={uri => c.onPhotoPasted(postId, uri)}
           onNewLink={uri => store.actions.addLink(postId, uri)}
           onError={c.setError}
           onPressPublish={() => void c.publish()}
-          accessible={true}
           accessibilityLabel={l`Write post`}
           accessibilityHint={l`Compose posts up to ${plural(
             MAX_GRAPHEME_LENGTH || 0,
@@ -793,7 +788,11 @@ function ComposerFooter() {
                 disabled={gifsRemaining === 0}
               />
               {IS_WEB && gtPhone ? (
-                <EmojiPicker.Root nextFocusRef={c.textInputRef}>
+                <EmojiPicker.Root
+                  nextFocusRef={c.textInputRef}
+                  onEmojiSelect={emoji =>
+                    c.textInputRef.current?.insert(emoji.native)
+                  }>
                   <EmojiPicker.Trigger label={l`Open emoji picker`}>
                     {({props}) => (
                       <Button

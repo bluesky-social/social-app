@@ -36,6 +36,7 @@ import {
   AutosizedTextarea,
   type AutosizedTextareaProps,
 } from '#/components/forms/AutosizedTextarea'
+import {useOnKeyboard} from '#/components/hooks/useOnKeyboard'
 import {Span, Text} from '#/components/Typography'
 import {IS_IOS, IS_WEB, IS_WEB_TOUCH_DEVICE} from '#/env'
 
@@ -152,6 +153,12 @@ export function Composer({
    * Active facet state for controlling the visibility of the Autocomplete.
    */
   const [activeFacet, setActiveFacet] = useState<TapperActiveFacet | null>(null)
+
+  /*
+   * On Android, Back hides the keyboard but keeps the input focused, so blur
+   * alone would leave the popover floating over the content.
+   */
+  useOnKeyboard('keyboardDidHide', () => setActiveFacet(null))
 
   /*
    * Reanimated shared value for syncing scroll on all platforms.

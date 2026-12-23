@@ -31,6 +31,7 @@ import {useAppState} from '#/lib/appState'
 import {useDialogStateControlContext} from '#/state/dialogs'
 import {type ComposerOpts} from '#/state/shell/composer'
 import {atoms as a, useTheme} from '#/alf'
+import * as Portal from '#/components/Portal'
 import {IS_ANDROID, IS_IOS, IS_IPAD, IS_LIQUID_GLASS} from '#/env'
 import {ComposerReplyTo} from '#/features/composer/compat-ui/ComposerReplyTo'
 import {
@@ -102,48 +103,58 @@ function NativeComposer() {
 
   const keyboardVerticalOffset = useKeyboardVerticalOffset()
 
+  /*
+   * On iOS the composer is a native modal, so popovers portaled to the app
+   * root (e.g. mention autocomplete) would render underneath it. Give them an
+   * outlet inside the composer instead.
+   */
   return (
-    <BottomSheetPortalProvider>
-      <KeyboardAvoidingView
-        testID="composePostView"
-        behavior={IS_IOS ? 'padding' : 'height'}
-        keyboardVerticalOffset={keyboardVerticalOffset}
-        automaticOffset={IS_IPAD}
-        style={a.flex_1}>
-        <View
-          style={[
-            a.flex_1,
-            {
-              paddingTop: IS_ANDROID || IS_IPAD ? insets.top : 0,
-              paddingBottom: insets.bottom,
-            },
-          ]}
-          aria-modal
-          accessibilityViewIsModal>
-          <ComposerTopBar style={topBarAnimatedStyle}>
-            <AltTextReminder />
-            <ErrorBanner />
-          </ComposerTopBar>
+    <Portal.Provider>
+      <BottomSheetPortalProvider>
+        <KeyboardAvoidingView
+          testID="composePostView"
+          behavior={IS_IOS ? 'padding' : 'height'}
+          keyboardVerticalOffset={keyboardVerticalOffset}
+          automaticOffset={IS_IPAD}
+          style={a.flex_1}>
+          <View
+            style={[
+              a.flex_1,
+              {
+                paddingTop: IS_ANDROID || IS_IPAD ? insets.top : 0,
+                paddingBottom: insets.bottom,
+              },
+            ]}
+            aria-modal
+            accessibilityViewIsModal>
+            <ComposerTopBar style={topBarAnimatedStyle}>
+              <AltTextReminder />
+              <ErrorBanner />
+            </ComposerTopBar>
 
-          <Animated.ScrollView
-            ref={scrollViewRef}
-            onScroll={scrollHandler}
-            contentContainerStyle={a.flex_grow}
-            style={a.flex_1}
-            keyboardShouldPersistTaps="always"
-            onContentSizeChange={onScrollViewContentSizeChange}
-            onLayout={onScrollViewLayout}>
-            {c.replyTo ? <ComposerReplyTo replyTo={c.replyTo} /> : undefined}
-            {c.postIds.map((postId, index) => (
-              <ComposerPost key={postId} postId={postId} index={index} />
-            ))}
-          </Animated.ScrollView>
-          <ComposerFooterArea bottomBarStyle={bottomBarAnimatedStyle} />
-        </View>
+            <Animated.ScrollView
+              ref={scrollViewRef}
+              onScroll={scrollHandler}
+              contentContainerStyle={a.flex_grow}
+              style={a.flex_1}
+              keyboardShouldPersistTaps="always"
+              onContentSizeChange={onScrollViewContentSizeChange}
+              onLayout={onScrollViewLayout}>
+              {c.replyTo ? <ComposerReplyTo replyTo={c.replyTo} /> : undefined}
+              {c.postIds.map((postId, index) => (
+                <ComposerPost key={postId} postId={postId} index={index} />
+              ))}
+            </Animated.ScrollView>
+            <ComposerFooterArea bottomBarStyle={bottomBarAnimatedStyle} />
+          </View>
 
-        <ComposerPrompts />
-      </KeyboardAvoidingView>
-    </BottomSheetPortalProvider>
+          <ComposerPrompts />
+        </KeyboardAvoidingView>
+      </BottomSheetPortalProvider>
+      <View style={[a.absolute, a.inset_0]} pointerEvents="box-none">
+        <Portal.Outlet />
+      </View>
+    </Portal.Provider>
   )
 }
 

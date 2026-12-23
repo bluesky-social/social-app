@@ -69,7 +69,17 @@ export function Autocomplete({
         data={data}
         onSelect={onSelect}
         onDismiss={onDismiss}
-        outerStyle={[a.rounded_md, a.w_full, t.atoms.shadow_lg, maxWidth]}
+        /*
+         * Above fixed overlays it may be typed into, like the web composer or
+         * dialogs.
+         */
+        outerStyle={[
+          a.rounded_md,
+          a.w_full,
+          a.z_50,
+          t.atoms.shadow_lg,
+          maxWidth,
+        ]}
         innerStyle={[
           a.overflow_hidden,
           a.rounded_md,
