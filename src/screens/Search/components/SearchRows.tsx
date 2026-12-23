@@ -8,7 +8,7 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {atoms as a, useTheme} from '#/alf'
+import {atoms as a, native, useTheme, web} from '#/alf'
 import {Clock_Stroke2_Corner0_Rounded as RecentIcon} from '#/components/icons/Clock'
 import {type Props as IconProps} from '#/components/icons/common'
 import {MagnifyingGlass_Stroke2_Corner0_Rounded as SearchIcon} from '#/components/icons/MagnifyingGlass'
@@ -19,6 +19,8 @@ import {Pressable} from '#/components/Pressable'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import {Text} from '#/components/Typography'
 import type * as bsky from '#/types/bsky'
+
+const REMOVE_HIT_SIZE = 48
 
 type SearchRowInteraction =
   | {onPress: () => void; renderOption?: never}
@@ -73,6 +75,7 @@ export function SearchRow({
         a.gap_md,
         a.pl_lg,
         renderOption && a.pr_lg,
+        onRemove && web({paddingRight: REMOVE_HIT_SIZE + a.p_xs.padding}),
         a.py_sm,
         active && t.atoms.bg_contrast_25,
       ]}>
@@ -115,7 +118,7 @@ export function SearchRow({
       style={[
         a.flex_row,
         a.align_center,
-        onRemove && a.pr_xs,
+        onRemove && native(a.pr_xs),
         !onRemove && !renderOption && a.pr_lg,
       ]}>
       {renderOption ? (
@@ -152,12 +155,28 @@ export function SearchRow({
           accessibilityLabel={removeLabel ?? l`Remove ${name}`}
           accessibilityHint={undefined}
           onPress={onRemove}
-          style={[a.align_center, a.justify_center, {width: 48, height: 48}]}>
-          <XIcon
-            aria-hidden
-            size="xs"
-            fill={t.atoms.text_contrast_medium.color}
-          />
+          style={[
+            a.align_center,
+            a.justify_center,
+            web([a.absolute, {right: a.p_xs.padding}]),
+            {width: REMOVE_HIT_SIZE, height: REMOVE_HIT_SIZE},
+          ]}>
+          {({hovered, focused, pressed}) => (
+            <View
+              style={[
+                a.align_center,
+                a.justify_center,
+                a.rounded_full,
+                {width: 32, height: 32},
+                (hovered || focused || pressed) && web(t.atoms.bg_contrast_50),
+              ]}>
+              <XIcon
+                aria-hidden
+                size="xs"
+                fill={t.atoms.text_contrast_medium.color}
+              />
+            </View>
+          )}
         </Pressable>
       )}
     </View>
