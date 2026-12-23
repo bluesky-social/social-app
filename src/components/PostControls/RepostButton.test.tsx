@@ -18,6 +18,11 @@ jest.mock('#/components/PostControls/RepostButtonMenu', () => {
     ),
   }
 })
+jest.mock('#/analytics', () => ({
+  useAnalytics: () => ({
+    features: {enabled: () => false, NativeMenusEnable: 'native_menus:enable'},
+  }),
+}))
 jest.mock('#/components/Dialog', () => {
   const {View} = require('react-native')
 

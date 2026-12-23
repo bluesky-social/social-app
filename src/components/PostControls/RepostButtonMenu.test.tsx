@@ -1,6 +1,6 @@
-import {fireEvent, render, within} from '@testing-library/react-native'
+import {fireEvent, render} from '@testing-library/react-native'
 
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {RepostButtonMenu} from './RepostButtonMenu'
 
 jest.mock('#/state/session', () => ({
@@ -10,14 +10,12 @@ jest.mock('#/state/session', () => ({
 jest.mock('#/alf', () => ({
   useTheme: () => ({palette: {positive_500: 'green'}}),
 }))
-jest.mock('#/components/Menu', () => {
+jest.mock('#/components/InlineMenu', () => {
   const {Pressable, Text, View} = require('react-native')
   const open = jest.fn()
-  const unanchoredOpen = jest.fn()
 
   return {
     __testOpen: open,
-    __testUnanchoredOpen: unanchoredOpen,
     Root: ({children}: React.PropsWithChildren) => <View>{children}</View>,
     Trigger: ({
       children,
@@ -30,13 +28,11 @@ jest.mock('#/components/Menu', () => {
       label: string
     }) =>
       children({
-        control: {open: unanchoredOpen},
+        control: {open: jest.fn()},
         props: {accessibilityLabel: label, onPress: open},
       }),
     Outer: ({children}: React.PropsWithChildren) => <View>{children}</View>,
-    Group: ({children}: React.PropsWithChildren) => (
-      <View testID="menuGroup">{children}</View>
-    ),
+    Divider: () => <View testID="menuDivider" />,
     Item: ({
       children,
       disabled,
@@ -110,17 +106,15 @@ jest.mock('@lingui/react', () => ({
   }),
 }))
 
-const mockMenuOpen = (Menu as unknown as {__testOpen: jest.Mock}).__testOpen
-const mockUnanchoredOpen = (
-  Menu as unknown as {__testUnanchoredOpen: jest.Mock}
-).__testUnanchoredOpen
+const mockMenuOpen = (InlineMenu as unknown as {__testOpen: jest.Mock})
+  .__testOpen
 
 afterEach(() => {
   jest.clearAllMocks()
 })
 
 describe('RepostButtonMenu', () => {
-  it('keeps repost and quote together in one group', () => {
+  it('keeps repost and quote together in one section', () => {
     const screen = render(
       <RepostButtonMenu
         isReposted={false}
@@ -129,10 +123,10 @@ describe('RepostButtonMenu', () => {
         embeddingDisabled={false}
       />,
     )
-    const group = within(screen.getByTestId('menuGroup'))
 
-    expect(group.getByTestId('repostDropdownRepostBtn')).toBeTruthy()
-    expect(group.getByTestId('repostDropdownQuoteBtn')).toBeTruthy()
+    expect(screen.getByTestId('repostDropdownRepostBtn')).toBeTruthy()
+    expect(screen.getByTestId('repostDropdownQuoteBtn')).toBeTruthy()
+    expect(screen.queryByTestId('menuDivider')).toBeNull()
   })
 
   it('keeps Undo repost available and disables quote when embedding is disabled', () => {
@@ -173,10 +167,9 @@ describe('RepostButtonMenu', () => {
     fireEvent(screen.getByTestId('repostBtn'), 'longPress')
 
     expect(mockMenuOpen).toHaveBeenCalledTimes(1)
-    expect(mockUnanchoredOpen).not.toHaveBeenCalled()
   })
 
-  it('keeps long press-to-quote when quote is enabled', () => {
+  it('quotes on long press when quote is enabled', () => {
     const onQuote = jest.fn()
     const screen = render(
       <RepostButtonMenu
