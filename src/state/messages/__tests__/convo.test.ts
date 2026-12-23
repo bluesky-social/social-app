@@ -294,6 +294,32 @@ describe(`#/state/messages/convo`, () => {
       expect(messageIds(convo)).toContain('m1')
       expect(convo.getItems().some(item => item.type === 'error')).toBe(false)
     })
+
+    it.each(['visible', 'unloaded'] as const)(
+      `keeps a reaction received while history is loading a %s message`,
+      async visibility => {
+        const {convo, events, service} = await createConvo({
+          holdInitialHistory: true,
+        })
+        const msg = message(10)
+        if (visibility === 'visible') {
+          events.emit({type: 'logs', logs: [log('logCreateMessage', 10, msg)]})
+        }
+
+        const confirmed = reacted(msg)
+        events.emit({
+          type: 'logs',
+          logs: [log('logAddReaction', 11, confirmed)],
+        })
+        service.release()
+        await flush()
+
+        expect(findMessage(convo, msg.id)?.reactions).toEqual(
+          confirmed.reactions,
+        )
+        expect(messageIds(convo).filter(id => id === msg.id)).toHaveLength(1)
+      },
+    )
   })
 
   describe(`sending messages`, () => {
