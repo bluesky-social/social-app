@@ -23,10 +23,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
-import {
-  useSafeAreaFrame,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context'
+import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import {scheduleOnUI} from 'react-native-worklets'
 import {BottomSheetPortalProvider} from '@bsky.app/bottom-sheet'
 
@@ -106,7 +103,6 @@ function NativeComposer() {
   })
 
   const keyboardVerticalOffset = useKeyboardVerticalOffset()
-  const frame = useSafeAreaFrame()
   const autocompleteTopRef = useRef<React.ComponentRef<typeof View>>(null)
   const autocompleteBottomRef = useRef<React.ComponentRef<typeof View>>(null)
 
@@ -167,14 +163,7 @@ function NativeComposer() {
           </KeyboardAvoidingView>
         </BottomSheetPortalProvider>
       </AutocompleteBoundsContext>
-      {/*
-       * Sift places popovers above their anchor with `bottom`, computed from
-       * the window height. The iOS sheet is shorter than the window, so match
-       * that height here (overhanging the sheet) to keep the math right.
-       */}
-      <View
-        style={[a.absolute, {top: 0, left: 0, right: 0, height: frame.height}]}
-        pointerEvents="box-none">
+      <View style={[a.absolute, a.inset_0]} pointerEvents="box-none">
         <Portal.Outlet />
       </View>
     </Portal.Provider>

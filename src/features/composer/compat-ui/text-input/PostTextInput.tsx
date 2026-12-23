@@ -6,10 +6,6 @@ import {
   useState,
 } from 'react'
 import {Pressable, type TextInput, type View} from 'react-native'
-import {
-  SafeAreaInsetsContext,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context'
 import {type TapperActiveFacet} from '@bsky.app/tapper'
 
 import {atoms as a, web} from '#/alf'
@@ -18,7 +14,7 @@ import {
   type ComposerInternalApi,
   type SubmitRequest,
 } from '#/components/Composer'
-import {IS_IOS, IS_IPAD, IS_WEB} from '#/env'
+import {IS_WEB} from '#/env'
 import {MediaPasteTarget} from './MediaPasteTarget'
 
 export type PostTextInputRef = {
@@ -113,7 +109,6 @@ export function PostTextInput({
   const apiRef = useRef<ComposerInternalApi>(null)
   const activeFacet = useRef<TapperActiveFacet | null>(null)
   const autocompleteBounds = useContext(AutocompleteBoundsContext)
-  const insets = useSafeAreaInsets()
   const [autocompleteLayout, setAutocompleteLayout] =
     useState<AutocompleteLayout>({placement: 'bottom-start'})
 
@@ -197,43 +192,35 @@ export function PostTextInput({
         isActive={isActive}
         onPhotoPasted={onPhotoPasted}
         onError={onError}>
-        {/*
-         * Sift caps a popover above the input at the window's top inset, but
-         * the iPhone sheet sits below the status bar and is measured from its
-         * own top. (iPad already gets sheet-relative insets from the shell.)
-         */}
-        <SafeAreaInsetsContext
-          value={IS_IOS && !IS_IPAD ? {...insets, top: 0} : insets}>
-          <Composer
-            ref={
-              inputRef as React.RefObject<React.ComponentRef<typeof TextInput>>
-            }
-            internalApiRef={apiRef}
-            testID="composerTextInput"
-            label={accessibilityLabel}
-            accessibilityHint={accessibilityHint}
-            placeholder={placeholder}
-            defaultValue={initialText}
-            autoFocus={autoFocus}
-            autoCapitalize="sentences"
-            contentTextStyle={[a.text_lg]}
-            contentPaddingStyle={{paddingTop: 4, paddingBottom: 4}}
-            outerStyle={[web({minHeight: forceMinHeight ? 140 : undefined})]}
-            onFocus={onFocus}
-            onBlur={clearActiveFacet}
-            onChange={onChange}
-            onActiveFacet={facet => {
-              activeFacet.current = facet
-              if (facet && facet.type !== 'url') void updateAutocompleteLayout()
-            }}
-            onFacetCommitted={facet => {
-              if (facet.type === 'url') onNewLink(facet.value)
-            }}
-            onRequestSubmit={onRequestSubmit}
-            autocompletePlacement={autocompleteLayout.placement}
-            autocompleteMaxHeight={autocompleteLayout.maxHeight}
-          />
-        </SafeAreaInsetsContext>
+        <Composer
+          ref={
+            inputRef as React.RefObject<React.ComponentRef<typeof TextInput>>
+          }
+          internalApiRef={apiRef}
+          testID="composerTextInput"
+          label={accessibilityLabel}
+          accessibilityHint={accessibilityHint}
+          placeholder={placeholder}
+          defaultValue={initialText}
+          autoFocus={autoFocus}
+          autoCapitalize="sentences"
+          contentTextStyle={[a.text_lg]}
+          contentPaddingStyle={{paddingTop: 4, paddingBottom: 4}}
+          outerStyle={[web({minHeight: forceMinHeight ? 140 : undefined})]}
+          onFocus={onFocus}
+          onBlur={clearActiveFacet}
+          onChange={onChange}
+          onActiveFacet={facet => {
+            activeFacet.current = facet
+            if (facet && facet.type !== 'url') void updateAutocompleteLayout()
+          }}
+          onFacetCommitted={facet => {
+            if (facet.type === 'url') onNewLink(facet.value)
+          }}
+          onRequestSubmit={onRequestSubmit}
+          autocompletePlacement={autocompleteLayout.placement}
+          autocompleteMaxHeight={autocompleteLayout.maxHeight}
+        />
       </MediaPasteTarget>
     </Pressable>
   )
