@@ -66,22 +66,22 @@ const stripSentryDebug = ({types}) => ({
   },
 })
 
-const workletsPluginOptions = {
-  bundleMode: true,
-  strictGlobal: true, // optional, but recommended
-}
-
 /**
  * @param {import("@babel/core").ConfigAPI} api
  * @returns {import("@babel/core").InputOptions}
  */
 module.exports = function (api) {
+  const isWeb = api.caller(caller => caller?.platform === 'web')
+
   return {
     presets: [
       [
         'babel-preset-expo',
         {
           lazyImports: true,
+          // The preset adds the worklets plugin by default, but we add it below
+          worklets: false,
+          reanimated: false,
           native: {
             // Disable ESM -> CJS compilation because Metro takes care of it.
             // However, we need it in Jest tests since those run without Metro.
@@ -120,7 +120,19 @@ module.exports = function (api) {
         : []),
 
       stripSymbolLocs,
-      ['react-native-worklets/plugin', workletsPluginOptions], // NOTE: this plugin MUST be last
+      // NOTE: this plugin MUST be last
+      [
+        'react-native-worklets/plugin',
+        {
+          /*
+           * Bundle mode puts each worklet in a `metro:inline` module. Jest
+           * can't resolve those, and Expo's web tree shaking crashes on them.
+           */
+          bundleMode: !api.env('test') && !isWeb,
+          omitNativeOnlyData: isWeb,
+          strictGlobal: true, // optional, but recommended
+        },
+      ],
     ],
   }
 }

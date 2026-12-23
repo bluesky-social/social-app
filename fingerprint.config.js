@@ -7,14 +7,7 @@ const config = {
    * behaviour so any change to native sources changes the fingerprint.
    */
   preset: 'strict',
-  /*
-   * The worklets Babel plugin writes generated JS into this directory whenever
-   * Metro bundles, which would otherwise change the fingerprint of any checkout
-   * that has run Metro and make EAS build cache lookups miss. Only `*.js` is
-   * ignored so the shipped `dummy.md` keeps clean-install hashes unchanged.
-   */
   ignorePaths: [
-    '**/node_modules/react-native-worklets/.worklets/*.js',
     /*
      * app.config.js loads the share platform catalog, which would make every
      * catalog edit look native. The only native parts, its iOS schemes and
