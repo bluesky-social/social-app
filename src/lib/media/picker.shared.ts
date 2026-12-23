@@ -32,13 +32,21 @@ export async function safeLaunchImageLibrary(
   try {
     return await launchImageLibraryAsync(options)
   } catch (e) {
-    logger.error(redactError(e), {
-      message: 'Failed to load media from picker',
-      code:
-        e instanceof Error && 'code' in e && typeof e.code === 'string'
-          ? e.code
-          : undefined,
-    })
+    const code =
+      e instanceof Error && 'code' in e && typeof e.code === 'string'
+        ? e.code
+        : undefined
+    const error = redactError(e)
+    /*
+     * Some iOS picker exceptions have an empty description (e.g.
+     * FailedCreatingUIImage), and the JS error has no stack frames, so Sentry
+     * would show a bare "Error". Fall back to the code so they stay
+     * identifiable and group by cause.
+     */
+    if (code && error instanceof Error && !error.message) {
+      error.message = code
+    }
+    logger.error(error, {message: 'Failed to load media from picker', code})
     Toast.show(
       t`Couldn’t load the selected file. Try again or choose a different one.`,
       {type: 'error'},
