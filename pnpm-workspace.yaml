@@ -12,6 +12,9 @@ packageExtensions:
         optional: true
 trustPolicy: 'no-downgrade' # default: off
 trustPolicyIgnoreAfter: 10080 # 7 days, default: undefined
+trustPolicyExclude:
+  # Published by hand, unlike 3.x. Drop after 2026-12-24, when it's 7 days old
+  - '@react-native-async-storage/async-storage@2.2.1'
 pmOnFail: download # run the pnpm version pinned in devEngines; package.json keeps onFail: warn because npm/npx read it too
 overrides:
   '@react-native/babel-preset': '0.89.1'
@@ -46,10 +49,12 @@ patchedDependencies:
   expo@59.0.7: patches/expo@59.0.7.patch
   'metro-runtime@0.88.2': patches/metro-runtime@0.88.2.patch
   'metro@0.88.2': patches/metro@0.88.2.patch
+  react-native-mmkv@3.3.3: patches/react-native-mmkv@3.3.3.patch
   react-native-nano-icons@1.1.0: patches/react-native-nano-icons@1.1.0.patch
   react-native-pager-view@9.0.11: patches/react-native-pager-view@9.0.11.patch
   react-native-screens@4.31.0: patches/react-native-screens@4.31.0.patch
   'react-native-svg@15.16.2': patches/react-native-svg@15.16.2.patch
+  react-native-webview@13.17.0: patches/react-native-webview@13.17.0.patch
   react-native@0.89.1: patches/react-native@0.89.1.patch
 minimumReleaseAgeExclude:
   - '@atproto/*'

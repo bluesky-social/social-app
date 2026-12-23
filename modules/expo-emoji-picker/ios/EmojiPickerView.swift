@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import MCEmojiPicker
+import React
 
 class EmojiPickerView: ExpoView, MCEmojiPickerDelegate {
   let onEmojiSelected = EventDispatcher()

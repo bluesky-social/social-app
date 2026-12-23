@@ -74,12 +74,8 @@ module.exports = function (_config) {
       userInterfaceStyle: 'automatic',
       primaryColor: '#006AFF',
       ios: {
-        /*
-         * SDK 59 prebuilds iOS with Swift Package Manager by default. Several
-         * of our native deps (e.g. react-native-mmkv, react-native-webview)
-         * can't be built with it yet - see APP-4320.
-         */
-        useCocoaPods: true,
+        // From @expo/config-plugins 59.0.2, SwiftPM is opt-in for existing projects
+        useCocoaPods: false,
         supportsTablet: true,
         bundleIdentifier: 'xyz.blueskyweb.app',
         appleTeamId: process.env.EXPO_APPLE_TEAM_ID,
@@ -418,16 +414,7 @@ module.exports = function (_config) {
           {
             ios: {
               deploymentTarget: '16.4',
-              buildReactNativeFromSource: true,
-              ccacheEnabled: IS_DEV,
               cxxLanguageStandard: 'c++23',
-              extraPods: [
-                {
-                  name: 'MCEmojiPicker',
-                  git: 'https://github.com/bluesky-social/MCEmojiPicker.git',
-                  branch: 'main',
-                },
-              ],
             },
             android: {
               compileSdkVersion: 37,
