@@ -3,7 +3,7 @@ import {afterEach, describe, expect, it, jest} from '@jest/globals'
 
 import {Convo} from '#/state/messages/convo/agent'
 import {HISTORY_PAGE_SIZE} from '#/state/messages/convo/const'
-import {ConvoStatus} from '#/state/messages/convo/types'
+import {ConvoItemError, ConvoStatus} from '#/state/messages/convo/types'
 import {type MessagesEventBus} from '#/state/messages/events/agent'
 import {type MessagesEventBusEvent} from '#/state/messages/events/types'
 import {chat} from '#/lexicons'
@@ -109,6 +109,7 @@ function createFakeChatService({latest}: {latest: number}) {
     latest,
     historyHeld: false,
     newestHeld: false,
+    historyError: undefined as Error | undefined,
     sendMessageError: undefined as Error | undefined,
     sendResponse: undefined as
       Promise<chat.bsky.convo.defs.MessageView> | undefined,
@@ -127,6 +128,7 @@ function createFakeChatService({latest}: {latest: number}) {
         return {members: convoView.members}
       }
       if (method === chat.bsky.convo.getMessages) {
+        if (state.historyError) throw state.historyError
         const newest = params.cursor ? Number(params.cursor) - 1 : state.latest
         const oldest = Math.max(1, newest - params.limit! + 1)
         const messages = []
@@ -253,6 +255,25 @@ describe(`#/state/messages/convo`, () => {
     it.todo(`fetches additional chat history`)
     it.todo(`handles history fetch failure`)
     it.todo(`does not insert deleted messages`)
+
+    it(`fetches the failed page when the history retry is pressed`, async () => {
+      const {convo, service} = await createConvo({
+        latest: HISTORY_PAGE_SIZE + 1,
+      })
+      service.state.historyError = new TypeError('Network request failed')
+      await convo.fetchMessageHistory()
+
+      const error = convo.getItems().find(item => item.type === 'error')
+      expect(error?.code).toBe(ConvoItemError.HistoryFailed)
+      const requests = service.getMessagesCalls().length
+      service.state.historyError = undefined
+      error?.retry?.()
+      await flush()
+
+      expect(service.getMessagesCalls()).toHaveLength(requests + 1)
+      expect(messageIds(convo)).toContain('m1')
+      expect(convo.getItems().some(item => item.type === 'error')).toBe(false)
+    })
   })
 
   describe(`sending messages`, () => {

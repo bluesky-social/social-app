@@ -616,8 +616,9 @@ export class Convo {
     }
 
     if (this.fetchMessageHistoryError) {
-      this.fetchMessageHistoryError.retry()
+      const {retry} = this.fetchMessageHistoryError
       this.fetchMessageHistoryError = undefined
+      retry()
       this.commit()
     }
 
