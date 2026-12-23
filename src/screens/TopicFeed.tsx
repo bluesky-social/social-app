@@ -29,10 +29,7 @@ import {
   type ComposerPromptMediaOptions,
 } from '#/components/ComposerPromptMediaActions'
 import * as Dialog from '#/components/Dialog'
-import {
-  ArrowCornerDownRight_Stroke2_Corner3_Rounded as ArrowCornerIcon,
-  ArrowShareRight_Stroke2_Corner2_Rounded as ShareArrowIcon,
-} from '#/components/icons/Arrow'
+import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareArrowIcon} from '#/components/icons/Arrow'
 import {EditBig_Stroke2_Corner2_Rounded as EditIcon} from '#/components/icons/EditBig'
 import {TinyChevronBottom_Stroke2_Corner0_Rounded as SortChevronIcon} from '#/components/icons/TinyChevronBottom'
 import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
@@ -94,6 +91,10 @@ function TopicFeed({
   const totalCount = topicInfo?.postCount
   const recentCount = topicInfo?.postCountWindow
   const composeLabel = l`Post about ${topic}`
+  const aboutTitle = trending ? l`Trending topic feed` : l`Topic feed`
+  const aboutDescription = trending
+    ? l`${topic} is trending, which means lots of people are posting about it right now. This feed brings those posts together, and anything you post here is added to the topic. Trending topics change throughout the day.`
+    : l`This feed brings together posts about ${topic}, so you can keep up without following everyone in the conversation. Anything you post here is added to the topic and shows its name.`
   const topLabel = l`Top`
   const latestLabel = l`Latest`
   const sortLabel = sort === 'top' ? topLabel : latestLabel
@@ -274,46 +275,24 @@ function TopicFeed({
         control={aboutControl}
         nativeOptions={{preventExpansion: true}}>
         <Dialog.Handle />
-        <Dialog.ScrollableInner
-          label={l`About ${topic}`}
-          style={web({maxWidth: 400})}>
+        <Dialog.ScrollableInner label={aboutTitle} style={web({maxWidth: 400})}>
           <View style={a.gap_xl}>
-            <H2
-              accessibilityRole="header"
-              style={[
-                a.text_2xl,
-                a.font_semi_bold,
-                a.leading_snug,
-                web(a.pr_4xl),
-              ]}>
-              {topic}
-            </H2>
-            <AboutTopicRow
-              icon={
-                <ArrowCornerIcon
-                  aria-hidden
-                  width={18}
-                  fill={t.atoms.text.color}
-                />
-              }
-              iconBackground={t.atoms.bg_contrast_50.backgroundColor}
-              title={l`This is a topic feed`}
-              description={l`Topics bring together posts about the same subject, so you can follow a conversation without following everyone in it. When you post here, your post is added to this topic.`}
-            />
-            {trending && (
-              <AboutTopicRow
-                icon={
-                  <TrendingIcon
-                    aria-hidden
-                    width={18}
-                    fill={t.palette.primary_500}
-                  />
-                }
-                iconBackground={t.palette.primary_50}
-                title={l`It’s trending`}
-                description={l`Lots of people are posting about this topic right now. Trending topics change throughout the day as conversations pick up and slow down.`}
-              />
-            )}
+            <View style={a.gap_sm}>
+              <H2
+                accessibilityRole="header"
+                style={[
+                  a.text_2xl,
+                  a.font_semi_bold,
+                  a.leading_tight,
+                  web(a.pr_4xl),
+                ]}>
+                {aboutTitle}
+              </H2>
+              <Text
+                style={[a.text_md, a.leading_snug, t.atoms.text_contrast_high]}>
+                {aboutDescription}
+              </Text>
+            </View>
             <Button
               label={l`Got it`}
               size="large"
@@ -326,40 +305,5 @@ function TopicFeed({
         </Dialog.ScrollableInner>
       </Dialog.Outer>
     </Layout.Screen>
-  )
-}
-
-function AboutTopicRow({
-  icon,
-  iconBackground,
-  title,
-  description,
-}: {
-  icon: React.ReactNode
-  iconBackground: string
-  title: string
-  description: string
-}) {
-  const t = useTheme()
-  return (
-    <View style={[a.flex_row, a.gap_md]}>
-      <View
-        style={[
-          a.align_center,
-          a.justify_center,
-          a.rounded_full,
-          {width: 36, height: 36, backgroundColor: iconBackground},
-        ]}>
-        {icon}
-      </View>
-      <View style={[a.flex_1, a.gap_2xs]}>
-        <Text style={[a.text_md, a.font_semi_bold, a.leading_snug]}>
-          {title}
-        </Text>
-        <Text style={[a.text_sm, a.leading_snug, t.atoms.text_contrast_medium]}>
-          {description}
-        </Text>
-      </View>
-    </View>
   )
 }
