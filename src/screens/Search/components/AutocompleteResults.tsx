@@ -1,5 +1,6 @@
 import {memo} from 'react'
 import {View} from 'react-native'
+import {useKeyboardState} from 'react-native-keyboard-controller'
 import {useLingui} from '@lingui/react/macro'
 
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
@@ -15,6 +16,7 @@ import {MagnifyingGlass_Stroke2_Corner0_Rounded as SearchIcon} from '#/component
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
 import {useAnalytics} from '#/analytics'
+import {IS_ANDROID} from '#/env'
 import type * as bsky from '#/types/bsky'
 
 let AutocompleteResults = ({
@@ -40,12 +42,18 @@ let AutocompleteResults = ({
   const topics = useTopicAutocomplete(searchText)
   const profilesLoading = (isFetching && !items.length) || !moderationOpts
   const label = l`Search for “${searchText}”`
+  const keyboardHeight = useKeyboardState(state =>
+    state.isVisible ? state.height : 0,
+  )
 
   return (
     <Layout.Content
       automaticallyAdjustKeyboardInsets
+      contentContainerStyle={
+        IS_ANDROID ? {paddingBottom: keyboardHeight} : undefined
+      }
       keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag">
+      keyboardDismissMode={IS_ANDROID ? 'none' : 'on-drag'}>
       {profilesLoading && topics.length === 0 ? (
         <View style={[a.py_xl, a.align_center]}>
           <Loader size="xl" />

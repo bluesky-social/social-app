@@ -1,6 +1,7 @@
 import {View} from 'react-native'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
+import {createLimit} from '#/lib/async/limit'
 import {topicKey} from '#/lib/strings/topics'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
 import {useProfilesQuery} from '#/state/queries/profile'
@@ -25,6 +26,7 @@ import {type RecentSearch} from '#/storage'
 import type * as bsky from '#/types/bsky'
 
 const RECENT_TOPIC_SEARCH_LIMIT = 6
+const scheduleRecentTopicLookup = createLimit(4)
 
 export function SearchHistory({
   entries,
@@ -182,6 +184,7 @@ function RecentTopicRow({
 }) {
   const {data} = useSearchTopicsQuery(value, true, {
     limit: RECENT_TOPIC_SEARCH_LIMIT,
+    schedule: scheduleRecentTopicLookup,
   })
   const key = topicKey(value)
   const topic = data?.find(item => topicKey(item.value) === key)
@@ -189,7 +192,7 @@ function RecentTopicRow({
   const {data: widerResults} = useSearchTopicsQuery(
     value,
     !topic && data?.length === RECENT_TOPIC_SEARCH_LIMIT,
-    {limit: 100},
+    {limit: 100, schedule: scheduleRecentTopicLookup},
   )
   const counts =
     topic ?? widerResults?.find(item => topicKey(item.value) === key)
