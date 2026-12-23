@@ -38,6 +38,7 @@ allowBuilds:
 patchedDependencies:
   '@expo/cli@59.0.6': patches/@expo__cli@59.0.6.patch
   '@formatjs/bigdecimal@0.2.5': patches/@formatjs__bigdecimal@0.2.5.patch
+  '@react-native/gradle-plugin@0.89.1': patches/@react-native__gradle-plugin@0.89.1.patch
   '@react-native/normalize-colors@0.89.1': patches/@react-native__normalize-colors@0.89.1.patch
   '@sentry/expo-upload-sourcemaps@8.39.0': patches/@sentry__expo-upload-sourcemaps@8.39.0.patch
   expo-location@59.0.4: patches/expo-location@59.0.4.patch

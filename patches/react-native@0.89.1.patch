@@ -1,3 +1,71 @@
+diff --git a/Libraries/ReactNative/BridgelessUIManager.js b/Libraries/ReactNative/BridgelessUIManager.js
+index 2e9811e2cb35bd51287f2021ca17e949e84274fc..bef9ed743f88626e10bcc62031ea6981dcf79e6c 100644
+--- a/Libraries/ReactNative/BridgelessUIManager.js
++++ b/Libraries/ReactNative/BridgelessUIManager.js
+@@ -64,6 +64,11 @@ const getUIManagerConstants: ?() => {
+   [viewManagerName: string]: ViewManagerConfig,
+ } = global.RN$LegacyInterop_UIManager_getConstants;
+ 
++const getConstantsForViewManager: ?(
++  viewManagerName: string,
++) => ?ViewManagerConfig =
++  global.RN$LegacyInterop_UIManager_getConstantsForViewManager;
++
+ const getUIManagerConstantsCached = (function () {
+   let wasCalledOnce = false;
+   let result: {[viewManagerName: string]: ViewManagerConfig} = {};
+@@ -71,16 +76,23 @@ const getUIManagerConstantsCached = (function () {
+     if (!wasCalledOnce) {
+       result = nullthrows(getUIManagerConstants)();
+       wasCalledOnce = true;
++      // Android sends only the names of the eager view managers. Build each
++      // view config on first use. The config is the same.
++      const eagerViewManagerNames = result.EagerViewManagerNames;
++      if (Array.isArray(eagerViewManagerNames)) {
++        delete result.EagerViewManagerNames;
++        const constants = result;
++        eagerViewManagerNames.forEach((viewManagerName: string) => {
++          defineLazyObjectProperty(constants, viewManagerName, {
++            get: () => nullthrows(getConstantsForViewManager)(viewManagerName),
++          });
++        });
++      }
+     }
+     return result;
+   };
+ })();
+ 
+-const getConstantsForViewManager: ?(
+-  viewManagerName: string,
+-) => ?ViewManagerConfig =
+-  global.RN$LegacyInterop_UIManager_getConstantsForViewManager;
+-
+ const getDefaultEventTypes: ?() => ViewManagerConfig =
+   global.RN$LegacyInterop_UIManager_getDefaultEventTypes;
+ 
+@@ -453,8 +465,20 @@ const UIManagerJS: UIManagerJSInterface & {[string]: ViewManagerConfig} = {
+ };
+ 
+ if (getUIManagerConstants) {
+-  Object.keys(getUIManagerConstantsCached()).forEach(viewConfigName => {
+-    UIManagerJS[viewConfigName] = getUIManagerConstantsCached()[viewConfigName];
++  const constants = getUIManagerConstantsCached();
++  Object.keys(constants).forEach(viewConfigName => {
++    const descriptor = Object.getOwnPropertyDescriptor(
++      constants,
++      viewConfigName,
++    );
++    if (descriptor != null && descriptor.get != null) {
++      // Do not build a lazy view config here.
++      defineLazyObjectProperty(UIManagerJS, viewConfigName, {
++        get: () => constants[viewConfigName],
++      });
++    } else {
++      UIManagerJS[viewConfigName] = constants[viewConfigName];
++    }
+   });
+ 
+   if (UIManagerJS.getConstants().ViewManagerNames) {
 diff --git a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm
 index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90180691f1 100644
 --- a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm
@@ -439,6 +507,444 @@ index 472885ca0c39a6642bdb1e01d8aace0f68ddc515..8c20d8585c44d61957ce152a274c7646
    }
  
    return image;
+diff --git a/ReactAndroid/src/main/java/com/facebook/react/runtime/CoreReactPackage.kt b/ReactAndroid/src/main/java/com/facebook/react/runtime/CoreReactPackage.kt
+index de6735cdbfbcf9acd02455655bc61e41670f0724..6538461334b637116bdbcc9b4608837198c2286b 100644
+--- a/ReactAndroid/src/main/java/com/facebook/react/runtime/CoreReactPackage.kt
++++ b/ReactAndroid/src/main/java/com/facebook/react/runtime/CoreReactPackage.kt
+@@ -7,13 +7,22 @@
+ 
+ package com.facebook.react.runtime
+ 
++import com.facebook.fbreact.specs.NativeDevMenuSpec
++import com.facebook.fbreact.specs.NativeDevSettingsSpec
++import com.facebook.fbreact.specs.NativeDeviceEventManagerSpec
++import com.facebook.fbreact.specs.NativeDeviceInfoSpec
++import com.facebook.fbreact.specs.NativeExceptionsManagerSpec
++import com.facebook.fbreact.specs.NativeHeadlessJsTaskSupportSpec
++import com.facebook.fbreact.specs.NativeLogBoxSpec
++import com.facebook.fbreact.specs.NativePlatformConstantsAndroidSpec
++import com.facebook.fbreact.specs.NativeSourceCodeSpec
+ import com.facebook.react.BaseReactPackage
+ import com.facebook.react.bridge.NativeModule
+ import com.facebook.react.bridge.ReactApplicationContext
+ import com.facebook.react.common.ClassFinder
++import com.facebook.react.common.annotations.VisibleForTesting
+ import com.facebook.react.devsupport.LogBoxModule
+ import com.facebook.react.devsupport.interfaces.DevSupportManager
+-import com.facebook.react.module.annotations.ReactModule
+ import com.facebook.react.module.annotations.ReactModuleList
+ import com.facebook.react.module.model.ReactModuleInfo
+ import com.facebook.react.module.model.ReactModuleInfoProvider
+@@ -26,7 +35,6 @@ import com.facebook.react.modules.debug.DevSettingsModule
+ import com.facebook.react.modules.debug.SourceCodeModule
+ import com.facebook.react.modules.deviceinfo.DeviceInfoModule
+ import com.facebook.react.modules.systeminfo.AndroidInfoModule
+-import java.util.HashMap
+ 
+ @ReactModuleList(
+     nativeModules =
+@@ -87,35 +95,61 @@ internal class CoreReactPackage(
+     }
+   }
+ 
+-  private fun fallbackForMissingClass(): ReactModuleInfoProvider {
+-    // In OSS case, the annotation processor does not run. We fall back on creating this byhand
+-    val moduleList: Array<Class<out NativeModule>> =
+-        arrayOf<Class<out NativeModule>>(
+-            AndroidInfoModule::class.java,
+-            DeviceInfoModule::class.java,
+-            SourceCodeModule::class.java,
+-            DevMenuModule::class.java,
+-            DevSettingsModule::class.java,
+-            DeviceEventManagerModule::class.java,
+-            LogBoxModule::class.java,
+-            ExceptionsManagerModule::class.java,
+-            HeadlessJsTaskSupportModule::class.java,
+-        )
+-    val reactModuleInfoMap: MutableMap<String, ReactModuleInfo> = HashMap()
+-    for (moduleClass in moduleList) {
+-      val reactModule = moduleClass.getAnnotation(ReactModule::class.java)
+-      if (reactModule != null) {
+-        reactModuleInfoMap[reactModule.name] =
+-            ReactModuleInfo(
+-                reactModule.name,
+-                moduleClass.name,
+-                reactModule.canOverrideExistingModule,
+-                reactModule.needsEagerInit,
+-                reactModule.isCxxModule,
+-                ReactModuleInfo.classIsTurboModule(moduleClass),
++  @VisibleForTesting
++  internal fun fallbackForMissingClass(): ReactModuleInfoProvider {
++    // In the OSS case, the annotation processor does not run. The module infos are written by hand
++    // so that startup does not load each module class and read its annotation by reflection.
++    // ReactModuleInfoProviderTest checks them against the @ReactModule annotations.
++    val reactModuleInfoMap =
++        listOf(
++                turboModuleInfo(
++                    NativePlatformConstantsAndroidSpec.NAME,
++                    "com.facebook.react.modules.systeminfo.AndroidInfoModule",
++                ),
++                turboModuleInfo(
++                    NativeDeviceInfoSpec.NAME,
++                    "com.facebook.react.modules.deviceinfo.DeviceInfoModule",
++                ),
++                turboModuleInfo(
++                    NativeSourceCodeSpec.NAME,
++                    "com.facebook.react.modules.debug.SourceCodeModule",
++                ),
++                turboModuleInfo(
++                    NativeDevMenuSpec.NAME,
++                    "com.facebook.react.modules.debug.DevMenuModule",
++                ),
++                turboModuleInfo(
++                    NativeDevSettingsSpec.NAME,
++                    "com.facebook.react.modules.debug.DevSettingsModule",
++                ),
++                turboModuleInfo(
++                    NativeDeviceEventManagerSpec.NAME,
++                    "com.facebook.react.modules.core.DeviceEventManagerModule",
++                ),
++                turboModuleInfo(
++                    NativeLogBoxSpec.NAME,
++                    "com.facebook.react.devsupport.LogBoxModule",
++                ),
++                turboModuleInfo(
++                    NativeExceptionsManagerSpec.NAME,
++                    "com.facebook.react.modules.core.ExceptionsManagerModule",
++                ),
++                turboModuleInfo(
++                    NativeHeadlessJsTaskSupportSpec.NAME,
++                    "com.facebook.react.modules.core.HeadlessJsTaskSupportModule",
++                ),
+             )
+-      }
+-    }
++            .associateBy { it.name }
+     return ReactModuleInfoProvider { reactModuleInfoMap }
+   }
++
++  private fun turboModuleInfo(name: String, className: String): ReactModuleInfo =
++      ReactModuleInfo(
++          name = name,
++          className = className,
++          canOverrideExistingModule = false,
++          needsEagerInit = false,
++          isCxxModule = false,
++          isTurboModule = true,
++      )
+ }
+diff --git a/ReactAndroid/src/main/java/com/facebook/react/runtime/ReactInstance.kt b/ReactAndroid/src/main/java/com/facebook/react/runtime/ReactInstance.kt
+index de3416e75f46c169fdc28dcb5f7e3c7483d447a3..d436889dbc09b0090f7e6f878d31eb9dad77fa4f 100644
+--- a/ReactAndroid/src/main/java/com/facebook/react/runtime/ReactInstance.kt
++++ b/ReactAndroid/src/main/java/com/facebook/react/runtime/ReactInstance.kt
+@@ -223,12 +223,6 @@ internal class ReactInstance(
+       UIConstantsProviderBinding.install(
+           // Use unbuffered RuntimeExecutor to install binding
+           unbufferedRuntimeExecutor,
+-          // Here we are construncting the return value for UManager.getConstants call.
+-          // The old architectre relied on the constatnts struct to contain:
+-          // 1. Eagerly loaded view configs for all native components.
+-          // 2. genericBubblingEventTypes.
+-          // 3. genericDirectEventTypes.
+-          // We want to match this beahavior.
+           { Arguments.makeNativeMap(UIManagerModuleConstantsHelper.defaultExportableEventTypes) },
+           ConstantsForViewManagerProvider { viewManagerName: String ->
+             val viewManager =
+@@ -236,10 +230,16 @@ internal class ReactInstance(
+                     ?: return@ConstantsForViewManagerProvider null
+             getConstantsForViewManager(viewManager, customDirectEvents)
+           },
++          // Here we are constructing the return value for UIManager.getConstants call.
++          // The old architecture relied on the constants struct to contain:
++          // 1. Eagerly loaded view configs for all native components.
++          // 2. genericBubblingEventTypes.
++          // 3. genericDirectEventTypes.
++          // We want to match this behavior. To keep startup fast, only the names of the eager
++          // view managers are sent. JS builds each of their view configs on first use, with
++          // getConstantsForViewManager, which returns the same config.
+           {
+-            val viewManagers: List<ViewManager<*, *>> =
+-                ArrayList(viewManagerResolver.eagerViewManagerMap.values)
+-            val constants = createConstants(viewManagers, customDirectEvents)
++            val constants = createConstants(viewManagerResolver.eagerViewManagerMap.keys)
+ 
+             val lazyViewManagers = viewManagerResolver.lazyViewManagerNames
+             if (!lazyViewManagers.isEmpty()) {
+@@ -585,18 +585,15 @@ internal class ReactInstance(
+     }
+ 
+     private fun createConstants(
+-        viewManagers: List<ViewManager<in Nothing, in Nothing>>,
+-        customDirectEvents: MutableMap<String, Any>?,
++        eagerViewManagerNames: Collection<String>
+     ): MutableMap<String, Any> {
+       ReactMarker.logMarker(ReactMarkerConstants.CREATE_UI_MANAGER_MODULE_CONSTANTS_START)
+       SystraceMessage.beginSection(Systrace.TRACE_TAG_REACT, "CreateUIManagerConstants")
+-          .arg("Lazy", false)
++          .arg("Lazy", true)
+           .flush()
+       try {
+-        return UIManagerModuleConstantsHelper.createConstants(
+-            viewManagers,
+-            null,
+-            customDirectEvents,
++        return UIManagerModuleConstantsHelper.createConstantsWithEagerViewManagerNames(
++            eagerViewManagerNames
+         )
+       } finally {
+         Systrace.endSection(Systrace.TRACE_TAG_REACT)
+diff --git a/ReactAndroid/src/main/java/com/facebook/react/shell/MainReactPackage.kt b/ReactAndroid/src/main/java/com/facebook/react/shell/MainReactPackage.kt
+index 14b053b4196f00969e33a725710eb6647434f3f9..ecd50c2ed2e7d89690011b624416202a8265987b 100644
+--- a/ReactAndroid/src/main/java/com/facebook/react/shell/MainReactPackage.kt
++++ b/ReactAndroid/src/main/java/com/facebook/react/shell/MainReactPackage.kt
+@@ -8,6 +8,28 @@
+ package com.facebook.react.shell
+ 
+ import android.annotation.SuppressLint
++import com.facebook.fbreact.specs.NativeAccessibilityInfoSpec
++import com.facebook.fbreact.specs.NativeAnimatedModuleSpec
++import com.facebook.fbreact.specs.NativeAppStateSpec
++import com.facebook.fbreact.specs.NativeAppearanceSpec
++import com.facebook.fbreact.specs.NativeBlobModuleSpec
++import com.facebook.fbreact.specs.NativeClipboardSpec
++import com.facebook.fbreact.specs.NativeDevLoadingViewSpec
++import com.facebook.fbreact.specs.NativeDialogManagerAndroidSpec
++import com.facebook.fbreact.specs.NativeFileReaderModuleSpec
++import com.facebook.fbreact.specs.NativeI18nManagerSpec
++import com.facebook.fbreact.specs.NativeImageLoaderAndroidSpec
++import com.facebook.fbreact.specs.NativeImageStoreAndroidSpec
++import com.facebook.fbreact.specs.NativeIntentAndroidSpec
++import com.facebook.fbreact.specs.NativeNetworkingAndroidSpec
++import com.facebook.fbreact.specs.NativePermissionsAndroidSpec
++import com.facebook.fbreact.specs.NativeReactDevToolsRuntimeSettingsModuleSpec
++import com.facebook.fbreact.specs.NativeReactDevToolsSettingsManagerSpec
++import com.facebook.fbreact.specs.NativeShareModuleSpec
++import com.facebook.fbreact.specs.NativeSoundManagerSpec
++import com.facebook.fbreact.specs.NativeStatusBarManagerAndroidSpec
++import com.facebook.fbreact.specs.NativeToastAndroidSpec
++import com.facebook.fbreact.specs.NativeVibrationSpec
+ import com.facebook.react.BaseReactPackage
+ import com.facebook.react.ViewManagerOnDemandReactPackage
+ import com.facebook.react.animated.NativeAnimatedModule
+@@ -16,11 +38,10 @@ import com.facebook.react.bridge.NativeModule
+ import com.facebook.react.bridge.ReactApplicationContext
+ import com.facebook.react.common.ClassFinder
+ import com.facebook.react.common.annotations.UnstableReactNativeAPI
++import com.facebook.react.common.annotations.VisibleForTesting
+ import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags
+-import com.facebook.react.module.annotations.ReactModule
+ import com.facebook.react.module.annotations.ReactModuleList
+ import com.facebook.react.module.model.ReactModuleInfo
+-import com.facebook.react.module.model.ReactModuleInfo.Companion.classIsTurboModule
+ import com.facebook.react.module.model.ReactModuleInfoProvider
+ import com.facebook.react.modules.accessibilityinfo.AccessibilityInfoModule
+ import com.facebook.react.modules.appearance.AppearanceModule
+@@ -250,55 +271,128 @@ constructor(private val config: MainPackageConfig? = null) :
+     }
+   }
+ 
+-  private fun fallbackForMissingClass(): ReactModuleInfoProvider {
+-    // In the OSS case, the annotation processor does not run.
+-    // We fall back to creating this by hand
+-    val moduleList: Array<Class<*>> =
+-        arrayOf(
+-                AccessibilityInfoModule::class.java,
+-                AppearanceModule::class.java,
+-                AppStateModule::class.java,
+-                BlobModule::class.java,
+-                DevLoadingModule::class.java,
+-                FileReaderModule::class.java,
+-                ClipboardModule::class.java,
+-                DialogModule::class.java,
+-                FrescoModule::class.java,
+-                I18nManagerModule::class.java,
+-                ImageLoaderModule::class.java,
+-                ImageStoreManager::class.java,
+-                IntentModule::class.java,
++  @VisibleForTesting
++  internal fun fallbackForMissingClass(): ReactModuleInfoProvider {
++    // In the OSS case, the annotation processor does not run. The module infos are written by hand
++    // so that startup does not load each module class and read its annotation by reflection.
++    // ReactModuleInfoProviderTest checks them against the @ReactModule annotations.
++    val moduleMap =
++        listOfNotNull(
++                turboModuleInfo(
++                    NativeAccessibilityInfoSpec.NAME,
++                    "com.facebook.react.modules.accessibilityinfo.AccessibilityInfoModule",
++                ),
++                turboModuleInfo(
++                    NativeAppearanceSpec.NAME,
++                    "com.facebook.react.modules.appearance.AppearanceModule",
++                ),
++                turboModuleInfo(
++                    NativeAppStateSpec.NAME,
++                    "com.facebook.react.modules.appstate.AppStateModule",
++                ),
++                turboModuleInfo(
++                    NativeBlobModuleSpec.NAME,
++                    "com.facebook.react.modules.blob.BlobModule",
++                ),
++                turboModuleInfo(
++                    NativeDevLoadingViewSpec.NAME,
++                    "com.facebook.react.modules.devloading.DevLoadingModule",
++                ),
++                turboModuleInfo(
++                    NativeFileReaderModuleSpec.NAME,
++                    "com.facebook.react.modules.blob.FileReaderModule",
++                ),
++                turboModuleInfo(
++                    NativeClipboardSpec.NAME,
++                    "com.facebook.react.modules.clipboard.ClipboardModule",
++                ),
++                turboModuleInfo(
++                    NativeDialogManagerAndroidSpec.NAME,
++                    "com.facebook.react.modules.dialog.DialogModule",
++                ),
++                turboModuleInfo(
++                    FrescoModule.NAME,
++                    "com.facebook.react.modules.fresco.FrescoModule",
++                    needsEagerInit = true,
++                ),
++                turboModuleInfo(
++                    NativeI18nManagerSpec.NAME,
++                    "com.facebook.react.modules.i18nmanager.I18nManagerModule",
++                ),
++                turboModuleInfo(
++                    NativeImageLoaderAndroidSpec.NAME,
++                    "com.facebook.react.modules.image.ImageLoaderModule",
++                ),
++                turboModuleInfo(
++                    NativeImageStoreAndroidSpec.NAME,
++                    "com.facebook.react.modules.camera.ImageStoreManager",
++                ),
++                turboModuleInfo(
++                    NativeIntentAndroidSpec.NAME,
++                    "com.facebook.react.modules.intent.IntentModule",
++                ),
+                 if (ReactNativeFeatureFlags.cxxNativeAnimatedEnabled()) null
+-                else NativeAnimatedModule::class.java,
+-                NetworkingModule::class.java,
+-                PermissionsModule::class.java,
+-                ReactDevToolsSettingsManagerModule::class.java,
+-                ReactDevToolsRuntimeSettingsModule::class.java,
+-                ShareModule::class.java,
+-                StatusBarModule::class.java,
+-                SoundManagerModule::class.java,
+-                ToastModule::class.java,
+-                VibrationModule::class.java,
+-                WebSocketModule::class.java,
++                else
++                    turboModuleInfo(
++                        NativeAnimatedModuleSpec.NAME,
++                        "com.facebook.react.animated.NativeAnimatedModule",
++                    ),
++                turboModuleInfo(
++                    NativeNetworkingAndroidSpec.NAME,
++                    "com.facebook.react.modules.network.NetworkingModule",
++                ),
++                turboModuleInfo(
++                    NativePermissionsAndroidSpec.NAME,
++                    "com.facebook.react.modules.permissions.PermissionsModule",
++                ),
++                turboModuleInfo(
++                    NativeReactDevToolsSettingsManagerSpec.NAME,
++                    "com.facebook.react.modules.reactdevtoolssettings.ReactDevToolsSettingsManagerModule",
++                ),
++                turboModuleInfo(
++                    NativeReactDevToolsRuntimeSettingsModuleSpec.NAME,
++                    "com.facebook.react.modules.devtoolsruntimesettings.ReactDevToolsRuntimeSettingsModule",
++                ),
++                turboModuleInfo(
++                    NativeShareModuleSpec.NAME,
++                    "com.facebook.react.modules.share.ShareModule",
++                ),
++                turboModuleInfo(
++                    NativeStatusBarManagerAndroidSpec.NAME,
++                    "com.facebook.react.modules.statusbar.StatusBarModule",
++                ),
++                turboModuleInfo(
++                    NativeSoundManagerSpec.NAME,
++                    "com.facebook.react.modules.sound.SoundManagerModule",
++                ),
++                turboModuleInfo(
++                    NativeToastAndroidSpec.NAME,
++                    "com.facebook.react.modules.toast.ToastModule",
++                ),
++                turboModuleInfo(
++                    NativeVibrationSpec.NAME,
++                    "com.facebook.react.modules.vibration.VibrationModule",
++                ),
++                turboModuleInfo(
++                    WebSocketModule.NAME,
++                    "com.facebook.react.modules.websocket.WebSocketModule",
++                ),
+             )
+-            .filterNotNull()
+-            .toTypedArray()
+-
+-    val moduleMap =
+-        moduleList
+-            .filter { it.isAnnotationPresent(ReactModule::class.java) }
+-            .associate { moduleClass ->
+-              val reactModule = checkNotNull(moduleClass.getAnnotation(ReactModule::class.java))
+-              reactModule.name to
+-                  ReactModuleInfo(
+-                      reactModule.name,
+-                      moduleClass.name,
+-                      reactModule.canOverrideExistingModule,
+-                      reactModule.needsEagerInit,
+-                      reactModule.isCxxModule,
+-                      classIsTurboModule(moduleClass),
+-                  )
+-            }
++            .associateBy { it.name }
+     return ReactModuleInfoProvider { moduleMap }
+   }
++
++  private fun turboModuleInfo(
++      name: String,
++      className: String,
++      needsEagerInit: Boolean = false,
++  ): ReactModuleInfo =
++      ReactModuleInfo(
++          name = name,
++          className = className,
++          canOverrideExistingModule = false,
++          needsEagerInit = needsEagerInit,
++          isCxxModule = false,
++          isTurboModule = true,
++      )
+ }
+diff --git a/ReactAndroid/src/main/java/com/facebook/react/uimanager/UIManagerModuleConstantsHelper.kt b/ReactAndroid/src/main/java/com/facebook/react/uimanager/UIManagerModuleConstantsHelper.kt
+index f668f5c128930ef7ea0e44b317496b06076d6dbf..5b87573762d7136b545c83d4e780086b37d00755 100644
+--- a/ReactAndroid/src/main/java/com/facebook/react/uimanager/UIManagerModuleConstantsHelper.kt
++++ b/ReactAndroid/src/main/java/com/facebook/react/uimanager/UIManagerModuleConstantsHelper.kt
+@@ -39,6 +39,25 @@ internal object UIManagerModuleConstantsHelper {
+           ),
+       )
+ 
++  /**
++   * Generates [UIManagerModule] constants that contain only the names of the eager view managers,
++   * under `EagerViewManagerNames`. JS builds the config of each one on first use with
++   * `getConstantsForViewManager`, which returns the same config as [createConstants].
++   */
++  @JvmStatic
++  @JvmName("internal_createConstantsWithEagerViewManagerNames")
++  internal fun createConstantsWithEagerViewManagerNames(
++      eagerViewManagerNames: Collection<String>
++  ): MutableMap<String, Any> {
++    val constants: MutableMap<String, Any> = UIManagerModuleConstants.constants.toMutableMap()
++    constants["genericBubblingEventTypes"] = UIManagerModuleConstants.bubblingEventTypeConstants
++    constants["genericDirectEventTypes"] = UIManagerModuleConstants.directEventTypeConstants
++    if (eagerViewManagerNames.isNotEmpty()) {
++      constants["EagerViewManagerNames"] = ArrayList(eagerViewManagerNames)
++    }
++    return constants
++  }
++
+   @JvmStatic
+   val defaultExportableEventTypes: Map<String, Any>
+     get() =
 diff --git a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt b/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
 index 8714a01fa84ab83c117d36544909aa5224085d8d..f3bf6e9fe9057b8bd0e404418c9c402b8051357d 100644
 --- a/ReactAndroid/src/main/java/com/facebook/react/views/scroll/ReactHorizontalScrollView.kt
