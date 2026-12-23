@@ -21,6 +21,7 @@ export function SearchAutocompleteInput({
   fixedParams,
   onSelectProfile,
   onSelectSearch,
+  onSelectTopic,
   value = '',
   onFocus,
   onBlur,
@@ -59,6 +60,7 @@ export function SearchAutocompleteInput({
     } else if (item.type === 'search') {
       onSelectSearch?.(item.value)
     } else if (item.type === 'topic') {
+      onSelectTopic?.(item.value)
       navigation.navigate('TopicFeed', {value: item.value})
     }
     inputRef.current?.blur()

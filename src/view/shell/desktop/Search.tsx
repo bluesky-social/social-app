@@ -5,6 +5,8 @@ import {StackActions, useNavigation} from '@react-navigation/native'
 
 import {mergeRefs} from '#/lib/merge-refs'
 import {type NavigationProp} from '#/lib/routes/types'
+import {useSession} from '#/state/session'
+import {rememberSearch} from '#/screens/Search/searchHistory'
 import {atoms as a} from '#/alf'
 import {
   Autocomplete as AutocompleteBase,
@@ -15,6 +17,7 @@ import {SearchInput} from '#/components/forms/SearchInput'
 
 export function DesktopSearch() {
   const navigation = useNavigation<NavigationProp>()
+  const {currentAccount} = useSession()
   const [active, setActive] = useState(false)
   const [query, setQuery] = useState<string>('')
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
@@ -61,6 +64,10 @@ export function DesktopSearch() {
     } else if (item.type === 'search') {
       navigation.navigate('Search', {q: item.value})
     } else if (item.type === 'topic') {
+      rememberSearch(currentAccount?.did ?? 'pwi', {
+        type: 'topic',
+        value: item.value,
+      })
       navigation.navigate('TopicFeed', {value: item.value})
     }
   }

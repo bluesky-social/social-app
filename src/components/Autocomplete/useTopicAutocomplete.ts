@@ -35,11 +35,12 @@ export function useTopicAutocomplete(query: string): AutocompleteTopic[] {
       ? (results.data ?? [])
       : []
 
-  return topics.map(({value, postCount}, index) => ({
+  return topics.map(({value, postCount, postCountWindow}, index) => ({
     key: `topic-${topicKey(value)}`,
     type: 'topic',
     value,
     postCount,
+    postCountWindow,
     trending: false,
     startsSection: index === 0,
     endsSection: index === topics.length - 1,

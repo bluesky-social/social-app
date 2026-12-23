@@ -38,10 +38,7 @@ import {
   type SearchParams,
 } from '#/lib/routes/types'
 import {listenSoftReset} from '#/state/events'
-import {
-  unstableCacheProfileView,
-  useProfilesQuery,
-} from '#/state/queries/profile'
+import {unstableCacheProfileView} from '#/state/queries/profile'
 import {extractFromMe} from '#/state/queries/search-posts-params'
 import {useSession} from '#/state/session'
 import {
@@ -73,7 +70,6 @@ import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE, IS_WEB} from '#/env'
-import {account, useStorage} from '#/storage'
 import type * as bsky from '#/types/bsky'
 import {AdvancedSearchDialog} from './components/AdvancedSearchDialog'
 import {AutocompleteResults} from './components/AutocompleteResults'
@@ -81,6 +77,12 @@ import {DetectedLanguagesAdmonition} from './components/DetectedLanguagesAdmonit
 import {SearchAutocompleteInput} from './components/SearchAutocompleteInput'
 import {SearchHistory} from './components/SearchHistory'
 import {Explore} from './Explore'
+import {
+  clearSearchHistory,
+  rememberSearch,
+  removeSearch,
+  useSearchHistory,
+} from './searchHistory'
 import {SearchResults} from './SearchResults'
 
 /**
@@ -171,69 +173,28 @@ export function SearchScreenShell({
 
   const [showAutocomplete, setShowAutocomplete] = useState(false)
 
-  const [termHistory = [], setTermHistory] = useStorage(account, [
-    currentAccount?.did ?? 'pwi',
-    'searchTermHistory',
-  ] as const)
-  const [accountHistory = [], setAccountHistory] = useStorage(account, [
-    currentAccount?.did ?? 'pwi',
-    'searchAccountHistory',
-  ])
-
-  const {data: accountHistoryProfiles} = useProfilesQuery({
-    handles: accountHistory,
-    maintainData: true,
-  })
+  const historyScope = currentAccount?.did ?? 'pwi'
+  const searchHistory = useSearchHistory(historyScope)
 
   const updateSearchHistory = useCallback(
     (q: string, searchFilters: SearchFilters = {}) => {
       if (!q) return
-      /*
-       * Store the query plus any advanced-search filters. Term-only searches
-       * serialize to a plain string (back-compatible with existing history);
-       * filtered searches serialize to JSON. Dedupe on the serialized form.
-       */
-      const item = serializeHistoryEntry(q, searchFilters)
-      const newSearchHistory = [
-        item,
-        ...termHistory.filter(search => search !== item),
-      ].slice(0, 6)
-      setTermHistory(newSearchHistory)
+      rememberSearch(historyScope, {
+        type: 'term',
+        value: serializeHistoryEntry(q, searchFilters),
+      })
     },
-    [termHistory, setTermHistory],
+    [historyScope],
   )
 
-  const updateProfileHistory = useCallback(
-    (item: bsky.profile.AnyProfileView) => {
-      const newAccountHistory = [
-        item.did,
-        ...accountHistory.filter(p => p !== item.did),
-      ].slice(0, 10)
-      setAccountHistory(newAccountHistory)
-    },
-    [accountHistory, setAccountHistory],
-  )
-
-  const deleteSearchHistoryItem = useCallback(
-    (item: string) => {
-      setTermHistory(termHistory.filter(search => search !== item))
-    },
-    [termHistory, setTermHistory],
-  )
-  const deleteProfileHistoryItem = useCallback(
-    (item: bsky.profile.AnyProfileView) => {
-      setAccountHistory(accountHistory.filter(p => p !== item.did))
-    },
-    [accountHistory, setAccountHistory],
-  )
   const clearAllHistory = useCallback(() => {
     ax.metric('search:recent:clearAll', {
-      termCount: termHistory.length,
-      profileCount: accountHistory.length,
+      termCount: searchHistory.filter(item => item.type === 'term').length,
+      profileCount: searchHistory.filter(item => item.type === 'profile')
+        .length,
     })
-    setTermHistory([])
-    setAccountHistory([])
-  }, [ax, termHistory, accountHistory, setTermHistory, setAccountHistory])
+    clearSearchHistory(historyScope)
+  }, [ax, historyScope, searchHistory])
 
   const showFilters = Boolean((query || hasFilters) && !showAutocomplete)
 
@@ -426,13 +387,16 @@ export function SearchScreenShell({
     (profile: bsky.profile.AnyProfileView) => {
       updateSearchText('')
       unstableCacheProfileView(queryClient, profile)
-      // Slight delay to avoid updating during push nav animation.
-      setTimeout(() => {
-        updateProfileHistory(profile)
-      }, 400)
+      rememberSearch(historyScope, {type: 'profile', value: profile.did})
     },
-    [updateProfileHistory, queryClient, updateSearchText],
+    [historyScope, queryClient, updateSearchText],
   )
+
+  const handleTopicClick = (value: string) => {
+    rememberSearch(historyScope, {type: 'topic', value})
+    updateSearchText('')
+    onAutocompleteResultPress()
+  }
 
   /**
    * Web only. Selecting a profile from the anchored autocomplete dropdown.
@@ -639,6 +603,7 @@ export function SearchScreenShell({
                       fixedParams={Boolean(fixedParams)}
                       onSelectProfile={onSelectProfile}
                       onSelectSearch={onSelectSearch}
+                      onSelectTopic={handleTopicClick}
                     />
                   </View>
                 </View>
@@ -700,19 +665,15 @@ export function SearchScreenShell({
                 onSubmit={onSubmit('autocomplete')}
                 onResultPress={onAutocompleteResultPress}
                 onProfileClick={handleProfileClick}
+                onTopicClick={handleTopicClick}
               />
             ) : (
               <SearchHistory
-                searchHistory={termHistory}
-                selectedProfiles={
-                  accountHistoryProfiles?.profiles.filter(p =>
-                    accountHistory.includes(p.did),
-                  ) ?? []
-                }
+                entries={searchHistory}
                 onItemClick={handleHistoryItemClick}
                 onProfileClick={handleProfileClick}
-                onRemoveItemClick={deleteSearchHistoryItem}
-                onRemoveProfileClick={deleteProfileHistoryItem}
+                onTopicClick={handleTopicClick}
+                onRemove={item => removeSearch(historyScope, item)}
                 onClearAll={clearAllHistory}
               />
             )}
