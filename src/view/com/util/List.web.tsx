@@ -928,9 +928,7 @@ let Visibility = function VisibilityImpl({
     }
   }, [bottomMargin, handleIntersection, topMargin, root])
 
-  return (
-    <View ref={tailRef} style={addStyle(styles.visibilityDetector, style)} />
-  )
+  return <View ref={tailRef} style={[styles.visibilityDetector, style]} />
 }
 Visibility = memo(Visibility)
 
