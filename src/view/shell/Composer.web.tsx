@@ -1,3 +1,4 @@
+import {lazy, Suspense} from 'react'
 import {StyleSheet, View} from 'react-native'
 import * as DismissableLayer from '@radix-ui/react-dismissable-layer'
 import * as FocusGuards from '@radix-ui/react-focus-guards'
@@ -9,6 +10,14 @@ import {type ComposerOpts, useComposerState} from '#/state/shell/composer'
 import {ComposePost, useComposerCancelRef} from '#/view/com/composer/Composer'
 import {atoms as a, flatten, useBreakpoints, useTheme} from '#/alf'
 import {EditPostComposer} from '#/features/editPost/EditPostComposer'
+import {useCompatComposerEnabled} from '#/storage/hooks/compat-composer'
+
+/** Dev-only; lazy so the main bundle doesn't carry it. */
+const CompatComposePost = lazy(() =>
+  import('#/features/composer/compat-ui/Composer').then(m => ({
+    default: m.ComposePost,
+  })),
+)
 
 const BOTTOM_BAR_HEIGHT = 61
 const TOP_MARGIN = 50
@@ -31,6 +40,10 @@ export function Composer() {
 
 function Inner({state}: {state: ComposerOpts}) {
   const ref = useComposerCancelRef()
+  const [compatComposerEnabled] = useCompatComposerEnabled()
+  const NewPostComposer = compatComposerEnabled
+    ? CompatComposePost
+    : ComposePost
   const t = useTheme()
   const {gtMobile} = useBreakpoints()
   const {reduceMotionEnabled} = useA11y()
@@ -70,19 +83,21 @@ function Inner({state}: {state: ComposerOpts}) {
           {state.editPost ? (
             <EditPostComposer cancelRef={ref} post={state.editPost} />
           ) : (
-            <ComposePost
-              cancelRef={ref}
-              replyTo={state.replyTo}
-              quote={state.quote}
-              quoteUri={state.quoteUri}
-              onPost={state.onPost}
-              onPostSuccess={state.onPostSuccess}
-              mention={state.mention}
-              text={state.text}
-              topic={state.topic}
-              imageUris={state.imageUris}
-              openGallery={state.openGallery}
-            />
+            <Suspense fallback={null}>
+              <NewPostComposer
+                cancelRef={ref}
+                replyTo={state.replyTo}
+                quote={state.quote}
+                quoteUri={state.quoteUri}
+                onPost={state.onPost}
+                onPostSuccess={state.onPostSuccess}
+                mention={state.mention}
+                text={state.text}
+                topic={state.topic}
+                imageUris={state.imageUris}
+                openGallery={state.openGallery}
+              />
+            </Suspense>
           )}
         </View>
       </DismissableLayer.DismissableLayer>

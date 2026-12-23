@@ -78,6 +78,7 @@ import {useActorStatus} from '#/features/liveNow'
 import {type app} from '#/lexicons'
 import {device, useStorage} from '#/storage'
 import {useActivitySubscriptionsNudged} from '#/storage/hooks/activity-subscriptions-nudged'
+import {useCompatComposerEnabled} from '#/storage/hooks/compat-composer'
 
 type Props = NativeStackScreenProps<CommonNavigatorParams, 'Settings'>
 export function SettingsScreen({}: Props) {
@@ -410,6 +411,8 @@ function DevOptions() {
     currentChannel,
   } = useApplyPullRequestOTAUpdate()
   const [actyNotifNudged, setActyNotifNudged] = useActivitySubscriptionsNudged()
+  const [compatComposerEnabled, setCompatComposerEnabled] =
+    useCompatComposerEnabled()
   const growthbookControl = useDialogControl()
 
   const resetOnboarding = () => {
@@ -500,6 +503,16 @@ function DevOptions() {
         onPress={() => navigation.navigate('DebugComposer')}
         label="Open composer debug page">
         <SettingsList.ItemText>Debug Composer</SettingsList.ItemText>
+      </SettingsList.PressableItem>
+      <SettingsList.PressableItem
+        testID="settings-compat-composer"
+        onPress={() => setCompatComposerEnabled(!compatComposerEnabled)}
+        label="Toggle the compat composer">
+        <SettingsList.ItemText>
+          {compatComposerEnabled
+            ? 'Use legacy composer'
+            : 'Use compat composer (new engine)'}
+        </SettingsList.ItemText>
       </SettingsList.PressableItem>
       <SettingsList.PressableItem
         onPress={() => deleteChatDeclarationRecord()}
