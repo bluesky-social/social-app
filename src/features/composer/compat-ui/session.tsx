@@ -584,6 +584,11 @@ export function useComposerController({
           onError: store.reportError,
         }),
       )
+      /* Plan again if the composition was edited while this one ran. */
+      if (store.getState() !== snapshot) {
+        setIsPublishing(false)
+        return publish({skipEmptyPostsConfirmed})
+      }
       if (!planned.ok) {
         setIsPublishing(false)
         if (planned.error.code === 'empty-post-requires-confirmation') {
@@ -592,11 +597,6 @@ export function useComposerController({
           setError(getPlanErrorMessage({code: planned.error.code, i18n}))
         }
         return
-      }
-      /* Plan again if the composition was edited while this one ran. */
-      if (store.getState() !== snapshot) {
-        setIsPublishing(false)
-        return publish({skipEmptyPostsConfirmed})
       }
       plan = planned
     }

@@ -7,7 +7,11 @@ import {Loader} from '#/components/Loader'
 let loader: Promise<typeof import('./Composer')> | undefined
 
 function load() {
-  loader ??= import('./Composer')
+  /* Forget a failed import so a later open can retry the chunk. */
+  loader ??= import('./Composer').catch(error => {
+    loader = undefined
+    throw error
+  })
   return loader
 }
 
@@ -25,7 +29,7 @@ export const CompatComposePost = lazy(() =>
  */
 export function usePreloadCompatComposer(enabled: boolean) {
   useEffect(() => {
-    if (enabled) void load()
+    if (enabled) load().catch(() => {})
   }, [enabled])
 }
 

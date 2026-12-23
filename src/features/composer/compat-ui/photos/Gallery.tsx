@@ -288,24 +288,30 @@ const GalleryItem = ({
         </Text>
       </TouchableOpacity>
       <View style={imageControlsStyle}>
-        {isUploading && (
-          <View style={[styles.imageControl, {pointerEvents: 'none'}]}>
+        {/* Editing restarts the upload, so it waits until this one lands. */}
+        {isUploading ? (
+          <View
+            accessible
+            accessibilityLabel={_(msg`Uploading image`)}
+            accessibilityHint=""
+            style={[styles.imageControl, {pointerEvents: 'none'}]}>
             <Loader
               size="xs"
               fill={colors.white}
               style={{color: colors.white}}
             />
           </View>
+        ) : (
+          <TouchableOpacity
+            testID="editPhotoButton"
+            accessibilityRole="button"
+            accessibilityLabel={_(msg`Edit image`)}
+            accessibilityHint=""
+            onPress={onImageEdit}
+            style={styles.imageControl}>
+            <PencilIcon width={12} style={{color: colors.white}} />
+          </TouchableOpacity>
         )}
-        <TouchableOpacity
-          testID="editPhotoButton"
-          accessibilityRole="button"
-          accessibilityLabel={_(msg`Edit image`)}
-          accessibilityHint=""
-          onPress={onImageEdit}
-          style={styles.imageControl}>
-          <PencilIcon width={12} style={{color: colors.white}} />
-        </TouchableOpacity>
         <TouchableOpacity
           testID="removePhotoButton"
           accessibilityRole="button"
