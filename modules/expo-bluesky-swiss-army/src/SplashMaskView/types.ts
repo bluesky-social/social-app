@@ -33,6 +33,12 @@ export type SplashMaskViewProps = {
    */
   zoomExponent: number
   /**
+   * Android only. Distance from the bottom of the view to the "Bluesky"
+   * logotype. Views can't go on top of the animation there, so the logotype has
+   * to be part of it.
+   */
+  logotypeBottom: number
+  /**
    * Starts the animation once the image has loaded and the view has been laid
    * out. Only the first change to true has any effect.
    */

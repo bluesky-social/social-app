@@ -86,6 +86,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
 
   const colorScheme = useColorScheme()
   const isDarkMode = colorScheme === 'dark'
+  const logotypeBottom = insets.bottom + 40
 
   const logotypeAnimation = useAnimatedStyle(() => ({
     opacity: 1 - outroLogotype.get(),
@@ -193,6 +194,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
             contractScale={CONTRACT_SCALE}
             zoomDuration={ZOOM_MS}
             zoomExponent={ZOOM_EXPONENT}
+            logotypeBottom={logotypeBottom}
             playing={isReady && reduceMotion === false}
             onImageLoad={onImageLoad}
             onAnimationStart={onAnimationStart}
@@ -206,7 +208,7 @@ export function Splash(props: React.PropsWithChildren<Props>) {
                 logotypeAnimation,
                 {
                   position: 'absolute',
-                  bottom: insets.bottom + 40,
+                  bottom: logotypeBottom,
                   left: 0,
                   right: 0,
                   alignItems: 'center',

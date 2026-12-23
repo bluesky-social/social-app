@@ -36,6 +36,10 @@ class ExpoBlueskySplashMaskModule : Module() {
           view.zoomExponent = exponent
         }
 
+        Prop("logotypeBottom") { view: SplashMaskView, bottom: Float ->
+          view.logotypeBottom = bottom
+        }
+
         Prop("playing") { view: SplashMaskView, playing: Boolean ->
           view.playing = playing
         }

@@ -23,9 +23,9 @@ import kotlin.math.pow
 
 /**
  * Picks up from the system splash (a butterfly on a solid colour) by drawing
- * the same picture. On `playing` the butterfly contracts a little, then zooms
- * until it uncovers the whole view, while its fill fades out to reveal whatever
- * is rendered underneath.
+ * the same picture. On `playing` the logotype fades in and the butterfly
+ * contracts a little, then zooms until it uncovers the whole view, while its
+ * fill fades out to reveal whatever is rendered underneath.
  *
  * The view itself only draws the still picture. The animation runs on its own
  * thread, in a surface above the window, so it keeps going while the UI thread
@@ -45,6 +45,7 @@ class SplashMaskView(
   var contractScale = 1.0
   var zoomDuration = 300.0
   var zoomExponent = 2.0
+  var logotypeBottom = 0f
 
   /**
    * Read in `playIfReady`, once all props of an update are set, so the
@@ -96,6 +97,10 @@ class SplashMaskView(
       backdropColor,
       fillColor,
       fillAlpha = 1f,
+      logotypeBottom,
+      // The system splash can cover this again after it first shows, so anything
+      // that isn't in both pictures would flicker.
+      logotypeAlpha = 0f,
     )
     // Nothing is drawn until the system splash is told to hide.
     if (!hasDrawnStill) {
@@ -159,6 +164,7 @@ class SplashMaskView(
     private val contractScale = this@SplashMaskView.contractScale
     private val zoomNanos = max(zoomDuration, 1.0) * NANOS_PER_MS
     private val zoomExponent = this@SplashMaskView.zoomExponent
+    private val logotypeBottom = this@SplashMaskView.logotypeBottom
 
     private var isStopped = false
     private var frames = 0
@@ -199,7 +205,9 @@ class SplashMaskView(
       }
       val zoom = zoomStartNanos?.let { ((now - it) / zoomNanos).coerceAtMost(1.0) } ?: 0.0
 
-      if (!drawFrame(contract, zoom) || zoom == 1.0) {
+      val logotype = easeInOut(((now - startNanos) / LOGOTYPE_FADE_NANOS).coerceAtMost(1.0))
+
+      if (!drawFrame(contract, zoom, logotype) || zoom == 1.0) {
         stop()
         return
       }
@@ -215,6 +223,7 @@ class SplashMaskView(
     private fun drawFrame(
       contract: Double,
       zoom: Double,
+      logotype: Double,
     ): Boolean {
       val canvas =
         try {
@@ -228,7 +237,7 @@ class SplashMaskView(
           val width = canvas.width.toFloat()
           val height = canvas.height.toFloat()
           // Ease in-out, so it comes to rest before the zoom starts from rest.
-          val contracted = 1 + (contractScale - 1) * (0.5 - 0.5 * cos(PI * contract))
+          val contracted = 1 + (contractScale - 1) * easeInOut(contract)
           // Log-space zoom under a power ease-in: the size grows exponentially
           // and keeps accelerating, rather than jumping to full size in a frame
           // or two.
@@ -243,6 +252,8 @@ class SplashMaskView(
             fillColor,
             // The hole is still small for the first half of the zoom.
             fillAlpha = (1 - (zoom - 0.5) / 0.45).coerceIn(0.0, 1.0).toFloat(),
+            logotypeBottom,
+            logotypeAlpha = (logotype * (1 - easeInOut((zoom * 2).coerceAtMost(1.0)))).toFloat(),
           )
         }
       } finally {
@@ -254,5 +265,8 @@ class SplashMaskView(
 
   private companion object {
     const val NANOS_PER_MS = 1_000_000.0
+    const val LOGOTYPE_FADE_NANOS = 150 * NANOS_PER_MS
+
+    fun easeInOut(t: Double) = 0.5 - 0.5 * cos(PI * t)
   }
 }
