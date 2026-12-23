@@ -110,6 +110,8 @@ function createFakeChatService({latest}: {latest: number}) {
     historyHeld: false,
     newestHeld: false,
     sendMessageError: undefined as Error | undefined,
+    sendResponse: undefined as
+      Promise<chat.bsky.convo.defs.MessageView> | undefined,
     batchResponse: undefined as
       | Promise<{
           items: chat.bsky.convo.defs.MessageView[]
@@ -137,7 +139,7 @@ function createFakeChatService({latest}: {latest: number}) {
       if (method === chat.bsky.convo.sendMessage) {
         if (state.sendMessageError) throw state.sendMessageError
         state.latest += 1
-        return message(state.latest)
+        return state.sendResponse ?? message(state.latest)
       }
       if (method === chat.bsky.convo.sendMessageBatch && state.batchResponse) {
         return state.batchResponse
@@ -374,6 +376,41 @@ describe(`#/state/messages/convo`, () => {
         await flush()
         expect(sends()).toHaveLength(2)
         expect(messageIds(convo).slice(-2)).toEqual(['m11', 'm12'])
+      },
+    )
+
+    it.each(['single', 'batch'] as const)(
+      `keeps one row when history arrives before a %s send acknowledgment`,
+      async mode => {
+        const {convo, events, service} = await createConvo()
+        const sent = message(11)
+        const single = deferred<chat.bsky.convo.defs.MessageView>()
+        const batch = deferred<{items: chat.bsky.convo.defs.MessageView[]}>()
+
+        if (mode === 'single') {
+          service.state.sendResponse = single.promise
+          convo.sendMessage({text: sent.text})
+        } else {
+          service.state.sendMessageError = new XrpcFetchError(
+            chat.bsky.convo.sendMessage.main,
+            new TypeError('Network request failed'),
+          )
+          convo.sendMessage({text: sent.text})
+          await flush()
+          service.state.batchResponse = batch.promise
+          pendingMessage(convo)?.retry?.()
+          service.state.latest += 1
+        }
+
+        events.emit({type: 'gap'})
+        await flush()
+        expect(messageIds(convo).filter(id => id === sent.id)).toHaveLength(1)
+
+        single.resolve(sent)
+        batch.resolve({items: [sent]})
+        await flush()
+        expect(messageIds(convo).filter(id => id === sent.id)).toHaveLength(1)
+        expect(pendingMessage(convo)).toBeUndefined()
       },
     )
     it.todo(

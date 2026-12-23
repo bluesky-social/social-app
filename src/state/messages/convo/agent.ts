@@ -1326,14 +1326,7 @@ export class Convo {
       // remove from queue
       queue.delete(id)
 
-      /*
-       * Insert into `newMessages` as soon as we have a real ID. That way, when
-       * we get an event log back, we can replace in situ.
-       */
-      this.newMessages.set(res.id, {
-        ...res,
-        $type: 'chat.bsky.convo.defs#messageView',
-      })
+      this.insertAcknowledgedMessage(res)
       // render new message state, prior to firehose
       this.commit()
 
@@ -1345,6 +1338,17 @@ export class Convo {
       this.isProcessingPendingMessages = false
       this.handleSendMessageFailure(e)
     }
+  }
+
+  private insertAcknowledgedMessage(message: chat.bsky.convo.defs.MessageView) {
+    const {id} = message
+    // History or the log may have already supplied this message.
+    if (this.pastMessages.has(id) || this.newMessages.has(id)) return
+
+    this.newMessages.set(id, {
+      ...message,
+      $type: 'chat.bsky.convo.defs#messageView',
+    })
   }
 
   /*
@@ -1434,15 +1438,8 @@ export class Convo {
 
       if (queue !== this.pendingMessages) return
 
-      /*
-       * Insert into `newMessages` as soon as we have a real ID. That way, when
-       * we get an event log back, we can replace in situ.
-       */
       for (const item of items) {
-        this.newMessages.set(item.id, {
-          ...item,
-          $type: 'chat.bsky.convo.defs#messageView',
-        })
+        this.insertAcknowledgedMessage(item)
       }
 
       for (const pendingMessage of messageArray) {
