@@ -3,7 +3,8 @@ import {useCallback, useMemo, useSyncExternalStore} from 'react'
 import {topicKey} from '#/lib/strings/topics'
 import {account, type RecentSearch} from '#/storage'
 
-// Legacy history stored up to ten profiles and six searches.
+const MAX_LEGACY_TERMS = 6
+const MAX_LEGACY_PROFILES = 10
 const MAX_RECENT_SEARCHES = 16
 
 export function recentSearchKey({type, value}: RecentSearch) {
@@ -27,8 +28,19 @@ export function readSearchHistory(scope: string): RecentSearch[] {
 }
 
 function writeSearchHistory(scope: string, entries: RecentSearch[]) {
+  // Keep both legacy lists in sync while older builds are rollback targets.
+  const terms = entries
+    .filter(item => item.type === 'term')
+    .map(item => item.value)
+  const profiles = entries
+    .filter(item => item.type === 'profile')
+    .map(item => item.value)
+  account.set([scope, 'searchTermHistory'], terms.slice(0, MAX_LEGACY_TERMS))
+  account.set(
+    [scope, 'searchAccountHistory'],
+    profiles.slice(0, MAX_LEGACY_PROFILES),
+  )
   account.set([scope, 'searchHistory'], entries)
-  account.removeMany([scope], ['searchTermHistory', 'searchAccountHistory'])
 }
 
 export function rememberSearch(scope: string, entry: RecentSearch) {
