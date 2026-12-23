@@ -113,6 +113,11 @@ function createFakeChatService({latest}: {latest: number}) {
     sendMessageError: undefined as Error | undefined,
     sendResponse: undefined as
       Promise<chat.bsky.convo.defs.MessageView> | undefined,
+    reactionResponse: undefined as
+      | ((
+          emoji: string,
+        ) => Promise<{message: chat.bsky.convo.defs.MessageView}>)
+      | undefined,
     batchResponse: undefined as
       | Promise<{
           items: chat.bsky.convo.defs.MessageView[]
@@ -122,7 +127,10 @@ function createFakeChatService({latest}: {latest: number}) {
   const heldPages: (() => void)[] = []
 
   const call = jest.fn(
-    async (method: unknown, params: {cursor?: string; limit?: number}) => {
+    async (
+      method: unknown,
+      params: {cursor?: string; limit?: number; value?: string},
+    ) => {
       if (method === chat.bsky.convo.getConvo) return {convo: convoView}
       if (method === chat.bsky.convo.getConvoMembers) {
         return {members: convoView.members}
@@ -145,6 +153,14 @@ function createFakeChatService({latest}: {latest: number}) {
       }
       if (method === chat.bsky.convo.sendMessageBatch && state.batchResponse) {
         return state.batchResponse
+      }
+      if (
+        (method === chat.bsky.convo.addReaction ||
+          method === chat.bsky.convo.removeReaction) &&
+        state.reactionResponse &&
+        params.value !== undefined
+      ) {
+        return state.reactionResponse(params.value)
       }
       throw new Error('unexpected method')
     },
@@ -192,8 +208,12 @@ async function flush() {
   }
 }
 
-async function createConvo({latest = 10}: {latest?: number} = {}) {
+async function createConvo({
+  latest = 10,
+  holdInitialHistory = false,
+}: {latest?: number; holdInitialHistory?: boolean} = {}) {
   const service = createFakeChatService({latest})
+  service.state.newestHeld = holdInitialHistory
   const events = createFakeEventBus()
   const convo = new Convo({
     convoId: CONVO_ID,
@@ -444,6 +464,161 @@ describe(`#/state/messages/convo`, () => {
     it.todo(`messages are optimistically deleted from the chat`)
     it.todo(`messages are confirmed deleted via events from the server`)
     it.todo(`deleted messages are cleaned up from state after firehose event`)
+  })
+
+  describe.each(['add', 'remove'] as const)(`optimistic reaction %s`, mode => {
+    it(`keeps just the history row when the reaction fails after a page merge`, async () => {
+      const {convo, events, service} = await createConvo({
+        holdInitialHistory: true,
+      })
+      const msg = mode === 'add' ? message(10) : reacted(message(10))
+      events.emit({type: 'logs', logs: [log('logCreateMessage', 10, msg)]})
+
+      const response = deferred<never>()
+      service.state.reactionResponse = () => response.promise
+      const request = (
+        mode === 'add'
+          ? convo.addReaction(msg.id, '👍')
+          : convo.removeReaction(msg.id, '👍')
+      ).catch(error => error)
+
+      service.release()
+      await flush()
+      const failure = new Error('request failed')
+      response.reject(failure)
+      await expect(request).resolves.toBe(failure)
+      expect(messageIds(convo).filter(id => id === msg.id)).toHaveLength(1)
+    })
+
+    it(`keeps a confirmed reaction that arrives before the local request fails`, async () => {
+      const {convo, events, service} = await createConvo()
+      const msg = mode === 'add' ? message(10) : reacted(message(10))
+      events.emit({type: 'logs', logs: [log('logCreateMessage', 10, msg)]})
+
+      const response = deferred<never>()
+      service.state.reactionResponse = () => response.promise
+      const request = (
+        mode === 'add'
+          ? convo.addReaction(msg.id, '👍')
+          : convo.removeReaction(msg.id, '👍')
+      ).catch(error => error)
+
+      const confirmed = {
+        ...msg,
+        reactions: [
+          ...(msg.reactions ?? []),
+          {value: '🎉', sender: {did: OTHER}, createdAt: msg.sentAt},
+        ],
+      }
+      events.emit({type: 'logs', logs: [log('logAddReaction', 11, confirmed)]})
+      const failure = new Error('request failed')
+      response.reject(failure)
+      await expect(request).resolves.toBe(failure)
+      expect(findMessage(convo, msg.id)?.reactions).toEqual(confirmed.reactions)
+    })
+  })
+
+  it.each(['failure first', 'success first'] as const)(
+    `restores only the failed removal when two reactions overlap (%s)`,
+    async order => {
+      const {convo, events, service} = await createConvo()
+      const msg = message(10)
+      const first: chat.bsky.convo.defs.ReactionView = {
+        value: '👍',
+        sender: {did: SELF},
+        createdAt: msg.sentAt,
+      }
+      const second = {...first, value: '🎉'}
+      events.emit({
+        type: 'logs',
+        logs: [
+          log('logCreateMessage', 10, {...msg, reactions: [first, second]}),
+        ],
+      })
+
+      const failed = deferred<never>()
+      const succeeded = deferred<{message: chat.bsky.convo.defs.MessageView}>()
+      service.state.reactionResponse = emoji =>
+        emoji === first.value ? failed.promise : succeeded.promise
+
+      const firstRemoval = convo
+        .removeReaction(msg.id, first.value)
+        .catch(error => error)
+      const secondRemoval = convo.removeReaction(msg.id, second.value)
+      expect(findMessage(convo, msg.id)?.reactions).toEqual([])
+      const failure = new Error('first removal failed')
+
+      if (order === 'failure first') {
+        failed.reject(failure)
+        expect(await firstRemoval).toBe(failure)
+        expect(findMessage(convo, msg.id)?.reactions).toEqual([first])
+        succeeded.resolve({message: {...msg, reactions: [first]}})
+        await secondRemoval
+      } else {
+        succeeded.resolve({message: {...msg, reactions: [first]}})
+        await secondRemoval
+        expect(findMessage(convo, msg.id)?.reactions).toEqual([])
+        failed.reject(failure)
+        expect(await firstRemoval).toBe(failure)
+      }
+      expect(findMessage(convo, msg.id)?.reactions).toEqual([first])
+    },
+  )
+
+  it(`sends changes to the same reaction in tap order`, async () => {
+    const {convo, service} = await createConvo()
+    const msg = message(10)
+    const adding = deferred<{message: chat.bsky.convo.defs.MessageView}>()
+    const removing = deferred<{message: chat.bsky.convo.defs.MessageView}>()
+    const response =
+      jest.fn<
+        (emoji: string) => Promise<{message: chat.bsky.convo.defs.MessageView}>
+      >()
+    response
+      .mockReturnValueOnce(adding.promise)
+      .mockReturnValueOnce(removing.promise)
+    service.state.reactionResponse = response
+
+    const add = convo.addReaction(msg.id, '👍')
+    const remove = convo.removeReaction(msg.id, '👍')
+    await flush()
+    expect(response).toHaveBeenCalledTimes(1)
+    expect(findMessage(convo, msg.id)?.reactions ?? []).toEqual([])
+
+    adding.resolve({message: reacted(msg)})
+    await add
+    await flush()
+    expect(response).toHaveBeenCalledTimes(2)
+    removing.resolve({message: msg})
+    await remove
+    expect(findMessage(convo, msg.id)?.reactions ?? []).toEqual([])
+  })
+
+  it(`rejects a queued reaction change canceled by a conversation reset`, async () => {
+    const {convo, service} = await createConvo()
+    const msg = message(10)
+    const adding = deferred<{message: chat.bsky.convo.defs.MessageView}>()
+    const response = jest.fn(() => adding.promise)
+    service.state.reactionResponse = response
+
+    const add = convo.addReaction(msg.id, '👍')
+    const removalResult = convo
+      .removeReaction(msg.id, '👍')
+      .catch(error => error)
+    await flush()
+    expect(response).toHaveBeenCalledTimes(1)
+
+    convo.suspend()
+    convo.resume()
+    await flush()
+    expect(convo.getSnapshot().status).toBe(ConvoStatus.Ready)
+
+    adding.resolve({message: reacted(msg)})
+    await expect(add).resolves.toBeUndefined()
+    expect(await removalResult).toEqual(
+      new Error('Reaction request canceled because the conversation was reset'),
+    )
+    expect(response).toHaveBeenCalledTimes(1)
   })
 
   describe(`log handling`, () => {
