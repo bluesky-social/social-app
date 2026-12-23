@@ -24,7 +24,7 @@ export type SearchFilterParams = SearchFilters
 
 export type SearchParams = {
   q?: string
-  tab?: 'user' | 'profile' | 'feed' | 'latest'
+  tab?: 'user' | 'profile' | 'topic' | 'feed' | 'latest'
 } & SearchFilterParams
 
 export type ModerationInboxTab = 'reports' | 'account'

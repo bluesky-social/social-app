@@ -1088,13 +1088,13 @@ export type Events = {
   }
 
   'search:results:loaded': {
-    tab: 'top' | 'latest' | 'people' | 'feeds' | 'starterPacks'
+    tab: 'top' | 'latest' | 'people' | 'topics' | 'feeds' | 'starterPacks'
     initialCount: number
   }
 
   'search:result:press': {
-    tab?: 'top' | 'latest' | 'people' | 'feeds' | 'starterPacks'
-    resultType: 'post' | 'profile' | 'feed' | 'starterPack'
+    tab?: 'top' | 'latest' | 'people' | 'topics' | 'feeds' | 'starterPacks'
+    resultType: 'post' | 'profile' | 'topic' | 'feed' | 'starterPack'
     position: number
     uri: string
   }
