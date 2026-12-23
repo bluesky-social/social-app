@@ -108,6 +108,8 @@ type DialogInnerPropsBase<T> = React.PropsWithChildren<ViewStyleProp> &
      * while a gesture is active.
      */
     scrollEnabled?: ScrollViewProps['scrollEnabled']
+    /** Native only. Overrides the default scroll view inset behavior. */
+    contentInsetAdjustmentBehavior?: ScrollViewProps['contentInsetAdjustmentBehavior']
   }
 export type DialogInnerProps =
   | DialogInnerPropsBase<{
