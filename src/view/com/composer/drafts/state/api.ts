@@ -11,6 +11,7 @@ import {getDeviceName} from '#/lib/deviceName'
 import {getImageDim} from '#/lib/media/manip'
 import {mimeToExt} from '#/lib/media/video/util'
 import {shortenLinks} from '#/lib/strings/rich-text-manip'
+import {isBskyPostUrl} from '#/lib/strings/url-helpers'
 import {type ComposerImage} from '#/state/gallery'
 import {threadgateAllowUISettingToAllowRecordValue} from '#/state/queries/threadgate/util'
 import {
@@ -455,6 +456,26 @@ export function draftViewToSummary({
 }
 
 /**
+ * The bsky.app URL for a record the composer can embed, or undefined if the
+ * collection isn't one we know how to embed.
+ */
+function recordUriToBskyAppUrl(urip: AtUri): string | undefined {
+  const {host, collection, rkey} = urip
+  if (!rkey) return undefined
+  switch (collection) {
+    case 'app.bsky.feed.post':
+      return `https://bsky.app/profile/${host}/post/${rkey}`
+    case 'app.bsky.feed.generator':
+      return `https://bsky.app/profile/${host}/feed/${rkey}`
+    case 'app.bsky.graph.list':
+      return `https://bsky.app/profile/${host}/lists/${rkey}`
+    case 'app.bsky.graph.starterpack':
+      return `https://bsky.app/starter-pack/${host}/${rkey}`
+  }
+  return undefined
+}
+
+/**
  * Parse GIF data from a Tenor URL.
  * URL format: https://media.tenor.com/{id}/{filename}.gif?hh=HEIGHT&ww=WIDTH&alt=ALT_TEXT
  */
@@ -604,22 +625,39 @@ export async function draftToComposerPosts(
         }
       }
 
-      // Restore quote embed
+      /*
+       * Restore record embed. This composer only saves posts here, but the new
+       * composer (and other clients) also save feeds, lists, and starter packs.
+       * Only posts go in the quote slot; the rest live in the link slot, which
+       * can't coexist with media, so they're dropped when media is present.
+       */
       if (post.embedRecords && post.embedRecords.length > 0) {
-        const record = post.embedRecords[0]
-        const urip = new AtUri(record.record.uri)
-        const url = `https://bsky.app/profile/${urip.host}/post/${urip.rkey}`
-        embed.quote = {type: 'link', uri: url as UriString}
+        const urip = new AtUri(post.embedRecords[0].record.uri)
+        const url = recordUriToBskyAppUrl(urip)
+        if (url && urip.collection === 'app.bsky.feed.post') {
+          embed.quote = {type: 'link', uri: url as UriString}
+        } else if (url && !embed.media && !restoredVideos.has(index)) {
+          embed.link = {type: 'link', uri: url as UriString}
+        } else {
+          logger.debug('dropping record embed that cannot be restored', {
+            collection: urip.collection,
+          })
+        }
       }
 
-      // Restore link embed (only if not a GIF)
-      if (post.embedExternals && !embed.media) {
-        for (const ext of post.embedExternals) {
-          const gifData = parseGifFromUrl(ext.uri)
-          if (!gifData) {
-            embed.link = {type: 'link', uri: ext.uri}
-            break
-          }
+      /*
+       * Restore a non-GIF external. For compatibility with the new composer
+       * (and other clients), which saves an unresolved quote here as its post
+       * URL, post URLs go in the quote slot. Anything else goes in the link
+       * slot, which can't coexist with media.
+       */
+      const ext = post.embedExternals?.find(e => !parseGifFromUrl(e.uri))
+      if (ext) {
+        const hasMedia = !!embed.media || restoredVideos.has(index)
+        if (isBskyPostUrl(ext.uri)) {
+          embed.quote ??= {type: 'link', uri: ext.uri}
+        } else if (!hasMedia && !embed.link) {
+          embed.link = {type: 'link', uri: ext.uri}
         }
       }
 
