@@ -3,17 +3,24 @@ import {useCallback, useMemo, useSyncExternalStore} from 'react'
 import {topicKey} from '#/lib/strings/topics'
 import {account, type RecentSearch} from '#/storage'
 
+// TODO(APP-4479): Remove legacy search history compatibility after launch.
 const MAX_LEGACY_TERMS = 6
 const MAX_LEGACY_PROFILES = 10
 const MAX_RECENT_SEARCHES = 16
+const HISTORY_KEYS = [
+  'searchHistory',
+  'searchTermHistory',
+  'searchAccountHistory',
+] as const
 
 export function recentSearchKey({type, value}: RecentSearch) {
   return `${type}:${type === 'topic' ? topicKey(value) : value}`
 }
 
-function readLegacyHistory(scope: string): RecentSearch[] {
-  const terms = account.get([scope, 'searchTermHistory']) ?? []
-  const profiles = account.get([scope, 'searchAccountHistory']) ?? []
+function interleaveLegacyHistory(
+  terms: string[] = [],
+  profiles: string[] = [],
+): RecentSearch[] {
   const history: RecentSearch[] = []
   // The legacy lists preserve order within each type but have no shared clock.
   for (let i = 0; i < Math.max(terms.length, profiles.length); i++) {
@@ -23,23 +30,58 @@ function readLegacyHistory(scope: string): RecentSearch[] {
   return history
 }
 
+function getLegacyLists(entries: RecentSearch[]) {
+  return {
+    terms: entries
+      .filter(item => item.type === 'term')
+      .map(item => item.value)
+      .slice(0, MAX_LEGACY_TERMS),
+    profiles: entries
+      .filter(item => item.type === 'profile')
+      .map(item => item.value)
+      .slice(0, MAX_LEGACY_PROFILES),
+  }
+}
+
+function legacyListChanged(actual: string[] | undefined, expected: string[]) {
+  return (
+    actual !== undefined &&
+    (actual.length !== expected.length ||
+      actual.some((value, index) => value !== expected[index]))
+  )
+}
+
 export function readSearchHistory(scope: string): RecentSearch[] {
-  return account.get([scope, 'searchHistory']) ?? readLegacyHistory(scope)
+  const unified = account.get([scope, 'searchHistory'])
+  const terms = account.get([scope, 'searchTermHistory'])
+  const profiles = account.get([scope, 'searchAccountHistory'])
+  if (!unified) return interleaveLegacyHistory(terms, profiles)
+
+  const expected = getLegacyLists(unified)
+  const termsChanged = legacyListChanged(terms, expected.terms)
+  const profilesChanged = legacyListChanged(profiles, expected.profiles)
+  if (!termsChanged && !profilesChanged) return unified
+
+  // Older builds only write the legacy keys. Keep the order within each changed
+  // list and the relative order of entries the older build did not touch.
+  return [
+    ...interleaveLegacyHistory(
+      termsChanged ? terms : undefined,
+      profilesChanged ? profiles : undefined,
+    ),
+    ...unified.filter(
+      item =>
+        !(termsChanged && item.type === 'term') &&
+        !(profilesChanged && item.type === 'profile'),
+    ),
+  ].slice(0, MAX_RECENT_SEARCHES)
 }
 
 function writeSearchHistory(scope: string, entries: RecentSearch[]) {
   // Keep both legacy lists in sync while older builds are rollback targets.
-  const terms = entries
-    .filter(item => item.type === 'term')
-    .map(item => item.value)
-  const profiles = entries
-    .filter(item => item.type === 'profile')
-    .map(item => item.value)
-  account.set([scope, 'searchTermHistory'], terms.slice(0, MAX_LEGACY_TERMS))
-  account.set(
-    [scope, 'searchAccountHistory'],
-    profiles.slice(0, MAX_LEGACY_PROFILES),
-  )
+  const {terms, profiles} = getLegacyLists(entries)
+  account.set([scope, 'searchTermHistory'], terms)
+  account.set([scope, 'searchAccountHistory'], profiles)
   account.set([scope, 'searchHistory'], entries)
 }
 
@@ -69,21 +111,15 @@ export function clearSearchHistory(scope: string) {
 export function useSearchHistory(scope: string) {
   const subscribe = useCallback(
     (onChange: () => void) => {
-      const subscription = account.addOnValueChangedListener(
-        [scope, 'searchHistory'],
-        onChange,
+      const subscriptions = HISTORY_KEYS.map(key =>
+        account.addOnValueChangedListener([scope, key], onChange),
       )
-      return () => subscription.remove()
+      return () => subscriptions.forEach(subscription => subscription.remove())
     },
     [scope],
   )
-  const getSnapshot = () => account.getRaw([scope, 'searchHistory'])
+  const getSnapshot = () =>
+    JSON.stringify(HISTORY_KEYS.map(key => account.getRaw([scope, key])))
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
-  return useMemo(
-    () =>
-      snapshot === undefined
-        ? readLegacyHistory(scope)
-        : (account.get([scope, 'searchHistory']) ?? []),
-    [scope, snapshot],
-  )
+  return useMemo(() => readSearchHistory(scope), [scope, snapshot])
 }
