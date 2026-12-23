@@ -6,6 +6,7 @@ import {StackActions, useNavigation} from '@react-navigation/native'
 import {mergeRefs} from '#/lib/merge-refs'
 import {type NavigationProp} from '#/lib/routes/types'
 import {useSession} from '#/state/session'
+import {renderSearchAutocompleteResult} from '#/screens/Search/components/SearchAutocompleteInput/renderResult'
 import {rememberSearch} from '#/screens/Search/searchHistory'
 import {atoms as a} from '#/alf'
 import {
@@ -114,6 +115,7 @@ function Inner({
     <AutocompleteBase
       sift={sift}
       data={items}
+      render={renderSearchAutocompleteResult}
       onSelect={onSelect}
       onDismiss={onDismiss}
     />

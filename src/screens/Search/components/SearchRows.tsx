@@ -20,6 +20,16 @@ import {ProfileBadges} from '#/components/ProfileBadges'
 import {Text} from '#/components/Typography'
 import type * as bsky from '#/types/bsky'
 
+type SearchRowInteraction =
+  | {onPress: () => void; renderOption?: never}
+  | {
+      onPress?: never
+      renderOption: (
+        label: string,
+        content: (active: boolean) => React.ReactNode,
+      ) => React.ReactNode
+    }
+
 export function SearchRow({
   name,
   label,
@@ -31,6 +41,7 @@ export function SearchRow({
   testID,
   to,
   onPress,
+  renderOption,
   onRemove,
   removeLabel,
 }: {
@@ -44,8 +55,8 @@ export function SearchRow({
   onRemove?: () => void
   removeLabel?: string
 } & (
-  | {label: string; to?: string; onPress: () => void}
-  | {label?: never; to?: never; onPress?: never}
+  | ({label: string; to?: string} & SearchRowInteraction)
+  | {label?: never; to?: never; onPress?: never; renderOption?: never}
 )) {
   const t = useTheme()
   const {t: l} = useLingui()
@@ -61,6 +72,7 @@ export function SearchRow({
         a.align_center,
         a.gap_md,
         a.pl_lg,
+        renderOption && a.pr_lg,
         a.py_sm,
         active && t.atoms.bg_contrast_25,
       ]}>
@@ -99,8 +111,16 @@ export function SearchRow({
   )
 
   return (
-    <View style={[a.flex_row, a.align_center, onRemove ? a.pr_xs : a.pr_lg]}>
-      {to ? (
+    <View
+      style={[
+        a.flex_row,
+        a.align_center,
+        onRemove && a.pr_xs,
+        !onRemove && !renderOption && a.pr_lg,
+      ]}>
+      {renderOption ? (
+        renderOption(label, content)
+      ) : to ? (
         <Link
           testID={testID}
           to={to}
@@ -148,15 +168,14 @@ export function SearchProfileRow({
   profile,
   moderationOpts,
   testID,
-  onPress,
   onRemove,
+  ...interaction
 }: {
   profile: bsky.profile.AnyProfileView
   moderationOpts: ModerationOpts
   testID?: string
-  onPress: () => void
   onRemove?: () => void
-}) {
+} & SearchRowInteraction) {
   const {t: l} = useLingui()
   const moderation = moderateProfile(profile, moderationOpts)
   const handle = sanitizeHandle(profile.handle, '@')
@@ -180,8 +199,8 @@ export function SearchProfileRow({
           moderation={moderation.ui('avatar')}
         />
       }
-      onPress={onPress}
       onRemove={onRemove}
+      {...interaction}
     />
   )
 }
@@ -191,16 +210,15 @@ export function SearchTopicRow({
   counts,
   recent = false,
   trending = false,
-  onPress,
   onRemove,
+  ...interaction
 }: {
   value: string
   counts?: {postCount: number; postCountWindow: number}
   recent?: boolean
   trending?: boolean
-  onPress: () => void
   onRemove?: () => void
-}) {
+} & SearchRowInteraction) {
   const t = useTheme()
   const {t: l, i18n} = useLingui()
   const recentCount = counts?.postCountWindow ?? 0
@@ -219,7 +237,7 @@ export function SearchTopicRow({
     <SearchRow
       to={makeTopicLink(value)}
       name={value}
-      label={label}
+      label={interaction.renderOption && counts ? l`${label}, ${posts}` : label}
       icon={trending ? TrendingIcon : recent ? RecentIcon : SearchIcon}
       trending={trending}
       detailText={
@@ -234,8 +252,8 @@ export function SearchTopicRow({
           l`Topic`
         )
       }
-      onPress={onPress}
       onRemove={onRemove}
+      {...interaction}
     />
   )
 }
