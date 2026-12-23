@@ -1,4 +1,5 @@
 import {UploadLimitError, VideoTooLargeError} from '#/lib/media/video/errors'
+import {MultipartUploadError} from '#/lib/media/video/multipart/api'
 import {isNetworkError, shouldRetryError} from '#/lib/strings/errors'
 import {type ComposerErrorKind} from '#/features/composer/errorReporting'
 import {type UploadErrorCode} from '#/features/composer/store/types'
@@ -51,8 +52,10 @@ export type UploadFailureClassification = {
   code: UploadErrorCode
   retryable: boolean
   kind: ComposerErrorKind
-  /** Server-supplied text the UI may show instead of its own copy. */
+  /** Server-supplied text the UI may map to, or show instead of, its own copy. */
   detail?: string
+  /** The video service's failure code, for a failed processing job. */
+  failureCode?: string
 }
 
 /**
@@ -96,10 +99,27 @@ export function classifyUploadError({
     error instanceof VideoJobError &&
     error.failureCode === 'validation_failure'
   ) {
-    return {code: 'video-rejected', retryable: false, kind: 'operational'}
+    return {
+      code: 'video-rejected',
+      retryable: false,
+      kind: 'operational',
+      detail: error.message,
+    }
   }
   if (isNetworkError(error) || shouldRetryError(error)) {
     return {code: 'network', retryable: true, kind: 'operational'}
+  }
+  /*
+   * The video service refused the upload itself. Its message says why (for
+   * example an unconfirmed email), which the UI maps to its own copy.
+   */
+  if (error instanceof MultipartUploadError) {
+    return {
+      code: 'video-failed',
+      retryable: true,
+      kind: 'operational',
+      detail: error.message,
+    }
   }
   if (mediaKind === 'image') {
     return {code: 'image-failed', retryable: true, kind: 'unexpected'}
@@ -112,6 +132,10 @@ export function classifyUploadError({
       code: 'video-processing-failed',
       retryable: true,
       kind: 'operational',
+      detail: error.message,
+      ...(error.failureCode !== undefined && {
+        failureCode: error.failureCode,
+      }),
     }
   }
   return {code: 'video-failed', retryable: true, kind: 'unexpected'}

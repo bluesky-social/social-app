@@ -28,10 +28,12 @@ import {retry} from '#/lib/async/retry'
 import {until} from '#/lib/async/until'
 import {wait} from '#/lib/async/wait'
 import {MAX_DRAFT_GRAPHEME_LENGTH, MAX_GRAPHEME_LENGTH} from '#/lib/constants'
+import {useCallOnce} from '#/lib/once'
 import {type NavigationProp} from '#/lib/routes/types'
 import {cleanError} from '#/lib/strings/errors'
 import {isInvalidHandle} from '#/lib/strings/handles'
 import {shortenLinks} from '#/lib/strings/rich-text-manip'
+import {isBskyPostUrl} from '#/lib/strings/url-helpers'
 import {logger} from '#/logger'
 import {useDialogStateControlContext} from '#/state/dialogs'
 import {emitPostCreated} from '#/state/events'
@@ -97,6 +99,7 @@ import {
 import {
   type AddMediaInput,
   type PostMediaItem,
+  type RecordAttachment,
   type ThreadPost,
   type ThreadState,
   type ThreadStoreInitialState,
@@ -151,6 +154,15 @@ export function useComposerSession({opts}: {opts: ComposerOpts}) {
   const {data: preferences} = usePreferencesQuery()
   const [session, setSession] = useState<ComposerSession>()
   const requestRef = useRef(0)
+
+  useCallOnce(() => {
+    analytics.metric('composer:open', {
+      logContext: opts.logContext ?? 'Other',
+      isReply: !!opts.replyTo,
+      hasQuote: !!opts.quote || !!opts.quoteUri,
+      hasDraft: false,
+    })
+  })()
 
   const onError: ComposerOnError = event => {
     if (event.kind === 'unexpected') {
@@ -682,6 +694,7 @@ export function useComposerController({
 
     publishedPosts.forEach((post, index) => {
       const media = post.attachments.media
+      const record = post.attachments.record
       ax.metric('post:create', {
         imageCount:
           media?.state === 'resolved' && media.kind === 'images'
@@ -690,9 +703,10 @@ export function useComposerController({
         isReply: index > 0 || !!replyTo,
         isPartOfThread: publishedPosts.length > 1,
         hasLink:
-          media?.state === 'resolved' &&
-          (media.kind === 'external' || media.kind === 'chat-invite'),
-        hasQuote: !!post.attachments.record,
+          (media?.state === 'resolved' &&
+            (media.kind === 'external' || media.kind === 'chat-invite')) ||
+          (!!record && !isQuoteRecord(record)),
+        hasQuote: isQuoteRecord(record),
         langs: fromPostLanguages(post.langs),
         logContext: 'Composer',
       })
@@ -814,8 +828,6 @@ export function useComposerController({
   /** Saves without closing, for the drafts button. */
   async function saveCurrentDraft(): Promise<{success: boolean}> {
     setError('')
-    const snapshot = store.getState()
-    const isNewDraft = !snapshot.draftId
     setIsSavingDraft(true)
     const result = await saver.save()
     setIsSavingDraft(false)
@@ -829,8 +841,18 @@ export function useComposerController({
       setError(getDraftSaveError(result.error.code))
       return {success: false}
     }
+    return {success: true}
+  }
+
+  /* Like the existing composer, only this path reports `draft:save`. */
+  async function saveDraftAndClose() {
+    const snapshot = store.getState()
+    const isNewDraft = !snapshot.draftId
+    const {success} = await saveCurrentDraft()
+    if (!success) return
     const saved = Object.values(snapshot.posts)
     const media = saved.map(post => post.attachments.media)
+    const records = saved.map(post => post.attachments.record)
     ax.metric('draft:save', {
       isNewDraft,
       hasText: saved.some(p => p.text.trim().length > 0),
@@ -839,23 +861,19 @@ export function useComposerController({
       ),
       hasVideo: media.some(m => m?.state === 'resolved' && m.kind === 'video'),
       hasGif: media.some(m => m?.state === 'resolved' && m.kind === 'gif'),
-      hasQuote: saved.some(p => !!p.attachments.record),
-      hasLink: media.some(
-        m =>
-          !!m &&
-          (m.state !== 'resolved' ||
-            m.kind === 'external' ||
-            m.kind === 'chat-invite'),
-      ),
+      hasQuote: records.some(isQuoteRecord),
+      hasLink:
+        media.some(
+          m =>
+            !!m &&
+            (m.state !== 'resolved' ||
+              m.kind === 'external' ||
+              m.kind === 'chat-invite'),
+        ) || records.some(r => !!r && !isQuoteRecord(r)),
       postCount: saved.length,
       textLength: saved[0].text.length,
     })
-    return {success: true}
-  }
-
-  async function saveDraftAndClose() {
-    const {success} = await saveCurrentDraft()
-    if (success) onClose()
+    onClose()
   }
 
   async function selectDraft(summary: DraftSummary) {
@@ -1069,6 +1087,17 @@ function getLocalRefs(state: ThreadState) {
     }
   }
   return refs
+}
+
+/**
+ * Whether a record attachment is a quote. Like the existing composer, only
+ * posts are quotes; feeds, lists, and starter packs count as links.
+ */
+function isQuoteRecord(record: RecordAttachment | undefined) {
+  if (!record) return false
+  return record.state === 'resolved'
+    ? record.kind === 'post'
+    : isBskyPostUrl(record.uri)
 }
 
 /** Planner failures the user can see; `canPost` already rules out the rest. */
