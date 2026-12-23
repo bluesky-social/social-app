@@ -354,9 +354,10 @@ function useConvoMenuSections({
       onPress: () => navigation.navigate('Profile', {name: profile.did}),
     })
   }
+  const muteText = convo?.muted ? l`Unmute conversation` : l`Mute conversation`
   general.push({
-    text: convo?.muted ? l`Unmute conversation` : l`Mute conversation`,
-    label: l`Mute conversation`,
+    text: muteText,
+    label: muteText,
     icon: convo?.muted ? Unmute : Mute,
     onPress: () => muteConvo({mute: !convo?.muted}),
   })
