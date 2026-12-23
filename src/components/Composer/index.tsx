@@ -104,6 +104,11 @@ export type ComposerProps = Omit<
     Parameters<typeof useSift>[0],
     undefined
   >['placement']
+  /**
+   * Caps the autocomplete list height, e.g. to keep it clear of the keyboard.
+   * Defaults to the space Sift computes within the window.
+   */
+  autocompleteMaxHeight?: number
   disableEmojiFacets?: boolean
 }
 
@@ -119,6 +124,7 @@ export function Composer({
   onFacetCommitted: onFacetCommittedOuter,
   onRequestSubmit,
   autocompletePlacement,
+  autocompleteMaxHeight,
   defaultValue,
   disableEmojiFacets = !IS_WEB,
   ...rest
@@ -388,7 +394,10 @@ export function Composer({
 
       {activeFacet && activeFacet.type !== 'url' && (
         <AutocompleteInner
+          // Remount on a placement change so Sift measures again.
+          key={autocompletePlacement}
           inverted={autocompletePlacement?.startsWith('top')}
+          maxHeight={autocompleteMaxHeight}
           sift={sift}
           activeFacet={activeFacet}
           onDismiss={() => setActiveFacet(null)}
@@ -404,11 +413,13 @@ export function Composer({
 
 function AutocompleteInner({
   inverted,
+  maxHeight,
   sift,
   activeFacet,
   onDismiss,
 }: {
   inverted?: boolean
+  maxHeight?: number
   sift: UseSiftReturn
   activeFacet: TapperActiveFacet
   onDismiss: () => void
@@ -434,6 +445,7 @@ function AutocompleteInner({
   return items && items.length ? (
     <AutocompleteBase
       inverted={inverted}
+      maxHeight={maxHeight}
       sift={sift}
       data={items}
       render={props => {

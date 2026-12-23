@@ -30,6 +30,7 @@ function renderItem(
 
 export function Autocomplete({
   inverted,
+  maxHeight,
   sift,
   data,
   render = renderItem,
@@ -38,6 +39,11 @@ export function Autocomplete({
   fullWidth = false,
 }: {
   inverted?: boolean
+  /**
+   * Caps the list height. Sift only bounds it by the window, so callers can
+   * pass a tighter limit, e.g. the space above the keyboard.
+   */
+  maxHeight?: number
   sift: UseSiftReturn
   data: AutocompleteItem[]
   render?: Parameters<typeof Sift<AutocompleteItem>>[0]['render']
@@ -88,6 +94,7 @@ export function Autocomplete({
           t.atoms.bg,
           a.w_full,
           maxWidth,
+          maxHeight !== undefined && {maxHeight},
         ]}
         render={render}
       />

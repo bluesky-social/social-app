@@ -3,7 +3,7 @@
  * scroll container and its scroll-linked borders, and hardware back. The web
  * shell is `Composer.web.tsx`; both render the shared UI from `shared.tsx`.
  */
-import {useEffect} from 'react'
+import {useEffect, useRef} from 'react'
 import {
   BackHandler,
   Keyboard,
@@ -23,7 +23,10 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
-import {useSafeAreaInsets} from 'react-native-safe-area-context'
+import {
+  useSafeAreaFrame,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context'
 import {scheduleOnUI} from 'react-native-worklets'
 import {BottomSheetPortalProvider} from '@bsky.app/bottom-sheet'
 
@@ -47,6 +50,7 @@ import {
   ComposerTopBar,
   ErrorBanner,
 } from '#/features/composer/compat-ui/shared'
+import {AutocompleteBoundsContext} from '#/features/composer/compat-ui/text-input/PostTextInput'
 
 export {
   type CancelRef,
@@ -102,6 +106,9 @@ function NativeComposer() {
   })
 
   const keyboardVerticalOffset = useKeyboardVerticalOffset()
+  const frame = useSafeAreaFrame()
+  const autocompleteTopRef = useRef<React.ComponentRef<typeof View>>(null)
+  const autocompleteBottomRef = useRef<React.ComponentRef<typeof View>>(null)
 
   /*
    * On iOS the composer is a native modal, so popovers portaled to the app
@@ -110,48 +117,64 @@ function NativeComposer() {
    */
   return (
     <Portal.Provider>
-      <BottomSheetPortalProvider>
-        <KeyboardAvoidingView
-          testID="composePostView"
-          behavior={IS_IOS ? 'padding' : 'height'}
-          keyboardVerticalOffset={keyboardVerticalOffset}
-          automaticOffset={IS_IPAD}
-          style={a.flex_1}>
-          <View
-            style={[
-              a.flex_1,
-              {
-                paddingTop: IS_ANDROID || IS_IPAD ? insets.top : 0,
-                paddingBottom: insets.bottom,
-              },
-            ]}
-            aria-modal
-            accessibilityViewIsModal>
-            <ComposerTopBar style={topBarAnimatedStyle}>
-              <AltTextReminder />
-              <ErrorBanner />
-            </ComposerTopBar>
+      <AutocompleteBoundsContext
+        value={{top: autocompleteTopRef, bottom: autocompleteBottomRef}}>
+        <BottomSheetPortalProvider>
+          <KeyboardAvoidingView
+            testID="composePostView"
+            behavior={IS_IOS ? 'padding' : 'height'}
+            keyboardVerticalOffset={keyboardVerticalOffset}
+            automaticOffset={IS_IPAD}
+            style={a.flex_1}>
+            <View
+              style={[
+                a.flex_1,
+                {
+                  paddingTop: IS_ANDROID || IS_IPAD ? insets.top : 0,
+                  paddingBottom: insets.bottom,
+                },
+              ]}
+              aria-modal
+              accessibilityViewIsModal>
+              <View ref={autocompleteTopRef} collapsable={false}>
+                <ComposerTopBar style={topBarAnimatedStyle}>
+                  <AltTextReminder />
+                  <ErrorBanner />
+                </ComposerTopBar>
+              </View>
 
-            <Animated.ScrollView
-              ref={scrollViewRef}
-              onScroll={scrollHandler}
-              contentContainerStyle={a.flex_grow}
-              style={a.flex_1}
-              keyboardShouldPersistTaps="always"
-              onContentSizeChange={onScrollViewContentSizeChange}
-              onLayout={onScrollViewLayout}>
-              {c.replyTo ? <ComposerReplyTo replyTo={c.replyTo} /> : undefined}
-              {c.postIds.map((postId, index) => (
-                <ComposerPost key={postId} postId={postId} index={index} />
-              ))}
-            </Animated.ScrollView>
-            <ComposerFooterArea bottomBarStyle={bottomBarAnimatedStyle} />
-          </View>
+              <Animated.ScrollView
+                ref={scrollViewRef}
+                onScroll={scrollHandler}
+                contentContainerStyle={a.flex_grow}
+                style={a.flex_1}
+                keyboardShouldPersistTaps="always"
+                onContentSizeChange={onScrollViewContentSizeChange}
+                onLayout={onScrollViewLayout}>
+                {c.replyTo ? (
+                  <ComposerReplyTo replyTo={c.replyTo} />
+                ) : undefined}
+                {c.postIds.map((postId, index) => (
+                  <ComposerPost key={postId} postId={postId} index={index} />
+                ))}
+              </Animated.ScrollView>
+              <View ref={autocompleteBottomRef} collapsable={false}>
+                <ComposerFooterArea bottomBarStyle={bottomBarAnimatedStyle} />
+              </View>
+            </View>
 
-          <ComposerPrompts />
-        </KeyboardAvoidingView>
-      </BottomSheetPortalProvider>
-      <View style={[a.absolute, a.inset_0]} pointerEvents="box-none">
+            <ComposerPrompts />
+          </KeyboardAvoidingView>
+        </BottomSheetPortalProvider>
+      </AutocompleteBoundsContext>
+      {/*
+       * Sift places popovers above their anchor with `bottom`, computed from
+       * the window height. The iOS sheet is shorter than the window, so match
+       * that height here (overhanging the sheet) to keep the math right.
+       */}
+      <View
+        style={[a.absolute, {top: 0, left: 0, right: 0, height: frame.height}]}
+        pointerEvents="box-none">
         <Portal.Outlet />
       </View>
     </Portal.Provider>
