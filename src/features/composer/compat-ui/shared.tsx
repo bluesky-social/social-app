@@ -65,7 +65,7 @@ import {
   type SelectMediaButtonProps,
 } from '#/features/composer/compat-ui/SelectMediaButton'
 import {
-  getFirstFailedMedia,
+  getFailedMedia,
   isLinkInMediaSlot,
   isPostEmpty,
   useComposer,
@@ -130,7 +130,7 @@ export function ComposerTopBar({
             </ButtonText>
           </Button>
           <View style={a.flex_1} />
-          {c.isPublishing ? (
+          {c.isPublishing || c.publishQueued ? (
             <>
               <Text style={[t.atoms.text_contrast_medium]}>
                 {c.publishingStage}
@@ -254,18 +254,29 @@ export function AltTextReminder() {
 }
 
 /**
- * The composer's own error, or else the first failed upload. Link failures
- * show on their attachment instead.
+ * The composer's own error, or else failed uploads: one by its message, or
+ * several as a count that retries all of them at once. Link failures show on
+ * their attachment instead.
  */
 export function ErrorBanner() {
   const t = useTheme()
   const {t: l, i18n} = useLingui()
   const c = useComposer()
-  const failed = c.error ? undefined : getFirstFailedMedia(c.state)
+  const failures = c.error ? [] : getFailedMedia(c.state)
+  const isMultiple = failures.length > 1
+  const failed = failures.length === 1 ? failures[0] : undefined
 
   let error = c.error
   let retryable = false
-  if (failed) {
+  if (isMultiple) {
+    error = plural(failures.length, {
+      one: '# upload failed.',
+      other: '# uploads failed.',
+    })
+    retryable = failures.some(({item}) =>
+      item.upload.state === 'failed' ? item.upload.retryable : true,
+    )
+  } else if (failed) {
     const upload = failed.item.upload
     if (upload.state === 'failed') {
       error = getUploadFailureMessage({failure: upload, i18n})
@@ -279,8 +290,18 @@ export function ErrorBanner() {
   const onClearError = () => {
     if (c.error) {
       c.setError('')
+      return
+    }
+    for (const {postId, item} of failures) {
+      c.store.actions.removeMediaItem(postId, item.id)
+    }
+  }
+
+  const onRetry = () => {
+    if (isMultiple) {
+      c.store.actions.retryAllFailedUploads()
     } else if (failed) {
-      c.store.actions.removeMediaItem(failed.postId, failed.item.id)
+      c.store.actions.retryMediaUpload(failed.postId, failed.item.id)
     }
   }
 
@@ -305,7 +326,13 @@ export function ErrorBanner() {
             {error}
           </Text>
           <Button
-            label={failed ? l`Remove attachment` : l`Dismiss error`}
+            label={
+              isMultiple
+                ? l`Remove failed attachments`
+                : failed
+                  ? l`Remove attachment`
+                  : l`Dismiss error`
+            }
             size="tiny"
             color="secondary"
             variant="ghost"
@@ -315,18 +342,16 @@ export function ErrorBanner() {
             <ButtonIcon icon={XIcon} />
           </Button>
         </View>
-        {failed && retryable && (
+        {failures.length > 0 && retryable && (
           <View style={[a.flex_row, {paddingLeft: 28}]}>
             <Button
-              label={l`Retry upload`}
+              label={isMultiple ? l`Retry all uploads` : l`Retry upload`}
               size="tiny"
               color="secondary"
-              onPress={() =>
-                c.store.actions.retryMediaUpload(failed.postId, failed.item.id)
-              }>
+              onPress={onRetry}>
               <ButtonIcon icon={RetryIcon} />
               <ButtonText>
-                <Trans>Retry</Trans>
+                {isMultiple ? <Trans>Retry all</Trans> : <Trans>Retry</Trans>}
               </ButtonText>
             </Button>
           </View>

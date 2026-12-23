@@ -26,6 +26,7 @@ import {nanoid} from 'nanoid/non-secure'
 import {uploadBlob} from '#/lib/api/upload-blob'
 import {retry} from '#/lib/async/retry'
 import {until} from '#/lib/async/until'
+import {wait} from '#/lib/async/wait'
 import {MAX_DRAFT_GRAPHEME_LENGTH, MAX_GRAPHEME_LENGTH} from '#/lib/constants'
 import {type NavigationProp} from '#/lib/routes/types'
 import {cleanError} from '#/lib/strings/errors'
@@ -461,6 +462,8 @@ export function useComposerController({
   function onPressCancel() {
     if (isPublishing || isSavingDraft) return
     if (textInputRef.current?.maybeClosePopup()) return
+    /* Don't publish behind the discard prompt once uploads finish. */
+    setPublishQueued(false)
     const hasContent = posts.some(
       (post, i) =>
         lengths[i].shortenedGraphemeLength > 0 ||
@@ -559,21 +562,28 @@ export function useComposerController({
         ? uncertainRef.current.plan
         : undefined
     if (!plan) {
-      const planned = await planThread({
-        snapshot,
-        dependencies: {
-          did: currentAccount!.did,
-          appviewClient,
-          uploadBlob: async ({path, mime}) =>
-            (await uploadBlob(pdsClient, path, mime)).blob,
-        },
-        preflight: {
-          requireAltText: !!requireAltTextEnabled,
-          skipEmptyPostsConfirmed,
-          includeTopics: topicsEnabled,
-        },
-        onError: store.reportError,
-      })
+      /*
+       * Uploads usually finish before Post is pressed, so hold the progress
+       * state briefly to keep it from flashing.
+       */
+      const planned = await wait(
+        500,
+        planThread({
+          snapshot,
+          dependencies: {
+            did: currentAccount!.did,
+            appviewClient,
+            uploadBlob: async ({path, mime}) =>
+              (await uploadBlob(pdsClient, path, mime)).blob,
+          },
+          preflight: {
+            requireAltText: !!requireAltTextEnabled,
+            skipEmptyPostsConfirmed,
+            includeTopics: topicsEnabled,
+          },
+          onError: store.reportError,
+        }),
+      )
       if (!planned.ok) {
         setIsPublishing(false)
         if (planned.error.code === 'empty-post-requires-confirmation') {
@@ -582,6 +592,11 @@ export function useComposerController({
           setError(getPlanErrorMessage({code: planned.error.code, i18n}))
         }
         return
+      }
+      /* Plan again if the composition was edited while this one ran. */
+      if (store.getState() !== snapshot) {
+        setIsPublishing(false)
+        return publish({skipEmptyPostsConfirmed})
       }
       plan = planned
     }
@@ -909,7 +924,7 @@ export function useComposerController({
     missingAltError,
     allPostsWithinDraftLimit,
     isPublishing,
-    publishingStage,
+    publishingStage: publishQueued ? l`Uploading...` : publishingStage,
     publishQueued,
     isSavingDraft,
     error,
@@ -998,10 +1013,14 @@ function hasFailure(post: ThreadPost) {
   )
 }
 
-/** The first media item whose upload failed, for the error banner. */
-export function getFirstFailedMedia(
+/** Media items whose upload failed, in thread order, for the error banner. */
+export function getFailedMedia(
   state: ThreadState,
-): {postId: string; item: Exclude<PostMediaItem, {kind: 'gif'}>} | undefined {
+): {postId: string; item: Exclude<PostMediaItem, {kind: 'gif'}>}[] {
+  const failed: {
+    postId: string
+    item: Exclude<PostMediaItem, {kind: 'gif'}>
+  }[] = []
   for (const [postId, post] of Object.entries(state.posts)) {
     for (const item of getMediaItems({media: post.attachments.media})) {
       if (item.kind === 'gif') continue
@@ -1010,10 +1029,11 @@ export function getFirstFailedMedia(
         (item.kind === 'video' &&
           getCaptionsReadiness({item}).state === 'failed')
       ) {
-        return {postId, item}
+        failed.push({postId, item})
       }
     }
   }
+  return failed
 }
 
 function getMissingAltError({posts, i18n}: {posts: ThreadPost[]; i18n: I18n}) {

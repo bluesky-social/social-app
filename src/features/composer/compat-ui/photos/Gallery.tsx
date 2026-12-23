@@ -28,6 +28,7 @@ import {Pencil_Stroke2_Corner0_Rounded as PencilIcon} from '#/components/icons/P
 import {PlusLarge_Stroke2_Corner0_Rounded as PlusIcon} from '#/components/icons/Plus'
 import {TimesLarge_Stroke2_Corner0_Rounded as TimesIcon} from '#/components/icons/Times'
 import {Warning_Stroke2_Corner0_Rounded as WarningIcon} from '#/components/icons/Warning'
+import {Loader} from '#/components/Loader'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
@@ -179,6 +180,8 @@ const GalleryItem = ({
   const altTextControl = Dialog.useDialogControl()
   const editControl = Dialog.useDialogControl()
   const [altBtnViewTag, setAltBtnViewTag] = useState<number>()
+  const isUploading =
+    image.upload.state === 'pending' || image.upload.state === 'uploading'
 
   const altBtnRef = (node: React.ComponentRef<typeof View> | null) => {
     // for iOS 26 fluid transition
@@ -234,7 +237,7 @@ const GalleryItem = ({
       ref={altBtnRef}
       // the alt text sheet zooms out of this view, so Fabric mustn't flatten it
       collapsable={false}
-      style={imageStyle}
+      style={[imageStyle, a.rounded_md, t.atoms.bg_contrast_25]}
       // Fixes ALT and icons appearing with half opacity when the post is inactive
       renderToHardwareTextureAndroid>
       {/* Rendered first, so the controls stack above it at the same zIndex. */}
@@ -285,6 +288,11 @@ const GalleryItem = ({
         </Text>
       </TouchableOpacity>
       <View style={imageControlsStyle}>
+        {isUploading && (
+          <View style={[styles.imageControl, {pointerEvents: 'none'}]}>
+            <Loader size="xs" fill={colors.white} />
+          </View>
+        )}
         <TouchableOpacity
           testID="editPhotoButton"
           accessibilityRole="button"
@@ -316,7 +324,7 @@ const GalleryItem = ({
 
       <Image
         testID="selectedPhotoImage"
-        style={[styles.image, imageStyle]}
+        style={[styles.image, imageStyle, isUploading && {opacity: 0.5}]}
         source={{
           uri: image.uri,
         }}
