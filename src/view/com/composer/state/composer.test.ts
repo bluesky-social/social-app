@@ -1,4 +1,10 @@
-import {composerReducer, createComposerState, type PostAction} from './composer'
+import {
+  composerReducer,
+  createComposerState,
+  type EmbedDraft,
+  getPollMediaType,
+  type PostAction,
+} from './composer'
 
 jest.mock('#/state/gallery', () => ({
   createInitialImages: jest.fn(),
@@ -182,5 +188,27 @@ describe('createComposerState', () => {
     expect(state.thread.posts[0].embed.quote?.uri).toBe(
       'https://bsky.app/profile/did:plc:alice/post/3kquote',
     )
+  })
+})
+
+describe('getPollMediaType', () => {
+  const link = {type: 'link', uri: 'https://example.com'} as const
+  const embed = (media?: {type: string}, withLink = false) =>
+    ({
+      quote: undefined,
+      media,
+      link: withLink ? link : undefined,
+    }) as EmbedDraft
+
+  it.each([
+    ['none', embed()],
+    ['images', embed({type: 'images'})],
+    ['images', embed({type: 'gallery'})],
+    ['video', embed({type: 'video'})],
+    ['gif', embed({type: 'gif'})],
+    ['link', embed(undefined, true)],
+    ['images', embed({type: 'images'}, true)],
+  ] as const)('returns %s', (expected, input) => {
+    expect(getPollMediaType(input)).toBe(expected)
   })
 })
