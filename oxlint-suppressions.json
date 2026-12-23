@@ -384,9 +384,6 @@
     "typescript/no-explicit-any": {
       "count": 1
     },
-    "typescript/no-unsafe-call": {
-      "count": 1
-    },
     "typescript/no-unsafe-member-access": {
       "count": 2
     }
@@ -1334,11 +1331,6 @@
   },
   "src/view/com/util/Views.tsx": {
     "react/display-name": {
-      "count": 1
-    }
-  },
-  "src/view/com/util/Views.web.tsx": {
-    "typescript/no-unsafe-member-access": {
       "count": 1
     }
   },

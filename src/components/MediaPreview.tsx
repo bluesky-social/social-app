@@ -1,4 +1,5 @@
 import {type StyleProp, StyleSheet, View, type ViewStyle} from 'react-native'
+import {type SharedRefType} from 'expo'
 import {Image} from 'expo-image'
 import {Trans, useLingui} from '@lingui/react/macro'
 
@@ -135,7 +136,7 @@ export function ImageItem({
   children,
   maxWidth = 100,
 }: {
-  thumbnail?: string
+  thumbnail?: string | SharedRefType<'image'>
   alt?: string
   children?: React.ReactNode
   maxWidth?: number
@@ -162,8 +163,8 @@ export function ImageItem({
   return (
     <View style={[a.flex_grow, a.relative, a.aspect_square, {maxWidth}]}>
       <Image
-        key={thumbnail}
-        source={{uri: thumbnail}}
+        key={typeof thumbnail === 'string' ? thumbnail : undefined}
+        source={typeof thumbnail === 'string' ? {uri: thumbnail} : thumbnail}
         alt={alt}
         style={[a.flex_1, a.rounded_xs, t.atoms.bg_contrast_25]}
         contentFit="cover"
@@ -196,7 +197,7 @@ export function VideoItem({
   thumbnail,
   alt,
 }: {
-  thumbnail?: string
+  thumbnail?: string | SharedRefType<'image'>
   alt?: string
 }) {
   return (

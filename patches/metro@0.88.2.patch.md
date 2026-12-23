@@ -1,4 +1,4 @@
-# metro+0.87.1.patch
+# metro@0.88.2.patch
 
 Required by [Worklets Bundle Mode](https://docs.swmansion.com/react-native-worklets/docs/bundleMode/).
 

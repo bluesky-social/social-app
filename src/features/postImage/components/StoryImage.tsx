@@ -637,7 +637,8 @@ function StoryRichText({
    * only emoji draws them bigger.
    */
   const isEmojiOnly = !value.facets?.length && isOnlyEmoji(text)
-  const fontSize = flatten(style)?.fontSize ?? a.text_sm.fontSize
+  const fontSize =
+    (flatten(style)?.fontSize as number | undefined) ?? a.text_sm.fontSize
   const baseStyle = [
     style,
     isRTLText(text) ? {textAlign: 'right' as const} : null,

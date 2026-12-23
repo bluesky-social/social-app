@@ -122,7 +122,9 @@ export function lh(
   height: number,
 ): TextStyle {
   return {
-    lineHeight: Math.round((theme.typography[type].fontSize || 16) * height),
+    lineHeight: Math.round(
+      ((theme.typography[type].fontSize as number | undefined) || 16) * height,
+    ),
   }
 }
 

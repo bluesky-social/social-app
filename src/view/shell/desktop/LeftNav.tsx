@@ -378,7 +378,6 @@ function SwitchMenuItems({
         <Menu.Item
           label={l`Go to profile`}
           onPress={onProfilePress}
-          // @ts-expect-error href is web-only -prf
           href={profileLink}>
           <Menu.ItemIcon icon={UserCircleIcon} />
           <Menu.ItemText>

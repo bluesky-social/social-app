@@ -4,7 +4,7 @@ import {addStyle} from '#/lib/styles'
 import {useInteractionState} from '#/components/hooks/useInteractionState'
 
 interface PressableWithHoverProps extends React.ComponentPropsWithRef<Pressable> {
-  hoverStyle: StyleProp<ViewStyle>
+  hoverStyle?: StyleProp<ViewStyle>
 }
 
 export function PressableWithHover({

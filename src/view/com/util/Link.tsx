@@ -131,13 +131,11 @@ export const Link = memo(function Link({
               onAccessibilityAction?.(e)
             }
           }}
-          // @ts-expect-error web only -sfn
           dataSet={dataSet}
           {...props}
           android_ripple={{
             color: t.atoms.bg_contrast_25.backgroundColor,
           }}>
-          {/* @ts-expect-error web only -prf */}
           <View style={style} href={anchorHref}>
             {children ? children : <Text>{title || 'link'}</Text>}
           </View>
@@ -156,7 +154,6 @@ export const Link = memo(function Link({
       accessibilityRole="link"
       accessibilityLabel={props.accessibilityLabel ?? title}
       accessibilityHint={props.accessibilityHint}
-      // @ts-expect-error web only -prf
       href={anchorHref}
       dataSet={dataSet}
       {...props}>
@@ -281,7 +278,6 @@ export const TextLink = memo(function TextLink({
       lineHeight={lineHeight}
       dataSet={dataSet}
       title={title}
-      // @ts-expect-error web only -prf
       hrefAttrs={hrefAttrs} // hack to get open in new tab to work on safari. without this, safari will open in a new window
       onPress={onPress}
       accessibilityRole="link"

@@ -130,7 +130,7 @@ export function GifCategoryPills({
           <Button
             key={category.id}
             label={i18n._(category.label)}
-            aria-current={isActive ? 'true' : undefined}
+            aria-current={isActive || undefined}
             onPress={() => onSelect(category)}
             size="small"
             color={isActive ? 'secondary_inverted' : 'secondary'}

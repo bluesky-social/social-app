@@ -1,10 +1,11 @@
 import {useCallback, useEffect, useMemo, useState} from 'react'
 import {View} from 'react-native'
-import * as VideoThumbnails from 'expo-video-thumbnails'
+import {type VideoThumbnail} from 'expo-video'
 import {msg, plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 
 import * as device from '#/lib/deviceName'
+import {generateVideoThumbnail} from '#/lib/media/video/thumbnail'
 import {logger} from '#/view/com/composer/drafts/state/logger'
 import {TimeElapsed} from '#/view/com/util/TimeElapsed'
 import {atoms as a, select, useTheme} from '#/alf'
@@ -298,7 +299,9 @@ type LoadedImage = {
 
 function DraftMediaPreview({post}: {post: DraftPostDisplay}) {
   const [loadedImages, setLoadedImages] = useState<LoadedImage[]>([])
-  const [videoThumbnail, setVideoThumbnail] = useState<string | undefined>()
+  const [videoThumbnail, setVideoThumbnail] = useState<
+    string | VideoThumbnail | undefined
+  >()
 
   useEffect(() => {
     async function loadMedia() {
@@ -324,12 +327,9 @@ function DraftMediaPreview({post}: {post: DraftPostDisplay}) {
             setVideoThumbnail("yep, there's a video")
           } else {
             logger.debug('generating thumbnail of ', {url})
-            const thumbnail = await VideoThumbnails.getThumbnailAsync(url, {
-              time: 0,
-              quality: 0.2,
-            })
-            logger.debug('thumbnail generated', {thumbnail})
-            setVideoThumbnail(thumbnail.uri)
+            const thumbnail = await generateVideoThumbnail(url, {maxSize: 256})
+            logger.debug('thumbnail generated')
+            setVideoThumbnail(thumbnail)
           }
         } catch (e) {
           // Video doesn't exist locally

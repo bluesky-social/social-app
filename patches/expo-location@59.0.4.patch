@@ -1,0 +1,38 @@
+diff --git a/build/Location.js b/build/Location.js
+index 86d2722f7793561d9a301b8448c8dc30cd7e9859..12e012b6cc8f5f7a0026e3afc4e7a8a80bd9b34c 100644
+--- a/build/Location.js
++++ b/build/Location.js
+@@ -310,7 +310,13 @@ let warnAboutExpoGoDisplayed = false;
+  * @platform ios
+  */ export async function getMotionActivityAsync({ timeout } = {}) {
+     assertValidTimeout(timeout);
+-    const { promise, resolve, reject } = Promise.withResolvers();
++    // [Bluesky] Promise.withResolvers fails the web browser support check
++    let resolve;
++    let reject;
++    const promise = new Promise((res, rej)=>{
++        resolve = res;
++        reject = rej;
++    });
+     const subscriber = await watchMotionActivityAsync(resolve, (reason)=>reject(new Error(reason)));
+     try {
+         return await withTimeout(promise, timeout);
+diff --git a/src/Location.ts b/src/Location.ts
+index be2a1fecadb839ffdaa518b5f73b94148dbdb0d8..d1902caf1e1b6d7da061ec946a41087ed3b70984 100644
+--- a/src/Location.ts
++++ b/src/Location.ts
+@@ -423,7 +423,13 @@ export async function getMotionActivityAsync({
+   timeout,
+ }: MotionActivityOptions = {}): Promise<MotionActivityObject> {
+   assertValidTimeout(timeout);
+-  const { promise, resolve, reject } = Promise.withResolvers<MotionActivityObject>();
++  // [Bluesky] Promise.withResolvers fails the web browser support check
++  let resolve!: (value: MotionActivityObject) => void;
++  let reject!: (reason: Error) => void;
++  const promise = new Promise<MotionActivityObject>((res, rej) => {
++    resolve = res;
++    reject = rej;
++  });
+   const subscriber = await watchMotionActivityAsync(resolve, (reason) => reject(new Error(reason)));
+   try {
+     return await withTimeout(promise, timeout);
