@@ -590,6 +590,7 @@ export class Convo {
     this.pastMessages = new Map()
     this.newMessages = new Map()
     this.pendingMessages = new Map()
+    this.isProcessingPendingMessages = false
     this.deletedMessages = new Set()
     this.relatedProfiles = new Map()
     // Shadow updates fired while suspended are missed, so the overlay may be
@@ -1298,7 +1299,8 @@ export class Convo {
       {},
     )
 
-    const pendingMessage = Array.from(this.pendingMessages.values()).shift()
+    const queue = this.pendingMessages
+    const pendingMessage = Array.from(queue.values()).shift()
 
     /*
      * If there are no pending messages, we're done.
@@ -1318,8 +1320,11 @@ export class Convo {
         message,
       })
 
+      // Reset replaces the queue and releases its processing flag.
+      if (queue !== this.pendingMessages) return
+
       // remove from queue
-      this.pendingMessages.delete(id)
+      queue.delete(id)
 
       /*
        * Insert into `newMessages` as soon as we have a real ID. That way, when
@@ -1333,11 +1338,12 @@ export class Convo {
       this.commit()
 
       // continue queue processing
-      await this.processPendingMessages()
+      if (queue === this.pendingMessages) await this.processPendingMessages()
     } catch (err) {
+      if (queue !== this.pendingMessages) return
       const e = err as Error
-      this.handleSendMessageFailure(e)
       this.isProcessingPendingMessages = false
+      this.handleSendMessageFailure(e)
     }
   }
 
@@ -1399,11 +1405,14 @@ export class Convo {
   }
 
   async batchRetryPendingMessages() {
-    if (this.pendingMessageFailure === null) return
+    if (this.isProcessingPendingMessages || this.pendingMessageFailure === null)
+      return
 
-    const messageArray = Array.from(this.pendingMessages.values())
+    const queue = this.pendingMessages
+    const messageArray = Array.from(queue.values())
     if (messageArray.length === 0) return
 
+    this.isProcessingPendingMessages = true
     this.pendingMessageFailure = null
     this.commit()
 
@@ -1423,6 +1432,8 @@ export class Convo {
         },
       )
 
+      if (queue !== this.pendingMessages) return
+
       /*
        * Insert into `newMessages` as soon as we have a real ID. That way, when
        * we get an event log back, we can replace in situ.
@@ -1435,16 +1446,24 @@ export class Convo {
       }
 
       for (const pendingMessage of messageArray) {
-        this.pendingMessages.delete(pendingMessage.id)
+        queue.delete(pendingMessage.id)
       }
 
       this.commit()
 
       logger.debug(`sent ${this.pendingMessages.size} pending messages`, {})
     } catch (err) {
+      if (queue !== this.pendingMessages) return
       const e = err as Error
       this.handleSendMessageFailure(e)
+      return
+    } finally {
+      if (queue === this.pendingMessages)
+        this.isProcessingPendingMessages = false
     }
+
+    // Messages queued during the batch still need to be sent.
+    if (queue === this.pendingMessages) void this.processPendingMessages()
   }
 
   async deleteMessage(messageId: string) {
