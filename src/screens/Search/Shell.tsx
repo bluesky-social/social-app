@@ -70,6 +70,7 @@ import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE, IS_WEB} from '#/env'
+import {type RecentSearch} from '#/storage'
 import type * as bsky from '#/types/bsky'
 import {AdvancedSearchDialog} from './components/AdvancedSearchDialog'
 import {AutocompleteResults} from './components/AutocompleteResults'
@@ -383,18 +384,35 @@ export function SearchScreenShell({
     [navigateToItem, updateSearchText],
   )
 
+  const rememberResult = useCallback(
+    (entry: RecentSearch) => {
+      if (IS_NATIVE) {
+        const selectedQuery = searchTextRef.current
+        // Keep the outgoing list stable during the native push animation.
+        setTimeout(() => {
+          if (searchTextRef.current === selectedQuery) {
+            updateSearchText('')
+          }
+          rememberSearch(historyScope, entry)
+        }, 400)
+      } else {
+        updateSearchText('')
+        rememberSearch(historyScope, entry)
+      }
+    },
+    [historyScope, updateSearchText],
+  )
+
   const handleProfileClick = useCallback(
     (profile: bsky.profile.AnyProfileView) => {
-      updateSearchText('')
       unstableCacheProfileView(queryClient, profile)
-      rememberSearch(historyScope, {type: 'profile', value: profile.did})
+      rememberResult({type: 'profile', value: profile.did})
     },
-    [historyScope, queryClient, updateSearchText],
+    [queryClient, rememberResult],
   )
 
   const handleTopicClick = (value: string) => {
-    rememberSearch(historyScope, {type: 'topic', value})
-    updateSearchText('')
+    rememberResult({type: 'topic', value})
     onAutocompleteResultPress()
   }
 
