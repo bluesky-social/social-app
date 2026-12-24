@@ -385,6 +385,7 @@ export function ScrollableInner({
   ref,
   children,
   contentContainerStyle,
+  contentInsetAdjustmentBehavior,
   header,
   footer,
   style,
@@ -433,7 +434,10 @@ export function ScrollableInner({
           a.pt_2xl,
           IS_LIQUID_GLASS ? a.px_2xl : a.px_xl,
           platform({
-            ios: a.pb_2xl,
+            ios:
+              contentInsetAdjustmentBehavior === 'never'
+                ? {paddingBottom: tokens.space._2xl + insets.bottom}
+                : a.pb_2xl,
             android: {
               paddingBottom: keyboardHeight + insets.bottom + tokens.space.xl,
             },
@@ -449,7 +453,8 @@ export function ScrollableInner({
         ])}
         showsVerticalScrollIndicator={IS_ANDROID ? false : undefined}
         contentInsetAdjustmentBehavior={
-          isAtMaxSnapPoint ? 'automatic' : 'never'
+          contentInsetAdjustmentBehavior ??
+          (isAtMaxSnapPoint ? 'automatic' : 'never')
         }
         automaticallyAdjustKeyboardInsets={isAtMaxSnapPoint}
         {...props}
