@@ -492,8 +492,8 @@ export function SearchScreenShell({
     (tab?: TabParam) => {
       textInput.current?.focus()
 
-      // If a tab is specified, set the tab parameter
       if (tab) {
+        setActiveTab(getTabIndex(tab))
         if (IS_WEB) {
           navigation.setParams({...route.params, tab})
         } else {
