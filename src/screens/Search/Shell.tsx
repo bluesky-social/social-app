@@ -306,6 +306,7 @@ export function SearchScreenShell({
       // @ts-expect-error route is not typesafe
       navigation.replace(route.name, parameters)
     } else {
+      setActiveTab(getTabIndex())
       updateSearchText('')
       navigation.setParams({
         ...filtersToRouteParams({}),
@@ -460,6 +461,7 @@ export function SearchScreenShell({
       // @ts-expect-error route is not typesafe
       navigation.replace(route.name, parameters)
     } else {
+      setActiveTab(getTabIndex())
       updateSearchText('')
       navigation.setParams({
         ...filtersToRouteParams({}),
