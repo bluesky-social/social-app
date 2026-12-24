@@ -179,7 +179,7 @@ export function SearchScreenShell({
 
   const updateSearchHistory = useCallback(
     (q: string, searchFilters: SearchFilters = {}) => {
-      if (!q) return
+      if (!q && !hasActiveFilters(searchFilters)) return
       rememberSearch(historyScope, {
         type: 'term',
         value: serializeHistoryEntry(q, searchFilters),
