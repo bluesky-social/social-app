@@ -127,14 +127,16 @@ function DialogInner({
   const [following, setFollowing] = useState<FromFilter>(parsed.following)
 
   /*
-   * The date picker requires a valid date, so these always hold one. The
-   * accompanying `active` flags track whether the date is actually part of the
-   * query, so that a date equal to today (the default) can still be applied.
+   * Keep full timestamps for submission. The date picker displays the UTC
+   * calendar day and replaces the bound with a date when the user confirms.
+   * The active flags distinguish an unset date from a date equal to today.
    */
   const [dateSince, setDateSince] = useState(parsed.since || DEFAULT_DATE)
   const [dateSinceActive, setDateSinceActive] = useState(!!parsed.since)
   const [dateUntil, setDateUntil] = useState(parsed.until || DEFAULT_DATE)
   const [dateUntilActive, setDateUntilActive] = useState(!!parsed.until)
+  const [sinceDay] = dateSince.split('T')
+  const [untilDay] = dateUntil.split('T')
 
   const [filters, setFilters] = useState<AdvancedFilter[]>(parsed.filters)
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
@@ -301,14 +303,14 @@ function DialogInner({
               </TextField.LabelText>
               <ClearableDateField
                 label={l`Since`}
-                value={dateSince}
+                value={sinceDay}
                 active={dateSinceActive}
                 accessibilityHint={l({
                   message: 'Include posts made since this date',
                   comment: 'Advanced search filter',
                 })}
                 // Can't choose a Since later than an active Until.
-                maximumDate={dateUntilActive ? dateUntil : DEFAULT_DATE}
+                maximumDate={dateUntilActive ? untilDay : DEFAULT_DATE}
                 onConfirm={(value: string) => {
                   setDateSince(value)
                   setDateSinceActive(true)
@@ -325,14 +327,14 @@ function DialogInner({
               </TextField.LabelText>
               <ClearableDateField
                 label={l`Until`}
-                value={dateUntil}
+                value={untilDay}
                 active={dateUntilActive}
                 accessibilityHint={l({
                   message: 'Include posts made until this date',
                   comment: 'Advanced search filter',
                 })}
                 // Can't choose an Until earlier than an active Since.
-                minimumDate={dateSinceActive ? dateSince : undefined}
+                minimumDate={dateSinceActive ? sinceDay : undefined}
                 onConfirm={(value: string) => {
                   setDateUntil(value)
                   setDateUntilActive(true)
