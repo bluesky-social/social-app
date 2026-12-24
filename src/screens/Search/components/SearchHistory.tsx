@@ -139,7 +139,13 @@ export function SearchHistory({
             }
             const {q, filters} = parseHistoryEntry(entry.value)
             const filterCount = countActiveFilters(filters)
-            const name = q || l`Search with filters`
+            const name =
+              q ||
+              l({
+                message: 'Search with filters',
+                comment:
+                  'Title and accessibility label for a recent search submitted with filters and an empty query.',
+              })
             return (
               <SearchRow
                 key={key}
