@@ -23,6 +23,7 @@ import {
   type ViewStyleProp,
 } from '#/alf'
 import {ButtonIcon} from '#/components/Button'
+import {useHeaderInsets} from '#/components/hooks/useHeaderInsets'
 import {Hashtag_Stroke2_Corner0_Rounded as FeedsIcon} from '#/components/icons/Hashtag'
 import * as Layout from '#/components/Layout'
 import {Link} from '#/components/Link'
@@ -39,7 +40,7 @@ export function HomeHeaderLayoutMobile({
   const {_} = useLingui()
   const ax = useAnalytics()
   const {onLayout} = useShellHeaderLayout()
-  const insets = useSafeAreaInsets()
+  const insets = useHeaderInsets()
   const headerMinimalShellTransform = useHomeHeaderTransform()
   const {hasSession} = useSession()
   const haptics = useHaptics()
@@ -75,7 +76,7 @@ export function HomeHeaderLayoutMobile({
           headerMinimalShellTransform,
         ]}
         onLayout={onLayout}>
-        <Layout.Header.Outer noBottomBorder>
+        <Layout.Header.Outer noBottomBorder rightInset={insets.right}>
           <Layout.Header.Slot>
             <Layout.Header.MenuButton />
           </Layout.Header.Slot>
