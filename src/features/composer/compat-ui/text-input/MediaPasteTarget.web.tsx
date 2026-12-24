@@ -142,7 +142,6 @@ const styles = StyleSheet.create({
     pointerEvents: 'none',
     alignItems: 'center',
     justifyContent: 'center',
-    // @ts-expect-error web only
     position: 'fixed',
     padding: 16,
     top: 0,
