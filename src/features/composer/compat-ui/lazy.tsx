@@ -34,9 +34,11 @@ export function usePreloadCompatComposer(enabled: boolean) {
 }
 
 /**
- * Suspense fallback for {@link CompatComposePost}. `lazy()` suspends on every
- * open, and React holds a shown fallback briefly, so this shows for a moment
- * even when the chunk is preloaded. Fills the shell's container; on web the
+ * Suspense fallback for {@link CompatComposePost}. It only shows on the first
+ * open in a session: `lazy()` caches the module once its promise resolves and
+ * renders synchronously after that. The first open still suspends briefly
+ * even when the chunk is preloaded, because the preload warms `load()`, not
+ * the lazy wrapper's own promise. Fills the shell's container; on web the
  * card sizes to its content, so give it a body.
  */
 export function CompatComposerFallback() {
