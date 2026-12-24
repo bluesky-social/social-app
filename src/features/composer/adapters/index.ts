@@ -122,18 +122,33 @@ export type DraftToInitialStateInput = AdapterOptions & {
  * silently becomes a new post. Editing lives in `#/features/editPost`; the
  * shell routes edit intents to its `EditPostComposer` instead.
  */
-export function composerOptsToInitialState({
+export function composerOptsToInitialState(
+  args: AdapterOptions & {
+    composerOpts: ComposerOpts
+  },
+): Promise<ThreadStoreInitialState> {
+  return new Promise<ThreadStoreInitialState>(resolve =>
+    resolve(composerOptsToInitialStateSync(args)),
+  )
+}
+
+/**
+ * Synchronous form of {@link composerOptsToInitialState}, for a shell that
+ * must render the composer in its first frame. Throws, after reporting, where
+ * the async form rejects.
+ */
+export function composerOptsToInitialStateSync({
   composerOpts,
   ...options
 }: AdapterOptions & {
   composerOpts: ComposerOpts
-}): Promise<ThreadStoreInitialState> {
-  return new Promise<ThreadStoreInitialState>(resolve =>
-    resolve(normalizeComposerOpts({composerOpts, ...options})),
-  ).catch((cause: unknown) => {
+}): ThreadStoreInitialState {
+  try {
+    return normalizeComposerOpts({composerOpts, ...options})
+  } catch (cause) {
     reportInitializationError({onError: options.onError, cause})
     throw cause
-  })
+  }
 }
 
 function normalizeComposerOpts({

@@ -61,6 +61,7 @@ const appRouter = new Router<AllNavigatableRoutes>({
   AccessibilitySettings: '/settings/accessibility',
   AppearanceSettings: '/settings/appearance',
   BetaFeaturesSettings: '/settings/beta-features',
+  InternalSettings: '/settings/internal',
   SavedFeeds: '/settings/saved-feeds',
   AccountSettings: '/settings/account',
   AutomationLabelSettings: '/settings/automation-label',

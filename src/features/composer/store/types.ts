@@ -44,6 +44,8 @@ export type UploadStatus =
       retryable: boolean
       /** Server-supplied text for the code, when it has any. */
       detail?: string
+      /** The video service's failure code, for a failed processing job. */
+      failureCode?: string
     }
 
 /** One video caption's editable contents. */

@@ -1,4 +1,4 @@
-import {useEffect} from 'react'
+import {Suspense, useEffect} from 'react'
 import {StatusBar} from 'react-native'
 import Animated, {
   Easing,
@@ -9,11 +9,22 @@ import Animated, {
 import {useComposerState} from '#/state/shell/composer'
 import {ComposePost} from '#/view/com/composer/Composer'
 import {atoms as a, useTheme} from '#/alf'
+import {
+  CompatComposePost,
+  CompatComposerFallback,
+  usePreloadCompatComposer,
+} from '#/features/composer/compat-ui/lazy'
 import {EditPostComposer} from '#/features/editPost/EditPostComposer'
+import {useCompatComposerEnabled} from '#/storage/hooks/compat-composer'
 
 export function Composer() {
   const state = useComposerState()
   const t = useTheme()
+  const [compatComposerEnabled] = useCompatComposerEnabled()
+  usePreloadCompatComposer(compatComposerEnabled)
+  const NewPostComposer = compatComposerEnabled
+    ? CompatComposePost
+    : ComposePost
 
   const open = !!state
 
@@ -41,19 +52,21 @@ export function Composer() {
       {state.editPost ? (
         <EditPostComposer post={state.editPost} />
       ) : (
-        <ComposePost
-          replyTo={state.replyTo}
-          onPost={state.onPost}
-          onPostSuccess={state.onPostSuccess}
-          quote={state.quote}
-          quoteUri={state.quoteUri}
-          mention={state.mention}
-          text={state.text}
-          topic={state.topic}
-          imageUris={state.imageUris}
-          videoUri={state.videoUri}
-          openGallery={state.openGallery}
-        />
+        <Suspense fallback={<CompatComposerFallback />}>
+          <NewPostComposer
+            replyTo={state.replyTo}
+            onPost={state.onPost}
+            onPostSuccess={state.onPostSuccess}
+            quote={state.quote}
+            quoteUri={state.quoteUri}
+            mention={state.mention}
+            text={state.text}
+            topic={state.topic}
+            imageUris={state.imageUris}
+            videoUri={state.videoUri}
+            openGallery={state.openGallery}
+          />
+        </Suspense>
       )}
     </Animated.View>
   )

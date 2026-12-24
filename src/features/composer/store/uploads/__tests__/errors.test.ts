@@ -2,6 +2,7 @@ import {XrpcError} from '@atproto/lex'
 import {describe, expect, test} from '@jest/globals'
 
 import {UploadLimitError, VideoTooLargeError} from '#/lib/media/video/errors'
+import {MultipartUploadError} from '#/lib/media/video/multipart/api'
 import {
   classifyUploadError,
   MediaValidationError,
@@ -84,17 +85,45 @@ describe('classifyUploadError', () => {
         error: new VideoJobError('bad', 'validation_failure'),
         mediaKind: 'video',
       },
-      {code: 'video-rejected', ...operational},
+      {code: 'video-rejected', detail: 'bad', ...operational},
     ],
     [
-      'other job failure',
+      'other job failure, carrying its message and failure code',
       {error: new VideoJobError('boom', 'other'), mediaKind: 'video'},
-      {code: 'video-processing-failed', retryable: true, kind: 'operational'},
+      {
+        code: 'video-processing-failed',
+        detail: 'boom',
+        failureCode: 'other',
+        retryable: true,
+        kind: 'operational',
+      },
     ],
     [
       'job failure without a failure code',
       {error: new VideoJobError('boom'), mediaKind: 'video'},
-      {code: 'video-processing-failed', retryable: true, kind: 'operational'},
+      {
+        code: 'video-processing-failed',
+        detail: 'boom',
+        retryable: true,
+        kind: 'operational',
+      },
+    ],
+    [
+      'upload refused by the video service, carrying its message',
+      {
+        error: new MultipartUploadError(
+          'Confirm your email address to upload videos',
+          'Forbidden',
+          403,
+        ),
+        mediaKind: 'video',
+      },
+      {
+        code: 'video-failed',
+        detail: 'Confirm your email address to upload videos',
+        retryable: true,
+        kind: 'operational',
+      },
     ],
     [
       'network error',
@@ -143,7 +172,7 @@ describe('classifyUploadError', () => {
         error: new VideoJobError(networkError.message, 'validation_failure'),
         mediaKind: 'video',
       },
-      {code: 'video-rejected', ...operational},
+      {code: 'video-rejected', detail: networkError.message, ...operational},
     ],
   ]
 

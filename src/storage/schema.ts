@@ -58,6 +58,11 @@ export type Device = {
   trendingBetaEnabled: boolean
   devMode: boolean
   demoMode: boolean
+  /**
+   * Developer option: open the compat composer, built on the new composer
+   * engine (`#/features/composer/compat-ui`), instead of the legacy one.
+   */
+  compatComposerEnabled?: boolean
   activitySubscriptionsNudged?: boolean
   threadgateNudged?: boolean
   inviteFriendsFollowersPromoDismissed?: boolean
