@@ -4,6 +4,8 @@ import {defineMessage, msg, plural} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {differenceInSeconds} from 'date-fns'
 
+import {cachedFormat} from '#/locale/cachedFormat'
+
 export type DateDiffFormat = 'long' | 'short'
 
 type DateDiff = {
@@ -128,8 +130,17 @@ export function formatDateDiff({
   format?: DateDiffFormat
   i18n: I18n
 }): string {
-  const long = format === 'long'
+  if (diff.unit === 'month' && diff.value >= 12) {
+    return i18n.date(new Date(diff.earlier))
+  }
+  return cachedFormat(
+    i18n,
+    `dateDiff:${format}:${diff.unit}:${diff.value}`,
+    () => formatDiffValue(diff, format === 'long', i18n),
+  )
+}
 
+function formatDiffValue(diff: DateDiff, long: boolean, i18n: I18n): string {
   switch (diff.unit) {
     case 'now': {
       return i18n._(msg`now`)
@@ -175,17 +186,14 @@ export function formatDateDiff({
           )
     }
     case 'month': {
-      if (diff.value < 12) {
-        return long
-          ? i18n._(plural(diff.value, {one: '# month', other: '# months'}))
-          : i18n._(
-              defineMessage({
-                message: plural(diff.value, {one: '#mo', other: '#mo'}),
-                comment: `How many months have passed, displayed in a narrow form`,
-              }),
-            )
-      }
-      return i18n.date(new Date(diff.earlier))
+      return long
+        ? i18n._(plural(diff.value, {one: '# month', other: '# months'}))
+        : i18n._(
+            defineMessage({
+              message: plural(diff.value, {one: '#mo', other: '#mo'}),
+              comment: `How many months have passed, displayed in a narrow form`,
+            }),
+          )
     }
   }
 }

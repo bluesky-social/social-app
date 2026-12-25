@@ -51,9 +51,10 @@ jest.mock('#/alf', () => ({
   atoms: {},
   useTheme: () => ({palette: {positive_500: 'green'}, atoms: {}}),
 }))
-jest.mock('@lingui/react', () => ({
-  useLingui: () => ({_: () => ''}),
-}))
+jest.mock('@lingui/react', () => {
+  const i18n = {on: () => {}}
+  return {useLingui: () => ({_: () => '', i18n})}
+})
 
 const props = {
   isReposted: false,
