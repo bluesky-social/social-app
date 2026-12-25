@@ -11,7 +11,14 @@ type State = {
    * shown.
    */
   requestedAccountSwitchTo?: string
+  /**
+   * Overrides the requested account's stored handle and service in the login
+   * form, for when they're out of date.
+   */
+  requestedLogin?: RequestedLogin
 }
+
+type RequestedLogin = {service: string; identifier: string}
 
 type Controls = {
   /**
@@ -28,6 +35,7 @@ type Controls = {
      */
     requestedAccount?:
       (string & {}) | 'none' | 'new' | 'starterpack' | 'groupchat'
+    login?: RequestedLogin
   }) => void
   /**
    * Clears the requested account so that next time the logged out view is
@@ -82,22 +90,27 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
   const controls = useMemo<Controls>(
     () => ({
       setShowLoggedOut(show) {
-        setState(s => ({
-          ...s,
-          showLoggedOut: show,
-        }))
+        /*
+         * Signing in again to the current account doesn't remount the app, so
+         * the request has to be dropped here or the next login would reuse it.
+         */
+        setState(s =>
+          show ? {...s, showLoggedOut: true} : {showLoggedOut: false},
+        )
       },
-      requestSwitchToAccount({requestedAccount}) {
+      requestSwitchToAccount({requestedAccount, login}) {
         setState(s => ({
           ...s,
           showLoggedOut: true,
           requestedAccountSwitchTo: requestedAccount,
+          requestedLogin: login,
         }))
       },
       clearRequestedAccount() {
         setState(s => ({
           ...s,
           requestedAccountSwitchTo: undefined,
+          requestedLogin: undefined,
         }))
       },
     }),
