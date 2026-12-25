@@ -1,4 +1,4 @@
-import {memo, useCallback, useEffect, useMemo} from 'react'
+import {memo, useCallback, useMemo} from 'react'
 import {Pressable, View} from 'react-native'
 import Animated, {
   type AnimatedRef,
@@ -12,6 +12,7 @@ import {useNavigation} from '@react-navigation/native'
 
 import {BACK_HITSLOP} from '#/lib/constants'
 import {useHaptics} from '#/lib/haptics'
+import {useOnKeyChange} from '#/lib/hooks/useOnKeyChange'
 import {getHomeNavigationAction} from '#/lib/routes/navigation'
 import {type NavigationProp} from '#/lib/routes/types'
 import {type Shadow} from '#/state/cache/types'
@@ -118,11 +119,9 @@ let ProfileHeaderShell = ({
 
   const live = useActorStatus(profile)
 
-  useEffect(() => {
-    if (live.isActive) {
-      ax.metric('live:view:profile', {subject: profile.did})
-    }
-  }, [ax, live.isActive, profile.did])
+  useOnKeyChange(live.isActive && profile.did, () => {
+    ax.metric('live:view:profile', {subject: profile.did})
+  })
 
   const onPressAvi = useCallback(() => {
     if (live.isActive) {

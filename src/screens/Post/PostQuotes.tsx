@@ -1,8 +1,8 @@
-import {useEffect, useMemo, useState} from 'react'
+import {useMemo, useState} from 'react'
 import {View} from 'react-native'
 import {Plural, Trans, useLingui} from '@lingui/react/macro'
 
-import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
+import {useOnKeyChange} from '#/lib/hooks/useOnKeyChange'
 import {useSetPostTitle} from '#/lib/hooks/useSetPostTitle'
 import {
   type CommonNavigatorParams,
@@ -68,15 +68,12 @@ function SortedPostQuotes({
   const ax = useAnalytics()
   const [activeTab, setActiveTab] = useState(0)
 
-  const trackTabView = useNonReactiveCallback(() => {
+  useOnKeyChange(`${uri} ${activeTab}`, () => {
     ax.metric('post:quotes:view', {
       uri,
       quoteSort: activeTab === 0 ? 'top' : 'latest',
     })
   })
-  useEffect(() => {
-    trackTabView()
-  }, [activeTab, trackTabView, uri])
 
   const sections = useMemo(
     () => [

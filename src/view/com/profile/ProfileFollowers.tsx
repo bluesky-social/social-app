@@ -3,6 +3,7 @@ import {useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
+import {useOnKeyChange} from '#/lib/hooks/useOnKeyChange'
 import {type NavigationProp} from '#/lib/routes/types'
 import {cleanError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
@@ -144,27 +145,26 @@ export function ProfileFollowers({name}: {name: string}) {
   )
 
   // track pageview
-  useEffect(() => {
-    if (resolvedDid) {
+  useOnKeyChange(
+    resolvedDid && `${resolvedDid} ${isMe} ${isSortEnabled && sort}`,
+    () => {
       ax.metric('profile:followers:view', {
-        contextProfileDid: resolvedDid,
+        contextProfileDid: resolvedDid!,
         isOwnProfile: isMe,
         sort: isSortEnabled ? sort : undefined,
       })
-    }
-  }, [ax, resolvedDid, isMe, sort, isSortEnabled])
+    },
+  )
 
   // track seen items
   const seenItemsRef = useRef<Set<string>>(new Set())
-  useEffect(() => {
-    seenItemsRef.current.clear()
-  }, [resolvedDid])
   const onItemSeen = useCallback(
     (item: app.bsky.actor.defs.ProfileView) => {
-      if (seenItemsRef.current.has(item.did)) {
+      const seenKey = `${resolvedDid} ${item.did}`
+      if (seenItemsRef.current.has(seenKey)) {
         return
       }
-      seenItemsRef.current.add(item.did)
+      seenItemsRef.current.add(seenKey)
       const position = followers.findIndex(p => p.did === item.did) + 1
       if (position === 0) {
         return
