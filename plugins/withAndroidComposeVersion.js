@@ -1,8 +1,15 @@
+/* eslint-disable import/no-nodejs-modules -- Expo config plugins run in Node. */
 const fs = require('fs')
 const path = require('path')
 const {withProjectBuildGradle} = require('expo/config-plugins')
 
 const rootProjectMarker = 'apply plugin: "expo-root-project"'
+const composeVersionComment =
+  '// Keep react-native-pager-view on the Compose version @expo/ui resolves.'
+const composeVersionBlockPattern =
+  /(?:\r?\n){1,2}\/\/ Keep react-native-pager-view on the Compose version @expo\/ui resolves\.\r?\n[ \t]*ext\.composeVersion\s*=[^\r\n]*/g
+const composeVersionLinePattern =
+  /^[ \t]*ext\.composeVersion\s*=[^\r\n]*(?:\r?\n)?/gm
 
 /*
  * react-native-pager-view 9 compiles against its own default Jetpack Compose
@@ -41,9 +48,13 @@ module.exports = function withAndroidComposeVersion(config) {
           'Check whether the Expo template changed.',
       )
     }
-    config.modResults.contents = config.modResults.contents.replace(
+    const strippedContents = config.modResults.contents
+      .replace(composeVersionBlockPattern, '')
+      .replace(composeVersionLinePattern, '')
+    config.modResults.contents = strippedContents.replace(
       rootProjectMarker,
-      `${rootProjectMarker}\n\n// Keep react-native-pager-view on the Compose version @expo/ui resolves.\next.composeVersion = "${composeVersion}"`,
+      () =>
+        `${rootProjectMarker}\n\n${composeVersionComment}\next.composeVersion = "${composeVersion}"`,
     )
     return config
   })
