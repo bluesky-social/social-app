@@ -4,7 +4,7 @@ import {useLingui} from '@lingui/react/macro'
 
 import {useTheme} from '#/alf'
 import {ChevronBottom_Stroke2_Corner0_Rounded as ChevronDown} from '#/components/icons/Chevron'
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {Text} from '#/components/Typography'
 import {INVITE_THEME_KEYS, INVITE_THEMES, type InviteThemeKey} from '../themes'
 
@@ -12,6 +12,21 @@ const PILL_LABEL_SIZE = 13.1
 const SWATCH_SIZE = 14
 const CHEVRON_SIZE = 8
 const MENU_ITEM_SWATCH = 18
+
+/**
+ * The swatches as images, for the native menu. Regenerate with
+ * `scripts/generate-invite-theme-swatches.mts`. On iOS, they're in the asset
+ * catalog as `invite-theme-swatch-<theme>`, see
+ * `plugins/withInviteThemeSwatches.js`.
+ */
+const SWATCH_IMAGES: Record<InviteThemeKey, number> = {
+  dawn: require('../swatches/dawn.png'),
+  sunlight: require('../swatches/sunlight.png'),
+  day: require('../swatches/day.png'),
+  dusk: require('../swatches/dusk.png'),
+  twilight: require('../swatches/twilight.png'),
+  night: require('../swatches/night.png'),
+}
 
 export function ThemePicker({
   value,
@@ -34,8 +49,8 @@ export function ThemePicker({
   }
 
   return (
-    <Menu.Root>
-      <Menu.Trigger
+    <InlineMenu.Root align="center">
+      <InlineMenu.Trigger
         label={l`Pick a color theme`}
         hint={l`Opens a list of color themes for the QR card`}>
         {({props}) => (
@@ -75,30 +90,32 @@ export function ThemePicker({
             />
           </Pressable>
         )}
-      </Menu.Trigger>
+      </InlineMenu.Trigger>
 
-      <Menu.Outer>
-        <Menu.Group>
-          {INVITE_THEME_KEYS.map(key => {
-            const theme = INVITE_THEMES[key]
-            return (
-              <Menu.Item
-                key={key}
-                label={labels[key]}
-                onPress={() => onChange(key)}>
+      <InlineMenu.Outer>
+        {INVITE_THEME_KEYS.map(key => {
+          const theme = INVITE_THEMES[key]
+          return (
+            <InlineMenu.Item
+              key={key}
+              label={labels[key]}
+              onPress={() => onChange(key)}>
+              <InlineMenu.ItemImage
+                iosAssetName={`invite-theme-swatch-${key}`}
+                androidSource={SWATCH_IMAGES[key]}>
                 <GradientSwatch
                   from={theme.light.gradientFrom}
                   to={theme.light.gradientTo}
                   size={MENU_ITEM_SWATCH}
                 />
-                <Menu.ItemText>{labels[key]}</Menu.ItemText>
-                <Menu.ItemRadio selected={key === value} />
-              </Menu.Item>
-            )
-          })}
-        </Menu.Group>
-      </Menu.Outer>
-    </Menu.Root>
+              </InlineMenu.ItemImage>
+              <InlineMenu.ItemText>{labels[key]}</InlineMenu.ItemText>
+              <InlineMenu.ItemRadio selected={key === value} />
+            </InlineMenu.Item>
+          )
+        })}
+      </InlineMenu.Outer>
+    </InlineMenu.Root>
   )
 }
 

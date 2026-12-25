@@ -201,6 +201,33 @@ describe('InlineMenu', () => {
     ])
   })
 
+  it('passes item images to the native item', () => {
+    render(
+      <InlineMenu.Root>
+        {trigger()}
+        <InlineMenu.Outer>
+          <InlineMenu.Item label="Dawn" onPress={() => {}}>
+            <InlineMenu.ItemImage iosAssetName="swatch-dawn" androidSource={7}>
+              <View testID="swatch" />
+            </InlineMenu.ItemImage>
+            <InlineMenu.ItemText>Dawn</InlineMenu.ItemText>
+            <InlineMenu.ItemRadio selected />
+          </InlineMenu.Item>
+        </InlineMenu.Outer>
+      </InlineMenu.Root>,
+    )
+
+    expect(itemProps()).toEqual([
+      expect.objectContaining({
+        title: 'Dawn',
+        image: {iosAssetName: 'swatch-dawn', androidSource: 7},
+        selected: true,
+      }),
+    ])
+    // The native menu shows the native copy, not the view.
+    expect(screen.queryByTestId('swatch')).toBeNull()
+  })
+
   it('splits sections at dividers and labels', () => {
     render(
       <InlineMenu.Root>
