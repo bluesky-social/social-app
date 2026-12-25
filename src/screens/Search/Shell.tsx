@@ -46,6 +46,7 @@ import {
   definedFilterParams,
   filtersToRouteParams,
   hasActiveFilters,
+  hasPostOnlyFilters,
   parseHistoryEntry,
   readSearchFilters,
   type SearchFilters,
@@ -68,7 +69,7 @@ import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components
 import * as Layout from '#/components/Layout'
 import * as Toast from '#/components/Toast'
 import {Text} from '#/components/Typography'
-import {useAnalytics} from '#/analytics'
+import {Features, useAnalytics} from '#/analytics'
 import {IS_NATIVE, IS_WEB} from '#/env'
 import {type RecentSearch} from '#/storage'
 import type * as bsky from '#/types/bsky'
@@ -84,7 +85,7 @@ import {
   removeSearch,
   useSearchHistory,
 } from './searchHistory'
-import {SearchResults} from './SearchResults'
+import {SearchResults, type SearchResultTab} from './SearchResults'
 
 /**
  * Derived from the route param so the two can't drift. NonNullable because the
@@ -93,18 +94,19 @@ import {SearchResults} from './SearchResults'
  */
 type TabParam = NonNullable<SearchParams['tab']>
 
-// Map tab parameter to tab index
-function getTabIndex(tabParam?: TabParam) {
+function getSearchTab(tabParam?: TabParam): SearchResultTab {
   switch (tabParam) {
     case 'feed':
-      return 3 // Feeds tab
+      return 'feeds'
     case 'user':
     case 'profile':
-      return 2 // People tab
+      return 'people'
+    case 'topic':
+      return 'topics'
     case 'latest':
-      return 1 // Latest tab
+      return 'latest'
     default:
-      return 0 // Top tab
+      return 'top'
   }
 }
 
@@ -141,7 +143,7 @@ export function SearchScreenShell({
 
   // Get tab parameter from route params
   const tabParam = (route.params as {q?: string; tab?: TabParam})?.tab
-  const [activeTab, setActiveTab] = useState(() => getTabIndex(tabParam))
+  const [activeTab, setActiveTab] = useState(() => getSearchTab(tabParam))
 
   /*
    * A raw `from:me` operator stays visible in the search input. Submitting the
@@ -152,6 +154,17 @@ export function SearchScreenShell({
     initialQuery: queryParam,
     fixedParams,
   })
+  const hasPostFilters = hasPostOnlyFilters(filters) || fromMe
+  const showTopics =
+    ax.features.enabled(Features.TopicsEnable) &&
+    !hasPostFilters &&
+    !!query.trim()
+  const selectedTab =
+    (hasPostFilters && activeTab !== 'top' && activeTab !== 'latest') ||
+    (!showTopics && activeTab === 'topics')
+      ? 'top'
+      : activeTab
+  const isPostTab = selectedTab === 'top' || selectedTab === 'latest'
 
   // Query terms
   const [searchText, setSearchText] = useState<string>(query)
@@ -558,7 +571,7 @@ export function SearchScreenShell({
                 {showFilters ? (
                   <View style={[a.flex_row, a.align_center, a.gap_sm]}>
                     <AdvancedSearchDialog
-                      disabled={activeTab > 1}
+                      disabled={!isPostTab}
                       q={searchText}
                       filters={filters}
                       onSubmit={onSubmitAdvanced}
@@ -585,8 +598,8 @@ export function SearchScreenShell({
                 <DetectedLanguagesAdmonition
                   query={query}
                   filters={filters}
-                  sort={activeTab === 1 ? 'latest' : 'top'}
-                  enabled={activeTab === 0 || activeTab === 1}
+                  sort={selectedTab === 'latest' ? 'latest' : 'top'}
+                  enabled={isPostTab}
                   onPressLanguage={onChangeLang}
                 />
               )}
@@ -628,7 +641,7 @@ export function SearchScreenShell({
                 {showFilters && !showHeader ? (
                   <View style={[a.flex_row, a.align_center, a.gap_sm]}>
                     <AdvancedSearchDialog
-                      disabled={activeTab > 1}
+                      disabled={!isPostTab}
                       q={searchText}
                       filters={filters}
                       onSubmit={onSubmitAdvanced}
@@ -654,12 +667,13 @@ export function SearchScreenShell({
         <View style={[a.flex_1, web(showAutocomplete && a.hidden)]}>
           <SearchScreenInner
             key={filters.lang ?? ''}
-            activeTab={activeTab}
+            activeTab={selectedTab}
             setActiveTab={setActiveTab}
             query={query}
             filters={filters}
             hasFilters={hasFilters}
-            fromMe={fromMe}
+            hasPostFilters={hasPostFilters}
+            showTopics={showTopics}
             headerHeight={headerHeight}
             focusSearchInput={focusSearchInput}
           />
@@ -708,16 +722,18 @@ let SearchScreenInner = ({
   query,
   filters,
   hasFilters,
-  fromMe,
+  hasPostFilters,
+  showTopics,
   headerHeight,
   focusSearchInput,
 }: {
-  activeTab: number
-  setActiveTab: React.Dispatch<React.SetStateAction<number>>
+  activeTab: SearchResultTab
+  setActiveTab: (tab: SearchResultTab) => void
   query: string
   filters: SearchFilters
   hasFilters: boolean
-  fromMe: boolean
+  hasPostFilters: boolean
+  showTopics: boolean
   headerHeight: number
   focusSearchInput: (tab?: TabParam) => void
 }): React.ReactNode => {
@@ -725,19 +741,16 @@ let SearchScreenInner = ({
   const {hasSession} = useSession()
   const {gtTablet} = useBreakpoints()
 
-  const onPageSelected = (index: number) => {
-    setActiveTab(index)
-  }
-
   return query || hasFilters ? (
     <SearchResults
       query={query}
       filters={filters}
       hasFilters={hasFilters}
-      fromMe={fromMe}
+      hasPostFilters={hasPostFilters}
+      showTopics={showTopics}
       activeTab={activeTab}
       headerHeight={headerHeight}
-      onPageSelected={onPageSelected}
+      onTabSelected={setActiveTab}
     />
   ) : hasSession ? (
     <Explore focusSearchInput={focusSearchInput} headerHeight={headerHeight} />
