@@ -8,7 +8,7 @@ import {sanitizeDisplayName} from '#/lib/strings/display-names'
 import {sanitizeHandle} from '#/lib/strings/handles'
 import {formatCount} from '#/view/com/util/numeric/format'
 import {UserAvatar} from '#/view/com/util/UserAvatar'
-import {atoms as a, native, useTheme, web} from '#/alf'
+import {atoms as a, useTheme} from '#/alf'
 import {Clock_Stroke2_Corner0_Rounded as RecentIcon} from '#/components/icons/Clock'
 import {type Props as IconProps} from '#/components/icons/common'
 import {MagnifyingGlass_Stroke2_Corner0_Rounded as SearchIcon} from '#/components/icons/MagnifyingGlass'
@@ -74,8 +74,7 @@ export function SearchRow({
         a.align_center,
         a.gap_md,
         a.pl_lg,
-        renderOption && a.pr_lg,
-        onRemove && web({paddingRight: REMOVE_HIT_SIZE + a.p_xs.padding}),
+        onRemove ? {paddingRight: REMOVE_HIT_SIZE + a.p_xs.padding} : a.pr_lg,
         a.py_sm,
         active && t.atoms.bg_contrast_25,
       ]}>
@@ -114,13 +113,7 @@ export function SearchRow({
   )
 
   return (
-    <View
-      style={[
-        a.flex_row,
-        a.align_center,
-        onRemove && native(a.pr_xs),
-        !onRemove && !renderOption && a.pr_lg,
-      ]}>
+    <View style={[a.flex_row, a.align_center]}>
       {renderOption ? (
         renderOption(label, content)
       ) : to ? (
@@ -158,8 +151,12 @@ export function SearchRow({
           style={[
             a.align_center,
             a.justify_center,
-            web([a.absolute, {right: a.p_xs.padding}]),
-            {width: REMOVE_HIT_SIZE, height: REMOVE_HIT_SIZE},
+            a.absolute,
+            {
+              right: a.p_xs.padding,
+              width: REMOVE_HIT_SIZE,
+              height: REMOVE_HIT_SIZE,
+            },
           ]}>
           {({hovered, focused, pressed}) => (
             <View
@@ -168,7 +165,7 @@ export function SearchRow({
                 a.justify_center,
                 a.rounded_full,
                 {width: 32, height: 32},
-                (hovered || focused || pressed) && web(t.atoms.bg_contrast_50),
+                (hovered || focused || pressed) && t.atoms.bg_contrast_50,
               ]}>
               <XIcon
                 aria-hidden
