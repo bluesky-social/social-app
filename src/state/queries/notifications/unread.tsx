@@ -14,6 +14,7 @@ import {
 import {AppState} from 'react-native'
 import {type ISODatetimeString} from '@atproto/syntax'
 
+import {useOnAnyAppReturn} from '#/lib/appState'
 import BroadcastChannel from '#/lib/broadcast'
 import {resetBadgeCount} from '#/lib/notifications/notifications'
 import {useModerationOpts} from '#/state/preferences/moderation-opts'
@@ -79,6 +80,15 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
     )
     return () => clearInterval(interval)
   }, [hasSession])
+
+  /*
+   * checkUnread bails out while the app is backgrounded, and polling slows
+   * down or stops while there are unread notifications, so without this the
+   * badge can stay stale for a while after the app comes back.
+   */
+  useOnAnyAppReturn(() => {
+    void checkUnreadRef.current?.()
+  })
 
   // listen for broadcasts
   useEffect(() => {
