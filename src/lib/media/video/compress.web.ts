@@ -188,7 +188,21 @@ async function findEncodableAudioCodec(
     return null
   }
 
-  // First check if we can decode the source audio
+  const codecsToTry = useWebM ? AUDIO_CODECS_WEBM : AUDIO_CODECS_MP4
+
+  /*
+   * If the output container already supports the source audio codec,
+   * MediaBunny copies the packets without decoding or re-encoding, so no
+   * WebCodecs support is needed. This matters on platforms with no AAC
+   * encoder, e.g. Chrome on Linux.
+   */
+  const sourceCodec = audioTrack.codec
+  if (sourceCodec && codecsToTry.includes(sourceCodec)) {
+    logger.debug('compress: copying source audio', {sourceCodec})
+    return {codec: sourceCodec}
+  }
+
+  // Otherwise the audio has to be transcoded, so check decode and encode
   const canDecodeSource = await audioTrack.canDecode()
   logger.debug('compress: checking audio source', {
     sourceCodec: audioTrack.codec,
@@ -200,8 +214,6 @@ async function findEncodableAudioCodec(
   if (!canDecodeSource) {
     return null
   }
-
-  const codecsToTry = useWebM ? AUDIO_CODECS_WEBM : AUDIO_CODECS_MP4
 
   for (const codec of codecsToTry) {
     const canEncode = await canEncodeAudio(codec, {
@@ -316,6 +328,18 @@ async function doCompression(
     },
     audio: audioCodecInfo ? {codec: audioCodecInfo.codec} : undefined,
   })
+
+  /*
+   * MediaBunny drops a track it can neither copy nor transcode rather than
+   * failing, which would publish a silent video. Use the original instead.
+   */
+  const discarded = audioTrack
+    ? conversion.discardedTracks.find(d => d.track.id === audioTrack.id)
+    : undefined
+  if (discarded) {
+    input.dispose()
+    throw new Error(`Audio track discarded: ${discarded.reason}`)
+  }
 
   if (onProgress) {
     conversion.onProgress = onProgress
