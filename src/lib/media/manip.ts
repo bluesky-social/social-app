@@ -96,6 +96,52 @@ export async function shareImageModal({uri}: {uri: string}) {
 const ALBUM_NAME = 'Bluesky'
 
 /**
+ * Saves a local image file to the device media library. On Android, saves into
+ * the Bluesky album (falling back to the default media directory if album
+ * operations fail). On iOS, calls Asset.create directly so add-only permission
+ * suffices (APP-2374).
+ */
+export async function saveFileToMediaLibrary(imagePath: string) {
+  if (IS_ANDROID) {
+    /*
+     * Android triggers an annoying permission prompt if you try and move an
+     * image between albums. Therefore, we either put it directly into the
+     * Bluesky album or create the album with this image as its starting asset.
+     */
+    let album: Album | null = null
+    try {
+      album = await Album.get(ALBUM_NAME)
+    } catch (err) {
+      logger.info('Failed to get album', {safeMessage: err})
+    }
+    if (album) {
+      try {
+        await Asset.create(imagePath, album)
+      } catch (err) {
+        logger.info('Failed to create asset', {safeMessage: err})
+        try {
+          await Album.create(ALBUM_NAME, [imagePath])
+        } catch (err2) {
+          logger.info('Failed to create asset in a fresh album', {
+            safeMessage: err2,
+          })
+          await Asset.create(imagePath)
+        }
+      }
+    } else {
+      try {
+        await Album.create(ALBUM_NAME, [imagePath])
+      } catch (err) {
+        logger.info('Failed to create album with asset', {safeMessage: err})
+        await Asset.create(imagePath)
+      }
+    }
+  } else {
+    await Asset.create(imagePath)
+  }
+}
+
+/**
  * Saves an image to the user's device. Uses the CDN's `download` preset
  * which uses the JPEG version with the Content-Disposition header set to
  * `attachment; filename=<filename>`. On native this saves to the media library;
@@ -112,36 +158,7 @@ export async function saveImageToMediaLibrary({uri}: {uri: string}) {
 
   // save
   try {
-    if (IS_ANDROID) {
-      // android triggers an annoying permission prompt if you try and move an image
-      // between albums. therefore, we need to either create the album with the image
-      // as the starting image, or put it directly into the album
-      const album = await Album.get(ALBUM_NAME)
-      if (album) {
-        try {
-          // if album exists, put the image straight in there
-          await Asset.create(imagePath, album)
-        } catch (err) {
-          logger.info('Failed to create asset', {safeMessage: err})
-          // however, it's possible that we don't have write permission to the album
-          // try making a new one!
-          try {
-            await Album.create(ALBUM_NAME, [imagePath])
-          } catch (err2) {
-            logger.info('Failed to create asset in a fresh album', {
-              safeMessage: err2,
-            })
-            // ... and if all else fails, just put it in DCIM
-            await Asset.create(imagePath)
-          }
-        }
-      } else {
-        // otherwise, create album with asset (albums must always have at least one asset)
-        await Album.create(ALBUM_NAME, [imagePath])
-      }
-    } else {
-      await Asset.create(imagePath)
-    }
+    await saveFileToMediaLibrary(imagePath)
   } catch (err) {
     logger.error(err instanceof Error ? err : String(err), {
       message: 'Failed to save image to media library',

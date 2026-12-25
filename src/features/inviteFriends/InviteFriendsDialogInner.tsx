@@ -5,7 +5,8 @@ import {setStringAsync} from 'expo-clipboard'
 import {useLingui} from '@lingui/react/macro'
 import {useNavigation} from '@react-navigation/native'
 
-import {Asset, requestPermissionsAsync} from '#/lib/media/media-library'
+import {saveFileToMediaLibrary} from '#/lib/media/manip'
+import {requestPermissionsAsync} from '#/lib/media/media-library'
 import {type NavigationProp} from '#/lib/routes/types'
 import {shareUrl as nativeShareUrl} from '#/lib/sharing'
 import {logger} from '#/logger'
@@ -93,8 +94,9 @@ export function InviteFriendsDialogInner({
     }
 
     try {
-      // Asset.create supports the add-only permission on iOS (APP-2374).
-      await Asset.create(`file://${uri}`)
+      await saveFileToMediaLibrary(
+        uri.startsWith('file://') ? uri : `file://${uri}`,
+      )
       ax.metric('invite:action:download', {})
       Toast.show(l`QR code saved to your camera roll!`)
     } catch (err) {
