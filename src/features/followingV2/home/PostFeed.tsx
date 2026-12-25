@@ -41,6 +41,7 @@ import {useSelectedFeed} from '#/state/shell/selected-feed'
 import {ComposerPrompt} from '#/view/com/feeds/ComposerPrompt'
 import {DiscoverFallbackHeader} from '#/view/com/posts/DiscoverFallbackHeader'
 import {FeedShutdownMsg} from '#/view/com/posts/FeedShutdownMsg'
+import {getFeedFooterOffset} from '#/view/com/posts/PostFeed'
 import {PostFeedErrorMessage} from '#/view/com/posts/PostFeedErrorMessage'
 import {PostFeedItem} from '#/view/com/posts/PostFeedItem'
 import {ShowLessFollowup} from '#/view/com/posts/ShowLessFollowup'
@@ -1268,12 +1269,13 @@ let PostFeed = ({
     /*
      * A bit of padding at the bottom of the feed as you scroll and when you
      * reach the end, so that content isn't cut off by the bottom of the
-     * screen. On mobile web, also clear the fixed bottom bar; on native the
-     * doubled headerOffset already covers the tab bar.
+     * screen or covered by the floating bottom bar on phones.
      */
-    const offset =
-      Math.max(headerOffset, 32) * (IS_WEB ? 1 : 2) +
-      (IS_WEB ? bottomBarOffset : 0)
+    const offset = getFeedFooterOffset({
+      headerOffset,
+      bottomBarOffset,
+      isWeb: IS_WEB,
+    })
 
     return isFetchingNextPage ? (
       <View style={[styles.feedFooter]}>
@@ -1281,11 +1283,13 @@ let PostFeed = ({
         <View style={{height: offset}} />
       </View>
     ) : shouldRenderPageFillLimit ? (
-      <View style={{minHeight: offset}}>
+      <View style={{minHeight: offset, paddingBottom: bottomBarOffset}}>
         <RepliesFeedLimited hasPosts />
       </View>
     ) : shouldRenderEndOfFeed ? (
-      <View style={{minHeight: offset}}>{renderEndOfFeed()}</View>
+      <View style={{minHeight: offset, paddingBottom: bottomBarOffset}}>
+        {renderEndOfFeed()}
+      </View>
     ) : (
       <View style={{height: offset}} />
     )
