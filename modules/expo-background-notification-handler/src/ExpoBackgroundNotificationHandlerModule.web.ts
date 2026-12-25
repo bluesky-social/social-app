@@ -25,4 +25,5 @@ export const BackgroundNotificationHandler = {
   addManyToStringArrayAsync: async (_: string, __: string[]) => {},
   removeManyFromStringArrayAsync: async (_: string, __: string[]) => {},
   setBadgeCountAsync: async (_: number) => {},
+  removeConversationShortcutsAsync: async (_?: string) => {},
 } as ExpoBackgroundNotificationHandlerModule
