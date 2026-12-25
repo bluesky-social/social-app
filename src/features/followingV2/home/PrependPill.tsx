@@ -1,11 +1,11 @@
 import Animated, {useAnimatedStyle} from 'react-native-reanimated'
-import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import {plural} from '@lingui/core/macro'
 
 import {HITSLOP_20} from '#/lib/constants'
 import {useShellLayout} from '#/state/shell/shell-layout'
 import {useHomeHeaderMode} from '#/view/com/util/MainScrollProvider'
 import {atoms as a} from '#/alf'
+import {useHeaderInsets} from '#/components/hooks/useHeaderInsets'
 import {NewPostsPill, type NewPostsPillAuthor} from '#/components/NewPostsPill'
 
 /** Space between the bottom edge of the Home header and the pill. */
@@ -53,9 +53,7 @@ export function PrependPill({
 }) {
   const mode = useHomeHeaderMode()
   const {headerHeight} = useShellLayout()
-  const {top: topInset} = useSafeAreaInsets()
-  // As `useHomeHeaderTransform` has it.
-  const pinnedHeight = topInset
+  const {top: pinnedHeight} = useHeaderInsets()
   // Translate only: a transform moves it without a layout pass every frame.
   const follow = useAnimatedStyle(() => {
     const height = headerHeight.get()

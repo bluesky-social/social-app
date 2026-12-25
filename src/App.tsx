@@ -3,6 +3,7 @@ import '#/logger/sentry/setup'
 import {Fragment, useEffect, useState} from 'react'
 import {GestureHandlerRootView} from 'react-native-gesture-handler'
 import {KeyboardProvider as KeyboardControllerProvider} from 'react-native-keyboard-controller'
+import {ReservedRegionsProvider} from 'react-native-reserved-regions'
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -249,7 +250,13 @@ function App() {
                                 <LandingProvider>
                                   <SafeAreaProvider
                                     initialMetrics={initialWindowMetrics}>
-                                    <InnerApp />
+                                    {IS_IOS ? (
+                                      <ReservedRegionsProvider style={a.flex_1}>
+                                        <InnerApp />
+                                      </ReservedRegionsProvider>
+                                    ) : (
+                                      <InnerApp />
+                                    )}
                                   </SafeAreaProvider>
                                 </LandingProvider>
                               </BottomSheetProvider>
