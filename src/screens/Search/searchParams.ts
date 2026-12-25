@@ -99,15 +99,15 @@ export type SearchHistoryEntry = {
 
 /**
  * Serializes a search (query text + filters) for term-history storage. Searches
- * with no filters are stored as plain strings - both for readability and so
- * pre-existing term-only history (also plain strings) stays valid. Only
- * filtered searches are JSON-encoded.
+ * with no filters are stored as plain strings unless the text itself would
+ * be parsed as a history entry. In that case, wrap it just like filtered
+ * searches so one decode yields the original query.
  */
 export function serializeHistoryEntry(
   q: string,
   filters: SearchFilters,
 ): string {
-  if (!hasActiveFilters(filters)) return q
+  if (!hasActiveFilters(filters) && parseHistoryEntry(q).q === q) return q
   return JSON.stringify({q, filters})
 }
 
