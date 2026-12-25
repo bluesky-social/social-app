@@ -306,6 +306,7 @@ export function SearchScreenShell({
       // @ts-expect-error route is not typesafe
       navigation.replace(route.name, parameters)
     } else {
+      setActiveTab(getTabIndex())
       updateSearchText('')
       navigation.setParams({
         ...filtersToRouteParams({}),
@@ -460,6 +461,7 @@ export function SearchScreenShell({
       // @ts-expect-error route is not typesafe
       navigation.replace(route.name, parameters)
     } else {
+      setActiveTab(getTabIndex())
       updateSearchText('')
       navigation.setParams({
         ...filtersToRouteParams({}),
@@ -492,8 +494,8 @@ export function SearchScreenShell({
     (tab?: TabParam) => {
       textInput.current?.focus()
 
-      // If a tab is specified, set the tab parameter
       if (tab) {
+        setActiveTab(getTabIndex(tab))
         if (IS_WEB) {
           navigation.setParams({...route.params, tab})
         } else {
