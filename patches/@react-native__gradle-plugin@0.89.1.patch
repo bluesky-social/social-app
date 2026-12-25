@@ -1,0 +1,44 @@
+diff --git a/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt b/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt
+index a4ff616157cbe7e7fee98894f28ca79ee17e2a2c..ec2fe25ee214080ef407c327143e1585a082d6dc 100644
+--- a/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt
++++ b/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/tasks/GenerateEntryPointTask.kt
+@@ -69,12 +69,15 @@ abstract class GenerateEntryPointTask : DefaultTask() {
+         import android.app.Application;
+         import android.content.Context;
+         import android.content.res.Resources;
++        import android.os.StrictMode;
++        import android.util.Log;
+ 
+         import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint;
+         import com.facebook.react.common.annotations.internal.LegacyArchitectureLogger;
+         import com.facebook.react.views.view.WindowUtilKt;
+         import com.facebook.react.soloader.OpenSourceMergedSoMapping;
+         import com.facebook.soloader.SoLoader;
++        import com.facebook.soloader.SystemLoadWrapperSoSource;
+ 
+         import java.io.IOException;
+ 
+@@ -89,6 +92,23 @@ abstract class GenerateEntryPointTask : DefaultTask() {
+           public static void loadReactNative(Context context) {
+             try {
+                SoLoader.init(context, OpenSourceMergedSoMapping.INSTANCE);
++               // Load libraries with one System.loadLibrary call each and let the dynamic linker resolve
++               // their dependencies, instead of SoLoader reading the ELF dependency lists in Java and
++               // loading every dependency through its own lookup.
++               SoLoader.prependSoSource(new SystemLoadWrapperSoSource() {
++                 @Override
++                 public int loadLibrary(String soName, int loadFlags, StrictMode.ThreadPolicy threadPolicy)
++                     throws IOException {
++                   try {
++                     return super.loadLibrary(soName, loadFlags, threadPolicy);
++                   } catch (UnsatisfiedLinkError error) {
++                     // SoLoader 0.12 only catches Exception here (0.13 fixes it). Letting this error through would keep SoLoader
++                     // from trying its own sources, including after it recovers from a broken install.
++                     Log.w("SoLoader", "System.loadLibrary failed for " + soName + ", trying other sources", error);
++                     return LOAD_RESULT_NOT_FOUND;
++                   }
++                 }
++               });
+             } catch (IOException error) {
+               throw new RuntimeException(error);
+             }

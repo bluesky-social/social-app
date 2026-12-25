@@ -23,6 +23,9 @@ jest.mock('#/view/com/composer/Composer', () => ({
   ComposePost: () => null,
   useComposerCancelRef: () => ({current: {onPressCancel: mockCancel}}),
 }))
+jest.mock('#/storage/hooks/compat-composer', () => ({
+  useCompatComposerEnabled: () => [false, () => {}],
+}))
 jest.mock('#/features/editPost/EditPostComposer', () => ({
   EditPostComposer: () => null,
 }))

@@ -36,6 +36,7 @@ import {
   AutosizedTextarea,
   type AutosizedTextareaProps,
 } from '#/components/forms/AutosizedTextarea'
+import {useOnKeyboard} from '#/components/hooks/useOnKeyboard'
 import {Span, Text} from '#/components/Typography'
 import {IS_IOS, IS_WEB, IS_WEB_TOUCH_DEVICE} from '#/env'
 
@@ -103,6 +104,11 @@ export type ComposerProps = Omit<
     Parameters<typeof useSift>[0],
     undefined
   >['placement']
+  /**
+   * Caps the autocomplete list height, e.g. to keep it clear of the keyboard.
+   * Defaults to the space Sift computes within the window.
+   */
+  autocompleteMaxHeight?: number
   disableEmojiFacets?: boolean
 }
 
@@ -118,6 +124,7 @@ export function Composer({
   onFacetCommitted: onFacetCommittedOuter,
   onRequestSubmit,
   autocompletePlacement,
+  autocompleteMaxHeight,
   defaultValue,
   disableEmojiFacets = !IS_WEB,
   ...rest
@@ -152,6 +159,12 @@ export function Composer({
    * Active facet state for controlling the visibility of the Autocomplete.
    */
   const [activeFacet, setActiveFacet] = useState<TapperActiveFacet | null>(null)
+
+  /*
+   * On Android, Back hides the keyboard but keeps the input focused, so blur
+   * alone would leave the popover floating over the content.
+   */
+  useOnKeyboard('keyboardDidHide', () => setActiveFacet(null))
 
   /*
    * Reanimated shared value for syncing scroll on all platforms.
@@ -381,7 +394,10 @@ export function Composer({
 
       {activeFacet && activeFacet.type !== 'url' && (
         <AutocompleteInner
+          // Remount on a placement change so Sift measures again.
+          key={autocompletePlacement}
           inverted={autocompletePlacement?.startsWith('top')}
+          maxHeight={autocompleteMaxHeight}
           sift={sift}
           activeFacet={activeFacet}
           onDismiss={() => setActiveFacet(null)}
@@ -397,11 +413,13 @@ export function Composer({
 
 function AutocompleteInner({
   inverted,
+  maxHeight,
   sift,
   activeFacet,
   onDismiss,
 }: {
   inverted?: boolean
+  maxHeight?: number
   sift: UseSiftReturn
   activeFacet: TapperActiveFacet
   onDismiss: () => void
@@ -427,6 +445,7 @@ function AutocompleteInner({
   return items && items.length ? (
     <AutocompleteBase
       inverted={inverted}
+      maxHeight={maxHeight}
       sift={sift}
       data={items}
       render={props => {

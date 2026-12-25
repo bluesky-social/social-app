@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {Suspense, useEffect, useState} from 'react'
 import {Modal, StatusBar, View} from 'react-native'
 import {SafeAreaProvider} from 'react-native-safe-area-context'
 
@@ -7,12 +7,23 @@ import {ComposePost, useComposerCancelRef} from '#/view/com/composer/Composer'
 import {atoms as a, BreakpointWidthContext, useTheme} from '#/alf'
 import {SheetCompatProvider as TooltipSheetCompatProvider} from '#/components/Tooltip'
 import {IS_IPAD, IS_LIQUID_GLASS} from '#/env'
+import {
+  CompatComposePost,
+  CompatComposerFallback,
+  usePreloadCompatComposer,
+} from '#/features/composer/compat-ui/lazy'
 import {EditPostComposer} from '#/features/editPost/EditPostComposer'
+import {useCompatComposerEnabled} from '#/storage/hooks/compat-composer'
 
 export function Composer() {
   const t = useTheme()
   const state = useComposerState()
   const ref = useComposerCancelRef()
+  const [compatComposerEnabled] = useCompatComposerEnabled()
+  usePreloadCompatComposer(compatComposerEnabled)
+  const NewPostComposer = compatComposerEnabled
+    ? CompatComposePost
+    : ComposePost
   const [width, setWidth] = useState<number>()
 
   const open = !!state
@@ -62,19 +73,21 @@ export function Composer() {
               {editPost ? (
                 <EditPostComposer cancelRef={ref} post={editPost} />
               ) : (
-                <ComposePost
-                  cancelRef={ref}
-                  replyTo={state?.replyTo}
-                  onPost={state?.onPost}
-                  onPostSuccess={state?.onPostSuccess}
-                  quote={state?.quote}
-                  quoteUri={state?.quoteUri}
-                  mention={state?.mention}
-                  text={state?.text}
-                  topic={state?.topic}
-                  imageUris={state?.imageUris}
-                  videoUri={state?.videoUri}
-                />
+                <Suspense fallback={<CompatComposerFallback />}>
+                  <NewPostComposer
+                    cancelRef={ref}
+                    replyTo={state?.replyTo}
+                    onPost={state?.onPost}
+                    onPostSuccess={state?.onPostSuccess}
+                    quote={state?.quote}
+                    quoteUri={state?.quoteUri}
+                    mention={state?.mention}
+                    text={state?.text}
+                    topic={state?.topic}
+                    imageUris={state?.imageUris}
+                    videoUri={state?.videoUri}
+                  />
+                </Suspense>
               )}
             </TooltipSheetCompatProvider>
           </BreakpointWidthContext>

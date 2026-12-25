@@ -1167,7 +1167,7 @@ function failureReport({
   status: Extract<UploadStatus, {state: 'failed'}>
   diagnostic: UploadDiagnostic
 } {
-  const {code, retryable, kind, detail} = classifyUploadError({
+  const {code, retryable, kind, detail, failureCode} = classifyUploadError({
     error,
     mediaKind,
   })
@@ -1177,6 +1177,7 @@ function failureReport({
       code,
       retryable,
       ...(detail !== undefined && {detail}),
+      ...(failureCode !== undefined && {failureCode}),
     },
     diagnostic: {kind, cause: error},
   }

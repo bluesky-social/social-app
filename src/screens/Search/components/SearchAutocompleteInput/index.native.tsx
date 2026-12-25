@@ -11,6 +11,7 @@ export function SearchAutocompleteInput({
   fixedParams: _fixedParams,
   onSelectProfile: _onSelectProfile,
   onSelectSearch: _onSelectSearch,
+  onSelectTopic: _onSelectTopic,
   ...rest
 }: SearchAutocompleteInputProps) {
   return <SearchInput {...rest} />
