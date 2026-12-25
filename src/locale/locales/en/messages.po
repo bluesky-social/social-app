@@ -223,6 +223,11 @@ msgstr ""
 msgid "{0, plural, one {# unread item} other {# unread items}}"
 msgstr ""
 
+#. placeholder {0}: failures.length
+#: src/features/composer/compat-ui/shared.tsx:275
+msgid "{0, plural, one {# upload failed.} other {# uploads failed.}}"
+msgstr "{0, plural, one {# upload failed.} other {# uploads failed.}}"
+
 #. How long it takes to read an article, in minutes. Displayed in a short form, e.g. "5m" for 5 minutes.
 #. placeholder {0}: view.readingTime
 #: src/components/Post/Embed/StandardSiteEmbed/index.tsx:250
@@ -236,6 +241,7 @@ msgid "{0, plural, one {#mo} other {#mo}}"
 msgstr ""
 
 #. placeholder {0}: draft.meta.replyCount
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:164
 #: src/view/com/composer/drafts/DraftItem.tsx:161
 msgid "{0, plural, one {1 more post} other {# more posts}}"
 msgstr ""
@@ -640,10 +646,12 @@ msgstr "{count, plural, =0 {No requests to join} one {# request to join} other {
 msgid "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
 msgstr "{count, plural, one {{0} subscriber} other {{1} subscribers}}"
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:202
 #: src/view/com/composer/topics/TopicButton.tsx:202
 msgid "{count, plural, one {{formatted} post} other {{formatted} posts}}"
 msgstr "{count, plural, one {{formatted} post} other {{formatted} posts}}"
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:198
 #: src/view/com/composer/topics/TopicButton.tsx:198
 msgid "{count, plural, one {{formatted} recent post} other {{formatted} recent posts}}"
 msgstr "{count, plural, one {{formatted} recent post} other {{formatted} recent posts}}"
@@ -871,6 +879,7 @@ msgstr "{likeCount, plural, one {{count} recommendation} other {{count} recommen
 msgid "{likeCount, plural, one {# like} other {# likes}}"
 msgstr "{likeCount, plural, one {# like} other {# likes}}"
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:176
 #: src/view/com/composer/videos/SubtitleDialog.tsx:156
 msgid "{MAX_ALT_TEXT, plural, other {Alt text must be less than # characters.}}"
 msgstr ""
@@ -1153,7 +1162,7 @@ msgstr "{totalCount, plural, one {# post} other {{0} posts}}"
 msgid "{unnamed, plural, one {{list} and # more} other {{list} and # more}}"
 msgstr "{unnamed, plural, one {{list} and # more} other {{list} and # more}}"
 
-#: src/screens/Settings/Settings.tsx:205
+#: src/screens/Settings/Settings.tsx:208
 #: src/view/shell/Drawer.tsx:776
 msgid "{unreadCount, plural, one {# unread update} other {# unread updates}}"
 msgstr "{unreadCount, plural, one {# unread update} other {# unread updates}}"
@@ -1171,6 +1180,7 @@ msgstr ""
 msgid "{userName}'s verifications"
 msgstr ""
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:408
 #: src/view/com/composer/topics/TopicButton.tsx:408
 msgid "{value}, {detail}"
 msgstr "{value}, {detail}"
@@ -1191,9 +1201,11 @@ msgid "#{rank}"
 msgstr "#{rank}"
 
 #. Number of images beyond the first 3
+#. Number of images beyond the first 3
 #. placeholder {0}: labels.length
 #. placeholder {0}: totalNumber - 3
 #: src/components/moderation/PostAlerts.tsx:159
+#: src/features/composer/compat-ui/ComposerReplyTo.tsx:294
 #: src/view/com/composer/ComposerReplyTo.tsx:294
 msgid "+{0}"
 msgstr "+{0}"
@@ -1550,14 +1562,14 @@ msgstr "A selected recipient is not followed by the sender."
 msgid "A small kawaii scene with no ratio on record"
 msgstr "A small kawaii scene with no ratio on record"
 
-#: src/features/composer/messages.ts:61
+#: src/features/composer/messages.ts:78
 msgid "A video caption could not be uploaded."
 msgstr "A video caption could not be uploaded."
 
-#: src/Navigation.tsx:570
+#: src/Navigation.tsx:579
 #: src/screens/Settings/AboutSettings.tsx:86
-#: src/screens/Settings/Settings.tsx:285
-#: src/screens/Settings/Settings.tsx:288
+#: src/screens/Settings/Settings.tsx:298
+#: src/screens/Settings/Settings.tsx:301
 msgid "About"
 msgstr ""
 
@@ -1601,6 +1613,7 @@ msgstr "Accept join request"
 msgid "Accept Request"
 msgstr ""
 
+#: src/features/composer/compat-ui/select-language/SuggestedLanguage.tsx:463
 #: src/view/com/composer/select-language/SuggestedLanguage.tsx:463
 msgid "Accept this language suggestion"
 msgstr ""
@@ -1610,22 +1623,22 @@ msgid "Access requested! The group owner will review your request."
 msgstr "Access requested! The group owner will review your request."
 
 #: src/screens/Settings/AccessibilitySettings.tsx:45
-#: src/screens/Settings/Settings.tsx:255
 #: src/screens/Settings/Settings.tsx:258
+#: src/screens/Settings/Settings.tsx:261
 msgid "Accessibility"
 msgstr ""
 
-#: src/Navigation.tsx:477
+#: src/Navigation.tsx:478
 msgid "Accessibility Settings"
 msgstr ""
 
-#: src/Navigation.tsx:493
+#: src/Navigation.tsx:494
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:22
 #: src/screens/ModerationInbox/components/hooks/useSubjectPreviewProfile.ts:23
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/AccountSubjectPreview.tsx:74
 #: src/screens/Settings/AccountSettings.tsx:54
-#: src/screens/Settings/Settings.tsx:186
 #: src/screens/Settings/Settings.tsx:189
+#: src/screens/Settings/Settings.tsx:192
 msgid "Account"
 msgstr ""
 
@@ -1682,11 +1695,11 @@ msgstr ""
 msgid "Account Muted by List"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:680
+#: src/screens/Settings/Settings.tsx:693
 msgid "Account options"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:712
+#: src/screens/Settings/Settings.tsx:725
 msgid "Account removed from quick access"
 msgstr ""
 
@@ -1766,7 +1779,7 @@ msgid "Active index {0} (from {1}), {2} user navigation events"
 msgstr "Active index {0} (from {1}), {2} user navigation events"
 
 #: src/lib/notifications/channels.ts:57
-#: src/Navigation.tsx:209
+#: src/Navigation.tsx:210
 #: src/screens/Atmosphere/ActivityList/index.tsx:53
 #: src/screens/Atmosphere/index.tsx:64
 msgid "Activity"
@@ -1778,7 +1791,7 @@ msgstr "Activity"
 msgid "Activity from others"
 msgstr ""
 
-#: src/Navigation.tsx:546
+#: src/Navigation.tsx:555
 msgid "Activity notifications"
 msgstr "Activity notifications"
 
@@ -1797,6 +1810,8 @@ msgstr ""
 msgid "Add {displayName} to Starter Pack"
 msgstr "Add {displayName} to Starter Pack"
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:116
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:121
 #: src/view/com/composer/labels/LabelsBtn.tsx:116
 #: src/view/com/composer/labels/LabelsBtn.tsx:121
 msgid "Add a content warning"
@@ -1817,6 +1832,8 @@ msgstr "Add a question to your poll."
 msgid "Add a temporary live status to your profile. When someone clicks on your avatar, they’ll see information about your live event."
 msgstr ""
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:210
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:222
 #: src/view/com/composer/topics/TopicButton.tsx:210
 #: src/view/com/composer/topics/TopicButton.tsx:222
 msgid "Add a topic"
@@ -1832,6 +1849,13 @@ msgstr ""
 msgid "Add account"
 msgstr ""
 
+#: src/features/composer/compat-ui/GifAltText.tsx:86
+#: src/features/composer/compat-ui/GifAltText.tsx:169
+#: src/features/composer/compat-ui/GifAltText.tsx:253
+#: src/features/composer/compat-ui/photos/Gallery.tsx:277
+#: src/features/composer/compat-ui/photos/Gallery.tsx:328
+#: src/features/composer/compat-ui/photos/ImageAltTextDialog.tsx:84
+#: src/features/composer/compat-ui/photos/ImageAltTextDialog.tsx:90
 #: src/features/editPost/EditPostComposer.tsx:565
 #: src/view/com/composer/GifAltText.tsx:86
 #: src/view/com/composer/GifAltText.tsx:169
@@ -1843,26 +1867,29 @@ msgstr ""
 msgid "Add alt text"
 msgstr ""
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:136
 #: src/view/com/composer/videos/SubtitleDialog.tsx:116
 msgid "Add alt text (optional)"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:613
-#: src/screens/Settings/Settings.tsx:616
+#: src/screens/Settings/Settings.tsx:626
+#: src/screens/Settings/Settings.tsx:629
 #: src/view/shell/desktop/LeftNav.tsx:387
 #: src/view/shell/desktop/LeftNav.tsx:390
 msgid "Add another account"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:394
 #: src/view/com/composer/Composer.tsx:1812
 msgid "Add another post"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:865
 #: src/view/com/composer/Composer.tsx:2571
 msgid "Add another post to thread"
 msgstr ""
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:439
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:440
 msgid "Add another search filter"
 msgstr "Add another search filter"
 
@@ -1888,7 +1915,7 @@ msgstr "Add card"
 msgid "Add emoji reaction"
 msgstr ""
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:447
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:448
 msgid "Add filter"
 msgstr "Add filter"
 
@@ -1907,6 +1934,8 @@ msgid "Add link"
 msgstr "Add link"
 
 #. Accessibility label for button in composer to add images, a video, or a GIF to a post
+#. Accessibility label for button in composer to add images, a video, or a GIF to a post
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:530
 #: src/view/com/composer/SelectMediaButton.tsx:523
 msgid "Add media to post"
 msgstr ""
@@ -2011,6 +2040,8 @@ msgstr ""
 msgid "Add to Starter Packs"
 msgstr "Add to Starter Packs"
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:53
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:130
 #: src/view/com/composer/topics/TopicButton.tsx:53
 #: src/view/com/composer/topics/TopicButton.tsx:130
 msgid "Add topic"
@@ -2068,6 +2099,7 @@ msgstr "Adds a poll below your post text"
 msgid "Admin"
 msgstr "Admin"
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:177
 #: src/view/com/composer/labels/LabelsBtn.tsx:177
 msgid "Adult"
 msgstr ""
@@ -2077,6 +2109,7 @@ msgid "Adult content"
 msgstr ""
 
 #: src/components/moderation/ContentHider.tsx:118
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:142
 #: src/lib/moderation/useGlobalLabelStrings.ts:29
 #: src/lib/moderation/useModerationCauseDescription.ts:146
 #: src/view/com/composer/labels/LabelsBtn.tsx:142
@@ -2091,6 +2124,8 @@ msgstr ""
 msgid "Adult content is disabled."
 msgstr ""
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:145
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:204
 #: src/view/com/composer/labels/LabelsBtn.tsx:145
 #: src/view/com/composer/labels/LabelsBtn.tsx:204
 msgid "Adult Content labels"
@@ -2169,7 +2204,7 @@ msgstr ""
 msgid "All languages will be shown in your feeds."
 msgstr ""
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:245
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:246
 msgid "All of these words"
 msgstr "All of these words"
 
@@ -2254,12 +2289,20 @@ msgstr ""
 #: src/components/images/AutoSizedImage.tsx:218
 #: src/components/images/Gallery/index.tsx:443
 #: src/components/images/ImageLayoutGridItem.tsx:138
+#: src/features/composer/compat-ui/GifAltText.tsx:110
+#: src/features/composer/compat-ui/photos/Gallery.tsx:287
 #: src/features/editPost/EditPostComposer.tsx:575
 #: src/view/com/composer/GifAltText.tsx:110
 #: src/view/com/composer/photos/Gallery.tsx:213
 msgid "ALT"
 msgstr ""
 
+#: src/features/composer/compat-ui/GifAltText.tsx:179
+#: src/features/composer/compat-ui/photos/ImageAltTextDialog.tsx:115
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:52
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:70
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:131
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:135
 #: src/screens/Settings/AccessibilitySettings.tsx:55
 #: src/view/com/composer/GifAltText.tsx:179
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:118
@@ -2274,6 +2317,8 @@ msgstr ""
 msgid "Alt Text"
 msgstr ""
 
+#: src/features/composer/compat-ui/GifAltText.tsx:115
+#: src/features/composer/compat-ui/photos/Gallery.tsx:144
 #: src/view/com/composer/GifAltText.tsx:115
 #: src/view/com/composer/photos/Gallery.tsx:130
 msgid "Alt text describes images for blind and low-vision users, and helps give context to everyone."
@@ -2284,10 +2329,16 @@ msgid "ALT text edited"
 msgstr "ALT text edited"
 
 #. placeholder {0}: i18n.number(MAX_ALT_TEXT)
+#: src/features/composer/compat-ui/GifAltText.tsx:221
+#: src/features/composer/compat-ui/photos/ImageAltTextDialog.tsx:154
 #: src/view/com/composer/GifAltText.tsx:221
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:157
 msgid "Alt text will be truncated. {MAX_ALT_TEXT, plural, other {Limit: {0} characters.}}"
 msgstr ""
+
+#: src/features/composer/compat-ui/session.tsx:1120
+msgid "An attachment failed to upload. Retry or remove it, then try again."
+msgstr "An attachment failed to upload. Retry or remove it, then try again."
 
 #. placeholder {0}: currentAccount?.email || '(no email)'
 #: src/screens/Settings/components/DisableEmail2FADialog.tsx:102
@@ -2435,7 +2486,7 @@ msgstr "An open network of connected apps. Bluesky is one of them, so you’re a
 msgid "an unknown labeler"
 msgstr ""
 
-#: src/features/composer/messages.ts:56
+#: src/features/composer/messages.ts:73
 msgid "An upload failed. Please check your internet connection and try again."
 msgstr "An upload failed. Please check your internet connection and try again."
 
@@ -2476,6 +2527,7 @@ msgstr "Any date"
 msgid "Anyone"
 msgstr ""
 
+#: src/features/composer/compat-ui/threadgate/ThreadgateBtn.tsx:163
 #: src/features/editPost/EditInteractionSettingsBtn.tsx:38
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:140
 msgid "Anyone can interact"
@@ -2509,7 +2561,7 @@ msgstr ""
 msgid "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 msgstr "Anyone who has it will no longer be able to join or request to join. You can always create a new one."
 
-#: src/Navigation.tsx:578
+#: src/Navigation.tsx:587
 #: src/screens/Settings/AppIconSettings/index.tsx:65
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:19
 #: src/screens/Settings/AppIconSettings/SettingsListItem.tsx:24
@@ -2547,7 +2599,7 @@ msgstr ""
 msgid "App passwords"
 msgstr ""
 
-#: src/Navigation.tsx:445
+#: src/Navigation.tsx:446
 #: src/screens/Settings/AppPasswords.tsx:52
 msgid "App Passwords"
 msgstr ""
@@ -2633,10 +2685,10 @@ msgstr "Appeal this label"
 msgid "Appeal under review"
 msgstr "Appeal under review"
 
-#: src/Navigation.tsx:485
+#: src/Navigation.tsx:486
 #: src/screens/Settings/AppearanceSettings.tsx:71
-#: src/screens/Settings/Settings.tsx:247
 #: src/screens/Settings/Settings.tsx:250
+#: src/screens/Settings/Settings.tsx:253
 msgid "Appearance"
 msgstr ""
 
@@ -2649,8 +2701,8 @@ msgstr "Apply"
 msgid "Apply default recommended feeds"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:544
-#: src/screens/Settings/Settings.tsx:546
+#: src/screens/Settings/Settings.tsx:557
+#: src/screens/Settings/Settings.tsx:559
 msgid "Apply Pull Request"
 msgstr ""
 
@@ -2734,6 +2786,7 @@ msgstr ""
 msgid "Are you sure you want to rescind your request to join {0}?"
 msgstr "Are you sure you want to rescind your request to join {0}?"
 
+#: src/features/composer/compat-ui/shared.tsx:491
 #: src/view/com/composer/Composer.tsx:1987
 msgid "Are you sure you'd like to discard this post?"
 msgstr ""
@@ -2746,6 +2799,7 @@ msgstr ""
 msgid "Are you the person depicted, or an authorized representative acting on behalf of the person depicted?"
 msgstr "Are you the person depicted, or an authorized representative acting on behalf of the person depicted?"
 
+#: src/features/composer/compat-ui/select-language/SuggestedLanguage.tsx:352
 #: src/view/com/composer/select-language/SuggestedLanguage.tsx:352
 msgid "Are you writing in <0>{suggestedLanguageName}</0>?"
 msgstr ""
@@ -2772,6 +2826,7 @@ msgstr "Article options"
 msgid "Article: {0}"
 msgstr "Article: {0}"
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:190
 #: src/view/com/composer/labels/LabelsBtn.tsx:190
 msgid "Artistic or non-erotic nudity."
 msgstr ""
@@ -2809,7 +2864,7 @@ msgstr ""
 msgid "AT Protocol FAQ"
 msgstr "AT Protocol FAQ"
 
-#: src/Navigation.tsx:204
+#: src/Navigation.tsx:205
 #: src/screens/Atmosphere/index.tsx:89
 #: src/view/shell/desktop/LeftNav.tsx:773
 #: src/view/shell/Drawer.tsx:654
@@ -2832,7 +2887,7 @@ msgid "Aurora"
 msgstr ""
 
 #. Filter search results by a specific post author
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:408
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:409
 msgid "Author"
 msgstr "Author"
 
@@ -2851,7 +2906,7 @@ msgstr "Automatic"
 msgid "Automation label"
 msgstr "Automation label"
 
-#: src/Navigation.tsx:509
+#: src/Navigation.tsx:518
 #: src/screens/Settings/AutomationLabelSettings.tsx:104
 msgid "Automation Label"
 msgstr "Automation Label"
@@ -2884,6 +2939,8 @@ msgstr "Awaiting review"
 #: src/components/dms/InitiateChatFlow.tsx:905
 #: src/components/moderation/AppealForm.tsx:157
 #: src/components/moderation/AppealForm.tsx:158
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:114
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:120
 #: src/screens/Login/ChooseAccountForm.tsx:95
 #: src/screens/Login/ChooseAccountForm.tsx:99
 #: src/screens/Login/ForgotPasswordForm.tsx:123
@@ -3016,10 +3073,10 @@ msgstr "Beta"
 msgid "Beta Feature"
 msgstr ""
 
-#: src/Navigation.tsx:501
+#: src/Navigation.tsx:502
 #: src/screens/Settings/BetaFeaturesSettings.tsx:118
-#: src/screens/Settings/Settings.tsx:269
 #: src/screens/Settings/Settings.tsx:272
+#: src/screens/Settings/Settings.tsx:275
 msgid "Beta features"
 msgstr "Beta features"
 
@@ -3137,7 +3194,7 @@ msgstr ""
 msgid "Blocked accounts"
 msgstr ""
 
-#: src/Navigation.tsx:254
+#: src/Navigation.tsx:255
 #: src/view/screens/ModerationBlockedAccounts.tsx:94
 msgid "Blocked Accounts"
 msgstr ""
@@ -3203,6 +3260,10 @@ msgstr ""
 #: src/components/contacts/screens/GetContacts.tsx:237
 msgid "Bluesky helps friends find each other by creating an encoded digital fingerprint, called a \"hash\", and then looking for matching hashes."
 msgstr ""
+
+#: src/Navigation.tsx:510
+msgid "Bluesky internal settings"
+msgstr "Bluesky internal settings"
 
 #: src/components/dialogs/ServerInput.tsx:214
 #: src/screens/Login/components/HostingProviderDialog.tsx:236
@@ -3419,6 +3480,7 @@ msgstr ""
 msgid "By you"
 msgstr ""
 
+#: src/features/composer/compat-ui/photos/OpenCameraBtn.tsx:85
 #: src/view/com/composer/photos/OpenCameraBtn.tsx:80
 msgid "Camera"
 msgstr ""
@@ -3451,6 +3513,10 @@ msgstr "Camera access needed"
 #: src/components/Prompt.tsx:154
 #: src/components/SendErrorReportDialog.tsx:98
 #: src/components/SendErrorReportDialog.tsx:102
+#: src/features/composer/compat-ui/photos/EditImageDialog.web.tsx:42
+#: src/features/composer/compat-ui/photos/EditImageDialog.web.tsx:51
+#: src/features/composer/compat-ui/shared.tsx:121
+#: src/features/composer/compat-ui/shared.tsx:132
 #: src/features/editPost/EditPostComposer.tsx:286
 #: src/features/editPost/EditPostComposer.tsx:297
 #: src/features/liveNow/components/GoLiveDialog.tsx:258
@@ -3478,7 +3544,7 @@ msgstr "Camera access needed"
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:87
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:242
 #: src/screens/Settings/components/ChangePasswordDialog.tsx:248
-#: src/screens/Settings/Settings.tsx:330
+#: src/screens/Settings/Settings.tsx:343
 #: src/screens/Takendown.tsx:107
 #: src/screens/Takendown.tsx:110
 #: src/view/com/composer/Composer.tsx:2091
@@ -3517,16 +3583,27 @@ msgstr "Cancels signing in so you can check your username"
 #: src/components/PostControls/index.tsx:128
 #: src/components/PostControls/index.tsx:152
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:69
-#: src/features/composer/messages.ts:81
+#: src/features/composer/messages.ts:196
 #: src/state/shell/composer/index.tsx:146
 #: src/view/com/composer/Composer.tsx:436
 msgid "Cannot interact with a blocked user"
 msgstr ""
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:303
+msgid "Caption file"
+msgstr "Caption file"
+
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:306
+msgid "Caption language"
+msgstr "Caption language"
+
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:194
 #: src/view/com/composer/videos/SubtitleDialog.tsx:174
 msgid "Captions (.vtt)"
 msgstr ""
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:52
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:68
 #: src/view/com/composer/videos/SubtitleDialog.tsx:42
 #: src/view/com/composer/videos/SubtitleDialog.tsx:58
 msgid "Captions & alt text"
@@ -3575,7 +3652,7 @@ msgid "Cashtag {tag}"
 msgstr ""
 
 #. Advanced search: Example of an “all of these words” search. Paired with “cows pigs”.
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:250
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:251
 msgid "cats dogs"
 msgstr "cats dogs"
 
@@ -3637,10 +3714,12 @@ msgstr "Change the items from outside. Resizing, reordering, and revealing are n
 msgid "Change the source language"
 msgstr "Change the source language"
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:52
 #: src/view/com/composer/topics/TopicButton.tsx:52
 msgid "Change topic: {value}"
 msgstr "Change topic: {value}"
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:51
 #: src/view/com/composer/topics/TopicButton.tsx:51
 msgid "Change trending topic: {value}"
 msgstr "Change trending topic: {value}"
@@ -3683,7 +3762,7 @@ msgstr "Changing your password will sign you out. You’ll need to sign in again
 msgid "Channel"
 msgstr "Channel"
 
-#: src/Navigation.tsx:596
+#: src/Navigation.tsx:605
 #: src/view/shell/bottom-bar/BottomBar.tsx:246
 #: src/view/shell/desktop/LeftNav.tsx:760
 #: src/view/shell/Drawer.tsx:598
@@ -3739,7 +3818,7 @@ msgstr "Chat owners cannot leave a group chat."
 msgid "Chat recipient is not followed by the sender."
 msgstr "Chat recipient is not followed by the sender."
 
-#: src/Navigation.tsx:616
+#: src/Navigation.tsx:625
 msgid "Chat request inbox"
 msgstr ""
 
@@ -3749,7 +3828,7 @@ msgid "Chat requests"
 msgstr ""
 
 #: src/components/dms/ConvoMenu.tsx:87
-#: src/Navigation.tsx:611
+#: src/Navigation.tsx:620
 #: src/screens/Messages/ChatList.tsx:97
 #: src/screens/Messages/ChatList.tsx:101
 #: src/screens/Messages/ChatList.tsx:670
@@ -3862,6 +3941,8 @@ msgstr ""
 msgid "Choose People"
 msgstr ""
 
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:75
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:135
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:75
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:135
 msgid "Choose post languages"
@@ -3920,11 +4001,11 @@ msgstr "Clear all recent searches"
 msgid "Clear all recent searches?"
 msgstr "Clear all recent searches?"
 
-#: src/screens/Settings/Settings.tsx:536
+#: src/screens/Settings/Settings.tsx:549
 msgid "Clear all storage data"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:538
+#: src/screens/Settings/Settings.tsx:551
 msgid "Clear all storage data (restart after this)"
 msgstr ""
 
@@ -3943,6 +4024,7 @@ msgid "Clear image cache"
 msgstr ""
 
 #: src/components/forms/SearchInput.tsx:93
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:242
 #: src/view/com/composer/topics/TopicButton.tsx:242
 msgid "Clear search query"
 msgstr ""
@@ -4141,6 +4223,7 @@ msgstr ""
 msgid "Closes password update alert"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:130
 #: src/view/com/composer/Composer.tsx:2100
 msgid "Closes post composer and discards post draft"
 msgstr ""
@@ -4184,7 +4267,7 @@ msgid "Communication sent"
 msgstr "Communication sent"
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:46
-#: src/Navigation.tsx:435
+#: src/Navigation.tsx:436
 #: src/view/screens/CommunityGuidelines.tsx:28
 msgid "Community Guidelines"
 msgstr ""
@@ -4204,6 +4287,7 @@ msgid "Compose new post"
 msgstr ""
 
 #. placeholder {0}: MAX_GRAPHEME_LENGTH || 0
+#: src/features/composer/compat-ui/shared.tsx:461
 #: src/view/com/composer/Composer.tsx:1947
 msgid "Compose posts up to {0, plural, other {# characters}} in length"
 msgstr ""
@@ -4212,10 +4296,12 @@ msgstr ""
 msgid "Compose reply"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:924
 #: src/view/com/composer/Composer.tsx:2961
 msgid "Compressing GIF..."
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:924
 #: src/view/com/composer/Composer.tsx:2963
 msgid "Compressing video..."
 msgstr ""
@@ -4304,12 +4390,12 @@ msgstr "Content"
 
 #: src/screens/PostThread/components/PostViewCount.tsx:146
 #: src/screens/Settings/ContentAndMediaSettings.tsx:82
-#: src/screens/Settings/Settings.tsx:227
 #: src/screens/Settings/Settings.tsx:230
+#: src/screens/Settings/Settings.tsx:233
 msgid "Content and media"
 msgstr ""
 
-#: src/Navigation.tsx:554
+#: src/Navigation.tsx:563
 msgid "Content and Media"
 msgstr ""
 
@@ -4366,6 +4452,7 @@ msgstr "Content unavailable"
 msgid "Content Warning"
 msgstr ""
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:67
 #: src/view/com/composer/labels/LabelsBtn.tsx:67
 msgid "Content warnings"
 msgstr ""
@@ -4593,7 +4680,7 @@ msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:41
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:108
-#: src/Navigation.tsx:440
+#: src/Navigation.tsx:441
 #: src/view/screens/CopyrightPolicy.tsx:25
 msgid "Copyright Policy"
 msgstr ""
@@ -4656,6 +4743,8 @@ msgstr "Could not load activity. Please try again."
 msgid "Could not load Atmosphere content. Please try again."
 msgstr "Could not load Atmosphere content. Please try again."
 
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:201
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:238
 #: src/view/com/composer/drafts/DraftsListDialog.tsx:198
 #: src/view/com/composer/drafts/DraftsListDialog.tsx:235
 msgid "Could not load drafts. Please try again."
@@ -4679,6 +4768,7 @@ msgstr "Could not load profile"
 msgid "Could not mute chat"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:301
 #: src/view/com/composer/drafts/DraftsListDialog.tsx:298
 msgid "Could not refresh drafts. Some may be out of date."
 msgstr "Could not refresh drafts. Some may be out of date."
@@ -4736,6 +4826,7 @@ msgstr "Couldn’t load the selected file. Try again or choose a different one."
 msgid "Couldn’t load this post."
 msgstr "Couldn’t load this post."
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:349
 #: src/view/com/composer/topics/TopicButton.tsx:349
 msgid "Couldn’t load topics."
 msgstr "Couldn’t load topics."
@@ -4784,7 +4875,7 @@ msgid "Counts how many times it was focused and pressed"
 msgstr "Counts how many times it was focused and pressed"
 
 #. Advanced search: Example of a “none of these words” search. Paired with “cats dogs”.
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:268
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:269
 msgid "cows pigs"
 msgstr "cows pigs"
 
@@ -4812,7 +4903,7 @@ msgstr "Create a QR code for a Starter Pack"
 
 #: src/components/StarterPack/ProfileStarterPacks.tsx:206
 #: src/components/StarterPack/ProfileStarterPacks.tsx:315
-#: src/Navigation.tsx:647
+#: src/Navigation.tsx:656
 #: src/view/screens/Profile.tsx:629
 #: src/view/screens/Profile.tsx:630
 msgid "Create a Starter Pack"
@@ -4885,6 +4976,7 @@ msgstr ""
 msgid "Create new account"
 msgstr ""
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:323
 #: src/view/com/composer/topics/TopicButton.tsx:323
 msgid "Create new topic"
 msgstr "Create new topic"
@@ -4961,6 +5053,8 @@ msgid "Current version of post"
 msgstr "Current version of post"
 
 #. Marks the draft that is open in the composer
+#. Marks the draft that is open in the composer
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:126
 #: src/view/com/composer/drafts/DraftItem.tsx:123
 msgid "Currently editing"
 msgstr "Currently editing"
@@ -5029,14 +5123,15 @@ msgstr "Day"
 msgid "Deactivate account"
 msgstr ""
 
-#: src/Navigation.tsx:405
+#: src/Navigation.tsx:406
 msgid "Debug Composer"
 msgstr "Debug Composer"
 
-#: src/screens/Settings/Settings.tsx:495
+#: src/screens/Settings/Settings.tsx:508
 msgid "Debug Moderation"
 msgstr ""
 
+#: src/features/composer/compat-ui/select-language/SuggestedLanguage.tsx:472
 #: src/view/com/composer/select-language/SuggestedLanguage.tsx:472
 msgid "Decline this language suggestion"
 msgstr "Decline this language suggestion"
@@ -5091,8 +5186,8 @@ msgstr ""
 msgid "Delete chat"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:506
-#: src/screens/Settings/Settings.tsx:508
+#: src/screens/Settings/Settings.tsx:519
+#: src/screens/Settings/Settings.tsx:521
 msgid "Delete chat declaration record"
 msgstr ""
 
@@ -5131,6 +5226,7 @@ msgstr ""
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:840
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:842
+#: src/features/composer/compat-ui/shared.tsx:473
 #: src/view/com/composer/Composer.tsx:1959
 msgid "Delete post"
 msgstr ""
@@ -5195,6 +5291,8 @@ msgstr "Description: “{0}”"
 msgid "Description: “{description}”"
 msgstr "Description: “{description}”"
 
+#: src/features/composer/compat-ui/GifAltText.tsx:175
+#: src/features/composer/compat-ui/photos/ImageAltTextDialog.tsx:111
 #: src/view/com/composer/GifAltText.tsx:175
 #: src/view/com/composer/photos/ImageAltTextDialog.tsx:114
 msgid "Descriptive alt text"
@@ -5223,8 +5321,8 @@ msgctxt "toast"
 msgid "Developer mode enabled"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:312
-#: src/screens/Settings/Settings.tsx:315
+#: src/screens/Settings/Settings.tsx:325
+#: src/screens/Settings/Settings.tsx:328
 msgid "Developer options"
 msgstr ""
 
@@ -5304,6 +5402,11 @@ msgid "Disabled"
 msgstr ""
 
 #: src/components/dialogs/lists/CreateOrEditListDialog.tsx:102
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:265
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:148
+#: src/features/composer/compat-ui/shared.tsx:493
+#: src/features/composer/compat-ui/shared.tsx:963
+#: src/features/composer/compat-ui/shared.tsx:1008
 #: src/features/editPost/EditPostComposer.tsx:445
 #: src/screens/Profile/Header/EditProfileDialog.tsx:102
 #: src/view/com/composer/Composer.tsx:1678
@@ -5320,12 +5423,17 @@ msgstr ""
 msgid "Discard changes?"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:262
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:114
+#: src/features/composer/compat-ui/shared.tsx:961
 #: src/view/com/composer/Composer.tsx:1676
 #: src/view/com/composer/drafts/DraftItem.tsx:259
 #: src/view/com/composer/drafts/DraftsButton.tsx:100
 msgid "Discard draft?"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:490
+#: src/features/composer/compat-ui/shared.tsx:978
 #: src/view/com/composer/Composer.tsx:1693
 #: src/view/com/composer/Composer.tsx:1986
 msgid "Discard post?"
@@ -5360,7 +5468,7 @@ msgstr ""
 msgid "Discover New Feeds"
 msgstr ""
 
-#: src/components/Dialog/index.tsx:606
+#: src/components/Dialog/index.tsx:611
 #: src/features/appQrCard/index.tsx:243
 #: src/features/inviteFriends/components/FollowersPromoBanner.tsx:86
 #: src/screens/Atmosphere/ActivityTab/components/FeedHint.tsx:49
@@ -5371,6 +5479,7 @@ msgstr ""
 msgid "Dismiss banner"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:337
 #: src/view/com/composer/Composer.tsx:2903
 msgid "Dismiss error"
 msgstr ""
@@ -5463,6 +5572,10 @@ msgstr ""
 #: src/components/dms/AfterReportDialog.tsx:149
 #: src/components/forms/DateField/index.tsx:130
 #: src/components/forms/DateField/index.tsx:147
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:235
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:241
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:230
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:241
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:143
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:149
 #: src/features/polls/PollDurationDialog.tsx:185
@@ -5487,7 +5600,7 @@ msgstr ""
 msgid "Double tap or long press the message to add a reaction"
 msgstr ""
 
-#: src/components/Dialog/index.tsx:607
+#: src/components/Dialog/index.tsx:612
 msgid "Double tap to close the dialog"
 msgstr ""
 
@@ -5535,12 +5648,16 @@ msgid "Doxxing"
 msgstr ""
 
 #: src/components/dialogs/nuxs/DraftsAnnouncement.tsx:120
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:87
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:96
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:153
 #: src/view/com/composer/drafts/DraftsButton.tsx:73
 #: src/view/com/composer/drafts/DraftsButton.tsx:82
 #: src/view/com/composer/drafts/DraftsListDialog.tsx:150
 msgid "Drafts"
 msgstr ""
 
+#: src/features/composer/compat-ui/text-input/MediaPasteTarget.web.tsx:99
 #: src/view/com/composer/text-input/TextInput.web.tsx:399
 msgid "Drop to add images"
 msgstr ""
@@ -5649,6 +5766,9 @@ msgstr "Edit group name"
 msgid "Edit history"
 msgstr "Edit history"
 
+#: src/features/composer/compat-ui/photos/EditImageDialog.web.tsx:89
+#: src/features/composer/compat-ui/photos/EditImageDialog.web.tsx:93
+#: src/features/composer/compat-ui/photos/Gallery.tsx:308
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:86
 #: src/view/com/composer/photos/EditImageDialog.web.tsx:90
 #: src/view/com/composer/photos/Gallery.tsx:220
@@ -5697,7 +5817,7 @@ msgstr ""
 msgid "Edit moderation list"
 msgstr ""
 
-#: src/Navigation.tsx:450
+#: src/Navigation.tsx:451
 #: src/view/screens/Feeds.tsx:512
 msgid "Edit My Feeds"
 msgstr ""
@@ -5782,7 +5902,7 @@ msgstr ""
 msgid "Edit who can reply"
 msgstr ""
 
-#: src/Navigation.tsx:652
+#: src/Navigation.tsx:661
 msgid "Edit your Starter Pack"
 msgstr "Edit your Starter Pack"
 
@@ -5971,6 +6091,7 @@ msgstr "End time: {timeText}"
 msgid "Ends voting now and shows the final results"
 msgstr "Ends voting now and shows the final results"
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:220
 #: src/view/com/composer/videos/SubtitleDialog.tsx:200
 msgid "Ensure you have selected a language for each caption file."
 msgstr "Ensure you have selected a language for each caption file."
@@ -5983,6 +6104,7 @@ msgstr ""
 msgid "Enter a password"
 msgstr ""
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:338
 #: src/view/com/composer/topics/TopicButton.tsx:338
 msgid "Enter a shorter topic name."
 msgstr "Enter a shorter topic name."
@@ -6056,6 +6178,7 @@ msgstr ""
 msgid "Equal-height cards"
 msgstr "Equal-height cards"
 
+#: src/features/composer/compat-ui/shared.tsx:915
 #: src/view/com/composer/Composer.tsx:2981
 #: src/view/com/util/error/ErrorScreen.tsx:40
 msgid "Error"
@@ -6162,6 +6285,7 @@ msgstr ""
 msgid "Expand list of users"
 msgstr ""
 
+#: src/features/composer/compat-ui/ComposerReplyTo.tsx:101
 #: src/view/com/composer/ComposerReplyTo.tsx:101
 msgid "Expand or collapse the full post you are replying to"
 msgstr ""
@@ -6221,7 +6345,7 @@ msgstr ""
 msgid "Explicit sexual images."
 msgstr ""
 
-#: src/Navigation.tsx:971
+#: src/Navigation.tsx:980
 #: src/screens/Search/Shell.tsx:555
 #: src/view/shell/desktop/LeftNav.tsx:740
 #: src/view/shell/Drawer.tsx:546
@@ -6268,7 +6392,7 @@ msgstr ""
 msgid "External media may allow websites to collect information about you and your device. No information is sent or requested until you press the \"play\" button."
 msgstr ""
 
-#: src/Navigation.tsx:469
+#: src/Navigation.tsx:470
 #: src/screens/Settings/ExternalMediaPreferences.tsx:35
 msgid "External Media Preferences"
 msgstr ""
@@ -6403,6 +6527,10 @@ msgstr "Failed to leave group chat"
 msgid "Failed to load conversations"
 msgstr ""
 
+#: src/features/composer/compat-ui/session.tsx:906
+msgid "Failed to load draft"
+msgstr "Failed to load draft"
+
 #: src/screens/Search/Explore.tsx:528
 #: src/screens/Search/Explore.tsx:573
 #: src/screens/Search/Explore.tsx:619
@@ -6526,6 +6654,7 @@ msgstr "Failed to rescind your request. Please try again."
 msgid "Failed to resolve location. Please try again."
 msgstr ""
 
+#: src/features/composer/compat-ui/session.tsx:824
 #: src/view/com/composer/Composer.tsx:821
 msgid "Failed to save draft"
 msgstr ""
@@ -6648,7 +6777,7 @@ msgstr "Featured"
 msgid "Featured apps"
 msgstr "Featured apps"
 
-#: src/Navigation.tsx:375
+#: src/Navigation.tsx:376
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:51
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/FeedSubjectPreview.tsx:86
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:52
@@ -6720,7 +6849,7 @@ msgid "Feedback sent to feed operator"
 msgstr ""
 
 #: src/components/atmosphere/apps/categories.ts:13
-#: src/Navigation.tsx:632
+#: src/Navigation.tsx:641
 #: src/screens/SavedFeeds.tsx:116
 #: src/screens/SavedFeeds.tsx:314
 #: src/screens/Search/SearchResults.tsx:108
@@ -6796,7 +6925,7 @@ msgid "Filter who you receive notifications from"
 msgstr ""
 
 #: src/screens/Search/components/AdvancedSearchDialog/index.tsx:78
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:238
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:239
 msgctxt "search"
 msgid "Filters"
 msgstr "Filters"
@@ -6837,13 +6966,13 @@ msgstr ""
 
 #: src/features/inviteFriends/components/FollowersPromoBanner.tsx:52
 #: src/screens/Settings/FindContactsSettings.tsx:87
-#: src/screens/Settings/Settings.tsx:238
 #: src/screens/Settings/Settings.tsx:241
+#: src/screens/Settings/Settings.tsx:244
 msgid "Find and invite friends"
 msgstr "Find and invite friends"
 
-#: src/Navigation.tsx:533
-#: src/Navigation.tsx:674
+#: src/Navigation.tsx:542
+#: src/Navigation.tsx:683
 msgid "Find Contacts"
 msgstr ""
 
@@ -7043,7 +7172,7 @@ msgid "Followers can join"
 msgstr "Followers can join"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:307
+#: src/Navigation.tsx:308
 msgid "Followers of @{0} that you know"
 msgstr ""
 
@@ -7095,7 +7224,7 @@ msgstr "Following {name}"
 msgid "Following feed preferences"
 msgstr ""
 
-#: src/Navigation.tsx:456
+#: src/Navigation.tsx:457
 #: src/screens/Settings/FollowingFeedPreferences.tsx:57
 msgid "Following Feed Preferences"
 msgstr ""
@@ -7533,6 +7662,8 @@ msgstr ""
 msgid "Grant access"
 msgstr "Grant access"
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:212
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:218
 #: src/lib/moderation/useGlobalLabelStrings.ts:41
 #: src/lib/moderation/useGlobalLabelStrings.ts:45
 #: src/view/com/composer/labels/LabelsBtn.tsx:212
@@ -7578,7 +7709,7 @@ msgctxt "toast"
 msgid "Group chat name updated"
 msgstr "Group chat name updated"
 
-#: src/Navigation.tsx:601
+#: src/Navigation.tsx:610
 #: src/screens/Messages/ConversationSettings/index.tsx:111
 msgid "Group chat settings"
 msgstr "Group chat settings"
@@ -7623,7 +7754,7 @@ msgstr "Group name"
 msgid "Group name is too long. {MAX_GROUP_NAME_GRAPHEME_LENGTH, plural, other {The maximum number of characters is #.}}"
 msgstr "Group name is too long. {MAX_GROUP_NAME_GRAPHEME_LENGTH, plural, other {The maximum number of characters is #.}}"
 
-#: src/screens/Settings/Settings.tsx:480
+#: src/screens/Settings/Settings.tsx:493
 msgid "GrowthBook"
 msgstr "GrowthBook"
 
@@ -7680,7 +7811,7 @@ msgstr ""
 msgid "Harming or endangering minors"
 msgstr ""
 
-#: src/Navigation.tsx:585
+#: src/Navigation.tsx:594
 msgid "Hashtag"
 msgstr ""
 
@@ -7718,8 +7849,8 @@ msgstr "he/him"
 msgid "Held by Bluesky for 7 days to prevent abuse, then deleted"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:277
-#: src/screens/Settings/Settings.tsx:281
+#: src/screens/Settings/Settings.tsx:290
+#: src/screens/Settings/Settings.tsx:294
 #: src/view/shell/desktop/RightNav.tsx:151
 #: src/view/shell/desktop/RightNav.tsx:154
 #: src/view/shell/Drawer.tsx:512
@@ -7895,12 +8026,13 @@ msgstr ""
 msgid "Hmmmm, we couldn't load that moderation service."
 msgstr ""
 
+#: src/features/composer/messages.ts:101
 #: src/view/com/composer/state/video.ts:517
 msgid "Hold up! We’re gradually giving access to video, and you’re still waiting in line. Check back soon!"
 msgstr ""
 
-#: src/Navigation.tsx:966
-#: src/Navigation.tsx:987
+#: src/Navigation.tsx:975
+#: src/Navigation.tsx:996
 #: src/view/shell/bottom-bar/BottomBar.tsx:200
 #: src/view/shell/desktop/LeftNav.tsx:728
 #: src/view/shell/Drawer.tsx:572
@@ -8139,6 +8271,8 @@ msgid "in {topicName}"
 msgstr "in {topicName}"
 
 #. Indicates the selected topic for a new post, as in 'in Photography'.
+#. Indicates the selected topic for a new post, as in 'in Photography'.
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:115
 #: src/view/com/composer/topics/TopicButton.tsx:115
 msgctxt "Composer topic"
 msgid "in <0>{value}</0>"
@@ -8223,12 +8357,12 @@ msgid "Include posts and/or replies (currently: {currentLabel})"
 msgstr "Include posts and/or replies (currently: {currentLabel})"
 
 #. Advanced search filter
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:305
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:306
 msgid "Include posts made since this date"
 msgstr "Include posts made since this date"
 
 #. Advanced search filter
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:329
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:330
 msgid "Include posts made until this date"
 msgstr "Include posts made until this date"
 
@@ -8258,6 +8392,7 @@ msgstr "Instagram isn’t installed"
 msgid "Instagram Story"
 msgstr "Instagram Story"
 
+#: src/features/composer/compat-ui/threadgate/ThreadgateBtn.tsx:164
 #: src/features/editPost/EditInteractionSettingsBtn.tsx:39
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:141
 msgid "Interaction limited"
@@ -8497,6 +8632,9 @@ msgstr "Joined {createdAt}"
 msgid "Journalism"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:146
+#: src/features/composer/compat-ui/shared.tsx:1006
+#: src/features/composer/compat-ui/shared.tsx:1021
 #: src/view/com/composer/Composer.tsx:1727
 #: src/view/com/composer/Composer.tsx:1742
 #: src/view/com/composer/drafts/DraftsButton.tsx:138
@@ -8543,11 +8681,13 @@ msgstr ""
 msgid "Labeled by the author."
 msgstr ""
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:74
 #: src/view/com/composer/labels/LabelsBtn.tsx:74
 #: src/view/screens/Profile.tsx:267
 msgid "Labels"
 msgstr ""
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:72
 #: src/view/com/composer/labels/LabelsBtn.tsx:72
 msgid "Labels added"
 msgstr ""
@@ -8560,6 +8700,7 @@ msgstr "Labels applied to this post"
 msgid "Labels are annotations on users and content. They can be used to hide, warn, and categorize the network."
 msgstr ""
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:133
 #: src/view/com/composer/labels/LabelsBtn.tsx:133
 msgid "Labels can be added when editing a post, but not removed."
 msgstr "Labels can be added when editing a post, but not removed."
@@ -8572,7 +8713,7 @@ msgstr ""
 msgid "Landscape frame"
 msgstr "Landscape frame"
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:357
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:358
 msgid "Language"
 msgstr "Language"
 
@@ -8580,13 +8721,13 @@ msgstr "Language"
 msgid "Language changed"
 msgstr "Language changed"
 
-#: src/Navigation.tsx:280
+#: src/Navigation.tsx:281
 msgid "Language Settings"
 msgstr ""
 
 #: src/screens/Settings/LanguageSettings.tsx:98
-#: src/screens/Settings/Settings.tsx:261
 #: src/screens/Settings/Settings.tsx:264
+#: src/screens/Settings/Settings.tsx:267
 msgid "Languages"
 msgstr ""
 
@@ -8814,8 +8955,8 @@ msgstr ""
 msgid "Like this labeler"
 msgstr ""
 
-#: src/Navigation.tsx:380
-#: src/Navigation.tsx:385
+#: src/Navigation.tsx:381
+#: src/Navigation.tsx:386
 msgid "Liked by"
 msgstr ""
 
@@ -8920,7 +9061,7 @@ msgstr "Links show as buttons under your bio. Links to support sites like Ko-fi 
 msgid "Links to these sites show as a green support button."
 msgstr "Links to these sites show as a green support button."
 
-#: src/Navigation.tsx:313
+#: src/Navigation.tsx:314
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:50
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/ListSubjectPreview.tsx:91
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:50
@@ -9024,7 +9165,7 @@ msgctxt "toast"
 msgid "List unmuted"
 msgstr ""
 
-#: src/Navigation.tsx:214
+#: src/Navigation.tsx:215
 #: src/view/screens/Lists.tsx:60
 #: src/view/screens/Profile.tsx:268
 #: src/view/screens/Profile.tsx:276
@@ -9174,6 +9315,7 @@ msgstr "Loading recommended publications"
 msgid "Loading suggested profiles"
 msgstr "Loading suggested profiles"
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:342
 #: src/view/com/composer/topics/TopicButton.tsx:342
 msgid "Loading topics"
 msgstr "Loading topics"
@@ -9210,7 +9352,7 @@ msgstr "Lock this group chat"
 msgid "Locked"
 msgstr "Locked"
 
-#: src/Navigation.tsx:415
+#: src/Navigation.tsx:416
 msgid "Log"
 msgstr ""
 
@@ -9365,21 +9507,25 @@ msgstr ""
 msgid "Me"
 msgstr "Me"
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:375
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:376
 #: src/view/screens/Profile.tsx:271
 msgid "Media"
 msgstr ""
 
 #. Example: "Media stored on John's iPhone"
+#. Example: "Media stored on John's iPhone"
 #. placeholder {0}: draft.draft.deviceName
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:140
 #: src/view/com/composer/drafts/DraftItem.tsx:137
 msgid "Media stored on {0}"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:138
 #: src/view/com/composer/drafts/DraftItem.tsx:135
 msgid "Media stored on another device"
 msgstr ""
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:226
 #: src/view/com/composer/labels/LabelsBtn.tsx:226
 msgid "Media that may be disturbing or inappropriate for some audiences."
 msgstr ""
@@ -9492,7 +9638,7 @@ msgid "Message options"
 msgstr ""
 
 #: src/lib/notifications/channels.ts:55
-#: src/Navigation.tsx:981
+#: src/Navigation.tsx:990
 msgid "Messages"
 msgstr ""
 
@@ -9527,6 +9673,7 @@ msgstr "Miscellaneous"
 msgid "Misleading"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:152
 #: src/view/com/composer/drafts/DraftItem.tsx:149
 msgid "Missing media"
 msgstr ""
@@ -9535,12 +9682,12 @@ msgstr ""
 msgid "Mixed content and sizes"
 msgstr "Mixed content and sizes"
 
-#: src/Navigation.tsx:229
+#: src/Navigation.tsx:230
 msgid "Mod inbox settings"
 msgstr "Mod inbox settings"
 
 #: src/lib/notifications/channels.ts:69
-#: src/Navigation.tsx:219
+#: src/Navigation.tsx:220
 #: src/screens/Moderation/index.tsx:102
 msgid "Moderation"
 msgstr ""
@@ -9549,7 +9696,7 @@ msgstr ""
 msgid "Moderation details"
 msgstr ""
 
-#: src/Navigation.tsx:224
+#: src/Navigation.tsx:225
 #: src/screens/Moderation/index.tsx:291
 #: src/screens/ModerationInbox/index.tsx:109
 msgid "Moderation inbox"
@@ -9590,7 +9737,7 @@ msgstr ""
 msgid "Moderation lists"
 msgstr ""
 
-#: src/Navigation.tsx:244
+#: src/Navigation.tsx:245
 #: src/view/screens/ModerationModlists.tsx:60
 msgid "Moderation Lists"
 msgstr ""
@@ -9604,13 +9751,13 @@ msgstr "Moderation notice"
 msgid "moderation settings"
 msgstr ""
 
-#: src/Navigation.tsx:395
+#: src/Navigation.tsx:396
 msgid "Moderation states"
 msgstr ""
 
 #: src/screens/Moderation/index.tsx:308
-#: src/screens/Settings/Settings.tsx:202
-#: src/screens/Settings/Settings.tsx:213
+#: src/screens/Settings/Settings.tsx:205
+#: src/screens/Settings/Settings.tsx:216
 msgid "Moderation tools"
 msgstr ""
 
@@ -9645,11 +9792,14 @@ msgstr "More in this topic: {topic}"
 msgid "More in this topic: {topic}, {countLabel}"
 msgstr "More in this topic: {topic}, {countLabel}"
 
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:124
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:127
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:124
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:127
 msgid "More languages..."
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:212
 #: src/screens/ProfileList/components/MoreOptionsMenu.tsx:178
 #: src/view/com/composer/drafts/DraftItem.tsx:209
 #: src/view/com/profile/ProfileMenu.tsx:288
@@ -9792,7 +9942,7 @@ msgstr "Muted"
 msgid "Muted accounts"
 msgstr ""
 
-#: src/Navigation.tsx:249
+#: src/Navigation.tsx:250
 #: src/view/screens/ModerationMutedAccounts.tsx:107
 msgid "Muted Accounts"
 msgstr ""
@@ -10153,6 +10303,7 @@ msgstr ""
 msgid "No DNS Panel"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:217
 #: src/view/com/composer/drafts/DraftsListDialog.tsx:214
 msgid "No drafts yet"
 msgstr ""
@@ -10430,8 +10581,8 @@ msgstr "Non-standard OTA channel"
 msgid "None"
 msgstr "None"
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:263
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:266
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:264
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:267
 msgid "None of these words"
 msgstr "None of these words"
 
@@ -10448,7 +10599,7 @@ msgstr ""
 msgid "Not followed by anyone you’re following"
 msgstr "Not followed by anyone you’re following"
 
-#: src/Navigation.tsx:199
+#: src/Navigation.tsx:200
 #: src/view/screens/Profile.tsx:154
 msgid "Not Found"
 msgstr ""
@@ -10477,14 +10628,14 @@ msgstr "Nothing here yet. Check back soon."
 msgid "Nothing saved yet"
 msgstr ""
 
-#: src/Navigation.tsx:239
+#: src/Navigation.tsx:240
 #: src/screens/ModerationInbox/Notice.tsx:130
 msgid "Notice"
 msgstr "Notice"
 
 #: src/components/dialogs/NotificationSettingsDialog.tsx:72
-#: src/Navigation.tsx:540
-#: src/Navigation.tsx:627
+#: src/Navigation.tsx:549
+#: src/Navigation.tsx:636
 #: src/screens/Notifications/index.tsx:662
 msgid "Notification settings"
 msgstr ""
@@ -10500,14 +10651,14 @@ msgstr "Notification Settings"
 msgid "Notification sounds"
 msgstr ""
 
-#: src/Navigation.tsx:622
-#: src/Navigation.tsx:976
+#: src/Navigation.tsx:631
+#: src/Navigation.tsx:985
 #: src/screens/Messages/Settings.tsx:260
 #: src/screens/Notifications/ActivityList.tsx:29
 #: src/screens/Notifications/index.tsx:656
 #: src/screens/Settings/NotificationSettings/ActivityNotificationSettings.tsx:93
-#: src/screens/Settings/Settings.tsx:219
 #: src/screens/Settings/Settings.tsx:222
+#: src/screens/Settings/Settings.tsx:225
 #: src/view/shell/bottom-bar/BottomBar.tsx:283
 #: src/view/shell/desktop/LeftNav.tsx:751
 #: src/view/shell/Drawer.tsx:625
@@ -10518,6 +10669,8 @@ msgstr ""
 msgid "now"
 msgstr ""
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:162
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:167
 #: src/view/com/composer/labels/LabelsBtn.tsx:162
 #: src/view/com/composer/labels/LabelsBtn.tsx:167
 msgid "Nudity"
@@ -10578,7 +10731,7 @@ msgstr "On Bluesky, this means your posts will only appear in the Discover feed 
 msgid "on<0><1/><2><3/></2></0>"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:420
+#: src/screens/Settings/Settings.tsx:433
 msgid "Onboarding reset"
 msgstr ""
 
@@ -10600,26 +10753,37 @@ msgstr "One of the selected recipients does not allow group chats."
 msgid "One of the selected recipients has blocked you and cannot be messaged."
 msgstr "One of the selected recipients has blocked you and cannot be messaged."
 
+#: src/features/composer/compat-ui/session.tsx:1065
 #: src/view/com/composer/Composer.tsx:1039
 msgid "One or more GIFs is missing alt text."
 msgstr ""
 
+#: src/features/composer/compat-ui/session.tsx:1062
+#: src/features/composer/compat-ui/session.tsx:1113
 #: src/view/com/composer/Composer.tsx:1036
 msgid "One or more images is missing alt text."
 msgstr ""
 
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:438
 #: src/view/com/composer/SelectMediaButton.tsx:432
 msgid "One or more of your selected files are not supported."
 msgstr ""
 
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:461
 #: src/view/com/composer/SelectMediaButton.tsx:455
 msgid "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 msgstr "One or more of your selected files are too large. Maximum size is {VIDEO_MAX_SIZE_MB} MB."
 
+#: src/features/composer/compat-ui/session.tsx:822
 #: src/view/com/composer/Composer.tsx:832
 msgid "One or more posts are too long to save as a draft. {MAX_DRAFT_GRAPHEME_LENGTH, plural, one {The maximum number of characters is # character.} other {The maximum number of characters is # characters.}}"
 msgstr ""
 
+#: src/features/composer/compat-ui/session.tsx:1127
+msgid "One or more posts are too long."
+msgstr "One or more posts are too long."
+
+#: src/features/composer/compat-ui/session.tsx:1072
 #: src/view/com/composer/Composer.tsx:1046
 msgid "One or more videos is missing alt text."
 msgstr ""
@@ -10640,6 +10804,13 @@ msgstr ""
 #: src/view/com/composer/Composer.tsx:256
 msgid "Only {0} of {1} {2, plural, one {image} other {images}} added; limit is {MAX_GALLERY_IMAGES}"
 msgstr "Only {0} of {1} {2, plural, one {image} other {images}} added; limit is {MAX_GALLERY_IMAGES}"
+
+#. Toast shown when adding images would exceed the post gallery cap; only the first N are kept
+#. placeholder {0}: inputs.length
+#. placeholder {1}: inputs.length
+#: src/features/composer/compat-ui/session.tsx:542
+msgid "Only {added} of {0} {1, plural, one {image} other {images}} added; limit is {MAX_IMAGES_PER_POST}"
+msgstr "Only {added} of {0} {1, plural, one {image} other {images}} added; limit is {MAX_IMAGES_PER_POST}"
 
 #: src/screens/Messages/JoinRequests.tsx:203
 msgid "Only admins can accept join requests."
@@ -10697,6 +10868,7 @@ msgstr "Only replies"
 msgid "Only secure links can be added. Use a link that starts with https://."
 msgstr "Only secure links can be added. Use a link that starts with https://."
 
+#: src/features/composer/compat-ui/videos/SubtitleFilePicker.tsx:39
 #: src/view/com/composer/videos/SubtitleFilePicker.tsx:39
 msgid "Only WebVTT (.vtt) files are supported"
 msgstr ""
@@ -10759,6 +10931,7 @@ msgstr "Open content"
 msgid "Open conversation options"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:79
 #: src/view/com/composer/drafts/DraftItem.tsx:76
 msgid "Open draft"
 msgstr ""
@@ -10767,6 +10940,7 @@ msgstr ""
 msgid "Open drawer menu"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:842
 #: src/screens/Messages/components/MessageComposer.tsx:268
 #: src/view/com/composer/Composer.tsx:2548
 msgid "Open emoji picker"
@@ -10842,7 +11016,7 @@ msgstr "Open livestream: {title}, live on Streamplace"
 msgid "Open message options"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:493
+#: src/screens/Settings/Settings.tsx:506
 msgid "Open moderation debug page"
 msgstr ""
 
@@ -10896,11 +11070,11 @@ msgstr "Open starter pack"
 msgid "Open Starter Pack menu"
 msgstr "Open Starter Pack menu"
 
-#: src/screens/Settings/Settings.tsx:486
+#: src/screens/Settings/Settings.tsx:499
 msgid "Open storybook page"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:471
+#: src/screens/Settings/Settings.tsx:484
 msgid "Open system log"
 msgstr ""
 
@@ -10923,6 +11097,7 @@ msgstr "Opens {displayName} feed"
 msgid "Opens a date picker"
 msgstr "Opens a date picker"
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:68
 #: src/view/com/composer/labels/LabelsBtn.tsx:68
 msgid "Opens a dialog to add a content warning to your post"
 msgstr ""
@@ -10931,6 +11106,7 @@ msgstr ""
 msgid "Opens a dialog to change the hosting provider you sign in to"
 msgstr "Opens a dialog to change the hosting provider you sign in to"
 
+#: src/features/composer/compat-ui/threadgate/ThreadgateBtn.tsx:180
 #: src/features/editPost/EditInteractionSettingsBtn.tsx:56
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:157
 msgid "Opens a dialog to choose who can interact with this post"
@@ -10960,14 +11136,17 @@ msgstr "Opens a time picker"
 msgid "Opens additional details for a debug entry"
 msgstr ""
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:56
 #: src/view/com/composer/videos/SubtitleDialog.tsx:46
 msgid "Opens alt text dialog"
 msgstr ""
 
+#: src/features/composer/compat-ui/photos/OpenCameraBtn.tsx:86
 #: src/view/com/composer/photos/OpenCameraBtn.tsx:81
 msgid "Opens camera on device"
 msgstr ""
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:55
 #: src/view/com/composer/videos/SubtitleDialog.tsx:45
 msgid "Opens captions and alt text dialog"
 msgstr ""
@@ -10985,6 +11164,8 @@ msgid "Opens device camera"
 msgstr ""
 
 #. Accessibility hint for button in composer to add images, a video, or a GIF to a post.
+#. Accessibility hint for button in composer to add images, a video, or a GIF to a post.
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:536
 #: src/view/com/composer/SelectMediaButton.tsx:529
 msgid "Opens device gallery to select up to {MAX_GALLERY_IMAGES, plural, other {# images}}, or a single video or GIF."
 msgstr "Opens device gallery to select up to {MAX_GALLERY_IMAGES, plural, other {# images}}, or a single video or GIF."
@@ -11005,7 +11186,7 @@ msgstr ""
 msgid "Opens full image"
 msgstr "Opens full image"
 
-#: src/screens/Settings/Settings.tsx:278
+#: src/screens/Settings/Settings.tsx:291
 msgid "Opens helpdesk in browser"
 msgstr ""
 
@@ -11022,6 +11203,7 @@ msgstr ""
 msgid "Opens live status dialog"
 msgstr ""
 
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:198
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:198
 msgid "Opens post language settings"
 msgstr ""
@@ -11035,6 +11217,8 @@ msgid "Opens the find and invite friends settings"
 msgstr "Opens the find and invite friends settings"
 
 #. Accessibility hint announced after the GIF picker button label, describing what activating it will do.
+#. Accessibility hint announced after the GIF picker button label, describing what activating it will do.
+#: src/features/composer/compat-ui/photos/SelectGifBtn.tsx:45
 #: src/view/com/composer/photos/SelectGifBtn.tsx:45
 msgid "Opens the GIF picker dialog"
 msgstr "Opens the GIF picker dialog"
@@ -11051,10 +11235,12 @@ msgstr "Opens the poll duration picker"
 msgid "Opens the post composer"
 msgstr ""
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:70
 #: src/view/com/composer/topics/TopicButton.tsx:70
 msgid "Opens the topic picker"
 msgstr "Opens the topic picker"
 
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:80
 #: src/view/com/composer/drafts/DraftItem.tsx:77
 msgid "Opens this draft in the composer"
 msgstr ""
@@ -11154,6 +11340,7 @@ msgstr ""
 
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:237
 #: src/components/moderation/ReportDialog/utils/useReportOptions.ts:241
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:201
 #: src/view/com/composer/labels/LabelsBtn.tsx:201
 msgid "Other"
 msgstr ""
@@ -11282,12 +11469,12 @@ msgid "People {ownerName} follows can request to join"
 msgstr "People {ownerName} follows can request to join"
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:300
+#: src/Navigation.tsx:301
 msgid "People followed by @{0}"
 msgstr ""
 
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:293
+#: src/Navigation.tsx:294
 msgid "People following @{0}"
 msgstr ""
 
@@ -11376,6 +11563,7 @@ msgstr ""
 msgid "Pick a color theme"
 msgstr "Pick a color theme"
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:186
 #: src/view/com/composer/labels/LabelsBtn.tsx:186
 msgid "Pictures meant for adults."
 msgstr ""
@@ -11464,6 +11652,7 @@ msgstr ""
 msgid "Plays the video"
 msgstr ""
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:125
 #: src/view/com/composer/labels/LabelsBtn.tsx:125
 msgid "Please add any content warning labels that are applicable for the media you are posting."
 msgstr ""
@@ -11489,6 +11678,7 @@ msgstr ""
 msgid "Please complete the verification captcha."
 msgstr ""
 
+#: src/features/composer/messages.ts:125
 #: src/view/com/composer/state/video.ts:541
 msgid "Please confirm your email address to upload videos."
 msgstr ""
@@ -11704,6 +11894,7 @@ msgstr "Popular with people you follow"
 msgid "Popular with people you interact with"
 msgstr "Popular with people you interact with"
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:172
 #: src/view/com/composer/labels/LabelsBtn.tsx:172
 msgid "Porn"
 msgstr ""
@@ -11720,6 +11911,7 @@ msgstr "Portrait, square, and landscape frames as plain children. The frames, no
 msgid "Post"
 msgstr "Post"
 
+#: src/features/composer/compat-ui/shared.tsx:199
 #: src/view/com/composer/Composer.tsx:2168
 msgctxt "action"
 msgid "Post"
@@ -11756,11 +11948,13 @@ msgctxt "notifications tab"
 msgid "Post alerts"
 msgstr "Post alerts"
 
+#: src/features/composer/compat-ui/shared.tsx:197
 #: src/view/com/composer/Composer.tsx:2166
 msgctxt "action"
 msgid "Post All"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:1020
 #: src/view/com/composer/Composer.tsx:1741
 msgid "Post anyway"
 msgstr "Post anyway"
@@ -11776,11 +11970,11 @@ msgstr "Post by {authorName}"
 #. placeholder {0}: author.handle
 #. placeholder {0}: route.params.name
 #: src/lib/hooks/useSetPostTitle.ts:15
-#: src/Navigation.tsx:326
-#: src/Navigation.tsx:348
-#: src/Navigation.tsx:355
-#: src/Navigation.tsx:362
-#: src/Navigation.tsx:369
+#: src/Navigation.tsx:327
+#: src/Navigation.tsx:349
+#: src/Navigation.tsx:356
+#: src/Navigation.tsx:363
+#: src/Navigation.tsx:370
 msgid "Post by @{0}"
 msgstr ""
 
@@ -11820,7 +12014,7 @@ msgstr ""
 msgid "Post interaction settings"
 msgstr ""
 
-#: src/Navigation.tsx:260
+#: src/Navigation.tsx:261
 #: src/screens/ModerationInteractionSettings/index.tsx:36
 msgid "Post Interaction Settings"
 msgstr ""
@@ -11830,6 +12024,8 @@ msgid "Post it to Bluesky or share anywhere."
 msgstr "Post it to Bluesky or share anywhere."
 
 #. Accessibility label for button that opens dialog to choose post language settings
+#. Accessibility label for button that opens dialog to choose post language settings
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:193
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:193
 msgid "Post language selection"
 msgstr ""
@@ -11839,7 +12035,7 @@ msgstr ""
 msgid "Post link"
 msgstr "Post link"
 
-#: src/features/composer/messages.ts:84
+#: src/features/composer/messages.ts:199
 #: src/screens/Post/PostEditHistory.tsx:69
 #: src/screens/PostThread/components/ThreadError.tsx:33
 #: src/screens/PostThread/components/ThreadItemPostTombstone.tsx:25
@@ -11860,7 +12056,7 @@ msgid "Post to this topic"
 msgstr "Post to this topic"
 
 #. Include search results with or without replies
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:392
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:393
 msgid "Post type"
 msgstr "Post type"
 
@@ -11910,6 +12106,10 @@ msgstr "Posted {0}"
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/BskyRecordSnapshotPreview.tsx:115
 msgid "Posted {date}"
 msgstr "Posted {date}"
+
+#: src/features/composer/compat-ui/session.tsx:616
+msgid "Posting..."
+msgstr "Posting..."
 
 #: src/components/activity-notifications/SubscribeProfileDialog.tsx:254
 #: src/components/activity-notifications/SubscribeProfileDialog.tsx:266
@@ -11998,13 +12198,13 @@ msgstr ""
 msgid "Privacy"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:194
 #: src/screens/Settings/Settings.tsx:197
+#: src/screens/Settings/Settings.tsx:200
 msgid "Privacy and security"
 msgstr ""
 
-#: src/Navigation.tsx:517
-#: src/Navigation.tsx:525
+#: src/Navigation.tsx:526
+#: src/Navigation.tsx:534
 #: src/screens/Settings/ActivityPrivacySettings.tsx:41
 #: src/screens/Settings/PrivacyAndSecuritySettings.tsx:47
 msgid "Privacy and Security"
@@ -12017,7 +12217,7 @@ msgstr ""
 
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:36
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:103
-#: src/Navigation.tsx:425
+#: src/Navigation.tsx:426
 #: src/screens/Settings/AboutSettings.tsx:103
 #: src/screens/Settings/AboutSettings.tsx:106
 #: src/view/screens/PrivacyPolicy.tsx:25
@@ -12030,14 +12230,17 @@ msgstr ""
 msgid "Privacy violation of a minor"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:918
 #: src/view/com/composer/Composer.tsx:2975
 msgid "Processing GIF..."
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:918
 #: src/view/com/composer/Composer.tsx:2977
 msgid "Processing video..."
 msgstr ""
 
+#: src/features/composer/compat-ui/session.tsx:570
 #: src/lib/api/index.ts:66
 msgid "Processing..."
 msgstr ""
@@ -12089,6 +12292,8 @@ msgstr ""
 msgid "Pronouns"
 msgstr "Pronouns"
 
+#: src/features/composer/compat-ui/threadgate/ThreadgateBtn.tsx:189
+#: src/features/composer/compat-ui/threadgate/ThreadgateBtn.tsx:190
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:166
 #: src/view/com/composer/threadgate/ThreadgateBtn.tsx:167
 msgid "Psst! You can edit who can interact with this post."
@@ -12117,21 +12322,29 @@ msgid "Publication: {0}"
 msgstr "Publication: {0}"
 
 #. Accessibility label for button to publish a single post
+#. Accessibility label for button to publish a single post
+#: src/features/composer/compat-ui/shared.tsx:183
 #: src/view/com/composer/Composer.tsx:2152
 msgid "Publish post"
 msgstr ""
 
 #. Accessibility label for button to publish multiple posts in a thread
+#. Accessibility label for button to publish multiple posts in a thread
+#: src/features/composer/compat-ui/shared.tsx:178
 #: src/view/com/composer/Composer.tsx:2147
 msgid "Publish posts"
 msgstr ""
 
 #. Accessibility label for button to publish multiple replies in a thread
+#. Accessibility label for button to publish multiple replies in a thread
+#: src/features/composer/compat-ui/shared.tsx:167
 #: src/view/com/composer/Composer.tsx:2136
 msgid "Publish replies"
 msgstr ""
 
 #. Accessibility label for button to publish a single reply
+#. Accessibility label for button to publish a single reply
+#: src/features/composer/compat-ui/shared.tsx:172
 #: src/view/com/composer/Composer.tsx:2141
 msgid "Publish reply"
 msgstr ""
@@ -12179,6 +12392,7 @@ msgstr ""
 #: src/components/PostControls/RepostButton.tsx:207
 #: src/components/PostControls/RepostButtonMenu.tsx:92
 #: src/components/PostControls/RepostButtonMenu.tsx:96
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:158
 #: src/view/com/composer/drafts/DraftItem.tsx:155
 msgid "Quote post"
 msgstr ""
@@ -12353,6 +12567,7 @@ msgstr "Recent"
 msgid "Recent GIFs"
 msgstr "Recent GIFs"
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:303
 #: src/view/com/composer/topics/TopicButton.tsx:303
 msgid "Recent topics"
 msgstr "Recent topics"
@@ -12450,7 +12665,7 @@ msgstr "Reload notice"
 #: src/screens/Messages/ConversationSettings/Member.tsx:162
 #: src/screens/Messages/ConversationSettings/prompts.tsx:170
 #: src/screens/Moderation/index.tsx:528
-#: src/screens/Settings/Settings.tsx:714
+#: src/screens/Settings/Settings.tsx:727
 #: src/view/com/posts/PostFeedErrorMessage.tsx:219
 msgid "Remove"
 msgstr ""
@@ -12476,8 +12691,8 @@ msgstr "Remove {displayName}?"
 msgid "Remove {name}"
 msgstr "Remove {name}"
 
-#: src/screens/Settings/Settings.tsx:696
-#: src/screens/Settings/Settings.tsx:698
+#: src/screens/Settings/Settings.tsx:709
+#: src/screens/Settings/Settings.tsx:711
 msgid "Remove account"
 msgstr ""
 
@@ -12486,6 +12701,8 @@ msgstr ""
 msgid "Remove all contacts"
 msgstr ""
 
+#: src/features/composer/compat-ui/ExternalEmbedRemoveBtn.tsx:18
+#: src/features/composer/compat-ui/shared.tsx:336
 #: src/view/com/composer/ExternalEmbedRemoveBtn.tsx:18
 msgid "Remove attachment"
 msgstr ""
@@ -12500,6 +12717,7 @@ msgstr ""
 msgid "Remove Banner"
 msgstr ""
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:325
 #: src/view/com/composer/videos/SubtitleDialog.tsx:304
 msgid "Remove caption file"
 msgstr "Remove caption file"
@@ -12509,6 +12727,10 @@ msgstr "Remove caption file"
 #: src/screens/Messages/components/MessageInputEmbed.tsx:357
 msgid "Remove embed"
 msgstr ""
+
+#: src/features/composer/compat-ui/shared.tsx:334
+msgid "Remove failed attachments"
+msgstr "Remove failed attachments"
 
 #: src/view/com/posts/FeedShutdownMsg.tsx:121
 #: src/view/com/posts/FeedShutdownMsg.tsx:125
@@ -12546,7 +12768,7 @@ msgstr "Remove from chat"
 msgid "Remove from my feeds"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:708
+#: src/screens/Settings/Settings.tsx:721
 msgid "Remove from quick access?"
 msgstr ""
 
@@ -12566,6 +12788,7 @@ msgstr ""
 msgid "Remove from your feeds?"
 msgstr ""
 
+#: src/features/composer/compat-ui/photos/Gallery.tsx:318
 #: src/view/com/composer/photos/Gallery.tsx:229
 msgid "Remove image"
 msgstr ""
@@ -12638,6 +12861,7 @@ msgstr "Remove this entry to continue."
 msgid "Remove this feed from your saved feeds"
 msgstr ""
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:274
 #: src/view/com/composer/topics/TopicButton.tsx:274
 msgid "Remove topic {value}"
 msgstr "Remove topic {value}"
@@ -12826,6 +13050,7 @@ msgstr ""
 msgid "Reply"
 msgstr "Reply"
 
+#: src/features/composer/compat-ui/shared.tsx:195
 #: src/view/com/composer/Composer.tsx:2164
 msgctxt "action"
 msgid "Reply"
@@ -13135,7 +13360,7 @@ msgstr "Requested"
 msgid "Requests"
 msgstr "Requests"
 
-#: src/Navigation.tsx:606
+#: src/Navigation.tsx:615
 #: src/screens/Messages/JoinRequests.tsx:57
 #: src/screens/Messages/JoinRequests.tsx:429
 msgid "Requests to join"
@@ -13195,8 +13420,8 @@ msgstr ""
 msgid "Resend Verification Email"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:528
-#: src/screens/Settings/Settings.tsx:530
+#: src/screens/Settings/Settings.tsx:541
+#: src/screens/Settings/Settings.tsx:543
 msgid "Reset activity subscription nudge"
 msgstr ""
 
@@ -13204,8 +13429,8 @@ msgstr ""
 msgid "Reset code"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:513
-#: src/screens/Settings/Settings.tsx:515
+#: src/screens/Settings/Settings.tsx:526
+#: src/screens/Settings/Settings.tsx:528
 msgid "Reset onboarding state"
 msgstr ""
 
@@ -13258,6 +13483,11 @@ msgstr ""
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoFallback.tsx:56
 #: src/components/Post/Embed/VideoEmbed/VideoEmbedInner/VideoFallback.tsx:59
 #: src/components/StarterPack/ProfileStarterPacks.tsx:371
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:205
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:311
+#: src/features/composer/compat-ui/ExternalEmbed.tsx:289
+#: src/features/composer/compat-ui/ExternalEmbed.tsx:296
+#: src/features/composer/compat-ui/shared.tsx:357
 #: src/screens/Login/LoginForm.tsx:512
 #: src/screens/Login/LoginForm.tsx:518
 #: src/screens/Messages/ChatList.tsx:429
@@ -13279,6 +13509,15 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:357
+msgid "Retry all"
+msgstr "Retry all"
+
+#: src/features/composer/compat-ui/shared.tsx:351
+msgid "Retry all uploads"
+msgstr "Retry all uploads"
+
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:204
 #: src/view/com/composer/drafts/DraftsListDialog.tsx:201
 msgid "Retry loading drafts"
 msgstr "Retry loading drafts"
@@ -13288,9 +13527,15 @@ msgstr "Retry loading drafts"
 msgid "Retry loading report options"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:306
 #: src/view/com/composer/drafts/DraftsListDialog.tsx:303
 msgid "Retry refreshing drafts"
 msgstr "Retry refreshing drafts"
+
+#: src/features/composer/compat-ui/photos/Gallery.tsx:262
+#: src/features/composer/compat-ui/shared.tsx:351
+msgid "Retry upload"
+msgstr "Retry upload"
 
 #: src/components/Error.tsx:116
 #: src/screens/List/ListHiddenScreen.tsx:222
@@ -13350,6 +13595,12 @@ msgstr "Sad GIFs"
 #: src/components/dialogs/PostInteractionSettingsDialog.tsx:686
 #: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:145
 #: src/components/StarterPack/QrCodeDialog.tsx:204
+#: src/features/composer/compat-ui/GifAltText.tsx:235
+#: src/features/composer/compat-ui/GifAltText.tsx:244
+#: src/features/composer/compat-ui/photos/EditImageDialog.web.tsx:61
+#: src/features/composer/compat-ui/photos/EditImageDialog.web.tsx:79
+#: src/features/composer/compat-ui/photos/ImageAltTextDialog.tsx:168
+#: src/features/composer/compat-ui/photos/ImageAltTextDialog.tsx:178
 #: src/features/liveNow/components/EditLiveDialog.tsx:199
 #: src/features/liveNow/components/EditLiveDialog.tsx:206
 #: src/screens/Messages/ConversationSettings/prompts.tsx:74
@@ -13378,6 +13629,8 @@ msgstr ""
 
 #: src/components/activity-notifications/SubscribeProfileDialog.tsx:195
 #: src/components/activity-notifications/SubscribeProfileDialog.tsx:204
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:141
+#: src/features/composer/compat-ui/shared.tsx:1001
 #: src/features/profileLinks/components/LinkFormDialog.tsx:403
 #: src/features/profileLinks/components/LinkFormDialog.tsx:421
 #: src/screens/SavedFeeds.tsx:124
@@ -13389,16 +13642,22 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:109
+#: src/features/composer/compat-ui/shared.tsx:973
 #: src/view/com/composer/Composer.tsx:1688
 #: src/view/com/composer/drafts/DraftsButton.tsx:95
 msgid "Save changes?"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:141
+#: src/features/composer/compat-ui/shared.tsx:1001
 #: src/view/com/composer/Composer.tsx:1722
 #: src/view/com/composer/drafts/DraftsButton.tsx:133
 msgid "Save draft"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:111
+#: src/features/composer/compat-ui/shared.tsx:975
 #: src/view/com/composer/Composer.tsx:1690
 #: src/view/com/composer/drafts/DraftsButton.tsx:97
 msgid "Save draft?"
@@ -13465,7 +13724,7 @@ msgid "Saved Feeds"
 msgstr ""
 
 #: src/components/dialogs/nuxs/BookmarksAnnouncement.tsx:145
-#: src/Navigation.tsx:666
+#: src/Navigation.tsx:675
 #: src/screens/Bookmarks.tsx:61
 msgid "Saved Posts"
 msgstr ""
@@ -13475,6 +13734,8 @@ msgstr ""
 msgid "Saved to your feeds"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:87
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:96
 #: src/view/com/composer/drafts/DraftsButton.tsx:73
 #: src/view/com/composer/drafts/DraftsButton.tsx:82
 msgid "Saving draft…"
@@ -13500,7 +13761,7 @@ msgstr "Scan"
 
 #: src/features/inviteFriends/InviteScannerScreen.tsx:86
 #: src/features/inviteFriends/InviteScannerScreen.web.tsx:23
-#: src/Navigation.tsx:400
+#: src/Navigation.tsx:401
 msgid "Scan QR code"
 msgstr "Scan QR code"
 
@@ -13554,7 +13815,7 @@ msgstr ""
 
 #. placeholder {0}: profile.handle
 #. placeholder {0}: route.params.name
-#: src/Navigation.tsx:319
+#: src/Navigation.tsx:320
 #: src/screens/Profile/ProfileSearch.tsx:37
 msgid "Search @{0}'s posts"
 msgstr ""
@@ -13650,10 +13911,11 @@ msgstr ""
 msgid "Search profiles"
 msgstr ""
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:248
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:249
 msgid "Search query"
 msgstr "Search query"
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:191
 #: src/view/com/composer/topics/TopicButton.tsx:191
 msgid "Search topics"
 msgstr "Search topics"
@@ -13764,6 +14026,7 @@ msgstr ""
 msgid "Select {0} tab"
 msgstr "Select {0} tab"
 
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:110
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:110
 msgid "Select {langName}"
 msgstr ""
@@ -13806,6 +14069,8 @@ msgstr ""
 msgid "Select app language"
 msgstr ""
 
+#: src/features/composer/compat-ui/videos/SubtitleFilePicker.tsx:58
+#: src/features/composer/compat-ui/videos/SubtitleFilePicker.tsx:65
 #: src/view/com/composer/videos/SubtitleFilePicker.tsx:58
 #: src/view/com/composer/videos/SubtitleFilePicker.tsx:65
 msgid "Select caption file (.vtt)"
@@ -13843,6 +14108,8 @@ msgid "Select from your lists <0>{numberOfListsSelected, plural, other {(# selec
 msgstr ""
 
 #. Accessibility label for the button in the post composer that opens the GIF picker dialog.
+#. Accessibility label for the button in the post composer that opens the GIF picker dialog.
+#: src/features/composer/compat-ui/photos/SelectGifBtn.tsx:38
 #: src/view/com/composer/photos/SelectGifBtn.tsx:38
 msgid "Select GIF"
 msgstr ""
@@ -13867,6 +14134,7 @@ msgstr ""
 msgid "Select language"
 msgstr ""
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:312
 #: src/view/com/composer/videos/SubtitleDialog.tsx:291
 msgid "Select language..."
 msgstr ""
@@ -13879,6 +14147,7 @@ msgstr ""
 msgid "Select moderation service"
 msgstr ""
 
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:91
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:91
 msgid "Select post language"
 msgstr ""
@@ -13899,6 +14168,8 @@ msgstr ""
 msgid "Select the source language"
 msgstr "Select the source language"
 
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:77
+#: src/features/composer/compat-ui/select-language/PostLanguageSelect.tsx:136
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:77
 #: src/view/com/composer/select-language/PostLanguageSelect.tsx:136
 msgid "Select up to 3 languages used in this post"
@@ -13934,6 +14205,7 @@ msgstr ""
 msgid "Select your preferred notification channels"
 msgstr ""
 
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:441
 #: src/view/com/composer/SelectMediaButton.tsx:435
 msgid "Selecting multiple media types is not supported."
 msgstr ""
@@ -14066,8 +14338,8 @@ msgstr ""
 msgid "Sets the poll’s color"
 msgstr "Sets the poll’s color"
 
-#: src/Navigation.tsx:275
-#: src/screens/Settings/Settings.tsx:111
+#: src/Navigation.tsx:276
+#: src/screens/Settings/Settings.tsx:114
 #: src/view/shell/desktop/LeftNav.tsx:819
 #: src/view/shell/Drawer.tsx:772
 msgid "Settings"
@@ -14132,6 +14404,7 @@ msgctxt "toast"
 msgid "Settings saved"
 msgstr ""
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:194
 #: src/view/com/composer/labels/LabelsBtn.tsx:194
 msgid "Sexual activity or erotic nudity."
 msgstr ""
@@ -14165,7 +14438,7 @@ msgstr ""
 
 #: src/components/PostControls/ShareMenu/ShareSheetItems.tsx:128
 #: src/features/postImage/PostImageScreen.tsx:317
-#: src/Navigation.tsx:333
+#: src/Navigation.tsx:334
 msgid "Share as image"
 msgstr "Share as image"
 
@@ -14291,7 +14564,7 @@ msgstr ""
 msgid "Share your thoughts…"
 msgstr "Share your thoughts…"
 
-#: src/Navigation.tsx:410
+#: src/Navigation.tsx:411
 msgid "Shared Preferences Tester"
 msgstr ""
 
@@ -14477,7 +14750,7 @@ msgstr "Shows {0} notifications"
 msgid "Shows information about when this post was created"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:136
+#: src/screens/Settings/Settings.tsx:139
 msgid "Shows other accounts you can switch to"
 msgstr ""
 
@@ -14553,9 +14826,9 @@ msgid "Sign in to view post"
 msgstr ""
 
 #: src/ageAssurance/components/DataUnavailableScreen.tsx:22
-#: src/screens/Settings/Settings.tsx:295
-#: src/screens/Settings/Settings.tsx:297
-#: src/screens/Settings/Settings.tsx:329
+#: src/screens/Settings/Settings.tsx:308
+#: src/screens/Settings/Settings.tsx:310
+#: src/screens/Settings/Settings.tsx:342
 #: src/screens/SignupQueued.tsx:99
 #: src/screens/SignupQueued.tsx:102
 #: src/screens/Takendown.tsx:93
@@ -14569,7 +14842,7 @@ msgstr ""
 msgid "Sign Out"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:326
+#: src/screens/Settings/Settings.tsx:339
 #: src/view/shell/desktop/LeftNav.tsx:263
 msgid "Sign out?"
 msgstr ""
@@ -14589,8 +14862,8 @@ msgstr ""
 msgid "Signed in as @{0}"
 msgstr ""
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:299
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:302
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:300
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:303
 msgid "Since"
 msgstr "Since"
 
@@ -14615,6 +14888,7 @@ msgstr ""
 msgid "Skip contact sharing and continue to the app"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:1018
 #: src/view/com/composer/Composer.tsx:1739
 msgid "Skip empty posts?"
 msgstr "Skip empty posts?"
@@ -14654,6 +14928,7 @@ msgstr "SMS"
 msgid "Snoozes the reminder"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsListDialog.tsx:229
 #: src/view/com/composer/drafts/DraftsListDialog.tsx:226
 msgid "So many thoughts, you should post one"
 msgstr ""
@@ -14787,11 +15062,16 @@ msgstr ""
 msgid "Something went wrong!"
 msgstr ""
 
+#: src/features/composer/compat-ui/session.tsx:1132
+msgid "Something went wrong. Please check your internet connection and try again."
+msgstr "Something went wrong. Please check your internet connection and try again."
+
 #: src/screens/PostThread/components/ThreadError.tsx:28
 msgid "Something went wrong. Please try again in a moment."
 msgstr ""
 
 #: src/components/moderation/ReportDialog/index.tsx:326
+#: src/features/composer/compat-ui/session.tsx:1135
 #: src/features/editPost/EditPostComposer.tsx:242
 msgid "Something went wrong. Please try again."
 msgstr ""
@@ -14888,8 +15168,8 @@ msgstr ""
 msgid "Start exploring here"
 msgstr "Start exploring here"
 
-#: src/Navigation.tsx:637
-#: src/Navigation.tsx:642
+#: src/Navigation.tsx:646
+#: src/Navigation.tsx:651
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:64
 #: src/screens/ModerationInbox/components/ReportSubjectPreview/StarterPackSubjectPreview.tsx:122
 #: src/screens/ModerationInbox/components/util/reportSubjectLabel.ts:56
@@ -14978,7 +15258,7 @@ msgstr "Status unavailable"
 msgid "Step {0} of {1}"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:425
+#: src/screens/Settings/Settings.tsx:438
 msgid "Storage cleared, you need to restart the app now."
 msgstr ""
 
@@ -14991,8 +15271,8 @@ msgstr ""
 msgid "Story"
 msgstr "Story"
 
-#: src/Navigation.tsx:390
-#: src/screens/Settings/Settings.tsx:488
+#: src/Navigation.tsx:391
+#: src/screens/Settings/Settings.tsx:501
 msgid "Storybook"
 msgstr ""
 
@@ -15142,10 +15422,13 @@ msgstr ""
 msgid "Suggested for you"
 msgstr ""
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:316
 #: src/view/com/composer/topics/TopicButton.tsx:316
 msgid "Suggested topics"
 msgstr "Suggested topics"
 
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:152
+#: src/features/composer/compat-ui/labels/LabelsBtn.tsx:157
 #: src/view/com/composer/labels/LabelsBtn.tsx:152
 #: src/view/com/composer/labels/LabelsBtn.tsx:157
 msgid "Suggestive"
@@ -15165,7 +15448,7 @@ msgctxt "Name of app icon variant"
 msgid "Sunset"
 msgstr ""
 
-#: src/Navigation.tsx:420
+#: src/Navigation.tsx:421
 #: src/view/screens/Support.tsx:25
 #: src/view/screens/Support.tsx:28
 msgid "Support"
@@ -15203,9 +15486,9 @@ msgstr "Suspended accounts cannot participate in chat."
 
 #: src/components/dialogs/SwitchAccount.tsx:47
 #: src/components/dialogs/SwitchAccount.tsx:50
-#: src/screens/Settings/Settings.tsx:135
-#: src/screens/Settings/Settings.tsx:147
-#: src/screens/Settings/Settings.tsx:653
+#: src/screens/Settings/Settings.tsx:138
+#: src/screens/Settings/Settings.tsx:150
+#: src/screens/Settings/Settings.tsx:666
 #: src/view/shell/desktop/LeftNav.tsx:351
 msgid "Switch account"
 msgstr ""
@@ -15239,7 +15522,7 @@ msgstr ""
 #: src/screens/Log.tsx:49
 #: src/screens/Settings/AboutSettings.tsx:118
 #: src/screens/Settings/AboutSettings.tsx:121
-#: src/screens/Settings/Settings.tsx:473
+#: src/screens/Settings/Settings.tsx:486
 msgid "System log"
 msgstr ""
 
@@ -15393,7 +15676,7 @@ msgstr ""
 #: src/components/dialogs/BirthDateSettings.tsx:181
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:31
 #: src/components/PolicyUpdateOverlay/updates/202508/index.tsx:98
-#: src/Navigation.tsx:430
+#: src/Navigation.tsx:431
 #: src/screens/Settings/AboutSettings.tsx:95
 #: src/screens/Settings/AboutSettings.tsx:98
 #: src/view/screens/TermsOfService.tsx:25
@@ -15575,7 +15858,7 @@ msgstr ""
 msgid "The gallery fills whatever width it has. Inside a bleed ancestor, the first and last items line up with the padded content while the rest run to the outer edge."
 msgstr "The gallery fills whatever width it has. Inside a bleed ancestor, the first and last items line up with the padded content while the rest run to the outer edge."
 
-#: src/features/composer/messages.ts:59
+#: src/features/composer/messages.ts:76
 msgid "The image could not be processed or uploaded."
 msgstr "The image could not be processed or uploaded."
 
@@ -15583,7 +15866,7 @@ msgstr "The image could not be processed or uploaded."
 msgid "The laws in your region require you to verify you're an adult to access certain features. Tap to learn more."
 msgstr ""
 
-#: src/features/composer/messages.ts:86
+#: src/features/composer/messages.ts:201
 msgid "The link could not be resolved. Please try again."
 msgstr "The link could not be resolved. Please try again."
 
@@ -15600,6 +15883,7 @@ msgstr "The moderation service is temporarily unavailable. Please try again late
 msgid "The post may have been deleted."
 msgstr "The post may have been deleted."
 
+#: src/features/composer/compat-ui/select-language/SuggestedLanguage.tsx:403
 #: src/view/com/composer/select-language/SuggestedLanguage.tsx:403
 msgid "The post you’re replying to was marked as being written in {suggestedLanguageName} by its author. Would you like to reply in <0>{suggestedLanguageName}</0>?"
 msgstr "The post you’re replying to was marked as being written in {suggestedLanguageName} by its author. Would you like to reply in <0>{suggestedLanguageName}</0>?"
@@ -15608,50 +15892,56 @@ msgstr "The post you’re replying to was marked as being written in {suggestedL
 msgid "The Privacy Policy has been moved to <0/>"
 msgstr ""
 
+#: src/features/composer/messages.ts:146
 #: src/view/com/composer/state/video.ts:488
 msgid "The processed video is too large. Please try again with a smaller file."
 msgstr "The processed video is too large. Please try again with a smaller file."
 
-#: src/features/composer/messages.ts:31
+#: src/features/composer/messages.ts:36
 msgid "The selected file could not be read."
 msgstr "The selected file could not be read."
 
-#: src/features/composer/messages.ts:29
+#: src/features/composer/messages.ts:34
 msgid "The selected image has invalid dimensions."
 msgstr "The selected image has invalid dimensions."
 
+#: src/features/composer/messages.ts:168
 #: src/view/com/composer/state/video.ts:463
 msgid "The selected video could not be encoded."
 msgstr "The selected video could not be encoded."
 
-#: src/features/composer/messages.ts:50
+#: src/features/composer/messages.ts:58
 #: src/view/com/composer/state/video.ts:453
 msgid "The selected video could not be processed."
 msgstr "The selected video could not be processed."
 
+#: src/features/composer/messages.ts:141
 #: src/view/com/composer/state/video.ts:483
 msgid "The selected video has an unsupported aspect ratio."
 msgstr "The selected video has an unsupported aspect ratio."
 
-#: src/features/composer/messages.ts:35
+#: src/features/composer/messages.ts:40
 msgid "The selected video has invalid dimensions."
 msgstr "The selected video has invalid dimensions."
+
+#: src/features/composer/messages.ts:45
+#: src/features/composer/messages.ts:122
+msgid "The selected video is larger than {VIDEO_MAX_SIZE_MB} MB. Please try again with a smaller file."
+msgstr "The selected video is larger than {VIDEO_MAX_SIZE_MB} MB. Please try again with a smaller file."
 
 #: src/view/com/composer/state/video.ts:499
 #: src/view/com/composer/state/video.ts:538
 msgid "The selected video is larger than {VIDEO_MAX_SIZE_MB} MB. Please try again with a smaller file."
 msgstr "The selected video is larger than {VIDEO_MAX_SIZE_MB} MB. Please try again with a smaller file."
 
-#: src/features/composer/messages.ts:40
-msgid "The selected video is too large. Please try again with a smaller file."
-msgstr "The selected video is too large. Please try again with a smaller file."
-
-#: src/features/composer/messages.ts:37
+#: src/features/composer/messages.ts:42
+#: src/features/composer/messages.ts:139
 #: src/view/com/composer/state/video.ts:481
 msgid "The selected video is too long."
 msgstr "The selected video is too long."
 
-#: src/features/composer/messages.ts:33
+#: src/features/composer/messages.ts:38
+#: src/features/composer/messages.ts:143
 #: src/view/com/composer/state/video.ts:485
 msgid "The selected video uses an unsupported format."
 msgstr "The selected video uses an unsupported format."
@@ -15695,10 +15985,11 @@ msgstr ""
 msgid "The verification provider was unable to send a code to your phone number. Please check your phone number and try again."
 msgstr ""
 
-#: src/features/composer/messages.ts:53
+#: src/features/composer/messages.ts:69
 msgid "The video could not be processed or uploaded."
 msgstr "The video could not be processed or uploaded."
 
+#: src/features/composer/messages.ts:171
 #: src/view/com/composer/state/video.ts:466
 msgid "The video could not be uploaded to your hosting provider. Please try again."
 msgstr "The video could not be uploaded to your hosting provider. Please try again."
@@ -16025,6 +16316,7 @@ msgstr "This conversation is locked."
 msgid "This conversation is with a deleted or a deactivated account. Press for options"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftItem.tsx:263
 #: src/view/com/composer/drafts/DraftItem.tsx:260
 msgid "This draft will be permanently deleted."
 msgstr ""
@@ -16033,8 +16325,8 @@ msgstr ""
 msgid "This email is already associated with your account."
 msgstr ""
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:280
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:283
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:281
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:284
 msgid "This exact phrase"
 msgstr "This exact phrase"
 
@@ -16231,7 +16523,7 @@ msgstr ""
 msgid "This post will be hidden from feeds and threads. This cannot be undone."
 msgstr ""
 
-#: src/features/composer/messages.ts:78
+#: src/features/composer/messages.ts:193
 #: src/view/com/composer/Composer.tsx:425
 #: src/view/com/composer/Composer.tsx:1271
 msgid "This post's author has disabled quote posts."
@@ -16345,6 +16637,7 @@ msgstr ""
 msgid "This video can’t be played on your device. Your browser or system may be missing the required video codecs (H.264/AAC)."
 msgstr "This video can’t be played on your device. Your browser or system may be missing the required video codecs (H.264/AAC)."
 
+#: src/features/composer/compat-ui/videos/VideoPreview.web.tsx:67
 #: src/view/com/composer/videos/VideoPreview.web.tsx:65
 msgid "This video can’t be previewed in your browser. It will still be uploaded."
 msgstr "This video can’t be previewed in your browser. It will still be uploaded."
@@ -16363,7 +16656,7 @@ msgid "This will irreversibly delete your Bluesky account <0>{currentHandle}</0>
 msgstr ""
 
 #. placeholder {0}: account.handle
-#: src/screens/Settings/Settings.tsx:709
+#: src/screens/Settings/Settings.tsx:722
 msgid "This will remove @{0} from the quick access list."
 msgstr ""
 
@@ -16394,7 +16687,7 @@ msgstr ""
 msgid "Threaded"
 msgstr ""
 
-#: src/Navigation.tsx:463
+#: src/Navigation.tsx:464
 msgid "Threads Preferences"
 msgstr ""
 
@@ -16504,7 +16797,7 @@ msgstr ""
 msgid "Top replies first"
 msgstr ""
 
-#: src/Navigation.tsx:590
+#: src/Navigation.tsx:599
 #: src/screens/Search/components/SearchRows.tsx:271
 #: src/screens/TopicFeed.tsx:66
 msgid "Topic"
@@ -16604,6 +16897,8 @@ msgstr "Try a different search term or remove some filters."
 msgid "Try a different search term."
 msgstr "Try a different search term."
 
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:352
+#: src/features/composer/compat-ui/topics/TopicButton.tsx:357
 #: src/features/inviteFriends/InviteScannerScreen.tsx:225
 #: src/features/inviteFriends/InviteScannerScreen.tsx:230
 #: src/view/com/composer/topics/TopicButton.tsx:352
@@ -16718,11 +17013,11 @@ msgstr "Unable to load your account"
 msgid "Unable to resolve handle"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:553
+#: src/screens/Settings/Settings.tsx:566
 msgid "Unapply Pull Request"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:555
+#: src/screens/Settings/Settings.tsx:568
 msgid "Unapply Pull Request {currentChannel}"
 msgstr ""
 
@@ -16979,8 +17274,8 @@ msgctxt "moderation-report-filter"
 msgid "Unread"
 msgstr "Unread"
 
-#: src/screens/Settings/Settings.tsx:520
-#: src/screens/Settings/Settings.tsx:522
+#: src/screens/Settings/Settings.tsx:533
+#: src/screens/Settings/Settings.tsx:535
 msgid "Unsnooze email reminder"
 msgstr ""
 
@@ -17023,6 +17318,7 @@ msgstr "Unsubscribed from {title}"
 msgid "Unsubscribed from list"
 msgstr ""
 
+#: src/features/composer/compat-ui/text-input/MediaPasteTarget.tsx:21
 #: src/view/com/composer/text-input/TextInput.tsx:130
 msgid "Unsupported clipboard content"
 msgstr "Unsupported clipboard content"
@@ -17031,8 +17327,8 @@ msgstr "Unsupported clipboard content"
 msgid "Unsupported video type: {mimeType}"
 msgstr ""
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:323
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:326
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:324
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:327
 msgid "Until"
 msgstr "Until"
 
@@ -17124,9 +17420,14 @@ msgstr ""
 msgid "Upload from Library"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:921
 #: src/view/com/composer/Composer.tsx:2968
 msgid "Uploading GIF..."
 msgstr ""
+
+#: src/features/composer/compat-ui/photos/Gallery.tsx:295
+msgid "Uploading image"
+msgstr "Uploading image"
 
 #: src/lib/api/index.ts:327
 #: src/lib/api/index.ts:354
@@ -17138,9 +17439,14 @@ msgstr ""
 msgid "Uploading link thumbnail..."
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:921
 #: src/view/com/composer/Composer.tsx:2970
 msgid "Uploading video..."
 msgstr ""
+
+#: src/features/composer/compat-ui/session.tsx:945
+msgid "Uploading..."
+msgstr "Uploading..."
 
 #: src/screens/Settings/AppPasswords.tsx:68
 msgid "Use app passwords to sign in to other Bluesky clients without giving full access to your account or password."
@@ -17291,7 +17597,7 @@ msgstr ""
 msgid "Verification settings"
 msgstr ""
 
-#: src/Navigation.tsx:268
+#: src/Navigation.tsx:269
 #: src/screens/Moderation/VerificationSettings.tsx:34
 msgid "Verification Settings"
 msgstr ""
@@ -17401,11 +17707,12 @@ msgstr "via starter pack <0/> <1>{name}</1>"
 msgid "Video"
 msgstr ""
 
+#: src/features/composer/messages.ts:178
 #: src/view/com/composer/state/video.ts:474
 msgid "Video failed to process"
 msgstr ""
 
-#: src/Navigation.tsx:658
+#: src/Navigation.tsx:667
 msgid "Video Feed"
 msgstr ""
 
@@ -17436,6 +17743,7 @@ msgstr ""
 msgid "Video not found."
 msgstr ""
 
+#: src/features/composer/compat-ui/videos/SubtitleDialog.tsx:128
 #: src/view/com/composer/videos/SubtitleDialog.tsx:108
 msgid "Video settings"
 msgstr ""
@@ -17453,12 +17761,14 @@ msgstr ""
 msgid "Videos"
 msgstr ""
 
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:455
 #: src/view/com/composer/Composer.tsx:534
 #: src/view/com/composer/Composer.tsx:666
 #: src/view/com/composer/SelectMediaButton.tsx:449
 msgid "Videos must be 10 minutes or less."
 msgstr "Videos must be 10 minutes or less."
 
+#: src/features/composer/compat-ui/session.tsx:789
 #: src/view/com/composer/Composer.tsx:1380
 msgctxt "Action to view the post the user just created"
 msgid "View"
@@ -17575,7 +17885,7 @@ msgstr "View details for {0}"
 msgid "View full thread"
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:478
+#: src/screens/Settings/Settings.tsx:491
 msgid "View GrowthBook information"
 msgstr "View GrowthBook information"
 
@@ -17621,6 +17931,7 @@ msgstr "View on {0}"
 msgid "View photo"
 msgstr "View photo"
 
+#: src/features/composer/compat-ui/session.tsx:782
 #: src/view/com/composer/Composer.tsx:1373
 msgid "View post"
 msgstr ""
@@ -17818,6 +18129,10 @@ msgstr "We could not connect to the service that provides this custom feed. It m
 msgid "We could not find this list. It was probably deleted."
 msgstr ""
 
+#: src/features/composer/compat-ui/session.tsx:633
+msgid "We couldn’t confirm whether your post was published. Check your profile before trying again."
+msgstr "We couldn’t confirm whether your post was published. Check your profile before trying again."
+
 #: src/features/editPost/EditPostComposer.tsx:237
 msgid "We couldn’t confirm your edit went through. Refresh in a moment to check whether it saved."
 msgstr "We couldn’t confirm your edit went through. Refresh in a moment to check whether it saved."
@@ -17920,6 +18235,7 @@ msgstr "We reviewed your report and found that this doesn’t break our rules. Y
 msgid "We sent an email to <0>{0}</0> containing a link. Please click on it to complete the email verification process."
 msgstr ""
 
+#: src/features/composer/messages.ts:105
 #: src/view/com/composer/state/video.ts:521
 msgid "We were unable to determine if you are allowed to upload videos. Please try again."
 msgstr ""
@@ -18030,6 +18346,7 @@ msgstr "We’re sorry, but your search could not be completed. Please try again 
 msgid "We're sorry, you cannot access this screen at this time."
 msgstr ""
 
+#: src/features/composer/compat-ui/session.tsx:1124
 #: src/view/com/composer/Composer.tsx:1269
 msgid "We're sorry! The post you are replying to has been deleted."
 msgstr ""
@@ -18111,10 +18428,11 @@ msgid "What you reported"
 msgstr "What you reported"
 
 #. Advanced search: Example of an “exact phrase” search
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:285
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:286
 msgid "what’s up"
 msgstr "what’s up"
 
+#: src/features/composer/compat-ui/shared.tsx:395
 #: src/features/editPost/EditPostComposer.tsx:360
 #: src/view/com/auth/SplashScreen.web.tsx:98
 #: src/view/com/composer/Composer.tsx:1813
@@ -18243,10 +18561,12 @@ msgstr ""
 msgid "Would you like to block this user and/or leave this conversation?"
 msgstr "Would you like to block this user and/or leave this conversation?"
 
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:126
 #: src/view/com/composer/drafts/DraftsButton.tsx:112
 msgid "Would you like to save this as a draft before viewing your drafts?"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:989
 #: src/view/com/composer/Composer.tsx:1704
 msgid "Would you like to save this as a draft to edit later?"
 msgstr ""
@@ -18256,10 +18576,12 @@ msgstr ""
 msgid "Write a post"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:460
 #: src/view/com/composer/Composer.tsx:1946
 msgid "Write post"
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:393
 #: src/screens/PostThread/components/ThreadComposePrompt.tsx:98
 #: src/view/com/composer/Composer.tsx:1811
 msgid "Write your reply"
@@ -18371,6 +18693,7 @@ msgstr ""
 msgid "You are no longer live"
 msgstr ""
 
+#: src/features/composer/messages.ts:98
 #: src/view/com/composer/state/video.ts:514
 msgid "You are not allowed to upload videos."
 msgstr ""
@@ -18443,18 +18766,27 @@ msgstr ""
 msgid "You can only add up to {MAX_GALLERY_IMAGES, plural, other {# images}} per post"
 msgstr "You can only add up to {MAX_GALLERY_IMAGES, plural, other {# images}} per post"
 
+#. Toast shown when the user tries to add more images but the post gallery is already at the cap
+#: src/features/composer/compat-ui/session.tsx:535
+msgid "You can only add up to {MAX_IMAGES_PER_POST, plural, other {# images}} per post"
+msgstr "You can only add up to {MAX_IMAGES_PER_POST, plural, other {# images}} per post"
+
+#: src/features/composer/compat-ui/shared.tsx:994
 #: src/view/com/composer/Composer.tsx:1709
 msgid "You can only save drafts up to 1000 characters."
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:132
 #: src/view/com/composer/drafts/DraftsButton.tsx:118
 msgid "You can only save drafts up to 1000 characters. Would you like to discard this post before viewing your drafts?"
 msgstr ""
 
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:458
 #: src/view/com/composer/SelectMediaButton.tsx:452
 msgid "You can only select one GIF at a time."
 msgstr ""
 
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:452
 #: src/view/com/composer/SelectMediaButton.tsx:446
 msgid "You can only select one video at a time."
 msgstr ""
@@ -18468,6 +18800,8 @@ msgid "You can read chat history but can’t send new messages."
 msgstr "You can read chat history but can’t send new messages."
 
 #. Error message for maximum number of images that can be selected to add to a post.
+#. Error message for maximum number of images that can be selected to add to a post.
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:444
 #: src/view/com/composer/SelectMediaButton.tsx:438
 msgid "You can select up to {MAX_GALLERY_IMAGES, plural, other {# images}} in total."
 msgstr "You can select up to {MAX_GALLERY_IMAGES, plural, other {# images}} in total."
@@ -18592,15 +18926,17 @@ msgstr ""
 msgid "You have successfully verified your email address. You can close this dialog."
 msgstr ""
 
-#: src/features/composer/messages.ts:46
+#: src/features/composer/messages.ts:52
 #: src/lib/media/video/upload.shared.ts:112
 msgid "You have temporarily reached the limit for video uploads. Please try again later."
 msgstr ""
 
+#: src/features/composer/compat-ui/shared.tsx:984
 #: src/view/com/composer/Composer.tsx:1699
 msgid "You have unsaved changes to this draft, would you like to save them?"
 msgstr ""
 
+#: src/features/composer/compat-ui/drafts/DraftsButton.tsx:121
 #: src/view/com/composer/drafts/DraftsButton.tsx:107
 msgid "You have unsaved changes. Would you like to save them before viewing your drafts?"
 msgstr ""
@@ -18699,6 +19035,7 @@ msgstr "You must be following at least seven other people to generate a Starter 
 msgid "You must grant access to your photo library to save a QR code"
 msgstr ""
 
+#: src/features/composer/compat-ui/SelectMediaButton.tsx:487
 #: src/view/com/composer/SelectMediaButton.tsx:481
 msgid "You need to allow access to your media library."
 msgstr ""
@@ -18716,7 +19053,7 @@ msgstr "You own this chat"
 msgid "You previously deactivated @{0}."
 msgstr ""
 
-#: src/screens/Settings/Settings.tsx:436
+#: src/screens/Settings/Settings.tsx:449
 msgid "You probably want to restart the app now."
 msgstr ""
 
@@ -18757,7 +19094,7 @@ msgstr "You requested to join"
 msgid "You will be eligible to appear in this Starter Pack again."
 msgstr "You will be eligible to appear in this Starter Pack again."
 
-#: src/screens/Settings/Settings.tsx:327
+#: src/screens/Settings/Settings.tsx:340
 #: src/view/shell/desktop/LeftNav.tsx:264
 msgid "You will be signed out of all your accounts."
 msgstr ""
@@ -18877,6 +19214,7 @@ msgstr ""
 msgid "You've reached the end of your feed! Find some more accounts to follow."
 msgstr ""
 
+#: src/features/composer/compat-ui/session.tsx:820
 #: src/view/com/composer/Composer.tsx:819
 msgid "You've reached the maximum number of drafts"
 msgstr ""
@@ -18885,7 +19223,7 @@ msgstr ""
 msgid "You've reached the maximum number of requests allowed. Please try again later."
 msgstr ""
 
-#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:430
+#: src/screens/Search/components/AdvancedSearchDialog/index.tsx:431
 msgid "You’ve reached the maximum of {MAX_FILTERS, plural, one {# filter} other {# filters}}. Add more values to an existing filter instead of creating new ones."
 msgstr "You’ve reached the maximum of {MAX_FILTERS, plural, one {# filter} other {# filters}}. Add more values to an existing filter instead of creating new ones."
 
@@ -18893,10 +19231,12 @@ msgstr "You’ve reached the maximum of {MAX_FILTERS, plural, one {# filter} oth
 msgid "You've reached the start of the active content."
 msgstr ""
 
+#: src/features/composer/messages.ts:109
 #: src/view/com/composer/state/video.ts:525
 msgid "You've reached your daily limit for video uploads (too many bytes)"
 msgstr ""
 
+#: src/features/composer/messages.ts:113
 #: src/view/com/composer/state/video.ts:529
 msgid "You've reached your daily limit for video uploads (too many videos)"
 msgstr ""
@@ -18952,6 +19292,7 @@ msgstr "Your account is at risk of permanent suspension"
 msgid "Your account is in good standing"
 msgstr "Your account is in good standing"
 
+#: src/features/composer/messages.ts:117
 #: src/view/com/composer/state/video.ts:533
 msgid "Your account is not yet old enough to upload videos. Please try again later."
 msgstr ""
@@ -19022,6 +19363,10 @@ msgstr "Your appeal has been submitted and is awaiting review."
 #: src/screens/Takendown.tsx:155
 msgid "Your appeal has been submitted. If your appeal succeeds, you will receive an email."
 msgstr ""
+
+#: src/features/composer/compat-ui/session.tsx:1116
+msgid "Your attachments are still processing. Please try again in a moment."
+msgstr "Your attachments are still processing. Please try again in a moment."
 
 #: src/screens/Signup/StepInfo/index.tsx:297
 msgid "Your birth date"
@@ -19104,6 +19449,7 @@ msgstr ""
 msgid "Your hosting provider can’t be detected from an email address, so the default Bluesky service will be used. Enter your username instead, or set your provider manually."
 msgstr "Your hosting provider can’t be detected from an email address, so the default Bluesky service will be used. Enter your username instead, or set your provider manually."
 
+#: src/features/composer/messages.ts:175
 #: src/view/com/composer/state/video.ts:470
 msgid "Your hosting provider does not support videos this large. Please try again with a smaller file."
 msgstr "Your hosting provider does not support videos this large. Please try again with a smaller file."
@@ -19112,7 +19458,7 @@ msgstr "Your hosting provider does not support videos this large. Please try aga
 msgid "Your hosting provider is detected automatically from the username you enter."
 msgstr "Your hosting provider is detected automatically from the username you enter."
 
-#: src/Navigation.tsx:562
+#: src/Navigation.tsx:571
 #: src/screens/Search/modules/ExploreInterestsCard.tsx:62
 #: src/screens/Settings/ContentAndMediaSettings.tsx:123
 #: src/screens/Settings/ContentAndMediaSettings.tsx:126
@@ -19166,6 +19512,7 @@ msgstr "Your post was removed"
 msgid "Your post was restored"
 msgstr "Your post was restored"
 
+#: src/features/composer/compat-ui/session.tsx:778
 #: src/view/com/composer/Composer.tsx:1369
 msgid "Your post was sent"
 msgstr ""
@@ -19174,6 +19521,7 @@ msgstr ""
 msgid "Your post will stay as it was."
 msgstr "Your post will stay as it was."
 
+#: src/features/composer/compat-ui/session.tsx:775
 #: src/view/com/composer/Composer.tsx:1366
 msgid "Your posts were sent"
 msgstr ""
@@ -19203,11 +19551,12 @@ msgstr "Your pronouns show next to your handle on your profile."
 msgid "Your removed post has been restored"
 msgstr "Your removed post has been restored"
 
+#: src/features/composer/compat-ui/session.tsx:777
 #: src/view/com/composer/Composer.tsx:1368
 msgid "Your reply was sent"
 msgstr ""
 
-#: src/Navigation.tsx:234
+#: src/Navigation.tsx:235
 #: src/screens/ModerationInbox/Report.tsx:113
 msgid "Your report"
 msgstr "Your report"
@@ -19238,6 +19587,7 @@ msgstr ""
 msgid "Your stuff stays yours"
 msgstr "Your stuff stays yours"
 
+#: src/features/composer/compat-ui/shared.tsx:1019
 #: src/view/com/composer/Composer.tsx:1740
 msgid "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
 msgstr "Your thread has empty posts that will be skipped. The remaining posts will be published as a thread."
