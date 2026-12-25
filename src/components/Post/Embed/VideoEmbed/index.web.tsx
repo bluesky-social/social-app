@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {View} from 'react-native'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
@@ -18,7 +11,10 @@ import {
 } from '#/lib/media/video/feedFeedback'
 import {ErrorBoundary} from '#/view/com/util/ErrorBoundary'
 import {atoms as a, useTheme} from '#/alf'
-import {useFullscreen} from '#/components/hooks/useFullscreen'
+import {
+  isFullscreenLayoutSuspended,
+  useFullscreenLayoutSuspended,
+} from '#/components/hooks/useFullscreen'
 import {ConstrainedImage} from '#/components/images/AutoSizedImage'
 import {MediaInsetBorder} from '#/components/MediaInsetBorder'
 import {
@@ -32,6 +28,7 @@ import {useVideoWatchBinding} from '#/features/feedFeedback'
 import {type app} from '#/lexicons'
 import {useActiveVideoWeb} from './ActiveVideoWebContext'
 import * as VideoFallback from './VideoEmbedInner/VideoFallback'
+import {OnlyNearScreen, ViewportObserver} from './ViewportObserver'
 
 const noop = () => {}
 
@@ -71,7 +68,7 @@ function VideoEmbedInner({embed, post}: VideoEmbedProps) {
   } = useActiveVideoWeb()
   const [onScreen, setOnScreen] = useState(false)
   const [meaningfullyVisible, setMeaningfullyVisible] = useState(false)
-  const [isFullscreen] = useFullscreen()
+  const layoutSuspended = useFullscreenLayoutSuspended()
   const lastKnownTime = useRef<number | undefined>(undefined)
   const impressionTrackedRef = useRef(false)
   const playbackStartTrackedRef = useRef(false)
@@ -139,11 +136,11 @@ function VideoEmbedInner({embed, post}: VideoEmbedProps) {
   useEffect(() => {
     if (!ref.current) return
     // paused while fullscreen - see ViewportObserver
-    if (isFullscreen) return
+    if (layoutSuspended) return
     const observer = new IntersectionObserver(
       entries => {
         const entry = entries[0]
-        if (!entry) return
+        if (!entry || isFullscreenLayoutSuspended()) return
         setOnScreen(entry.isIntersecting)
         setMeaningfullyVisible(
           entry.isIntersecting && entry.intersectionRatio >= 0.5,
@@ -159,7 +156,7 @@ function VideoEmbedInner({embed, post}: VideoEmbedProps) {
     )
     observer.observe(ref.current)
     return () => observer.disconnect()
-  }, [sendPosition, isFullscreen, isGif])
+  }, [sendPosition, layoutSuspended, isGif])
 
   const [key, setKey] = useState(0)
   const renderError = useCallback(
@@ -313,119 +310,6 @@ function VideoEmbedInner({embed, post}: VideoEmbedProps) {
       </ViewportObserver>
     </View>
   )
-}
-
-const NearScreenContext = createContext(false)
-NearScreenContext.displayName = 'VideoNearScreenContext'
-
-/**
- * How far beyond the viewport, as a fraction of its height, an embed counts as
- * near the screen and mounts its player.
- */
-const NEAR_SCREEN_MARGIN = '50% 0px'
-
-/**
- * Tracks whether the embed is near the screen, and reports its vertical centre
- * while it is so the most central video can become active.
- */
-function ViewportObserver({
-  children,
-  sendPosition,
-  isAnyViewActive,
-}: {
-  children: React.ReactNode
-  sendPosition: (position: number) => void
-  isAnyViewActive: boolean
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [nearScreen, setNearScreen] = useState(false)
-  const [isFullscreen] = useFullscreen()
-
-  /*
-   * The look-ahead comes from rootMargin, not from the observed element:
-   * ancestors with overflow: hidden (like the feed row) clip the target but
-   * never the root.
-   *
-   * Paused while any video is fullscreen. Fullscreen resizes the window, so
-   * the page behind the video can reflow into another layout (e.g. mobile to
-   * desktop) and move this embed offscreen. Observing that would unmount the
-   * fullscreen player via OnlyNearScreen, which exits fullscreen.
-   */
-  useEffect(() => {
-    const element = ref.current
-    if (!element || isFullscreen) return
-    const observer = new IntersectionObserver(
-      entries => {
-        const entry = entries[0]
-        if (!entry) return
-        setNearScreen(entry.isIntersecting)
-        sendPosition(
-          entry.boundingClientRect.y + entry.boundingClientRect.height / 2,
-        )
-      },
-      {rootMargin: NEAR_SCREEN_MARGIN},
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [sendPosition, isFullscreen])
-
-  /*
-   * While near the screen, report the position as the page (or any inner
-   * scroller, hence capture) scrolls, at most once per frame.
-   */
-  useEffect(() => {
-    const element = ref.current
-    if (!element || !nearScreen || isFullscreen) return
-    let frame = 0
-    const measure = () => {
-      frame = 0
-      const rect = element.getBoundingClientRect()
-      sendPosition(rect.y + rect.height / 2)
-    }
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure)
-    }
-    document.addEventListener('scroll', schedule, {
-      capture: true,
-      passive: true,
-    })
-    window.addEventListener('resize', schedule, {passive: true})
-    return () => {
-      document.removeEventListener('scroll', schedule, {capture: true})
-      window.removeEventListener('resize', schedule)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [nearScreen, isFullscreen, sendPosition])
-
-  // In case scrolling hasn't started yet, send up the position
-  useEffect(() => {
-    const element = ref.current
-    if (element && !isAnyViewActive) {
-      const rect = element.getBoundingClientRect()
-      sendPosition(rect.y + rect.height / 2)
-    }
-  }, [isAnyViewActive, sendPosition])
-
-  return (
-    <View
-      ref={ref as unknown as React.Ref<React.ComponentRef<typeof View>>}
-      style={[a.flex_1, a.flex_row]}>
-      <NearScreenContext.Provider value={nearScreen}>
-        {children}
-      </NearScreenContext.Provider>
-    </View>
-  )
-}
-
-/**
- * Hides the player until the embed is near the screen. The observer wraps the
- * whole embed, while this sits inside the auto-resizing container, so the
- * state travels through context.
- */
-export const OnlyNearScreen = ({children}: {children: React.ReactNode}) => {
-  const nearScreen = useContext(NearScreenContext)
-
-  return nearScreen ? children : null
 }
 
 function VideoError({
