@@ -43,6 +43,9 @@ export function readLatest<K extends keyof Schema>(key: K): Schema[K] {
 }
 readLatest satisfies PersistedApi['readLatest']
 
+export function syncFromStorage(): void {}
+syncFromStorage satisfies PersistedApi['syncFromStorage']
+
 export async function write<K extends keyof Schema>(
   key: K,
   value: Schema[K],

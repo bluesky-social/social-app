@@ -181,6 +181,32 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
           SessionBundle | PublicSessionBundle) === bundle
       ) {
         failedExpiryTokensRef.current.get(accountDid)?.clear()
+
+        /*
+         * Compare-and-swap on persist. The dispatch below writes this tab's
+         * whole account list over storage, so a frozen or busy tab that has not
+         * yet handled another tab's write (a logout, or a newer rotation) would
+         * overwrite it with stale tokens. Apply any such write first, then only
+         * persist if storage still holds the token this refresh rotated from.
+         * The live getter still returns the pre-rotation session here.
+         */
+        const rotatedFrom = bundle.session.destroyed
+          ? undefined
+          : bundle.session.session.refreshJwt
+        const known = persisted.get('session')
+        persisted.syncFromStorage()
+        const latest = persisted.get('session')
+        if (
+          latest !== known &&
+          latest.accounts.find(a => a.did === accountDid)?.refreshJwt !==
+            rotatedFrom
+        ) {
+          addSessionDebugLog({
+            type: 'persisted:skip-stale',
+            data: redactPersistedSession(latest),
+          })
+          return
+        }
       }
 
       /*
@@ -433,24 +459,35 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
         account: redactAccount(storedAccount),
       })
       const signal = cancelPendingTask()
+      const startRefreshJwt = persisted
+        .readLatest('session')
+        .accounts.find(a => a.did === storedAccount.did)?.refreshJwt
       const {bundle, account} = await createSessionBundleAndResume(
         storedAccount,
         onSessionChange,
       )
 
+      /*
+       * Apply any cross-tab write this tab has not handled yet. It may log
+       * out, or start a resume onto newer tokens, which aborts this one.
+       */
+      persisted.syncFromStorage()
       if (signal.aborted) {
         // The factory returns an armed bundle, so a superseded resume must dispose it.
         disposeBundle(bundle)
         return
       }
       /*
-       * A cross-tab logout may clear or remove the account while resume is in
-       * flight. Check the account entry rather than the current did so ordinary
-       * account switching remains valid.
+       * Compare-and-swap against storage rather than the store: a frozen tab's
+       * store can lag storage. If another tab cleared, removed or rotated the
+       * account while resume was in flight, persisting this bundle's tokens
+       * would overwrite that. Comparing the account entry rather than the
+       * current did keeps ordinary account switching valid.
        */
-      const latest = store.getState()
-      const latestEntry = latest.accounts.find(a => a.did === account.did)
-      if (!latestEntry || !latestEntry.refreshJwt) {
+      const latestRefreshJwt = persisted
+        .readLatest('session')
+        .accounts.find(a => a.did === account.did)?.refreshJwt
+      if (!latestRefreshJwt || latestRefreshJwt !== startRefreshJwt) {
         disposeBundle(bundle)
         return
       }
@@ -486,6 +523,8 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
     const signal = cancelPendingTask()
     /* getSession targets the PDS; only the persisted account fields are patched. */
     const data = await bundle.pdsClient.call(com.atproto.server.getSession, {})
+    // This persists the whole account list, so catch up with other tabs first.
+    persisted.syncFromStorage()
     if (signal.aborted) return
     store.dispatch({
       type: 'partial-refresh-session',
