@@ -141,7 +141,8 @@ function isSimpleWord(word: string): boolean {
  * `q` no longer carries structured operators - those arrive separately via
  * `filters`. A quoted phrase populates "exact phrase" and -negated terms
  * populate "none of these words" - but only when their contents are simple
- * words. Anything that wouldn't round-trip (embedded quotes, a negated phrase
+ * words. Multiple phrases stay in the main query. Anything that wouldn't
+ * round-trip (embedded quotes, a negated phrase
  * like -"a b", etc.) is left verbatim in the main "all of these words" query
  * text instead of parsed. A bare `from:me` is pulled out into the `fromMe`
  * flag, which drives the "Me" author filter (the backend resolves `me` to the
@@ -158,19 +159,24 @@ function parseFreeText(raw: string): {
   let exactPhrase = ''
   let fromMe = false
 
-  for (const token of tokenizeQuery(raw)) {
+  const tokens = tokenizeQuery(raw)
+  const phrases = tokens.filter(token => {
+    if (!token.startsWith('"') || !token.endsWith('"')) return false
+    const inner = token.slice(1, -1)
+    return inner && inner === inner.trim() && !inner.includes('"')
+  })
+  // The Exact phrase field can represent one phrase.
+  const [onlyPhrase] = phrases.length === 1 ? phrases : []
+
+  for (const token of tokens) {
     // from:me -> "Me" author filter rather than free text.
     if (token === 'from:me') {
       fromMe = true
       continue
     }
-    // "phrase" -> "exact phrase", only if it has no inner quote.
-    if (token.startsWith('"') && token.endsWith('"') && token.length > 1) {
-      const inner = token.slice(1, -1)
-      if (!inner.includes('"')) {
-        exactPhrase = inner
-        continue
-      }
+    if (token === onlyPhrase) {
+      exactPhrase = token.slice(1, -1)
+      continue
     }
     // -word -> "none of these words", only if the negated word is simple.
     if (token.startsWith('-') && token.length > 1 && !token.includes(':')) {

@@ -23,6 +23,16 @@ const emptySerializeState = {
 }
 
 describe(`AdvancedSearchDialog serialize/parse`, () => {
+  it(`keeps multiple quoted phrases in the main query when reapplying`, () => {
+    const q = '"black cats" "street dogs"'
+    const {query, exactPhrase} = parseAdvancedSearch(q, {})
+    expect(query).toBe(q)
+    expect(exactPhrase).toBe('')
+    expect(
+      serializeAdvancedSearch({...emptySerializeState, query, exactPhrase}).q,
+    ).toBe(q)
+  })
+
   it(`splits free text into q and structured fields into filters`, () => {
     const state = parseAdvancedSearch('hello "exact phrase" -spam', {
       author: 'alice',
