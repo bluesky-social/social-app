@@ -69,7 +69,6 @@ jobs:
         job:
           [
             lint,
-            'intl:lint',
             prettier,
             'lexicons:verify',
             'typecheck:ios',
@@ -98,6 +97,69 @@ jobs:
         run: pnpm intl:build
       - name: 🧹 Lint checks
         run: pnpm ${{ matrix.job }}
+  intl-lint:
+    name: Run linters (intl:lint)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # To post translation warnings as a sticky comment
+      pull-requests: write
+    steps:
+      # Temporary until fixed runner images roll out:
+      # https://github.com/actions/runner-images/issues/15018
+      - name: Update Ubuntu CA certificates
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --only-upgrade --no-install-recommends -y ca-certificates
+
+      - name: ⬇️ Check out Git repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: 🔧 Install node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - name: 📦 pnpm install
+        run: pnpm install --frozen-lockfile
+      - name: 🔤 Check & compile i18n
+        run: pnpm intl:build
+      - name: 🧪 Test intl:lint
+        run: pnpm intl:lint:test
+      # Fails only on translations that break display; the rest are warnings
+      - name: 🧹 Lint translations
+        id: lint
+        run: pnpm intl:lint --report "$RUNNER_TEMP/intl-lint-report.md"
+      # Translations only change in release prep and OTA PRs. Once a warning
+      # is on main, commenting on every other PR would just be noise.
+      - name: 🔍 Check whether to comment
+        id: comment
+        if: ${{ !cancelled() && steps.lint.outputs.completed == 'true' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          files=$(gh api "repos/$REPO/pulls/$PR_NUMBER/files" --paginate --jq '.[].filename')
+          if [ -f "$RUNNER_TEMP/intl-lint-report.md" ] && awk '/^src\/locale\/locales\// && !/^src\/locale\/locales\/en\// {found = 1} END {exit !found}' <<<"$files"; then
+            echo "post=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "post=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 💬 Post translation warnings
+        if: ${{ !cancelled() && steps.comment.outputs.post == 'true' }}
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        with:
+          header: intl-lint
+          path: ${{ runner.temp }}/intl-lint-report.md
+      - name: 💬 Delete translation warnings
+        if: ${{ !cancelled() && steps.comment.outputs.post == 'false' }}
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        with:
+          header: intl-lint
+          delete: true
   # Aggregates the matrix results into a single stable check name so branch
   # protection can require "Run linters" regardless of how many matrix jobs run.
   # The result is asserted in `run` (not `if`) so a malformed expression can
@@ -105,16 +167,19 @@ jobs:
   linting-summary:
     name: Run linters
     if: always()
-    needs: [linting, node-versions]
+    needs: [linting, intl-lint, node-versions]
     runs-on: ubuntu-latest
     steps:
       - name: ✅ Require linting to have succeeded
         env:
           RESULT: ${{ needs.linting.result }}
+          INTL_LINT_RESULT: ${{ needs.intl-lint.result }}
           NODE_VERSIONS_RESULT: ${{ needs.node-versions.result }}
         run: |
           echo "linting result: $RESULT"
           test "$RESULT" = "success"
+          echo "intl:lint result: $INTL_LINT_RESULT"
+          test "$INTL_LINT_RESULT" = "success"
           echo "Node versions result: $NODE_VERSIONS_RESULT"
           test "$NODE_VERSIONS_RESULT" = "success"
   testing:
