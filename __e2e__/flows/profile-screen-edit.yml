@@ -96,7 +96,65 @@ appId: xyz.blueskyweb.app
 - assertVisible:
     id: "userBannerImage"
 
-# # Remove avi and banner via the edit profile modal
+# Add alt text to the avi and banner, and check that it persists
+# (matched as a prefix, since the Android keyboard may extend the last word).
+# Needs an AppView that returns avatarAlt and bannerAlt (bluesky-social/atproto#6032)
+- tapOn:
+    id: "profileHeaderEditProfileButton"
+- assertVisible:
+    id: "editProfileModal"
+- scrollUntilVisible:
+    element:
+        id: "editProfileAvatarAltInput"
+    centerElement: true
+- tapOn:
+    id: "editProfileAvatarAltInput"
+- inputText: "Round portrait photo"
+- tapOn: "Avatar alt text"
+- scrollUntilVisible:
+    element:
+        id: "editProfileBannerAltInput"
+    centerElement: true
+- tapOn:
+    id: "editProfileBannerAltInput"
+- inputText: "Hills at sunset"
+- tapOn: "Banner alt text"
+- scrollUntilVisible:
+    element:
+        id: "editProfileSaveBtn"
+    direction: UP
+- tapOn:
+    id: "editProfileSaveBtn"
+- assertNotVisible:
+    id: "editProfileModal"
+- tapOn:
+    id: "profileHeaderEditProfileButton"
+- assertVisible:
+    id: "editProfileModal"
+- scrollUntilVisible:
+    element:
+        id: "editProfileAvatarAltInput"
+    centerElement: true
+- assertVisible:
+    id: "editProfileAvatarAltInput"
+    text: "Round portrait.*"
+- scrollUntilVisible:
+    element:
+        id: "editProfileBannerAltInput"
+    centerElement: true
+- assertVisible:
+    id: "editProfileBannerAltInput"
+    text: "Hills at sunset.*"
+- scrollUntilVisible:
+    element:
+        id: "editProfileSaveBtn"
+    direction: UP
+- tapOn:
+    id: "editProfileCancelBtn"
+- assertNotVisible:
+    id: "editProfileModal"
+
+# Remove avi and banner via the edit profile modal
 - tapOn:
     id: "profileHeaderEditProfileButton"
 - assertVisible:
@@ -107,9 +165,64 @@ appId: xyz.blueskyweb.app
 - tapOn:
     id: "changeAvatarBtn"
 - tapOn: "Remove Avatar"
+# The alt text fields would sit right above the pronouns button
+- scrollUntilVisible:
+    element:
+        id: "editProfilePronounsBtn"
+    centerElement: true
+- assertNotVisible:
+    id: "editProfileAvatarAltInput"
+- assertNotVisible:
+    id: "editProfileBannerAltInput"
+- scrollUntilVisible:
+    element:
+        id: "editProfileSaveBtn"
+    direction: UP
 - tapOn:
     id: "editProfileSaveBtn"
 - assertNotVisible:
     id: "editProfileModal"
 - assertVisible:
     id: "userBannerFallback"
+
+# The old alt text must not come back with new images
+- tapOn:
+    id: "profileHeaderEditProfileButton"
+- assertVisible:
+    id: "editProfileModal"
+- tapOn:
+    id: "changeBannerBtn"
+- tapOn: "Upload from Library"
+- waitForAnimationToEnd
+- tapOn: "Done"
+- waitForAnimationToEnd
+- tapOn:
+    id: "changeAvatarBtn"
+- tapOn: "Upload from Library"
+- waitForAnimationToEnd
+- tapOn: "Done"
+- waitForAnimationToEnd
+- tapOn:
+    id: "editProfileSaveBtn"
+- assertNotVisible:
+    id: "editProfileModal"
+- tapOn:
+    id: "profileHeaderEditProfileButton"
+- assertVisible:
+    id: "editProfileModal"
+- scrollUntilVisible:
+    element:
+        id: "editProfileAvatarAltInput"
+    centerElement: true
+- assertVisible:
+    id: "editProfileAvatarAltInput"
+- assertNotVisible: "Round portrait.*"
+- assertNotVisible: "Hills at sunset.*"
+- scrollUntilVisible:
+    element:
+        id: "editProfileBannerAltInput"
+    centerElement: true
+- assertVisible:
+    id: "editProfileBannerAltInput"
+- assertNotVisible: "Round portrait.*"
+- assertNotVisible: "Hills at sunset.*"
