@@ -1,3 +1,4 @@
+import {Linking} from 'react-native'
 import {
   getActionFromState as getActionFromStateDefault,
   type LinkingOptions,
@@ -115,6 +116,32 @@ export const LINKING = {
     )
   },
 } satisfies LinkingOptions<RootNavigatorParams>
+
+let initialURLHandled = false
+
+/**
+ * Native replacement for React Navigation's default `getInitialURL`.
+ *
+ * Switching accounts remounts the whole app tree, including the
+ * NavigationContainer, and `Linking.getInitialURL()` keeps returning the URL
+ * the app was launched with for the life of the process. Without this, every
+ * account switch would navigate to that link again. Once a signed-in account
+ * has handled the launch URL, later mounts get `null`. While logged out we
+ * don't mark it handled, so the link still opens after signing in.
+ */
+export function getInitialURLOnce({
+  markHandled,
+}: {
+  markHandled: boolean
+}): Promise<string | null> {
+  if (initialURLHandled) return Promise.resolve(null)
+  if (markHandled) initialURLHandled = true
+  // Same timeout as React Navigation's default, in case this never resolves
+  return Promise.race([
+    Linking.getInitialURL(),
+    new Promise<null>(resolve => setTimeout(() => resolve(null), 150)),
+  ])
+}
 
 /** Use the same URL-to-action conversion for warm and cold notifications. */
 export function getNavigationActionFromPath(path: string) {
