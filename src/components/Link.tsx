@@ -71,7 +71,7 @@ type BaseLinkProps = {
 
   /**
    * Callback for when the link is long pressed (on native). Prevent default
-   * and return `false` to exit early and prevent default long press hander.
+   * and return `false` to exit early and prevent default long press handler.
    */
   onLongPress?: (e: GestureResponderEvent) => void | false
 
@@ -759,7 +759,7 @@ export function isModifiedClickEvent(e: GestureResponderEvent): boolean {
 }
 
 /**
- * Determines if a click event has been modified in a way that should indiciate
+ * Determines if a click event has been modified in a way that should indicate
  * that the user intends to open a new tab.
  * {@link https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/button}
  */
