@@ -1,4 +1,4 @@
-import {memo, useMemo, useState} from 'react'
+import {memo, useState} from 'react'
 import {type Insets, Platform} from 'react-native'
 import {AtUri} from '@atproto/syntax'
 import {type RichText as RichTextAPI} from '@bsky/sdk/richtext'
@@ -50,37 +50,24 @@ let ShareMenuButton = ({
   const {_} = useLingui()
   const {feedDescriptor} = useFeedFeedbackContext()
 
+  // Mounts the items on first open, like `PostMenuButton`
   const menuControl = useMenuControl()
   const [hasBeenOpen, setHasBeenOpen] = useState(false)
-  const lazyMenuControl = useMemo(
-    () => ({
-      ...menuControl,
-      open(options?: Parameters<typeof menuControl.open>[0]) {
-        setHasBeenOpen(true)
-        // HACK. We need the state update to be flushed by the time
-        // menuControl.open() fires but RN doesn't expose flushSync.
-        setTimeout(() => menuControl.open(options))
+  const lazyMenuControl: typeof menuControl = {
+    ...menuControl,
+    open(options) {
+      setHasBeenOpen(true)
+      menuControl.open(options)
 
-        ax.metric('post:share', {
-          uri: post.uri,
-          authorDid: post.author.did,
-          logContext,
-          feedDescriptor,
-          postContext: big ? 'thread' : 'feed',
-        })
-      },
-    }),
-    [
-      ax,
-      menuControl,
-      setHasBeenOpen,
-      big,
-      logContext,
-      feedDescriptor,
-      post.uri,
-      post.author.did,
-    ],
-  )
+      ax.metric('post:share', {
+        uri: post.uri,
+        authorDid: post.author.did,
+        logContext,
+        feedDescriptor,
+        postContext: big ? 'thread' : 'feed',
+      })
+    },
+  }
 
   const onNativeLongPress = () => {
     ax.metric('share:press:nativeShare', {
