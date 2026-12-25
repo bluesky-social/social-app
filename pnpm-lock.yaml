@@ -251,8 +251,8 @@ importers:
         specifier: ^0.2.9
         version: 0.2.9(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@bsky.app/peek-menu':
-        specifier: ^0.3.2
-        version: 0.3.2(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        specifier: ^0.6.0
+        version: 0.6.0(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       '@bsky.app/react-native-scroll-forwarder':
         specifier: link:./modules/react-native-scroll-forwarder
         version: link:modules/react-native-scroll-forwarder
@@ -1815,8 +1815,8 @@ packages:
       react: '*'
       react-native: '*'
 
-  '@bsky.app/peek-menu@0.3.2':
-    resolution: {integrity: sha512-Uvr+tkE5qpbNNGiDJxbEaA3uidJnrZV1IHSJk16ltwgxrpj603d22I1u9B60o+eU4TR67fgLZMlRA0Rmhtqm/w==}
+  '@bsky.app/peek-menu@0.6.0':
+    resolution: {integrity: sha512-xQRSEzZG84jA+QNzVA4eBGhgVVJBxG0DQ+XbD6PeqM/WZ3kRndz9enK2yC2CRdHwm9O69IbQf/JvBQYpQt7p9Q==}
     peerDependencies:
       expo: '*'
       react: '*'
@@ -11209,7 +11209,7 @@ snapshots:
       react: 19.3.0
       react-native: 0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
 
-  '@bsky.app/peek-menu@0.3.2(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
+  '@bsky.app/peek-menu@0.6.0(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)':
     dependencies:
       expo: 59.0.7(patch_hash=cdae1f8286039d81fbe23ba50ac3076962fa4eeed0e8b880485dc5664f483d02)(c46ef169075922337247101bb06b2022)
       react: 19.3.0

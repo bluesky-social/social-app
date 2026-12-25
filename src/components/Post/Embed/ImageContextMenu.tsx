@@ -2,9 +2,11 @@ import {type ReactNode} from 'react'
 import {type StyleProp, type ViewStyle} from 'react-native'
 import {useLingui} from '@lingui/react/macro'
 
+import {useCopyImageToClipboard} from '#/lib/media/copy-image'
 import {shareImageModal} from '#/lib/media/manip'
 import {useSaveImageToMediaLibrary} from '#/lib/media/save-image'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/ArrowShareRight'
+import {Clipboard_Stroke2_Corner2_Rounded as ClipboardIcon} from '#/components/icons/Clipboard'
 import {Download_Stroke2_Corner0_Rounded as DownloadIcon} from '#/components/icons/Download'
 import * as PeekMenu from '#/components/PeekMenu'
 import {IS_IOS} from '#/env'
@@ -39,11 +41,15 @@ export function ImageContextMenu({
 }) {
   const {t: l} = useLingui()
   const saveImage = useSaveImageToMediaLibrary()
+  const copyImage = useCopyImageToClipboard()
 
   if (!IS_IOS) {
     return children
   }
 
+  const handleCopy = () => {
+    void copyImage(fullsizeUri)
+  }
   const handleSave = () => {
     void saveImage(fullsizeUri)
   }
@@ -65,6 +71,10 @@ export function ImageContextMenu({
         {children}
       </PeekMenu.Trigger>
       <PeekMenu.Menu>
+        <PeekMenu.MenuItem id="copy" onSelect={handleCopy}>
+          <PeekMenu.MenuItemIcon icon={ClipboardIcon} />
+          <PeekMenu.MenuItemText>{l`Copy image`}</PeekMenu.MenuItemText>
+        </PeekMenu.MenuItem>
         <PeekMenu.MenuItem id="save" onSelect={handleSave}>
           <PeekMenu.MenuItemIcon icon={DownloadIcon} />
           <PeekMenu.MenuItemText>{l`Save image`}</PeekMenu.MenuItemText>

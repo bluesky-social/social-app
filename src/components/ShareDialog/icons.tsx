@@ -1,7 +1,6 @@
 import Svg, {Defs, LinearGradient, Path, Rect, Stop} from 'react-native-svg'
 
 import {type Props as SVGIconProps} from '#/components/icons/common'
-import {Snapchat} from '#/components/icons/community/Snapchat'
 import {createSinglePathSVG} from '#/components/icons/TEMPLATE'
 
 /**
@@ -25,32 +24,6 @@ export const InstagramGlyph = createSinglePathSVG({
  * Logos that aren't a single flat color, so they can't come from the icon
  * generator. They ignore `fill` and draw a square of `width`.
  */
-
-const SNAPCHAT_PATH = Snapchat.svgPaths[0]
-
-/**
- * Snapchat's ghost as people know it: white with a black outline.
- */
-export function SnapchatGhost({width, style}: SVGIconProps) {
-  return (
-    // Padded so the outline isn't clipped where the ghost touches the edge
-    <Svg
-      viewBox="-0.75 -0.75 25.5 25.5"
-      width={width}
-      height={width}
-      style={style}>
-      {/* The fill on top hides the inner half of the stroke */}
-      <Path
-        d={SNAPCHAT_PATH}
-        fill="#000000"
-        stroke="#000000"
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-      />
-      <Path d={SNAPCHAT_PATH} fill="#FFFFFF" />
-    </Svg>
-  )
-}
 
 /**
  * Gmail's gradient "M" from its 2026 redesign, centered in a square.
