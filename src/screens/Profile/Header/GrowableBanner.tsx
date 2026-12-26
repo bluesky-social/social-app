@@ -185,7 +185,6 @@ function GrowableBannerInner({
           pointerEvents="none"
           style={[a.absolute, a.inset_0]}
           tint="dark"
-          intensity={0}
           animatedProps={animatedBlurViewProps}
         />
       </Animated.View>
