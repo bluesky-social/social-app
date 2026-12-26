@@ -32,10 +32,9 @@ directly in Xcode.
    pnpm ios
    ```
 2. Sign in to the account you'll be testing against. The `recipientDid` in
-   each payload is substituted at send time and must match the signed-in DID,
-   otherwise:
-   - Chat notifications trigger the account-switch flow
-   - Other reasons are silently dropped by the handler
+   each payload is substituted at send time; if it differs from the signed-in
+   account, tapping the notification triggers the account-switch flow (or opens
+   the sign-in view if that account is not signed in).
 3. Find your DID. Easiest: visit your profile in a web browser and copy it
    from the URL, or grep dev logs for `currentAccount`.
 
