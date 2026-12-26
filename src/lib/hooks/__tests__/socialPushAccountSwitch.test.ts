@@ -314,17 +314,139 @@ it('navigates immediately when the push matches the current account', () => {
   )
 })
 
-it('falls back to current account navigation when recipientDid is missing', () => {
+it('falls back to current account navigation for live mention pushes without recipientDid or subject', () => {
   renderHook(() => useNotificationsHandler())
 
-  const {recipientDid: _omitted, ...legacyPayload} = replyPayload
-  tapPush(legacyPayload, 1006)
+  tapPush(
+    {
+      reason: 'mention',
+      uri: 'at://did:plc:sender000000000000000000/app.bsky.feed.post/3ment002',
+      subject: '',
+    },
+    1006,
+  )
 
   expect(mockSwitchAccount).not.toHaveBeenCalled()
   expect(mockSetShowLoggedOut).not.toHaveBeenCalled()
   expect(mockEmitPushNotificationOpened).toHaveBeenCalledTimes(1)
   expect(mockNavigateToPath).toHaveBeenCalledWith(
+    '/profile/did:plc:sender000000000000000000/post/3ment002',
+  )
+})
+
+it('infers recipient from subject for reply pushes without recipientDid when that account is signed in', () => {
+  const {rerender} = renderHook(() => useNotificationsHandler())
+
+  const {recipientDid: _omitted, ...liveReplyPayload} = replyPayload
+  tapPush(liveReplyPayload, 1010)
+
+  expect(mockClose).toHaveBeenCalledTimes(1)
+  expect(mockSwitchAccount).toHaveBeenCalledWith(
+    mockAccounts[1],
+    'Notification',
+  )
+  expect(mockNavigateToPath).not.toHaveBeenCalled()
+  expect(mockEmitPushNotificationOpened).not.toHaveBeenCalled()
+
+  mockCurrentAccount = mockAccounts[1]
+  rerender({})
+
+  expect(mockEmitPushNotificationOpened).toHaveBeenCalledTimes(1)
+  expect(mockNavigateToPath).toHaveBeenCalledWith(
     '/profile/did:plc:sender000000000000000000/post/3reply001',
+  )
+})
+
+it('drains a stored subject-inferred social push via takeStoredSocialPush once navigation is ready', () => {
+  mockIsNavigationReady = false
+  const {recipientDid: _omitted, ...liveReplyPayload} = replyPayload
+  storePayloadForAccountSwitch(liveReplyPayload)
+  mockCurrentAccount = mockAccounts[1]
+
+  renderHook(() => useNotificationsHandler())
+  expect(mockNavigateToPath).not.toHaveBeenCalled()
+
+  expect(takeStoredSocialPush(undefined)).toBeUndefined()
+  expect(takeStoredSocialPush(mockAccounts[0].did)).toBeUndefined()
+  expect(takeStoredSocialPush(mockAccounts[1].did)).toEqual(liveReplyPayload)
+  expect(takeStoredSocialPush(mockAccounts[1].did)).toBeUndefined()
+})
+
+it('does not open logged-out view when an inferred subject DID is not signed in locally', () => {
+  renderHook(() => useNotificationsHandler())
+
+  tapPush(
+    {
+      reason: 'reply',
+      uri: 'at://did:plc:sender000000000000000000/app.bsky.feed.post/3reply003',
+      subject:
+        'at://did:plc:dddddddddddddddddddddddd/app.bsky.feed.post/3root003',
+    },
+    1011,
+  )
+
+  expect(mockSwitchAccount).not.toHaveBeenCalled()
+  expect(mockSetShowLoggedOut).not.toHaveBeenCalled()
+  expect(mockEmitPushNotificationOpened).toHaveBeenCalledTimes(1)
+  expect(mockNavigateToPath).toHaveBeenCalledWith(
+    '/profile/did:plc:sender000000000000000000/post/3reply003',
+  )
+})
+
+it('does not infer recipient from subject for reasons whose subject is not recipient-owned', () => {
+  renderHook(() => useNotificationsHandler())
+
+  tapPush(
+    {
+      reason: 'subscribed-post',
+      uri: 'at://did:plc:sender000000000000000000/app.bsky.feed.post/3sub001',
+      subject:
+        'at://did:plc:bbbbbbbbbbbbbbbbbbbbbbbb/app.bsky.feed.post/3other001',
+    },
+    1012,
+  )
+
+  expect(mockSwitchAccount).not.toHaveBeenCalled()
+  expect(mockSetShowLoggedOut).not.toHaveBeenCalled()
+  expect(mockNavigateToPath).toHaveBeenCalledWith(
+    '/profile/did:plc:sender000000000000000000/post/3sub001',
+  )
+})
+
+it('prefers explicit recipientDid over subject host when both are present', () => {
+  renderHook(() => useNotificationsHandler())
+
+  tapPush(
+    {
+      ...replyPayload,
+      recipientDid: mockAccounts[2].did,
+    },
+    1013,
+  )
+
+  expect(mockSwitchAccount).toHaveBeenCalledWith(
+    mockAccounts[2],
+    'Notification',
+  )
+  expect(mockNavigateToPath).not.toHaveBeenCalled()
+})
+
+it('ignores non-DID or malformed subjects when recipientDid is missing', () => {
+  renderHook(() => useNotificationsHandler())
+
+  tapPush(
+    {
+      reason: 'reply',
+      uri: 'at://did:plc:sender000000000000000000/app.bsky.feed.post/3reply004',
+      subject: 'at://bob.bsky.social/app.bsky.feed.post/3root004',
+    },
+    1014,
+  )
+
+  expect(mockSwitchAccount).not.toHaveBeenCalled()
+  expect(mockSetShowLoggedOut).not.toHaveBeenCalled()
+  expect(mockNavigateToPath).toHaveBeenCalledWith(
+    '/profile/did:plc:sender000000000000000000/post/3reply004',
   )
 })
 
@@ -391,11 +513,14 @@ it('handles cold-start account switching via switchAccountForNotification', () =
   ).toBe(false)
   expect(mockSwitchAccount).not.toHaveBeenCalled()
 
-  // Missing recipientDid -> no switch
-  const {recipientDid: _omitted, ...legacyPayload} = replyPayload
+  // Missing recipientDid with empty subject -> no switch
   expect(
     switchAccountForNotification({
-      payload: legacyPayload,
+      payload: {
+        reason: 'mention',
+        uri: 'at://did:plc:sender000000000000000000/app.bsky.feed.post/3ment009',
+        subject: '',
+      },
       currentDid: mockAccounts[0].did,
       accounts,
       closeAllActiveElements: mockClose,
@@ -403,6 +528,25 @@ it('handles cold-start account switching via switchAccountForNotification', () =
       setShowLoggedOut: mockSetShowLoggedOut,
     }),
   ).toBe(false)
+
+  // Missing recipientDid on reply with signed-in subject host -> switches
+  const {recipientDid: _omitted, ...liveReplyPayload} = replyPayload
+  expect(
+    switchAccountForNotification({
+      payload: liveReplyPayload,
+      currentDid: mockAccounts[0].did,
+      accounts,
+      closeAllActiveElements: mockClose,
+      onPressSwitchAccount: mockSwitchAccount,
+      setShowLoggedOut: mockSetShowLoggedOut,
+    }),
+  ).toBe(true)
+  expect(mockSwitchAccount).toHaveBeenCalledWith(
+    mockAccounts[1],
+    'Notification',
+  )
+  expect(takeStoredSocialPush(mockAccounts[1].did)).toEqual(liveReplyPayload)
+  mockSwitchAccount.mockClear()
 
   // Logged out (currentDid undefined) with known account -> switches and stores
   expect(

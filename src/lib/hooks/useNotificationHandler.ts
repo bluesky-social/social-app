@@ -1,6 +1,6 @@
 import {useEffect} from 'react'
 import * as Notifications from 'expo-notifications'
-import {AtUri} from '@atproto/syntax'
+import {AtUri, isAtUriString, isValidDid} from '@atproto/syntax'
 import {
   CommonActions,
   type NavigationState,
@@ -120,6 +120,42 @@ export function isSocialNotificationPayload(
   )
 }
 
+const REASONS_WITH_RECIPIENT_SUBJECT = new Set<
+  SocialNotificationPayload['reason']
+>([
+  'like',
+  'repost',
+  'like-via-repost',
+  'repost-via-repost',
+  'reply',
+  'quote',
+  'starterpack-joined',
+])
+
+/**
+ * Resolves the intended recipient DID for a push payload. Prefers the explicit
+ * `recipientDid` field when present; for social notification reasons whose
+ * `subject` AT-URI belongs to the recipient, falls back to `subject`'s DID host
+ * so switching still works when the server omits `recipientDid`.
+ */
+function resolveNotificationRecipient(
+  payload: NonNullable<NotificationPayload>,
+): {did: string; explicit: boolean} | null {
+  if (payload.recipientDid) {
+    return {did: payload.recipientDid, explicit: true}
+  }
+  if (
+    !isSocialNotificationPayload(payload) ||
+    !REASONS_WITH_RECIPIENT_SUBJECT.has(payload.reason) ||
+    !payload.subject ||
+    !isAtUriString(payload.subject, {strict: false})
+  ) {
+    return null
+  }
+  const {host} = new AtUri(payload.subject)
+  return isValidDid(host) ? {did: host, explicit: false} : null
+}
+
 /**
  * If a push payload targets an account other than the active one, stores it
  * for replay after the switch and starts switching accounts (or opens the
@@ -146,15 +182,24 @@ export function switchAccountForNotification({
   ) => Promise<void> | void
   setShowLoggedOut: (show: boolean) => void
 }): boolean {
-  const {recipientDid} = payload
-  if (!recipientDid || recipientDid === currentDid) {
+  const recipient = resolveNotificationRecipient(payload)
+  if (!recipient || recipient.did === currentDid) {
+    return false
+  }
+  const account = accounts.find(a => a.did === recipient.did)
+  /*
+   * Only open the logged-out sign-in flow when `recipientDid` was explicitly
+   * sent by the server. If the DID was inferred from `subject`, avoid
+   * disrupting the user when that account is not signed in locally.
+   */
+  if (!account && !recipient.explicit) {
     return false
   }
   /*
    * A switch already in progress cannot be redirected to another account.
    * Preserve its destination until the switch finishes.
    */
-  if (pendingDid && pendingDid !== recipientDid) {
+  if (pendingDid && pendingDid !== recipient.did) {
     return true
   }
   storePayloadForAccountSwitch(payload)
@@ -162,7 +207,6 @@ export function switchAccountForNotification({
     return true
   }
   closeAllActiveElements()
-  const account = accounts.find(a => a.did === recipientDid)
   if (account) {
     void onPressSwitchAccount(account, 'Notification')
   } else {
@@ -472,12 +516,15 @@ export function useNotificationsHandler() {
 
     // Whenever there's a stored payload, that means we had to switch accounts before handling the notification.
     // Whenever currentAccount changes, we should try to handle it again.
+    const storedRecipientDid = storedAccountSwitchPayload
+      ? resolveNotificationRecipient(storedAccountSwitchPayload)?.did
+      : undefined
     if (
       storedAccountSwitchPayload &&
-      storedAccountSwitchPayload.recipientDid &&
+      storedRecipientDid &&
       (isChatNotificationPayload(storedAccountSwitchPayload) ||
         isNavigationReady()) &&
-      currentAccount?.did === storedAccountSwitchPayload.recipientDid
+      currentAccount?.did === storedRecipientDid
     ) {
       const payload = storedAccountSwitchPayload
       storedAccountSwitchPayload = undefined
@@ -524,9 +571,9 @@ export function takeStoredSocialPush(did?: string) {
   const payload = storedAccountSwitchPayload
   if (
     !payload ||
+    !did ||
     !isSocialNotificationPayload(payload) ||
-    !payload.recipientDid ||
-    payload.recipientDid !== did
+    resolveNotificationRecipient(payload)?.did !== did
   ) {
     return undefined
   }
