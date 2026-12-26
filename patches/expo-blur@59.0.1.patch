@@ -1,0 +1,31 @@
+diff --git a/ios/BlurEffectView.swift b/ios/BlurEffectView.swift
+index dcd87d6bd454a34be7a7c8b4ed29ffe12c74cbd2..2e0c099b53bb6a41258c4fef7fb2c154b4a406b2 100644
+--- a/ios/BlurEffectView.swift
++++ b/ios/BlurEffectView.swift
+@@ -49,13 +49,25 @@ final class BlurEffectView: UIVisualEffectView {
+   override func layoutSubviews() {
+     super.layoutSubviews()
+ 
+-    guard needsEffectUpdate, !bounds.isEmpty else {
++    // [Bluesky] The intensity is a paused animation, which only works when it is made while the view is in a window.
++    // Made off screen, the animation is dropped and the full effect shows, whatever the intensity.
++    guard needsEffectUpdate, !bounds.isEmpty, window != nil else {
+       return
+     }
+     needsEffectUpdate = false
+     updateEffect()
+   }
+ 
++  // [Bluesky] UIKit removes the paused animation when the view leaves its window, so make it again when the view
++  // is back in a window.
++  override func didMoveToWindow() {
++    super.didMoveToWindow()
++
++    if window != nil {
++      setNeedsEffectUpdate()
++    }
++  }
++
+   private func setNeedsEffectUpdate() {
+     needsEffectUpdate = true
+     setNeedsLayout()
