@@ -185,6 +185,11 @@ function GrowableBannerInner({
           pointerEvents="none"
           style={[a.absolute, a.inset_0]}
           tint="dark"
+          /*
+           * BlurView defaults to an intensity of 50. Mount at the resting value
+           * so the banner isn't blurred before the animated props are applied.
+           */
+          intensity={0}
           animatedProps={animatedBlurViewProps}
         />
       </Animated.View>
