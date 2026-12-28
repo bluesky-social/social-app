@@ -18,7 +18,7 @@ import {useSession} from '#/state/session'
 import {Button, ButtonIcon} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import {CreateOrEditListDialog} from '#/components/dialogs/lists/CreateOrEditListDialog'
-import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/ArrowOutOfBox'
+import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/Arrow'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLink} from '#/components/icons/ChainLink'
 import {DotGrid3x1_Stroke2_Corner0_Rounded as DotGridIcon} from '#/components/icons/DotGrid'
 import {PencilLine_Stroke2_Corner0_Rounded as PencilLineIcon} from '#/components/icons/Pencil'
@@ -190,10 +190,10 @@ export function MoreOptionsMenu({
         </InlineMenu.Trigger>
         <InlineMenu.Outer showCancel>
           <InlineMenu.Item
-            label={IS_WEB ? l`Copy link to list` : l`Share via...`}
+            label={IS_WEB ? l`Copy link to list` : l`Share`}
             onPress={onPressShare}>
             <InlineMenu.ItemText>
-              {IS_WEB ? l`Copy link to list` : l`Share via...`}
+              {IS_WEB ? l`Copy link to list` : l`Share`}
             </InlineMenu.ItemText>
             <InlineMenu.ItemIcon icon={IS_WEB ? ChainLink : ShareIcon} />
           </InlineMenu.Item>
