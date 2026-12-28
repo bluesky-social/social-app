@@ -27,6 +27,7 @@ import {ContentHider} from '#/components/moderation/ContentHider'
 import {PostAlerts} from '#/components/moderation/PostAlerts'
 import {Embed} from '#/components/Post/Embed'
 import {ShowMoreTextButton} from '#/components/Post/ShowMoreTextButton'
+import {TranslatedPost} from '#/components/Post/Translated'
 import {PostControls} from '#/components/PostControls'
 import {ProfileBadges} from '#/components/ProfileBadges'
 import {ProfileHoverCard} from '#/components/ProfileHoverCard'
@@ -309,8 +310,9 @@ export function PostBody({post}: {post: PostView}) {
       {moderation && (
         <PostAlerts post={post} modui={moderation.ui('contentView')} />
       )}
-      {richText && (
-        // Keeps "Show more" right under the text, without the hider's gap
+      {richText ? (
+        // Keeps "Show more" and any inline translation right under the text,
+        // without the hider's gap
         <View>
           <RichText
             enableTags
@@ -324,7 +326,10 @@ export function PostBody({post}: {post: PostView}) {
           {limitLines && (
             <ShowMoreTextButton style={[a.text_md]} onPress={onPressShowMore} />
           )}
+          <TranslatedPost hideTranslateLink post={post} />
         </View>
+      ) : (
+        record && <TranslatedPost hideTranslateLink post={post} />
       )}
       {hasEmbed && (
         /*

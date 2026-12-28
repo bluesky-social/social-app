@@ -141,7 +141,8 @@ function TranslationLink({
       ]}>
       <Link
         role={IS_WEB ? 'link' : 'button'}
-        {...createStaticClick(() => {
+        {...createStaticClick(e => {
+          e.stopPropagation()
           handleTranslate()
         })}
         label={l`Translate`}
@@ -214,13 +215,18 @@ function TranslationError({
           hitSlop={HITSLOP_30}
           hoverStyle={native({opacity: 0.5})}
           style={[a.absolute, a.z_10, {top: 0, right: 0}]}
-          onPress={clearTranslation}>
+          onPress={e => {
+            e.preventDefault()
+            e.stopPropagation()
+            clearTranslation()
+          }}>
           <XIcon size="sm" fill={t.atoms.text_contrast_medium.color} />
         </Button>
       </View>
       <View style={[a.flex_row, a.align_center]}>
         <Link
-          {...createStaticClick(() => {
+          {...createStaticClick(e => {
+            e.stopPropagation()
             handleFallback()
           })}
           label={l`Try Google Translate`}
@@ -348,7 +354,11 @@ function TranslationResult({
             hitSlop={HITSLOP_30}
             hoverStyle={native({opacity: 0.5})}
             style={[a.absolute, a.z_10, {top: 0, right: 0}]}
-            onPress={clearTranslation}>
+            onPress={e => {
+              e.preventDefault()
+              e.stopPropagation()
+              clearTranslation()
+            }}>
             <XIcon size="sm" fill={t.atoms.text_contrast_medium.color} />
           </Button>
         </View>
@@ -424,6 +434,11 @@ function TranslationLanguageSelect({
             <Button
               label={props.accessibilityLabel}
               {...props}
+              onPress={e => {
+                e.preventDefault()
+                e.stopPropagation()
+                props.onPress()
+              }}
               hitSlop={HITSLOP_30}
               hoverStyle={native({opacity: 0.5})}>
               <Text
