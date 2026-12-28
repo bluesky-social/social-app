@@ -9,11 +9,11 @@ import {
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated'
-import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import {EventEmitter} from 'eventemitter3'
 
 import {ScrollProvider} from '#/lib/ScrollContext'
 import {useShellLayout} from '#/state/shell/shell-layout'
+import {useHeaderInsets} from '#/components/hooks/useHeaderInsets'
 import {IS_LIQUID_GLASS, IS_NATIVE, IS_WEB} from '#/env'
 
 const WEB_HIDE_SHELL_THRESHOLD = 200
@@ -47,7 +47,7 @@ export function useHomeHeaderMode() {
 export function useHomeHeaderTransform() {
   const headerMode = useHomeHeaderMode()
   const {headerHeight} = useShellLayout()
-  const {top: topInset} = useSafeAreaInsets()
+  const {top: topInset} = useHeaderInsets()
 
   const headerPinnedHeight = IS_NATIVE ? topInset : 0
 
@@ -99,7 +99,7 @@ export function useHomeHeaderTransform() {
 export function MainScrollProvider({children}: {children: React.ReactNode}) {
   const {headerHeight} = useShellLayout()
   const headerMode = useHomeHeaderMode()
-  const {top: topInset} = useSafeAreaInsets()
+  const {top: topInset} = useHeaderInsets()
   const headerPinnedHeight = IS_NATIVE ? topInset : 0
   const startDragOffset = useSharedValue<number | null>(null)
   const startMode = useSharedValue<number | null>(null)

@@ -40,11 +40,13 @@ export function Outer({
   children,
   noBottomBorder,
   headerRef,
+  rightInset = 0,
   sticky = true,
 }: {
   children: React.ReactNode
   noBottomBorder?: boolean
   headerRef?: React.RefObject<React.ComponentRef<typeof View> | null>
+  rightInset?: number
   sticky?: boolean
 }) {
   const t = useTheme()
@@ -58,7 +60,8 @@ export function Outer({
    * them. Without a top inset (e.g. iPhone Duo, landscape) there's nothing to
    * balance, so pad the top too
    */
-  const hasTopInset = useSafeAreaInsets().top > 0
+  const {top} = useSafeAreaInsets()
+  const hasTopInset = top > 0 && !rightInset
 
   return (
     <View
@@ -71,10 +74,11 @@ export function Outer({
         a.gap_sm,
         sticky && web([a.sticky, {top: 0}, a.z_10, t.atoms.bg]),
         isWithinLeftPanel ? a.px_lg : gutters,
+        rightInset > 0 && {paddingRight: gutters.paddingRight + rightInset},
         platform({
           native: hasTopInset
             ? [a.pb_xs, {minHeight: 48}]
-            : [a.py_xs, {minHeight: 52}],
+            : [a.py_xs, {minHeight: Math.max(52, top)}],
           web: [a.py_xs, {minHeight: 52}],
         }),
         t.atoms.border_contrast_low,

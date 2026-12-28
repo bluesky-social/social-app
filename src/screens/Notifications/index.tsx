@@ -52,6 +52,7 @@ import {
 } from '#/screens/Notifications/unread'
 import {atoms as a, useBreakpoints, useTheme, utils} from '#/alf'
 import {ButtonIcon} from '#/components/Button'
+import {useHeaderInsets} from '#/components/hooks/useHeaderInsets'
 import {useHeaderOffset} from '#/components/hooks/useHeaderOffset'
 import {EditBig_Stroke2_Corner2_Rounded as EditBigIcon} from '#/components/icons/EditBig'
 import {SettingsGear2_Stroke2_Corner0_Rounded as SettingsIcon} from '#/components/icons/SettingsGear2'
@@ -543,12 +544,14 @@ function NotificationsHeader({
   const headerMode = useHomeHeaderMode()
   const {selectedPage} = Pager.usePager()
   const {gtMobile} = useBreakpoints()
-  const insets = useSafeAreaInsets()
-  const headerPinnedHeight = IS_NATIVE ? insets.top : 0
+  const insets = useHeaderInsets()
+  // The full-width tabs stay below the status bar even when the title fits beside it.
+  const {top} = useSafeAreaInsets()
+  const headerPinnedHeight = IS_NATIVE ? top : 0
 
   const titleStyle = useAnimatedStyle(() => {
     if (IS_WEB) return {}
-    const mode = headerMode.get()
+    const mode = titleHeight.get() > headerPinnedHeight ? headerMode.get() : 0
     return {
       opacity: Math.pow(1 - mode, 2),
       pointerEvents: mode === 0 ? 'auto' : 'none',
@@ -649,7 +652,10 @@ function NotificationsHeader({
             style={[a.absolute, a.inset_0, t.atoms.bg]}
           />
         )}
-        <Layout.Header.Outer noBottomBorder sticky={false}>
+        <Layout.Header.Outer
+          noBottomBorder
+          sticky={false}
+          rightInset={insets.right}>
           <Layout.Header.MenuButton />
           <Layout.Header.Content>
             <Layout.Header.TitleText>
