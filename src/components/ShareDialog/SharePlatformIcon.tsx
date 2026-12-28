@@ -3,6 +3,7 @@ import Svg, {Circle, Defs, LinearGradient, Stop} from 'react-native-svg'
 import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme} from '#/alf'
+import {SnapchatGhost} from '#/components/icons/brands/SnapchatGhost'
 import {type Props as SVGIconProps} from '#/components/icons/common'
 import {Discord} from '#/components/icons/community/Discord'
 import {Facebook} from '#/components/icons/community/Facebook'
@@ -16,13 +17,13 @@ import {WhatsApp} from '#/components/icons/community/WhatsApp'
 import {X} from '#/components/icons/community/X'
 import {IS_IOS} from '#/env'
 import {getSharePlatform, type SharePlatformId} from './catalog'
-import {GmailColor, MailEnvelope, MessagesBubble, SnapchatGhost} from './icons'
+import {GmailColor, MailEnvelope, MessagesBubble} from './icons'
 
 export type BrandAppearance =
   | {
       /**
-       * The logo, drawn in white. The full-color logos in `./icons` (Gmail,
-       * Mail, Snapchat) draw their own colors.
+       * The logo, drawn in white. The full-color logos (Gmail, Mail,
+       * Snapchat) draw their own colors.
        */
       icon: React.ComponentType<SVGIconProps>
       /** Brand color, used to fill the circle behind the logo. */

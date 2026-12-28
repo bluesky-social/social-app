@@ -1,5 +1,6 @@
 import {Image as RNImage} from 'react-native'
 import uuid from 'react-native-uuid'
+import {setImageAsync} from 'expo-clipboard'
 import {Directory, EncodingType, File, Paths} from 'expo-file-system'
 import {SaveFormat} from 'expo-image-manipulator'
 import * as Sharing from 'expo-sharing'
@@ -90,6 +91,19 @@ export async function shareImageModal({uri}: {uri: string}) {
     safeDelete(downloadedPath)
     if (jpegUri) safeDelete(jpegUri)
     if (imagePath && !didShare) safeDelete(imagePath)
+  }
+}
+
+export async function copyImageToClipboard({uri}: {uri: string}) {
+  const downloadedPath = await downloadImage(
+    convertCdnPreset(uri, 'download'),
+    String(uuid.v4()),
+    20e3,
+  )
+  try {
+    await setImageAsync(await new File(downloadedPath).base64())
+  } finally {
+    safeDelete(downloadedPath)
   }
 }
 

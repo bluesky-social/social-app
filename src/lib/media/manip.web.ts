@@ -46,6 +46,10 @@ export async function shareImageModal(_opts: {uri: string}) {
   throw new Error('TODO')
 }
 
+export function copyImageToClipboard(_opts: {uri: string}): Promise<void> {
+  return Promise.reject(new Error('TODO'))
+}
+
 /**
  * Saves an image to the user's device. Uses the CDN's `download` preset
  * which uses the JPEG version with the Content-Disposition header set to
