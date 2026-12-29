@@ -1187,7 +1187,7 @@ msgstr "{value}, {detail}"
 
 #. Prefilled subject line when sharing a profile to email or Reddit
 #. placeholder {0}: profile.handle
-#: src/view/com/profile/ProfileMenu.tsx:581
+#: src/view/com/profile/ProfileMenu.tsx:579
 msgid "@{0} on Bluesky"
 msgstr "@{0} on Bluesky"
 
@@ -2023,8 +2023,8 @@ msgstr ""
 msgid "Add this feed to your feeds"
 msgstr ""
 
+#: src/view/com/profile/ProfileMenu.tsx:372
 #: src/view/com/profile/ProfileMenu.tsx:374
-#: src/view/com/profile/ProfileMenu.tsx:376
 msgid "Add to lists"
 msgstr ""
 
@@ -2035,8 +2035,8 @@ msgid "Add to saved posts"
 msgstr ""
 
 #: src/components/dialogs/StarterPackDialog.tsx:178
-#: src/view/com/profile/ProfileMenu.tsx:365
-#: src/view/com/profile/ProfileMenu.tsx:368
+#: src/view/com/profile/ProfileMenu.tsx:363
+#: src/view/com/profile/ProfileMenu.tsx:366
 msgid "Add to Starter Packs"
 msgstr "Add to Starter Packs"
 
@@ -3127,8 +3127,8 @@ msgstr "Block {displayName}"
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:802
 #: src/screens/Messages/components/RequestButtons.tsx:154
 #: src/screens/Messages/components/RequestButtons.tsx:156
-#: src/view/com/profile/ProfileMenu.tsx:482
-#: src/view/com/profile/ProfileMenu.tsx:488
+#: src/view/com/profile/ProfileMenu.tsx:480
+#: src/view/com/profile/ProfileMenu.tsx:486
 msgid "Block account"
 msgstr ""
 
@@ -4584,8 +4584,8 @@ msgstr ""
 msgid "Copy article AT URI"
 msgstr "Copy article AT URI"
 
+#: src/view/com/profile/ProfileMenu.tsx:526
 #: src/view/com/profile/ProfileMenu.tsx:528
-#: src/view/com/profile/ProfileMenu.tsx:530
 msgid "Copy at:// URI"
 msgstr ""
 
@@ -4600,8 +4600,8 @@ msgid "Copy code"
 msgstr ""
 
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:504
+#: src/view/com/profile/ProfileMenu.tsx:533
 #: src/view/com/profile/ProfileMenu.tsx:535
-#: src/view/com/profile/ProfileMenu.tsx:537
 msgid "Copy DID"
 msgstr ""
 
@@ -4612,6 +4612,10 @@ msgstr "Copy gallery AT URI"
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:436
 msgid "Copy host"
 msgstr ""
+
+#: src/components/Post/Embed/ImageContextMenu.tsx:80
+msgid "Copy image"
+msgstr "Copy image"
 
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:251
 msgid "Copy invite link"
@@ -5808,8 +5812,8 @@ msgstr "Edit link settings"
 msgid "Edit list details"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:386
-#: src/view/com/profile/ProfileMenu.tsx:400
+#: src/view/com/profile/ProfileMenu.tsx:384
+#: src/view/com/profile/ProfileMenu.tsx:398
 msgid "Edit live status"
 msgstr ""
 
@@ -5933,7 +5937,7 @@ msgid "Email"
 msgstr ""
 
 #. Share target that opens the email app, i.e. “send by email”, not “email address”
-#: src/components/ShareDialog/SharePlatformIcon.tsx:196
+#: src/components/ShareDialog/SharePlatformIcon.tsx:197
 msgctxt "share target"
 msgid "Email"
 msgstr "Email"
@@ -6430,6 +6434,10 @@ msgstr "Failed to add to Starter Pack"
 #: src/screens/Settings/components/ChangeHandleDialog.tsx:605
 msgid "Failed to change handle. Please try again."
 msgstr ""
+
+#: src/lib/media/copy-image.ts:21
+msgid "Failed to copy image"
+msgstr "Failed to copy image"
 
 #: src/components/Lightbox/Lightbox.web.tsx:307
 #: src/features/inviteFriends/InviteFriendsDialogInner.tsx:126
@@ -7099,8 +7107,8 @@ msgstr ""
 msgid "Follow 7 accounts"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:346
-#: src/view/com/profile/ProfileMenu.tsx:354
+#: src/view/com/profile/ProfileMenu.tsx:344
+#: src/view/com/profile/ProfileMenu.tsx:352
 msgid "Follow account"
 msgstr ""
 
@@ -7504,7 +7512,7 @@ msgstr ""
 msgid "Get the Bluesky app"
 msgstr "Get the Bluesky app"
 
-#: src/components/MediaPreview.tsx:189
+#: src/components/MediaPreview.tsx:168
 #: src/components/Post/Embed/VideoEmbed/GifPresentationControls.tsx:93
 #: src/features/postImage/components/StoryImage.tsx:905
 msgid "GIF"
@@ -7566,8 +7574,8 @@ msgstr ""
 msgid "Go home"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:387
-#: src/view/com/profile/ProfileMenu.tsx:401
+#: src/view/com/profile/ProfileMenu.tsx:385
+#: src/view/com/profile/ProfileMenu.tsx:399
 msgid "Go live"
 msgstr ""
 
@@ -7578,8 +7586,8 @@ msgstr ""
 msgid "Go Live"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:384
-#: src/view/com/profile/ProfileMenu.tsx:398
+#: src/view/com/profile/ProfileMenu.tsx:382
+#: src/view/com/profile/ProfileMenu.tsx:396
 msgid "Go live (disabled)"
 msgstr ""
 
@@ -7939,8 +7947,8 @@ msgstr ""
 msgid "Hide reply for me"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:440
-#: src/view/com/profile/ProfileMenu.tsx:446
+#: src/view/com/profile/ProfileMenu.tsx:438
+#: src/view/com/profile/ProfileMenu.tsx:444
 msgid "Hide reposts in feeds"
 msgstr "Hide reposts in feeds"
 
@@ -8191,6 +8199,10 @@ msgstr ""
 #: src/components/Gallery/Storybook.tsx:199
 msgid "Image content"
 msgstr "Image content"
+
+#: src/lib/media/copy-image.ts:16
+msgid "Image copied"
+msgstr "Image copied"
 
 #: src/components/Gallery/Storybook.tsx:207
 msgid "Image frames in different shapes"
@@ -9643,7 +9655,7 @@ msgid "Messages"
 msgstr ""
 
 #. Share target that opens the iPhone’s Messages app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:185
+#: src/components/ShareDialog/SharePlatformIcon.tsx:186
 msgctxt "share target"
 msgid "Messages"
 msgstr "Messages"
@@ -9866,8 +9878,8 @@ msgstr "Mute {0}"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:783
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:789
-#: src/view/com/profile/ProfileMenu.tsx:462
-#: src/view/com/profile/ProfileMenu.tsx:468
+#: src/view/com/profile/ProfileMenu.tsx:460
+#: src/view/com/profile/ProfileMenu.tsx:466
 msgid "Mute account"
 msgstr ""
 
@@ -10608,7 +10620,7 @@ msgstr ""
 msgid "Not ready to hit post? Keep your best ideas in Drafts until the timing is just right."
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:594
+#: src/view/com/profile/ProfileMenu.tsx:592
 msgid "Note about sharing"
 msgstr ""
 
@@ -12880,8 +12892,8 @@ msgstr "Remove user from Starter Pack"
 
 #: src/components/verification/VerificationRemovePrompt.tsx:48
 #: src/components/verification/VerificationsDialog.tsx:251
-#: src/view/com/profile/ProfileMenu.tsx:411
-#: src/view/com/profile/ProfileMenu.tsx:414
+#: src/view/com/profile/ProfileMenu.tsx:409
+#: src/view/com/profile/ProfileMenu.tsx:412
 msgid "Remove verification"
 msgstr ""
 
@@ -13109,13 +13121,13 @@ msgstr "Report {label}"
 
 #: src/features/profileLinks/components/ReportLinkDialog.tsx:95
 #: src/features/profileLinks/components/ReportLinkDialog.tsx:98
-#: src/view/com/profile/ProfileMenu.tsx:511
-#: src/view/com/profile/ProfileMenu.tsx:514
+#: src/view/com/profile/ProfileMenu.tsx:509
+#: src/view/com/profile/ProfileMenu.tsx:512
 msgid "Report a link"
 msgstr "Report a link"
 
-#: src/view/com/profile/ProfileMenu.tsx:501
-#: src/view/com/profile/ProfileMenu.tsx:504
+#: src/view/com/profile/ProfileMenu.tsx:499
+#: src/view/com/profile/ProfileMenu.tsx:502
 msgid "Report account"
 msgstr ""
 
@@ -13669,8 +13681,7 @@ msgstr "Save edited post"
 
 #: src/components/Lightbox/chrome/ImageMenu.tsx:37
 #: src/components/Lightbox/chrome/ImageMenu.tsx:38
-#: src/components/MediaPreview.tsx:238
-#: src/components/Post/Embed/ImageContextMenu.tsx:70
+#: src/components/Post/Embed/ImageContextMenu.tsx:76
 #: src/components/StarterPack/ShareDialog.tsx:145
 #: src/components/StarterPack/ShareDialog.tsx:151
 msgid "Save image"
@@ -13900,8 +13911,8 @@ msgstr ""
 msgid "Search my posts"
 msgstr ""
 
+#: src/view/com/profile/ProfileMenu.tsx:330
 #: src/view/com/profile/ProfileMenu.tsx:332
-#: src/view/com/profile/ProfileMenu.tsx:334
 msgid "Search posts"
 msgstr ""
 
@@ -14416,15 +14427,18 @@ msgstr ""
 #: src/components/atmosphere/AtmosphereShareMenu.tsx:30
 #: src/components/atmosphere/AtmosphereShareMenu.tsx:92
 #: src/components/Link.tsx:447
-#: src/components/MediaPreview.tsx:244
-#: src/components/Post/Embed/ImageContextMenu.tsx:74
+#: src/components/Post/Embed/ImageContextMenu.tsx:84
 #: src/components/PostControls/PostMenu/PostMenuControlItems.tsx:159
 #: src/components/StarterPack/QrCodeDialog.tsx:192
 #: src/features/postImage/PostImageScreen.tsx:505
 #: src/screens/Hashtag.tsx:132
 #: src/screens/Messages/components/InviteLinkDialog.tsx:413
 #: src/screens/Messages/components/InviteLinkDialog.tsx:424
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:193
+#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:196
 #: src/screens/StarterPack/StarterPackScreen.tsx:441
+#: src/view/com/profile/ProfileMenu.tsx:312
+#: src/view/com/profile/ProfileMenu.tsx:324
 msgid "Share"
 msgstr ""
 
@@ -14432,7 +14446,7 @@ msgstr ""
 msgid "Share age range"
 msgstr "Share age range"
 
-#: src/view/com/profile/ProfileMenu.tsx:597
+#: src/view/com/profile/ProfileMenu.tsx:595
 msgid "Share anyway"
 msgstr ""
 
@@ -14542,12 +14556,8 @@ msgstr "Share to your Instagram Story"
 msgid "Share topic"
 msgstr "Share topic"
 
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:193
-#: src/screens/ProfileList/components/MoreOptionsMenu.tsx:196
 #: src/screens/StarterPack/StarterPackScreen.tsx:651
 #: src/screens/StarterPack/StarterPackScreen.tsx:655
-#: src/view/com/profile/ProfileMenu.tsx:312
-#: src/view/com/profile/ProfileMenu.tsx:324
 msgid "Share via..."
 msgstr ""
 
@@ -14713,8 +14723,8 @@ msgstr ""
 msgid "Show reposts"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:439
-#: src/view/com/profile/ProfileMenu.tsx:445
+#: src/view/com/profile/ProfileMenu.tsx:437
+#: src/view/com/profile/ProfileMenu.tsx:443
 msgid "Show reposts in feeds"
 msgstr "Show reposts in feeds"
 
@@ -14920,7 +14930,7 @@ msgid "Smaller"
 msgstr ""
 
 #. Share target on Android that opens the phone’s text messaging app
-#: src/components/ShareDialog/SharePlatformIcon.tsx:190
+#: src/components/ShareDialog/SharePlatformIcon.tsx:191
 msgid "SMS"
 msgstr "SMS"
 
@@ -16529,11 +16539,11 @@ msgstr ""
 msgid "This post's author has disabled quote posts."
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:587
+#: src/view/com/profile/ProfileMenu.tsx:585
 msgid "This profile is only visible to logged-in users."
 msgstr "This profile is only visible to logged-in users."
 
-#: src/view/com/profile/ProfileMenu.tsx:595
+#: src/view/com/profile/ProfileMenu.tsx:593
 msgid "This profile is only visible to logged-in users. It won't be visible to people who aren't signed in."
 msgstr ""
 
@@ -17055,8 +17065,8 @@ msgstr "Unblock {displayName}"
 
 #: src/components/dms/ConvoMenu.tsx:368
 #: src/components/dms/ConvoMenu.tsx:369
-#: src/view/com/profile/ProfileMenu.tsx:481
-#: src/view/com/profile/ProfileMenu.tsx:487
+#: src/view/com/profile/ProfileMenu.tsx:479
+#: src/view/com/profile/ProfileMenu.tsx:485
 msgid "Unblock account"
 msgstr ""
 
@@ -17128,8 +17138,8 @@ msgstr ""
 msgid "Unfollow {0}"
 msgstr ""
 
-#: src/view/com/profile/ProfileMenu.tsx:346
-#: src/view/com/profile/ProfileMenu.tsx:354
+#: src/view/com/profile/ProfileMenu.tsx:344
+#: src/view/com/profile/ProfileMenu.tsx:352
 msgid "Unfollow account"
 msgstr ""
 
@@ -17202,8 +17212,8 @@ msgstr "Unmute {0}"
 
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:782
 #: src/components/PostControls/PostMenu/PostMenuItems.tsx:788
-#: src/view/com/profile/ProfileMenu.tsx:461
-#: src/view/com/profile/ProfileMenu.tsx:467
+#: src/view/com/profile/ProfileMenu.tsx:459
+#: src/view/com/profile/ProfileMenu.tsx:465
 msgid "Unmute account"
 msgstr ""
 
@@ -17612,8 +17622,8 @@ msgstr ""
 
 #: src/components/verification/VerificationCreatePrompt.tsx:85
 #: src/components/verification/VerificationCreatePrompt.tsx:87
-#: src/view/com/profile/ProfileMenu.tsx:421
-#: src/view/com/profile/ProfileMenu.tsx:424
+#: src/view/com/profile/ProfileMenu.tsx:419
+#: src/view/com/profile/ProfileMenu.tsx:422
 msgid "Verify account"
 msgstr ""
 
