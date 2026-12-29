@@ -21,7 +21,7 @@ import {Button, ButtonIcon} from '#/components/Button'
 import {useDialogControl} from '#/components/Dialog'
 import {UserAddRemoveListsDialog} from '#/components/dialogs/lists/UserAddRemoveListsDialog'
 import {StarterPackDialog} from '#/components/dialogs/StarterPackDialog'
-import {ArrowOutOfBoxModified_Stroke2_Corner2_Rounded as ArrowOutOfBoxIcon} from '#/components/icons/ArrowOutOfBox'
+import {ArrowShareRight_Stroke2_Corner2_Rounded as ShareIcon} from '#/components/icons/Arrow'
 import {ChainLink_Stroke2_Corner0_Rounded as ChainLinkIcon} from '#/components/icons/ChainLink'
 import {CircleCheck_Stroke2_Corner0_Rounded as CircleCheckIcon} from '#/components/icons/CircleCheck'
 import {CircleX_Stroke2_Corner0_Rounded as CircleXIcon} from '#/components/icons/CircleX'
@@ -309,7 +309,7 @@ let ProfileMenu = ({
         <InlineMenu.Outer style={{minWidth: 170}}>
           <InlineMenu.Item
             testID="profileHeaderDropdownShareBtn"
-            label={IS_WEB ? l`Copy link to profile` : l`Share via...`}
+            label={IS_WEB ? l`Copy link to profile` : l`Share`}
             onPress={() => {
               if (IS_NATIVE) {
                 // the sheet shows the logged-out warning itself
@@ -321,11 +321,9 @@ let ProfileMenu = ({
               }
             }}>
             <InlineMenu.ItemText>
-              {IS_WEB ? l`Copy link to profile` : l`Share via...`}
+              {IS_WEB ? l`Copy link to profile` : l`Share`}
             </InlineMenu.ItemText>
-            <InlineMenu.ItemIcon
-              icon={IS_WEB ? ChainLinkIcon : ArrowOutOfBoxIcon}
-            />
+            <InlineMenu.ItemIcon icon={IS_WEB ? ChainLinkIcon : ShareIcon} />
           </InlineMenu.Item>
           <InlineMenu.Item
             testID="profileHeaderDropdownSearchBtn"
