@@ -45,6 +45,21 @@ describe(`extractSearchPostsParams`, () => {
       input: `cats to:@alice.bsky.social`,
       output: {q: `cats`, mentions: `alice.bsky.social`},
     },
+    {
+      name: `strips native direction markers around a pasted author handle`,
+      input: `cats from:\u202A@alice.bsky.social\u202C`,
+      output: {q: `cats`, author: `alice.bsky.social`},
+    },
+    {
+      name: `strips a trailing direction marker from a partial selection`,
+      input: `cats from:alice.bsky.social\u202C`,
+      output: {q: `cats`, author: `alice.bsky.social`},
+    },
+    {
+      name: `strips native direction markers from a pasted mention`,
+      input: `cats mentions:\u202A@alice.bsky.social\u202C`,
+      output: {q: `cats`, mentions: `alice.bsky.social`},
+    },
     // `me` is resolved by the backend, so the :me operators stay in q verbatim
     // instead of being lifted into author/mentions.
     {
