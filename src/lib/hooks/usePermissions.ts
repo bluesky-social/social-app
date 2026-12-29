@@ -5,7 +5,18 @@ import {usePermissions as useMediaLibraryPermissions} from '#/lib/media/media-li
 import {Alert} from '#/view/com/util/Alert'
 import {IS_WEB} from '#/env'
 
+/*
+ * The composer requests photo and video access together, so without this a
+ * single denial would show the alert twice in a row.
+ */
+let isPermissionAlertOpen = false
+
 const openPermissionAlert = (perm: string) => {
+  if (isPermissionAlertOpen) return
+  isPermissionAlertOpen = true
+  const onClose = () => {
+    isPermissionAlertOpen = false
+  }
   Alert.alert(
     'Permission needed',
     `Bluesky does not have permission to access your ${perm}.`,
@@ -13,9 +24,17 @@ const openPermissionAlert = (perm: string) => {
       {
         text: 'Cancel',
         style: 'cancel',
+        onPress: onClose,
       },
-      {text: 'Open Settings', onPress: () => Linking.openSettings()},
+      {
+        text: 'Open Settings',
+        onPress: () => {
+          onClose()
+          void Linking.openSettings()
+        },
+      },
     ],
+    {onDismiss: onClose},
   )
 }
 
@@ -33,9 +52,9 @@ export function usePhotoLibraryPermission() {
     if (res?.granted) {
       return true
     } else if (!res || res.status === 'undetermined' || res?.canAskAgain) {
-      const {canAskAgain, granted, status} = await requestPermission()
+      const {canAskAgain, granted} = await requestPermission()
 
-      if (!canAskAgain && status === 'undetermined') {
+      if (!granted && !canAskAgain) {
         openPermissionAlert('photo library')
       }
 
@@ -62,9 +81,9 @@ export function useVideoLibraryPermission() {
     if (res?.granted) {
       return true
     } else if (!res || res.status === 'undetermined' || res?.canAskAgain) {
-      const {canAskAgain, granted, status} = await requestPermission()
+      const {canAskAgain, granted} = await requestPermission()
 
-      if (!canAskAgain && status === 'undetermined') {
+      if (!granted && !canAskAgain) {
         openPermissionAlert('video library')
       }
 
@@ -84,8 +103,13 @@ export function useCameraPermission() {
     if (res?.granted) {
       return true
     } else if (!res || res?.status === 'undetermined' || res?.canAskAgain) {
-      const updatedRes = await requestPermission()
-      return updatedRes?.granted
+      const {canAskAgain, granted} = await requestPermission()
+
+      if (!granted && !canAskAgain) {
+        openPermissionAlert('camera')
+      }
+
+      return granted
     } else {
       openPermissionAlert('camera')
       return false
