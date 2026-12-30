@@ -385,7 +385,6 @@ export function ScrollableInner({
   ref,
   children,
   contentContainerStyle,
-  contentInsetAdjustmentBehavior,
   header,
   footer,
   style,
@@ -404,6 +403,15 @@ export function ScrollableInner({
   const isAtMaxSnapPoint =
     nativeSnapPoint === BottomSheetSnapPoint.Full || isNativePopover
   const insets = useSafeAreaInsets()
+  /*
+   * With automatic insets, React Native takes the bottom safe area out of the
+   * content's own padding wherever the ScrollView's frame overlaps it. If the
+   * ScrollView is sized by its content, that shrinks the frame, which clears
+   * the overlap and puts the padding back, and so on forever, freezing the app.
+   * It happens when the content is about as tall as the expanded sheet. A fixed
+   * inset clears the safe area without changing the content's size.
+   */
+  const usesFixedBottomInset = IS_IOS && !isHeightConstrained
   const [keyboardHeight, setKeyboardHeight] = useState(() =>
     IS_ANDROID ? (Keyboard.metrics()?.height ?? 0) : 0,
   )
@@ -434,10 +442,7 @@ export function ScrollableInner({
           a.pt_2xl,
           IS_LIQUID_GLASS ? a.px_2xl : a.px_xl,
           platform({
-            ios:
-              contentInsetAdjustmentBehavior === 'never'
-                ? {paddingBottom: tokens.space._2xl + insets.bottom}
-                : a.pb_2xl,
+            ios: a.pb_2xl,
             android: {
               paddingBottom: keyboardHeight + insets.bottom + tokens.space.xl,
             },
@@ -453,8 +458,12 @@ export function ScrollableInner({
         ])}
         showsVerticalScrollIndicator={IS_ANDROID ? false : undefined}
         contentInsetAdjustmentBehavior={
-          contentInsetAdjustmentBehavior ??
-          (isAtMaxSnapPoint ? 'automatic' : 'never')
+          isAtMaxSnapPoint && !usesFixedBottomInset ? 'automatic' : 'never'
+        }
+        contentInset={
+          usesFixedBottomInset && isAtMaxSnapPoint
+            ? {bottom: insets.bottom}
+            : undefined
         }
         automaticallyAdjustKeyboardInsets={isAtMaxSnapPoint}
         {...props}
