@@ -21,9 +21,10 @@ and the answer matters, raise it in the brief (see below).
 ## Findings
 
 Report only defects introduced by this PR, plus newly added tests and added or
-modified comments that do not provide long-term value as defined below. A
-defect finding must identify a concrete, reachable scenario in which the
-changed code causes one of the following:
+modified comments that do not provide long-term value as defined below, and
+dependency patches with no upstream PR. A defect finding must identify a
+concrete, reachable scenario in which the changed code causes one of the
+following:
 
 - incorrect user-visible behavior or a visual/accessibility regression
 - a crash, data loss, privacy/security issue, or moderation bypass
@@ -92,19 +93,27 @@ Apply these checks only where the diff makes them relevant:
   routing where applicable.
 - `bskyembed`, `bskyweb`, `bskyogcard`, and Go services ship separately from the
   React Native app. Review them using their own runtime and deployment context.
+- Every patch the PR adds or changes in `patches/` must have a `.patch.md`
+  next to it that links an upstream PR with the same fix (for a backport, the
+  upstream PR it comes from) or explains why the fix can't go upstream. For
+  react-native, check the individual patches in `patches/react-native/`, not
+  the generated combined patch. If the `.patch.md` is missing, or has neither
+  an upstream PR link nor that explanation, report it as non-blocking,
+  anchored to the patch.
 
 These are investigation prompts, not reasons to invent findings. Repository
 conventions in `AGENTS.md` inform the review, but a convention violation is only
-reportable when it produces a defect under the standard above.
+reportable when it produces a defect under the standard above. The one exception
+is the `patches/` upstream-PR check, which is always reportable.
 
 ### Severity
 
 - **blocking**: merge should wait because a likely, reachable defect has serious
   or broad impact.
 - **non-blocking**: a genuine, reachable defect with limited impact, an added
-  test that lacks long-term value, or an added/modified comment that does not
-  describe the final code. It should still be fixed, but need not hold the
-  merge.
+  test that lacks long-term value, an added/modified comment that does not
+  describe the final code, or a patch with no upstream PR. It should still be
+  fixed, but need not hold the merge.
 
 ## Reviewer brief
 
@@ -193,6 +202,7 @@ relevant changed lines. Each finding includes:
 3. for a test or comment finding, the specific brittle assertion, duplicated
    coverage, incidental dependency, or stale/non-final-state claim, plus the
    durable behavior or final-state information it should preserve instead
+4. for a patch finding, which patch lacks an upstream PR link or explanation
 
 Keep each finding concise and don't report the same root cause twice. If a
 finding cannot be anchored to a changed line, write it out in full in the
