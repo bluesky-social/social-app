@@ -11,6 +11,10 @@ jest.mock('./VideoEmbedInnerWeb', () =>
 jest.mock('./loadHls', () => ({loadHls: jest.fn()}))
 jest.mock('./bandwidth-estimate', () => ({get: jest.fn(), set: jest.fn()}))
 jest.mock('#/alf', () => ({atoms: {}}))
+const mockAutoplayDisabled = jest.fn(() => false)
+jest.mock('#/state/preferences', () => ({
+  useAutoplayDisabled: () => mockAutoplayDisabled(),
+}))
 jest.mock('#/components/AltBadgeWithDialog', () => ({
   AltBadgeWithDialog: () => null,
 }))
@@ -51,9 +55,11 @@ class Boundary extends Component<
 
 function Player({
   attempt = 0,
+  presentation,
   onPlaybackProgress = () => {},
 }: {
   attempt?: number
+  presentation?: 'gif'
   onPlaybackProgress?: (
     progressSeconds: number,
     durationSeconds: number,
@@ -67,6 +73,7 @@ function Player({
           cid: 'test-cid',
           playlist: 'https://video.example/playlist.m3u8',
           thumbnail: 'https://video.example/thumbnail.jpg',
+          presentation,
         }}
         active={false}
         setActive={() => {}}
@@ -84,6 +91,7 @@ function Player({
 
 afterEach(() => {
   jest.restoreAllMocks()
+  mockAutoplayDisabled.mockReset().mockReturnValue(false)
   jest.mocked(loadHls).mockReset()
 })
 
@@ -144,4 +152,30 @@ it('reports the media element length with playback progress', () => {
     currentTarget: {currentTime: 1.5, duration: 42.25},
   })
   expect(onPlaybackProgress).toHaveBeenCalledWith(1.5, 42.25)
+})
+
+describe('looping', () => {
+  function isLooping(view: ReturnType<typeof render>) {
+    // A DOM host element, which the typings only accept as a component.
+    return view.UNSAFE_getByType('video' as unknown as React.ComponentType)
+      .props.loop
+  }
+
+  beforeEach(() => {
+    jest.mocked(loadHls).mockReturnValueOnce(new Promise(() => {}))
+  })
+
+  it('loops videos when autoplay is enabled', () => {
+    expect(isLooping(render(<Player />))).toBe(true)
+  })
+
+  it('does not loop videos when autoplay is disabled', () => {
+    mockAutoplayDisabled.mockReturnValue(true)
+    expect(isLooping(render(<Player />))).toBe(false)
+  })
+
+  it('still loops GIFs when autoplay is disabled', () => {
+    mockAutoplayDisabled.mockReturnValue(true)
+    expect(isLooping(render(<Player presentation="gif" />))).toBe(true)
+  })
 })
