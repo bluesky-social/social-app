@@ -183,6 +183,7 @@ patchedDependencies:
   '@react-native/gradle-plugin@0.89.1': fb3db310b88896bf4ab3481004cd311d70494e3129df372ecbdbbe972cdb9246
   '@react-native/normalize-colors@0.89.1': 96f809a71728982ad13ec0ad58f74349405a3e7429f7c822f3962017a4c4e160
   '@sentry/expo-upload-sourcemaps@8.39.0': 07cac8cecee0b2275d65553b23efe98f0c3bd5d79043110208b4abda59af175e
+  expo-blur@59.0.1: 1724d6fc392f9774eefb677d7e5a7cf4c4e5b0990cf22f124cb8039da8f6bab7
   expo-location@59.0.4: b508627d52083dce15a6d1c69cef2cb48518e6397ff141485045ac55e1029178
   expo-sharing@59.0.4: 585a385def596391f783e8123de11e42a0d5f64d5ff6f5721dfeee1a496c1271
   expo-updates@59.0.3: 021469e7879209d5939504c15c39a9d94eda4e82cae30457ddc11f5f820a19e8
@@ -438,7 +439,7 @@ importers:
         version: 59.0.2(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))
       expo-blur:
         specifier: ~59.0.1
-        version: 59.0.1(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+        version: 59.0.1(patch_hash=1724d6fc392f9774eefb677d7e5a7cf4c4e5b0990cf22f124cb8039da8f6bab7)(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       expo-build-properties:
         specifier: ~59.0.2
         version: 59.0.2(expo@59.0.7)
@@ -15895,7 +15896,7 @@ snapshots:
     transitivePeerDependencies:
       - react-native
 
-  expo-blur@59.0.1(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
+  expo-blur@59.0.1(patch_hash=1724d6fc392f9774eefb677d7e5a7cf4c4e5b0990cf22f124cb8039da8f6bab7)(expo@59.0.7)(react-native@0.89.1(patch_hash=cbc925fb256e36aa4d2a2d7c68b5dff2d9ad3f67d1b710a81bc7fec402df0cf9)(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.89.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0):
     dependencies:
       expo: 59.0.7(patch_hash=cdae1f8286039d81fbe23ba50ac3076962fa4eeed0e8b880485dc5664f483d02)(c46ef169075922337247101bb06b2022)
       react: 19.3.0
