@@ -33,6 +33,9 @@ Uses SharedPreferences for preferences, and replaces expo-notifications' Firebas
 - `android/src/main/java/expo/modules/backgroundnotificationhandler/NotificationPrefs.kt` - SharedPreferences wrapper
 - `android/src/main/java/expo/modules/backgroundnotificationhandler/BlueskyFirebaseMessagingService.kt` - FCM service, registered in `android/src/main/AndroidManifest.xml`
 - `android/src/main/java/expo/modules/backgroundnotificationhandler/BlueskyFirebaseMessagingDelegate.kt` - Adjusts incoming pushes, then hands them to expo-notifications
+- `android/src/main/java/expo/modules/backgroundnotificationhandler/BlueskyNotificationsService.kt` - expo-notifications broadcast receiver, registered in `android/src/main/AndroidManifest.xml`
+- `android/src/main/java/expo/modules/backgroundnotificationhandler/BlueskyPresentationDelegate.kt` - Builds notifications, handing DMs to `ConversationNotifications`
+- `android/src/main/java/expo/modules/backgroundnotificationhandler/ConversationNotifications.kt` - Shows DMs as conversation notifications, and manages their shortcuts
 - `android/build.gradle` - Build configuration
 
 ### TypeScript/React API
@@ -90,6 +93,9 @@ removeManyFromStringArrayAsync(forKey: string, value: string[]): Promise<void>
 
 // Badge count (iOS only)
 setBadgeCountAsync(count: number): Promise<void>
+
+// Remove DM conversation shortcuts for one account, or all (Android only)
+removeConversationShortcutsAsync(accountDid?: string): Promise<void>
 ```
 
 ### React Context API
@@ -130,6 +136,14 @@ expo-notifications registers its FCM service (`ExpoFirebaseMessagingService`) at
   It also marks them as having an (empty) notification part. expo doesn't pass data-only messages to the JS notification handler while the app is in the foreground, so without this, DMs that arrive while the app is open would never be shown. `useNotificationsHandler` decides whether to show them, the same as on iOS.
 - **Mark-read pushes** (`mark-read-*` reasons): drops them. They have no content and nothing handles them yet.
 - **Everything else**: passes through to expo-notifications unchanged.
+
+expo-notifications then builds and posts the notification from a broadcast receiver, `NotificationsService`, which it also registers at priority -1. `BlueskyNotificationsService` extends it at the default priority and swaps in `BlueskyPresentationDelegate`, which rebuilds `chat-message` and `chat-reaction` notifications as conversation notifications, like the iOS notification service extension does with communication notifications:
+
+- The sender is a `Person` with their avatar (the thumbnail, downloaded with a short timeout, or none), in a `MessagingStyle`. Group chats are marked as groups and titled with the group name.
+- Each conversation gets a long-lived dynamic shortcut with the ID `chat:<recipientDid>:<convoId>`, which the notification points to with its shortcut and locus IDs. The shortcuts are hidden from the launcher on Android 13 and later (on older versions, androidx doesn't publish hidden shortcuts at all), and aren't share targets. They open the conversation with a `bluesky://messages/<convoId>` link, which can't say which account it's for. The app removes an account's shortcuts when it signs out, with `removeConversationShortcutsAsync`.
+- A conversation's new notification takes in the messages of its earlier one, which is then cancelled, so it shows the last few messages. expo posts every push under its own tag, so the earlier one can't just be replaced.
+
+Building on expo's notification keeps its content intent, so tapping it still goes through `useNotificationsHandler`, including switching accounts.
 
 Social notifications (likes, replies, etc.) are FCM *notification* messages, so FCM displays them itself while the app is in the background, without calling this service. Their channel has to be set server-side.
 

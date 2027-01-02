@@ -59,5 +59,10 @@ class ExpoBackgroundNotificationHandlerModule : Module() {
       AsyncFunction("setBadgeCountAsync") { _: Int ->
         // This does nothing on Android
       }
+
+      AsyncFunction("removeConversationShortcutsAsync") { accountDid: String? ->
+        val context = appContext.reactContext ?: return@AsyncFunction
+        ConversationNotifications.removeShortcuts(context, accountDid)
+      }
     }
 }

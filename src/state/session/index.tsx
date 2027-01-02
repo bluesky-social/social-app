@@ -13,6 +13,7 @@ import {type Client} from '@atproto/lex'
 import {type SessionData} from '@atproto/lex-password-session'
 
 import {isBlueskyModerationService} from '#/lib/constants'
+import {removeConversationShortcuts} from '#/lib/notifications/conversationShortcuts'
 import * as persisted from '#/state/persisted'
 import {useCloseAllActiveElements} from '#/state/util'
 import {useGlobalDialogsControlContext} from '#/components/dialogs/Context'
@@ -386,6 +387,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
           did: prevState.currentBundleState.did,
         })
         void clearPersistedQueryStorage(prevState.currentBundleState.did)
+        removeConversationShortcuts(prevState.currentBundleState.did)
       }
       // reset onboarding flow on logout
       onboardingDispatch({type: 'skip'})
@@ -419,6 +421,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       for (const account of prevState.accounts) {
         void clearPersistedQueryStorage(account.did)
       }
+      removeConversationShortcuts()
       // reset onboarding flow on logout
       onboardingDispatch({type: 'skip'})
     },
@@ -575,6 +578,7 @@ export function Provider({children}: React.PropsWithChildren<{}>) {
       })
       clearAgeAssuranceServerDataForDid({did: account.did})
       void clearPersistedQueryStorage(account.did)
+      removeConversationShortcuts(account.did)
     },
     [store, cancelPendingTask],
   )

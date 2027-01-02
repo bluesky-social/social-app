@@ -11,5 +11,19 @@
         <action android:name="com.google.firebase.MESSAGING_EVENT" />
       </intent-filter>
     </service>
+
+    <!--
+      Takes over from expo-notifications' NotificationsService, which is
+      registered at priority -1. Only for expo's own events - expo's receiver
+      still handles the boot actions. See BlueskyNotificationsService.kt.
+    -->
+    <receiver
+      android:name="expo.modules.backgroundnotificationhandler.BlueskyNotificationsService"
+      android:enabled="true"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="expo.modules.notifications.NOTIFICATION_EVENT" />
+      </intent-filter>
+    </receiver>
   </application>
 </manifest>

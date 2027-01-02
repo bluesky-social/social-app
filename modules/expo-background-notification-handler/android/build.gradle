@@ -21,6 +21,7 @@ dependencies {
    * package.json. Keep it there, or this dependency won't resolve.
    */
   implementation project(':expo-notifications')
+  implementation 'androidx.core:core:1.17.0'
   // Keep in step with expo-notifications' own firebase-messaging version
   implementation 'com.google.firebase:firebase-messaging:25.0.1'
 }

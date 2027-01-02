@@ -32,6 +32,11 @@ export type ExpoBackgroundNotificationHandlerModule = {
     value: string[],
   ) => Promise<void>
   setBadgeCountAsync: (count: number) => Promise<void>
+  /**
+   * Android only. Removes the conversation shortcuts that DM notifications
+   * publish, for one account or, with no DID, for every account.
+   */
+  removeConversationShortcutsAsync: (accountDid?: string) => Promise<void>
 }
 
 // TODO there are more preferences in the native code, however they have not been added here yet.
