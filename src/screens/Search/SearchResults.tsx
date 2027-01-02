@@ -1,19 +1,23 @@
 import {memo, useCallback, useMemo, useState} from 'react'
 import {ActivityIndicator, View} from 'react-native'
+import {plural} from '@lingui/core/macro'
 import {Trans, useLingui} from '@lingui/react/macro'
 
 import {urls} from '#/lib/constants'
 import {usePostViewTracking} from '#/lib/hooks/usePostViewTracking'
 import {useCallOnce} from '#/lib/once'
+import {makeTopicLink} from '#/lib/routes/links'
 import {
   cleanError,
   isNetworkError,
   shouldRetryError,
 } from '#/lib/strings/errors'
 import {augmentSearchQuery} from '#/lib/strings/helpers'
+import {topicKey} from '#/lib/strings/topics'
 import {useActorSearch} from '#/state/queries/actor-search'
 import {usePopularFeedsSearch} from '#/state/queries/feed'
 import {useSearchPostsV2Query} from '#/state/queries/search-posts-v2'
+import {useSearchTopicsQuery} from '#/state/queries/search-topics'
 import {useStarterPackSearch} from '#/state/queries/starter-pack-search'
 import {useSession} from '#/state/session'
 import {useLoggedOutViewControls} from '#/state/shell/logged-out'
@@ -23,49 +27,45 @@ import {TabBar} from '#/view/com/pager/TabBar'
 import {Post} from '#/view/com/post/Post'
 import {ProfileCardWithFollowBtn} from '#/view/com/profile/ProfileCard'
 import {List} from '#/view/com/util/List'
+import {formatCount} from '#/view/com/util/numeric/format'
 import {StarterPackCard} from '#/screens/Search/components/StarterPackCard'
-import {
-  hasPostOnlyFilters,
-  type SearchFilters,
-} from '#/screens/Search/searchParams'
+import {rememberSearch} from '#/screens/Search/searchHistory'
+import {type SearchFilters} from '#/screens/Search/searchParams'
 import {atoms as a, useTheme, web} from '#/alf'
 import * as FeedCard from '#/components/FeedCard'
+import {ChevronRight_Stroke2_Corner0_Rounded as ChevronRight} from '#/components/icons/Chevron'
+import {Trending3_Stroke2_Corner1_Rounded as TrendingIcon} from '#/components/icons/Trending'
 import * as Layout from '#/components/Layout'
-import {InlineLinkText} from '#/components/Link'
+import {InlineLinkText, Link} from '#/components/Link'
 import {ListFooter} from '#/components/Lists'
 import {SearchError} from '#/components/SearchError'
 import {Text} from '#/components/Typography'
 import {type Metrics, useAnalytics} from '#/analytics'
-import {type app} from '#/lexicons'
+import {app} from '#/lexicons'
 import type * as bsky from '#/types/bsky'
+
+export type SearchResultTab = Metrics['search:results:loaded']['tab']
 
 let SearchResults = ({
   query,
   filters,
   hasFilters,
-  fromMe,
+  hasPostFilters,
+  showTopics,
   activeTab,
-  onPageSelected,
+  onTabSelected,
   headerHeight,
 }: {
   query: string
   filters: SearchFilters
   hasFilters: boolean
-  fromMe: boolean
-  activeTab: number
-  onPageSelected: (page: number) => void
+  hasPostFilters: boolean
+  showTopics: boolean
+  activeTab: SearchResultTab
+  onTabSelected: (tab: SearchResultTab) => void
   headerHeight: number
 }): React.ReactNode => {
   const {t: l} = useLingui()
-  /*
-   * People/Feeds visibility keys off post-only filters: a `lang` filter applies
-   * to people and feeds too, so it must not hide those tabs (which would also
-   * regress the non-v2 legacy language dropdown). Other filters are post-only.
-   */
-  const hasPostFilters = hasPostOnlyFilters(filters) || fromMe
-  const activePage = hasPostFilters && activeTab > 1 ? 0 : activeTab
-  const tabShape = hasPostFilters ? 'filtered' : 'plain'
-
   const sections = useMemo(() => {
     if (!query && !hasFilters) return []
     /*
@@ -73,8 +73,11 @@ let SearchResults = ({
      * those filters don't apply to actors or feeds.
      */
     const noFilters = !hasPostFilters
-    return [
+    const tabs: (
+      false | {id: SearchResultTab; title: string; component: React.ReactNode}
+    )[] = [
       {
+        id: 'top',
         title: l`Top`,
         component: (
           <SearchScreenPostResults
@@ -82,11 +85,12 @@ let SearchResults = ({
             query={query}
             filters={filters}
             sort="top"
-            active={activePage === 0}
+            active={activeTab === 'top'}
           />
         ),
       },
       {
+        id: 'latest',
         title: l`Latest`,
         component: (
           <SearchScreenPostResults
@@ -94,52 +98,75 @@ let SearchResults = ({
             query={query}
             filters={filters}
             sort="latest"
-            active={activePage === 1}
+            active={activeTab === 'latest'}
           />
         ),
       },
       noFilters && {
+        id: 'people',
         title: l`People`,
         component: (
-          <SearchScreenUserResults query={query} active={activePage === 2} />
+          <SearchScreenUserResults
+            query={query}
+            active={activeTab === 'people'}
+          />
+        ),
+      },
+      showTopics && {
+        id: 'topics',
+        title: l`Topics`,
+        component: (
+          <SearchScreenTopicResults
+            query={query}
+            active={activeTab === 'topics'}
+          />
         ),
       },
       noFilters && {
+        id: 'feeds',
         title: l`Feeds`,
         component: (
-          <SearchScreenFeedsResults query={query} active={activePage === 3} />
+          <SearchScreenFeedsResults
+            query={query}
+            active={activeTab === 'feeds'}
+          />
         ),
       },
       noFilters && {
+        id: 'starterPacks',
         title: l`Starter Packs`,
         component: (
           <SearchScreenStarterPackResults
             query={query}
-            active={activePage === 4}
+            active={activeTab === 'starterPacks'}
           />
         ),
       },
-    ].filter(Boolean) as {
-      title: string
-      component: React.ReactNode
-    }[]
-  }, [l, query, filters, hasFilters, hasPostFilters, activePage])
+    ]
+    return tabs.filter(section => section !== false)
+  }, [l, query, filters, hasFilters, hasPostFilters, showTopics, activeTab])
 
   // There may be fewer tabs after changing the search options.
-  const selectedPage = activePage > sections.length - 1 ? 0 : activePage
+  const selectedPage = Math.max(
+    0,
+    sections.findIndex(section => section.id === activeTab),
+  )
 
   return (
     <Pager
-      key={tabShape}
-      onPageSelected={onPageSelected}
+      key={sections.map(section => section.id).join(',')}
+      onPageSelected={page => {
+        const section = sections[page]
+        if (section) onTabSelected(section.id)
+      }}
       renderTabBar={props => (
         <Layout.Center style={[a.z_10, web([a.sticky, {top: headerHeight}])]}>
           <TabBar items={sections.map(section => section.title)} {...props} />
         </Layout.Center>
       )}
       initialPage={selectedPage}>
-      {sections.map((section, i) => (
-        <View key={i}>{section.component}</View>
+      {sections.map(section => (
+        <View key={section.id}>{section.component}</View>
       ))}
     </Pager>
   )
@@ -622,6 +649,151 @@ function SearchScreenProfileButton({
     })
   }
   return <ProfileCardWithFollowBtn profile={profile} onPress={handlePress} />
+}
+
+type TopicResult = app.bsky.feed.searchTopics.TopicView
+
+function SearchScreenTopicResults({
+  query,
+  active,
+}: {
+  query: string
+  active: boolean
+}) {
+  const ax = useAnalytics()
+  const {t: l} = useLingui()
+  const q = query.trim()
+  const isValidQuery = app.bsky.feed.post.topic.matches({value: q})
+  const {
+    data: topics,
+    isSuccess,
+    error,
+  } = useSearchTopicsQuery(q, active && isValidQuery, {limit: 100})
+  const trackResults = useCallOnce()
+  if (active && isSuccess) {
+    trackResults(() => {
+      ax.metric('search:results:loaded', {
+        tab: 'topics',
+        initialCount: topics.length,
+      })
+    })
+  }
+
+  if (error) {
+    return (
+      <EmptyState
+        messageText={l`We’re sorry, but your search could not be completed.`}
+        error={cleanError(error)}
+      />
+    )
+  }
+  if (!isValidQuery || (topics && topics.length === 0)) {
+    return <EmptyState messageText={l`No topics found for “${q}”.`} />
+  }
+  if (!topics) return <Loader />
+
+  return (
+    <List
+      data={topics}
+      renderItem={({item, index}) => (
+        <SearchScreenTopicRow topic={item} position={index} />
+      )}
+      keyExtractor={(item: TopicResult) => topicKey(item.value)}
+      desktopFixedHeight
+    />
+  )
+}
+
+function SearchScreenTopicRow({
+  topic: {value, postCount, postCountWindow},
+  position,
+  trending = false,
+}: {
+  topic: TopicResult
+  position: number
+  trending?: boolean
+}) {
+  const ax = useAnalytics()
+  const t = useTheme()
+  const {t: l, i18n} = useLingui()
+  const {currentAccount} = useSession()
+  const count = formatCount(i18n, postCountWindow || postCount)
+  const posts = postCountWindow
+    ? plural(postCountWindow, {
+        one: '# recent post',
+        other: `${count} recent posts`,
+      })
+    : plural(postCount, {one: '# post', other: `${count} posts`})
+  const to = makeTopicLink(value)
+  const label = trending
+    ? l`View trending topic ${value}, ${posts}`
+    : l`View topic ${value}, ${posts}`
+
+  return (
+    <Link
+      to={to}
+      label={label}
+      onPress={() => {
+        ax.metric('search:result:press', {
+          tab: 'topics',
+          resultType: 'topic',
+          position,
+          uri: `https://bsky.app${to}`,
+        })
+        rememberSearch(currentAccount?.did ?? 'pwi', {type: 'topic', value})
+      }}>
+      {({hovered, focused, pressed}) => (
+        <View
+          style={[
+            a.w_full,
+            a.flex_row,
+            a.align_center,
+            a.gap_md,
+            a.px_lg,
+            a.py_md,
+            a.border_b,
+            t.atoms.border_contrast_low,
+            (hovered || focused || pressed) && t.atoms.bg_contrast_25,
+          ]}>
+          <View style={[a.flex_1, a.gap_2xs]}>
+            <Text numberOfLines={1} style={[a.text_md, a.font_semi_bold]}>
+              {value}
+            </Text>
+            <View style={[a.flex_row, a.align_center, a.gap_2xs]}>
+              {trending && (
+                <TrendingIcon
+                  aria-hidden
+                  size="xs"
+                  fill={t.palette.primary_500}
+                  style={a.flex_shrink_0}
+                />
+              )}
+              <Text
+                style={[
+                  a.flex_shrink,
+                  a.text_sm,
+                  t.atoms.text_contrast_medium,
+                ]}>
+                {trending ? (
+                  <Trans>
+                    <Text style={{color: t.palette.primary_500}}>Trending</Text>{' '}
+                    · {posts}
+                  </Trans>
+                ) : (
+                  posts
+                )}
+              </Text>
+            </View>
+          </View>
+          <ChevronRight
+            aria-hidden
+            size="sm"
+            fill={t.atoms.text_contrast_low.color}
+          />
+        </View>
+      )}
+    </Link>
+  )
 }
 
 let SearchScreenFeedsResults = ({
