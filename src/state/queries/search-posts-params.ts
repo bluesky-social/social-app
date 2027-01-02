@@ -261,10 +261,10 @@ export function buildSearchPostsV2Filters(
   // TODO At the moment, the language selector is single-select. -dsb
   if (language) params.languages = [language]
 
-  const since = parseTimestamp(apiFilters.since ?? embedded.since)
+  const since = parseSearchTimestamp(apiFilters.since ?? embedded.since)
   if (since) params.since = since
 
-  const until = parseTimestamp(apiFilters.until ?? embedded.until)
+  const until = parseSearchTimestamp(apiFilters.until ?? embedded.until)
   if (until) params.until = until
 
   /*
@@ -291,10 +291,12 @@ export function buildSearchPostsV2Filters(
 }
 
 /**
- * Only the date is used; the
- * time is appended here since the lexicon expects a datetime value.
+ * Normalizes a search date or timestamp to UTC with second precision. A
+ * date-only value is interpreted as midnight UTC.
  */
-const parseTimestamp = (value: string | undefined): string | undefined => {
+export function parseSearchTimestamp(
+  value: string | undefined,
+): string | undefined {
   if (!value) return undefined
   const date = new Date(value)
   if (isNaN(date.getTime())) return undefined

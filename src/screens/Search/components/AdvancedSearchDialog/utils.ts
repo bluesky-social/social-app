@@ -1,6 +1,7 @@
 import {
   extractFromMe,
   extractSearchPostsParams,
+  parseSearchTimestamp,
   tokenizeQuery,
 } from '#/state/queries/search-posts-params'
 import {type SearchFilters} from '#/screens/Search/searchParams'
@@ -77,10 +78,10 @@ const FIELD_MARKERS: Partial<Record<FilterField, string>> = {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 
-function isValidDate(value: string): boolean {
-  if (!DATE_RE.test(value)) return false
-  const d = new Date(value + 'T00:00:00')
-  return !isNaN(d.getTime())
+function parseDateFilter(value: string | undefined): string {
+  const timestamp = parseSearchTimestamp(value)
+  if (!value || !timestamp) return ''
+  return DATE_RE.test(value) ? value : timestamp
 }
 
 /**
@@ -291,8 +292,8 @@ export function parseAdvancedSearch(
     replies,
     media,
     following,
-    since: since && isValidDate(since) ? since : '',
-    until: until && isValidDate(until) ? until : '',
+    since: parseDateFilter(since),
+    until: parseDateFilter(until),
     filters: filterRows,
   }
 }

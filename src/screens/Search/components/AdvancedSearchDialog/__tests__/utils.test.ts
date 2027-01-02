@@ -83,6 +83,28 @@ describe(`AdvancedSearchDialog serialize/parse`, () => {
     expect(state.until).toBe('2024-02-01')
   })
 
+  it(`preserves timestamp bounds when reapplying without a date edit`, () => {
+    const state = parseAdvancedSearch('cats since:2024-01-01T12:00:00Z', {
+      until: '2024-01-09T23:00:00-05:00',
+    })
+    const out = serializeAdvancedSearch({
+      ...emptySerializeState,
+      query: state.query,
+      dateSince: state.since,
+      dateSinceActive: !!state.since,
+      dateUntil: state.until,
+      dateUntilActive: !!state.until,
+    })
+
+    expect(out).toEqual({
+      q: 'cats',
+      filters: {
+        since: '2024-01-01T12:00:00Z',
+        until: '2024-01-10T04:00:00Z',
+      },
+    })
+  })
+
   it(`lifts from:me typed into the query box into the "me" following filter`, () => {
     const state = parseAdvancedSearch('cats from:me', {})
     expect(state.query).toBe('cats')
