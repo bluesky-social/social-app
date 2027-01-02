@@ -511,6 +511,32 @@ export function MessagesList({
     [layoutHeight, newMessagesPill, isAtBottom, isAtTop],
   )
 
+  /*
+   * On web, the keyboard shrinks the list (see useKeyboardResizesViewport) but
+   * leaves its scroll offset alone, which would hide the newest messages. Pin
+   * to the bottom when the list gets shorter. A ResizeObserver rather than
+   * onLayout, because it fires before paint.
+   */
+  const listContainerRef = useRef<React.ComponentRef<typeof View>>(null)
+  useEffect(() => {
+    if (!IS_WEB) return
+    const node = listContainerRef.current as unknown
+    if (!(node instanceof HTMLElement)) return
+    let prevHeight = node.clientHeight
+    const observer = new ResizeObserver(() => {
+      const height = node.clientHeight
+      if (height < prevHeight && isAtBottom.get()) {
+        flatListRef.current?.scrollToOffset({
+          offset: SATURATING_SCROLL_OFFSET,
+          animated: false,
+        })
+      }
+      prevHeight = height
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [flatListRef, isAtBottom])
+
   // -- Keyboard animation handling
 
   const {bottom: bottomInset} = useSafeAreaInsets()
@@ -801,7 +827,9 @@ export function MessagesList({
             // textInputNativeID={textInputId}
             style={[a.flex_1]}>
             {/* Custom scroll provider so that we can use the `onScroll` event in our custom List implementation */}
-            <Animated.View style={[a.flex_1, animatedListStyle]}>
+            <Animated.View
+              ref={listContainerRef}
+              style={[a.flex_1, animatedListStyle]}>
               <ScrollProvider onScroll={onScroll}>
                 <List
                   ref={flatListRef}

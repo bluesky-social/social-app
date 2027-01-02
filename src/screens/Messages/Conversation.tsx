@@ -16,6 +16,7 @@ import {
 } from '@react-navigation/native'
 import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 
+import {useKeyboardResizesViewport} from '#/lib/hooks/useKeyboardResizesViewport'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
 import {useViewportZoomLock} from '#/lib/hooks/useViewportZoomLock'
 import {getMessagesNavigationAction} from '#/lib/routes/navigation'
@@ -108,6 +109,7 @@ function Inner({convoId}: {convoId: string}) {
   const {data: convoData} = useConvoQuery({convoId})
 
   useViewportZoomLock({enabled: isFocused})
+  useKeyboardResizesViewport({enabled: isFocused})
 
   const convo = convoData
     ? parseConvoView(convoData, currentAccount?.did)

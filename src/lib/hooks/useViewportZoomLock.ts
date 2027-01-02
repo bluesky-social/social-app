@@ -1,9 +1,7 @@
 import {useEffect} from 'react'
 
+import {overrideViewportMeta} from '#/lib/viewportMeta'
 import {IS_WEB_MOBILE_IOS} from '#/env'
-
-const ZOOM_LOCKED_VIEWPORT =
-  'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover'
 
 /**
  * iOS Safari zooms in when a text input with `font-size < 16px` gains focus.
@@ -19,20 +17,18 @@ export function useViewportZoomLock({enabled} = {enabled: true}) {
     if (!IS_WEB_MOBILE_IOS) return
     if (!enabled) return
 
-    const meta = document.querySelector('meta[name="viewport"]')
-    if (!(meta instanceof HTMLMetaElement)) return
-
-    const originalContent = meta.content
+    let release: (() => void) | undefined
 
     const onFocus = (e: FocusEvent) => {
-      if (isTextInput(e.target)) {
-        meta.content = ZOOM_LOCKED_VIEWPORT
+      if (isTextInput(e.target) && !release) {
+        release = overrideViewportMeta({'maximum-scale': '1'})
       }
     }
 
     const onBlur = (e: FocusEvent) => {
       if (isTextInput(e.target)) {
-        meta.content = originalContent
+        release?.()
+        release = undefined
       }
     }
 
@@ -42,7 +38,7 @@ export function useViewportZoomLock({enabled} = {enabled: true}) {
     return () => {
       document.removeEventListener('focus', onFocus, true)
       document.removeEventListener('blur', onBlur, true)
-      meta.content = originalContent
+      release?.()
     }
   }, [enabled])
 }
