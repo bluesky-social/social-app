@@ -44,6 +44,30 @@ pnpm build-web          # Build web version
 pnpm prebuild           # Generate native projects
 ```
 
+## Building and Running in the iOS Simulator
+
+- In a fresh worktree, run `pnpm install` before building.
+- Use `pnpm prebuild -p ios` to generate only the iOS project. The default
+  `pnpm prebuild` also generates Android, which requires the gitignored
+  `google-services.json`; if you need Android, copy
+  `google-services.json.example` as described in `docs/build.md`.
+- Before installing pods, set a UTF-8 locale to avoid Ruby encoding errors:
+  `export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`, then run `cd ios && pod install`.
+- Build and install with `pnpm ios --port 8082`. In non-interactive shells,
+  Expo may fail in its `osascript` Simulator-focus step after installation.
+  Start Metro separately on that port with `pnpm start --port 8082`, then open
+  the installed dev build on a booted simulator with:
+  `xcrun simctl openurl <udid> "exp+bluesky://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082"`
+  Find the simulator UDID with `xcrun simctl list devices booted`. Use a
+  different port if 8082 is occupied.
+- Native dependency changes can invalidate existing builds in Xcode's DerivedData.
+  Rebuild when unsure whether a build matches the current native fingerprint. CI
+  checks native changes in the `fingerprint-native` job in
+  `.github/workflows/pull-request-commit.yml`.
+- Capture a simulator screenshot with
+  `xcrun simctl io <udid> screenshot <path>`. `simctl` cannot tap or type, so
+  signed-in screens may require a person to log in.
+
 ## Project Structure
 
 ```
