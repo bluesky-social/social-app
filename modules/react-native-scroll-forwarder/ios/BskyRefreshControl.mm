@@ -284,7 +284,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   [self holdOpen];
 
   UIScrollView *scrollView = _svcv.scrollView;
-  if (!scrollView || scrollView.isTracking || scrollView.isDecelerating) return;
+  if (!scrollView || scrollView.isDragging || scrollView.isDecelerating) return;
 
   // Leave the scroll position alone if the top of the list isn't on screen
   if ([self pullDistance] >= 0) {
@@ -372,6 +372,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 {
   [self stopClosing];
   [self setHeldInset:0];
+  [_spinner stopAnimating];
   [self updateSpinner];
 }
 
