@@ -35,8 +35,8 @@ export function Content({
    * context, which leaves hidden tabs in the old colors after a theme change.
    * React only updates all of a hidden Activity if the `<Activity>` element is
    * new in the render where the context changes. `useTheme` re-renders this
-   * component when the theme changes, as nothing else does. The compiler
-   * doesn't cache these elements today, but opting out makes sure of it.
+   * component when the theme changes, and opting out of the compiler makes sure
+   * that creates new elements.
    *
    * See LazyDrawerContent in view/shell/index.tsx for the details, and remove
    * this along with it.

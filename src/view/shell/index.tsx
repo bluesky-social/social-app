@@ -262,14 +262,15 @@ function LazyDrawerContent() {
    * out on the Activity, which makes it that parent. Opting out creates a new
    * element every render, so there's no bailout and every consumer is marked.
    *
-   * This relies on this component re-rendering when the context changes. That
-   * holds for the theme, as DrawerLayout reads it, but not for every context.
+   * That only helps if this component re-renders when the context changes, so
+   * `useTheme` subscribes it to the theme. Other contexts can still go stale.
    *
    * Remove once React includes the fix, in both react-dom and the renderer
    * bundled with react-native (which has its own copy).
    * https://github.com/facebook/react/pull/38547
    */
   'use no memo'
+  useTheme()
 
   const isDrawerOpen = useIsDrawerOpen()
   const progress = useDrawerProgress()
