@@ -1,25 +1,35 @@
 import {Linking} from 'react-native'
 import {useCameraPermissions as useExpoCameraPermissions} from 'expo-camera'
+import {useLingui} from '@lingui/react/macro'
 
 import {usePermissions as useMediaLibraryPermissions} from '#/lib/media/media-library'
-import {Alert} from '#/view/com/util/Alert'
+import * as Alert from '#/components/Alert'
 import {IS_WEB} from '#/env'
 
-const openPermissionAlert = (perm: string) => {
-  Alert.alert(
-    'Permission needed',
-    `Bluesky does not have permission to access your ${perm}.`,
-    [
-      {
-        text: 'Cancel',
-        style: 'cancel',
+function usePermissionAlert() {
+  const {t: l} = useLingui()
+
+  return (permission: 'camera' | 'photo library' | 'video library') => {
+    const message = {
+      camera: l`Bluesky does not have permission to access your camera.`,
+      'photo library': l`Bluesky does not have permission to access your photo library.`,
+      'video library': l`Bluesky does not have permission to access your video library.`,
+    }[permission]
+
+    Alert.show({
+      title: l`Permission needed`,
+      message,
+      cancel: {label: l`Cancel`},
+      confirm: {
+        label: l`Open Settings`,
+        onPress: () => void Linking.openSettings(),
       },
-      {text: 'Open Settings', onPress: () => Linking.openSettings()},
-    ],
-  )
+    })
+  }
 }
 
 export function usePhotoLibraryPermission() {
+  const openPermissionAlert = usePermissionAlert()
   const [res, requestPermission] = useMediaLibraryPermissions({
     granularPermissions: ['photo'],
   })
@@ -49,6 +59,7 @@ export function usePhotoLibraryPermission() {
 }
 
 export function useVideoLibraryPermission() {
+  const openPermissionAlert = usePermissionAlert()
   const [res, requestPermission] = useMediaLibraryPermissions({
     granularPermissions: ['video'],
   })
@@ -78,6 +89,7 @@ export function useVideoLibraryPermission() {
 }
 
 export function useCameraPermission() {
+  const openPermissionAlert = usePermissionAlert()
   const [res, requestPermission] = useExpoCameraPermissions()
 
   const requestCameraAccessIfNeeded = async () => {

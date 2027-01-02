@@ -1,5 +1,5 @@
 import {useContext} from 'react'
-import {Alert, View} from 'react-native'
+import {View} from 'react-native'
 import {useSafeAreaInsets} from 'react-native-safe-area-context'
 import * as Contacts from 'expo-contacts/legacy'
 import {type Un$Typed} from '@atproto/lex'
@@ -23,6 +23,7 @@ import {
   type OnboardingState,
 } from '#/screens/Onboarding/state'
 import {atoms as a, ios, tokens, useGutters} from '#/alf'
+import * as Alert from '#/components/Alert'
 import {Button, ButtonIcon, ButtonText} from '#/components/Button'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
@@ -311,16 +312,11 @@ class PermissionDeniedError extends Error {
 }
 
 function showPermissionDeniedAlert() {
-  Alert.alert(
-    t`You've denied access to your contacts`,
-    t`You'll need to go to the System Settings for Bluesky and give permission if you want to use this feature.`,
-    [
-      {
-        text: t`OK`,
-        style: 'default',
-      },
-    ],
-  )
+  Alert.show({
+    title: t`You've denied access to your contacts`,
+    message: t`You'll need to go to the System Settings for Bluesky and give permission if you want to use this feature.`,
+    confirm: {label: t`OK`},
+  })
 }
 
 /**

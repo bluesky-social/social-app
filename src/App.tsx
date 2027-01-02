@@ -60,6 +60,7 @@ import {TestCtrls} from '#/view/com/testing/TestCtrls'
 import {Shell} from '#/view/shell'
 import {atoms as a, ThemeProvider as Alf} from '#/alf'
 import {useColorModeTheme} from '#/alf/util/useColorModeTheme'
+import {AlertOutlet} from '#/components/Alert'
 import {Provider as ContextMenuProvider} from '#/components/ContextMenu'
 import {useLandingEntry} from '#/components/hooks/useLandingEntry'
 import {Provider as IntentDialogProvider} from '#/components/intents/IntentDialogs'
@@ -205,6 +206,7 @@ function InnerApp() {
                   </AnalyticsFeaturesContext>
                 </Fragment>
                 <ToastOutlet />
+                <AlertOutlet />
               </GestureHandlerRootView>
             </VideoVolumeProvider>
           </Splash>
