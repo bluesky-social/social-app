@@ -1,6 +1,8 @@
 import {useEffect} from 'react'
 import * as SplashScreen from 'expo-splash-screen'
 
+SplashScreen.setOptions({duration: 100})
+
 type Props = {
   isReady: boolean
 }
