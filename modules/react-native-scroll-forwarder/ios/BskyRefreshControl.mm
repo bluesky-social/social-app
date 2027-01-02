@@ -266,7 +266,7 @@ static const CFTimeInterval kCloseDuration = 0.25;
     return;
   }
   // Closing while the gap is being dragged or is bouncing would fight UIKit for the content offset
-  if (scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating) return;
+  if (_isForwardedPanActive || scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating) return;
 
   _closeElapsed += link.targetTimestamp - link.timestamp;
   CGFloat t = MIN(_closeElapsed / kCloseDuration, 1);
@@ -274,6 +274,15 @@ static const CFTimeInterval kCloseDuration = 0.25;
   [self setHeldInset:heldInset contentOffsetY:MAX(scrollView.contentOffset.y, [self restingOffset] - heldInset)];
 
   if (t >= 1) {
+    [self didClose];
+  }
+}
+
+- (void)setIsForwardedPanActive:(BOOL)isForwardedPanActive
+{
+  _isForwardedPanActive = isForwardedPanActive;
+  // Whoever is forwarding the pan settles the content on release, so there's nothing left to animate
+  if (!isForwardedPanActive && _closeLink) {
     [self didClose];
   }
 }

@@ -30,6 +30,7 @@ static const CGFloat kMinimumVelocity = 5.0;
   RCTScrollViewComponentView * _svcv;
   // The focused tab, and so the scroll view, can change before the refresh finishes
   __weak BskyRefreshControl * _activeRefreshControl;
+  __weak BskyRefreshControl * _draggedRefreshControl;
   // Set instead of _activeRefreshControl when the list doesn't have one
   __weak UIScrollView * _heldScrollView;
   CGPoint _initialOffset;
@@ -77,6 +78,7 @@ static const CGFloat kMinimumVelocity = 5.0;
 
 - (void)dealloc
 {
+  [self endForwardedPan];
   [self stopAnimation];
   [self removeCancelGestureRecognizers];
   _svcv = nil;
@@ -89,6 +91,7 @@ static const CGFloat kMinimumVelocity = 5.0;
 - (void)prepareForRecycle
 {
   [super prepareForRecycle];
+  [self endForwardedPan];
   [self stopAnimation];
   [self removeCancelGestureRecognizers];
   _svcv = nil;
@@ -195,6 +198,12 @@ static const CGFloat kMinimumVelocity = 5.0;
     [self findScrollViewWithTag:props.scrollViewTag];
   }
 
+  // Checked first because ending the pan can drop the gap that the pull is measured from
+  BOOL shouldRefresh = gesture.state == UIGestureRecognizerStateEnded && [self canRefresh];
+  if (gesture.state == UIGestureRecognizerStateEnded || gesture.state == UIGestureRecognizerStateCancelled) {
+    [self endForwardedPan];
+  }
+
   if (!_svcv) return;
   
   UIScrollView *sv = _svcv.scrollView;
@@ -204,6 +213,8 @@ static const CGFloat kMinimumVelocity = 5.0;
   if (gesture.state == UIGestureRecognizerStateBegan) {
     _didImpact = false;
     [self cancelReactTouches];
+    _draggedRefreshControl = [self refreshControl];
+    _draggedRefreshControl.isForwardedPanActive = YES;
 
     if (sv.contentOffset.y < [self topOffset]) {
       CGPoint newOffset = CGPointMake(sv.contentOffset.x, [self topOffset]);
@@ -228,10 +239,14 @@ static const CGFloat kMinimumVelocity = 5.0;
     }
   }
   
+  if (gesture.state == UIGestureRecognizerStateCancelled && sv.contentOffset.y < [self topOffset]) {
+    [self scrollToOffset:CGPointMake(sv.contentOffset.x, [self topOffset]) animated:true];
+  }
+
   if (gesture.state == UIGestureRecognizerStateEnded) {
     CGPoint velocity = [gesture velocityInView:self];
 
-    if ([self canRefresh]) {
+    if (shouldRefresh) {
       [self refresh];
       return;
     }
@@ -248,6 +263,12 @@ static const CGFloat kMinimumVelocity = 5.0;
     
     [self startDecayWithInitialTranslation:translation.y velocity:velocity.y];
   }
+}
+
+- (void)endForwardedPan
+{
+  _draggedRefreshControl.isForwardedPanActive = NO;
+  _draggedRefreshControl = nil;
 }
 
 /*

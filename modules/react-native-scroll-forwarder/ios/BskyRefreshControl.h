@@ -19,6 +19,7 @@ extern const CGFloat BskyRefreshControlPullDistance;
 + (nullable BskyRefreshControl *)refreshControlInView:(UIView *)containerView;
 
 // For pulls that don't come from the scroll view's own pan gesture. These don't emit onRefresh.
+@property (nonatomic, assign) BOOL isForwardedPanActive;
 - (void)beginRefreshing;
 - (void)endRefreshing;
 - (void)playThresholdHaptic;
