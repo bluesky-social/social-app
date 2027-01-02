@@ -205,14 +205,16 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   if (!scrollView) return;
 
   CGFloat pull = [self pullDistance];
-  if (pull <= 0 && !_refreshing) {
+  // Not exactly 0, because closing leaves a rounding error behind
+  BOOL closed = pull < 0.5;
+  if (closed && !_refreshing) {
     if (![self isBeingDragged]) {
       [self resetSpinner];
     } else if (!_canTrigger) {
       _hiddenUntilNextDrag = YES;
     }
   }
-  BOOL hidden = pull <= 0 || _hiddenUntilNextDrag;
+  BOOL hidden = closed || _hiddenUntilNextDrag;
   if (_spinner.hidden != hidden) {
     _spinner.hidden = hidden;
   }
