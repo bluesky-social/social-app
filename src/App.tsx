@@ -93,7 +93,9 @@ void identifyDevice(getDeviceId(), setupDeviceId)
 
 void SplashScreen.preventAutoHideAsync()
 if (IS_IOS) {
-  void SystemUI.setBackgroundColorAsync('black')
+  SystemUI.setBackgroundColorAsync('black').catch(error =>
+    logger.debug('Could not set root background color', {safeMessage: error}),
+  )
 }
 if (IS_ANDROID) {
   void ScreenOrientation.unlockAsync().catch(error =>

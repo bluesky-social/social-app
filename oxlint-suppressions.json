@@ -74,11 +74,6 @@
       "count": 1
     }
   },
-  "src/alf/util/systemUI.ts": {
-    "typescript/no-floating-promises": {
-      "count": 2
-    }
-  },
   "src/analytics/metrics/client.test.ts": {
     "typescript/require-await": {
       "count": 5
