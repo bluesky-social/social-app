@@ -5,6 +5,7 @@ import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
 
 import {useHaptics} from '#/lib/haptics'
+import {cachedFormat} from '#/locale/cachedFormat'
 import {useRequireAuth} from '#/state/session'
 import {atoms as a, useTheme} from '#/alf'
 import {Button, ButtonText} from '#/components/Button'
@@ -47,7 +48,7 @@ function RepostButtonDialog({
   embeddingDisabled,
 }: RepostButtonProps): React.ReactNode {
   const t = useTheme()
-  const {_} = useLingui()
+  const {_, i18n} = useLingui()
   const requireAuth = useRequireAuth()
   const dialogControl = Dialog.useDialogControl()
   const formatPostStatCount = useFormatPostStatCount()
@@ -72,29 +73,32 @@ function RepostButtonDialog({
         big={big}
         onPress={onPress}
         onLongPress={onLongPress}
-        label={
-          isReposted
-            ? _(
-                msg({
-                  message: `Undo repost (${plural(repostCount || 0, {
-                    one: '# repost',
-                    other: '# reposts',
-                  })})`,
-                  comment:
-                    'Accessibility label for the repost button when the post has been reposted, verb followed by number of reposts and noun',
-                }),
-              )
-            : _(
-                msg({
-                  message: `Repost (${plural(repostCount || 0, {
-                    one: '# repost',
-                    other: '# reposts',
-                  })})`,
-                  comment:
-                    'Accessibility label for the repost button when the post has not been reposted, verb form followed by number of reposts and noun form',
-                }),
-              )
-        }>
+        label={cachedFormat(
+          i18n,
+          `repostLabel:${isReposted}:${repostCount || 0}`,
+          () =>
+            isReposted
+              ? _(
+                  msg({
+                    message: `Undo repost (${plural(repostCount || 0, {
+                      one: '# repost',
+                      other: '# reposts',
+                    })})`,
+                    comment:
+                      'Accessibility label for the repost button when the post has been reposted, verb followed by number of reposts and noun',
+                  }),
+                )
+              : _(
+                  msg({
+                    message: `Repost (${plural(repostCount || 0, {
+                      one: '# repost',
+                      other: '# reposts',
+                    })})`,
+                    comment:
+                      'Accessibility label for the repost button when the post has not been reposted, verb form followed by number of reposts and noun form',
+                  }),
+                ),
+        )}>
         <PostControlButtonIcon icon={RepostIcon} />
         {typeof repostCount !== 'undefined' && repostCount > 0 && (
           <PostControlButtonText testID="repostCount">

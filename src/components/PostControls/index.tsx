@@ -7,6 +7,7 @@ import {useLingui} from '@lingui/react/macro'
 import {CountWheel} from '#/lib/custom-animations/CountWheel'
 import {AnimatedLikeIcon} from '#/lib/custom-animations/LikeIcon'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
+import {cachedFormat} from '#/locale/cachedFormat'
 import {type Shadow} from '#/state/cache/types'
 import {
   usePostLikeMutationQueue,
@@ -68,7 +69,7 @@ let PostControls = ({
 }): React.ReactNode => {
   const ax = useAnalytics()
   const t = useTheme()
-  const {t: l} = useLingui()
+  const {t: l, i18n} = useLingui()
   const {openComposer} = useOpenComposer()
   const feedItem = useFeedItemFeedback()
   const {feedDescriptor} = feedItem
@@ -213,14 +214,19 @@ let PostControls = ({
                     })
                 : undefined
             }
-            label={l({
-              message: `Reply (${plural(post.replyCount || 0, {
-                one: '# reply',
-                other: '# replies',
-              })})`,
-              comment:
-                'Accessibility label for the reply button, verb form followed by number of replies and noun form',
-            })}
+            label={cachedFormat(
+              i18n,
+              `replyLabel:${post.replyCount || 0}`,
+              () =>
+                l({
+                  message: `Reply (${plural(post.replyCount || 0, {
+                    one: '# reply',
+                    other: '# replies',
+                  })})`,
+                  comment:
+                    'Accessibility label for the reply button, verb form followed by number of replies and noun form',
+                }),
+            )}
             big={big}>
             <PostControlButtonIcon icon={Bubble} />
             {typeof post.replyCount !== 'undefined' && post.replyCount > 0 && (
@@ -247,25 +253,28 @@ let PostControls = ({
             active={Boolean(post.viewer?.like)}
             activeColor={t.palette.pink}
             onPress={() => requireAuth(() => onPressToggleLike())}
-            label={
-              post.viewer?.like
-                ? l({
-                    message: `Unlike (${plural(post.likeCount || 0, {
-                      one: '# like',
-                      other: '# likes',
-                    })})`,
-                    comment:
-                      'Accessibility label for the like button when the post has been liked, verb followed by number of likes and noun',
-                  })
-                : l({
-                    message: `Like (${plural(post.likeCount || 0, {
-                      one: '# like',
-                      other: '# likes',
-                    })})`,
-                    comment:
-                      'Accessibility label for the like button when the post has not been liked, verb form followed by number of likes and noun form',
-                  })
-            }>
+            label={cachedFormat(
+              i18n,
+              `likeLabel:${Boolean(post.viewer?.like)}:${post.likeCount || 0}`,
+              () =>
+                post.viewer?.like
+                  ? l({
+                      message: `Unlike (${plural(post.likeCount || 0, {
+                        one: '# like',
+                        other: '# likes',
+                      })})`,
+                      comment:
+                        'Accessibility label for the like button when the post has been liked, verb followed by number of likes and noun',
+                    })
+                  : l({
+                      message: `Like (${plural(post.likeCount || 0, {
+                        one: '# like',
+                        other: '# likes',
+                      })})`,
+                      comment:
+                        'Accessibility label for the like button when the post has not been liked, verb form followed by number of likes and noun form',
+                    }),
+            )}>
             <AnimatedLikeIcon
               isLiked={Boolean(post.viewer?.like)}
               big={big}
