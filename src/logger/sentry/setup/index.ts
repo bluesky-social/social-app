@@ -8,6 +8,11 @@ init({
   enabled: !env.IS_DEV && !!env.SENTRY_DSN,
   enableAutoSessionTracking: false,
   enableTombstone: true,
+  /*
+   * Forwards iOS's CPU exception, hang and disk write diagnostics, which
+   * otherwise only reach Xcode Organizer from users who share analytics.
+   */
+  enableMetricKit: true,
   dsn: env.SENTRY_DSN,
   sendDefaultPii: true,
   debug: false, // If `true`, Sentry will try to print out useful debugging information if something goes wrong with sending the event. Set it to `false` in production
