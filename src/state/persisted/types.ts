@@ -12,6 +12,14 @@ export type PersistedApi = {
    * it is identical to {@link get} (single-instance, no other writer).
    */
   readLatest<K extends keyof Schema>(key: K): Schema[K]
+  /**
+   * On web, apply any write another tab made that this tab has not handled
+   * yet, running its {@link onUpdate} listeners synchronously instead of when
+   * the queued broadcast lands. Call it before writing data derived from this
+   * tab's view of storage, so a frozen or busy tab does not write stale data
+   * over a newer write. A no-op on native.
+   */
+  syncFromStorage(): void
   write<K extends keyof Schema>(key: K, value: Schema[K]): Promise<void>
   onUpdate<K extends keyof Schema>(
     key: K,
