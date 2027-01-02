@@ -23,6 +23,15 @@ static const NSUInteger kSpokeCount = 8;
 // Any earlier and the content would still be covering the spokes as they appear. Keep in sync with PullSpokes.tsx.
 static const CGFloat kFirstSpokePull = 22.0;
 
+// The same haptic as UIRefreshControl, which is slightly stronger for faster pulls
+void BskyPlayRefreshHaptic(CGFloat velocity)
+{
+  CGFloat pointsPerMs = MAX(0.1, MIN(fabs(velocity) / 1000, 3.1));
+  UIImpactFeedbackGenerator *generator =
+      [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+  [generator impactOccurredWithIntensity:0.85 + 0.15 * pointsPerMs / 3.1];
+}
+
 @interface BskyRefreshControl () <RCTBskyRefreshControlViewProtocol, UIScrollViewDelegate>
 @end
 
@@ -31,7 +40,6 @@ static const CGFloat kFirstSpokePull = 22.0;
   UIView *_indicator;
   NSArray<UIView *> *_spokes;
   UIActivityIndicatorView *_spinner;
-  UIImpactFeedbackGenerator *_haptic;
 
   BOOL _armed;
   BOOL _refreshing;
@@ -279,8 +287,16 @@ static const CGFloat kFirstSpokePull = 22.0;
   if (!scrollView || scrollView.isTracking || scrollView.isDecelerating) return;
 
   // Leave the scroll position alone if the top of the list isn't on screen
+  if ([self pullDistance] >= 0) {
+    [self scrollToHeldOffset];
+  }
+}
+
+- (void)scrollToHeldOffset
+{
+  UIScrollView *scrollView = _svcv.scrollView;
   CGFloat heldOffset = [self restingOffset] - _heldInset;
-  if ([self pullDistance] >= 0 && scrollView.contentOffset.y != heldOffset) {
+  if (scrollView.contentOffset.y != heldOffset) {
     [scrollView setContentOffset:CGPointMake(scrollView.contentOffset.x, heldOffset) animated:YES];
   }
 }
@@ -359,13 +375,10 @@ static const CGFloat kFirstSpokePull = 22.0;
   [self updateSpinner];
 }
 
-- (void)playThresholdHaptic
+- (void)playThresholdHapticWithVelocity:(CGFloat)velocity
 {
   if (static_cast<const BskyRefreshControlProps &>(*_props).disableHaptics) return;
-  if (!_haptic) {
-    _haptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
-  }
-  [_haptic impactOccurred];
+  BskyPlayRefreshHaptic(velocity);
 }
 
 // MARK: - UIScrollViewDelegate
@@ -381,13 +394,21 @@ static const CGFloat kFirstSpokePull = 22.0;
   if (scrollView.isDragging && !_refreshing && _heldInset == 0) {
     if (!_armed && pull >= BskyRefreshControlPullDistance) {
       _armed = YES;
-      [self playThresholdHaptic];
+      [self playThresholdHapticWithVelocity:[scrollView.panGestureRecognizer velocityInView:scrollView].y];
     } else if (_armed && pull < BskyRefreshControlPullDistance - kDisarmSlop) {
       _armed = NO;
     }
   }
 
   [self updateSpinner];
+}
+
+// A refresh that starts while the list is scrolling to the top can only open the gap once it gets there
+- (void)scrollViewDidEndScrollingAnimation:(UIScrollView *)scrollView
+{
+  if (_refreshing && fabs([self pullDistance]) < 1) {
+    [self scrollToHeldOffset];
+  }
 }
 
 - (void)scrollViewWillEndDragging:(UIScrollView *)scrollView

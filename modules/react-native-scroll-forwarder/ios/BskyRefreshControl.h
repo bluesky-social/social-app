@@ -8,6 +8,9 @@ NS_ASSUME_NONNULL_BEGIN
 // equal means the content barely moves on release.
 extern const CGFloat BskyRefreshControlPullDistance;
 
+// Velocity is in points per second
+extern void BskyPlayRefreshHaptic(CGFloat velocity);
+
 /*
  * Pull-to-refresh with a much shorter trigger than UIRefreshControl, whose threshold isn't configurable.
  *
@@ -22,7 +25,7 @@ extern const CGFloat BskyRefreshControlPullDistance;
 @property (nonatomic, assign) BOOL isForwardedPanActive;
 - (void)beginRefreshing;
 - (void)endRefreshing;
-- (void)playThresholdHaptic;
+- (void)playThresholdHapticWithVelocity:(CGFloat)velocity;
 
 @end
 

@@ -230,10 +230,11 @@ static const CGFloat kMinimumVelocity = 5.0;
     
     if ([self canRefresh] && !_didImpact) {
       BskyRefreshControl *refreshControl = [self refreshControl];
+      CGFloat velocity = [gesture velocityInView:self].y;
       if (refreshControl) {
-        [refreshControl playThresholdHaptic];
+        [refreshControl playThresholdHapticWithVelocity:velocity];
       } else {
-        [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium] impactOccurred];
+        BskyPlayRefreshHaptic(velocity);
       }
       _didImpact = true;
     }
