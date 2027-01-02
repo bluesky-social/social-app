@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {ActivityIndicator, Pressable, View} from 'react-native'
+import {Pressable, View} from 'react-native'
 import Animated, {
   type AnimatedRef,
   Extrapolation,
@@ -15,6 +15,7 @@ import {scheduleOnRN} from 'react-native-worklets'
 import {BlurView} from 'expo-blur'
 import {useIsFetching} from '@tanstack/react-query'
 
+import {useIsRefreshIndicatorShown} from '#/lib/hooks/useRefreshIndicator'
 import {RQKEY_ROOT as STARTERPACK_RQKEY_ROOT} from '#/state/queries/actor-starter-packs'
 import {RQKEY_ROOT as FEED_RQKEY_ROOT} from '#/state/queries/post-feed'
 import {RQKEY_ROOT as FEEDGEN_RQKEY_ROOT} from '#/state/queries/profile-feedgens'
@@ -23,6 +24,7 @@ import {usePagerHeaderContext} from '#/view/com/pager/PagerHeaderContext'
 import {atoms as a} from '#/alf'
 import {IS_IOS} from '#/env'
 import {PROFILE_BANNER_HEIGHT} from './layout'
+import {PullSpinner} from './PullSpinner'
 
 const AnimatedBlurView = Animated.createAnimatedComponent(BlurView)
 
@@ -120,7 +122,7 @@ function GrowableBannerInner({
     return {
       intensity: interpolate(
         scrollY.get(),
-        [-300, -65, -15],
+        [-300, -50, -15],
         [50, 40, 0],
         Extrapolation.CLAMP,
       ),
@@ -140,16 +142,7 @@ function GrowableBannerInner({
     }
     return {
       display: 'flex',
-      opacity: interpolate(
-        scrollYValue,
-        [-60, -15],
-        [1, 0],
-        Extrapolation.CLAMP,
-      ),
-      transform: [
-        {translateY: interpolate(scrollYValue, [-150, 0], [-75, 0])},
-        {rotate: '90deg'},
-      ],
+      transform: [{translateY: interpolate(scrollYValue, [-150, 0], [-75, 0])}],
     }
   })
 
@@ -198,13 +191,7 @@ function GrowableBannerInner({
           a.align_center,
         ]}>
         <Animated.View style={[animatedSpinnerStyle]}>
-          <ActivityIndicator
-            key={animateSpinner ? 'spin' : 'stop'}
-            size="large"
-            color="white"
-            animating={animateSpinner}
-            hidesWhenStopped={false}
-          />
+          <PullSpinner scrollY={scrollY} isSpinning={animateSpinner} />
         </Animated.View>
       </View>
       <Animated.View style={[animatedBackButtonStyle]}>
@@ -221,6 +208,8 @@ function useIsProfileFetching() {
     useIsFetching({queryKey: [FEEDGEN_RQKEY_ROOT]}),
     useIsFetching({queryKey: [LIST_RQKEY_ROOT]}),
     useIsFetching({queryKey: [STARTERPACK_RQKEY_ROOT]}),
+    // Holds the list open for longer than it may take to fetch
+    useIsRefreshIndicatorShown(),
   ].some(isFetching => isFetching)
 }
 

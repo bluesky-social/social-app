@@ -2,6 +2,7 @@ import {
   type JSX,
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -14,6 +15,7 @@ import {useQueryClient} from '@tanstack/react-query'
 
 import {DISCOVER_FEED_URI, VIDEO_FEED_URIS} from '#/lib/constants'
 import {useOpenComposer} from '#/lib/hooks/useOpenComposer'
+import {useRefreshIndicator} from '#/lib/hooks/useRefreshIndicator'
 import {getRootNavigation, getTabState, TabState} from '#/lib/routes/helpers'
 import {type CommonNavigatorParams} from '#/lib/routes/types'
 import {listenSoftReset} from '#/state/events'
@@ -111,51 +113,43 @@ function FeedPageInner({
     }
   }, [isPageFocused, hasNew, setHomeBadge])
 
-  const scrollToTop = useCallback(() => {
+  const {isRefreshing, showRefresh} = useRefreshIndicator()
+  const loadLatest = (reason: 'soft-reset' | 'load-latest') => {
     scrollElRef.current?.scrollToOffset({
       animated: IS_NATIVE,
       offset: -headerOffset,
     })
-  }, [headerOffset])
+    showRefresh(truncateAndInvalidate(queryClient, FEED_RQKEY(feed)), {
+      isScrolledDown,
+    })
+    setHasNew(false)
+    ax.metric('feed:refresh', {
+      feedType: feed.split('|')[0],
+      feedUrl: feed,
+      reason,
+    })
+  }
 
-  const onSoftReset = useCallback(() => {
+  const onSoftReset = useEffectEvent(() => {
     const isScreenFocused =
       getTabState(getRootNavigation(navigation).getState(), 'Home') ===
       TabState.InsideAtRoot
     if (isScreenFocused && isPageFocused) {
-      scrollToTop()
-      truncateAndInvalidate(queryClient, FEED_RQKEY(feed))
-      setHasNew(false)
-      ax.metric('feed:refresh', {
-        feedType: feed.split('|')[0],
-        feedUrl: feed,
-        reason: 'soft-reset',
-      })
+      loadLatest('soft-reset')
     }
-  }, [ax, navigation, isPageFocused, scrollToTop, queryClient, feed])
+  })
 
   // fires when page within screen is activated/deactivated
   useEffect(() => {
     if (!isPageFocused) {
       return
     }
-    return listenSoftReset(onSoftReset)
-  }, [onSoftReset, isPageFocused])
+    return listenSoftReset(() => onSoftReset())
+  }, [isPageFocused])
 
   const onPressCompose = useCallback(() => {
     openComposer({logContext: 'Fab'})
   }, [openComposer])
-
-  const onPressLoadLatest = useCallback(() => {
-    scrollToTop()
-    truncateAndInvalidate(queryClient, FEED_RQKEY(feed))
-    setHasNew(false)
-    ax.metric('feed:refresh', {
-      feedType: feed.split('|')[0],
-      feedUrl: feed,
-      reason: 'load-latest',
-    })
-  }, [ax, scrollToTop, feed, queryClient])
 
   const shouldPrefetch = IS_NATIVE && isPageAdjacent
   const isDiscoverFeed = feedInfo.uri === DISCOVER_FEED_URI
@@ -180,6 +174,7 @@ function FeedPageInner({
             headerOffset={headerOffset}
             savedFeedConfig={savedFeedConfig}
             isVideoFeed={isVideoFeed}
+            refreshing={isRefreshing}
           />
         </FeedFeedbackProvider>
       </MainScrollProvider>
@@ -192,7 +187,7 @@ function FeedPageInner({
         !isFollowingV2Eligible(ax) &&
         !(isFollowingV2HomeDotEnabled(ax) && !gtMobile) && (
           <LoadLatestBtn
-            onPress={onPressLoadLatest}
+            onPress={() => loadLatest('load-latest')}
             label={_(msg`Load new posts`)}
             showIndicator={hasNew}
           />

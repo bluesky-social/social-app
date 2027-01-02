@@ -1,4 +1,5 @@
 #import "ScrollForwarderView.h"
+#import "BskyRefreshControl.h"
 
 #import <React/RCTEnhancedScrollView.h>
 #import <React/RCTScrollViewComponentView.h>
@@ -12,8 +13,6 @@
 
 using namespace facebook::react;
 
-// How far down a pull needs to be to trigger a refresh
-static const CGFloat kPullThreshold = 130.0;
 static const CGFloat kDampingFactor = 0.55;
 // The top speed that free scrolling can have
 static const CGFloat kMaxVelocity = 5000.0;
@@ -29,6 +28,11 @@ static const CGFloat kMinimumVelocity = 5.0;
 @implementation ScrollForwarderView {
   NSArray<UIGestureRecognizer *> * _cancelGestureRecognizers;
   RCTScrollViewComponentView * _svcv;
+  // The focused tab, and so the scroll view, can change before the refresh finishes
+  __weak BskyRefreshControl * _activeRefreshControl;
+  __weak BskyRefreshControl * _draggedRefreshControl;
+  // Set instead of _activeRefreshControl when the list doesn't have one
+  __weak UIScrollView * _heldScrollView;
   CGPoint _initialOffset;
   
   CADisplayLink * _displayLink;
@@ -36,6 +40,7 @@ static const CGFloat kMinimumVelocity = 5.0;
   CGFloat _accumulatedTranslation;
   
   bool _didImpact;
+  BOOL _isPanning;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -74,6 +79,7 @@ static const CGFloat kMinimumVelocity = 5.0;
 
 - (void)dealloc
 {
+  [self endForwardedPan];
   [self stopAnimation];
   [self removeCancelGestureRecognizers];
   _svcv = nil;
@@ -86,6 +92,7 @@ static const CGFloat kMinimumVelocity = 5.0;
 - (void)prepareForRecycle
 {
   [super prepareForRecycle];
+  [self endForwardedPan];
   [self stopAnimation];
   [self removeCancelGestureRecognizers];
   _svcv = nil;
@@ -192,6 +199,13 @@ static const CGFloat kMinimumVelocity = 5.0;
     [self findScrollViewWithTag:props.scrollViewTag];
   }
 
+  // Checked first because ending the pan can open or close the gap that the pull is measured from
+  BOOL isPulled = _svcv && _svcv.scrollView.contentOffset.y < [self topOffset];
+  if (gesture.state == UIGestureRecognizerStateEnded || gesture.state == UIGestureRecognizerStateCancelled) {
+    [self endForwardedPan];
+    isPulled = isPulled || (_svcv && _svcv.scrollView.contentOffset.y < [self topOffset]);
+  }
+
   if (!_svcv) return;
   
   UIScrollView *sv = _svcv.scrollView;
@@ -201,9 +215,12 @@ static const CGFloat kMinimumVelocity = 5.0;
   if (gesture.state == UIGestureRecognizerStateBegan) {
     _didImpact = false;
     [self cancelReactTouches];
+    _isPanning = YES;
+    _draggedRefreshControl = [self refreshControl];
+    _draggedRefreshControl.isForwardedPanActive = YES;
 
-    if (sv.contentOffset.y < 0) {
-      CGPoint newOffset = CGPointMake(sv.contentOffset.x, 0);
+    if (sv.contentOffset.y < [self topOffset]) {
+      CGPoint newOffset = CGPointMake(sv.contentOffset.x, [self topOffset]);
       sv.contentOffset = newOffset;
     }
     
@@ -214,33 +231,54 @@ static const CGFloat kMinimumVelocity = 5.0;
     CGPoint newOffset = CGPointMake(sv.contentOffset.x, [self dampenOffset:(-translation.y + _initialOffset.y)]);
     sv.contentOffset = newOffset;
     
-    if (sv.contentOffset.y <= -kPullThreshold && !_didImpact) {
-      UIImpactFeedbackGenerator *generator = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
-      [generator impactOccurred];
+    if ([self canRefresh] && !_didImpact) {
+      BskyRefreshControl *refreshControl = [self refreshControl];
+      CGFloat velocity = [gesture velocityInView:self].y;
+      if (refreshControl) {
+        [refreshControl playThresholdHapticWithVelocity:velocity];
+      } else {
+        BskyPlayRefreshHaptic(velocity);
+      }
       _didImpact = true;
+      [self refresh];
     }
   }
   
+  if (gesture.state == UIGestureRecognizerStateCancelled && isPulled) {
+    [self settlePull];
+  }
+
   if (gesture.state == UIGestureRecognizerStateEnded) {
     CGPoint velocity = [gesture velocityInView:self];
 
-    if (sv.contentOffset.y <= -kPullThreshold) {
-      [self refresh];
+    if (isPulled) {
+      [self settlePull];
       return;
     }
     
-    if (sv.contentOffset.y < 0) {
-      CGPoint newOffset = CGPointMake(sv.contentOffset.x, 0);
-      [self scrollToOffset:newOffset animated:true];
-      return;
-    }
-    
-    if (abs(velocity.y) < 250 && sv.contentOffset.y >= 0) {
+    if (abs(velocity.y) < 250) {
       return;
     }
     
     [self startDecayWithInitialTranslation:translation.y velocity:velocity.y];
   }
+}
+
+- (void)settlePull
+{
+  UIScrollView *sv = _svcv.scrollView;
+  CGFloat offsetY = [self topOffset];
+  if (_heldScrollView == sv) {
+    offsetY -= BskyRefreshControlPullDistance;
+  }
+  [self scrollToOffset:CGPointMake(sv.contentOffset.x, offsetY) animated:true];
+}
+
+- (void)endForwardedPan
+{
+  _isPanning = NO;
+  _draggedRefreshControl.isForwardedPanActive = NO;
+  _draggedRefreshControl = nil;
 }
 
 /*
@@ -262,10 +300,23 @@ static const CGFloat kMinimumVelocity = 5.0;
   }
 }
 
+// Includes the space that's held open during a refresh, so that scrolling from the header doesn't collapse it
+- (CGFloat)topOffset
+{
+  return -_svcv.scrollView.contentInset.top;
+}
+
+- (BOOL)canRefresh
+{
+  if (static_cast<const ScrollForwarderViewProps &>(*_props).refreshing) return NO;
+  return [self topOffset] - _svcv.scrollView.contentOffset.y >= BskyRefreshControlPullDistance;
+}
+
 - (CGFloat)dampenOffset:(CGFloat)offset
 {
-  if (offset < 0) {
-    return offset - (offset * kDampingFactor);
+  CGFloat overscroll = offset - [self topOffset];
+  if (overscroll < 0) {
+    return offset - (overscroll * kDampingFactor);
   }
   return offset;
 }
@@ -314,7 +365,8 @@ static const CGFloat kMinimumVelocity = 5.0;
   _accumulatedTranslation += delta;
   
   CGFloat rawY = _accumulatedTranslation + _initialOffset.y;
-  CGFloat nextY = rawY > 0 ? rawY : 0;
+  CGFloat topOffset = [self topOffset];
+  CGFloat nextY = MAX(rawY, topOffset);
   
   CGPoint newOffset = CGPointMake(
     _svcv.scrollView.contentOffset.x,
@@ -322,7 +374,7 @@ static const CGFloat kMinimumVelocity = 5.0;
   );
   _svcv.scrollView.contentOffset = newOffset;
   
-  if (fabs(_currentVelocity) < kMinimumVelocity || nextY <= 0) {
+  if (fabs(_currentVelocity) < kMinimumVelocity || nextY <= topOffset) {
     [link invalidate];
     _displayLink = nil;
     [self disableCancelGestureRecognizers];
@@ -364,49 +416,39 @@ static const CGFloat kMinimumVelocity = 5.0;
   return nil;
 }
 
-- (UIRefreshControl *)refreshContorl
+- (BskyRefreshControl *)refreshControl
 {
-  if (!_svcv) return nil;
-  return _svcv.scrollView.refreshControl;
+  return _svcv ? [BskyRefreshControl refreshControlInView:_svcv.containerView] : nil;
 }
 
 - (void)refresh
 {
-  __weak ScrollForwarderView *weakSelf = self;
-  
-  [_svcv.scrollView.refreshControl beginRefreshing];
-  
-  [UIView animateWithDuration:0.3
-    delay:0
-    options:UIViewAnimationOptionBeginFromCurrentState
-    animations:^(void) {
-      if (!weakSelf) return;
-    
-      __strong ScrollForwarderView *self = weakSelf;
-    
-      // Whenever we call this method, the scrollview will always be at a position of
-      // -130 or less. Scrolling back to -80 simulates the default behavior of RCTRefreshControl
-      [self->_svcv.scrollView setContentOffset:CGPointMake(0, -65)];
-    }
-    completion:^(__unused BOOL finished) {
-      __strong ScrollForwarderView *self = weakSelf;
+  _activeRefreshControl = [self refreshControl];
+  if (_activeRefreshControl) {
+    [_activeRefreshControl beginRefreshing];
+  } else {
+    // Not every tab's list can be refreshed by itself
+    _heldScrollView = _svcv.scrollView;
+  }
 
-      if (self->_eventEmitter != nullptr) {
-        std::dynamic_pointer_cast<const facebook::react::ScrollForwarderViewEventEmitter>(self->_eventEmitter)
-        ->onRefresh(facebook::react::ScrollForwarderViewEventEmitter::OnRefresh{});
-      }
-    }
-  ];
+  if (_eventEmitter) {
+    static_cast<const ScrollForwarderViewEventEmitter &>(*_eventEmitter).onRefresh({});
+  }
 }
 
 - (void)endRefreshing
 {
-  UIRefreshControl *rc = [self refreshContorl];
-  
-  CGPoint newOffset = CGPointMake(_svcv.scrollView.contentOffset.x, 0.0);
-  [self scrollToOffset:newOffset animated:true];
-  
-  [rc endRefreshing];
+  if (_activeRefreshControl) {
+    [_activeRefreshControl endRefreshing];
+    _activeRefreshControl = nil;
+  } else if (_heldScrollView) {
+    UIScrollView *scrollView = _heldScrollView;
+    _heldScrollView = nil;
+    CGFloat topOffset = -scrollView.contentInset.top;
+    if (!_isPanning && scrollView.contentOffset.y < topOffset) {
+      [scrollView setContentOffset:CGPointMake(scrollView.contentOffset.x, topOffset) animated:YES];
+    }
+  }
 }
 
 Class<RCTComponentViewProtocol> ScrollForwarderViewCls(void)

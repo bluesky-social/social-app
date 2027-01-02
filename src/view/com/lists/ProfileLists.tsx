@@ -3,6 +3,7 @@ import {
   useEffect,
   useImperativeHandle,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import {
@@ -17,6 +18,7 @@ import {useLingui} from '@lingui/react'
 import {useNavigation} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
 
+import {useRefreshIndicator} from '#/lib/hooks/useRefreshIndicator'
 import {cleanError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
 import {usePreferencesQuery} from '#/state/queries/preferences'
@@ -67,6 +69,8 @@ export function ProfileLists({
   const {_} = useLingui()
   const t = useTheme()
   const [isPTRing, setIsPTRing] = useState(false)
+  const {isRefreshing, showRefresh} = useRefreshIndicator()
+  const isScrolledDownRef = useRef(false)
   const {height} = useWindowDimensions()
   const opts = useMemo(() => ({enabled}), [enabled])
   const {
@@ -109,13 +113,15 @@ export function ProfileLists({
 
   const queryClient = useQueryClient()
 
-  const onScrollToTop = useCallback(() => {
+  const onScrollToTop = () => {
     scrollElRef.current?.scrollToOffset({
       animated: IS_NATIVE,
       offset: -headerOffset,
     })
-    queryClient.invalidateQueries({queryKey: RQKEY(did)})
-  }, [scrollElRef, queryClient, headerOffset, did])
+    showRefresh(queryClient.invalidateQueries({queryKey: RQKEY(did)}), {
+      isScrolledDown: isScrolledDownRef.current,
+    })
+  }
 
   useImperativeHandle(ref, () => ({
     scrollToTop: onScrollToTop,
@@ -252,8 +258,11 @@ export function ProfileLists({
         keyExtractor={keyExtractor}
         renderItem={renderItem}
         ListFooterComponent={ProfileListsFooter}
-        refreshing={isPTRing}
+        refreshing={isPTRing || isRefreshing}
         onRefresh={onRefresh}
+        onScrolledDownChange={isScrolledDown => {
+          isScrolledDownRef.current = isScrolledDown
+        }}
         headerOffset={headerOffset}
         progressViewOffset={ios(0)}
         removeClippedSubviews={true}

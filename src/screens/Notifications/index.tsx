@@ -285,7 +285,8 @@ function NotificationsScreenInner() {
   const [hasNoNotifications, setHasNoNotifications] = useState(false)
   /**
    * Pages loading what's new after the tab button or a pill was pressed, so
-   * the header can show it for the page in view, as v1 did.
+   * the header can show it for the page in view. Web only, as the list has no
+   * refresh control there.
    */
   const [loadingLatestPages, setLoadingLatestPages] = useState<
     ReadonlySet<number>
