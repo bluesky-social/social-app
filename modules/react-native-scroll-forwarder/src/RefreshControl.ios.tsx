@@ -10,12 +10,15 @@ export function RefreshControl({
   tintColor,
   disableHaptics,
   testID,
+  accessibilityLabel,
 }: RefreshControlProps) {
   const [refreshEventCount, setRefreshEventCount] = useState(0)
 
   return (
+    // oxlint-disable-next-line react-native-a11y/has-accessibility-hint -- only ever announced
     <NativeRefreshControl
       testID={testID}
+      accessibilityLabel={accessibilityLabel}
       refreshing={refreshing}
       refreshEventCount={refreshEventCount}
       onRefresh={() => {

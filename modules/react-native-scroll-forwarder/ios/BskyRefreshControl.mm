@@ -336,6 +336,23 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   BskyPlayRefreshHaptic(velocity);
 }
 
+// MARK: - Accessibility
+
+- (BOOL)accessibilityScroll:(UIAccessibilityScrollDirection)direction
+{
+  if (direction != UIAccessibilityScrollDirectionUp || !_svcv || _refreshing || [self pullDistance] <= -1) return NO;
+
+  [self holdOpen];
+  [self scrollToHeldOffset];
+  if (self.accessibilityLabel.length > 0) {
+    UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, self.accessibilityLabel);
+  }
+  if (_eventEmitter) {
+    static_cast<const BskyRefreshControlEventEmitter &>(*_eventEmitter).onRefresh({});
+  }
+  return YES;
+}
+
 // MARK: - UIScrollViewDelegate
 
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView
@@ -402,6 +419,20 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
       static_cast<const BskyRefreshControlEventEmitter &>(*_eventEmitter).onRefresh({});
     }
   }
+}
+
+@end
+
+/*
+ * VoiceOver's scroll gesture refreshes when the list is already at the top, but it does that by looking for a
+ * UIRefreshControl. It asks this view first, so the refresh control gets a chance to handle it here.
+ */
+@implementation RCTScrollViewComponentView (BskyRefreshControl)
+
+- (BOOL)accessibilityScroll:(UIAccessibilityScrollDirection)direction
+{
+  if ([[BskyRefreshControl refreshControlInView:self.containerView] accessibilityScroll:direction]) return YES;
+  return [super accessibilityScroll:direction];
 }
 
 @end
