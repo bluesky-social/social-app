@@ -1,4 +1,5 @@
 #import "ScrollForwarderView.h"
+#import "BskyRefreshControl.h"
 
 #import <React/RCTEnhancedScrollView.h>
 #import <React/RCTScrollViewComponentView.h>
@@ -12,8 +13,6 @@
 
 using namespace facebook::react;
 
-// How far down a pull needs to be to trigger a refresh
-static const CGFloat kPullThreshold = 130.0;
 static const CGFloat kDampingFactor = 0.55;
 // The top speed that free scrolling can have
 static const CGFloat kMaxVelocity = 5000.0;
@@ -29,6 +28,8 @@ static const CGFloat kMinimumVelocity = 5.0;
 @implementation ScrollForwarderView {
   NSArray<UIGestureRecognizer *> * _cancelGestureRecognizers;
   RCTScrollViewComponentView * _svcv;
+  // The focused tab, and so the scroll view, can change before the refresh finishes
+  __weak BskyRefreshControl * _activeRefreshControl;
   CGPoint _initialOffset;
   
   CADisplayLink * _displayLink;
@@ -214,9 +215,13 @@ static const CGFloat kMinimumVelocity = 5.0;
     CGPoint newOffset = CGPointMake(sv.contentOffset.x, [self dampenOffset:(-translation.y + _initialOffset.y)]);
     sv.contentOffset = newOffset;
     
-    if (sv.contentOffset.y <= -kPullThreshold && !_didImpact) {
-      UIImpactFeedbackGenerator *generator = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
-      [generator impactOccurred];
+    if (sv.contentOffset.y <= -BskyRefreshControlPullDistance && !_didImpact) {
+      BskyRefreshControl *refreshControl = [self refreshControl];
+      if (refreshControl) {
+        [refreshControl playThresholdHaptic];
+      } else {
+        [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium] impactOccurred];
+      }
       _didImpact = true;
     }
   }
@@ -224,7 +229,7 @@ static const CGFloat kMinimumVelocity = 5.0;
   if (gesture.state == UIGestureRecognizerStateEnded) {
     CGPoint velocity = [gesture velocityInView:self];
 
-    if (sv.contentOffset.y <= -kPullThreshold) {
+    if (sv.contentOffset.y <= -BskyRefreshControlPullDistance) {
       [self refresh];
       return;
     }
@@ -364,49 +369,34 @@ static const CGFloat kMinimumVelocity = 5.0;
   return nil;
 }
 
-- (UIRefreshControl *)refreshContorl
+- (BskyRefreshControl *)refreshControl
 {
-  if (!_svcv) return nil;
-  return _svcv.scrollView.refreshControl;
+  return _svcv ? [BskyRefreshControl refreshControlInView:_svcv.containerView] : nil;
 }
 
 - (void)refresh
 {
-  __weak ScrollForwarderView *weakSelf = self;
-  
-  [_svcv.scrollView.refreshControl beginRefreshing];
-  
-  [UIView animateWithDuration:0.3
-    delay:0
-    options:UIViewAnimationOptionBeginFromCurrentState
-    animations:^(void) {
-      if (!weakSelf) return;
-    
-      __strong ScrollForwarderView *self = weakSelf;
-    
-      // Whenever we call this method, the scrollview will always be at a position of
-      // -130 or less. Scrolling back to -80 simulates the default behavior of RCTRefreshControl
-      [self->_svcv.scrollView setContentOffset:CGPointMake(0, -65)];
-    }
-    completion:^(__unused BOOL finished) {
-      __strong ScrollForwarderView *self = weakSelf;
+  _activeRefreshControl = [self refreshControl];
+  if (_activeRefreshControl) {
+    [_activeRefreshControl beginRefreshing];
+  } else {
+    // Not every tab's list can be refreshed by itself
+    [_svcv.scrollView setContentOffset:CGPointMake(0, -BskyRefreshControlPullDistance) animated:YES];
+  }
 
-      if (self->_eventEmitter != nullptr) {
-        std::dynamic_pointer_cast<const facebook::react::ScrollForwarderViewEventEmitter>(self->_eventEmitter)
-        ->onRefresh(facebook::react::ScrollForwarderViewEventEmitter::OnRefresh{});
-      }
-    }
-  ];
+  if (_eventEmitter) {
+    static_cast<const ScrollForwarderViewEventEmitter &>(*_eventEmitter).onRefresh({});
+  }
 }
 
 - (void)endRefreshing
 {
-  UIRefreshControl *rc = [self refreshContorl];
-  
-  CGPoint newOffset = CGPointMake(_svcv.scrollView.contentOffset.x, 0.0);
-  [self scrollToOffset:newOffset animated:true];
-  
-  [rc endRefreshing];
+  if (_activeRefreshControl) {
+    [_activeRefreshControl endRefreshing];
+    _activeRefreshControl = nil;
+  } else if (_svcv.scrollView.contentOffset.y < 0) {
+    [self scrollToOffset:CGPointMake(_svcv.scrollView.contentOffset.x, 0) animated:true];
+  }
 }
 
 Class<RCTComponentViewProtocol> ScrollForwarderViewCls(void)

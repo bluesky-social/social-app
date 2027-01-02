@@ -12,6 +12,7 @@
     },
     "ios": {
       "componentProvider": {
+        "BskyRefreshControl": "BskyRefreshControl",
         "ScrollForwarderView": "ScrollForwarderView"
       }
     }

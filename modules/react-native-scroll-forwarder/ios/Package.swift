@@ -33,7 +33,7 @@ let package = Package(
                 .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
             ],
             path: ".",
-            sources: ["ScrollForwarderView.mm"],
+            sources: ["BskyRefreshControl.mm", "ScrollForwarderView.mm"],
             publicHeadersPath: ".",
             cxxSettings: [
                 // Must match the prebuilt React.framework's config-gated C++
