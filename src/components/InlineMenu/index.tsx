@@ -19,10 +19,12 @@ import {
 import {getSections, MenuOuter} from '#/components/InlineMenu/sections'
 import {
   type ItemIconProps,
+  type ItemImageProps,
   type ItemProps,
   type ItemRadioProps,
   type ItemTextProps,
   type LabelTextProps,
+  type NativeItemImage,
   type OuterProps,
   type RootProps,
   type TriggerProps,
@@ -37,7 +39,7 @@ export {type MenuControlProps, useMenuControl} from '#/components/Menu'
  * A menu that opens as the platform's own menu, anchored to its trigger:
  * a SwiftUI `Menu` on iOS, a Material 3 Expressive menu on Android, and the
  * usual dropdown on web. Its parts mirror `Menu`'s, limited to what native
- * menus can show: text, icons and radios, in sections split by `Divider`s
+ * menus can show: text, icons, images and radios, in sections split by `Divider`s
  * and titled by `LabelText`s.
  *
  * `Trigger` and `Outer` must be direct children of `Root`, since a native
@@ -50,7 +52,7 @@ export {type MenuControlProps, useMenuControl} from '#/components/Menu'
  * Falls back to a `Menu` bottom sheet while the `native_menus:enable` gate
  * is off.
  */
-export function Root({children, control}: RootProps) {
+export function Root({children, control, align = 'start'}: RootProps) {
   const ax = useAnalytics()
   const defaultControl = Dialog.useDialogControl()
   const triggerOnPress = useRef<() => void>(undefined)
@@ -79,6 +81,7 @@ export function Root({children, control}: RootProps) {
       <NativeRoot
         control={resolvedControl}
         trigger={parts.trigger}
+        align={align}
         onOpen={() => triggerOnPress.current?.()}>
         {parts.outer}
       </NativeRoot>
@@ -216,6 +219,7 @@ export function Item(props: ItemProps) {
    */
   let title = ''
   let glyph: NanoGlyphName | undefined
+  let image: NativeItemImage | undefined
   let selected: boolean | undefined
   for (const child of flattenReactChildren(children)) {
     if (isValidElement<ItemTextProps>(child) && child.type === ItemText) {
@@ -225,6 +229,14 @@ export function Item(props: ItemProps) {
       child.type === ItemIcon
     ) {
       glyph ??= child.props.icon.glyph
+    } else if (
+      isValidElement<ItemImageProps>(child) &&
+      child.type === ItemImage
+    ) {
+      image ??= {
+        iosAssetName: child.props.iosAssetName,
+        androidSource: child.props.androidSource,
+      }
     } else if (
       isValidElement<ItemRadioProps>(child) &&
       child.type === ItemRadio
@@ -237,6 +249,7 @@ export function Item(props: ItemProps) {
     <NativeItem
       title={title || label}
       glyph={glyph}
+      image={image}
       selected={selected}
       destructive={destructive}
       disabled={disabled}
@@ -261,6 +274,12 @@ export function ItemIcon({icon}: ItemIconProps) {
   const context = useInlineMenuContext()
   if (context.inline) return null
   return <Menu.ItemIcon icon={icon} />
+}
+
+export function ItemImage({children}: ItemImageProps) {
+  const context = useInlineMenuContext()
+  if (context.inline) return null
+  return children
 }
 
 export function ItemRadio({selected}: ItemRadioProps) {

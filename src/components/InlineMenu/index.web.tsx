@@ -1,6 +1,7 @@
 import {getSections, MenuOuter} from '#/components/InlineMenu/sections'
 import {
   type ItemIconProps,
+  type ItemImageProps,
   type ItemProps,
   type ItemRadioProps,
   type ItemTextProps,
@@ -23,6 +24,10 @@ export const Trigger: (props: TriggerProps) => React.ReactNode = Menu.Trigger
 export const Item: (props: ItemProps) => React.ReactNode = Menu.Item
 export const ItemText: (props: ItemTextProps) => React.ReactNode = Menu.ItemText
 export const ItemIcon: (props: ItemIconProps) => React.ReactNode = Menu.ItemIcon
+export function ItemImage({children}: ItemImageProps) {
+  return children
+}
+
 export const ItemRadio: (props: ItemRadioProps) => React.ReactNode =
   Menu.ItemRadio
 export const LabelText: (props: LabelTextProps) => React.ReactNode =
