@@ -642,6 +642,7 @@ let SearchScreenFeedsResults = ({
     error,
     fetchNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
     hasNextPage,
   } = usePopularFeedsSearch({
     query,
@@ -707,6 +708,10 @@ let SearchScreenFeedsResults = ({
             <ListFooter
               hasNextPage={hasNextPage}
               isFetchingNextPage={isFetchingNextPage}
+              error={
+                isFetchNextPageError && error ? cleanError(error) : undefined
+              }
+              onRetry={() => fetchNextPage()}
             />
           }
         />
