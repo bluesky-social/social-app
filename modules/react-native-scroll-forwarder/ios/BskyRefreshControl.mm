@@ -12,9 +12,9 @@ using namespace facebook::react;
 
 const CGFloat BskyRefreshControlPullDistance = 50.0;
 
-// How far back up the pull has to go to disarm, so that the haptic doesn't chatter around the threshold
-static const CGFloat kDisarmSlop = 6.0;
 static const CFTimeInterval kCloseDuration = 0.25;
+// Roughly how far a scroll view travels after a release, in points for each point per millisecond of velocity
+static const CGFloat kDecelerationDistance = 500.0;
 
 // Any earlier and the content would still be covering the spokes as they appear. Keep in sync with PullSpinner.tsx.
 static const CGFloat kFirstSpokePull = 22.0;
@@ -35,7 +35,8 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   __weak RCTScrollViewComponentView *_svcv;
   BskyRefreshSpinner *_spinner;
 
-  BOOL _armed;
+  // Each drag can only refresh once, and not if it starts already past the threshold
+  BOOL _canTrigger;
   BOOL _refreshing;
 
   // How much we've added to the scroll view's top inset to hold it open
@@ -143,7 +144,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   }
   [self stopClosing];
   _refreshing = NO;
-  _armed = NO;
+  _canTrigger = NO;
   [_spinner reset];
   [_spinner removeFromSuperview];
   [_svcv.scrollViewDelegateSplitter removeDelegate:self];
@@ -162,6 +163,11 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 - (CGFloat)appliedInset
 {
   return _svcv.scrollView.contentInset.top == _insetTopWhileHeld ? _heldInset : 0;
+}
+
+- (BOOL)isBeingDragged
+{
+  return _isForwardedPanActive || _svcv.scrollView.isDragging;
 }
 
 - (CGFloat)pullDistance
@@ -202,7 +208,8 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
     _spinner.hidden = hidden;
   }
   if (hidden) {
-    if (!_refreshing) {
+    // The rest of a drag that has already refreshed can't do it again, so the spokes shouldn't come back
+    if (!_refreshing && ![self isBeingDragged]) {
       [_spinner reset];
     }
     return;
@@ -233,12 +240,10 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 
 - (void)beginRefreshing
 {
-  // A pull that's still in progress shouldn't start another refresh when it's released
-  _armed = NO;
   [self holdOpen];
 
   UIScrollView *scrollView = _svcv.scrollView;
-  if (!scrollView || scrollView.isDragging || scrollView.isDecelerating) return;
+  if (!scrollView || [self isBeingDragged] || scrollView.isDecelerating) return;
 
   // Leave the scroll position alone if the top of the list isn't on screen
   if ([self pullDistance] >= 0) {
@@ -258,8 +263,12 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 - (void)holdOpen
 {
   if (!_svcv) return;
+  _canTrigger = NO;
   [self stopClosing];
-  [self setHeldInset:BskyRefreshControlPullDistance];
+  // Changing the inset during a drag would make the content jump, so that has to wait for the release
+  if (![self isBeingDragged]) {
+    [self setHeldInset:BskyRefreshControlPullDistance];
+  }
   if (!_refreshing) {
     _refreshing = YES;
     [_spinner startSpinning];
@@ -272,10 +281,16 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   if (!_refreshing) return;
   _refreshing = NO;
 
+  if ([self isBeingDragged]) {
+    [_spinner fadeOut];
+  }
   if ([self pullDistance] <= 0) {
     [self didClose];
     return;
   }
+  // It's only open because it's being dragged, so it closes by itself on release
+  if (_heldInset == 0) return;
+
   _closeElapsed = 0;
   _closeLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(handleCloseStep:)];
   _closeLink.preferredFrameRateRange = CAFrameRateRangeMake(60, 120, 120);
@@ -295,7 +310,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
     return;
   }
   // Closing while the gap is being dragged or is bouncing would fight UIKit for the content offset
-  if (_isForwardedPanActive || scrollView.isTracking || scrollView.isDragging || scrollView.isDecelerating) return;
+  if ([self isBeingDragged] || scrollView.isTracking || scrollView.isDecelerating) return;
 
   _closeElapsed += link.targetTimestamp - link.timestamp;
   CGFloat t = MIN(_closeElapsed / kCloseDuration, 1);
@@ -310,9 +325,12 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 - (void)setIsForwardedPanActive:(BOOL)isForwardedPanActive
 {
   _isForwardedPanActive = isForwardedPanActive;
-  // Whoever is forwarding the pan settles the content on release, so there's nothing left to animate
-  if (!isForwardedPanActive && _closeLink) {
+  if (isForwardedPanActive) return;
+  // Whoever is forwarding the pan settles the content on release, so there's nothing to animate
+  if (_closeLink) {
     [self didClose];
+  } else if (_refreshing) {
+    [self setHeldInset:BskyRefreshControlPullDistance];
   }
 }
 
@@ -326,7 +344,6 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 {
   [self stopClosing];
   [self setHeldInset:0];
-  [_spinner reset];
   [self updateSpinner];
 }
 
@@ -355,6 +372,14 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 
 // MARK: - UIScrollViewDelegate
 
+- (void)scrollViewWillBeginDragging:(UIScrollView *)scrollView
+{
+  _canTrigger = !_refreshing && _heldInset == 0 && [self pullDistance] < BskyRefreshControlPullDistance;
+  if (_canTrigger) {
+    [_spinner reset];
+  }
+}
+
 - (void)scrollViewDidScroll:(UIScrollView *)scrollView
 {
   CGFloat pull = [self pullDistance];
@@ -363,15 +388,13 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
     [self didClose];
   }
 
-  if (scrollView.isDragging && !_refreshing && _heldInset == 0) {
-    if (!_armed && pull >= BskyRefreshControlPullDistance) {
-      _armed = YES;
-      CGFloat velocity = [scrollView.panGestureRecognizer velocityInView:scrollView].y;
-      [_spinner settleWithVelocity:velocity];
-      [self playThresholdHapticWithVelocity:velocity];
-    } else if (_armed && pull < BskyRefreshControlPullDistance - kDisarmSlop) {
-      _armed = NO;
-      [_spinner unsettle];
+  if (_canTrigger && scrollView.isDragging && pull >= BskyRefreshControlPullDistance) {
+    CGFloat velocity = [scrollView.panGestureRecognizer velocityInView:scrollView].y;
+    [_spinner settleWithVelocity:velocity];
+    [self playThresholdHapticWithVelocity:velocity];
+    [self holdOpen];
+    if (_eventEmitter) {
+      static_cast<const BskyRefreshControlEventEmitter &>(*_eventEmitter).onRefresh({});
     }
   }
 
@@ -390,34 +413,26 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
                      withVelocity:(CGPoint)velocity
               targetContentOffset:(inout CGPoint *)targetContentOffset
 {
+  CGFloat pull = [self pullDistance];
   /*
    * Changing the inset here rather than in didEndDragging means it's in place before UIKit works out where the content
    * should bounce back to, so the release is one continuous native bounce.
    */
-  if (_armed) {
-    [self holdOpen];
-  } else if (_closeLink) {
+  if (_closeLink) {
     [self didClose];
+  } else if (_refreshing && _heldInset != BskyRefreshControlPullDistance) {
+    [self setHeldInset:BskyRefreshControlPullDistance];
   } else {
     return;
   }
   /*
    * Setting a target replaces the bounce with a direct animation that loses the momentum of the pull, so it's only for
-   * a release on the way back up. That could otherwise come to rest partway into the gap. Flings up the list are left
-   * alone.
+   * releases that could otherwise come to rest partway into the gap. Flings up the list are left alone.
    */
-  if (velocity.y > 0 && targetContentOffset->y <= [self restingOffset]) {
+  CGFloat naturalPull = pull - velocity.y * kDecelerationDistance;
+  BOOL mayStopInGap = velocity.y > 0 || naturalPull < _heldInset;
+  if (mayStopInGap && targetContentOffset->y <= [self restingOffset] + 0.5) {
     targetContentOffset->y = [self restingOffset] - _heldInset;
-  }
-}
-
-- (void)scrollViewDidEndDragging:(UIScrollView *)scrollView willDecelerate:(BOOL)decelerate
-{
-  if (_armed) {
-    _armed = NO;
-    if (_eventEmitter) {
-      static_cast<const BskyRefreshControlEventEmitter &>(*_eventEmitter).onRefresh({});
-    }
   }
 }
 

@@ -23,7 +23,6 @@ const SPOKE_LENGTH = 20 / 3
 const SPOKE_COUNT = 8
 const FIRST_SPOKE_PULL = 22
 const PULL_DISTANCE = 50
-const DISARM_DISTANCE = 44
 const PULLED_OPACITY = 0.85
 const SETTLED_OPACITIES = [0.27, 0.27, 0.27, 0.27, 0.42, 0.56, 0.71, 0.85]
 
@@ -39,9 +38,11 @@ const RUBBER_BAND = 0.55
 export function PullSpinner({
   scrollY,
   isSpinning,
+  isFetching,
 }: {
   scrollY: SharedValue<number>
   isSpinning: boolean
+  isFetching: boolean
 }) {
   // Clamped so that nothing updates while scrolling the page normally
   const pull = useDerivedValue(() => Math.max(-scrollY.get(), 0))
@@ -100,14 +101,7 @@ export function PullSpinner({
           Math.max(time - last.time, 1) /
           RUBBER_BAND
         isSettled.set(true)
-        turn.set(settle(1, Math.min(Math.max((velocity * 145) / 3, 5), 150)))
-      } else if (
-        isSettled.get() &&
-        !hasSpun.get() &&
-        distance < DISARM_DISTANCE
-      ) {
-        isSettled.set(false)
-        turn.set(settle(0, 150))
+        turn.set(settle(Math.min(Math.max((velocity * 145) / 3, 5), 150)))
       }
 
       lastPull.set({distance, time})
@@ -123,13 +117,18 @@ export function PullSpinner({
   const angle = useDerivedValue(
     () => (Math.floor(spin.get()) * 360) / SPOKE_COUNT + turn.get() * 180,
   )
+  // isSpinning stays true until the gap closes, which waits for the release
+  const fade = useDerivedValue(() =>
+    isFetching ? 1 : withTiming(0, {duration: 200}),
+  )
   const animatedStyle = useAnimatedStyle(() => ({
     /*
      * Fades out as the gap closes. That can't depend on isSpinning, as it
      * turns false slightly before the gap has fully closed.
      */
     opacity: hasSpun.get()
-      ? interpolate(
+      ? fade.get() *
+        interpolate(
           pull.get(),
           [15, PULL_DISTANCE],
           [0, 1],
@@ -154,9 +153,9 @@ export function PullSpinner({
   )
 }
 
-function settle(toValue: number, stiffness: number) {
+function settle(stiffness: number) {
   'worklet'
-  return withSpring(toValue, {
+  return withSpring(1, {
     mass: 1,
     stiffness,
     damping: 2 * Math.sqrt(stiffness),

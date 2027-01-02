@@ -79,13 +79,9 @@ static CGFloat GetCurrentValue(CALayer *layer, NSString *keyPath)
   [self setSettled:YES stiffness:MAX(5, MIN(fabs(velocity) / 1000 * 145 / 3, 150))];
 }
 
-- (void)unsettle
-{
-  [self setSettled:NO stiffness:150];
-}
-
 - (void)startSpinning
 {
+  [self cancelFadeOut];
   if (_isSpinning) return;
   _isSpinning = YES;
   if (!_settled) {
@@ -106,11 +102,27 @@ static CGFloat GetCurrentValue(CALayer *layer, NSString *keyPath)
   [_spinningView.layer addAnimation:animation forKey:@"spin"];
 }
 
+- (void)fadeOut
+{
+  // The alpha of this view itself follows the pull
+  [UIView animateWithDuration:0.2
+                   animations:^{
+                     self->_turningView.alpha = 0;
+                   }];
+}
+
+- (void)cancelFadeOut
+{
+  [_turningView.layer removeAnimationForKey:@"opacity"];
+  _turningView.alpha = 1;
+}
+
 - (void)reset
 {
   BOOL isTurning = [_turningView.layer animationForKey:kRotation] != nil;
   if (!_isSpinning && !_settled && !isTurning) return;
   _isSpinning = NO;
+  [self cancelFadeOut];
   [_spinningView.layer removeAllAnimations];
   [self setSettled:NO stiffness:0];
 }

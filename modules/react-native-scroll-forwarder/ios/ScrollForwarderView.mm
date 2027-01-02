@@ -40,6 +40,7 @@ static const CGFloat kMinimumVelocity = 5.0;
   CGFloat _accumulatedTranslation;
   
   bool _didImpact;
+  BOOL _isPanning;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -198,10 +199,11 @@ static const CGFloat kMinimumVelocity = 5.0;
     [self findScrollViewWithTag:props.scrollViewTag];
   }
 
-  // Checked first because ending the pan can drop the gap that the pull is measured from
-  BOOL shouldRefresh = gesture.state == UIGestureRecognizerStateEnded && [self canRefresh];
+  // Checked first because ending the pan can open or close the gap that the pull is measured from
+  BOOL isPulled = _svcv && _svcv.scrollView.contentOffset.y < [self topOffset];
   if (gesture.state == UIGestureRecognizerStateEnded || gesture.state == UIGestureRecognizerStateCancelled) {
     [self endForwardedPan];
+    isPulled = isPulled || (_svcv && _svcv.scrollView.contentOffset.y < [self topOffset]);
   }
 
   if (!_svcv) return;
@@ -213,6 +215,7 @@ static const CGFloat kMinimumVelocity = 5.0;
   if (gesture.state == UIGestureRecognizerStateBegan) {
     _didImpact = false;
     [self cancelReactTouches];
+    _isPanning = YES;
     _draggedRefreshControl = [self refreshControl];
     _draggedRefreshControl.isForwardedPanActive = YES;
 
@@ -237,24 +240,19 @@ static const CGFloat kMinimumVelocity = 5.0;
         BskyPlayRefreshHaptic(velocity);
       }
       _didImpact = true;
+      [self refresh];
     }
   }
   
-  if (gesture.state == UIGestureRecognizerStateCancelled && sv.contentOffset.y < [self topOffset]) {
-    [self scrollToOffset:CGPointMake(sv.contentOffset.x, [self topOffset]) animated:true];
+  if (gesture.state == UIGestureRecognizerStateCancelled && isPulled) {
+    [self settlePull];
   }
 
   if (gesture.state == UIGestureRecognizerStateEnded) {
     CGPoint velocity = [gesture velocityInView:self];
 
-    if (shouldRefresh) {
-      [self refresh];
-      return;
-    }
-    
-    if (sv.contentOffset.y < [self topOffset]) {
-      CGPoint newOffset = CGPointMake(sv.contentOffset.x, [self topOffset]);
-      [self scrollToOffset:newOffset animated:true];
+    if (isPulled) {
+      [self settlePull];
       return;
     }
     
@@ -266,8 +264,19 @@ static const CGFloat kMinimumVelocity = 5.0;
   }
 }
 
+- (void)settlePull
+{
+  UIScrollView *sv = _svcv.scrollView;
+  CGFloat offsetY = [self topOffset];
+  if (_heldScrollView == sv) {
+    offsetY -= BskyRefreshControlPullDistance;
+  }
+  [self scrollToOffset:CGPointMake(sv.contentOffset.x, offsetY) animated:true];
+}
+
 - (void)endForwardedPan
 {
+  _isPanning = NO;
   _draggedRefreshControl.isForwardedPanActive = NO;
   _draggedRefreshControl = nil;
 }
@@ -420,7 +429,6 @@ static const CGFloat kMinimumVelocity = 5.0;
   } else {
     // Not every tab's list can be refreshed by itself
     _heldScrollView = _svcv.scrollView;
-    [_heldScrollView setContentOffset:CGPointMake(0, -BskyRefreshControlPullDistance) animated:YES];
   }
 
   if (_eventEmitter) {
@@ -437,7 +445,7 @@ static const CGFloat kMinimumVelocity = 5.0;
     UIScrollView *scrollView = _heldScrollView;
     _heldScrollView = nil;
     CGFloat topOffset = -scrollView.contentInset.top;
-    if (scrollView.contentOffset.y < topOffset) {
+    if (!_isPanning && scrollView.contentOffset.y < topOffset) {
       [scrollView setContentOffset:CGPointMake(scrollView.contentOffset.x, topOffset) animated:YES];
     }
   }
