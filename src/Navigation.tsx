@@ -29,8 +29,9 @@ import {
   isChatNotificationPayload,
   isModerationNotificationPayload,
   notificationToURL,
-  storePayloadForAccountSwitch,
+  switchAccountForNotification,
   takeStoredModerationPush,
+  takeStoredSocialPush,
 } from '#/lib/hooks/useNotificationHandler'
 import {useWebScrollRestoration} from '#/lib/hooks/useWebScrollRestoration'
 import {moderationPushDestination} from '#/lib/notifications/moderation'
@@ -57,7 +58,7 @@ import {
   type SearchTabNavigatorParams,
 } from '#/lib/routes/types'
 import {bskyTitle} from '#/lib/strings/headings'
-import {emitSoftReset} from '#/state/events'
+import {emitPushNotificationOpened, emitSoftReset} from '#/state/events'
 import {useUnreadNotifications} from '#/state/queries/notifications/unread'
 import {useSession} from '#/state/session'
 import {useOnboardingState} from '#/state/shell'
@@ -1013,7 +1014,7 @@ function RoutesContainer({
   const notyLogger = ax.logger.useChild(ax.logger.Context.Notifications)
   const theme = useColorSchemeStyle(DefaultTheme, DarkTheme)
   const {currentAccount, accounts} = useSession()
-  const {onPressSwitchAccount} = useAccountSwitcher()
+  const {onPressSwitchAccount, pendingDid} = useAccountSwitcher()
   const {setShowLoggedOut} = useLoggedOutViewControls()
   const previousScreen = useRef<string | undefined>(undefined)
   const emailDialogControl = useEmailDialogControl()
@@ -1031,17 +1032,18 @@ function RoutesContainer({
     (payload: ChatNotificationPayload) => {
       notyLogger.debug(`handleChatNotification`, {payload})
 
-      if (payload.recipientDid !== currentAccount?.did) {
-        // handled in useNotificationHandler after account switch finishes
-        storePayloadForAccountSwitch(payload)
-        closeAllActiveElements()
-
-        const account = accounts.find(a => a.did === payload.recipientDid)
-        if (account) {
-          void onPressSwitchAccount(account, 'Notification')
-        } else {
-          setShowLoggedOut(true)
-        }
+      if (
+        switchAccountForNotification({
+          payload,
+          currentDid: currentAccount?.did,
+          accounts,
+          pendingDid,
+          closeAllActiveElements,
+          onPressSwitchAccount,
+          setShowLoggedOut,
+        })
+      ) {
+        return
       } else if (
         payload.reason === 'chat-message' ||
         payload.reason === 'chat-reaction' ||
@@ -1059,6 +1061,20 @@ function RoutesContainer({
       }
     },
   )
+
+  function navigateSocialNotification(path: string, logPrefix: string) {
+    if (path === '/notifications') {
+      resetToTab('Notifications')
+      notyLogger.debug(`${logPrefix}: default navigate`)
+    } else {
+      const [screen, params] = router.matchPath(path)
+      void navigateToPath(path)
+      notyLogger.debug(`${logPrefix}: navigate`, {
+        screen,
+        params,
+      })
+    }
+  }
 
   function handlePushNotificationEntry() {
     if (!IS_NATIVE) return
@@ -1102,30 +1118,39 @@ function RoutesContainer({
         })
 
         if (isModerationNotificationPayload(payload)) {
-          if (payload.recipientDid !== currentAccount?.did) {
-            storePayloadForAccountSwitch(payload)
-            closeAllActiveElements()
-            const account = accounts.find(a => a.did === payload.recipientDid)
-            if (account) void onPressSwitchAccount(account, 'Notification')
-            else setShowLoggedOut(true)
-          } else {
+          if (
+            !switchAccountForNotification({
+              payload,
+              currentDid: currentAccount?.did,
+              accounts,
+              pendingDid,
+              closeAllActiveElements,
+              onPressSwitchAccount,
+              setShowLoggedOut,
+            })
+          ) {
             void navigate(moderationPushDestination(payload))
           }
         } else if (isChatNotificationPayload(payload)) {
           handleChatNotification(payload)
         } else {
           const path = notificationToURL(payload)
-
-          if (path === '/notifications') {
-            resetToTab('Notifications')
-            notyLogger.debug(`handlePushNotificationEntry: default navigate`)
-          } else if (path) {
-            const [screen, params] = router.matchPath(path)
-            void navigateToPath(path)
-            notyLogger.debug(`handlePushNotificationEntry: navigate`, {
-              screen,
-              params,
+          if (!path) return
+          if (
+            switchAccountForNotification({
+              payload,
+              currentDid: currentAccount?.did,
+              accounts,
+              pendingDid,
+              closeAllActiveElements,
+              onPressSwitchAccount,
+              setShowLoggedOut,
             })
+          ) {
+            return
+          }
+          if (!restricted) {
+            navigateSocialNotification(path, 'handlePushNotificationEntry')
           }
         }
       }
@@ -1149,6 +1174,14 @@ function RoutesContainer({
         ],
       })
       void navigate(moderationPushDestination(pendingModerationPush))
+    }
+    const pendingSocialPush = takeStoredSocialPush(currentAccount?.did)
+    if (pendingSocialPush && !restricted) {
+      const path = notificationToURL(pendingSocialPush)
+      if (path) {
+        emitPushNotificationOpened()
+        navigateSocialNotification(path, 'onNavigationReady')
+      }
     }
     handlePushNotificationEntry()
 

@@ -1,6 +1,6 @@
 import {useEffect} from 'react'
 import * as Notifications from 'expo-notifications'
-import {AtUri} from '@atproto/syntax'
+import {AtUri, isAtUriString, isValidDid} from '@atproto/syntax'
 import {
   CommonActions,
   type NavigationState,
@@ -19,7 +19,7 @@ import {getMessagesNavigationAction} from '#/lib/routes/navigation'
 import {type NavigationProp} from '#/lib/routes/types'
 import {emitPushNotificationOpened} from '#/state/events'
 import {useCurrentConvoId} from '#/state/messages/current-convo-id'
-import {useSession} from '#/state/session'
+import {type SessionAccount, useSession} from '#/state/session'
 import {useLoggedOutViewControls} from '#/state/shell/logged-out'
 import {useCloseAllActiveElements} from '#/state/util'
 import {useAnalytics} from '#/analytics'
@@ -54,6 +54,16 @@ export type NotificationReason =
 
 type ChatNotificationReason = Extract<NotificationReason, `chat-${string}`>
 
+export type SocialNotificationPayload = {
+  reason: Exclude<
+    NotificationReason,
+    ChatNotificationReason | 'moderation-inbox'
+  >
+  uri: string
+  subject: string
+  recipientDid?: string
+}
+
 /**
  * Manually overridden type, but retains the possibility of
  * `notification.request.trigger.payload` being `undefined`, as specified in
@@ -61,15 +71,7 @@ type ChatNotificationReason = Extract<NotificationReason, `chat-${string}`>
  */
 export type NotificationPayload =
   | undefined
-  | {
-      reason: Exclude<
-        NotificationReason,
-        ChatNotificationReason | 'moderation-inbox'
-      >
-      uri: string
-      subject: string
-      recipientDid: string
-    }
+  | SocialNotificationPayload
   | ModerationPushPayload
   | {
       reason: 'chat-message'
@@ -107,6 +109,110 @@ export function isModerationNotificationPayload(
   payload: NonNullable<NotificationPayload>,
 ): payload is ModerationPushPayload {
   return payload.reason === 'moderation-inbox'
+}
+
+export function isSocialNotificationPayload(
+  payload: NonNullable<NotificationPayload>,
+): payload is SocialNotificationPayload {
+  return (
+    !isChatNotificationPayload(payload) &&
+    !isModerationNotificationPayload(payload)
+  )
+}
+
+const REASONS_WITH_RECIPIENT_SUBJECT = new Set<
+  SocialNotificationPayload['reason']
+>([
+  'like',
+  'repost',
+  'like-via-repost',
+  'repost-via-repost',
+  'reply',
+  'quote',
+  'starterpack-joined',
+])
+
+/**
+ * Resolves the intended recipient DID for a push payload. Prefers the explicit
+ * `recipientDid` field when present; for social notification reasons whose
+ * `subject` AT-URI belongs to the recipient, falls back to `subject`'s DID host
+ * so switching still works when the server omits `recipientDid`.
+ */
+function resolveNotificationRecipient(
+  payload: NonNullable<NotificationPayload>,
+): {did: string; explicit: boolean} | null {
+  if (payload.recipientDid) {
+    return {did: payload.recipientDid, explicit: true}
+  }
+  if (
+    !isSocialNotificationPayload(payload) ||
+    !REASONS_WITH_RECIPIENT_SUBJECT.has(payload.reason) ||
+    !payload.subject ||
+    !isAtUriString(payload.subject, {strict: false})
+  ) {
+    return null
+  }
+  const {host} = new AtUri(payload.subject)
+  return isValidDid(host) ? {did: host, explicit: false} : null
+}
+
+/**
+ * If a push payload targets an account other than the active one, stores it
+ * for replay after the switch and starts switching accounts (or opens the
+ * sign-in flow if that account is not signed in). Returns `true` when the
+ * caller should stop handling the notification on the current account.
+ */
+export function switchAccountForNotification({
+  payload,
+  currentDid,
+  accounts,
+  pendingDid,
+  closeAllActiveElements,
+  onPressSwitchAccount,
+  setShowLoggedOut,
+}: {
+  payload: NonNullable<NotificationPayload>
+  currentDid: string | undefined
+  accounts: SessionAccount[]
+  pendingDid?: string | null
+  closeAllActiveElements: () => void
+  onPressSwitchAccount: (
+    account: SessionAccount,
+    logContext: 'Notification',
+  ) => Promise<void> | void
+  setShowLoggedOut: (show: boolean) => void
+}): boolean {
+  const recipient = resolveNotificationRecipient(payload)
+  if (!recipient || recipient.did === currentDid) {
+    return false
+  }
+  const account = accounts.find(a => a.did === recipient.did)
+  /*
+   * Only open the logged-out sign-in flow when `recipientDid` was explicitly
+   * sent by the server. If the DID was inferred from `subject`, avoid
+   * disrupting the user when that account is not signed in locally.
+   */
+  if (!account && !recipient.explicit) {
+    return false
+  }
+  /*
+   * A switch already in progress cannot be redirected to another account.
+   * Preserve its destination until the switch finishes.
+   */
+  if (pendingDid && pendingDid !== recipient.did) {
+    return true
+  }
+  storePayloadForAccountSwitch(payload)
+  if (pendingDid) {
+    return true
+  }
+  closeAllActiveElements()
+  if (account) {
+    void onPressSwitchAccount(account, 'Notification')
+  } else {
+    setShowLoggedOut(true)
+  }
+  return true
 }
 
 const DEFAULT_HANDLER_OPTIONS = {
@@ -179,16 +285,17 @@ export function useNotificationsHandler() {
       if (!payload) return
 
       if (isModerationNotificationPayload(payload)) {
-        if (payload.recipientDid !== currentAccount?.did) {
-          // A switch already in progress cannot be redirected to another
-          // account. Preserve its destination until the switch finishes.
-          if (pendingDid && pendingDid !== payload.recipientDid) return
-          storePayloadForAccountSwitch(payload)
-          if (pendingDid) return
-          closeAllActiveElements()
-          const account = accounts.find(a => a.did === payload.recipientDid)
-          if (account) void onPressSwitchAccount(account, 'Notification')
-          else setShowLoggedOut(true)
+        if (
+          switchAccountForNotification({
+            payload,
+            currentDid: currentAccount?.did,
+            accounts,
+            pendingDid,
+            closeAllActiveElements,
+            onPressSwitchAccount,
+            setShowLoggedOut,
+          })
+        ) {
           return
         }
         void queryClient.invalidateQueries({
@@ -203,18 +310,18 @@ export function useNotificationsHandler() {
           payload,
         })
 
-        if (payload.recipientDid !== currentAccount?.did) {
-          if (pendingDid && pendingDid !== payload.recipientDid) return
-          storePayloadForAccountSwitch(payload)
-          if (pendingDid) return
-          closeAllActiveElements()
-
-          const account = accounts.find(a => a.did === payload.recipientDid)
-          if (account) {
-            void onPressSwitchAccount(account, 'Notification')
-          } else {
-            setShowLoggedOut(true)
-          }
+        if (
+          switchAccountForNotification({
+            payload,
+            currentDid: currentAccount?.did,
+            accounts,
+            pendingDid,
+            closeAllActiveElements,
+            onPressSwitchAccount,
+            setShowLoggedOut,
+          })
+        ) {
+          return
         } else if (
           payload.reason === 'chat-message' ||
           payload.reason === 'chat-reaction' ||
@@ -258,10 +365,28 @@ export function useNotificationsHandler() {
         }
       } else {
         const url = notificationToURL(payload)
+        if (!url) return
+
+        if (
+          switchAccountForNotification({
+            payload,
+            currentDid: currentAccount?.did,
+            accounts,
+            pendingDid,
+            closeAllActiveElements,
+            onPressSwitchAccount,
+            setShowLoggedOut,
+          })
+        ) {
+          return
+        }
+
+        // The Notifications screen refreshes itself, as it decides what's seen
+        emitPushNotificationOpened()
 
         if (url === '/notifications') {
           resetToTab('Notifications')
-        } else if (url) {
+        } else {
           const [screen, params] = router.matchPath(url)
           void navigateToPath(url)
           logger.debug(`useNotificationsHandler: navigate`, {
@@ -354,14 +479,6 @@ export function useNotificationsHandler() {
             causedBoot: false,
           })
 
-          // The Notifications screen refreshes itself, as it decides what's seen
-          if (
-            !isChatNotificationPayload(payload) &&
-            !isModerationNotificationPayload(payload)
-          ) {
-            emitPushNotificationOpened()
-          }
-
           if (!isModerationNotificationPayload(payload)) {
             logger.debug('Notifications: handleNotification', {
               content: e.notification.request.content,
@@ -399,12 +516,15 @@ export function useNotificationsHandler() {
 
     // Whenever there's a stored payload, that means we had to switch accounts before handling the notification.
     // Whenever currentAccount changes, we should try to handle it again.
+    const storedRecipientDid = storedAccountSwitchPayload
+      ? resolveNotificationRecipient(storedAccountSwitchPayload)?.did
+      : undefined
     if (
       storedAccountSwitchPayload &&
+      storedRecipientDid &&
       (isChatNotificationPayload(storedAccountSwitchPayload) ||
-        (isModerationNotificationPayload(storedAccountSwitchPayload) &&
-          isNavigationReady())) &&
-      currentAccount?.did === storedAccountSwitchPayload.recipientDid
+        isNavigationReady()) &&
+      currentAccount?.did === storedRecipientDid
     ) {
       const payload = storedAccountSwitchPayload
       storedAccountSwitchPayload = undefined
@@ -440,6 +560,20 @@ export function takeStoredModerationPush(did?: string) {
     !payload ||
     !isModerationNotificationPayload(payload) ||
     payload.recipientDid !== did
+  ) {
+    return undefined
+  }
+  storedAccountSwitchPayload = undefined
+  return payload
+}
+
+export function takeStoredSocialPush(did?: string) {
+  const payload = storedAccountSwitchPayload
+  if (
+    !payload ||
+    !did ||
+    !isSocialNotificationPayload(payload) ||
+    resolveNotificationRecipient(payload)?.did !== did
   ) {
     return undefined
   }
