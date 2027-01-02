@@ -27,6 +27,7 @@ import {account, device} from '#/storage'
 
 jest.mock('#/lib/appState', () => ({
   onAppStateChange: jest.fn(() => ({remove: jest.fn()})),
+  onAnyAppReturn: jest.fn(() => ({remove: jest.fn()})),
 }))
 jest.mock('#/env', () => ({ENV: 'test', IS_NATIVE: true}))
 jest.mock('#/logger/transports/sentry', () => ({sentryTransport: jest.fn()}))

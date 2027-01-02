@@ -3,6 +3,7 @@ import {configureCache, setPolyfills} from '@growthbook/growthbook'
 import {type I18n} from '@lingui/core'
 import {msg} from '@lingui/core/macro'
 
+import {onAnyAppReturn} from '#/lib/appState'
 import {timeout} from '#/lib/async/timeout'
 import {Logger} from '#/logger'
 import {readFeatureBootstrap} from '#/analytics/features/bootstrap'
@@ -62,6 +63,11 @@ const TIMEOUT_PREFER_FRESH_GATES = 1500
  */
 const FRESH_CACHE_MAX_AGE = 4 * 60 * 60 * 1000
 
+/**
+ * Matches the OTA update check in `useOTAUpdates`.
+ */
+const REFRESH_MIN_TIME_AWAY = 15 * 60 * 1000
+
 const sdkOptions = {
   apiHost: env.GROWTHBOOK_API_HOST,
   clientKey: env.GROWTHBOOK_CLIENT_KEY,
@@ -91,6 +97,22 @@ export const init = bootstrap
         })
       }
     })
+
+/*
+ * `features` only takes new rules when we ask for them, so an app kept in
+ * memory would otherwise keep the rules from its last cold start. Gates are
+ * read when they're evaluated, so this changes whatever evaluates next without
+ * re-rendering anything.
+ */
+onAnyAppReturn(({timeAway}) => {
+  if (timeAway < REFRESH_MIN_TIME_AWAY) return
+  const refreshed = bootstrap
+    ? refreshGrowthBook(features)
+    : features.refreshFeatures()
+  refreshed.catch((e: unknown) => {
+    logger.warn('GrowthBook refresh on return failed', {safeMessage: e})
+  })
+})
 
 /**
  * Refresh feature gates from GrowthBook.
