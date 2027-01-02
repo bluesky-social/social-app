@@ -6,7 +6,7 @@ import {
   ChevronBottom_Stroke2_Corner0_Rounded as ChevronDownIcon,
   ChevronTopBottom_Stroke2_Corner0_Rounded as ChevronUpDownIcon,
 } from '#/components/icons/Chevron'
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {type FromFilter} from './utils'
 
 export function FromDropdown({
@@ -30,8 +30,9 @@ export function FromDropdown({
     options.find(o => o.value === value)?.label ?? l`No author filter`
 
   return (
-    <Menu.Root>
-      <Menu.Trigger label={l`Filter by author (currently: ${currentLabel})`}>
+    <InlineMenu.Root>
+      <InlineMenu.Trigger
+        label={l`Filter by author (currently: ${currentLabel})`}>
         {({props}) => (
           <Button
             {...props}
@@ -47,29 +48,25 @@ export function FromDropdown({
             />
           </Button>
         )}
-      </Menu.Trigger>
-      <Menu.Outer>
-        <Menu.Item
+      </InlineMenu.Trigger>
+      <InlineMenu.Outer>
+        <InlineMenu.Item
           label={options[0].label}
           onPress={() => onChange(options[0].value)}>
-          <Menu.ItemText>{options[0].label}</Menu.ItemText>
-          <Menu.ItemRadio selected={value === options[0].value} />
-        </Menu.Item>
-        <Menu.Divider />
-        <Menu.Group>
-          {options.map((option, index) =>
-            index === 0 ? null : (
-              <Menu.Item
-                key={option.value}
-                label={option.label}
-                onPress={() => onChange(option.value)}>
-                <Menu.ItemText>{option.label}</Menu.ItemText>
-                <Menu.ItemRadio selected={value === option.value} />
-              </Menu.Item>
-            ),
-          )}
-        </Menu.Group>
-      </Menu.Outer>
-    </Menu.Root>
+          <InlineMenu.ItemText>{options[0].label}</InlineMenu.ItemText>
+          <InlineMenu.ItemRadio selected={value === options[0].value} />
+        </InlineMenu.Item>
+        <InlineMenu.Divider />
+        {options.slice(1).map(option => (
+          <InlineMenu.Item
+            key={option.value}
+            label={option.label}
+            onPress={() => onChange(option.value)}>
+            <InlineMenu.ItemText>{option.label}</InlineMenu.ItemText>
+            <InlineMenu.ItemRadio selected={value === option.value} />
+          </InlineMenu.Item>
+        ))}
+      </InlineMenu.Outer>
+    </InlineMenu.Root>
   )
 }

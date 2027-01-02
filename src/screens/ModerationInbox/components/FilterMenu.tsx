@@ -3,7 +3,7 @@ import {useLingui} from '@lingui/react/macro'
 
 import {atoms as a, useTheme} from '#/alf'
 import {ChevronBottom_Stroke2_Corner0_Rounded as ChevronDownIcon} from '#/components/icons/Chevron'
-import * as Menu from '#/components/Menu'
+import * as InlineMenu from '#/components/InlineMenu'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 
@@ -40,8 +40,8 @@ export function FilterMenu({
   const currentLabel = labels[filter]
 
   return (
-    <Menu.Root>
-      <Menu.Trigger
+    <InlineMenu.Root>
+      <InlineMenu.Trigger
         label={l`Filter moderation reports (currently: ${currentLabel})`}>
         {({props}) => (
           <Pressable
@@ -51,26 +51,24 @@ export function FilterMenu({
             <ChevronDownIcon size="xs" style={[t.atoms.text]} />
           </Pressable>
         )}
-      </Menu.Trigger>
-      <Menu.Outer>
-        <Menu.Group>
-          {options.map(option => (
-            <Menu.Item
-              key={option.value}
-              label={option.label}
-              onPress={() => {
-                ax.metric('moderation:inbox:filter', {
-                  tab,
-                  filter: option.value,
-                })
-                setFilter(option.value)
-              }}>
-              <Menu.ItemText>{option.label}</Menu.ItemText>
-              <Menu.ItemRadio selected={filter === option.value} />
-            </Menu.Item>
-          ))}
-        </Menu.Group>
-      </Menu.Outer>
-    </Menu.Root>
+      </InlineMenu.Trigger>
+      <InlineMenu.Outer>
+        {options.map(option => (
+          <InlineMenu.Item
+            key={option.value}
+            label={option.label}
+            onPress={() => {
+              ax.metric('moderation:inbox:filter', {
+                tab,
+                filter: option.value,
+              })
+              setFilter(option.value)
+            }}>
+            <InlineMenu.ItemText>{option.label}</InlineMenu.ItemText>
+            <InlineMenu.ItemRadio selected={filter === option.value} />
+          </InlineMenu.Item>
+        ))}
+      </InlineMenu.Outer>
+    </InlineMenu.Root>
   )
 }
