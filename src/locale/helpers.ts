@@ -133,6 +133,53 @@ export function isPostInLanguage(
   return bcp47Match.basicFilter(lang, targetLangs).length > 0
 }
 
+/**
+ * Minimum length of text, excluding links, mentions and hashtags, for language
+ * detection to be trusted over the declared language.
+ */
+const MISTAGGED_MIN_TEXT_LENGTH = 40
+
+/**
+ * Minimum detection confidence needed to overrule the declared language.
+ */
+const MISTAGGED_MIN_PROBABILITY = 0.95
+
+/**
+ * Whether a post's text is almost certainly not in its one declared language,
+ * e.g. because the author never changed their client's default post language.
+ *
+ * Deliberately conservative, since detection is unreliable on short text.
+ */
+export function isPostLikelyMistagged(
+  post: app.bsky.feed.defs.PostView,
+): boolean {
+  const tags = getPostLanguageTags(post)
+  if (tags.length !== 1) return false
+  if (!hasProp(post.record, 'text') || typeof post.record.text !== 'string') {
+    return false
+  }
+
+  const text = post.record.text
+    .replace(/https?:\/\/\S+|\S+\.\S+\/\S*|[@#]\S+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (text.length < MISTAGGED_MIN_TEXT_LENGTH) return false
+
+  const declared = code3ToCode2(tags[0].split('-')[0].toLowerCase())
+  const results = lande(text).map(
+    ([lang, probability]) => [code3ToCode2(lang), probability] as const,
+  )
+  /*
+   * The model always picks one of the languages it knows, so text in any other
+   * language gets confidently misread as a similar one (e.g. Galician as
+   * Portuguese). Trust the tag in that case.
+   */
+  if (!results.some(([lang]) => lang === declared)) return false
+
+  const [detected, probability] = results[0]
+  return detected !== declared && probability >= MISTAGGED_MIN_PROBABILITY
+}
+
 export function getTranslatorLink(
   text: string,
   targetLangCode: string,

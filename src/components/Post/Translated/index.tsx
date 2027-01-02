@@ -12,6 +12,7 @@ import {
   codeToLanguageName,
   getPostLanguageTags,
   isPostInLanguage,
+  isPostLikelyMistagged,
   languageName,
 } from '#/locale/helpers'
 import {LANGUAGES} from '#/locale/languages'
@@ -60,7 +61,10 @@ export function TranslatedPost({
   }, [post, record, langPrefs])
   const needsTranslation = useMemo(() => {
     if (hideTranslateLink) return false
-    return !isPostInLanguage(post, [langPrefs.primaryLanguage])
+    return (
+      !isPostInLanguage(post, [langPrefs.primaryLanguage]) ||
+      isPostLikelyMistagged(post)
+    )
   }, [hideTranslateLink, post, langPrefs.primaryLanguage])
 
   switch (translationState.status) {
