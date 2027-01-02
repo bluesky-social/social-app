@@ -428,6 +428,8 @@ export function useListVirtualizer({
       resizeObserverRef.current?.disconnect()
       if (recomputeFrameRef.current != null) {
         cancelAnimationFrame(recomputeFrameRef.current)
+        // Hidden screens keep their refs, so a stale id would block recomputes
+        recomputeFrameRef.current = null
       }
     }
   }, [])

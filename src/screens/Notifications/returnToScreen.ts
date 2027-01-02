@@ -122,6 +122,10 @@ export function useReturnToScreen({
       onFocusReturn()
     }
     wasFocused.current = isFocused
+    // Hiding the screen in an <Activity> tears this down without a blur run
+    return () => {
+      wasFocused.current = false
+    }
   }, [isFocused])
 
   const onLeftApp = useEffectEvent(

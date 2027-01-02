@@ -1,3 +1,4 @@
+import {useEffect, useRef} from 'react'
 import {EventEmitter} from 'eventemitter3'
 
 type UnlistenFn = () => void
@@ -49,12 +50,30 @@ export function listenNetworkLost(fn: () => void): UnlistenFn {
   return () => emitter.off('network-lost', fn)
 }
 
+let postCreatedCount = 0
 export function emitPostCreated() {
+  postCreatedCount++
   emitter.emit('post-created')
 }
 export function listenPostCreated(fn: () => void): UnlistenFn {
   emitter.on('post-created', fn)
   return () => emitter.off('post-created', fn)
+}
+/**
+ * Calls `fn` when a post is created, and catches up on any created while the
+ * caller's effects were torn down, e.g. while its screen was hidden in an
+ * `<Activity>` on web.
+ */
+export function useOnPostCreated(fn: () => void) {
+  const seenCount = useRef(postCreatedCount)
+  useEffect(() => {
+    const handle = () => {
+      seenCount.current = postCreatedCount
+      fn()
+    }
+    if (seenCount.current !== postCreatedCount) handle()
+    return listenPostCreated(handle)
+  }, [fn])
 }
 
 export function emitFocusSearch() {
