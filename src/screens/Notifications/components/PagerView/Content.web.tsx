@@ -11,7 +11,7 @@ import {type StyleProp, View, type ViewStyle} from 'react-native'
 import {ReduceMotion, withTiming} from 'react-native-reanimated'
 import {useIsFocused} from '@react-navigation/native'
 
-import {atoms as a} from '#/alf'
+import {atoms as a, useTheme} from '#/alf'
 import {usePagerContext} from './context'
 
 export function Content({
@@ -30,6 +30,21 @@ export function Content({
   style?: StyleProp<ViewStyle>
   testID?: string
 }) {
+  /*
+   * Works around a React bug where components in a hidden Activity keep stale
+   * context, which leaves hidden tabs in the old colors after a theme change.
+   * React only updates all of a hidden Activity if the `<Activity>` element is
+   * new in the render where the context changes. `useTheme` re-renders this
+   * component when the theme changes, and opting out of the compiler makes sure
+   * that creates new elements.
+   *
+   * See LazyDrawerContent in view/shell/index.tsx for the details, and remove
+   * this along with it.
+   * https://github.com/facebook/react/pull/38547
+   */
+  'use no memo'
+  useTheme()
+
   const {selectedPage, dragProgress, dragState, onPageSelected} =
     usePagerContext()
   const pages = Children.toArray(children)

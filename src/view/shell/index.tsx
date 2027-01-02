@@ -247,6 +247,31 @@ function DrawerLayout({children}: {children: React.ReactNode}) {
  * renders at idle priority, and its effects wait until it's shown.
  */
 function LazyDrawerContent() {
+  /*
+   * Works around a React bug where components in a hidden Activity keep stale
+   * context. Without this, changing the theme while the drawer is closed
+   * leaves parts of it in the old colors.
+   *
+   * A hidden Activity renders in a later pass, which can't tell which contexts
+   * changed, so React has to mark every consumer inside before deferring it.
+   * It skips that if a parent has already propagated the change, but that
+   * parent only marked the first consumer on each path. Consumers nested below
+   * the first one are then missed if there's a memoized element in between.
+   *
+   * The compiler causes this by caching the `<Activity>` element: React bails
+   * out on the Activity, which makes it that parent. Opting out creates a new
+   * element every render, so there's no bailout and every consumer is marked.
+   *
+   * That only helps if this component re-renders when the context changes, so
+   * `useTheme` subscribes it to the theme. Other contexts can still go stale.
+   *
+   * Remove once React includes the fix, in both react-dom and the renderer
+   * bundled with react-native (which has its own copy).
+   * https://github.com/facebook/react/pull/38547
+   */
+  'use no memo'
+  useTheme()
+
   const isDrawerOpen = useIsDrawerOpen()
   const progress = useDrawerProgress()
   const [isOnScreen, setIsOnScreen] = useState(false)
