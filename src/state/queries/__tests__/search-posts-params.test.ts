@@ -78,6 +78,14 @@ describe(`extractSearchPostsParams`, () => {
       output: {q: `(cats OR dogs)`, lang: `en`},
     },
     {
+      name: `keeps parentheses inside quoted phrases within an OR group`,
+      input: `("cats) from:alice.example" OR ("(dogs" OR birds)) lang:en`,
+      output: {
+        q: `("cats) from:alice.example" OR ("(dogs" OR birds))`,
+        lang: `en`,
+      },
+    },
+    {
       name: `extracts a valid since date`,
       input: `cats since:2024-01-01`,
       output: {q: `cats`, since: `2024-01-01`},

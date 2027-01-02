@@ -52,9 +52,13 @@ export function tokenizeQuery(raw: string): string[] {
     const start = i
     if (raw[i] === '(') {
       let depth = 0
+      let inQuote = false
       while (i < n) {
-        if (raw[i] === '(') depth++
-        else if (raw[i] === ')') {
+        if (raw[i] === '"') {
+          inQuote = !inQuote
+        } else if (!inQuote && raw[i] === '(') {
+          depth++
+        } else if (!inQuote && raw[i] === ')') {
           depth--
           if (depth === 0) {
             i++
