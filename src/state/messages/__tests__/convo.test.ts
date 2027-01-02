@@ -365,6 +365,34 @@ describe(`#/state/messages/convo`, () => {
       expect(pending?.retry).toBeUndefined()
     })
 
+    it(`marks a blocked message as failed and refreshes both profiles`, async () => {
+      const {convo, service} = await createConvo()
+      const onEvent = jest.fn()
+      convo.on(onEvent)
+      service.state.sendMessageError = new XrpcResponseError(
+        chat.bsky.convo.sendMessage.main,
+        new Response(null, {status: 400}),
+        {
+          encoding: 'application/json',
+          body: {
+            error: 'InvalidRequest',
+            message: 'block between recipient and sender',
+          },
+        },
+      )
+
+      convo.sendMessage({text: 'hello'})
+      await flush()
+
+      const pending = pendingMessage(convo)
+      expect(pending?.failed).toBe(true)
+      expect(pending?.retry).toBeUndefined()
+      expect(onEvent).toHaveBeenCalledWith({
+        type: 'invalidate-block-state',
+        accountDids: [SELF, OTHER],
+      })
+    })
+
     it(`sends newly queued messages after the retry batch finishes`, async () => {
       const {convo, service} = await createConvo()
       service.state.sendMessageError = new XrpcFetchError(

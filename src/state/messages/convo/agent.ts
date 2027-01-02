@@ -192,7 +192,6 @@ export class Convo {
   convoId: string
   convo: ConvoWithDetails | undefined
   sender: chat.bsky.actor.defs.ProfileViewBasic | undefined
-  recipients: chat.bsky.actor.defs.ProfileViewBasic[] | undefined
   snapshot: ConvoState | undefined
 
   constructor(params: ConvoParams) {
@@ -1395,9 +1394,8 @@ export class Convo {
           case 'block between recipient and sender':
             this.emitter.emit('event', {
               type: 'invalidate-block-state',
-              accountDids: [
+              accountDids: this.convo?.members.map(m => m.did) ?? [
                 this.senderUserDid,
-                ...this.recipients!.map(r => r.did),
               ],
             })
             break
