@@ -1,5 +1,5 @@
 import {type AtIdentifierString, AtUri} from '@atproto/syntax'
-import TLDs from 'tlds'
+import {isValidDomain} from '@bsky/sdk/richtext'
 import type * as tldts from 'tldts'
 
 import {BSKY_SERVICE} from '#/lib/constants'
@@ -34,16 +34,6 @@ export function canParseUrl(url: string | URL, base?: string | URL): boolean {
   } catch {
     return false
   }
-}
-
-export function isValidDomain(str: string): boolean {
-  return !!TLDs.find(tld => {
-    let i = str.lastIndexOf(tld)
-    if (i === -1) {
-      return false
-    }
-    return str.charAt(i - 1) === '.' && i === str.length - tld.length
-  })
 }
 
 export function makeRecordUri(
