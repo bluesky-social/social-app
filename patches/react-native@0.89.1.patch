@@ -66,48 +66,6 @@ index 2e9811e2cb35bd51287f2021ca17e949e84274fc..bef9ed743f88626e10bcc62031ea6981
    });
  
    if (UIManagerJS.getConstants().ViewManagerNames) {
-diff --git a/Libraries/Renderer/implementations/ReactFabric-dev.js b/Libraries/Renderer/implementations/ReactFabric-dev.js
-index ffa8c39b136d0a6272a73d6c41bd541b93bdc050..a9f63907e758f3aaa3e5ea3ae7c853a81960ffa9 100644
---- a/Libraries/Renderer/implementations/ReactFabric-dev.js
-+++ b/Libraries/Renderer/implementations/ReactFabric-dev.js
-@@ -3475,7 +3475,8 @@ __DEV__ &&
-     ) {
-       current = null;
-       for (
--        var parent = workInProgress, isInsidePropagationBailout = !1;
-+        var parent = workInProgress,
-+          isInsidePropagationBailout = forcePropagateEntireTree;
-         null !== parent;
- 
-       ) {
-diff --git a/Libraries/Renderer/implementations/ReactFabric-prod.js b/Libraries/Renderer/implementations/ReactFabric-prod.js
-index 97526fd2a9bf935ef965253d04720bba83df30e7..19fa9c7c01e167c2418d7b12b110cd4f00be3ac6 100644
---- a/Libraries/Renderer/implementations/ReactFabric-prod.js
-+++ b/Libraries/Renderer/implementations/ReactFabric-prod.js
-@@ -2121,7 +2121,8 @@ function propagateParentContextChanges(
- ) {
-   current = null;
-   for (
--    var parent = workInProgress, isInsidePropagationBailout = !1;
-+    var parent = workInProgress,
-+      isInsidePropagationBailout = forcePropagateEntireTree;
-     null !== parent;
- 
-   ) {
-diff --git a/Libraries/Renderer/implementations/ReactFabric-profiling.js b/Libraries/Renderer/implementations/ReactFabric-profiling.js
-index dbffa3aca64f09d2d750e6194086e94f09970aab..05ff92e5fc1add5851e27a30d7107e73173da809 100644
---- a/Libraries/Renderer/implementations/ReactFabric-profiling.js
-+++ b/Libraries/Renderer/implementations/ReactFabric-profiling.js
-@@ -2410,7 +2410,8 @@ function propagateParentContextChanges(
- ) {
-   current = null;
-   for (
--    var parent = workInProgress, isInsidePropagationBailout = !1;
-+    var parent = workInProgress,
-+      isInsidePropagationBailout = forcePropagateEntireTree;
-     null !== parent;
- 
-   ) {
 diff --git a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm
 index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90180691f1 100644
 --- a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm
