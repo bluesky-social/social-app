@@ -128,11 +128,7 @@ static const CFTimeInterval kCloseDuration = 0.25;
 
   if (_heldInset > 0) {
     UIScrollView *scrollView = _svcv.scrollView;
-    CGFloat restingOffset = [self restingOffset];
-    [self setHeldInset:0];
-    if (scrollView.contentOffset.y < restingOffset) {
-      scrollView.contentOffset = CGPointMake(scrollView.contentOffset.x, restingOffset);
-    }
+    [self setHeldInset:0 contentOffsetY:MAX(scrollView.contentOffset.y, [self restingOffset])];
   }
   [self stopClosing];
   _refreshing = NO;
@@ -158,21 +154,25 @@ static const CFTimeInterval kCloseDuration = 0.25;
 
 - (void)setHeldInset:(CGFloat)heldInset
 {
+  [self setHeldInset:heldInset contentOffsetY:_svcv.scrollView.contentOffset.y];
+}
+
+- (void)setHeldInset:(CGFloat)heldInset contentOffsetY:(CGFloat)offsetY
+{
   UIScrollView *scrollView = _svcv.scrollView;
   if (!scrollView || heldInset == _heldInset) {
     _heldInset = heldInset;
     return;
   }
 
-  CGPoint offset = scrollView.contentOffset;
   UIEdgeInsets inset = scrollView.contentInset;
   // If React Native has replaced the inset in the meantime then ours is already gone
   inset.top = MAX(inset.top - _heldInset, 0) + heldInset;
   _heldInset = heldInset;
   scrollView.contentInset = inset;
-  // UIKit can move the content when the inset changes
-  if (!CGPointEqualToPoint(offset, scrollView.contentOffset)) {
-    scrollView.contentOffset = offset;
+  // UIKit often moves the content itself when the inset changes, and every move emits a scroll event
+  if (fabs(scrollView.contentOffset.y - offsetY) > 0.01) {
+    scrollView.contentOffset = CGPointMake(scrollView.contentOffset.x, offsetY);
   }
 }
 
@@ -263,12 +263,8 @@ static const CFTimeInterval kCloseDuration = 0.25;
 
   _closeElapsed += link.targetTimestamp - link.timestamp;
   CGFloat t = MIN(_closeElapsed / kCloseDuration, 1);
-  [self setHeldInset:BskyRefreshControlPullDistance * pow(1 - t, 3)];
-
-  CGFloat heldOffset = [self restingOffset] - _heldInset;
-  if (scrollView.contentOffset.y < heldOffset) {
-    scrollView.contentOffset = CGPointMake(scrollView.contentOffset.x, heldOffset);
-  }
+  CGFloat heldInset = BskyRefreshControlPullDistance * pow(1 - t, 3);
+  [self setHeldInset:heldInset contentOffsetY:MAX(scrollView.contentOffset.y, [self restingOffset] - heldInset)];
 
   if (t >= 1) {
     [self didClose];
