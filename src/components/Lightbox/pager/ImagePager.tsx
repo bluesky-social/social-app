@@ -901,11 +901,27 @@ function getDismissSwipeProgress(translateY: number, screenHeight: number) {
 }
 
 /**
+ * Damps a drag distance so it starts out moving at `coefficient` times the
+ * finger and tapers off, never quite reaching `limit`. Same curve as
+ * UIScrollView's overscroll.
+ */
+function rubberBand(distance: number, limit: number, coefficient: number) {
+  'worklet'
+  const magnitude = Math.abs(distance)
+  const damped = (1 - 1 / ((magnitude * coefficient) / limit + 1)) * limit
+  return Math.sign(distance) * damped
+}
+
+/**
  * Where the image sits for a given dismiss swipe finger translation. Like the
  * iOS Photos app, it shrinks a little and follows the finger with some
  * resistance - more so horizontally. Its corners round off to match the
  * thumbnail by the time letting go would close it, so the return animation
  * only has to move it.
+ *
+ * Keep this below `rubberBand` and `getDismissSwipeProgress`: a module-level
+ * worklet captures the functions it calls when it's defined, so forward
+ * references can capture `undefined`.
  */
 function getDismissSwipeTransform(
   translateX: number,
@@ -922,18 +938,6 @@ function getDismissSwipeTransform(
     scale: 1 - (1 - DISMISS_MIN_SCALE) * progress,
     borderRadius: thumbBorderRadius * roundingProgress,
   }
-}
-
-/**
- * Damps a drag distance so it starts out moving at `coefficient` times the
- * finger and tapers off, never quite reaching `limit`. Same curve as
- * UIScrollView's overscroll.
- */
-function rubberBand(distance: number, limit: number, coefficient: number) {
-  'worklet'
-  const magnitude = Math.abs(distance)
-  const damped = (1 - 1 / ((magnitude * coefficient) / limit + 1)) * limit
-  return Math.sign(distance) * damped
 }
 
 /**
