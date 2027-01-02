@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {type DidDocument, getPdsEndpoint} from '@atproto/common-web'
+import {type DidDocument, getHandle, getPdsEndpoint} from '@atproto/common-web'
 import {type HandleString} from '@atproto/syntax'
 import {useQuery, useQueryClient} from '@tanstack/react-query'
 
@@ -136,18 +136,20 @@ async function resolveDidDoc(
 /**
  * Resolve the identity behind a given identifier (handle or DID).
  *
- * Returns the resolved DID together with the PDS URL declared by its DID
- * document (verbatim). `pdsUrl` is `null` when the DID resolved but its
- * document declares no PDS endpoint. Returns `null` altogether when the
+ * Returns the resolved DID together with the PDS URL and handle declared by its
+ * DID document (verbatim, so the handle is not verified). Each is `null` when
+ * the document doesn't declare one. Returns `null` altogether when the
  * identifier itself cannot be resolved (unknown handle, broken identity,
  * unsupported DID method).
  *
  * Rethrows only on genuine network errors, so a "not found" during typing
  * stays quiet.
  */
-export async function resolvePdsForIdentifier(
-  identifier: string,
-): Promise<{did: string; pdsUrl: string | null} | null> {
+export async function resolvePdsForIdentifier(identifier: string): Promise<{
+  did: string
+  pdsUrl: string | null
+  handle: string | null
+} | null> {
   const norm = normalizeIdentifier(identifier)
   /*
    * Resolution runs without a session, so this uses the public appview client
@@ -184,7 +186,7 @@ export async function resolvePdsForIdentifier(
       did,
       pds: pds ?? null,
     })
-    return {did, pdsUrl: pds ?? null}
+    return {did, pdsUrl: pds ?? null, handle: getHandle(doc) ?? null}
   } catch (err) {
     logger.debug('pds-detection: resolution failed', {
       identifier: norm,
