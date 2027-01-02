@@ -1,4 +1,4 @@
-import {useCallback, useEffect} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {Alert} from 'react-native'
 import * as Linking from 'expo-linking'
 import * as WebBrowser from 'expo-web-browser'
@@ -26,11 +26,38 @@ type IntentType = 'compose' | 'verify-email' | 'age-assurance' | 'apply-ota'
 
 const VALID_IMAGE_REGEX = /^[\w.:\-_/]+\|\d+(\.\d+)?\|\d+(\.\d+)?$/
 
+type IncomingLink = {url: string; isLaunchUrl: boolean}
+
 // This needs to stay outside of react to persist between account switches
 let previousIntentUrl = ''
 
+/**
+ * Returns a new object every time a link is opened. `Linking.useLinkingURL()`
+ * only holds the URL string, so opening the same link twice in a row does not
+ * re-render.
+ */
+function useIncomingLink() {
+  const [link, setLink] = useState<IncomingLink | null>(() => {
+    const url = Linking.getLinkingURL()
+    return url ? {url, isLaunchUrl: true} : null
+  })
+
+  useEffect(() => {
+    // On web a link is a page load, so there is only the launch URL
+    if (!IS_NATIVE) return
+
+    const subscription = Linking.addEventListener('url', ({url}) => {
+      setLink({url, isLaunchUrl: false})
+    })
+    return () => subscription.remove()
+  }, [])
+
+  return link
+}
+
 export function useIntentHandler() {
-  const incomingUrl = Linking.useLinkingURL()
+  const incomingLink = useIncomingLink()
+  const handledLink = useRef<IncomingLink>(null)
   const ax = useAnalytics()
   const composeIntent = useComposeIntent()
   const verifyEmailIntent = useVerifyEmailIntent()
@@ -124,11 +151,13 @@ export function useIntentHandler() {
       }
     }
 
-    if (incomingUrl) {
-      if (previousIntentUrl === incomingUrl) {
+    if (incomingLink && handledLink.current !== incomingLink) {
+      const {url, isLaunchUrl} = incomingLink
+      // The launch URL can be handed to us again after a remount
+      if (isLaunchUrl && previousIntentUrl === url) {
         return
       }
-      handleIncomingURL(incomingUrl).finally(() => {
+      handleIncomingURL(url).finally(() => {
         /*
          * expo-linking caches the URL that launched the app and replays it to
          * every new `useLinkingURL`/`getLinkingURL` caller, so an account
@@ -140,10 +169,11 @@ export function useIntentHandler() {
          */
         Linking.clearInitialURL()
       })
-      previousIntentUrl = incomingUrl
+      handledLink.current = incomingLink
+      previousIntentUrl = url
     }
   }, [
-    incomingUrl,
+    incomingLink,
     ax,
     composeIntent,
     verifyEmailIntent,
