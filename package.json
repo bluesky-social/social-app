@@ -30,6 +30,7 @@
     "autolinking": {
       "android": {
         "buildFromSource": [
+          "expo-camera",
           "expo-notifications",
           "expo-sharing"
         ]

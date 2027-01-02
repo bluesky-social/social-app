@@ -224,7 +224,11 @@ module.exports = function (_config) {
         },
         googleServicesFile: './google-services.json',
         package: 'xyz.blueskyweb.app',
-        blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION'],
+        blockedPermissions: [
+          'android.permission.ACCESS_FINE_LOCATION',
+          // expo-contacts has no option for this, and we only read contacts
+          'android.permission.WRITE_CONTACTS',
+        ],
         intentFilters: [
           {
             action: 'VIEW',
@@ -306,6 +310,8 @@ module.exports = function (_config) {
           'expo-media-library',
           {
             preventAutomaticLimitedAccessAlert: true,
+            // drops READ_MEDIA_AUDIO, which the default includes
+            granularPermissions: ['photo', 'video'],
           },
         ],
         [
@@ -435,6 +441,10 @@ module.exports = function (_config) {
               buildToolsVersion: '37.0.0',
               buildReactNativeFromSource: true,
               enableMinifyInReleaseBuilds: true,
+              // React Native's <Image> never shows GIFs; expo-image uses Glide
+              gifEnabled: false,
+              // no real phones use 32-bit x86, and the e2e emulator is x86_64
+              buildArchs: ['armeabi-v7a', 'arm64-v8a', 'x86_64'],
             },
           },
         ],
@@ -461,6 +471,7 @@ module.exports = function (_config) {
           },
         ],
         './plugins/withAndroidManifestOptionalCameraPlugin.js',
+        './plugins/withAndroidCameraDocumentScannerDisabled.js',
         './plugins/withAndroidStylesAccentColorPlugin.js',
         './plugins/withAndroidNoJitpackPlugin.js',
         './plugins/withAndroidPreparedTextLayoutPlugin.js',
@@ -486,8 +497,6 @@ module.exports = function (_config) {
             },
             android: {
               fonts: [
-                './assets/fonts/inter/InterVariable.woff2',
-                './assets/fonts/inter/InterVariable-Italic.woff2',
                 './assets/fonts/inter/Inter-Regular.otf',
                 './assets/fonts/inter/Inter-Italic.otf',
                 './assets/fonts/inter/Inter-Medium.otf',
