@@ -632,6 +632,7 @@ let SearchScreenFeedsResults = ({
   active: boolean
 }): React.ReactNode => {
   const ax = useAnalytics()
+  const {t: l} = useLingui()
   const t = useTheme()
 
   const {
@@ -660,8 +661,21 @@ let SearchScreenFeedsResults = ({
       initialCount: feeds.length,
     })
   })
-  if (isFetched) {
+  if (isFetched && results) {
     fireTracking()
+  }
+
+  if (error && !results) {
+    return (
+      <EmptyState
+        messageText={
+          shouldRetryError(error) || isNetworkError(error)
+            ? l`We’re sorry, but your search could not be completed. Please try again in a few minutes.`
+            : l`We’re sorry, but your search could not be completed.`
+        }
+        error={cleanError(error)}
+      />
+    )
   }
 
   return isFetched ? (
