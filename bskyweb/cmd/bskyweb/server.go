@@ -371,7 +371,7 @@ func serve(cctx *cli.Context) error {
 	e.GET("/messages/:conversation/requests", server.WebGenericNoindex)
 
 	// profile endpoints; only first populates info
-	e.GET("/profile/:handleOrDID", server.WebProfile, server.AppQrStoreRedirect)
+	registerProfilePageRoutes(e, server)
 	e.GET("/profile/:handleOrDID/follows", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/followers", server.WebGeneric)
 	e.GET("/profile/:handleOrDID/known-followers", server.WebGeneric)
@@ -948,6 +948,13 @@ func profileAuthorFeedFilter(tab string) (string, bool) {
 	default:
 		return "posts_no_replies", true
 	}
+}
+
+// registerProfilePageRoutes wires the main profile page. HEAD shares the GET
+// handler so link checkers can verify profile URLs without downloading HTML.
+func registerProfilePageRoutes(e *echo.Echo, srv *Server) {
+	e.GET("/profile/:handleOrDID", srv.WebProfile, srv.AppQrStoreRedirect)
+	e.HEAD("/profile/:handleOrDID", srv.WebProfile, srv.AppQrStoreRedirect)
 }
 
 func (srv *Server) WebProfile(c echo.Context) error {

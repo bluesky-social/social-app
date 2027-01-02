@@ -202,6 +202,9 @@ func (loader featureGateTestLoader) Get(path string) (io.Reader, error) {
 	if path == "templates/scripts.html" {
 		return strings.NewReader(`<script defer src="/app.js"></script>`), nil
 	}
+	if path == "templates/fonts.html" {
+		return strings.NewReader(""), nil
+	}
 	return loader.TemplateLoader.Get(path)
 }
 
