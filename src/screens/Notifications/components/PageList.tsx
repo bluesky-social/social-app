@@ -5,6 +5,8 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {useIsFocused} from '@react-navigation/native'
 import {isToday} from 'date-fns'
 
+import {wait} from '#/lib/async/wait'
+import {useHaptics} from '#/lib/haptics'
 import {useBottomBarOffset} from '#/lib/hooks/useBottomBarOffset'
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
 import {usePostViewTracking} from '#/lib/hooks/usePostViewTracking'
@@ -48,6 +50,18 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE, IS_WEB} from '#/env'
 import type * as bsky from '#/types/bsky'
+
+/**
+ * How long the spinner stays for when the refresh didn't start with a pull.
+ * After a pull, the bounce keeps it there for a moment even if the refresh is
+ * instant, but here it would close while it's still opening. That takes 300ms,
+ * so this leaves it open for half a second.
+ */
+const MIN_REFRESH_DURATION = 800
+/**
+ * It only opens once the list has finished scrolling to the top.
+ */
+const SCROLL_TO_TOP_DURATION = 300
 
 type Row =
   | {type: 'section'; key: string; section: 'today' | 'earlier'}
@@ -141,6 +155,7 @@ export function PageList({
   const t = useTheme()
   const {t: l} = useLingui()
   const ax = useAnalytics()
+  const haptics = useHaptics()
   const initialNumToRender = useInitialNumToRender()
   const trackPostView = usePostViewTracking('Notifications')
   const isScreenFocused = useIsFocused()
@@ -202,10 +217,14 @@ export function PageList({
     setPendingRefreshes(count => count + (isPending ? 1 : -1))
   const loadLatest = (reason: 'softReset' | 'pill') => {
     ax.metric('notifications:refresh', {tab: feed, reason})
+    haptics.tap()
     listRef.current?.scrollToOffset({animated: IS_NATIVE, offset: 0})
     const setIsLoading = IS_WEB ? onLoadingLatestChange : trackRefresh
     setIsLoading?.(true)
-    void refresh(feed).finally(() => setIsLoading?.(false))
+    const minDuration = IS_WEB
+      ? 0
+      : MIN_REFRESH_DURATION + (isScrolledDown ? SCROLL_TO_TOP_DURATION : 0)
+    void wait(minDuration, refresh(feed)).finally(() => setIsLoading?.(false))
   }
   const onSoftReset = useEffectEvent(() => loadLatest('softReset'))
   useEffect(() => {
