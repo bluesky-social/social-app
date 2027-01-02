@@ -15,11 +15,21 @@ const CGFloat BskyRefreshControlPullDistance = 50.0;
 static const CGFloat kDisarmSlop = 6.0;
 static const CFTimeInterval kCloseDuration = 0.25;
 
+// These match the medium UIActivityIndicatorView, which can't be partially drawn
+static const CGFloat kSpinnerSize = 20.0;
+static const CGFloat kSpokeWidth = 8.0 / 3.0;
+static const CGFloat kSpokeLength = 20.0 / 3.0;
+static const NSUInteger kSpokeCount = 8;
+// Any earlier and the content would still be covering the spokes as they appear. Keep in sync with PullSpokes.tsx.
+static const CGFloat kFirstSpokePull = 22.0;
+
 @interface BskyRefreshControl () <RCTBskyRefreshControlViewProtocol, UIScrollViewDelegate>
 @end
 
 @implementation BskyRefreshControl {
   __weak RCTScrollViewComponentView *_svcv;
+  UIView *_indicator;
+  NSArray<UIView *> *_spokes;
   UIActivityIndicatorView *_spinner;
   UIImpactFeedbackGenerator *_haptic;
 
@@ -61,11 +71,33 @@ static const CFTimeInterval kCloseDuration = 0.25;
     self.hidden = YES;
 
     _spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
-    _spinner.hidesWhenStopped = NO;
-    _spinner.hidden = YES;
-    _spinner.userInteractionEnabled = NO;
+
+    _indicator = [[UIView alloc] initWithFrame:CGRectMake(0, 0, kSpinnerSize, kSpinnerSize)];
+    _indicator.hidden = YES;
+    _indicator.userInteractionEnabled = NO;
+    _spinner.center = CGPointMake(kSpinnerSize / 2, kSpinnerSize / 2);
+    [_indicator addSubview:_spinner];
+    [self addSpokes];
   }
   return self;
+}
+
+- (void)addSpokes
+{
+  NSMutableArray<UIView *> *spokes = [NSMutableArray new];
+  CGFloat radius = (kSpinnerSize - kSpokeLength) / 2;
+  for (NSUInteger i = 0; i < kSpokeCount; i++) {
+    CGFloat angle = 2 * M_PI * i / kSpokeCount;
+    UIView *spoke = [[UIView alloc] initWithFrame:CGRectMake(0, 0, kSpokeWidth, kSpokeLength)];
+    spoke.layer.cornerRadius = kSpokeWidth / 2;
+    spoke.backgroundColor = _spinner.color;
+    spoke.alpha = 0;
+    spoke.center = CGPointMake(kSpinnerSize / 2 + radius * sin(angle), kSpinnerSize / 2 - radius * cos(angle));
+    spoke.transform = CGAffineTransformMakeRotation(angle);
+    [_indicator addSubview:spoke];
+    [spokes addObject:spoke];
+  }
+  _spokes = spokes;
 }
 
 // MARK: - Props
@@ -86,6 +118,9 @@ static const CFTimeInterval kCloseDuration = 0.25;
 
   if (tintColorChanged) {
     _spinner.color = RCTUIColorFromSharedColor(newViewProps.tintColor);
+    for (UIView *spoke in _spokes) {
+      spoke.backgroundColor = _spinner.color;
+    }
   }
   if (offsetChanged) {
     [self updateSpinner];
@@ -115,7 +150,7 @@ static const CFTimeInterval kCloseDuration = 0.25;
   _svcv = [RCTScrollViewComponentView findScrollViewComponentViewForView:self];
   if (!_svcv) return;
 
-  [_svcv.scrollView insertSubview:_spinner atIndex:0];
+  [_svcv.scrollView insertSubview:_indicator atIndex:0];
   [_svcv.scrollViewDelegateSplitter addDelegate:self];
 
   if (static_cast<const BskyRefreshControlProps &>(*_props).refreshing) {
@@ -135,7 +170,7 @@ static const CFTimeInterval kCloseDuration = 0.25;
   _refreshing = NO;
   _armed = NO;
   [_spinner stopAnimating];
-  [_spinner removeFromSuperview];
+  [_indicator removeFromSuperview];
   [_svcv.scrollViewDelegateSplitter removeDelegate:self];
   _svcv = nil;
 }
@@ -188,8 +223,8 @@ static const CFTimeInterval kCloseDuration = 0.25;
 
   CGFloat pull = [self pullDistance];
   BOOL hidden = pull <= 0;
-  if (_spinner.hidden != hidden) {
-    _spinner.hidden = hidden;
+  if (_indicator.hidden != hidden) {
+    _indicator.hidden = hidden;
   }
   if (hidden) {
     if (!_refreshing && _spinner.isAnimating) {
@@ -198,15 +233,38 @@ static const CFTimeInterval kCloseDuration = 0.25;
     return;
   }
 
-  const auto &props = static_cast<const BskyRefreshControlProps &>(*_props);
-  CGFloat progress = MIN(pull / BskyRefreshControlPullDistance, 1);
-  CGFloat scale = 0.6 + 0.4 * progress;
   // Stays centred in the gap when pulled further than it needs to be
-  CGFloat gap = MAX(pull, BskyRefreshControlPullDistance);
+  CGFloat centerY = -MAX(pull, BskyRefreshControlPullDistance) / 2;
+  CGFloat scale = 1;
+  CGFloat alpha = 1;
 
-  _spinner.center = CGPointMake(CGRectGetMidX(scrollView.bounds), props.progressViewOffset - gap / 2);
-  _spinner.transform = CGAffineTransformMakeScale(scale, scale);
-  _spinner.alpha = progress * progress;
+  if (_spinner.isAnimating) {
+    CGFloat progress = MIN(pull / BskyRefreshControlPullDistance, 1);
+    scale = 0.6 + 0.4 * progress;
+    alpha = progress * progress;
+  } else {
+    // Stays still while the content moves out from in front of it
+    centerY = -pull - centerY;
+  }
+
+  const auto &props = static_cast<const BskyRefreshControlProps &>(*_props);
+  _indicator.center = CGPointMake(CGRectGetMidX(scrollView.bounds), props.progressViewOffset + centerY);
+  _indicator.transform = CGAffineTransformMakeScale(scale, scale);
+  _indicator.alpha = alpha;
+  [self updateSpokesWithPull:pull];
+}
+
+// Draws the spokes in one by one, with the last one landing as the pull reaches the trigger
+- (void)updateSpokesWithPull:(CGFloat)pull
+{
+  CGFloat step = (BskyRefreshControlPullDistance - kFirstSpokePull) / kSpokeCount;
+  for (NSUInteger i = 0; i < kSpokeCount; i++) {
+    CGFloat start = kFirstSpokePull + step * i;
+    CGFloat progress = (pull - start) / (BskyRefreshControlPullDistance - start);
+    // Gets fainter clockwise, over about the same range as the system spinner
+    CGFloat maxAlpha = 0.85 - 0.08 * i;
+    _spokes[i].alpha = _spinner.isAnimating ? 0 : maxAlpha * MAX(0, MIN(progress, 1));
+  }
 }
 
 // MARK: - Refreshing
@@ -235,6 +293,7 @@ static const CFTimeInterval kCloseDuration = 0.25;
   if (!_refreshing) {
     _refreshing = YES;
     [_spinner startAnimating];
+    [self updateSpinner];
   }
 }
 
@@ -346,8 +405,12 @@ static const CFTimeInterval kCloseDuration = 0.25;
   } else {
     return;
   }
-  // Don't catch a fling back up the list
-  if (targetContentOffset->y <= [self restingOffset]) {
+  /*
+   * Setting a target replaces the bounce with a direct animation that loses the momentum of the pull, so it's only for
+   * a release on the way back up. That could otherwise come to rest partway into the gap. Flings up the list are left
+   * alone.
+   */
+  if (velocity.y > 0 && targetContentOffset->y <= [self restingOffset]) {
     targetContentOffset->y = [self restingOffset] - _heldInset;
   }
 }

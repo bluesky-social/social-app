@@ -23,6 +23,7 @@ import {usePagerHeaderContext} from '#/view/com/pager/PagerHeaderContext'
 import {atoms as a} from '#/alf'
 import {IS_IOS} from '#/env'
 import {PROFILE_BANNER_HEIGHT} from './layout'
+import {PullSpokes} from './PullSpokes'
 
 const AnimatedBlurView = Animated.createAnimatedComponent(BlurView)
 
@@ -140,16 +141,11 @@ function GrowableBannerInner({
     }
     return {
       display: 'flex',
-      opacity: interpolate(
-        scrollYValue,
-        [-50, -15],
-        [1, 0],
-        Extrapolation.CLAMP,
-      ),
-      transform: [
-        {translateY: interpolate(scrollYValue, [-150, 0], [-75, 0])},
-        {rotate: '90deg'},
-      ],
+      // The spokes fade themselves in
+      opacity: animateSpinner
+        ? interpolate(scrollYValue, [-50, -15], [1, 0], Extrapolation.CLAMP)
+        : 1,
+      transform: [{translateY: interpolate(scrollYValue, [-150, 0], [-75, 0])}],
     }
   })
 
@@ -198,13 +194,11 @@ function GrowableBannerInner({
           a.align_center,
         ]}>
         <Animated.View style={[animatedSpinnerStyle]}>
-          <ActivityIndicator
-            key={animateSpinner ? 'spin' : 'stop'}
-            size="small"
-            color="white"
-            animating={animateSpinner}
-            hidesWhenStopped={false}
-          />
+          {animateSpinner ? (
+            <ActivityIndicator size="small" color="white" />
+          ) : (
+            <PullSpokes scrollY={scrollY} />
+          )}
         </Animated.View>
       </View>
       <Animated.View style={[animatedBackButtonStyle]}>
