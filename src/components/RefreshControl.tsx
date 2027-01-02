@@ -37,7 +37,7 @@ export function RefreshControl(props: RefreshControlProps) {
           : undefined
       }
       {...props}
-      tintColor={t.atoms.text.color}
+      tintColor={t.atoms.text_contrast_medium.color}
       disableHaptics={hapticsDisabled}
     />
   )
