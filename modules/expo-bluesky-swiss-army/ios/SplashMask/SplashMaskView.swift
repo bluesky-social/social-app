@@ -52,6 +52,8 @@ class SplashMaskView: ExpoView {
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
 
+    accessibilityIgnoresInvertColors = true
+
     imageLayer.contentsGravity = .resizeAspectFill
     imageLayer.masksToBounds = true
 
