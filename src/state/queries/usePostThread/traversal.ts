@@ -17,8 +17,43 @@ import * as views from '#/state/queries/usePostThread/views'
 import {app} from '#/lexicons'
 import * as bsky from '#/types/bsky'
 
+/**
+ * Reply refs are not validated, so a record can name itself, or one of its own
+ * descendants, as its parent. The server follows those refs and returns the same
+ * posts again at every level. Keeps only the occurrence closest to the anchor.
+ */
+function removeRepeatedItems(thread: ApiThreadItem[]) {
+  const anchorIndex = thread.findIndex(item => item.depth === 0)
+  const seen = new Set<string>()
+  if (anchorIndex !== -1) seen.add(thread[anchorIndex].uri)
+
+  // Walk up from the anchor, dropping everything above the first repeat.
+  let start = Math.max(anchorIndex, 0)
+  while (start > 0 && !seen.has(thread[start - 1].uri)) {
+    start--
+    seen.add(thread[start].uri)
+  }
+
+  const result = thread.slice(start, anchorIndex + 1)
+
+  // Walk down, dropping each repeat along with the replies nested beneath it.
+  let skippedDepth = Infinity
+  for (const item of thread.slice(anchorIndex + 1)) {
+    if (item.depth > skippedDepth) continue
+    if (seen.has(item.uri)) {
+      skippedDepth = item.depth
+      continue
+    }
+    skippedDepth = Infinity
+    seen.add(item.uri)
+    result.push(item)
+  }
+
+  return result
+}
+
 export function sortAndAnnotateThreadItems(
-  thread: ApiThreadItem[],
+  apiThread: ApiThreadItem[],
   {
     threadgateHiddenReplies,
     moderationOpts,
@@ -38,6 +73,7 @@ export function sortAndAnnotateThreadItems(
     skipModerationHandling?: boolean
   },
 ) {
+  const thread = removeRepeatedItems(apiThread)
   const threadItems: ThreadItem[] = []
   const otherThreadItems: ThreadItem[] = []
   const metadatas = new Map<string, TraversalMetadata>()
