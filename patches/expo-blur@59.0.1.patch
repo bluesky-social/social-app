@@ -1,0 +1,32 @@
+diff --git a/ios/BlurEffectView.swift b/ios/BlurEffectView.swift
+index dcd87d6bd454a34be7a7c8b4ed29ffe12c74cbd2..9ecc9480aad48c5ba81bfff271c9080a93a7a52e 100644
+--- a/ios/BlurEffectView.swift
++++ b/ios/BlurEffectView.swift
+@@ -44,14 +44,23 @@ final class BlurEffectView: UIVisualEffectView {
+     animator?.stopAnimation(true)
+   }
+ 
+-  // Apply the effect after layout, not in `draw(_:)`. UIKit skips `draw(_:)` while the view is 0×0 and does not
+-  // call it again when the view gets a size, which happens when SwiftUI hosts the view, for example in `MaskedView`.
++  // UIKit skips `draw(_:)` while the view is 0x0 and does not call it again when the view gets a size, so layout
++  // requests the draw.
+   override func layoutSubviews() {
+     super.layoutSubviews()
+ 
+-    guard needsEffectUpdate, !bounds.isEmpty else {
+-      return
++    if needsEffectUpdate, !bounds.isEmpty {
++      setNeedsDisplay()
+     }
++  }
++
++  // [Bluesky] Make the animator here, not in `layoutSubviews()`. A navigation push lays out the new screen with UIView
++  // animations disabled, and an animator made then shows the full effect whatever its `fractionComplete`. UIKit also
++  // removes the paused animation when the view leaves the window or the app goes to the background. In practice it
++  // draws the view again on return, so make the effect again on every draw, as SDK 58 did.
++  override func draw(_ rect: CGRect) {
++    super.draw(rect)
++
+     needsEffectUpdate = false
+     updateEffect()
+   }
