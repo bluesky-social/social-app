@@ -517,9 +517,7 @@ const styles = StyleSheet.create({
   itemInner: {
     alignItems: 'center',
     flexGrow: 1,
-    paddingBottom: 10,
-    borderBottomWidth: 3,
-    borderBottomColor: 'transparent',
+    paddingBottom: 10 + 3,
   },
   itemText: {
     lineHeight: 20,
