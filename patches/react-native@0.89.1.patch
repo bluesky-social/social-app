@@ -67,10 +67,10 @@ index 2e9811e2cb35bd51287f2021ca17e949e84274fc..bef9ed743f88626e10bcc62031ea6981
  
    if (UIManagerJS.getConstants().ViewManagerNames) {
 diff --git a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm
-index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90180691f1 100644
+index 60160efb163d91813fa2ca7ca758b51afcf261e1..330f3f2319f667bc067750c14f0513ea6a4e5d53 100644
 --- a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm
 +++ b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTPullToRefreshViewComponentView.mm
-@@ -42,6 +42,32 @@ - (void)setRefreshing:(BOOL)refreshing
+@@ -42,11 +42,38 @@ - (void)setRefreshing:(BOOL)refreshing
  @implementation RCTPullToRefreshViewComponentView {
    UIRefreshControl *_refreshControl;
    RCTScrollViewComponentView *__weak _scrollViewComponentView;
@@ -103,7 +103,13 @@ index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90
    // This variable keeps track of whether the view is recycled or not. Once the view is recycled, the component
    // creates a new instance of UIRefreshControl, resetting the native props to the default values.
    // However, when recycling, we are keeping around the old _props. The flag is used to force the application
-@@ -79,10 +105,25 @@ + (ComponentDescriptorProvider)componentDescriptorProvider
+   // of the current props to the newly created UIRefreshControl the first time that updateProps is called.
+   BOOL _recycled;
++  BOOL _movedToWindow;
+ }
+ 
+ - (instancetype)initWithFrame:(CGRect)frame
+@@ -79,10 +106,25 @@ + (ComponentDescriptorProvider)componentDescriptorProvider
    return concreteComponentDescriptorProvider<PullToRefreshViewComponentDescriptor>();
  }
  
@@ -129,7 +135,7 @@ index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90
    [self _initializeUIRefreshControl];
    _recycled = YES;
  }
-@@ -93,7 +134,8 @@ - (void)updateProps:(const Props::Shared &)props oldProps:(const Props::Shared &
+@@ -93,7 +135,8 @@ - (void)updateProps:(const Props::Shared &)props oldProps:(const Props::Shared &
    const auto &newConcreteProps = static_cast<const PullToRefreshViewProps &>(*props);
  
    if (_recycled || newConcreteProps.tintColor != oldConcreteProps.tintColor) {
@@ -139,7 +145,7 @@ index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90
    }
  
    if (_recycled || newConcreteProps.progressViewOffset != oldConcreteProps.progressViewOffset) {
-@@ -141,11 +183,50 @@ - (void)handleUIControlEventValueChanged
+@@ -141,11 +184,50 @@ - (void)handleUIControlEventValueChanged
  
  - (void)_updateProgressViewOffset:(Float)progressViewOffset
  {
@@ -191,7 +197,7 @@ index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90
  }
  
  - (void)_updateTitle
-@@ -153,7 +234,12 @@ - (void)_updateTitle
+@@ -153,7 +235,12 @@ - (void)_updateTitle
    const auto &concreteProps = static_cast<const PullToRefreshViewProps &>(*_props);
  
    if (concreteProps.title.empty()) {
@@ -205,7 +211,7 @@ index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90
      return;
    }
  
-@@ -172,6 +258,18 @@ - (void)layoutSubviews
+@@ -172,9 +259,26 @@ - (void)layoutSubviews
  {
    [super layoutSubviews];
  
@@ -224,7 +230,31 @@ index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90
    // Attempts to begin refreshing before the initial layout are ignored by _refreshControl. So if the control is
    // refreshing when mounted, we need to call beginRefreshing in layoutSubviews or it won't work.
    if (self.window) {
-@@ -209,6 +307,15 @@ - (void)_attach
++    if (_movedToWindow) {
++      _movedToWindow = NO;
++      [self _restartSpinnerIfRefreshing];
++    }
++
+     const auto &concreteProps = static_cast<const PullToRefreshViewProps &>(*_props);
+ 
+     if (concreteProps.refreshing) {
+@@ -193,6 +297,15 @@ - (void)didMoveToSuperview
+   }
+ }
+ 
++- (void)didMoveToWindow
++{
++  [super didMoveToWindow];
++  if (self.window) {
++    _movedToWindow = YES;
++    [self setNeedsLayout];
++  }
++}
++
+ - (void)_attach
+ {
+   if (_scrollViewComponentView) {
+@@ -209,6 +322,15 @@ - (void)_attach
  
      // This ensures that layoutSubviews is called. Without this, recycled instances won't refresh on mount
      [self setNeedsLayout];
@@ -239,6 +269,40 @@ index 60160efb163d91813fa2ca7ca758b51afcf261e1..fb646fe945ffe4aa4a386f80a1e42a90
 +    [self _applyPendingProgressViewOffsetIfPossible];
    }
  }
+ 
+@@ -227,9 +349,32 @@ - (void)_detach
+   _scrollViewComponentView = nil;
+ }
+ 
++// Leaving the window removes the spinner's animations, and UIRefreshControl doesn't add them back when it returns, for
++// example after switching tabs or popping a screen. Only ending and beginning the refresh again restarts them.
++- (void)_restartSpinnerIfRefreshing
++{
++  if (!_scrollViewComponentView || !_refreshControl.isRefreshing) {
++    return;
++  }
++
++  UIScrollView *scrollView = _scrollViewComponentView.scrollView;
++  CGPoint contentOffset = scrollView.contentOffset;
++  BOOL animationsEnabled = UIView.areAnimationsEnabled;
++  [UIView setAnimationsEnabled:NO];
++  [_refreshControl endRefreshing];
++  // The spinner stays still if this runs with animations disabled
++  [UIView setAnimationsEnabled:YES];
++  [_refreshControl beginRefreshing];
++  [UIView setAnimationsEnabled:NO];
++  [scrollView setContentOffset:contentOffset];
++  [UIView setAnimationsEnabled:animationsEnabled];
++}
++
+ - (void)beginRefreshingProgrammatically
+ {
+-  if (!_scrollViewComponentView) {
++  // UIRefreshControl ignores beginRefreshing while offscreen, so adjusting the content offset would leave a gap that
++  // endRefreshing never removes. layoutSubviews begins the refresh once the view is in a window.
++  if (!_scrollViewComponentView || !self.window) {
+     return;
+   }
  
 diff --git a/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm b/React/Fabric/Mounting/ComponentViews/ScrollView/RCTScrollViewComponentView.mm
 index bbbead7488c1f6125b76a92e2ca15dabbf7c23a4..f275c2c9eee980a4805c7a590a073575e5682832 100644
