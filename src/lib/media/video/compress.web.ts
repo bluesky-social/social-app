@@ -2,9 +2,11 @@ import {type ImagePickerAsset} from 'expo-image-picker'
 import {
   type AudioCodec,
   type Input as MediaBunnyInput,
+  type OutputFormat,
   type VideoCodec,
 } from 'mediabunny'
 
+import {AbortError} from '#/lib/async/cancelable'
 import {VIDEO_MAX_SIZE} from '#/lib/constants'
 import {VideoTooLargeError} from '#/lib/media/video/errors'
 import {logger} from '#/logger'
@@ -17,10 +19,6 @@ import {
 import {loadMediaBunny} from './mediabunny'
 import {type CompressedVideo, type ProbedMetadata} from './types'
 
-// Codecs to try in order of preference
-// avc (H.264) is most compatible, vp9/vp8 are fallbacks for WebM
-const VIDEO_CODECS: VideoCodec[] = ['avc', 'hevc', 'vp9', 'vp8']
-
 export async function compressVideo(
   asset: ImagePickerAsset,
   opts?: {
@@ -30,6 +28,7 @@ export async function compressVideo(
   },
 ): Promise<CompressedVideo> {
   const {onProgress, signal, onProbe} = opts || {}
+  throwIfAborted(signal)
 
   logger.debug('compress: starting', {
     uri: asset.uri.slice(0, 50),
@@ -49,7 +48,7 @@ export async function compressVideo(
   // Probe pass: extract source metadata via mediabunny before any compression
   // decision. Fires before doCompression so the probed event lands ahead of
   // compressCompleted/compressSkipped in the funnel. GIFs and missing
-  // WebCodecs both skip - mediabunny needs a parseable container + decoder.
+  // WebCodecs both skip this compression probe.
   if (onProbe && !isGif && hasCodecs) {
     try {
       onProbe(await probeWithMediaBunny(blob))
@@ -79,6 +78,7 @@ export async function compressVideo(
     try {
       return await doCompression(blob, asset.uri, {onProgress, signal})
     } catch (e) {
+      throwIfAborted(signal)
       logger.warn('compress: MediaBunny compression failed, using original', {
         safeMessage: e,
       })
@@ -94,14 +94,17 @@ export async function compressVideo(
   })
 
   // No compression path - just return the blob as-is
+  throwIfAborted(signal)
   if (blob.size > VIDEO_MAX_SIZE) {
     throw new VideoTooLargeError()
   }
 
+  const bytes = await blob.arrayBuffer()
+  throwIfAborted(signal)
   return {
     uri: asset.uri,
     size: blob.size,
-    bytes: await blob.arrayBuffer(),
+    bytes,
     mimeType: blob.type || 'video/mp4',
     passthroughReason: fallbackReason,
   }
@@ -152,9 +155,10 @@ async function probeWithMediaBunny(blob: Blob): Promise<ProbedMetadata> {
 async function findEncodableVideoCodec(
   width: number,
   height: number,
-): Promise<{codec: VideoCodec; useWebM: boolean} | null> {
+  codecs: VideoCodec[],
+): Promise<VideoCodec | undefined> {
   const {canEncodeVideo} = await loadMediaBunny()
-  for (const codec of VIDEO_CODECS) {
+  for (const codec of codecs) {
     const canEncode = await canEncodeVideo(codec, {
       width,
       height,
@@ -166,70 +170,88 @@ async function findEncodableVideoCodec(
       width,
       height,
     })
-    if (canEncode) {
-      // vp8/vp9 need WebM container, others use MP4
-      const useWebM = codec === 'vp8' || codec === 'vp9'
-      return {codec, useWebM}
-    }
+    if (canEncode) return codec
   }
-  return null
 }
 
-// Audio codecs to try - aac for MP4, opus for WebM
-const AUDIO_CODECS_MP4: AudioCodec[] = ['aac']
-const AUDIO_CODECS_WEBM: AudioCodec[] = ['opus', 'vorbis']
+async function* prepareConversions(
+  input: MediaBunnyInput,
+  signal?: AbortSignal,
+) {
+  const {BufferTarget, Conversion, Mp4OutputFormat, Output, WebMOutputFormat} =
+    await loadMediaBunny()
+  const [videoTrack, audioTrack] = await Promise.all([
+    input.getPrimaryVideoTrack(),
+    input.getPrimaryAudioTrack(),
+  ])
+  if (!videoTrack) throw new Error('No video track found')
 
-async function findEncodableAudioCodec(
-  audioTrack: Awaited<ReturnType<MediaBunnyInput['getPrimaryAudioTrack']>>,
-  useWebM: boolean,
-): Promise<{codec: AudioCodec} | null> {
-  const {canEncodeAudio} = await loadMediaBunny()
-  if (!audioTrack) {
-    return null
-  }
+  const {width, height} = calculateDimensions(
+    videoTrack.displayWidth,
+    videoTrack.displayHeight,
+    COMPRESSION_MAX_DIMENSION,
+  )
+  const formats: {
+    format: OutputFormat
+    videoCodecs: VideoCodec[]
+    audioCodecs: AudioCodec[]
+  }[] = [
+    {
+      format: new Mp4OutputFormat(),
+      videoCodecs: ['avc', 'hevc'],
+      audioCodecs: ['aac', 'opus'],
+    },
+    {
+      format: new WebMOutputFormat(),
+      videoCodecs: ['vp9', 'vp8'],
+      audioCodecs: ['opus', 'vorbis'],
+    },
+  ]
+  const sourceAudioCodec = await audioTrack?.getCodec()
 
-  const codecsToTry = useWebM ? AUDIO_CODECS_WEBM : AUDIO_CODECS_MP4
+  for (const {format, videoCodecs, audioCodecs} of formats) {
+    throwIfAborted(signal)
+    const videoCodec = await findEncodableVideoCodec(width, height, videoCodecs)
+    if (!videoCodec) continue
 
-  /*
-   * If the output container already supports the source audio codec,
-   * MediaBunny copies the packets without decoding or re-encoding, so no
-   * WebCodecs support is needed. This matters on platforms with no AAC
-   * encoder, e.g. Chrome on Linux.
-   */
-  const sourceCodec = audioTrack.codec
-  if (sourceCodec && codecsToTry.includes(sourceCodec)) {
-    logger.debug('compress: copying source audio', {sourceCodec})
-    return {codec: sourceCodec}
-  }
+    // A matching codec lets MediaBunny copy audio without re-encoding it.
+    const preferredAudioCodecs =
+      sourceAudioCodec && audioCodecs.includes(sourceAudioCodec)
+        ? [
+            sourceAudioCodec,
+            ...audioCodecs.filter(codec => codec !== sourceAudioCodec),
+          ]
+        : audioCodecs
 
-  // Otherwise the audio has to be transcoded, so check decode and encode
-  const canDecodeSource = await audioTrack.canDecode()
-  logger.debug('compress: checking audio source', {
-    sourceCodec: audioTrack.codec,
-    canDecode: canDecodeSource,
-    channels: audioTrack.numberOfChannels,
-    sampleRate: audioTrack.sampleRate,
-  })
+    for (const audioCodec of audioTrack ? preferredAudioCodecs : [undefined]) {
+      throwIfAborted(signal)
+      const target = new BufferTarget()
+      const conversion = await Conversion.init({
+        input,
+        output: new Output({format, target}),
+        showWarnings: false,
+        video: {
+          codec: videoCodec,
+          bitrate: COMPRESSION_TARGET_BITRATE,
+          width,
+          height,
+          fit: 'contain',
+        },
+        audio: audioCodec ? {codec: audioCodec} : undefined,
+      })
 
-  if (!canDecodeSource) {
-    return null
-  }
-
-  for (const codec of codecsToTry) {
-    const canEncode = await canEncodeAudio(codec, {
-      numberOfChannels: audioTrack.numberOfChannels,
-      sampleRate: audioTrack.sampleRate,
-    })
-    logger.debug('compress: checking audio encode codec', {
-      codec,
-      canEncode,
-    })
-    if (canEncode) {
-      return {codec}
+      // An otherwise valid conversion can silently discard the source audio.
+      if (
+        conversion.isValid &&
+        !conversion.discardedTracks.some(
+          ({track}) =>
+            track.id === videoTrack.id || track.id === audioTrack?.id,
+        )
+      ) {
+        yield {conversion, target, mimeType: format.mimeType}
+      }
     }
   }
-
-  return null
 }
 
 async function doCompression(
@@ -242,167 +264,59 @@ async function doCompression(
 ): Promise<CompressedVideo> {
   const {onProgress, signal} = opts
 
-  const {
-    INPUT_FORMATS,
-    BlobSource,
-    BufferTarget,
-    Conversion,
-    Input,
-    Mp4OutputFormat,
-    Output,
-    WebMOutputFormat,
-  } = await loadMediaBunny()
-
+  const {INPUT_FORMATS, BlobSource, Input} = await loadMediaBunny()
   const input = new Input({
     source: new BlobSource(blob),
     formats: INPUT_FORMATS,
   })
 
-  // Get video track to determine dimensions for codec check
-  const videoTrack = await input.getPrimaryVideoTrack()
-  if (!videoTrack) {
-    input.dispose()
-    throw new Error('No video track found')
-  }
-
-  // Get audio track to check if we can encode it
-  const audioTrack = await input.getPrimaryAudioTrack()
-
-  const {width, height} = calculateDimensions(
-    videoTrack.displayWidth,
-    videoTrack.displayHeight,
-    COMPRESSION_MAX_DIMENSION,
-  )
-
-  logger.debug('compress: video dimensions', {
-    original: {
-      width: videoTrack.displayWidth,
-      height: videoTrack.displayHeight,
-    },
-    target: {width, height},
-    audioCodec: audioTrack?.codec,
-  })
-
-  // Find a video codec we can encode with
-  const codecInfo = await findEncodableVideoCodec(width, height)
-  if (!codecInfo) {
-    input.dispose()
-    throw new Error('No supported video codec available')
-  }
-
-  // Check if we can encode the audio
-  const audioCodecInfo = await findEncodableAudioCodec(
-    audioTrack,
-    codecInfo.useWebM,
-  )
-
-  logger.debug('compress: using codecs', {
-    video: codecInfo.codec,
-    audio: audioCodecInfo?.codec ?? 'none',
-    useWebM: codecInfo.useWebM,
-  })
-
-  const target = new BufferTarget()
-  const output = new Output({
-    format: codecInfo.useWebM ? new WebMOutputFormat() : new Mp4OutputFormat(),
-    target,
-  })
-
-  // If we have audio but can't encode it, bail out and use the original
-  if (audioTrack && !audioCodecInfo) {
-    input.dispose()
-    throw new Error(
-      `Cannot encode audio codec: ${audioTrack.codec ?? 'unknown'}`,
-    )
-  }
-
-  const conversion = await Conversion.init({
-    input,
-    output,
-    video: {
-      codec: codecInfo.codec,
-      bitrate: COMPRESSION_TARGET_BITRATE,
-      width,
-      height,
-      fit: 'contain',
-    },
-    audio: audioCodecInfo ? {codec: audioCodecInfo.codec} : undefined,
-  })
-
-  /*
-   * MediaBunny drops a track it can neither copy nor transcode rather than
-   * failing, which would publish a silent video. Use the original instead.
-   */
-  const discarded = audioTrack
-    ? conversion.discardedTracks.find(d => d.track.id === audioTrack.id)
-    : undefined
-  if (discarded) {
-    input.dispose()
-    throw new Error(`Audio track discarded: ${discarded.reason}`)
-  }
-
-  if (onProgress) {
-    conversion.onProgress = onProgress
-  }
-
-  if (signal) {
-    signal.addEventListener(
-      'abort',
-      () => {
-        logger.debug('compress: cancelled')
-        void conversion.cancel()
-      },
-      {once: true},
-    )
-  }
-
-  logger.debug('compress: starting conversion')
-  const startTime = performance.now()
-
   try {
-    await conversion.execute()
+    let lastError: unknown = new Error(
+      'No supported conversion preserves the video and audio',
+    )
+    let reportedProgress = 0
+    const candidates = prepareConversions(input, signal)
+    for await (const {conversion, target, mimeType} of candidates) {
+      throwIfAborted(signal)
+      if (onProgress) {
+        conversion.onProgress = progress => {
+          if (progress >= reportedProgress) {
+            reportedProgress = progress
+            onProgress(progress)
+          }
+        }
+      }
+
+      const onAbort = () => {
+        void conversion.cancel().catch(() => {})
+      }
+      signal?.addEventListener('abort', onAbort, {once: true})
+      try {
+        await conversion.execute()
+        throwIfAborted(signal)
+
+        const bytes = target.buffer
+        if (!bytes?.byteLength)
+          throw new Error('Compression produced empty output')
+        if (bytes.byteLength > VIDEO_MAX_SIZE) throw new VideoTooLargeError()
+
+        return {uri: originalUri, size: bytes.byteLength, bytes, mimeType}
+      } catch (error) {
+        throwIfAborted(signal)
+        // An encoder may fail during setup after passing the capability check.
+        lastError = error
+      } finally {
+        signal?.removeEventListener('abort', onAbort)
+      }
+    }
+    throw lastError
   } finally {
     input.dispose()
   }
+}
 
-  const elapsed = performance.now() - startTime
-  const bytes = target.buffer
-
-  if (!bytes) {
-    // mediabunny's BufferTarget reports a null buffer after a successful
-    // execute(). Should not happen in normal use; recoverable here because
-    // the outer compressVideo() catches and falls back to the original blob,
-    // but worth flagging in Sentry so we can chase the root cause.
-    const err = new Error('Compression produced empty output')
-    logger.error(err, {})
-    throw err
-  }
-
-  const mimeType = codecInfo.useWebM ? 'video/webm' : 'video/mp4'
-
-  const savedBytes = blob.size - bytes.byteLength
-  const savedPercent = ((savedBytes / blob.size) * 100).toFixed(1)
-
-  logger.debug('compress: completed', {
-    from: blob.type,
-    to: mimeType,
-    originalSize: blob.size,
-    compressedSize: bytes.byteLength,
-    savedBytes,
-    savedPercent: `${savedPercent}%`,
-    elapsedMs: Math.round(elapsed),
-  })
-
-  if (bytes.byteLength > VIDEO_MAX_SIZE) {
-    throw new VideoTooLargeError()
-  }
-
-  return {
-    uri: originalUri,
-    size: bytes.byteLength,
-    bytes,
-    mimeType,
-  }
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) throw new AbortError()
 }
 
 function calculateDimensions(

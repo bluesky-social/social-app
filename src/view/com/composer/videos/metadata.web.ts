@@ -1,6 +1,6 @@
 import {type ImagePickerAsset} from 'expo-image-picker'
 
-import {loadMediaBunny} from '#/lib/media/video/mediabunny'
+import {readVideoMetadata} from '#/lib/media/video/readVideoMetadata'
 import {logger} from '#/logger'
 
 export function hasWebCodecs(): boolean {
@@ -26,17 +26,19 @@ export async function getVideoMetadata(
     hasWebCodecs: hasWebCodecs(),
   })
 
-  if (hasWebCodecs()) {
+  if (file.type !== 'image/gif') {
     try {
-      const result = await getMetadataWithWebCodecs(file, blobUrl)
-      logger.debug('metadata: WebCodecs succeeded', {
-        width: result.width,
-        height: result.height,
-        duration: result.duration,
-      })
-      return result
+      const {width, height, duration} = await readVideoMetadata(file)
+      return {
+        uri: blobUrl,
+        file,
+        mimeType: file.type,
+        width,
+        height,
+        duration: duration * 1000,
+      }
     } catch (e) {
-      logger.warn('metadata: WebCodecs failed, using fallback', {
+      logger.warn('metadata: container probe failed, using fallback', {
         safeMessage: e,
       })
     }
@@ -50,39 +52,6 @@ export async function getVideoMetadata(
     duration: result.duration,
   })
   return result
-}
-
-async function getMetadataWithWebCodecs(
-  file: File,
-  blobUrl: string,
-): Promise<ImagePickerAsset> {
-  const {INPUT_FORMATS, BlobSource, Input} = await loadMediaBunny()
-  const input = new Input({
-    source: new BlobSource(file),
-    formats: INPUT_FORMATS,
-  })
-
-  try {
-    const [videoTrack, duration] = await Promise.all([
-      input.getPrimaryVideoTrack(),
-      input.computeDuration(),
-    ])
-
-    if (!videoTrack) {
-      throw new Error('No video track found')
-    }
-
-    return {
-      uri: blobUrl,
-      file,
-      mimeType: file.type,
-      width: videoTrack.displayWidth,
-      height: videoTrack.displayHeight,
-      duration: duration * 1000, // convert seconds to ms
-    }
-  } finally {
-    input.dispose()
-  }
 }
 
 async function getMetadataWithBrowserAPIs(

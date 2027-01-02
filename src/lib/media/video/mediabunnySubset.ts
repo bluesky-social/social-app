@@ -7,7 +7,6 @@ import {MATROSKA, MP4, QTFF, WEBM} from 'mediabunny'
 export {
   BlobSource,
   BufferTarget,
-  canEncodeAudio,
   canEncodeVideo,
   Conversion,
   Input,
