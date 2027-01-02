@@ -1,4 +1,4 @@
-import {act, fireEvent, render} from '@testing-library/react-native'
+import {fireEvent, render} from '@testing-library/react-native'
 
 import * as Menu from '#/components/Menu'
 import {PostMenuButton} from '#/components/PostControls/PostMenu'
@@ -122,12 +122,10 @@ const post = {
 
 afterEach(() => {
   jest.clearAllMocks()
-  jest.useRealTimers()
 })
 
 describe('lazy post menu anchoring', () => {
-  it('forwards the trigger source tag after mounting post menu items', () => {
-    jest.useFakeTimers()
+  it('mounts the post menu items and forwards the trigger source tag on press', () => {
     const screen = render(
       <PostMenuButton
         testID="post"
@@ -143,17 +141,11 @@ describe('lazy post menu anchoring', () => {
     fireEvent.press(screen.getByTestId('postDropdownBtn'))
 
     expect(screen.getByTestId('lazy-post-menu-items')).toBeTruthy()
-    expect(mockMenuOpen).not.toHaveBeenCalled()
-
-    act(() => {
-      jest.runOnlyPendingTimers()
-    })
-
+    expect(mockMenuOpen).toHaveBeenCalledTimes(1)
     expect(mockMenuOpen).toHaveBeenCalledWith({sourceViewTag: 42})
   })
 
-  it('forwards the trigger source tag after mounting share menu items', () => {
-    jest.useFakeTimers()
+  it('mounts the share menu items and forwards the trigger source tag on press', () => {
     const screen = render(
       <ShareMenuButton
         testID="post"
@@ -169,12 +161,7 @@ describe('lazy post menu anchoring', () => {
     fireEvent.press(screen.getByTestId('postShareBtn'))
 
     expect(screen.getByTestId('lazy-share-menu-items')).toBeTruthy()
-    expect(mockMenuOpen).not.toHaveBeenCalled()
-
-    act(() => {
-      jest.runOnlyPendingTimers()
-    })
-
+    expect(mockMenuOpen).toHaveBeenCalledTimes(1)
     expect(mockMenuOpen).toHaveBeenCalledWith({sourceViewTag: 42})
   })
 })

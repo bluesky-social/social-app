@@ -4,6 +4,7 @@ import {
   useEffect,
   useEffectEvent,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -58,13 +59,19 @@ import {
   useTheme,
 } from '#/alf'
 import {useThemeName} from '#/alf/util/useColorModeTheme'
-import {Context, useDialogContext} from '#/components/Dialog/context'
+import {
+  Context,
+  useDialogContext,
+  useQueuedOpen,
+} from '#/components/Dialog/context'
 import {
   getDialogSourceViewTag,
   getNativeViewTag,
 } from '#/components/Dialog/sourceViewTag'
 import {
+  type DialogControlOpenOptions,
   type DialogControlProps,
+  type DialogControlRefProps,
   type DialogInnerProps,
   type DialogOuterProps,
 } from '#/components/Dialog/types'
@@ -79,7 +86,65 @@ export * from '#/components/Dialog/utils'
 
 export const Input = createInput(TextInput)
 
-export function Outer({
+/**
+ * Renders nothing until the first `control.open()`, then mounts the sheet and
+ * keeps it mounted. Feed rows render several dialogs and menus each, and
+ * almost all of them are never opened.
+ */
+export function Outer(props: React.PropsWithChildren<DialogOuterProps>) {
+  const {control, nativeOptions} = props
+  const body = useRef<DialogControlRefProps>(null)
+  const [initialOpen, setInitialOpen] = useState<{
+    options: DialogControlOpenOptions
+  }>()
+
+  useImperativeHandle(
+    control.ref,
+    () => ({
+      open: options => {
+        if (body.current) {
+          body.current.open(options)
+          return
+        }
+        /*
+         * Resolve the anchor now: a press event's currentTarget is cleared
+         * once its handlers return, before the body mounts and presents.
+         */
+        setInitialOpen({
+          options: {
+            index: options?.index,
+            sourceViewTag: getDialogSourceViewTag({
+              popover: nativeOptions?.popover,
+              nativeSourceViewTag: nativeOptions?.sourceViewTag,
+              options,
+            }),
+          },
+        })
+      },
+      close: cb => {
+        if (body.current) {
+          body.current.close(cb)
+        } else {
+          // Cancels an open that hasn't mounted the body yet
+          setInitialOpen(undefined)
+        }
+      },
+    }),
+    [nativeOptions?.popover, nativeOptions?.sourceViewTag],
+  )
+  useQueuedOpen(control)
+
+  if (!initialOpen) return null
+  return (
+    <OuterBody
+      {...props}
+      handleRef={body}
+      initialOpenOptions={initialOpen.options}
+    />
+  )
+}
+
+function OuterBody({
   children,
   control,
   onOpen,
@@ -87,7 +152,12 @@ export function Outer({
   preventDismiss = false,
   nativeOptions,
   testID,
-}: React.PropsWithChildren<DialogOuterProps>) {
+  handleRef,
+  initialOpenOptions,
+}: React.PropsWithChildren<DialogOuterProps> & {
+  handleRef: React.Ref<DialogControlRefProps>
+  initialOpenOptions: DialogControlOpenOptions
+}) {
   const themeName = useThemeName()
   const t = useTheme(themeName)
   const ref = useRef<BottomSheetNativeComponent>(null)
@@ -236,13 +306,16 @@ export function Outer({
   }
 
   useImperativeHandle(
-    control.ref,
+    handleRef,
     () => ({
       open,
       close,
     }),
     [open, close],
   )
+
+  const openInitially = useEffectEvent(() => open(initialOpenOptions))
+  useLayoutEffect(() => openInitially(), [])
 
   /*
    * If this unmounts while the sheet is open, the native side dismisses the
