@@ -27,7 +27,9 @@ import {DebugFieldDisplay} from '#/components/DebugFieldDisplay'
 import {useDialogControl} from '#/components/Dialog'
 import {MessageProfileButton} from '#/components/dms/MessageProfileButton'
 import {ArrowShareRight_Stroke2_Corner2_Rounded as ArrowShareRight} from '#/components/icons/ArrowShareRight'
+import {PeopleRemove2_Stroke2_Corner0_Rounded as UserMinusIcon} from '#/components/icons/PeopleRemove2'
 import {PlusLarge_Stroke2_Corner0_Rounded as Plus} from '#/components/icons/Plus'
+import * as InlineMenu from '#/components/InlineMenu'
 import {
   KnownFollowers,
   shouldShowKnownFollowers,
@@ -281,7 +283,6 @@ export function HeaderStandardButtons({
   }
 
   const onPressUnfollow = () => {
-    haptics.confirm()
     const displayNameOrHandle = profile.displayName || profile.handle
     requireAuth(async () => {
       try {
@@ -407,24 +408,49 @@ export function HeaderStandardButtons({
             </>
           )}
 
-          {(!minimal || !profile.viewer?.following) && (
+          {profile.viewer?.following ? (
+            !minimal && (
+              <InlineMenu.Root>
+                <InlineMenu.Trigger
+                  label={_(msg`Following ${profile.handle}`)}
+                  hint={_(msg`Opens a menu to unfollow this account`)}>
+                  {({props}) => (
+                    <Button
+                      {...props}
+                      testID="followingBtn"
+                      size="small"
+                      color="secondary"
+                      label={_(msg`Following ${profile.handle}`)}>
+                      <ButtonText>
+                        <Trans>Following</Trans>
+                      </ButtonText>
+                    </Button>
+                  )}
+                </InlineMenu.Trigger>
+                <InlineMenu.Outer style={{minWidth: 170}}>
+                  <InlineMenu.Item
+                    testID="unfollowBtn"
+                    label={_(msg`Unfollow ${profile.handle}`)}
+                    destructive
+                    onPress={onPressUnfollow}>
+                    <InlineMenu.ItemText>
+                      {_(msg`Unfollow`)}
+                    </InlineMenu.ItemText>
+                    <InlineMenu.ItemIcon icon={UserMinusIcon} />
+                  </InlineMenu.Item>
+                </InlineMenu.Outer>
+              </InlineMenu.Root>
+            )
+          ) : (
             <Button
-              testID={profile.viewer?.following ? 'unfollowBtn' : 'followBtn'}
+              testID="followBtn"
               size="small"
-              color={profile.viewer?.following ? 'secondary' : 'primary'}
-              label={
-                profile.viewer?.following
-                  ? _(msg`Unfollow ${profile.handle}`)
-                  : _(msg`Follow ${profile.handle}`)
-              }
-              onPress={
-                profile.viewer?.following ? onPressUnfollow : onPressFollow
-              }>
-              {!profile.viewer?.following && <ButtonIcon icon={Plus} />}
+              color="primary"
+              label={_(msg`Follow ${profile.handle}`)}
+              onPress={onPressFollow}>
+              <ButtonIcon icon={Plus} />
               <ButtonText>
-                {profile.viewer?.following ? (
-                  <Trans>Following</Trans>
-                ) : profile.viewer?.followedBy ? (
+                {profile.viewer?.followedBy ? (
                   <Trans>Follow back</Trans>
                 ) : (
                   <Trans>Follow</Trans>
