@@ -1,4 +1,5 @@
 #import "BskyRefreshControl.h"
+#import "BskyRefreshSpinner.h"
 
 #import <React/RCTConversions.h>
 #import <React/RCTScrollViewComponentView.h>
@@ -15,12 +16,7 @@ const CGFloat BskyRefreshControlPullDistance = 50.0;
 static const CGFloat kDisarmSlop = 6.0;
 static const CFTimeInterval kCloseDuration = 0.25;
 
-// These match the medium UIActivityIndicatorView, which can't be partially drawn
-static const CGFloat kSpinnerSize = 20.0;
-static const CGFloat kSpokeWidth = 8.0 / 3.0;
-static const CGFloat kSpokeLength = 20.0 / 3.0;
-static const NSUInteger kSpokeCount = 8;
-// Any earlier and the content would still be covering the spokes as they appear. Keep in sync with PullSpokes.tsx.
+// Any earlier and the content would still be covering the spokes as they appear. Keep in sync with PullSpinner.tsx.
 static const CGFloat kFirstSpokePull = 22.0;
 
 // The same haptic as UIRefreshControl, which is slightly stronger for faster pulls
@@ -37,9 +33,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 
 @implementation BskyRefreshControl {
   __weak RCTScrollViewComponentView *_svcv;
-  UIView *_indicator;
-  NSArray<UIView *> *_spokes;
-  UIActivityIndicatorView *_spinner;
+  BskyRefreshSpinner *_spinner;
 
   BOOL _armed;
   BOOL _refreshing;
@@ -78,34 +72,10 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
     _props = defaultProps;
     self.hidden = YES;
 
-    _spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
-
-    _indicator = [[UIView alloc] initWithFrame:CGRectMake(0, 0, kSpinnerSize, kSpinnerSize)];
-    _indicator.hidden = YES;
-    _indicator.userInteractionEnabled = NO;
-    _spinner.center = CGPointMake(kSpinnerSize / 2, kSpinnerSize / 2);
-    [_indicator addSubview:_spinner];
-    [self addSpokes];
+    _spinner = [BskyRefreshSpinner new];
+    _spinner.hidden = YES;
   }
   return self;
-}
-
-- (void)addSpokes
-{
-  NSMutableArray<UIView *> *spokes = [NSMutableArray new];
-  CGFloat radius = (kSpinnerSize - kSpokeLength) / 2;
-  for (NSUInteger i = 0; i < kSpokeCount; i++) {
-    CGFloat angle = 2 * M_PI * i / kSpokeCount;
-    UIView *spoke = [[UIView alloc] initWithFrame:CGRectMake(0, 0, kSpokeWidth, kSpokeLength)];
-    spoke.layer.cornerRadius = kSpokeWidth / 2;
-    spoke.backgroundColor = _spinner.color;
-    spoke.alpha = 0;
-    spoke.center = CGPointMake(kSpinnerSize / 2 + radius * sin(angle), kSpinnerSize / 2 - radius * cos(angle));
-    spoke.transform = CGAffineTransformMakeRotation(angle);
-    [_indicator addSubview:spoke];
-    [spokes addObject:spoke];
-  }
-  _spokes = spokes;
 }
 
 // MARK: - Props
@@ -126,9 +96,6 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 
   if (tintColorChanged) {
     _spinner.color = RCTUIColorFromSharedColor(newViewProps.tintColor);
-    for (UIView *spoke in _spokes) {
-      spoke.backgroundColor = _spinner.color;
-    }
   }
   if (offsetChanged) {
     [self updateSpinner];
@@ -158,7 +125,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   _svcv = [RCTScrollViewComponentView findScrollViewComponentViewForView:self];
   if (!_svcv) return;
 
-  [_svcv.scrollView insertSubview:_indicator atIndex:0];
+  [_svcv.scrollView insertSubview:_spinner atIndex:0];
   [_svcv.scrollViewDelegateSplitter addDelegate:self];
 
   if (static_cast<const BskyRefreshControlProps &>(*_props).refreshing) {
@@ -177,8 +144,8 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   [self stopClosing];
   _refreshing = NO;
   _armed = NO;
-  [_spinner stopAnimating];
-  [_indicator removeFromSuperview];
+  [_spinner reset];
+  [_spinner removeFromSuperview];
   [_svcv.scrollViewDelegateSplitter removeDelegate:self];
   _svcv = nil;
 }
@@ -231,12 +198,12 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 
   CGFloat pull = [self pullDistance];
   BOOL hidden = pull <= 0;
-  if (_indicator.hidden != hidden) {
-    _indicator.hidden = hidden;
+  if (_spinner.hidden != hidden) {
+    _spinner.hidden = hidden;
   }
   if (hidden) {
-    if (!_refreshing && _spinner.isAnimating) {
-      [_spinner stopAnimating];
+    if (!_refreshing) {
+      [_spinner reset];
     }
     return;
   }
@@ -246,7 +213,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   CGFloat scale = 1;
   CGFloat alpha = 1;
 
-  if (_spinner.isAnimating) {
+  if (_spinner.isSpinning) {
     CGFloat progress = MIN(pull / BskyRefreshControlPullDistance, 1);
     scale = 0.6 + 0.4 * progress;
     alpha = progress * progress;
@@ -256,23 +223,10 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   }
 
   const auto &props = static_cast<const BskyRefreshControlProps &>(*_props);
-  _indicator.center = CGPointMake(CGRectGetMidX(scrollView.bounds), props.progressViewOffset + centerY);
-  _indicator.transform = CGAffineTransformMakeScale(scale, scale);
-  _indicator.alpha = alpha;
-  [self updateSpokesWithPull:pull];
-}
-
-// Draws the spokes in one by one, with the last one landing as the pull reaches the trigger
-- (void)updateSpokesWithPull:(CGFloat)pull
-{
-  CGFloat step = (BskyRefreshControlPullDistance - kFirstSpokePull) / kSpokeCount;
-  for (NSUInteger i = 0; i < kSpokeCount; i++) {
-    CGFloat start = kFirstSpokePull + step * i;
-    CGFloat progress = (pull - start) / (BskyRefreshControlPullDistance - start);
-    // Gets fainter clockwise, over about the same range as the system spinner
-    CGFloat maxAlpha = 0.85 - 0.08 * i;
-    _spokes[i].alpha = _spinner.isAnimating ? 0 : maxAlpha * MAX(0, MIN(progress, 1));
-  }
+  _spinner.center = CGPointMake(CGRectGetMidX(scrollView.bounds), props.progressViewOffset + centerY);
+  _spinner.transform = CGAffineTransformMakeScale(scale, scale);
+  _spinner.alpha = alpha;
+  [_spinner drawWithProgress:(pull - kFirstSpokePull) / (BskyRefreshControlPullDistance - kFirstSpokePull)];
 }
 
 // MARK: - Refreshing
@@ -308,7 +262,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   [self setHeldInset:BskyRefreshControlPullDistance];
   if (!_refreshing) {
     _refreshing = YES;
-    [_spinner startAnimating];
+    [_spinner startSpinning];
     [self updateSpinner];
   }
 }
@@ -372,7 +326,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 {
   [self stopClosing];
   [self setHeldInset:0];
-  [_spinner stopAnimating];
+  [_spinner reset];
   [self updateSpinner];
 }
 
@@ -395,9 +349,12 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   if (scrollView.isDragging && !_refreshing && _heldInset == 0) {
     if (!_armed && pull >= BskyRefreshControlPullDistance) {
       _armed = YES;
-      [self playThresholdHapticWithVelocity:[scrollView.panGestureRecognizer velocityInView:scrollView].y];
+      CGFloat velocity = [scrollView.panGestureRecognizer velocityInView:scrollView].y;
+      [_spinner settleWithVelocity:velocity];
+      [self playThresholdHapticWithVelocity:velocity];
     } else if (_armed && pull < BskyRefreshControlPullDistance - kDisarmSlop) {
       _armed = NO;
+      [_spinner unsettle];
     }
   }
 

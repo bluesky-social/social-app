@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {ActivityIndicator, Pressable, View} from 'react-native'
+import {Pressable, View} from 'react-native'
 import Animated, {
   type AnimatedRef,
   Extrapolation,
@@ -23,7 +23,7 @@ import {usePagerHeaderContext} from '#/view/com/pager/PagerHeaderContext'
 import {atoms as a} from '#/alf'
 import {IS_IOS} from '#/env'
 import {PROFILE_BANNER_HEIGHT} from './layout'
-import {PullSpokes} from './PullSpokes'
+import {PullSpinner} from './PullSpinner'
 
 const AnimatedBlurView = Animated.createAnimatedComponent(BlurView)
 
@@ -141,10 +141,6 @@ function GrowableBannerInner({
     }
     return {
       display: 'flex',
-      // The spokes fade themselves in
-      opacity: animateSpinner
-        ? interpolate(scrollYValue, [-50, -15], [1, 0], Extrapolation.CLAMP)
-        : 1,
       transform: [{translateY: interpolate(scrollYValue, [-150, 0], [-75, 0])}],
     }
   })
@@ -194,11 +190,7 @@ function GrowableBannerInner({
           a.align_center,
         ]}>
         <Animated.View style={[animatedSpinnerStyle]}>
-          {animateSpinner ? (
-            <ActivityIndicator size="small" color="white" />
-          ) : (
-            <PullSpokes scrollY={scrollY} />
-          )}
+          <PullSpinner scrollY={scrollY} isSpinning={animateSpinner} />
         </Animated.View>
       </View>
       <Animated.View style={[animatedBackButtonStyle]}>
