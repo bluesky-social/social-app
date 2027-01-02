@@ -46,7 +46,7 @@ import {EnvelopeNotification_Filled_Corner2_Rounded as EnvelopeNotificationIcon}
 import {Link} from '#/components/Link'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
-import {IS_NATIVE} from '#/env'
+import {IS_NATIVE, IS_WEB} from '#/env'
 import type * as bsky from '#/types/bsky'
 
 type Row =
@@ -127,6 +127,7 @@ export function PageList({
   /**
    * Called when loading what's new after the tab button or a pill was
    * pressed starts, and again when it settles, successfully or not.
+   * Web only, as native shows it with the list's own refresh control.
    */
   onLoadingLatestChange?: (isLoading: boolean) => void
   onScrolledDownChange?: (isScrolledDown: boolean) => void
@@ -145,7 +146,7 @@ export function PageList({
   const isScreenFocused = useIsFocused()
   const isActive = usePager().selectedPage === pageIndex
   const bottomBarOffset = useBottomBarOffset()
-  const [isPTRing, setIsPTRing] = useState(false)
+  const [isRefreshing, setIsRefreshing] = useState(false)
   const [isScrolledDown, setIsScrolledDown] = useState(false)
   /**
    * The height reported from List onLayout is the frame of the scrollview on
@@ -199,8 +200,9 @@ export function PageList({
   const loadLatest = (reason: 'softReset' | 'pill') => {
     ax.metric('notifications:refresh', {tab: feed, reason})
     listRef.current?.scrollToOffset({animated: IS_NATIVE, offset: 0})
-    onLoadingLatestChange?.(true)
-    void refresh(feed).finally(() => onLoadingLatestChange?.(false))
+    const setIsLoading = IS_WEB ? onLoadingLatestChange : setIsRefreshing
+    setIsLoading?.(true)
+    void refresh(feed).finally(() => setIsLoading?.(false))
   }
   const onSoftReset = useEffectEvent(() => loadLatest('softReset'))
   useEffect(() => {
@@ -241,7 +243,7 @@ export function PageList({
 
   const onRefresh = async () => {
     ax.metric('notifications:refresh', {tab: feed, reason: 'pullToRefresh'})
-    setIsPTRing(true)
+    setIsRefreshing(true)
     try {
       await refresh(feed)
     } catch (err) {
@@ -249,7 +251,7 @@ export function PageList({
         safeMessage: err,
       })
     }
-    setIsPTRing(false)
+    setIsRefreshing(false)
   }
 
   const onEndReached = async () => {
@@ -365,7 +367,7 @@ export function PageList({
               </View>
             ) : undefined
           }
-          refreshing={isPTRing}
+          refreshing={isRefreshing}
           onRefresh={() => void onRefresh()}
           onEndReached={() => void onEndReached()}
           onEndReachedThreshold={2}
