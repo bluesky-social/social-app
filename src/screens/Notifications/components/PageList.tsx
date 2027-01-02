@@ -146,7 +146,8 @@ export function PageList({
   const isScreenFocused = useIsFocused()
   const isActive = usePager().selectedPage === pageIndex
   const bottomBarOffset = useBottomBarOffset()
-  const [isRefreshing, setIsRefreshing] = useState(false)
+  // A count, as refreshes can overlap
+  const [pendingRefreshes, setPendingRefreshes] = useState(0)
   const [isScrolledDown, setIsScrolledDown] = useState(false)
   /**
    * The height reported from List onLayout is the frame of the scrollview on
@@ -197,10 +198,12 @@ export function PageList({
    * yet.
    */
   const listRef = useRef<ListMethods>(null)
+  const trackRefresh = (isPending: boolean) =>
+    setPendingRefreshes(count => count + (isPending ? 1 : -1))
   const loadLatest = (reason: 'softReset' | 'pill') => {
     ax.metric('notifications:refresh', {tab: feed, reason})
     listRef.current?.scrollToOffset({animated: IS_NATIVE, offset: 0})
-    const setIsLoading = IS_WEB ? onLoadingLatestChange : setIsRefreshing
+    const setIsLoading = IS_WEB ? onLoadingLatestChange : trackRefresh
     setIsLoading?.(true)
     void refresh(feed).finally(() => setIsLoading?.(false))
   }
@@ -243,7 +246,7 @@ export function PageList({
 
   const onRefresh = async () => {
     ax.metric('notifications:refresh', {tab: feed, reason: 'pullToRefresh'})
-    setIsRefreshing(true)
+    trackRefresh(true)
     try {
       await refresh(feed)
     } catch (err) {
@@ -251,7 +254,7 @@ export function PageList({
         safeMessage: err,
       })
     }
-    setIsRefreshing(false)
+    trackRefresh(false)
   }
 
   const onEndReached = async () => {
@@ -367,7 +370,7 @@ export function PageList({
               </View>
             ) : undefined
           }
-          refreshing={isRefreshing}
+          refreshing={pendingRefreshes > 0}
           onRefresh={() => void onRefresh()}
           onEndReached={() => void onEndReached()}
           onEndReachedThreshold={2}
