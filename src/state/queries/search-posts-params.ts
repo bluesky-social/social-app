@@ -19,7 +19,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}/
  * appview.
  */
 function stripHandleMarker(value: string): string {
-  return value.startsWith('@') ? value.slice(1) : value
+  return value.replace(/^[\u202A\u202C]*@?/, '').replace(/[\u202A\u202C]*$/, '')
 }
 
 export type ExtractedSearchParams = {
