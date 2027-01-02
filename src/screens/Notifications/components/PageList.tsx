@@ -5,11 +5,10 @@ import {Trans, useLingui} from '@lingui/react/macro'
 import {useIsFocused} from '@react-navigation/native'
 import {isToday} from 'date-fns'
 
-import {wait} from '#/lib/async/wait'
-import {useHaptics} from '#/lib/haptics'
 import {useBottomBarOffset} from '#/lib/hooks/useBottomBarOffset'
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
 import {usePostViewTracking} from '#/lib/hooks/usePostViewTracking'
+import {useRefreshIndicator} from '#/lib/hooks/useRefreshIndicator'
 import {cleanError} from '#/lib/strings/errors'
 import {logger} from '#/logger'
 import {listenSoftReset} from '#/state/events'
@@ -50,18 +49,6 @@ import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE, IS_WEB} from '#/env'
 import type * as bsky from '#/types/bsky'
-
-/**
- * How long the spinner stays for when the refresh didn't start with a pull.
- * After a pull, the bounce keeps it there for a moment even if the refresh is
- * instant, but here it would close while it's still opening. That takes 300ms,
- * so this leaves it open for half a second.
- */
-const MIN_REFRESH_DURATION = 800
-/**
- * It only opens once the list has finished scrolling to the top.
- */
-const SCROLL_TO_TOP_DURATION = 300
 
 type Row =
   | {type: 'section'; key: string; section: 'today' | 'earlier'}
@@ -155,14 +142,13 @@ export function PageList({
   const t = useTheme()
   const {t: l} = useLingui()
   const ax = useAnalytics()
-  const haptics = useHaptics()
   const initialNumToRender = useInitialNumToRender()
   const trackPostView = usePostViewTracking('Notifications')
   const isScreenFocused = useIsFocused()
   const isActive = usePager().selectedPage === pageIndex
   const bottomBarOffset = useBottomBarOffset()
-  // A count, as refreshes can overlap
-  const [pendingRefreshes, setPendingRefreshes] = useState(0)
+  const [isPTRing, setIsPTRing] = useState(false)
+  const {isRefreshing, showRefresh} = useRefreshIndicator()
   const [isScrolledDown, setIsScrolledDown] = useState(false)
   /**
    * The height reported from List onLayout is the frame of the scrollview on
@@ -213,18 +199,15 @@ export function PageList({
    * yet.
    */
   const listRef = useRef<ListMethods>(null)
-  const trackRefresh = (isPending: boolean) =>
-    setPendingRefreshes(count => count + (isPending ? 1 : -1))
   const loadLatest = (reason: 'softReset' | 'pill') => {
     ax.metric('notifications:refresh', {tab: feed, reason})
-    haptics.tap()
     listRef.current?.scrollToOffset({animated: IS_NATIVE, offset: 0})
-    const setIsLoading = IS_WEB ? onLoadingLatestChange : trackRefresh
-    setIsLoading?.(true)
-    const minDuration = IS_WEB
-      ? 0
-      : MIN_REFRESH_DURATION + (isScrolledDown ? SCROLL_TO_TOP_DURATION : 0)
-    void wait(minDuration, refresh(feed)).finally(() => setIsLoading?.(false))
+    const refreshed = refresh(feed)
+    showRefresh(refreshed, {isScrolledDown})
+    if (IS_WEB) {
+      onLoadingLatestChange?.(true)
+      void refreshed.finally(() => onLoadingLatestChange?.(false))
+    }
   }
   const onSoftReset = useEffectEvent(() => loadLatest('softReset'))
   useEffect(() => {
@@ -265,7 +248,7 @@ export function PageList({
 
   const onRefresh = async () => {
     ax.metric('notifications:refresh', {tab: feed, reason: 'pullToRefresh'})
-    trackRefresh(true)
+    setIsPTRing(true)
     try {
       await refresh(feed)
     } catch (err) {
@@ -273,7 +256,7 @@ export function PageList({
         safeMessage: err,
       })
     }
-    trackRefresh(false)
+    setIsPTRing(false)
   }
 
   const onEndReached = async () => {
@@ -389,7 +372,7 @@ export function PageList({
               </View>
             ) : undefined
           }
-          refreshing={pendingRefreshes > 0}
+          refreshing={isPTRing || isRefreshing}
           onRefresh={() => void onRefresh()}
           onEndReached={() => void onEndReached()}
           onEndReachedThreshold={2}

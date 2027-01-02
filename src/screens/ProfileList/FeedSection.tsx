@@ -1,16 +1,23 @@
-import {useCallback, useEffect, useImperativeHandle, useState} from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useImperativeHandle,
+  useState,
+} from 'react'
 import {View} from 'react-native'
 import {msg} from '@lingui/core/macro'
 import {useLingui} from '@lingui/react'
 import {Trans} from '@lingui/react/macro'
-import {useIsFocused} from '@react-navigation/native'
 import {useQueryClient} from '@tanstack/react-query'
 
+import {useRefreshIndicator} from '#/lib/hooks/useRefreshIndicator'
 import {listenSoftReset} from '#/state/events'
 import {
   type FeedDescriptor,
   RQKEY as FEED_RQKEY,
 } from '#/state/queries/post-feed'
+import {truncateAndInvalidate} from '#/state/queries/util'
 import {PostFeed} from '#/view/com/posts/PostFeed'
 import {EmptyState} from '#/view/com/util/EmptyState'
 import {type ListRef} from '#/view/com/util/List'
@@ -47,27 +54,30 @@ export function FeedSection({
   const queryClient = useQueryClient()
   const [hasNew, setHasNew] = useState(false)
   const [isScrolledDown, setIsScrolledDown] = useState(false)
-  const isScreenFocused = useIsFocused()
   const {_} = useLingui()
+  const {isRefreshing, showRefresh} = useRefreshIndicator()
 
-  const onScrollToTop = useCallback(() => {
+  const onScrollToTop = () => {
     scrollElRef.current?.scrollToOffset({
       animated: IS_NATIVE,
       offset: -headerHeight,
     })
-    queryClient.resetQueries({queryKey: FEED_RQKEY(feed)})
+    showRefresh(truncateAndInvalidate(queryClient, FEED_RQKEY(feed)), {
+      isScrolledDown,
+    })
     setHasNew(false)
-  }, [scrollElRef, headerHeight, queryClient, feed, setHasNew])
+  }
   useImperativeHandle(ref, () => ({
     scrollToTop: onScrollToTop,
   }))
 
+  const onSoftReset = useEffectEvent(onScrollToTop)
   useEffect(() => {
-    if (!isScreenFocused) {
+    if (!isFocused) {
       return
     }
-    return listenSoftReset(onScrollToTop)
-  }, [onScrollToTop, isScreenFocused])
+    return listenSoftReset(() => onSoftReset())
+  }, [isFocused])
 
   const renderPostsEmpty = useCallback(() => {
     return (
@@ -106,6 +116,7 @@ export function FeedSection({
         onScrolledDownChange={setIsScrolledDown}
         renderEmptyState={renderPostsEmpty}
         headerOffset={headerHeight}
+        refreshing={isRefreshing}
       />
       {(isScrolledDown || hasNew) && (
         <LoadLatestBtn

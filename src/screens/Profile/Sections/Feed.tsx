@@ -6,6 +6,7 @@ import {Trans} from '@lingui/react/macro'
 import {useQueryClient} from '@tanstack/react-query'
 
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
+import {useRefreshIndicator} from '#/lib/hooks/useRefreshIndicator'
 import {
   type FeedDescriptor,
   RQKEY as FEED_RQKEY,
@@ -61,14 +62,18 @@ export function ProfileFeedSection({
   const adjustedInitialNumToRender = useInitialNumToRender({
     screenHeightOffset: headerHeight,
   })
-  const onScrollToTop = useCallback(() => {
+  const {isRefreshing, showRefresh} = useRefreshIndicator()
+
+  const onScrollToTop = () => {
     scrollElRef.current?.scrollToOffset({
       animated: IS_NATIVE,
       offset: -headerHeight,
     })
-    truncateAndInvalidate(queryClient, FEED_RQKEY(feed))
+    showRefresh(truncateAndInvalidate(queryClient, FEED_RQKEY(feed)), {
+      isScrolledDown,
+    })
     setHasNew(false)
-  }, [scrollElRef, headerHeight, queryClient, feed, setHasNew])
+  }
 
   useImperativeHandle(ref, () => ({
     scrollToTop: onScrollToTop,
@@ -113,6 +118,7 @@ export function ProfileFeedSection({
           shouldUseAdjustedNumToRender ? adjustedInitialNumToRender : undefined
         }
         isVideoFeed={isVideoFeed}
+        refreshing={isRefreshing}
         ref={postFeedRef}
       />
       {(isScrolledDown || hasNew) && (

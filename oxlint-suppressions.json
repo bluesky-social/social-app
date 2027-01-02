@@ -740,9 +740,6 @@
   "src/screens/Profile/Sections/Feed.tsx": {
     "typescript/no-explicit-any": {
       "count": 1
-    },
-    "typescript/no-floating-promises": {
-      "count": 1
     }
   },
   "src/screens/Profile/components/GermButton.tsx": {
@@ -750,11 +747,6 @@
       "count": 1
     },
     "typescript/no-unsafe-member-access": {
-      "count": 1
-    }
-  },
-  "src/screens/ProfileList/FeedSection.tsx": {
-    "typescript/no-floating-promises": {
       "count": 1
     }
   },
@@ -1187,17 +1179,12 @@
       "count": 2
     }
   },
-  "src/view/com/feeds/FeedPage.tsx": {
-    "typescript/no-floating-promises": {
-      "count": 2
-    }
-  },
   "src/view/com/feeds/ProfileFeedgens.tsx": {
     "typescript/no-explicit-any": {
       "count": 3
     },
     "typescript/no-floating-promises": {
-      "count": 2
+      "count": 1
     },
     "typescript/no-misused-promises": {
       "count": 3
@@ -1222,7 +1209,7 @@
       "count": 3
     },
     "typescript/no-floating-promises": {
-      "count": 2
+      "count": 1
     },
     "typescript/no-misused-promises": {
       "count": 3

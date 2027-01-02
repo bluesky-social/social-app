@@ -226,6 +226,7 @@ let PostFeed = ({
   savedFeedConfig,
   initialNumToRender: initialNumToRenderOverride,
   isVideoFeed = false,
+  refreshing = false,
   ref,
 }: {
   feed: FeedDescriptor
@@ -250,6 +251,11 @@ let PostFeed = ({
   savedFeedConfig?: app.bsky.actor.defs.SavedFeed
   initialNumToRender?: number
   isVideoFeed?: boolean
+  /**
+   * Shows the refresh control for a refresh that didn't start with a pull. See
+   * `useRefreshIndicator`.
+   */
+  refreshing?: boolean
   lastFetchDate?: () => number
   ref?: React.Ref<PostFeedRef>
 }): React.ReactNode => {
@@ -1179,7 +1185,7 @@ let PostFeed = ({
         renderItem={renderItem}
         ListFooterComponent={FeedFooter}
         ListHeaderComponent={ListHeaderComponent}
-        refreshing={isPTRing}
+        refreshing={isPTRing || refreshing}
         onRefresh={() => void onRefresh()}
         headerOffset={headerOffset}
         progressViewOffset={progressViewOffset}

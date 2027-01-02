@@ -1,4 +1,11 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import {View} from 'react-native'
 import {Trans, useLingui} from '@lingui/react/macro'
 import {
@@ -11,6 +18,7 @@ import {type NativeStackScreenProps} from '@react-navigation/native-stack'
 import {useAppState} from '#/lib/appState'
 import {useInitialNumToRender} from '#/lib/hooks/useInitialNumToRender'
 import {useNonReactiveCallback} from '#/lib/hooks/useNonReactiveCallback'
+import {useRefreshIndicator} from '#/lib/hooks/useRefreshIndicator'
 import {useRequireEmailVerification} from '#/lib/hooks/useRequireEmailVerification'
 import {
   type MessagesTabNavigatorParams,
@@ -292,6 +300,8 @@ export function ChatList({
 
   const initialNumToRender = useInitialNumToRender({minItemHeight: 80})
   const [isPTRing, setIsPTRing] = useState(false)
+  const {isRefreshing, showRefresh} = useRefreshIndicator()
+  const isScrolledDownRef = useRef(false)
 
   const {
     data,
@@ -350,7 +360,7 @@ export function ChatList({
     }
   }, [isFetchingNextPage, hasNextPage, isError, fetchNextPage])
 
-  const onSoftReset = useCallback(async () => {
+  const onSoftReset = useEffectEvent(() => {
     scrollElRef.current?.scrollToOffset({
       animated: IS_NATIVE,
       offset: 0,
@@ -359,12 +369,8 @@ export function ChatList({
       splitViewLeftScroll.current = 0
       restoredRef.current = true
     }
-    try {
-      await refetch()
-    } catch (err) {
-      logger.error('Failed to refresh conversations', {message: err})
-    }
-  }, [scrollElRef, refetch, isWithinSplitView])
+    showRefresh(refetch(), {isScrolledDown: isScrolledDownRef.current})
+  })
 
   // Restore the saved scroll offset once the list has rendered enough
   // content to honor it. Module-level ref survives ChatList re-mounts that
@@ -387,8 +393,8 @@ export function ChatList({
     if (!isScreenFocused) {
       return
     }
-    return listenSoftReset(() => void onSoftReset())
-  }, [onSoftReset, isScreenFocused])
+    return listenSoftReset(() => onSoftReset())
+  }, [isScreenFocused])
 
   if (conversations.length === 0) {
     return (
@@ -475,7 +481,10 @@ export function ChatList({
       data={conversations}
       renderItem={renderItem}
       keyExtractor={keyExtractor}
-      refreshing={isPTRing}
+      refreshing={isPTRing || isRefreshing}
+      onScrolledDownChange={isScrolledDown => {
+        isScrolledDownRef.current = isScrolledDown
+      }}
       onRefresh={() => void onRefresh()}
       onEndReached={() => void onEndReached()}
       ListHeaderComponent={

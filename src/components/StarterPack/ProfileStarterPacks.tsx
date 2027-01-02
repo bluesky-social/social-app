@@ -1,4 +1,10 @@
-import {useCallback, useEffect, useImperativeHandle, useState} from 'react'
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
 import {
   type ListRenderItemInfo,
   type StyleProp,
@@ -11,6 +17,7 @@ import {useNavigation} from '@react-navigation/native'
 
 import {useGenerateStarterPackMutation} from '#/lib/generate-starterpack'
 import {useBottomBarOffset} from '#/lib/hooks/useBottomBarOffset'
+import {useRefreshIndicator} from '#/lib/hooks/useRefreshIndicator'
 import {useRequireEmailVerification} from '#/lib/hooks/useRequireEmailVerification'
 import {useWebMediaQueries} from '#/lib/hooks/useWebMediaQueries'
 import {type NavigationProp} from '#/lib/routes/types'
@@ -77,6 +84,8 @@ export function ProfileStarterPacks({
   const bottomBarOffset = useBottomBarOffset(100)
   const {height} = useWindowDimensions()
   const [isPTRing, setIsPTRing] = useState(false)
+  const {isRefreshing, showRefresh} = useRefreshIndicator()
+  const isScrolledDownRef = useRef(false)
   const {
     data,
     refetch,
@@ -110,7 +119,13 @@ export function ProfileStarterPacks({
   }, [l, emptyStateMessage, emptyStateButton, emptyStateIcon])
 
   useImperativeHandle(ref, () => ({
-    scrollToTop: () => {},
+    scrollToTop: () => {
+      scrollElRef.current?.scrollToOffset({
+        animated: IS_NATIVE,
+        offset: -headerOffset,
+      })
+      showRefresh(refetch(), {isScrolledDown: isScrolledDownRef.current})
+    },
   }))
 
   const onRefresh = useCallback(async () => {
@@ -166,7 +181,10 @@ export function ProfileStarterPacks({
         data={items}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
-        refreshing={isPTRing}
+        refreshing={isPTRing || isRefreshing}
+        onScrolledDownChange={isScrolledDown => {
+          isScrolledDownRef.current = isScrolledDown
+        }}
         headerOffset={headerOffset}
         progressViewOffset={ios(0)}
         contentContainerStyle={{
