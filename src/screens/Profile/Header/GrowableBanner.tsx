@@ -191,11 +191,7 @@ function GrowableBannerInner({
           a.align_center,
         ]}>
         <Animated.View style={[animatedSpinnerStyle]}>
-          <PullSpinner
-            scrollY={scrollY}
-            isSpinning={animateSpinner}
-            isFetching={isFetching}
-          />
+          <PullSpinner scrollY={scrollY} isSpinning={animateSpinner} />
         </Animated.View>
       </View>
       <Animated.View style={[animatedBackButtonStyle]}>

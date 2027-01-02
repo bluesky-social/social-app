@@ -38,11 +38,9 @@ const RUBBER_BAND = 0.55
 export function PullSpinner({
   scrollY,
   isSpinning,
-  isFetching,
 }: {
   scrollY: SharedValue<number>
   isSpinning: boolean
-  isFetching: boolean
 }) {
   // Clamped so that nothing updates while scrolling the page normally
   const pull = useDerivedValue(() => Math.max(-scrollY.get(), 0))
@@ -117,18 +115,13 @@ export function PullSpinner({
   const angle = useDerivedValue(
     () => (Math.floor(spin.get()) * 360) / SPOKE_COUNT + turn.get() * 180,
   )
-  // isSpinning stays true until the gap closes, which waits for the release
-  const fade = useDerivedValue(() =>
-    isFetching ? 1 : withTiming(0, {duration: 200}),
-  )
   const animatedStyle = useAnimatedStyle(() => ({
     /*
      * Fades out as the gap closes. That can't depend on isSpinning, as it
      * turns false slightly before the gap has fully closed.
      */
     opacity: hasSpun.get()
-      ? fade.get() *
-        interpolate(
+      ? interpolate(
           pull.get(),
           [15, PULL_DISTANCE],
           [0, 1],

@@ -38,6 +38,8 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   // Each drag can only refresh once, and not if it starts already past the threshold
   BOOL _canTrigger;
   BOOL _refreshing;
+  // Once a finished refresh has closed, the rest of the same drag shouldn't bring the spinner back
+  BOOL _hiddenUntilNextDrag;
 
   // How much we've added to the scroll view's top inset to hold it open
   CGFloat _heldInset;
@@ -145,7 +147,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   [self stopClosing];
   _refreshing = NO;
   _canTrigger = NO;
-  [_spinner reset];
+  [self resetSpinner];
   [_spinner removeFromSuperview];
   [_svcv.scrollViewDelegateSplitter removeDelegate:self];
   _svcv = nil;
@@ -203,17 +205,18 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   if (!scrollView) return;
 
   CGFloat pull = [self pullDistance];
-  BOOL hidden = pull <= 0;
+  if (pull <= 0 && !_refreshing) {
+    if (![self isBeingDragged]) {
+      [self resetSpinner];
+    } else if (!_canTrigger) {
+      _hiddenUntilNextDrag = YES;
+    }
+  }
+  BOOL hidden = pull <= 0 || _hiddenUntilNextDrag;
   if (_spinner.hidden != hidden) {
     _spinner.hidden = hidden;
   }
-  if (hidden) {
-    // The rest of a drag that has already refreshed can't do it again, so the spokes shouldn't come back
-    if (!_refreshing && ![self isBeingDragged]) {
-      [_spinner reset];
-    }
-    return;
-  }
+  if (hidden) return;
 
   // Stays centred in the gap when pulled further than it needs to be
   CGFloat centerY = -MAX(pull, BskyRefreshControlPullDistance) / 2;
@@ -234,6 +237,12 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   _spinner.transform = CGAffineTransformMakeScale(scale, scale);
   _spinner.alpha = alpha;
   [_spinner drawWithProgress:(pull - kFirstSpokePull) / (BskyRefreshControlPullDistance - kFirstSpokePull)];
+}
+
+- (void)resetSpinner
+{
+  _hiddenUntilNextDrag = NO;
+  [_spinner reset];
 }
 
 // MARK: - Refreshing
@@ -271,6 +280,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   }
   if (!_refreshing) {
     _refreshing = YES;
+    _hiddenUntilNextDrag = NO;
     [_spinner startSpinning];
     [self updateSpinner];
   }
@@ -281,9 +291,6 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
   if (!_refreshing) return;
   _refreshing = NO;
 
-  if ([self isBeingDragged]) {
-    [_spinner fadeOut];
-  }
   if ([self pullDistance] <= 0) {
     [self didClose];
     return;
@@ -376,7 +383,7 @@ void BskyPlayRefreshHaptic(CGFloat velocity)
 {
   _canTrigger = !_refreshing && _heldInset == 0 && [self pullDistance] < BskyRefreshControlPullDistance;
   if (_canTrigger) {
-    [_spinner reset];
+    [self resetSpinner];
   }
 }
 

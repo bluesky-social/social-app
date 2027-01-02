@@ -21,8 +21,6 @@ NS_ASSUME_NONNULL_BEGIN
 // Velocity is in points per second
 - (void)settleWithVelocity:(CGFloat)velocity;
 - (void)startSpinning;
-// Stays hidden until it's reset or starts spinning again
-- (void)fadeOut;
 - (void)reset;
 
 @end
