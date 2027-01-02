@@ -153,6 +153,16 @@ describe(`searchParams`, () => {
       expect(serializeHistoryEntry('cats', {})).toBe('cats')
     })
 
+    it.each(['{"q":"cats"}', '{"q":"cats","filters":{"lang":"en"}}'])(
+      `keeps JSON-looking query text literal (%s)`,
+      q => {
+        expect(parseHistoryEntry(serializeHistoryEntry(q, {}))).toEqual({
+          q,
+          filters: {},
+        })
+      },
+    )
+
     it(`stores a filtered search as JSON`, () => {
       const stored = serializeHistoryEntry('cats', {author: 'alice'})
       expect(stored).not.toBe('cats')
