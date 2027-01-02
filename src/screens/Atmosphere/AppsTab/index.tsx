@@ -1,5 +1,5 @@
 import {useEffect, useImperativeHandle, useMemo, useRef, useState} from 'react'
-import {RefreshControl, View} from 'react-native'
+import {View} from 'react-native'
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -37,6 +37,7 @@ import {
 } from '#/components/atmosphere/metrics/context'
 import * as Layout from '#/components/Layout'
 import {Loader} from '#/components/Loader'
+import {RefreshControl} from '#/components/RefreshControl'
 import {Text} from '#/components/Typography'
 import {useAnalytics} from '#/analytics'
 import {IS_NATIVE, IS_WEB} from '#/env'
@@ -168,12 +169,7 @@ export function AtmosphereAppsTab({
   )
 
   const refreshControl = (
-    <RefreshControl
-      refreshing={isRefreshing}
-      onRefresh={onRefresh}
-      tintColor={t.atoms.text.color}
-      titleColor={t.atoms.text.color}
-    />
+    <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} />
   )
 
   const errorMessage = (

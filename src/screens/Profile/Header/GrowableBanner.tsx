@@ -120,7 +120,7 @@ function GrowableBannerInner({
     return {
       intensity: interpolate(
         scrollY.get(),
-        [-300, -65, -15],
+        [-300, -50, -15],
         [50, 40, 0],
         Extrapolation.CLAMP,
       ),
@@ -142,7 +142,7 @@ function GrowableBannerInner({
       display: 'flex',
       opacity: interpolate(
         scrollYValue,
-        [-60, -15],
+        [-50, -15],
         [1, 0],
         Extrapolation.CLAMP,
       ),
@@ -200,7 +200,7 @@ function GrowableBannerInner({
         <Animated.View style={[animatedSpinnerStyle]}>
           <ActivityIndicator
             key={animateSpinner ? 'spin' : 'stop'}
-            size="large"
+            size="small"
             color="white"
             animating={animateSpinner}
             hidesWhenStopped={false}
