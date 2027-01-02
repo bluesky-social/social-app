@@ -30,6 +30,8 @@ static const CGFloat kMinimumVelocity = 5.0;
   RCTScrollViewComponentView * _svcv;
   // The focused tab, and so the scroll view, can change before the refresh finishes
   __weak BskyRefreshControl * _activeRefreshControl;
+  // Set instead of _activeRefreshControl when the list doesn't have one
+  __weak UIScrollView * _heldScrollView;
   CGPoint _initialOffset;
   
   CADisplayLink * _displayLink;
@@ -203,8 +205,8 @@ static const CGFloat kMinimumVelocity = 5.0;
     _didImpact = false;
     [self cancelReactTouches];
 
-    if (sv.contentOffset.y < 0) {
-      CGPoint newOffset = CGPointMake(sv.contentOffset.x, 0);
+    if (sv.contentOffset.y < [self topOffset]) {
+      CGPoint newOffset = CGPointMake(sv.contentOffset.x, [self topOffset]);
       sv.contentOffset = newOffset;
     }
     
@@ -215,7 +217,7 @@ static const CGFloat kMinimumVelocity = 5.0;
     CGPoint newOffset = CGPointMake(sv.contentOffset.x, [self dampenOffset:(-translation.y + _initialOffset.y)]);
     sv.contentOffset = newOffset;
     
-    if (sv.contentOffset.y <= -BskyRefreshControlPullDistance && !_didImpact) {
+    if ([self canRefresh] && !_didImpact) {
       BskyRefreshControl *refreshControl = [self refreshControl];
       if (refreshControl) {
         [refreshControl playThresholdHaptic];
@@ -229,18 +231,18 @@ static const CGFloat kMinimumVelocity = 5.0;
   if (gesture.state == UIGestureRecognizerStateEnded) {
     CGPoint velocity = [gesture velocityInView:self];
 
-    if (sv.contentOffset.y <= -BskyRefreshControlPullDistance) {
+    if ([self canRefresh]) {
       [self refresh];
       return;
     }
     
-    if (sv.contentOffset.y < 0) {
-      CGPoint newOffset = CGPointMake(sv.contentOffset.x, 0);
+    if (sv.contentOffset.y < [self topOffset]) {
+      CGPoint newOffset = CGPointMake(sv.contentOffset.x, [self topOffset]);
       [self scrollToOffset:newOffset animated:true];
       return;
     }
     
-    if (abs(velocity.y) < 250 && sv.contentOffset.y >= 0) {
+    if (abs(velocity.y) < 250) {
       return;
     }
     
@@ -267,10 +269,23 @@ static const CGFloat kMinimumVelocity = 5.0;
   }
 }
 
+// Includes the space that's held open during a refresh, so that scrolling from the header doesn't collapse it
+- (CGFloat)topOffset
+{
+  return -_svcv.scrollView.contentInset.top;
+}
+
+- (BOOL)canRefresh
+{
+  if (static_cast<const ScrollForwarderViewProps &>(*_props).refreshing) return NO;
+  return [self topOffset] - _svcv.scrollView.contentOffset.y >= BskyRefreshControlPullDistance;
+}
+
 - (CGFloat)dampenOffset:(CGFloat)offset
 {
-  if (offset < 0) {
-    return offset - (offset * kDampingFactor);
+  CGFloat overscroll = offset - [self topOffset];
+  if (overscroll < 0) {
+    return offset - (overscroll * kDampingFactor);
   }
   return offset;
 }
@@ -319,7 +334,8 @@ static const CGFloat kMinimumVelocity = 5.0;
   _accumulatedTranslation += delta;
   
   CGFloat rawY = _accumulatedTranslation + _initialOffset.y;
-  CGFloat nextY = rawY > 0 ? rawY : 0;
+  CGFloat topOffset = [self topOffset];
+  CGFloat nextY = MAX(rawY, topOffset);
   
   CGPoint newOffset = CGPointMake(
     _svcv.scrollView.contentOffset.x,
@@ -327,7 +343,7 @@ static const CGFloat kMinimumVelocity = 5.0;
   );
   _svcv.scrollView.contentOffset = newOffset;
   
-  if (fabs(_currentVelocity) < kMinimumVelocity || nextY <= 0) {
+  if (fabs(_currentVelocity) < kMinimumVelocity || nextY <= topOffset) {
     [link invalidate];
     _displayLink = nil;
     [self disableCancelGestureRecognizers];
@@ -381,7 +397,8 @@ static const CGFloat kMinimumVelocity = 5.0;
     [_activeRefreshControl beginRefreshing];
   } else {
     // Not every tab's list can be refreshed by itself
-    [_svcv.scrollView setContentOffset:CGPointMake(0, -BskyRefreshControlPullDistance) animated:YES];
+    _heldScrollView = _svcv.scrollView;
+    [_heldScrollView setContentOffset:CGPointMake(0, -BskyRefreshControlPullDistance) animated:YES];
   }
 
   if (_eventEmitter) {
@@ -394,8 +411,13 @@ static const CGFloat kMinimumVelocity = 5.0;
   if (_activeRefreshControl) {
     [_activeRefreshControl endRefreshing];
     _activeRefreshControl = nil;
-  } else if (_svcv.scrollView.contentOffset.y < 0) {
-    [self scrollToOffset:CGPointMake(_svcv.scrollView.contentOffset.x, 0) animated:true];
+  } else if (_heldScrollView) {
+    UIScrollView *scrollView = _heldScrollView;
+    _heldScrollView = nil;
+    CGFloat topOffset = -scrollView.contentInset.top;
+    if (scrollView.contentOffset.y < topOffset) {
+      [scrollView setContentOffset:CGPointMake(scrollView.contentOffset.x, topOffset) animated:YES];
+    }
   }
 }
 

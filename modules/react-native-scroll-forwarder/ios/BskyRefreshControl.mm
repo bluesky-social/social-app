@@ -28,6 +28,7 @@ static const CFTimeInterval kCloseDuration = 0.25;
 
   // How much we've added to the scroll view's top inset to hold it open
   CGFloat _heldInset;
+  CGFloat _insetTopWhileHeld;
   CADisplayLink *_closeLink;
   CFTimeInterval _closeElapsed;
 }
@@ -144,7 +145,13 @@ static const CFTimeInterval kCloseDuration = 0.25;
 // The content offset at which the content sits at the top, ignoring any space we're holding open
 - (CGFloat)restingOffset
 {
-  return -(_svcv.scrollView.adjustedContentInset.top - _heldInset);
+  return -(_svcv.scrollView.adjustedContentInset.top - [self appliedInset]);
+}
+
+// React Native overwrites the whole inset when the contentInset prop changes, taking ours with it
+- (CGFloat)appliedInset
+{
+  return _svcv.scrollView.contentInset.top == _insetTopWhileHeld ? _heldInset : 0;
 }
 
 - (CGFloat)pullDistance
@@ -160,15 +167,13 @@ static const CFTimeInterval kCloseDuration = 0.25;
 - (void)setHeldInset:(CGFloat)heldInset contentOffsetY:(CGFloat)offsetY
 {
   UIScrollView *scrollView = _svcv.scrollView;
-  if (!scrollView || heldInset == _heldInset) {
-    _heldInset = heldInset;
-    return;
-  }
+  CGFloat appliedInset = [self appliedInset];
+  _heldInset = heldInset;
+  if (!scrollView || heldInset == appliedInset) return;
 
   UIEdgeInsets inset = scrollView.contentInset;
-  // If React Native has replaced the inset in the meantime then ours is already gone
-  inset.top = MAX(inset.top - _heldInset, 0) + heldInset;
-  _heldInset = heldInset;
+  inset.top += heldInset - appliedInset;
+  _insetTopWhileHeld = inset.top;
   scrollView.contentInset = inset;
   // UIKit often moves the content itself when the inset changes, and every move emits a scroll event
   if (fabs(scrollView.contentOffset.y - offsetY) > 0.01) {
@@ -208,6 +213,8 @@ static const CFTimeInterval kCloseDuration = 0.25;
 
 - (void)beginRefreshing
 {
+  // A pull that's still in progress shouldn't start another refresh when it's released
+  _armed = NO;
   [self holdOpen];
 
   UIScrollView *scrollView = _svcv.scrollView;
